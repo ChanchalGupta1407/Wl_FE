@@ -1,0 +1,226 @@
+import React, { useEffect, useState } from 'react'
+import NotificationIcon from './NotificationIcon';
+import UsageCard from './ReservationDataCard';
+import HourPicker from './HourPicker';
+import BasicDatePicker from './DatePicker';
+
+const allReservations = [
+    {
+      reservation_id: "1",
+      restaurant_id: "1",
+      table_id: "1",
+      customer_id: "1",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-12T12:00:00Z",
+      visiting_date: "2024-08-17T15:00:00Z",
+      time_slot: 1,
+      seats_reserved: 4,
+      seats_left: 6,
+      total_seats: 10,
+      created_at: "2024-08-12T12:00:00Z",
+      updated_at: "2024-08-12T12:00:00Z",
+    },
+    {
+      reservation_id: "2",
+      restaurant_id: "1",
+      table_id: "2",
+      customer_id: "2",
+      status: "PENDING",
+      reservation_date: "2024-08-13T12:00:00Z",
+      visiting_date: "2024-08-17T16:00:00Z",
+      time_slot: 2,
+      seats_reserved: 2,
+      seats_left: 8,
+      total_seats: 10,
+      created_at: "2024-08-13T12:00:00Z",
+      updated_at: "2024-08-13T06:00:00Z",
+    },
+    {
+      reservation_id: "3",
+      restaurant_id: "1",
+      table_id: "3",
+      customer_id: "3",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-14T12:00:00Z",
+      visiting_date: "2024-08-17T17:00:00Z",
+      time_slot: 3,
+      seats_reserved: 3,
+      seats_left: 7,
+      total_seats: 10,
+      created_at: "2024-08-14T12:00:00Z",
+      updated_at: "2024-08-14T12:00:00Z",
+    },
+    {
+      reservation_id: "4",
+      restaurant_id: "1",
+      table_id: "4",
+      customer_id: "4",
+      status: "PENDING",
+      reservation_date: "2024-08-15T12:00:00Z",
+      visiting_date: "2024-08-17T18:00:00Z",
+      time_slot: 1,
+      seats_reserved: 5,
+      seats_left: 5,
+      total_seats: 10,
+      created_at: "2024-08-15T12:00:00Z",
+      updated_at: "2024-08-15T12:00:00Z",
+    },
+    {
+      reservation_id: "5",
+      restaurant_id: "1",
+      table_id: "5",
+      customer_id: "5",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-16T12:00:00Z",
+      visiting_date: "2024-08-17T19:00:00Z",
+      time_slot: 2,
+      seats_reserved: 6,
+      seats_left: 4,
+      total_seats: 10,
+      created_at: "2024-08-16T12:00:00Z",
+      updated_at: "2024-08-16T12:00:00Z",
+    },
+    {
+      reservation_id: "6",
+      restaurant_id: "1",
+      table_id: "6",
+      customer_id: "6",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-17T12:00:00Z",
+      visiting_date: "2024-08-17T20:00:00Z",
+      time_slot: 3,
+      seats_reserved: 7,
+      seats_left: 3,
+      total_seats: 10,
+      created_at: "2024-08-17T12:00:00Z",
+      updated_at: "2024-08-17T12:00:00Z",
+    },
+    {
+      reservation_id: "7",
+      restaurant_id: "1",
+      table_id: "7",
+      customer_id: "7",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-18T12:00:00Z",
+      visiting_date: "2024-08-17T21:00:00Z",
+      time_slot: 1,
+      seats_reserved: 8,
+      seats_left: 2,
+      total_seats: 10,
+      created_at: "2024-08-18T12:00:00Z",
+      updated_at: "2024-08-18T12:00:00Z",
+    },
+    {
+      reservation_id: "8",
+      restaurant_id: "1",
+      table_id: "8",
+      customer_id: "8",
+      status: "PENDING",
+      reservation_date: "2024-08-19T12:00:00Z",
+      visiting_date: "2024-08-17T22:00:00Z",
+      time_slot: 2,
+      seats_reserved: 9,
+      seats_left: 1,
+      total_seats: 10,
+      created_at: "2024-08-19T12:00:00Z",
+      updated_at: "2024-08-19T12:00:00Z",
+    },
+    {
+      reservation_id: "9",
+      restaurant_id: "1",
+      table_id: "9",
+      customer_id: "9",
+      status: "PENDING",
+      reservation_date: "2024-08-20T12:00:00Z",
+      visiting_date: "2024-08-17T23:00:00Z",
+      time_slot: 3,
+      seats_reserved: 10,
+      seats_left: 0,
+      total_seats: 10,
+      created_at: "2024-08-20T12:00:00Z",
+      updated_at: "2024-08-20T12:00:00Z",
+    },
+    {
+      reservation_id: "10",
+      restaurant_id: "1",
+      table_id: "10",
+      customer_id: "10",
+      status: "ACCEPTED",
+      reservation_date: "2024-08-21T12:00:00Z",
+      visiting_date: "2024-08-17T24:00:00Z",
+      time_slot: 1,
+      seats_reserved: 1,
+      seats_left: 9,
+      total_seats: 10,
+      created_at: "2024-08-21T12:00:00Z",
+      updated_at: "2024-08-21T12:00:00Z",
+    }
+  ];
+
+const Reservations = () => {
+    const notiCount = 4;
+
+    const [date, setdate] = useState(null);
+    const [fromTime, setFromTime] = useState("2024-08-17T15:00:00Z");
+    const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
+
+    // useEffect(() => {
+    //     setFromTime();
+    //     setToTime();
+    //   }, []);
+
+    const filteredReservations = allReservations.filter(reservation => {
+        const fromTimeStamp = new Date(reservation.visiting_date).getTime();
+        const toTimeStamp = new Date(reservation.visiting_date).getTime() +  reservation.time_slot * 60 * 60 * 1000;
+        return reservation.status === "ACCEPTED" &&
+        fromTimeStamp >= new Date(fromTime).getTime() &&
+        toTimeStamp <= new Date(toTime).getTime();
+      });
+
+      console.log("Reservations >>>> ", filteredReservations);
+      
+      const totalSeats = allReservations[0].total_seats;
+      const occupiedSeats = filteredReservations.length;
+      const vacantSeats = totalSeats - occupiedSeats;
+
+  return (
+    <div className='w-full'>
+  <div className='sticky top-0 z-50 bg-white shadow-xl border-b-2 border-t-2 border-r-2 border-gray-400'>
+    <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">Reservation Management</h2>
+  </div>
+  <div className='flex justify-end'><NotificationIcon notificationCount={notiCount}/></div>
+  <h1 className="text-3xl font-bold text-[rgba(128,30,30)] mx-9 my-11">
+  SEAT MANAGEMENT
+</h1>
+
+
+  <div className='flex justify-evenly'>
+    <div className='p-16 mx-28'>
+      <UsageCard title={"Total"} percentage={100} count={totalSeats} color={"#38bdf8"}/>
+    </div>
+    <div className='align-middle p-8 bg-slate-100'>
+        <div className='flex justify-start my-4 align-top'>
+            <div className='mx-2'>
+                <HourPicker label={"From"}/> 
+            </div>
+            <div className='mx-2'>
+                <HourPicker label={"To"}/>
+            </div>
+            <div>
+                <BasicDatePicker/>
+            </div>
+            
+        </div>
+        <div className='flex justify-between space-x-4 align-bottom'>
+          <UsageCard title={"Occupied"} percentage={(occupiedSeats / totalSeats) * 100} count={occupiedSeats} color={"#94a3b8"}/>
+          <UsageCard title={"Vacant"} percentage={(vacantSeats / totalSeats) * 100} count={vacantSeats} color={"#84cc16"}/>
+        </div>
+      </div>
+  </div>
+</div>
+
+  
+  )
+}
+
+export default Reservations

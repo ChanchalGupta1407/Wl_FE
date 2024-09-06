@@ -17,6 +17,7 @@ import AmenityDetails from './components/AmenityDetails';
 import Profile from './components/Profile';
 import SpaceDetails from './components/SpaceDetails';
 import Admin from './components/Admin';
+import Reservations from './components/Reservations';
 
 const App = () => {
     return (
@@ -26,7 +27,7 @@ const App = () => {
             <Route path="/register" element={<Register />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/restaurant_manager" element={<AdminDashboard />}>
-                {/* <Route path="" element={<Dashboard_UI/>} /> */}
+                <Route path="" element={<Dashboard_UI/>} />
                 <Route path="profile" element={<Profile/>} />
                 <Route path="menu" element={<MenuManagement />} />
                 <Route path='CreateMenuItem' element={<CreateMenuItem/>} />
@@ -37,6 +38,8 @@ const App = () => {
                 <Route path="Space" element={<SpacesManagement />} />
                 <Route path='CreateSpace' element={<CreateSpace/>} />
                 <Route path='SpaceDetails/:id' element={<SpaceDetails/>} />
+                <Route path="reservations" element={<Reservations/>}/>
+
             </Route>
             <Route path="/admin" element={<Admin/>}></Route>
         </Routes>

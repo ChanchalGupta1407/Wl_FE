@@ -1,0 +1,22 @@
+ export const tableReservations = [
+  { tableNumber: 1, isReserved: true, seatingCapacity: 4, peopleCount: 3 },
+  { tableNumber: 2, isReserved: false, seatingCapacity: 2, peopleCount: 0 },
+  { tableNumber: 3, isReserved: true, seatingCapacity: 6, peopleCount: 5 },
+  { tableNumber: 4, isReserved: false, seatingCapacity: 4, peopleCount: 0 },
+  { tableNumber: 5, isReserved: true, seatingCapacity: 2, peopleCount: 2 },
+  { tableNumber: 6, isReserved: false, seatingCapacity: 6, peopleCount: 0 },
+  { tableNumber: 7, isReserved: true, seatingCapacity: 4, peopleCount: 4 },
+  { tableNumber: 8, isReserved: false, seatingCapacity: 2, peopleCount: 0 },
+  { tableNumber: 9, isReserved: true, seatingCapacity: 6, peopleCount: 6 },
+  { tableNumber: 10, isReserved: false, seatingCapacity: 4, peopleCount: 0 },
+  { tableNumber: 11, isReserved: true, seatingCapacity: 4, peopleCount: 3 },
+  { tableNumber: 12, isReserved: false, seatingCapacity: 2, peopleCount: 0 },
+  { tableNumber: 13, isReserved: true, seatingCapacity: 6, peopleCount: 5 },
+  { tableNumber: 14, isReserved: false, seatingCapacity: 4, peopleCount: 0 },
+  { tableNumber: 15, isReserved: true, seatingCapacity: 2, peopleCount: 2 },
+  { tableNumber: 16, isReserved: false, seatingCapacity: 6, peopleCount: 0 },
+  { tableNumber: 17, isReserved: true, seatingCapacity: 4, peopleCount: 4 },
+  { tableNumber: 18, isReserved: false, seatingCapacity: 2, peopleCount: 0 },
+  { tableNumber: 19, isReserved: true, seatingCapacity: 6, peopleCount: 6 },
+  { tableNumber: 20, isReserved: false, seatingCapacity: 4, peopleCount: 0 }
+];

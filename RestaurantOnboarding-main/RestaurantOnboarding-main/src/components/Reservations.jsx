@@ -3,6 +3,8 @@ import NotificationIcon from './NotificationIcon';
 import UsageCard from './ReservationDataCard';
 import HourPicker from './HourPicker';
 import BasicDatePicker from './DatePicker';
+import OverlaySeatMap from './OverlaySeatMap';
+
 
 const allReservations = [
     {
@@ -160,66 +162,107 @@ const allReservations = [
 const Reservations = () => {
     const notiCount = 4;
 
-    const [date, setdate] = useState(null);
-    const [fromTime, setFromTime] = useState("2024-08-17T15:00:00Z");
+    const [showOverlay, setShowOverlay] = useState(false);
+
+    const [date, setDate] = useState(null);
+    const [fromTime, setFromTime] = useState("2024-08-17T16:00:00Z");
     const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
 
-    // useEffect(() => {
-    //     setFromTime();
-    //     setToTime();
-    //   }, []);
+    const [fromHours, setFromHours] = useState("00:00");
+    const [toHours, setToHours] = useState("00:00");
+    const [triggerEffect, setTriggerEffect] = useState(false);
+   
 
     const filteredReservations = allReservations.filter(reservation => {
         const fromTimeStamp = new Date(reservation.visiting_date).getTime();
         const toTimeStamp = new Date(reservation.visiting_date).getTime() +  reservation.time_slot * 60 * 60 * 1000;
+        console.log(fromTime);
         return reservation.status === "ACCEPTED" &&
         fromTimeStamp >= new Date(fromTime).getTime() &&
         toTimeStamp <= new Date(toTime).getTime();
       });
 
-      console.log("Reservations >>>> ", filteredReservations);
-      
+      const handleButtonClick = () => {
+        setTriggerEffect(prev => !prev); // Toggle the state to trigger useEffect
+      };
+
+      const handleSetFromTime = (hours) => {
+        setFromHours(hours);
+      };
+
+      const handleSetToTime = (hours) => {
+        setToHours(hours);
+      };
+
+      const handleDetailsClick = () => {
+        setShowOverlay(true);
+      };
+    
+      const handleCloseOverlay = () => {
+        setShowOverlay(false);
+      };
+
+      const handleSetDate = (date) => {
+        const dateObj = new Date(date);
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+      const day = String(dateObj.getDate()).padStart(2, '0');
+
+      const formattedDate = `${year}-${month}-${day}`;
+      setDate(formattedDate);
+      }
+
       const totalSeats = allReservations[0].total_seats;
       const occupiedSeats = filteredReservations.length;
       const vacantSeats = totalSeats - occupiedSeats;
 
+      useEffect(() => {
+      const fromIsoString = `${date}T${fromHours}:00Z`;
+      const toIsoString = `${date}T${toHours}:00Z`;
+
+      setFromTime(fromIsoString);
+      setToTime(toIsoString);
+      }, [triggerEffect])
+
   return (
     <div className='w-full'>
-  <div className='sticky top-0 z-50 bg-white shadow-xl border-b-2 border-t-2 border-r-2 border-gray-400'>
-    <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">Reservation Management</h2>
-  </div>
-  <div className='flex justify-end'><NotificationIcon notificationCount={notiCount}/></div>
-  <h1 className="text-3xl font-bold text-[rgba(128,30,30)] mx-9 my-11">
-  SEAT MANAGEMENT
-</h1>
-
-
-  <div className='flex justify-evenly'>
-    <div className='p-16 mx-28'>
-      <UsageCard title={"Total"} percentage={100} count={totalSeats} color={"#38bdf8"}/>
-    </div>
-    <div className='align-middle p-8 bg-slate-100'>
-        <div className='flex justify-start my-4 align-top'>
+      <div className='sticky top-0 z-50 bg-white shadow-xl border-b-2 border-t-2 border-r-2 border-gray-400'>
+        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">Reservation Management</h2>
+      </div>
+      <div className='flex justify-between'>
+        <h1 className="text-3xl font-bold text-[rgba(128,30,30)] mx-9 my-11">SEAT MANAGEMENT</h1>
+        <div className='flex justify-end'><NotificationIcon notificationCount={notiCount}/></div>
+      </div>
+      <div className='flex justify-evenly'>
+        <div className='p-16 mx-28'>
+          <UsageCard title={"Total"} percentage={100} count={totalSeats} color={"#38bdf8"}/>
+        </div>
+        <div className='align-middle p-8 bg-slate-100'>
+          <div className='flex justify-start my-4 align-top'>
             <div className='mx-2'>
-                <HourPicker label={"From"}/> 
+              <HourPicker label={"From"} currentTime={fromHours} timeSetter={handleSetFromTime}/> 
             </div>
             <div className='mx-2'>
-                <HourPicker label={"To"}/>
+              <HourPicker label={"To"} currentTime={toHours} timeSetter={handleSetToTime}/>
             </div>
             <div>
-                <BasicDatePicker/>
+              <BasicDatePicker date={date} setDate={handleSetDate}/>
             </div>
-            
-        </div>
-        <div className='flex justify-between space-x-4 align-bottom'>
-          <UsageCard title={"Occupied"} percentage={(occupiedSeats / totalSeats) * 100} count={occupiedSeats} color={"#94a3b8"}/>
-          <UsageCard title={"Vacant"} percentage={(vacantSeats / totalSeats) * 100} count={vacantSeats} color={"#84cc16"}/>
+            <div><button className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-1 px-4 rounded m-4" onClick={handleButtonClick}>Apply</button></div>
+          </div>
+          <div className='flex justify-between space-x-4 align-bottom'>
+            <UsageCard title={"Occupied"} percentage={(occupiedSeats / totalSeats) * 100} count={occupiedSeats} color={"#94a3b8"}/>
+            <UsageCard title={"Vacant"} percentage={(vacantSeats / totalSeats) * 100} count={vacantSeats} color={"#84cc16"}/>
+          </div>
+          <div className='flex justify-center'>
+            <button onClick={handleDetailsClick} className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-1 px-4 rounded m-4">
+              Details
+            </button>
+          </div>
         </div>
       </div>
-  </div>
-</div>
-
-  
+      {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
+    </div>
   )
 }
 

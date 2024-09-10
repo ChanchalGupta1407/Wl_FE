@@ -10,13 +10,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
     "@hilla/react-components": "^2.3.21",
+    "@mui/material": "^6.0.2",
     "@mui/x-date-pickers": "^7.16.0",
     "axios": "^1.7.2",
     "chart.js": "^4.4.3",
     "framer-motion": "^11.3.21",
     "jwt-decode": "^4.0.0",
     "nanoid": "^5.0.7",
+    "primereact": "^10.8.2",
     "react": "^18.3.1",
     "react-chartjs-2": "^5.2.0",
     "react-datepicker": "^7.3.0",

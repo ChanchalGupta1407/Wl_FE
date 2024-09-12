@@ -1,18 +1,19 @@
-import * as React from 'react';
-import Checkbox from '@mui/material/Checkbox';
+import * as React from "react";
+import Checkbox from "@mui/material/Checkbox";
 
- const AvailableCheckbox = ({setAvailableCheck}) => {
+const AvailableCheckbox = ({ checked, checkHandler }) => {
   const handleChange = (event) => {
-    setAvailableCheck(event.target.checked);
+    console.log(event.target.checked);
+    checkHandler(event.target.checked);
   };
 
   return (
     <Checkbox
       checked={checked}
       onChange={handleChange}
-      inputProps={{ 'aria-label': 'controlled' }}
+      inputProps={{ "aria-label": "controlled" }}
     />
   );
-}
+};
 
 export default AvailableCheckbox;

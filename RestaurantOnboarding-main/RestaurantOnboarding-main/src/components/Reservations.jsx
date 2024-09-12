@@ -5,6 +5,7 @@ import HourPicker from "./HourPicker";
 import BasicDatePicker from "./DatePicker";
 import OverlaySeatMap from "./OverlaySeatMap";
 import BasicCard from "./BasicDataCard";
+import OutlinedCard from "./SeatManagementCard";
 
 const allReservations = [
   {
@@ -159,12 +160,20 @@ const allReservations = [
   },
 ];
 
+const getCurrentDate = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const Reservations = () => {
   const notiCount = 4;
 
   const [showOverlay, setShowOverlay] = useState(false);
 
-  const [date, setDate] = useState(null);
+  const [date, setDate] = useState(getCurrentDate());
   const [fromTime, setFromTime] = useState("2024-08-17T16:00:00Z");
   const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
 
@@ -249,50 +258,19 @@ const Reservations = () => {
           Reservation Management
         </h2>
       </div>
-      <div className="flex justify-between">
-        <h1 className="text-3xl font-bold text-[rgba(128,30,30)] mx-9 my-11">
-          SEAT MANAGEMENT
-        </h1>
-        <div className="flex justify-end">
-          <button onClick={handleNotificationClick}>
-            <NotificationIcon notificationCount={notiCount} />
-          </button>
-          {showNotifications && (
-            <div className="absolute right-3 mt-20 w-[45vh] bg-white border border-gray-300 shadow-lg rounded-lg p-4 z-20 max-h-[75vh] overflow-y-auto">
-              <ul>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  {status ? (
-                    <div className="text-center text-lg font-semibold">
-                      {status}
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="justify-center mb-2">
-                        <h2 className="text-lg font-semibold w-full text-center">
-                          Customer Name
-                        </h2>
-                        <h3 className="text-lg font-semibold w-full text-center">
-                          Visiting Time
-                        </h3>
-                      </div>
-                      <div className="flex justify-between">
-                        <button
-                          className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded"
-                          onClick={handleAccept}
-                        >
-                          Accept
-                        </button>
-                        <button
-                          className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded"
-                          onClick={handleReject}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+      <div className="flex justify-end">
+        <button onClick={handleNotificationClick}>
+          <NotificationIcon notificationCount={notiCount} />
+        </button>
+        {showNotifications && (
+          <div className="absolute right-3 mt-20 w-[45vh] bg-white border border-gray-300 shadow-lg rounded-lg p-4 z-20 max-h-[75vh] overflow-y-auto">
+            <ul>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                {status ? (
+                  <div className="text-center text-lg font-semibold">
+                    {status}
+                  </div>
+                ) : (
                   <div>
                     <div className="justify-center mb-2">
                       <h2 className="text-lg font-semibold w-full text-center">
@@ -303,159 +281,181 @@ const Reservations = () => {
                       </h3>
                     </div>
                     <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      <button
+                        className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded"
+                        onClick={handleAccept}
+                      >
                         Accept
                       </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      <button
+                        className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded"
+                        onClick={handleReject}
+                      >
                         Reject
                       </button>
                     </div>
                   </div>
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  <div>
-                    <div className="justify-center mb-2">
-                      <h2 className="text-lg font-semibold w-full text-center">
-                        Customer Name
-                      </h2>
-                      <h3 className="text-lg font-semibold w-full text-center">
-                        Visiting Time
-                      </h3>
-                    </div>
-                    <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
-                        Accept
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
-                        Reject
-                      </button>
-                    </div>
+                )}
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
                   </div>
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  <div>
-                    <div className="justify-center mb-2">
-                      <h2 className="text-lg font-semibold w-full text-center">
-                        Customer Name
-                      </h2>
-                      <h3 className="text-lg font-semibold w-full text-center">
-                        Visiting Time
-                      </h3>
-                    </div>
-                    <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
-                        Accept
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
-                        Reject
-                      </button>
-                    </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
                   </div>
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  <div>
-                    <div className="justify-center mb-2">
-                      <h2 className="text-lg font-semibold w-full text-center">
-                        Customer Name
-                      </h2>
-                      <h3 className="text-lg font-semibold w-full text-center">
-                        Visiting Time
-                      </h3>
-                    </div>
-                    <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
-                        Accept
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
-                        Reject
-                      </button>
-                    </div>
+                </div>
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
                   </div>
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  <div>
-                    <div className="justify-center mb-2">
-                      <h2 className="text-lg font-semibold w-full text-center">
-                        Customer Name
-                      </h2>
-                      <h3 className="text-lg font-semibold w-full text-center">
-                        Visiting Time
-                      </h3>
-                    </div>
-                    <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
-                        Accept
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
-                        Reject
-                      </button>
-                    </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
                   </div>
-                </li>
-                <li className="bg-white shadow-md rounded-lg p-4 mb-4">
-                  <div>
-                    <div className="justify-center mb-2">
-                      <h2 className="text-lg font-semibold w-full text-center">
-                        Customer Name
-                      </h2>
-                      <h3 className="text-lg font-semibold w-full text-center">
-                        Visiting Time
-                      </h3>
-                    </div>
-                    <div className="flex justify-between">
-                      <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
-                        Accept
-                      </button>
-                      <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
-                        Reject
-                      </button>
-                    </div>
+                </div>
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
                   </div>
-                </li>
-              </ul>
-            </div>
-          )}
-        </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
+                  </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
+                  </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </li>
+              <li className="bg-white shadow-md rounded-lg p-4 mb-4">
+                <div>
+                  <div className="justify-center mb-2">
+                    <h2 className="text-lg font-semibold w-full text-center">
+                      Customer Name
+                    </h2>
+                    <h3 className="text-lg font-semibold w-full text-center">
+                      Visiting Time
+                    </h3>
+                  </div>
+                  <div className="flex justify-between">
+                    <button className="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded">
+                      Accept
+                    </button>
+                    <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
-      <div className="flex justify-normal">
-        <div className="p-10 mx-2">
-          <UsageCard
-            title={"Total"}
-            percentage={100}
-            count={totalSeats}
-            color={"#38bdf8"}
-          />
-        </div>
-        <div className="align-middle p-6 mx-2 bg-slate-100">
-          <div className="flex justify-start my-4">
-            <div className="mx-2">
-              <HourPicker
-                label={"From"}
-                currentTime={fromHours}
-                timeSetter={handleSetFromTime}
-              />
+      <div className="flex ">
+        <div className="mt-1 mb-5 mx-5  rounded-lg lg:w-[1200px] sm:w-[600px] w-screen">
+          <div className="md:flex md:justify-evenly mb-16">
+            <div className="lg:flex lg:justify-evenly">
+              <div className="mx-2  flex justify-center">
+                <HourPicker
+                  label={"From"}
+                  currentTime={fromHours}
+                  timeSetter={handleSetFromTime}
+                />
+              </div>
+              <div className="mx-2 flex justify-center">
+                <HourPicker
+                  label={"To"}
+                  currentTime={toHours}
+                  timeSetter={handleSetToTime}
+                />
+              </div>
             </div>
-            <div className="mx-2">
-              <HourPicker
-                label={"To"}
-                currentTime={toHours}
-                timeSetter={handleSetToTime}
-              />
-            </div>
-            <div>
-              <BasicDatePicker date={date} setDate={handleSetDate} />
-            </div>
-            <div>
-              <button
-                className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-1 px-4 rounded m-4"
-                onClick={handleButtonClick}
-              >
-                Apply
-              </button>
+            <div className="lg:flex lg:justify-evenly">
+              <div className="mx-2 flex justify-center">
+                <BasicDatePicker date={date} setDate={handleSetDate} />
+              </div>
+              <div className="mx-2 flex justify-center">
+                <button
+                  className="bg-red-800 hover:bg-red-700 text-white font-semibold py-1 px-4 rounded mx-2 mt-[36px] "
+                  onClick={handleButtonClick}
+                >
+                  Apply
+                </button>
+              </div>
             </div>
           </div>
-          <div className="flex justify-between align-bottom mx-10">
-            <div className="mx-4">
+          <div className="sm:flex sm:justify-evenly flex-wrap my-4 mx-10">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[275px] ">
               <UsageCard
                 title={"Occupied"}
                 percentage={(occupiedSeats / totalSeats) * 100}
@@ -463,16 +463,20 @@ const Reservations = () => {
                 color={"#94a3b8"}
               />
             </div>
-            <div className="mx-4">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[275px]">
               <UsageCard
                 title={"Vacant"}
                 percentage={(vacantSeats / totalSeats) * 100}
                 count={vacantSeats}
                 color={"#84cc16"}
+                className="lg"
               />
             </div>
-            <div className="flex">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[275px]">
               <BasicCard count={17} />
+            </div>
+            <div>
+              {OutlinedCard()}
             </div>
           </div>
           <div className="flex justify-center">
@@ -485,7 +489,11 @@ const Reservations = () => {
           </div>
         </div>
       </div>
-      {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
+      <div >
+  {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
+</div>
+
+     
     </div>
   );
 };

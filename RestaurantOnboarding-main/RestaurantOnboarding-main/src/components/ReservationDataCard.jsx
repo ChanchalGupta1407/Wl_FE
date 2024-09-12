@@ -6,7 +6,7 @@ const UsageCard = ({ title, percentage, count, color }) => {
   const offset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="bg-white shadow-md rounded-lg p-4 w-64">
+    <div className="bg-white shadow-md rounded-lg p-4 w-64 border-[2px] border-red-800">
       <h2 className="text-xl font-bold mb-2">{title}</h2>
       <div className="relative flex justify-center items-center">
         <svg className="w-24 h-24">

@@ -27,7 +27,7 @@ const SittingChart = ({ checked }) => {
 
   return (
     <TableContainer component={Paper} sx={{ maxHeight: 400, overflow: "auto" }}>
-      <Table sx={{ minWidth: 650 }} aria-label="simple table">
+      <Table sx={{ minWidth: 300, maxWidth:500 }} aria-label="simple table">
         <TableHead>
           <TableRow>
             <TableCell align="center">Table</TableCell>

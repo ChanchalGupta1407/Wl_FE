@@ -7,15 +7,16 @@ import Typography from "@mui/material/Typography";
 
 export default function BasicCard({ count }) {
   return (
-    <Card className="w-64 rounded-2xl">
+    <Card className="w-64 border-[2px] border-red-800" sx={{borderRadius: "6px"}}>
       <CardContent>
-        <Typography variant="h5" component="div">
+        <Typography variant="h6" component="div" sx={{fontWeight: 700}}>
           Total Customers Visited
         </Typography>
         <Typography
-          variant="h4"
+          variant="h3"
           component="div"
-          className="text-center text-blue-500"
+          className="text-center text-blue-500 font-semibold"
+          sx={{fontWeight: 600}}
         >
           {count}
         </Typography>

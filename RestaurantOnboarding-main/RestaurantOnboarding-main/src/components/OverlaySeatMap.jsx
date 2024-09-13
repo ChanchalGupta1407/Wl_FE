@@ -15,10 +15,10 @@ const OverlaySeatMap = ({ onClose }) => {
       <div className="bg-white p-8 rounded shadow-lg">
         <h2 className="text-2xl font-bold mb-4">Seat Map</h2>
         <div className="flex justify-evenly m-4">
-          <div>
+          <div className="flex align-middle">
             <TableDropDown />
           </div>
-          <div>
+          <div >
             <AvailableCheckbox
               checked={checked}
               checkHandler={handleAvailableCheck}

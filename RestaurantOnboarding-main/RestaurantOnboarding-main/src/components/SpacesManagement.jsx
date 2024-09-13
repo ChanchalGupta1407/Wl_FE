@@ -3,21 +3,52 @@ import { Link, useOutletContext } from 'react-router-dom';
 import axios from '../axiosConfig';
 import { IoEyeOutline } from "react-icons/io5";
 
+
+const dummyData = [
+    {
+      imageUrl: 'https://picsum.photos/200',
+      spaceTitle: 'Space 1'
+    },
+    {
+      imageUrl: 'https://picsum.photos/200',
+      spaceTitle: 'Space 2'
+    },
+    {
+      imageUrl: 'https://picsum.photos/200',
+      spaceTitle: 'Space 3'
+    },
+    {
+      imageUrl: 'https://picsum.photos/200',
+      spaceTitle: 'Space 4'
+    },
+    {
+      imageUrl: 'https://picsum.photos/200',
+      spaceTitle: 'Space 5'
+    }
+  ];
+
+
 const SpacesManagement = () => {
     const[Space,setSpace]=useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const { open } = useOutletContext();
 
     const getspaces= ()=>{
-        axios.get("/api/restaurant/getSpace")
-            .then((response)=>{
-                setSpace(response.data.data);
-                console.log(response.data.data);
-        } )
-        .catch((error)=>{
-            console.log(error);
-        })
+        // axios.get("/api/restaurant/getSpace")
+        //     .then((response)=>{
+        //         setSpace(response.data.data);
+        //         console.log(response.data.data);
+        // } )
+        // .catch((error)=>{
+        //     console.log(error);
+        // })
+
+        setSpace(dummyData);
 }
+
+
+ 
+  
     useEffect(()=>{
         getspaces()
     },[]) ;

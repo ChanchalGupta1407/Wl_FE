@@ -1,6 +1,8 @@
 import  { useState } from "react";
 import { Dropdown } from 'primereact/dropdown';
-import {tableReservations} from "./../assets/dummydata"
+import {tableReservations} from "./../assets/dummydata";
+import 'primereact/resources/themes/saga-blue/theme.css';  // or any other theme
+import 'primereact/resources/primereact.min.css';
 
  const TableDropDown = () => {
     const [selectedTable, setSelectedtable] = useState(null);
@@ -9,10 +11,8 @@ import {tableReservations} from "./../assets/dummydata"
       }));
 
     return (
-        <div className="card flex justify-content-center">
             <Dropdown value={selectedTable} onChange={(e) => setSelectedtable(e.value)} options={tables} optionLabel="name" 
-                placeholder="Select a Table" className="w-full md:w-14rem" />
-        </div>
+                placeholder="Select a Table"/>
     )
 }
 

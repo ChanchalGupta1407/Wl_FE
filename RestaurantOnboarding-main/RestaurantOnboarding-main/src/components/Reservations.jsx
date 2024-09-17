@@ -17,7 +17,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-12T12:00:00Z",
     visiting_date: "2024-08-17T15:00:00Z",
-    time_slot: 1,
+    duration: 1,
     seats_reserved: 4,
     seats_left: 6,
     total_seats: 10,
@@ -32,7 +32,7 @@ const allReservations = [
     status: "PENDING",
     reservation_date: "2024-08-13T12:00:00Z",
     visiting_date: "2024-08-17T16:00:00Z",
-    time_slot: 2,
+    duration: 2,
     seats_reserved: 2,
     seats_left: 8,
     total_seats: 10,
@@ -47,7 +47,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-14T12:00:00Z",
     visiting_date: "2024-08-17T17:00:00Z",
-    time_slot: 3,
+    duration: 3,
     seats_reserved: 3,
     seats_left: 7,
     total_seats: 10,
@@ -62,7 +62,7 @@ const allReservations = [
     status: "PENDING",
     reservation_date: "2024-08-15T12:00:00Z",
     visiting_date: "2024-08-17T18:00:00Z",
-    time_slot: 1,
+    duration: 1,
     seats_reserved: 5,
     seats_left: 5,
     total_seats: 10,
@@ -77,7 +77,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-16T12:00:00Z",
     visiting_date: "2024-08-17T19:00:00Z",
-    time_slot: 2,
+    duration: 2,
     seats_reserved: 6,
     seats_left: 4,
     total_seats: 10,
@@ -92,7 +92,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-17T12:00:00Z",
     visiting_date: "2024-08-17T20:00:00Z",
-    time_slot: 3,
+    duration: 3,
     seats_reserved: 7,
     seats_left: 3,
     total_seats: 10,
@@ -107,7 +107,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-18T12:00:00Z",
     visiting_date: "2024-08-17T21:00:00Z",
-    time_slot: 1,
+    duration: 1,
     seats_reserved: 8,
     seats_left: 2,
     total_seats: 10,
@@ -122,7 +122,7 @@ const allReservations = [
     status: "PENDING",
     reservation_date: "2024-08-19T12:00:00Z",
     visiting_date: "2024-08-17T22:00:00Z",
-    time_slot: 2,
+    duration: 2,
     seats_reserved: 9,
     seats_left: 1,
     total_seats: 10,
@@ -137,7 +137,7 @@ const allReservations = [
     status: "PENDING",
     reservation_date: "2024-08-20T12:00:00Z",
     visiting_date: "2024-08-17T23:00:00Z",
-    time_slot: 3,
+    duration: 3,
     seats_reserved: 10,
     seats_left: 0,
     total_seats: 10,
@@ -152,7 +152,7 @@ const allReservations = [
     status: "ACCEPTED",
     reservation_date: "2024-08-21T12:00:00Z",
     visiting_date: "2024-08-17T24:00:00Z",
-    time_slot: 1,
+    duration: 1,
     seats_reserved: 1,
     seats_left: 9,
     total_seats: 10,
@@ -161,6 +161,8 @@ const allReservations = [
   },
 ];
 
+// const [allReservations, setAllReservations] = useState([]);
+
 const getCurrentDate = () => {
   const date = new Date();
   const year = date.getFullYear();
@@ -168,6 +170,19 @@ const getCurrentDate = () => {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 };
+
+// const fetchRestaurantData = async () => {
+//   try {
+//       const response = await axios.get('/api/reservations');
+//       setAllReservations(response.data);
+//   } catch (err) {
+//       console.log(err.message);
+//   }
+// };
+
+// useEffect(() => {
+//   fetchRestaurantData();
+// },[])
 
 const Reservations = () => {
   const notiCount = 4;
@@ -189,7 +204,7 @@ const Reservations = () => {
     const fromTimeStamp = new Date(reservation.visiting_date).getTime();
     const toTimeStamp =
       new Date(reservation.visiting_date).getTime() +
-      reservation.time_slot * 60 * 60 * 1000;
+      reservation.duration * 60 * 60 * 1000;
     console.log(fromTime);
     return (
       reservation.status === "ACCEPTED" &&

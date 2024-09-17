@@ -164,10 +164,10 @@ const allReservations = [
 const getCurrentDate = () => {
   const date = new Date();
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
-}
+};
 
 const Reservations = () => {
   const notiCount = 4;
@@ -253,8 +253,8 @@ const Reservations = () => {
   }, [triggerEffect]);
 
   return (
-    <div className="w-full h-full bg-gray-100">
-      <div className="sticky top-0 z-50 bg-white shadow-xl border-b-1s border-t-2 border-r-2 border-gray-400 pb-4 ">
+    <div className="w-full h-full bg-gray-100 ">
+      <div className="sticky top-0 z-50 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 ">
         <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
           Reservation Management
         </h2>
@@ -264,11 +264,15 @@ const Reservations = () => {
           <NotificationIcon notificationCount={notiCount} />
         </button>
         {showNotifications && (
-          <Notifications status={status} rejectHandler={handleReject} acceptHandler={handleAccept} />
+          <Notifications
+            status={status}
+            rejectHandler={handleReject}
+            acceptHandler={handleAccept}
+          />
         )}
       </div>
       <div className="flex justify-center ">
-        <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto m-2 bg-white ">
+        <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
           <div className="md:flex md:justify-evenly mb-16 bg-white rounded-lg align-middle mt-6">
             <div className="lg:flex lg:justify-evenly">
               <div className="mx-2 flex justify-center">
@@ -301,7 +305,7 @@ const Reservations = () => {
             </div>
           </div>
           <div className="sm:flex sm:justify-evenly flex-wrap my-4 mx-10 mb-7">
-            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[256px] shadow-2xl transition-transform transform hover:scale-105">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px]  transition-transform transform hover:scale-105">
               <UsageCard
                 title={"Occupied"}
                 percentage={(occupiedSeats / totalSeats) * 100}
@@ -309,7 +313,7 @@ const Reservations = () => {
                 color={"#94a3b8"}
               />
             </div>
-            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[275px] shadow-2xl transition-transform transform hover:scale-105">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
               <UsageCard
                 title={"Vacant"}
                 percentage={(vacantSeats / totalSeats) * 100}
@@ -318,21 +322,18 @@ const Reservations = () => {
                 className="lg"
               />
             </div>
-            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] w-[275px] shadow-2xl transition-transform transform hover:scale-105">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
               <BasicCard count={17} />
             </div>
-            <div className="mx-4 my-4 flex lg:w-[256px] sm:w-[225px] w-[275px] shadow-2xl transition-transform transform hover:scale-105" >
-            <SeatManagementCard  clickHandler={handleDetailsClick}/>
+            <div className="mx-4 my-4 flex lg:w-[256px] sm:w-[225px] w-[256px] md:w-[200px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
+              <SeatManagementCard clickHandler={handleDetailsClick} />
             </div>
           </div>
-          
         </div>
       </div>
-      <div >
-  {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
-</div>
-
-     
+      <div>
+        {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
+      </div>
     </div>
   );
 };

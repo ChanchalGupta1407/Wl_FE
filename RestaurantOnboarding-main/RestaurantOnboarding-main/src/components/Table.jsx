@@ -7,21 +7,20 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Box } from "@mui/material";
-import { tableReservations } from "./../assets/dummydata";
+import { tableReservations } from "../assets/dummyData";
 
-function createData(table, seatCount, isReserved, peopleCount) {
-  return { table, seatCount, isReserved, peopleCount };
+function createData(tableNumber, totalSeats, status) {
+  return { tableNumber, totalSeats, status};
 }
 
 const SittingChart = ({ checked }) => {
   const rowData = tableReservations
-    .filter((table) => !checked || table.isReserved === false)
+    .filter((table) => !checked || table.status === "AVAILABLE")
     .map((table) => {
       return createData(
         table.tableNumber,
-        table.seatingCapacity,
-        table.isReserved,
-        table.peopleCount
+        table.totalSeats,
+        table.status,
       );
     });
 
@@ -33,17 +32,16 @@ const SittingChart = ({ checked }) => {
             <TableCell align="center">Table</TableCell>
             <TableCell align="center">Availability</TableCell>
             <TableCell align="center">Seat Count</TableCell>
-            <TableCell align="center">Seat Reserved</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {rowData.map((row) => (
             <TableRow
-              key={row.table}
+              key={row.tableNumber}
               sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
             >
               <TableCell component="th" scope="row" align="center">
-                {row.table}
+                {row.tableNumber}
               </TableCell>
               <TableCell align="center">
                 <Box
@@ -53,13 +51,12 @@ const SittingChart = ({ checked }) => {
                     width: 14,
                     height: 14,
                     borderRadius: "50%",
-                    bgcolor: row.isReserved ? "red" : "green",
+                    bgcolor: row.status === "NOT AVAILABLE" ? "red" : "green",
                     mr: 1,
                   }}
                 />
               </TableCell>
-              <TableCell align="center">{row.seatCount}</TableCell>
-              <TableCell align="center">{row.peopleCount}</TableCell>
+              <TableCell align="center">{row.totalSeats}</TableCell>
             </TableRow>
           ))}
         </TableBody>

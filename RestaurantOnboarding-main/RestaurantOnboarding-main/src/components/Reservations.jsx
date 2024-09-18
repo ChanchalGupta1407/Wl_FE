@@ -320,7 +320,7 @@ const Reservations = () => {
             </div>
           </div>
           <div className="sm:flex sm:justify-evenly flex-wrap my-4 mx-10 mb-7">
-            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px]  transition-transform transform hover:scale-105">
+            <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105">
               <UsageCard
                 title={"Occupied"}
                 percentage={(occupiedSeats / totalSeats) * 100}

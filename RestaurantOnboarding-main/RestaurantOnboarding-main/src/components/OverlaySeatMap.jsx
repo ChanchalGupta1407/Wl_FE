@@ -7,7 +7,7 @@ import AvailableCheckbox from "./AvailableTableCheckbox";
 const OverlaySeatMap = ({ onClose }) => {
   const [checked, setChecked] = useState(false);
 
-  const handleAvailableCheck = (ifCheck) => {
+  const handleAvailableCheck = () => {
     setChecked(!checked);
   };
   return (

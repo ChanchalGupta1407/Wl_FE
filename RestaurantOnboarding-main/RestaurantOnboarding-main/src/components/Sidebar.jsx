@@ -7,6 +7,7 @@ import { TbSpaces } from "react-icons/tb";
 import { FaCircleUser } from "react-icons/fa6";
 import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
+import { SiTablecheck } from "react-icons/si";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -28,6 +29,11 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/restaurant_manager/profile",
     },
     {
+      title: "Tables",
+      icon: <SiTablecheck />,
+      path: "/restaurant_manager/tableManagement",
+    },
+    {
       title: "Menu",
       icon: <BiSolidFoodMenu />,
       path: "/restaurant_manager/menu",
@@ -43,6 +49,7 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
+    
   ];
 
   const Logout = [

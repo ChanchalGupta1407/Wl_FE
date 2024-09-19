@@ -18,7 +18,7 @@ import Profile from './components/Profile';
 import SpaceDetails from './components/SpaceDetails';
 import Admin from './components/Admin';
 import Reservations from './components/Reservations';
-import Tables from './components/Tables';
+import Tables from './pages/Tables';
 
 const App = () => {
     return (

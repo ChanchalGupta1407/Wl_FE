@@ -1,6 +1,6 @@
 import  { useState } from "react";
 import { Dropdown } from 'primereact/dropdown';
-import {tableReservations} from "./../assets/dummyData";
+import {tableReservations} from "../../public/dummydata";
 import 'primereact/resources/themes/saga-blue/theme.css';  // or any other theme
 import 'primereact/resources/primereact.min.css';
 

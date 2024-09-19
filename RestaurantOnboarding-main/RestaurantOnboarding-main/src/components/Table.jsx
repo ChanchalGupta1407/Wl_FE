@@ -7,7 +7,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Box } from "@mui/material";
-import { tableReservations } from "../assets/dummyData";
+import { tableReservations } from "../../public/dummydata";
 
 function createData(tableNumber, totalSeats, status) {
   return { tableNumber, totalSeats, status};

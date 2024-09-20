@@ -13,7 +13,7 @@ const ReservationCard = () => {
                   <span className='font-semibold text-black'> Table :</span> 21
                 </div>
                 <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Pax :</span> 6
+                  <span className='font-semibold text-black'> Persons :</span> 6
                 </div>
                 <div className='text-gray-800'>
                   <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm

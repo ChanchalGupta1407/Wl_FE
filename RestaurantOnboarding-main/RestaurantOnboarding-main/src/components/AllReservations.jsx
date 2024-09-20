@@ -30,8 +30,8 @@ const AllReservations = ({ handleSeeReservations }) => {
   
 
   return (
-    <div className="flex justify-center mx-28">
-      <div className="bg-white">
+    <div className="flex justify-center mx-28 -mt-3 mb-14 ">
+      <div className="bg-white rounded-xl">
         <div className="flex justify-start m-6 text-md font-[600] text-red-800 hover:underline hover:cursor-pointer" onClick={handleSeeReservations}>
         &lt; Back
       </div>
@@ -62,7 +62,7 @@ const AllReservations = ({ handleSeeReservations }) => {
       </div>
       <div className="m-10 flex flex-wrap justify-evenly">
 
-{Array.from({ length: 50 }).map((_, index) => (
+{Array.from({ length: 20 }).map((_, index) => (
     <div key={index}>
       <ReservationCard/>
     </div>

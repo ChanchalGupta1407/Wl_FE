@@ -28,9 +28,9 @@ const AdminDashboard = () => {
     // }, [navigate]);
 
     return (
-        <div className='h-screen flex'>
+        <div className='flex '>
             <Sidebar open={open} setOpen={setOpen} />
-            <div className="flex-1 overflow-x-hidden overflow-y-auto">
+            <div className="flex-1 ">
                 <Outlet context={{ open }} />
             </div>
         </div>

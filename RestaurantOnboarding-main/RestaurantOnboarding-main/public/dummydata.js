@@ -228,3 +228,10 @@ export const allReservations = [
     updated_at: "2024-08-21T12:00:00Z",
   },
 ];
+
+export const resevationsDropdownOptions = [
+  { value: 'ACCEPTED', label: 'Accepted' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'PENDING', label: 'Pending' },
+
+]

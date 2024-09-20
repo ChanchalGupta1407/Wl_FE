@@ -60,8 +60,8 @@ const Reservations = () => {
   };
 
   return (
-    <div className="w-full h-full bg-gray-100 ">
-      <div className="sticky top-0 z-50 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 ">
+    <div className="w-full h-full min-h-screen bg-gray-100 ">
+      <div className="sticky top-0 z-50 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 z-">
         <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
           Reservation Management
         </h2>

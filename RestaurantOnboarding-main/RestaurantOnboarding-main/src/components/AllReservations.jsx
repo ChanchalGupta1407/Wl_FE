@@ -1,10 +1,75 @@
-import React from "react";
+import React, { useState } from "react";
+import { getCurrentDate } from "../helperFunctions";
+import BasicDatePicker from "./DatePicker";
+import Select from 'react-select'
+import { resevationsDropdownOptions } from "../../public/dummydata";
+import { Height } from "@material-ui/icons";
+import ReservationCard from "./ReservationCard";
 
 const AllReservations = ({ handleSeeReservations }) => {
+  const [fromDate, setFromDate] = useState(getCurrentDate());
+  const [toDate, setToDate] = useState(getCurrentDate());
+
+  const handleFromDate = (date) => {
+    setFromDate(date);
+  }
+
+  const handleToDate = (date) => {
+    setToDate(date);
+  }
+
+  const customStyles = {
+    control: (provided) => ({
+      ...provided,
+      height: '34px',
+      minHeight: '34px',
+      marginTop: '5px',
+    }),
+  };
+
+  
+
   return (
-    <div>
-      All Reservations
-      <buttton onClick={handleSeeReservations}>click</buttton>
+    <div className="flex justify-center mx-28">
+      <div className="bg-white">
+        <div className="flex justify-start m-6 text-md font-[600] text-red-800 hover:underline hover:cursor-pointer" onClick={handleSeeReservations}>
+        &lt; Back
+      </div>
+      <div className="  flex justify-center">
+        <div className="flex justify-evenly ">
+          <div className="m-8 flex flex-col ">
+            <div className="text-red-800 font-bold">From</div>
+            <div className="z-20 -mt-8">
+              <BasicDatePicker date={fromDate} setDate={handleFromDate} />
+            </div>
+          </div>
+          <div className="m-8 flex flex-col">
+            <div className="text-red-800 font-bold">To</div>
+            <div className="z-20 -mt-8">
+              <BasicDatePicker date={toDate} setDate={handleToDate} />
+            </div>
+          </div>
+          <div className="m-8 flex flex-col">
+            <div className="text-red-800 font-bold">Status</div>
+            <div className="w-40 z-20">
+              <Select options={resevationsDropdownOptions}  styles={customStyles} />
+            </div>
+          </div>
+        </div>
+        <div>
+
+        </div>
+      </div>
+      <div className="m-10 flex flex-wrap justify-evenly">
+
+{Array.from({ length: 50 }).map((_, index) => (
+    <div key={index}>
+      <ReservationCard/>
+    </div>
+  ))}
+      </div>
+      </div>
+      
     </div>
   );
 };

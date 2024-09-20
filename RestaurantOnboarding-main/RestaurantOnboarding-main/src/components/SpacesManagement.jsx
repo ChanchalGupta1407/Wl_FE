@@ -64,7 +64,7 @@ const SpacesManagement = () => {
 
     console.log(filteredSpace);
     return (
-        <div className='w-full '>
+        <div className='w-full min-h-screen'>
             <div className='sticky top-0 z-50 bg-white shadow-xl bg-white border-b-2 border-t-2 border-r-2 border-gray-400'>
                 <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">Space Management</h2>
                 <div className={`flex justify-between item-center  ${open ? 'px-[4.1vw]' : 'pl-[1.2vw] pr-[2.3vw]' } `}>

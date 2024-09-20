@@ -5,14 +5,9 @@ import UsageCard from "./ReservationDataCard";
 import BasicCard from "./BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../public/dummydata";
+import { getCurrentDate } from "../helperFunctions";
 
-const getCurrentDate = () => {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+
 
 const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
   const [fromHours, setFromHours] = useState("00:00");
@@ -97,7 +92,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
             </div>
             <div className="mx-2 flex justify-center">
               <button
-                className="bg-red-800 hover:bg-red-700 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px] "
+                className="bg-red-800 hover:bg-red-700 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
                 onClick={handleButtonClick}
               >
                 Apply

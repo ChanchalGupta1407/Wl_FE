@@ -58,14 +58,14 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex border-r-2  h-full bg-red-900 ${
+      className={`flex border-r-2 h-auto bg-red-900 ${
         open ? "transition-all duration-300 ease-in-out" : ""
       }`}
     >
       <div
         className={`${
           open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-        } h-screen p-5 pt-8 relative duration-300 transition-all ease-in-out `}
+        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out `}
       >
         <img
           src={`${

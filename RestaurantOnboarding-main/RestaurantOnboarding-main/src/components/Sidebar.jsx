@@ -49,7 +49,6 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
-    
   ];
 
   const Logout = [
@@ -58,7 +57,7 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex border-r-2 h-auto bg-red-900 ${
+      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full bg-red-900 ${
         open ? "transition-all duration-300 ease-in-out" : ""
       }`}
     >

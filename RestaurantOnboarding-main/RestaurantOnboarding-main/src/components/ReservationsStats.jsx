@@ -61,7 +61,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
   }, [triggerEffect]);
 
   return (
-    <div className="flex justify-center ">
+    <div className="flex justify-center">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
         <div
           className="float-right p-3 text-md font-[600] text-red-800 hover:underline hover:cursor-pointer"
@@ -69,16 +69,16 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
         >
           See All Reservations &gt;
         </div>
-        <div className="md:flex md:justify-between mb-16 align-middle mt-6">
-          <div className="lg:flex lg:justify-evenly ml-20">
-            <div className="mx-2 flex justify-center">
+        <div className="md:flex md:justify-between justify-center md:mx-10 mb-16 align-middle mt-14">
+          <div className="lg:flex lg:justify-evenly">
+            <div className="flex justify-center mx-2">
               <HourPicker
                 label={"From"}
                 currentTime={fromHours}
                 timeSetter={handleSetFromTime}
               />
             </div>
-            <div className="mx-2 flex justify-center">
+            <div className="flex justify-center mx-2">
               <HourPicker
                 label={"To"}
                 currentTime={toHours}
@@ -86,7 +86,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
               />
             </div>
           </div>
-          <div className="lg:flex lg:justify-evenly mr-20">
+          <div className="lg:flex lg:justify-evenly ">
             <div className="mx-2 flex justify-center">
               <BasicDatePicker date={date} setDate={handleSetDate} />
             </div>

@@ -2,7 +2,7 @@ import React from 'react'
 
 const Notifications = ({ status, rejectHandler, acceptHandler }) => {
   return (
-    <div className="absolute right-3 mt-20 w-[45vh] bg-white shadow-lg border border-gray-300  rounded-lg p-4 z-20 max-h-[75vh] overflow-y-auto">
+    <div className="absolute right-0 sm:right-3 mt-20 sm:w-[45vh] w-[30vh] bg-white shadow-lg border border-gray-300  rounded-lg p-4  max-h-[75vh] overflow-y-auto z-40">
       <ul>
         <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
           {status ? (

@@ -1,341 +1,118 @@
-import React from 'react'
+import NotificationItem from "./NotificationItem";
 
-const Notifications = ({ status, rejectHandler, acceptHandler }) => {
+const Notifications = () => {
+  const notifications = [
+    {
+      name: 'Joey Tribbiani',
+      table: 21,
+      persons: 6,
+      time: '11:00 am - 03:00 pm',
+      date: 26,
+      month: 'Feb',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Rachel Green',
+      table: 15,
+      persons: 4,
+      time: '12:00 pm - 02:00 pm',
+      date: 14,
+      month: 'Mar',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Monica Geller',
+      table: 8,
+      persons: 2,
+      time: '01:00 pm - 03:00 pm',
+      date: 5,
+      month: 'Apr',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Chandler Bing',
+      table: 12,
+      persons: 3,
+      time: '02:00 pm - 04:00 pm',
+      date: 19,
+      month: 'May',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Phoebe Buffay',
+      table: 9,
+      persons: 5,
+      time: '10:00 am - 12:00 pm',
+      date: 22,
+      month: 'Jun',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Ross Geller',
+      table: 3,
+      persons: 2,
+      time: '03:00 pm - 05:00 pm',
+      date: 7,
+      month: 'Jul',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Janice Hosenstein',
+      table: 18,
+      persons: 4,
+      time: '11:30 am - 01:30 pm',
+      date: 11,
+      month: 'Aug',
+      imgSrc:'./../../public/profile-user.png',
+    },
+    {
+      name: 'Gunther',
+      table: 6,
+      persons: 1,
+      time: '09:00 am - 11:00 am',
+      date: 30,
+      month: 'Sep',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Mike Hannigan',
+      table: 10,
+      persons: 3,
+      time: '12:30 pm - 02:30 pm',
+      date: 15,
+      month: 'Oct',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Emily Waltham',
+      table: 5,
+      persons: 2,
+      time: '01:30 pm - 03:30 pm',
+      date: 20,
+      month: 'Nov',
+      imgSrc: './../../public/profile-user.png',
+    },
+    {
+      name: 'Richard Burke',
+      table: 7,
+      persons: 2,
+      time: '02:30 pm - 04:30 pm',
+      date: 25,
+      month: 'Dec',
+      imgSrc: './../../public/profile-user.png',
+    },
+];
+
+
   return (
-    <div className="absolute right-0 sm:right-3 mt-20 sm:w-[45vh] w-[30vh] bg-white shadow-lg border border-gray-300  rounded-lg p-4  max-h-[75vh] overflow-y-auto z-40">
+    <div className="absolute right-0 sm:right-3 mt-20 sm:w-[45vh] w-[30vh] bg-white shadow-lg border border-gray-300 rounded-lg p-4 max-h-[75vh] overflow-y-auto z-40">
       <ul>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          {status ? (
-            <div className="text-center text-lg font-semibold">
-              {status}
-            </div>
-          ) : (
-            <><div className='flex justify-between'>
-              <div>
-                <div className='flex justify-start'>
-                  <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                  <div className='ml-4 font-semibold '>Joey Tribanni</div>
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Table :</span> 21
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Pax :</span> 6
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-                </div>
-              </div>
-              <div className="flex flex-col h-[70%] justify-around align-middle">
-                <div>
-                  <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                    26
-                  </div>
-                  <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                    feb
-                  </div>
-                </div>
-              </div>
-            </div>
-              <div className='flex justify-end mt-3 '>
-                <div className="flex justify-between space-x-2">
-                  <button
-                    className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                    onClick={acceptHandler}
-                  >
-                    ✓
-                  </button>
-                  <button
-                    className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                    onClick={rejectHandler}
-                  >
-                    ✗
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-         
-            <><div className='flex justify-between'>
-              <div>
-                <div className='flex justify-start'>
-                  <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                  <div className='ml-4 font-semibold '>Joey Tribanni</div>
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Table :</span> 21
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Pax :</span> 6
-                </div>
-                <div className='text-gray-800'>
-                  <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-                </div>
-              </div>
-              <div className="flex flex-col h-[70%] justify-around align-middle">
-                <div>
-                  <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                    26
-                  </div>
-                  <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                    feb
-                  </div>
-                </div>
-              </div>
-            </div>
-              <div className='flex justify-end mt-3 '>
-                <div className="flex justify-between space-x-2">
-                  <button
-                    className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                    onClick={acceptHandler}
-                  >
-                    ✓
-                  </button>
-                  <button
-                    className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                    onClick={rejectHandler}
-                  >
-                    ✗
-                  </button>
-                </div>
-              </div>
-            </>
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          <div className='flex justify-between'>
-            <div>
-              <div className='flex justify-start'>
-                <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                <div className='ml-4 font-semibold '>Joey Tribanni</div>
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Table :</span> 21
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Pax :</span> 6
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-              </div>
-            </div>
-            <div className="flex flex-col h-[70%] justify-around align-middle">
-              <div>
-                <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                  26
-                </div>
-                <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                  feb
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex justify-end mt-3 '>
-            <div className="flex justify-between space-x-2">
-              <button
-                className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                onClick={acceptHandler}
-              >
-                ✓
-              </button>
-              <button
-                className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                onClick={rejectHandler}
-              >
-                ✗
-              </button>
-            </div>
-          </div>
-
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          <div className='flex justify-between'>
-            <div>
-              <div className='flex justify-start'>
-                <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                <div className='ml-4 font-semibold '>Joey Tribanni</div>
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Table :</span> 21
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Pax :</span> 6
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-              </div>
-            </div>
-            <div className="flex flex-col h-[70%] justify-around align-middle">
-              <div>
-                <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                  26
-                </div>
-                <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                  feb
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex justify-end mt-3 '>
-            <div className="flex justify-between space-x-2">
-              <button
-                className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                onClick={acceptHandler}
-              >
-                ✓
-              </button>
-              <button
-                className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                onClick={rejectHandler}
-              >
-                ✗
-              </button>
-            </div>
-          </div>
-
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          <div className='flex justify-between'>
-            <div>
-              <div className='flex justify-start'>
-                <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                <div className='ml-4 font-semibold '>Joey Tribanni</div>
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Table :</span> 21
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Pax :</span> 6
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-              </div>
-            </div>
-            <div className="flex flex-col h-[70%] justify-around align-middle">
-              <div>
-                <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                  26
-                </div>
-                <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                  feb
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex justify-end mt-3 '>
-            <div className="flex justify-between space-x-2">
-              <button
-                className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                onClick={acceptHandler}
-              >
-                ✓
-              </button>
-              <button
-                className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                onClick={rejectHandler}
-              >
-                ✗
-              </button>
-            </div>
-          </div>
-
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          <div className='flex justify-between'>
-            <div>
-              <div className='flex justify-start'>
-                <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                <div className='ml-4 font-semibold '>Joey Tribanni</div>
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Table :</span> 21
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Pax :</span> 6
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-              </div>
-            </div>
-            <div className="flex flex-col h-[70%] justify-around align-middle">
-              <div>
-                <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                  26
-                </div>
-                <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                  feb
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex justify-end mt-3 '>
-            <div className="flex justify-between space-x-2">
-              <button
-                className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                onClick={acceptHandler}
-              >
-                ✓
-              </button>
-              <button
-                className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                onClick={rejectHandler}
-              >
-                ✗
-              </button>
-            </div>
-          </div>
-
-        </li>
-        <li className="bg-gray-100 shadow-md rounded-lg p-4 mb-4">
-          <div className='flex justify-between'>
-            <div>
-              <div className='flex justify-start'>
-                <div className='border-2 border-black rounded-[50%] w-8 h-auto mb-2'><img src="./../../public/profile-user.png" /></div>
-                <div className='ml-4 font-semibold '>Joey Tribanni</div>
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Table :</span> 21
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Pax :</span> 6
-              </div>
-              <div className='text-gray-800'>
-                <span className='font-semibold text-black'> Time :</span> 11:00 am - 03:00 pm
-              </div>
-            </div>
-            <div className="flex flex-col h-[70%] justify-around align-middle">
-              <div>
-                <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
-                  26
-                </div>
-                <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
-                  feb
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex justify-end mt-3 '>
-            <div className="flex justify-between space-x-2">
-              <button
-                className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
-                onClick={acceptHandler}
-              >
-                ✓
-              </button>
-              <button
-                className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
-                onClick={rejectHandler}
-              >
-                ✗
-              </button>
-            </div>
-          </div>
-
-        </li>
+        {notifications.map((notification, index) => (
+          <NotificationItem key={index} {...notification} />
+        ))}
       </ul>
     </div>
-  )
-}
+  );
+};
 
 export default Notifications;

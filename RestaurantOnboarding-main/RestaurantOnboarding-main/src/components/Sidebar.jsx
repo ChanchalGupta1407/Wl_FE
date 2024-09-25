@@ -8,7 +8,6 @@ import { FaCircleUser } from "react-icons/fa6";
 import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
-import { Menus } from "../../public/dummydata";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -21,7 +20,36 @@ const Sidebar = ({ open, setOpen }) => {
     }
   };
 
- 
+  const Menus = [
+    { title: "Dashboard", icon: <IoHome/>, path: "/restaurant_manager" },
+    {
+      title: "Profile",
+      icon: <FaCircleUser />,
+      gap: true,
+      path: "/restaurant_manager/profile",
+    },
+    {
+      title: "Tables",
+      icon: <SiTablecheck />,
+      path: "/restaurant_manager/tableManagement",
+    },
+    {
+      title: "Menu",
+      icon: <BiSolidFoodMenu />,
+      path: "/restaurant_manager/menu",
+    },
+    {
+      title: "Amenity",
+      icon: <BiSolidCool />,
+      path: "/restaurant_manager/amenity",
+    },
+    { title: "Space", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    {
+      title: "Reservations",
+      icon: <IoCalendarSharp />,
+      path: "/restaurant_manager/reservations",
+    },
+  ];
 
   const Logout = [
     { title: "Logout", icon: <CiLogout />, gap: true, path: "/admin" },

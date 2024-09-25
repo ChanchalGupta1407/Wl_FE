@@ -1,3 +1,9 @@
+import { BiSolidCool, BiSolidFoodMenu } from "react-icons/bi";
+import { FaCircleUser } from "react-icons/fa6";
+import { IoCalendarSharp, IoHome } from "react-icons/io5";
+import { SiTablecheck } from "react-icons/si";
+import { TbSpaces } from "react-icons/tb";
+
 export const tableReservations = [
   {
     tableNumber: 1,
@@ -337,3 +343,4 @@ export   const notifications = [
     imgSrc: './../../public/profile-user.png',
   },
 ];
+

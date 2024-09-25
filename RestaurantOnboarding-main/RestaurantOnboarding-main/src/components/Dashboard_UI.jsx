@@ -1,7 +1,11 @@
 import React from "react";
-import { FcSalesPerformance } from "react-icons/fc";
-import { FaBoxOpen } from "react-icons/fa";
-import { FaStar } from "react-icons/fa";
+// import { FcSalesPerformance } from "react-icons/fc";
+// import { FaBoxOpen } from "react-icons/fa";
+// import { FaStar } from "react-icons/fa";
+import { FcDatabase } from "react-icons/fc";
+import { FcAcceptDatabase } from "react-icons/fc";
+import { FcDeleteDatabase } from "react-icons/fc";
+import { FaLayerGroup } from "react-icons/fa";
 import { FaArrowDown } from "react-icons/fa";
 import { FaArrowUp } from "react-icons/fa";
 import { Line, Bar } from "react-chartjs-2";
@@ -29,31 +33,31 @@ ChartJS.register(
   PointElement // Register PointElement for handling point elements
 );
 function Dashboard_UI() {
-  const lineChartData = {
-    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
-    datasets: [
-      {
-        label: "Sales Over Time",
-        data: [30, 45, 70, 85, 120, 130, 150],
-        borderColor: "rgba(53,162,235,1)",
-        backgroundColor: "rgba(53,162,235,0.2)",
-        fill: true,
-      },
-    ],
-  };
+  // const lineChartData = {
+  //   labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+  //   datasets: [
+  //     {
+  //       label: "Sales Over Time",
+  //       data: [30, 45, 70, 85, 120, 130, 150],
+  //       borderColor: "rgba(53,162,235,1)",
+  //       backgroundColor: "rgba(53,162,235,0.2)",
+  //       fill: true,
+  //     },
+  //   ],
+  // };
 
-  const barChartData = {
-    labels: ["Appetizers", "Main Course", "Desserts", "Drinks"],
-    datasets: [
-      {
-        label: "Sales by Category",
-        data: [150, 200, 120, 80],
-        backgroundColor: "rgba(255,99,132,0.2)",
-        borderColor: "rgba(255,99,132,1)",
-        borderWidth: 1,
-      },
-    ],
-  };
+  // const barChartData = {
+  //   labels: ["Appetizers", "Main Course", "Desserts", "Drinks"],
+  //   datasets: [
+  //     {
+  //       label: "Sales by Category",
+  //       data: [150, 200, 120, 80],
+  //       backgroundColor: "rgba(255,99,132,0.2)",
+  //       borderColor: "rgba(255,99,132,1)",
+  //       borderWidth: 1,
+  //     },
+  //   ],
+  // };
 
   const monthlyRevenueData = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
@@ -68,48 +72,62 @@ function Dashboard_UI() {
     ],
   };
 
-  const trending_orders = [
-    {
-      src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-5.c53dd95c.jpg",
-      title: "Meat Stew",
-      price: "$25.00",
-      orders: "15",
-      income: "$175",
-    },
-    {
-      src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-2.e470ce78.jpg",
-      title: "Pancake",
-      price: "$50.00",
-      orders: "75",
-      income: "$275",
-    },
-    {
-      src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-4.c872fffa.jpg",
-      title: "Burger",
-      price: "$45.00",
-      orders: "85",
-      income: "$575",
-    },
-    {
-      src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-3.50d620d7.jpg",
-      title: "Saled",
-      price: "$85.00",
-      orders: "175",
-      income: "$775",
-    },
-  ];
+  // const trending_orders = [
+  //   {
+  //     src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-5.c53dd95c.jpg",
+  //     title: "Meat Stew",
+  //     price: "$25.00",
+  //     orders: "15",
+  //     income: "$175",
+  //   },
+  //   {
+  //     src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-2.e470ce78.jpg",
+  //     title: "Pancake",
+  //     price: "$50.00",
+  //     orders: "75",
+  //     income: "$275",
+  //   },
+  //   {
+  //     src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-4.c872fffa.jpg",
+  //     title: "Burger",
+  //     price: "$45.00",
+  //     orders: "85",
+  //     income: "$575",
+  //   },
+  //   {
+  //     src: "http://metropolitanhost.com/themes/themeforest/react/costic/static/media/food-3.50d620d7.jpg",
+  //     title: "Saled",
+  //     price: "$85.00",
+  //     orders: "175",
+  //     income: "$775",
+  //   },
+  // ];
   return (
     <div className="p-6 bg-gray-100 min-h-screen min-[320px]:ml-auto lg:ml-10">
       <RestaurantTimings />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
         <div className="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 bg-black text-white rounded-full flex items-center justify-center text-2xl mr-4">
-              <FcSalesPerformance />
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+              <FcDatabase size="50px" />
             </div>
             <div>
-              <h3 className="text-gray-600 text-sm">Total Sales</h3>
+              <h3 className="text-gray-600 text-sm">Total Reservations </h3>
               <p className="text-2xl font-semibold">$12,345</p>
+            </div>
+          </div>
+          <div className="text-3xl ">
+              <FaLayerGroup />
+            </div>
+        </div>
+        <div className="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between">
+          <div className="flex items-center">
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+              <FcAcceptDatabase size="50px" />
+            </div>
+            <div>
+              <h3 className="text-gray-600 text-sm">Approved Reservations </h3>
+              <p className="text-2xl font-semibold">234</p>
             </div>
           </div>
           <div className="text-green-700 text-3xl">
@@ -118,50 +136,39 @@ function Dashboard_UI() {
         </div>
         <div className="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 bg-red-800 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-              <FaBoxOpen />
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+              <FcDeleteDatabase size="50px" />
             </div>
             <div>
-              <h3 className="text-gray-600 text-sm">New Orders</h3>
-              <p className="text-2xl font-semibold">234</p>
+              <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
+              <p className="text-2xl font-semibold">12</p>
             </div>
           </div>
           <div className="text-red-900 text-3xl">
             <FaArrowDown />
           </div>
         </div>
-        <div className="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between">
-          <div className="flex items-center">
-            <div className="w-14 h-14 bg-blue-700 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-              <FaStar />
-            </div>
-            <div>
-              <h3 className="text-gray-600 text-sm">Pending Reviews</h3>
-              <p className="text-2xl font-semibold">12</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Sales Chart */}
-      <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+      {/* <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
         <h2 className="text-gray-600 text-lg font-semibold mb-4">
           Sales Over Time
         </h2>
         <div className="h-72">
           <Line data={lineChartData} />
         </div>
-      </div>
+      </div> */}
 
       {/* Sales by Category */}
-      <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+      {/* <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
         <h2 className="text-gray-600 text-lg font-semibold mb-4">
           Sales by Category
         </h2>
         <div className="h-72">
           <Bar data={barChartData} />
         </div>
-      </div>
+      </div> */}
 
       {/* Monthly Revenue */}
       <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
@@ -174,7 +181,7 @@ function Dashboard_UI() {
       </div>
 
       {/* Trending Orders */}
-      <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
+      {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
         <h2 className="text-gray-600 text-lg font-semibold mb-1 mt-3 pb-5 border-b-2">
           Trending Orders
         </h2>
@@ -212,7 +219,7 @@ function Dashboard_UI() {
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

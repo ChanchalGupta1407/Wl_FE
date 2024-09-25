@@ -60,7 +60,7 @@ const Profile = () => {
           <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
 
             
-            <div className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold" style={{ color: '#808080' }}>
+            <div className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer" style={{ color: '#808080' }}>
               <div>
               <div className=" flex justify-center">
             <TbCameraUp size="30px" color="gray" />
@@ -78,14 +78,13 @@ const Profile = () => {
             <div className="space-y-5">
               <div>
                 <label className="text-sm font-medium text-gray-600">
-                  Name
+                  Restaurant Name
                 </label>
                 <input
                   type="text"
-                  name="name"
+                  name="restaurantName"
                   value={restaurantData.name}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
                   className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                     }`}
@@ -100,7 +99,6 @@ const Profile = () => {
                   name="email"
                   value={restaurantData.email}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
                   className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                     }`}
@@ -108,14 +106,13 @@ const Profile = () => {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-600">
-                  Restaurant Name
+                  Date
                 </label>
                 <input
                   type="text"
-                  name="restaurant_name"
+                  name="date"
                   value={restaurantData.restaurant_name}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
                   className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                     }`}
@@ -132,7 +129,20 @@ const Profile = () => {
                   name="address"
                   value={restaurantData.address}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
+                />
+              </div>
+              <div>
+              <label className="text-sm font-medium text-gray-600">
+                  Contact No.
+                </label>
+                <input
+                  type="text"
+                  name="contactNo"
+                  value={restaurantData.address}
+                  onChange={handleInputChange}
                   className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                     }`}
@@ -148,7 +158,6 @@ const Profile = () => {
                     name="opening_time"
                     value={restaurantData.opening_time}
                     onChange={handleInputChange}
-                    disabled={!isEditing}
                     className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                       } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                       }`}
@@ -163,22 +172,21 @@ const Profile = () => {
                     name="closing_time"
                     value={restaurantData.closing_time}
                     onChange={handleInputChange}
-                    disabled={!isEditing}
                     className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                       } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                       }`}
                   />
                 </div>
               </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600">
+            </div>
+            <div className="col-span-full">
+            <label className="text-sm font-medium text-gray-600">
                   Status
                 </label>
                 <select
                   name="status"
                   value={restaurantData.status}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
                   className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
                     }`}
@@ -186,22 +194,6 @@ const Profile = () => {
                   <option value="Open">Open</option>
                   <option value="Closed">Closed</option>
                 </select>
-              </div>
-            </div>
-            <div className="col-span-full">
-  <label className="text-sm font-medium text-gray-600">New Full-Width Field</label>
-  <input
-    type="text"
-    name="new_field"
-    value={restaurantData.new_field}
-    onChange={handleInputChange}
-    disabled={!isEditing}
-    className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"} rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""}`}
-  />
-
-
-
-
             </div>
           </div>
           <div className="my-6 flex justify-end">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "../axiosConfig";
 import { toast } from "react-toastify";
+import { TbCameraUp } from "react-icons/tb";
 
 const Profile = () => {
   const [restaurantData, setRestaurantData] = useState({
@@ -49,22 +50,31 @@ const Profile = () => {
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10 [">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh]  transform transition-transform duration-300">
         <div className="p-8 ">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-8">
             <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
               Your Profile
             </h2>
           </div>
 
           {/* Profile Image Section */}
-          <div className="flex justify-center mb-8">
-            <img
-              src="https://i.pinimg.com/236x/03/eb/d6/03ebd625cc0b9d636256ecc44c0ea324.jpg"
-              alt="User Profile"
-              className="w-32 h-32 rounded-full object-cover shadow-xl border-4 border-white transform transition-transform hover:scale-110 duration-300"
-            />
-          </div>
+          <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
 
-          <div className="grid grid-cols-2 gap-8">
+            
+            <div className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold" style={{ color: '#808080' }}>
+              <div>
+              <div className=" flex justify-center">
+            <TbCameraUp size="30px" color="gray" />
+            </div>
+              <div className="flex justify-center">
+              Add Images 
+              </div>
+            </div>
+              </div>
+          </div>
+          <div className="flex justify-center">
+            <div>...</div>
+          </div>
+          <div className="grid grid-cols-2 gap-8 my-10">
             <div className="space-y-5">
               <div>
                 <label className="text-sm font-medium text-gray-600">
@@ -76,11 +86,9 @@ const Profile = () => {
                   value={restaurantData.name}
                   onChange={handleInputChange}
                   disabled={!isEditing}
-                  className={`mt-1 block w-full p-3 border ${
-                    isEditing ? "border-gray-300" : "border-transparent"
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                    isEditing ? "hover:shadow-lg" : ""
-                  }`}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
                 />
               </div>
               <div>
@@ -93,11 +101,9 @@ const Profile = () => {
                   value={restaurantData.email}
                   onChange={handleInputChange}
                   disabled={!isEditing}
-                  className={`mt-1 block w-full p-3 border ${
-                    isEditing ? "border-gray-300" : "border-transparent"
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                    isEditing ? "hover:shadow-lg" : ""
-                  }`}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
                 />
               </div>
               <div>
@@ -110,15 +116,13 @@ const Profile = () => {
                   value={restaurantData.restaurant_name}
                   onChange={handleInputChange}
                   disabled={!isEditing}
-                  className={`mt-1 block w-full p-3 border ${
-                    isEditing ? "border-gray-300" : "border-transparent"
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                    isEditing ? "hover:shadow-lg" : ""
-                  }`}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
                 />
               </div>
             </div>
-            <div className="space-y-5">
+            <div className="space-y-5 ">
               <div>
                 <label className="text-sm font-medium text-gray-600">
                   Address
@@ -129,11 +133,9 @@ const Profile = () => {
                   value={restaurantData.address}
                   onChange={handleInputChange}
                   disabled={!isEditing}
-                  className={`mt-1 block w-full p-3 border ${
-                    isEditing ? "border-gray-300" : "border-transparent"
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                    isEditing ? "hover:shadow-lg" : ""
-                  }`}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
                 />
               </div>
               <div className="flex space-x-4">
@@ -147,11 +149,9 @@ const Profile = () => {
                     value={restaurantData.opening_time}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className={`mt-1 block w-full p-3 border ${
-                      isEditing ? "border-gray-300" : "border-transparent"
-                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                      isEditing ? "hover:shadow-lg" : ""
-                    }`}
+                    className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                      } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                      }`}
                   />
                 </div>
                 <div>
@@ -164,11 +164,9 @@ const Profile = () => {
                     value={restaurantData.closing_time}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className={`mt-1 block w-full p-3 border ${
-                      isEditing ? "border-gray-300" : "border-transparent"
-                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                      isEditing ? "hover:shadow-lg" : ""
-                    }`}
+                    className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                      } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                      }`}
                   />
                 </div>
               </div>
@@ -181,34 +179,40 @@ const Profile = () => {
                   value={restaurantData.status}
                   onChange={handleInputChange}
                   disabled={!isEditing}
-                  className={`mt-1 block w-full p-3 border ${
-                    isEditing ? "border-gray-300" : "border-transparent"
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${
-                    isEditing ? "hover:shadow-lg" : ""
-                  }`}
+                  className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""
+                    }`}
                 >
                   <option value="Open">Open</option>
                   <option value="Closed">Closed</option>
                 </select>
               </div>
             </div>
+            <div className="col-span-full">
+  <label className="text-sm font-medium text-gray-600">New Full-Width Field</label>
+  <input
+    type="text"
+    name="new_field"
+    value={restaurantData.new_field}
+    onChange={handleInputChange}
+    disabled={!isEditing}
+    className={`mt-1 block w-full p-3 border ${isEditing ? "border-gray-300" : "border-transparent"} rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform ${isEditing ? "hover:shadow-lg" : ""}`}
+  />
+
+
+
+
+            </div>
           </div>
-          <div className="mt-8 flex justify-center">
-            {isEditing ? (
+          <div className="my-6 flex justify-end">
+           
               <button
-                className="bg-green-600 text-white text-lg font-semibold px-3 py-2 rounded-lg hover:bg-green-700 transition-all duration-300 transform "
-                onClick={handleSaveChanges}
-              >
-                Save Changes
-              </button>
-            ) : (
-              <button
-                className="bg-red-800 text-white text-lg font-semibold px-3 py-2 rounded-lg hover:bg-red-700 transition-all duration-300 transform "
+                className="bg-red-800 text-white text-lg font-semibold px-9 py-2 rounded-lg hover:bg-red-700 transition-all duration-300 transform "
                 onClick={() => setIsEditing(true)}
               >
-                Edit Profile
+                Next
               </button>
-            )}
+          
           </div>
         </div>
       </div>

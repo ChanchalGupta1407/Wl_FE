@@ -69,7 +69,10 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
         >
           See All Reservations &gt;
         </div>
-        <div className="md:flex md:justify-between justify-center md:mx-10 mb-16 align-middle mt-14">
+        <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
+        <div className="mx-2 flex justify-center">
+              <BasicDatePicker date={date} setDate={handleSetDate} />
+            </div>
           <div className="lg:flex lg:justify-evenly">
             <div className="flex justify-center mx-2">
               <HourPicker
@@ -86,10 +89,9 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
               />
             </div>
           </div>
+          
           <div className="lg:flex lg:justify-evenly ">
-            <div className="mx-2 flex justify-center">
-              <BasicDatePicker date={date} setDate={handleSetDate} />
-            </div>
+            
             <div className="mx-2 flex justify-center">
               <button
                 className="bg-red-800 hover:bg-red-700 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"

@@ -99,6 +99,18 @@ const Register = () => {
                             required
                         />
                     </div>
+                    <div>
+                        <label htmlFor="contactNo" className="block text-m font-bold">Contact No.</label>
+                        <input
+                            type="text"
+                            placeholder='Contact No.'
+                            name="Contact No."
+                            value={formData.contactNo}
+                            onChange={onChange}
+                            className='mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent'
+                            required
+                        />
+                    </div>
                     <button type="submit" className='w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200'>Register</button>
                 </form>
                 <p className="mt-6 text-center text-m font-semibold">

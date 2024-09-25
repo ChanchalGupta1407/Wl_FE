@@ -9,7 +9,7 @@ import SeatManagementCard from "../components/SeatManagementCard";
 import Notifications from "../components/Notifications";
 import ReservationsStats from "../components/ReservationsStats";
 import AllReservations from "../components/AllReservations";
-import { allReservations } from "../../public/dummydata";
+import { allReservations, notifications } from "../../public/dummydata";
 
 // const [allReservations, setAllReservations] = useState([]);
 
@@ -39,14 +39,6 @@ const Reservations = () => {
     setShowOverlay(true);
   };
 
-  const handleAccept = () => {
-    setStatus("Booking is accepted");
-  };
-
-  const handleReject = () => {
-    setStatus("Booking is rejected");
-  };
-
   const handleNotificationClick = () => {
     setShowNotifications(!showNotifications);
   };
@@ -72,9 +64,7 @@ const Reservations = () => {
         </button>
         {showNotifications && (
           <Notifications
-            status={status}
-            rejectHandler={handleReject}
-            acceptHandler={handleAccept}
+          notificationList={notifications}
           />
         )}
       </div>

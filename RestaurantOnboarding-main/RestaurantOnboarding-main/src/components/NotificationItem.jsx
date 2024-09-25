@@ -20,13 +20,13 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
             <div className="flex justify-between">
               <div>
                 <div className="flex justify-start">
-                  <div className="border-2 border-black rounded-[50%] w-8 h-auto mb-2">
+                  <div className="border-black rounded-[50%] md:w-8 h-auto md:mb-2 w-6 mb-2">
                     <img src={imgSrc} alt="profile" />
                   </div>
-                  <div className="ml-4 font-semibold">{name}</div>
+                  <div className="md:ml-4 font-semibold ml-2 md:text-lg text-sm ">{name}</div>
                 </div>
                 <div className="text-gray-800">
-                  <span className="font-semibold text-black">Table:</span> {table}
+                  <span className="font-semibold text-black ">Table:</span> {table}
                 </div>
                 <div className="text-gray-800">
                   <span className="font-semibold text-black">Persons:</span> {persons}
@@ -37,7 +37,7 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
               </div>
               <div className="flex flex-col h-[70%] justify-around align-middle">
                 <div>
-                  <div className="flex-grow-[7] flex items-center justify-center h-[4.5rem] text-4xl font-semibold">
+                  <div className="flex-grow-[7] flex items-center justify-center md:h-[4.5rem] md:text-4xl font-semibold h-[3.5rem] text-2xl">
                     {date}
                   </div>
                   <div className="flex-grow-[3] flex items-center justify-center text-xl font-medium">
@@ -49,13 +49,13 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
             <div className="flex justify-end mt-3">
               <div className="flex justify-between space-x-2">
                 <button
-                  className="bg-green-600 hover:bg-green-800 text-white font-bold py-1 px-4 rounded"
+                  className="bg-green-600 hover:bg-green-800 text-white font-bold py-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
                   onClick={handleAccept}
                 >
                   ✓
                 </button>
                 <button
-                  className="bg-red-600 hover:bg-red-800 text-white font-bold py-1 px-4 rounded"
+                  className="bg-red-600 hover:bg-red-800 text-white font-boldpy-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
                   onClick={handleReject}
                 >
                   ✗

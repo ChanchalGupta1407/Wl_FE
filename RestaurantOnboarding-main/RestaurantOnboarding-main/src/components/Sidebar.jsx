@@ -39,11 +39,11 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/restaurant_manager/menu",
     },
     {
-      title: "Amenity",
+      title: "Amenities",
       icon: <BiSolidCool />,
       path: "/restaurant_manager/amenity",
     },
-    { title: "Space", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,

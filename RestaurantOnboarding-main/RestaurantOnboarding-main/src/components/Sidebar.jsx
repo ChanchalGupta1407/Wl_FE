@@ -49,6 +49,11 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
+    {
+      title: "Feedback & Suggestion",
+      icon: <IoCalendarSharp />,
+      path: "/restaurant_manager/FeedbackSuggestion",
+    },
   ];
 
   const Logout = [

@@ -19,6 +19,7 @@ import SpaceDetails from './components/SpaceDetails';
 import Admin from './components/Admin';
 import Reservations from './components/Reservations';
 import Tables from './pages/Tables';
+import FeedbackSuggestion from './pages/FeedbackSuggestion';
 
 const App = () => {
     return (
@@ -41,6 +42,8 @@ const App = () => {
                 <Route path='SpaceDetails/:id' element={<SpaceDetails/>} />
                 <Route path="reservations" element={<Reservations/>}/>
                 <Route path="tableManagement" element={<Tables/>}/>
+                <Route path="FeedbackSuggestion" element={<FeedbackSuggestion/>}/>
+
 
             </Route>
             <Route path="/admin" element={<Admin/>}></Route>

@@ -40,12 +40,12 @@ const Profile = () => {
   };
 
   const handleNextClick = () => {
-    navigate("/restaurant_manager/amenity")
+    navigate("/restaurant_manager/amenity");
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10 [">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh]  transform transition-transform duration-300">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10 ">
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8 ">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
@@ -54,21 +54,26 @@ const Profile = () => {
           </div>
 
           {/* Profile Image Section */}
-          {noImages && <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
-            <div className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer" style={{ color: '#808080' }}>
-              <div>
-                <div className=" flex justify-center">
-                  <TbCameraUp size="30px" color="gray" />
-                </div>
-                <div className="flex justify-center">
-                  Add Images
+          {noImages && (
+            <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
+              <div
+                className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer"
+                style={{ color: "#808080" }}
+              >
+                <div>
+                  <div className=" flex justify-center">
+                    <TbCameraUp size="30px" color="gray" />
+                  </div>
+                  <div className="flex justify-center">Add Images</div>
                 </div>
               </div>
             </div>
-          </div>}
-          {!noImages && <div className="flex justify-center">
-            <div>...</div>
-          </div>}
+          )}
+          {!noImages && (
+            <div className="flex justify-center">
+              <div>...</div>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-8 my-10">
             <div className="space-y-5">
               <div>
@@ -184,14 +189,12 @@ const Profile = () => {
             </div>
           </div>
           <div className="my-6 flex justify-end">
-
             <button
               className="bg-red-800 text-white text-lg font-semibold px-9 py-2 rounded-lg hover:bg-red-700 transition-all duration-300 transform "
               onClick={handleNextClick}
             >
               Next
             </button>
-
           </div>
         </div>
       </div>

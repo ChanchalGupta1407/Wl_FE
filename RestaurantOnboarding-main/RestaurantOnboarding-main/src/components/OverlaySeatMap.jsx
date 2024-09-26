@@ -1,0 +1,45 @@
+import { useState } from "react";
+import SittingChart from "./Table";
+import TableDropDown from "./TableDropdown";
+import "primereact/resources/primereact.min.css";
+import AvailableCheckbox from "./AvailableTableCheckbox";
+
+const OverlaySeatMap = ({ onClose }) => {
+  const [checked, setChecked] = useState(false);
+
+  const handleAvailableCheck = () => {
+    setChecked(!checked);
+  };
+  return (
+    <div className="absolute inset-0 bg-black bg-opacity-50 z-20 flex items-center justify-center">
+      <div className="bg-white p-8 rounded shadow-lg">
+        <h2 className="text-2xl font-bold mb-4">Seat Map</h2>
+        <div className="flex justify-evenly m-4">
+          <div className="flex align-middle">
+            <TableDropDown />
+          </div>
+          <div >
+            <AvailableCheckbox
+              checked={checked}
+              checkHandler={handleAvailableCheck}
+            />
+            {""}
+            See only Available
+          </div>
+        </div>
+        <div className="m-4">
+          <SittingChart checked={checked} />
+        </div>
+
+        <button
+          onClick={onClose}
+          className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default OverlaySeatMap;

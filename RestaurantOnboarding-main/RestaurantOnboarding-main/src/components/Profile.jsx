@@ -3,6 +3,8 @@ import axios from "../axiosConfig";
 import { toast } from "react-toastify";
 import { TbCameraUp } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
+import ProfileImageSlider from "./ProfileImageSlider";
+import EditImagesOverlay from "./EditImagesOverlay";
 
 const Profile = () => {
   const [restaurantData, setRestaurantData] = useState({
@@ -16,9 +18,15 @@ const Profile = () => {
     status: "Closed",
   });
 
-  const [noImages, setNoImages] = useState(true);
+  const [noImages, setNoImages] = useState(false);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
 
   const navigate = useNavigate();
+
+  const togglePopup = () => {
+    setIsPopupVisible(!isPopupVisible);
+  };
 
   // useEffect(() => {
   //   const fetchRestaurantData = async () => {
@@ -39,9 +47,44 @@ const Profile = () => {
     });
   };
 
+  const handleFileUpload = async (event) => {
+    // const file = event.target.files[0];
+    // if (!file) return;
+
+    // const data = new FormData();
+    // data.append("file", file);
+    // data.append("upload_preset", "restaurant-images");
+    // data.append("cloud_name", "drwwaz5g9")
+
+    // const response = await fetch("https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
+    //   {
+    //     method: "POST",
+    //     body: data
+    //   }
+    // )
+
+    // const uploadedImageURL = await response.json();
+    // console.log(uploadedImageURL.url);
+  }
+
   const handleNextClick = () => {
     navigate("/restaurant_manager/amenity");
   };
+
+  const images = ["https://plus.unsplash.com/premium_photo-1683865776032-07bf70b0add1?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+     "https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  "https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+"https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+"https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+,
+"https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+,
+"https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+,
+"https://plus.unsplash.com/premium_photo-1681506669115-cb6b2d30dbc7?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+
+];
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10 ">
@@ -56,24 +99,31 @@ const Profile = () => {
           {/* Profile Image Section */}
           {noImages && (
             <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
-              <div
-                className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer"
-                style={{ color: "#808080" }}
-              >
-                <div>
-                  <div className=" flex justify-center">
-                    <TbCameraUp size="30px" color="gray" />
-                  </div>
-                  <div className="flex justify-center">Add Images</div>
-                </div>
+            <div
+              className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer"
+              style={{ color: "#808080" }}
+            >
+              <div className="flex flex-col items-center justify-center h-full w-full relative">
+                <TbCameraUp size="30px" color="gray" />
+                <div className="mt-2">Add Images</div>
+                <input
+                  type="file"
+                  onChange={handleFileUpload}
+                  className="absolute opacity-0 h-full w-full cursor-pointer "
+                />
               </div>
             </div>
+          </div>
+          
           )}
-          {!noImages && (
-            <div className="flex justify-center">
-              <div>...</div>
+          {!noImages && 
+          <div className="h-[306px] w-full">
+            <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
-          )}
+            }
+         {isPopupVisible && (
+        <EditImagesOverlay images={images} togglePopup={togglePopup}/>
+      )}
           <div className="grid grid-cols-2 gap-8 my-10">
             <div className="space-y-5">
               <div>

@@ -8,6 +8,7 @@ import { FaCircleUser } from "react-icons/fa6";
 import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
+import { MdReviews } from "react-icons/md";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -51,7 +52,7 @@ const Sidebar = ({ open, setOpen }) => {
     },
     {
       title: "Feedback & Suggestion",
-      icon: <IoCalendarSharp />,
+      icon: <MdReviews />,
       path: "/restaurant_manager/FeedbackSuggestion",
     },
   ];

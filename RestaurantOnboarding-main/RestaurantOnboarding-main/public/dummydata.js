@@ -388,36 +388,51 @@ export const notifications = [
       rating: 2,
       suggestions: "Not what I expected. Service needs improvement.",
     },
-    {
-      photo: "https://randomuser.me/api/portraits/men/7.jpg",
-      name: "David Wilson",
-      bookingId: "BKG77889",
-      rating: 5,
-      suggestions: "Best meal I've had in a long time!",
-    },
-    {
-      photo: "https://randomuser.me/api/portraits/women/8.jpg",
-      name: "Laura Miller",
-      bookingId: "BKG99001",
-      rating: 4,
-      suggestions: "Really enjoyed it, but I would suggest more gluten-free options.",
-    },
-    {
-      photo: "https://randomuser.me/api/portraits/men/9.jpg",
-      name: "Daniel Taylor",
-      bookingId: "BKG22222",
-      rating: 3,
-      suggestions: "Nice place, but could improve on cleanliness.",
-    },
-    ,
-    {
-      photo: "https://randomuser.me/api/portraits/men/7.jpg",
-      name: "David Wilson",
-      bookingId: "BKG77889",
-      rating: 5,
-      suggestions: "Best meal I've had in a long time!",
-    }
+    // {
+    //   photo: "https://randomuser.me/api/portraits/men/7.jpg",
+    //   name: "David Wilson",
+    //   bookingId: "BKG77889",
+    //   rating: 5,
+    //   suggestions: "Best meal I've had in a long time!",
+    // },
+    // {
+    //   photo: "https://randomuser.me/api/portraits/women/8.jpg",
+    //   name: "Laura Miller",
+    //   bookingId: "BKG99001",
+    //   rating: 4,
+    //   suggestions: "Really enjoyed it, but I would suggest more gluten-free options.",
+    // },
+    // {
+    //   photo: "https://randomuser.me/api/portraits/men/9.jpg",
+    //   name: "Daniel Taylor",
+    //   bookingId: "BKG22222",
+    //   rating: 3,
+    //   suggestions: "Nice place, but could improve on cleanliness.",
+    // },
+    // ,
+    // {
+    //   photo: "https://randomuser.me/api/portraits/men/7.jpg",
+    //   name: "David Wilson",
+    //   bookingId: "BKG77889",
+    //   rating: 5,
+    //   suggestions: "Best meal I've had in a long time!",
+    // }
   ];
 
 
-  
+ export const ratingDropdownOptions = [
+    { value: 1, label: "1 Star" },
+    { value: 2, label: "2 Stars" },
+    { value: 3, label: "3 Stars" },
+    { value: 4, label: "4 Stars" },
+    { value: 5, label: "5 Stars" }
+  ];
+
+ export const personDropdownOptions = [
+    { value: 'john_doe', label: 'John Doe' },
+    { value: 'jane_smith', label: 'Jane Smith' },
+    { value: 'mike_jones', label: 'Mike Jones' },
+    { value: 'john_doe', label: 'John Doe' },
+    { value: 'jane_smith', label: 'Jane Smith' },
+    { value: 'mike_jones', label: 'Mike Jones' },
+  ];

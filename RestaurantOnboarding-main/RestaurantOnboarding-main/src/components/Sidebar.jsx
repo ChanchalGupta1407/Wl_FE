@@ -51,7 +51,7 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/restaurant_manager/reservations",
     },
     {
-      title: "Feedback & Suggestion",
+      title: "Feedbacks",
       icon: <MdReviews />,
       path: "/restaurant_manager/FeedbackSuggestion",
     },

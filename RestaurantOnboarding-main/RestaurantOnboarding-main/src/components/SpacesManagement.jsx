@@ -1,105 +1,89 @@
 import React, { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import axios from "../axiosConfig";
 import { IoEyeOutline } from "react-icons/io5";
-
-const dummyData = [
-  {
-    imageUrl: "https://picsum.photos/200",
-    spaceTitle: "Space 1",
-  },
-  {
-    imageUrl: "https://picsum.photos/200",
-    spaceTitle: "Space 2",
-  },
-  {
-    imageUrl: "https://picsum.photos/200",
-    spaceTitle: "Space 3",
-  },
-  {
-    imageUrl: "https://picsum.photos/200",
-    spaceTitle: "Space 4",
-  },
-  {
-    imageUrl: "https://picsum.photos/200",
-    spaceTitle: "Space 5",
-  },
-];
+import SpaceCard from "./SpaceCard";
 
 const SpacesManagement = () => {
-  const [Space, setSpace] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const { open } = useOutletContext();
+  const [showAlert, setShowAlert] = useState(false);
+  const navigate = useNavigate();
 
-  const getspaces = () => {
-    // axios.get("/api/restaurant/getSpace")
-    //     .then((response)=>{
-    //         setSpace(response.data.data);
-    //         console.log(response.data.data);
-    // } )
-    // .catch((error)=>{
-    //     console.log(error);
-    // })
-
-    setSpace(dummyData);
+  const handleClick = () => {
+    setShowAlert(true);
+    setTimeout(() => {
+      setShowAlert(false);
+    }, 4000);
   };
 
-  useEffect(() => {
-    getspaces();
-  }, []);
-
-  const handleSearch = (e) => {
-    setSearchQuery(e.target.value);
+  const handleBackClick = () => {
+    navigate("/restaurant_manager/amenity")
   };
+  const spaces = [
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    },
+    {
+      image: "https://picsum.photos/200/300",
+      title: "Conference Room"
+    }
+  ]
 
-  const filteredSpace = Space.filter((item) =>
-    item.spaceTitle.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  console.log(filteredSpace);
   return (
-    <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl bg-white border-b-2 border-t-2 border-r-2 border-gray-400">
-        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">
+    <div className="w-full h-full min-h-screen bg-gray-100">
+      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4">
+        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
           Space Management
         </h2>
-        <div
-          className={`flex justify-between item-center  ${
-            open ? "px-[4.1vw]" : "pl-[1.2vw] pr-[2.3vw]"
-          } `}
-        ></div>
       </div>
-      <div
-        className={`w-full h-auto  flex flex-wrap transition-all duration-300 ease-in-out ${
-          open ? "gap-7 px-[3.8vw]" : "gap-[0.9vw] px-[1.1vw]"
-        } pt-7 pb-4 bg-white border-r-2 border-gray-400`}
-      >
-        {filteredSpace.map((p, index) => (
-          <div
-            key={index}
-            className="w-[17.5vw] h-[30vh] pb-3 flex flex-col items-center  rounded-md overflow-hidden shadow-2xl  "
+      <div className="mx-44 my-10">
+        <div>
+          <button className="text-lg text-red-800 hover:underline font-semibold" onClick={handleBackClick}> {"< "} Back</button>
+        </div>
+        <div className="p-4 flex flex-wrap justify-start">
+          {spaces.map((space) => (
+            <SpaceCard key={space.title} image={space.image} title={space.title} />
+          ))}
+        </div>
+        <div className="flex justify-end">
+          <button
+            className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg"
+            onClick={handleClick}
           >
-            <div className="w-full h-[70%] mb-2  ">
-              <img
-                className="w-[100%] h-[100%] object-cover object-center"
-                src={p.imageUrl}
-                alt=""
-              />
-            </div>
-            <div className="w-full h-[10vh]  flex justify-between px-3 pt-2">
-              <h1 className="font-bold tracking-tight text-black leading-5 text-xl mb-1">
-                {p.spaceTitle}
-              </h1>
-              <Link
-                className=" w-[2vw] h-[2vw] bg-zinc-200 rounded-full text-black text-lg font-bold flex items-center justify-center hover:scale-110"
-                to={`/admin/SpaceDetails/${p._id}`}
-              >
-                <IoEyeOutline />
-              </Link>
-            </div>
-          </div>
-        ))}
+            Finish
+          </button>
+        </div>
       </div>
+      {showAlert && (
+        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
+        Your changes have been updated !
+      </div>
+      
+      )}
     </div>
   );
 };

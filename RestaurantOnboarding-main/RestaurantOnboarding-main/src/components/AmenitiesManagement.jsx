@@ -1,80 +1,97 @@
 import React, { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
-import axios from "../axiosConfig";
-import { IoEyeOutline } from "react-icons/io5";
+import AmenityCard from "./AmenityCard";
+import { FaWifi } from "react-icons/fa6";
+import { LuParkingCircle } from "react-icons/lu";
+import { MdOutlinePets } from "react-icons/md";
+import { useNavigate } from "react-router-dom";
 
 const AmenitiesManagement = () => {
-  const [Amenity, setAmenity] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const { open } = useOutletContext();
+  const navigate = useNavigate();
 
-  const getamenities = () => {
-    axios
-      .get("/api/restaurant/getAmenity")
-      .then((response) => {
-        setAmenity(response.data.data);
-        console.log(response.data.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  useEffect(() => {
-    getamenities();
-  }, []);
 
-  const handleSearch = (e) => {
-    setSearchQuery(e.target.value);
+  const handleNextClick = () => {
+    navigate("/restaurant_manager/space")
   };
 
-  const filteredAmenity = Amenity.filter((item) =>
-    item.amenityTitle.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const handleBackClick = () => {
+    navigate("/restaurant_manager/profile")
+  };
 
-  console.log(filteredAmenity);
+  const amenities = [
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "Wifi"
+    },
+    {
+      icon: <LuParkingCircle size="50px" color="#20B08E" />,
+      title: "Parking"
+    },
+    {
+      icon: <MdOutlinePets size="50px" color="#20B08E" />,
+      title: "Pet-Friendly"
+    },
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "24/7-Access"
+    },
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "Wifi"
+    },
+    {
+      icon: <LuParkingCircle size="50px" color="#20B08E" />,
+      title: "Parking"
+    },
+    {
+      icon: <MdOutlinePets size="50px" color="#20B08E" />,
+      title: "Pet-Friendly"
+    },
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "24/7-Access"
+    },
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "Wifi"
+    },
+    {
+      icon: <LuParkingCircle size="50px" color="#20B08E" />,
+      title: "Parking"
+    },
+    {
+      icon: <MdOutlinePets size="50px" color="#20B08E" />,
+      title: "Pet-Friendly"
+    },
+    {
+      icon: <FaWifi size="50px" color="#20B08E" />,
+      title: "24/7-Access"
+    },
+  ]
+
   return (
-    <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl border-b-2 border-t-2 border-r-2 border-gray-400">
-        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">
+    <div className="w-full h-full min-h-screen bg-gray-100 ">
+      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 z-">
+        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
           Amenity Management
         </h2>
-        <div
-          className={`flex justify-between item-center  ${
-            open ? "px-[4.1vw]" : "pl-[1.2vw] pr-[2.3vw]"
-          } `}
-        ></div>
       </div>
-      <div
-        className={`w-full h-auto  flex flex-wrap transition-all duration-300 ease-in-out ${
-          open ? "gap-7 px-[3.8vw]" : "gap-[0.9vw] px-[1.1vw]"
-        } pt-7 pb-4 bg-white border-r-2 border-gray-400`}
-      >
-        {filteredAmenity.map((p, index) => (
-          <div
-            key={index}
-            className="w-[17.5vw] h-[30vh] pb-3 flex flex-col items-center  rounded-md overflow-hidden shadow-2xl  "
-          >
-            <div className="w-full h-[70%] mb-2  ">
-              <img
-                className="w-[100%] h-[100%] object-cover object-center"
-                src={p.imageUrl}
-                alt=""
-              />
-            </div>
-            <div className="w-full h-[10vh]  flex justify-between px-3 pt-2">
-              <h1 className="font-bold tracking-tight text-black leading-5 text-xl mb-1">
-                {p.amenityTitle}
-              </h1>
-              <Link
-                className=" w-[2vw] h-[2vw] bg-zinc-200 rounded-full text-black text-lg font-bold flex items-center justify-center hover:scale-110"
-                to={`/admin/AmenityDetails/${p._id}`}
-              >
-                <IoEyeOutline />
-              </Link>
-            </div>
-          </div>
+      <div className="mx-44 my-10 ">
+      <div>
+          <button className="text-lg text-red-800 hover:underline font-semibold" onClick={handleBackClick}> {"< "} Back</button>
+        </div>
+      <div className="p-4 flex flex-wrap justify-start">
+        {amenities.map((amenity) => (
+          <AmenityCard key={amenity.title} icon={amenity.icon} title={amenity.title} />
         ))}
+
       </div>
+      <div className="flex justify-end">
+        <button className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg" onClick={handleNextClick}>
+          Next
+        </button>
+      </div>
+      </div>
+      
     </div>
   );
 };

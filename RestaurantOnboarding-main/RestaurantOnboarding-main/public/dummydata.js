@@ -344,3 +344,65 @@ export const notifications = [
   },
 ];
 
+ export const Feedback = [
+ 
+    {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/women/2.jpg",
+      name: "Jane Smith",
+      bookingId: "BKG67890",
+      rating: 4,
+      suggestions: "Loved the ambiance, but the music was too loud.",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/men/3.jpg",
+      name: "Mike Johnson",
+      bookingId: "BKG54321",
+      rating: 3,
+      suggestions: "Food was good, but the service was slow.",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/women/4.jpg",
+      name: "Emily Davis",
+      bookingId: "BKG09876",
+      rating: 5,
+      suggestions: "Absolutely fantastic experience! Keep it up!",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/men/5.jpg",
+      name: "Chris Lee",
+      bookingId: "BKG11223",
+      rating: 4,
+      suggestions: "Great food, but the dessert options were limited.",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/women/6.jpg",
+      name: "Anna Brown",
+      bookingId: "BKG44556",
+      rating: 2,
+      suggestions: "Not what I expected. Service needs improvement.",
+    },
+  ];
+
+ export const ratingDropdownOptions = [
+    { value: 1, label: "1 Star" },
+    { value: 2, label: "2 Stars" },
+    { value: 3, label: "3 Stars" },
+    { value: 4, label: "4 Stars" },
+    { value: 5, label: "5 Stars" }
+  ];
+
+ export const personDropdownOptions = [
+    { value: 'john_doe', label: 'John Doe' },
+    { value: 'jane_smith', label: 'Jane Smith' },
+    { value: 'mike_jones', label: 'Mike Jones' },
+    { value: 'john_doe', label: 'John Doe' },
+    { value: 'jane_smith', label: 'Jane Smith' },
+    { value: 'mike_jones', label: 'Mike Jones' },
+  ];

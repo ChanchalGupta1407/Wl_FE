@@ -5,7 +5,7 @@ import { Outlet } from "react-router-dom";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   // useEffect(() => {
   //     const checkTokenExpiration = async () => {

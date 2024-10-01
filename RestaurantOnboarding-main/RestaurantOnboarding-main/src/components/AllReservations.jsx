@@ -53,8 +53,8 @@ const AllReservations = ({ handleSeeReservations }) => {
   };
 
   return (
-    <div className="flex justify-center mx-44 -mt-3 mb-14">
-      <div className="bg-white rounded-xl ">
+    <div className="flex justify-center mx-44 mt-10 mb-14 ">
+      <div className="bg-white rounded-xl h-full w-[90%]">
         <div className="flex justify-start m-6 text-md font-[600] text-red-800 hover:underline hover:cursor-pointer" onClick={handleSeeReservations}>
           &lt; Back
         </div>

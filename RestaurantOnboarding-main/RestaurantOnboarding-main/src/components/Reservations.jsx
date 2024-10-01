@@ -58,7 +58,7 @@ const Reservations = () => {
           Reservation Management
         </h2>
       </div>
-      <div className="flex justify-end">
+      {/* <div className="flex justify-end">
         <button onClick={handleNotificationClick} className="float-right">
           <NotificationIcon notificationCount={notiCount} />
         </button>
@@ -67,20 +67,13 @@ const Reservations = () => {
           notificationList={notifications}
           />
         )}
-      </div>
+      </div> */}
       {seeReservation ? (
         <AllReservations handleSeeReservations={handleSeeReservations} />
       ) : (
-        <ReservationsStats handleSeeReservations={handleSeeReservations} handleDetailsClick={handleDetailsClick}/>
+        <ReservationsStats handleSeeReservations={handleSeeReservations} handleDetailsClick={handleDetailsClick} showOverlay={showOverlay} handleCloseOverlay={handleCloseOverlay} />
       )}
-      <div>
-        {showOverlay && (
-          <OverlaySeatMap
-            onClose={handleCloseOverlay}
-            
-          />
-        )}
-      </div>
+      
     </div>
   );
 };

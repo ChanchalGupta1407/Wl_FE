@@ -6,10 +6,11 @@ import BasicCard from "./BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../public/dummydata";
 import { getCurrentDate } from "../helperFunctions";
+import OverlaySeatMap from "./OverlaySeatMap";
 
 
 
-const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
+const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOverlay, handleCloseOverlay }) => {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
   const [date, setDate] = useState(getCurrentDate());
@@ -61,7 +62,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
   }, [triggerEffect]);
 
   return (
-    <div className="flex justify-center">
+    <div className="flex justify-center mt-10">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
         <div
           className="float-right p-3 text-md font-[600] text-red-800 hover:underline hover:cursor-pointer"
@@ -127,6 +128,14 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick }) => {
             <SeatManagementCard clickHandler={handleDetailsClick} />
           </div>
         </div>
+      </div>
+      <div className=""> 
+        {showOverlay && (
+          <OverlaySeatMap
+            onClose={handleCloseOverlay}
+            
+          />
+        )}
       </div>
     </div>
   );

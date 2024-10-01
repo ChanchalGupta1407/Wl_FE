@@ -11,8 +11,8 @@ const OverlaySeatMap = ({ onClose }) => {
     setChecked(!checked);
   };
   return (
-    <div className="absolute inset-0 bg-black bg-opacity-50 z-20 flex items-center justify-center">
-      <div className="bg-white p-8 rounded shadow-lg">
+    <div className="inset-0 fixed bg-black bg-opacity-40 z-40 flex items-center justify-center">
+      <div className="bg-white p-8 rounded shadow-lg m-6">
         <h2 className="text-2xl font-bold mb-4">Seat Map</h2>
         <div className="flex justify-evenly m-4">
           <div className="flex align-middle">

@@ -2,7 +2,7 @@ import React from "react";
 
 const ReservationCard = ({name, date, month, table, persons, time}) => {
   return (
-    <div className="bg-gray-100 shadow-md rounded-lg p-4 m-2 w-[320px] md:w-[350px] xl:w-[450px] 2xl:w-[450px] ">
+    <div className="bg-gray-100 shadow-md rounded-lg p-4 m-2 w-[320px] md:w-[350px] xl:w-[400px] 2xl:w-[400px] ">
       <div className=" flex justify-between">
         <div className="w-[40%]">
           <div className="flex justify-start">

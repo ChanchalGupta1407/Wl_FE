@@ -1,6 +1,6 @@
 import React from 'react';
-import ImageCard from './ImageCard';
-import AddImageCard from './AddImageCard';
+import ImageCard from '../../../components/ImageCard';
+import AddImageCard from '../../../components/AddImageCard';
 
 const EditImagesOverlay = ({ images, togglePopup }) => {
   return (

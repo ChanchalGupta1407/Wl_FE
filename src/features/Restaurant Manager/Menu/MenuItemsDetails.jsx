@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import axios from '../axiosConfig';
+import axios from '../../../axiosConfig';
 import { toast } from 'react-toastify';
 import { FaBackward } from "react-icons/fa";
 import EditMenuItem from './EditMenuItem';

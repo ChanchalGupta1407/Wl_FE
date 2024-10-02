@@ -1,8 +1,8 @@
 import { useState } from "react";
-import SittingChart from "./Table";
-import TableDropDown from "./TableDropdown";
+import SittingChart from "../Tables/Table";
+import TableDropDown from "../Tables/TableDropdown";
 import "primereact/resources/primereact.min.css";
-import AvailableCheckbox from "./AvailableTableCheckbox";
+import AvailableCheckbox from "../Tables/AvailableTableCheckbox";
 
 const OverlaySeatMap = ({ onClose }) => {
   const [checked, setChecked] = useState(false);

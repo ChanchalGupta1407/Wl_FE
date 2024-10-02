@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Parallax } from 'react-parallax';
 import Navbar from '../components/Navbar';
 import AboutUs from './AboutUs';
-import Footer from '../components/Footer';
+import Footer from './Footer';
 import './Home.css';
 import img3 from '../assets/img2.jpg';
 

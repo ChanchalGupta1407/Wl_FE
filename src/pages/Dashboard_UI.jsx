@@ -20,7 +20,7 @@ import {
   Legend,
   PointElement,
 } from "chart.js";
-import RestaurantTimings from "./RestaurantTimings";
+import RestaurantTimings from "../components/RestaurantTimings";
 
 ChartJS.register(
   CategoryScale,

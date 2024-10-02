@@ -3,6 +3,7 @@ import axios from '../axiosConfig';
 import { toast } from 'react-toastify';
 
 function RestaurantTimings() {
+
     const [restaurantData, setRestaurantData] = useState({
         opening_time: '',
         closing_time: '',
@@ -40,7 +41,7 @@ function RestaurantTimings() {
             console.error(err);
         }
     };
-
+    console.log("gfhgfhjfhfh");
     return (
         <div className='mb-14'>
             <div className="space-y-4">

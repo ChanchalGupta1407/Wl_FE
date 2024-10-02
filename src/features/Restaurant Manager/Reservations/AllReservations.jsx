@@ -1,11 +1,16 @@
 import React, { useState } from "react";
-import { getCurrentDate } from "../helperFunctions";
-import BasicDatePicker from "./DatePicker";
+import { getCurrentDate } from "../../../utils/helperFunctions";
+import BasicDatePicker from "../../../components/DatePicker";
 import Select from 'react-select'
-import { notifications, resevationsDropdownOptions } from "../../public/dummydata";
+import { notifications, resevationsDropdownOptions } from "../../../../public/dummydata";
 import ReservationCard from "./ReservationCard";
+import { useGetReservationsQuery } from "../../../services/Reservations/apiReservation";
 
 const AllReservations = ({ handleSeeReservations }) => {
+
+  const { data: reservationData, error, isLoading } = useGetReservationsQuery();
+  console.log(reservationData)
+  
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
   const [currentPage, setCurrentPage] = useState(1); // State to track the current page
@@ -52,6 +57,9 @@ const AllReservations = ({ handleSeeReservations }) => {
     }
   };
 
+  if(isLoading){
+    <h1>is loading</h1>
+  }
   return (
     <div className="flex justify-center mx-44 mt-10 mb-14 ">
       <div className="bg-white rounded-xl h-full w-[90%]">

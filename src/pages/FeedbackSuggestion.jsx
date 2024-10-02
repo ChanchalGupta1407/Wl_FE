@@ -1,10 +1,10 @@
 
 import React, { useState } from "react";
-import { getCurrentDate } from "../helperFunctions";
+import { getCurrentDate } from "../utils/helperFunctions";
 import BasicDatePicker from "../components/DatePicker";
 import Select from "react-select";
 import {Feedback,ratingDropdownOptions,personDropdownOptions,} from "../../public/dummydata";
-import Feedbackcard from "../components/Feedbackcard";
+import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
 
 const FeedbackSuggestion = () => {
   const [fromDate, setFromDate] = useState(getCurrentDate());

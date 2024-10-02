@@ -1,4 +1,7 @@
-import TableDemo from "../components/MyTables";
+
+
+import { TableDemo } from "../features/Restaurant Manager/Tables/MyTables";
+
 
 const Tables = () => {
   return (

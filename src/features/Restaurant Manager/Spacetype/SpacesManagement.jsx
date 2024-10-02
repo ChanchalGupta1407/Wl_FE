@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import axios from "../axiosConfig";
+import axios from "../../../axiosConfig";
 import { IoEyeOutline } from "react-icons/io5";
 import SpaceCard from "./SpaceCard";
 

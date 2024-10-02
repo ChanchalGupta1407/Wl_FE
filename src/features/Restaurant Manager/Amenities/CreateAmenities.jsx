@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import axios from '../axiosConfig';
+import axios from '../../../axiosConfig';
 import { FaBackward } from "react-icons/fa";
 
-function CreateSpace() {
-  const [ spaces, setSpaces ] = useState({
+function CreateAmenities() {
+  const [ amenities, setAmenities ] = useState({
     imageUrl:'',
-    spaceTitle:'',
+    amenityTitle:'',
   });
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState('Upload Image...');
@@ -19,7 +19,7 @@ function CreateSpace() {
       setFile(e.target.files[0]);
       setFileName(e.target.files[0].name);
     } else {
-      setSpaces({ ...spaces, [e.target.name]: e.target.value });
+      setAmenities({ ...amenities, [e.target.name]: e.target.value });
     }
   };
 
@@ -27,20 +27,20 @@ function CreateSpace() {
     e.preventDefault();
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('spaceTitle', spaces.spaceTitle);
+    formData.append('amenityTitle', amenities.amenityTitle);
 
 
     try {
-      await axios.post('/api/restaurant/addSpace', formData, {
+      await axios.post('/api/restaurant/addAmenity', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
-      toast.success("Space added successfully");
+      toast.success("Amenity added successfully");
       navigate(-1);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to add space");
+      toast.error("Failed to add amenity");
     }
   };
 
@@ -52,12 +52,12 @@ function CreateSpace() {
       <div className="flex items-center translate-x-[14%] min-h-[90vh] bg-[#FFFFFF] ">
         <div className="flex  rounded-lg overflow-hidden max-w-[70vw] w-full ">
           <div className='w-1/2'>
-            <img className='w-full h-full object-contain' src="https://res.cloudinary.com/dqsqywrrk/image/upload/v1723290733/uploadFolder/aslqbemvisepaytbbvil.jpg" alt="" />
+            <img className='w-full h-full object-contain' src="https://res.cloudinary.com/dqsqywrrk/image/upload/v1723290703/uploadFolder/lrcyuvmhjkq7yjzup1bd.jpg" alt="" />
           </div>
 
           <div className="w-full md:w-[42%] p-8 -ml-[6vw]">
             <form onSubmit={handleSubmit} className="space-y-5 shadow-xl p-8 py-16">
-              <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">Add New Space</h2>
+              <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">Add New Amenity</h2>
               <div>
                 <label htmlFor="file" className="block text-m font-semibold text-gray-700 mb-2">Upload Image</label>
                   <input
@@ -73,19 +73,19 @@ function CreateSpace() {
                 </label>
               </div>
               <div>
-                <label htmlFor="spaceTitle" className="block text-m font-semibold text-gray-700 ">Space Name</label>
+                <label htmlFor="amenityTitle" className="block text-m font-semibold text-gray-700 ">Amenity Name</label>
                 <input
                   type="text"
-                  name="spaceTitle"
-                  value={spaces.spaceTitle}
+                  name="amenityTitle"
+                  value={amenities.amenityTitle}
                   onChange={onChange}
                   className="mt-1 border border-gray-300 rounded-md w-full p-3 shadow-xl focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
-                  placeholder="Enter space name"
+                  placeholder="Enter amenity name"
                   required
                 />
               </div>
               <button type="submit" className="w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200">
-                Add New Space
+                Add New Amenity
               </button>
             </form>
           </div>
@@ -95,6 +95,6 @@ function CreateSpace() {
   );
 }
 
-export default CreateSpace;
+export default CreateAmenities;
 
 

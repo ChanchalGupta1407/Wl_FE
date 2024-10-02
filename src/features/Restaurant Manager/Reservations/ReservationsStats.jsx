@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import HourPicker from "./HourPicker";
-import BasicDatePicker from "./DatePicker";
+import HourPicker from "../../../components/HourPicker";
+import BasicDatePicker from "../../../components/DatePicker";
 import UsageCard from "./ReservationDataCard";
-import BasicCard from "./BasicDataCard";
+import BasicCard from "../../../components/BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
-import { allReservations } from "../../public/dummydata";
-import { getCurrentDate } from "../helperFunctions";
+import { allReservations } from "../../../../public/dummydata";
+import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
 
 

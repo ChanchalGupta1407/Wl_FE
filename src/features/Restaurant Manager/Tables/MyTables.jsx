@@ -81,7 +81,7 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
-function TableDemo() {
+export function TableDemo() {
     const theme = useTheme();
     const classes = useStyles(theme);
     const [rows, setRows] = useState([{ tableNo: 1, seatCount: "4 " }]);

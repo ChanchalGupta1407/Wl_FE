@@ -20,6 +20,7 @@ import Admin from './features/Admin Portal/Admin';
 import Reservations from './pages/Reservations';
 import Tables from './pages/Tables';
 import FeedbackSuggestion from './pages/FeedbackSuggestion';
+import Audit from './pages/Audit';
 
 const App = () => {
     return (
@@ -43,6 +44,8 @@ const App = () => {
                 <Route path="reservations" element={<Reservations/>}/>
                 <Route path="tableManagement" element={<Tables/>}/>
                 <Route path="FeedbackSuggestion" element={<FeedbackSuggestion/>}/>
+                <Route path="Audit" element={<Audit/>}/>
+
 
 
             </Route>

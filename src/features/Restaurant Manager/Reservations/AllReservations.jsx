@@ -4,24 +4,25 @@ import BasicDatePicker from "../../../components/DatePicker";
 import Select from 'react-select'
 import { notifications, resevationsDropdownOptions } from "../../../../public/dummydata";
 import ReservationCard from "./ReservationCard";
-import { useGetReservationsQuery } from "../../../services/Reservations/apiReservation";
+import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
 
 const AllReservations = ({ handleSeeReservations }) => {
 
   const { data: reservationData, error, isLoading } = useGetReservationsQuery();
-  console.log(reservationData)
-  
+  console.log(reservationData);
+
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
-  const [currentPage, setCurrentPage] = useState(1); // State to track the current page
-  const reservationsPerPage = 9; // Number of reservations to show per page
+  const [currentPage, setCurrentPage] = useState(1);
+  const reservationsPerPage = 2; 
 
-  const totalReservations = notifications.length; // Example total number of reservations
-  const totalPages = Math.ceil(totalReservations / reservationsPerPage); // Total number of pages
+  const totalReservations = reservationData && reservationData.data ? reservationData.data.length : 0;
+  
+  const totalPages = Math.ceil(totalReservations / reservationsPerPage); 
 
-  // Dummy array to simulate reservations
-  const reservations = notifications;
 
+  const reservations = reservationData && reservationData.data ? reservationData.data : [];
+  
   const handleFromDate = (date) => {
     setFromDate(date);
   };
@@ -57,9 +58,14 @@ const AllReservations = ({ handleSeeReservations }) => {
     }
   };
 
-  if(isLoading){
+  if (isLoading) {
     <h1>is loading</h1>
   }
+
+  if (error) {
+    return <h1>Error fetching reservations</h1>;
+  }
+
   return (
     <div className="flex justify-center mx-44 mt-10 mb-14 ">
       <div className="bg-white rounded-xl h-full w-[90%]">
@@ -89,11 +95,17 @@ const AllReservations = ({ handleSeeReservations }) => {
           </div>
         </div>
         <div className="mx-10 flex flex-wrap justify-start my-7 -mt-2">
-          {currentReservations.map((reservation, index) => (
-            <div key={index} className="">
-              <ReservationCard name={reservation.name}  date={reservation.date} month={reservation.month} table={reservation.table} persons={reservation.persons} time={reservation.time}/>
-            </div>
-          ))}
+          {currentReservations.length > 0 ? (
+            currentReservations.map((reservation, _id) => (
+              <div key={_id} className="">
+                <ReservationCard
+                  reservation = {reservation} key={_id}
+                />
+              </div>
+            ))
+          ) : (
+            <p>No reservations available.</p>
+          )}
         </div>
 
         {/* Pagination Controls */}

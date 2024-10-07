@@ -11,6 +11,7 @@ import ReservationsStats from "../features/Restaurant Manager/Reservations/Reser
 import AllReservations from "../features/Restaurant Manager/Reservations/AllReservations";
 import { allReservations, notifications } from "../../public/dummydata";
 
+
 // const [allReservations, setAllReservations] = useState([]);
 
 // const fetchRestaurantData = async () => {
@@ -26,7 +27,11 @@ import { allReservations, notifications } from "../../public/dummydata";
 //   fetchRestaurantData();
 // },[])
 
+
+
 const Reservations = () => {
+
+  
   const notiCount = 4;
 
   const [showOverlay, setShowOverlay] = useState(false);

@@ -7,23 +7,33 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Box } from "@mui/material";
-import { tableReservations } from "../../../../public/dummydata";
-
-function createData(tableNumber, totalSeats, status) {
-  return { tableNumber, totalSeats, status};
+import { useGetTablesQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
+ 
+// Utility function to create data structure
+function createData(table_no, occupancy, isAvailable) {
+  return { table_no, occupancy, isAvailable};
 }
-
+ 
 const SittingChart = ({ checked }) => {
-  const rowData = tableReservations
-    .filter((table) => !checked || table.status === "AVAILABLE")
+  // fetching data using RTX Query
+  const { data: seatMapData } = useGetTablesQuery();
+  console.log(seatMapData)
+
+  // extracting table data from API response
+  const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
+  console.log(totalTables)
+
+  // Filter and map tables data into row data for the table
+  const rowData = totalTables
+    .filter((table) => !checked || table.isAvailablle === true)
     .map((table) => {
       return createData(
-        table.tableNumber,
-        table.totalSeats,
-        table.status,
+        table.table_no,  
+        table.occupancy,
+        table.isAvailable,
       );
     });
-
+ 
   return (
     <TableContainer component={Paper} sx={{ maxHeight: 400, overflow: "auto" }}>
       <Table sx={{ minWidth: 300, maxWidth:500 }} aria-label="simple table">
@@ -37,11 +47,11 @@ const SittingChart = ({ checked }) => {
         <TableBody>
           {rowData.map((row) => (
             <TableRow
-              key={row.tableNumber}
+              key={row.table_no}
               sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
             >
               <TableCell component="th" scope="row" align="center">
-                {row.tableNumber}
+                {row.table_no}
               </TableCell>
               <TableCell align="center">
                 <Box
@@ -51,12 +61,12 @@ const SittingChart = ({ checked }) => {
                     width: 14,
                     height: 14,
                     borderRadius: "50%",
-                    bgcolor: row.status === "NOT AVAILABLE" ? "red" : "green",
+                    bgcolor: row.isAvailable ? "green" : "red",
                     mr: 1,
                   }}
                 />
               </TableCell>
-              <TableCell align="center">{row.totalSeats}</TableCell>
+              <TableCell align="center">{row.occupancy}</TableCell>
             </TableRow>
           ))}
         </TableBody>

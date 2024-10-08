@@ -3,11 +3,15 @@ import { Dropdown } from 'primereact/dropdown';
 import {tableReservations} from "../../../../public/dummydata";
 import 'primereact/resources/themes/saga-blue/theme.css';  // or any other theme
 import 'primereact/resources/primereact.min.css';
+import { useGetTablesQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
 
  const TableDropDown = () => {
+    const { data: seatMapData } = useGetTablesQuery();
+    const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
+
     const [selectedTable, setSelectedtable] = useState(null);
-    const tables = tableReservations.map(table => ({
-        name: table.tableNumber
+    const tables = totalTables.map(table => ({
+        name: table.table_no
       }));
 
     return (

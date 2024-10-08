@@ -11,13 +11,13 @@ export const reservationApi = createApi({
       // getReservationById: builder.query({
       //   query: (id) => `reservations/${id}`,
       // }),
-      createReservation: builder.mutation({
-        query: (newReservation) => ({
-          url: 'reservations',
-          method: 'POST',
-          body: newReservation,
-        }),
-      }),
+      // createReservation: builder.mutation({
+      //   query: (newReservation) => ({
+      //     url: 'reservations',
+      //     method: 'POST',
+      //     body: newReservation,
+      //   }),
+      // }),
       updateReservation: builder.mutation({
         query: ({ id, updatedReservation }) => ({
           url: `reservations/${id}`,

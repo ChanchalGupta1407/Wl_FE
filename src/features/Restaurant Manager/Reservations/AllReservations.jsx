@@ -8,13 +8,14 @@ import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Re
 
 const AllReservations = ({ handleSeeReservations }) => {
 
+  // fetching data using RTX Query
   const { data: reservationData, error, isLoading } = useGetReservationsQuery();
   console.log(reservationData);
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
   const [currentPage, setCurrentPage] = useState(1);
-  const reservationsPerPage = 2; 
+  const reservationsPerPage = 3; 
 
   const totalReservations = reservationData && reservationData.data ? reservationData.data.length : 0;
   

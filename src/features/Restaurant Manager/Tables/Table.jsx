@@ -14,10 +14,13 @@ function createData(table_no, occupancy, isAvailable) {
   return { table_no, occupancy, isAvailable};
 }
  
-const SittingChart = ({ checked }) => {
+const SittingChart = ({ checked, selectedTable}) => {
   // fetching data using RTX Query
   const { data: seatMapData } = useGetTablesQuery();
   console.log(seatMapData)
+
+  console.log(selectedTable)
+
 
   // extracting table data from API response
   const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
@@ -25,7 +28,8 @@ const SittingChart = ({ checked }) => {
 
   // Filter and map tables data into row data for the table
   const rowData = totalTables
-    .filter((table) => !checked || table.isAvailablle === true)
+    .filter((table) => (checked ? table.isAvailable === true : true))
+    // .filter((table) => (selectedTable === table.table_no)  )
     .map((table) => {
       return createData(
         table.table_no,  

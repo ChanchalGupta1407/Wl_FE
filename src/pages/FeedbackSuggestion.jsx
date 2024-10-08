@@ -1,9 +1,12 @@
-
 import React, { useState } from "react";
 import { getCurrentDate } from "../utils/helperFunctions";
 import BasicDatePicker from "../components/DatePicker";
 import Select from "react-select";
-import {Feedback,ratingDropdownOptions,personDropdownOptions,} from "../../public/dummydata";
+import {
+  Feedback,
+  ratingDropdownOptions,
+  personDropdownOptions,
+} from "../../public/dummydata";
 import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
 
 const FeedbackSuggestion = () => {
@@ -18,7 +21,10 @@ const FeedbackSuggestion = () => {
 
   // Filter reservations based on booking ID search term
   const filteredReservations = Feedback.filter((reservation) =>
-    reservation.bookingId.toString().toLowerCase().includes(searchTerm.toLowerCase())
+    reservation.bookingId
+      .toString()
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
   );
 
   const currentReservations = filteredReservations.slice(
@@ -52,17 +58,19 @@ const FeedbackSuggestion = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-100">
+    // <div className="w-full min-h-screen bg-gray-100">
+    <>
       <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1 border-t-2 border-r-2 pb-4">
         <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
           Feedback & Suggestions
         </h2>
       </div>
 
-      <div className="flex justify-center mx-4 md:mx-44 mt-12 mb-14">
-        <div className="bg-white rounded-xl w-full ">
-          <div className="flex justify-start mx-10 mb-2 ">
-            <div className="flex justify-evenly ">
+      <div className="flex justify-center items-center min-h-screen">{/* Updated container */}
+        <div className="bg-white rounded-xl w-full max-w-5xl grid-cols-4">{/* Set max-width to control width */}
+          
+          <div className="flex justify-start mx-10">
+            <div className="flex justify-evenly">
               <div className="m-8 flex flex-col">
                 <div className="text-red-800 font-bold">From</div>
                 <div className="-mt-8 z-20">
@@ -75,7 +83,6 @@ const FeedbackSuggestion = () => {
                   <BasicDatePicker date={toDate} setDate={handleToDate} />
                 </div>
               </div>
-
               <div className="m-8 flex flex-col">
                 <div className="text-red-800 font-bold">Rating</div>
                 <div className="w-40 z-20">
@@ -94,9 +101,7 @@ const FeedbackSuggestion = () => {
                   />
                 </div>
               </div>
-              {/* Search Bar for Booking ID */}
-              <div className="m-8 flex flex-col">
-                {/* <div className="text-red-800 font-bold">Search Booking ID</div> */}
+              {/* <div className="m-8 flex flex-col">
                 <input
                   type="text"
                   placeholder="Search by ID..."
@@ -104,24 +109,21 @@ const FeedbackSuggestion = () => {
                   onChange={handleSearchChange}
                   className="p-2 border rounded w-40 m-6 h-auto"
                 />
-              </div>
+              </div> */}
             </div>
           </div>
-
-          <div className="mx-10 flex flex-wrap justify-start my-7">
+          <div className="flex flex-wrap justify-center  gap-6">
             {currentReservations.map((reservation, index) => (
               <Feedbackcard
                 key={index}
-                photo={reservation.photo} // Assuming your data includes photo URLs
+                photo={reservation.photo}
                 name={reservation.name}
                 bookingId={reservation.bookingId}
                 suggestions={reservation.suggestions}
               />
             ))}
           </div>
-
-          {/* Pagination Controls */}
-          <div className="flex justify-between items-center mx-10 mb-6">
+          <div className="flex justify-between items-center mx-10 mb-6 mt-3">
             <button
               className={`bg-gray-300 px-4 py-2 rounded ${
                 currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
@@ -148,9 +150,8 @@ const FeedbackSuggestion = () => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
 export default FeedbackSuggestion;
-

@@ -354,6 +354,49 @@ export const notifications = [
       suggestions: "Great service, would love more vegan options!",
     },
     {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },  {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },
+    {
       photo: "https://randomuser.me/api/portraits/women/2.jpg",
       name: "Jane Smith",
       bookingId: "BKG67890",
@@ -365,7 +408,7 @@ export const notifications = [
       name: "Mike Johnson",
       bookingId: "BKG54321",
       rating: 3,
-      suggestions: "Food was good, but the service was slow.",
+      suggestions: "Food was good, but the service was slow,Loved the ambiance",
     },
     {
       photo: "https://randomuser.me/api/portraits/women/4.jpg",
@@ -387,6 +430,49 @@ export const notifications = [
       bookingId: "BKG44556",
       rating: 2,
       suggestions: "Not what I expected. Service needs improvement.",
+    },
+    {
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
+    },{
+      photo: "https://randomuser.me/api/portraits/men/1.jpg",
+      name: "John Doe",
+      bookingId: "BKG12345",
+      rating: 5,
+      suggestions: "Great service, would love more vegan options!",
     },
   ];
 

@@ -5,17 +5,20 @@ import { TbCameraUp } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
 import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
+import ProfileImageBg from "./ProfileImageBg";
 
 const Profile = () => {
   const [restaurantData, setRestaurantData] = useState({
-    name: "",
     email: "",
-    password: "",
+    contact: "",
     restaurant_name: "",
     address: "",
     opening_time: "",
     closing_time: "",
-    status: "Closed",
+    status: "Open",
+     date : new Date().toISOString().split('T')[0],
+     emailError: "",
+     contactError: ""
   });
 
   const [noImages, setNoImages] = useState(false);
@@ -27,22 +30,92 @@ const Profile = () => {
     setIsPopupVisible(!isPopupVisible);
   };
 
-  // useEffect(() => {
-  //   const fetchRestaurantData = async () => {
-  //     try {
-  //       const response = await axios.get("/api/auth/user");
-  //       setRestaurantData(response.data);
-  //     } catch (err) {
-  //       console.log(err.message);
-  //     }
-  //   };
-  //   fetchRestaurantData();
-  // }, []);
-
-  const handleInputChange = (e) => {
+  const handletNameChange = (e) => {
     setRestaurantData({
       ...restaurantData,
-      [e.target.name]: e.target.value,
+      restaurant_name: e.target.value,
+    });
+  };
+
+  const handleAddressChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      address: e.target.value,
+    });
+  };
+
+  const handleContactChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      contact: e.target.value,
+      contactError: ""
+    });
+  };
+
+  function validatePhoneNumber(phoneNumber) {
+    const contactPattern = /^\d{10}$/;
+    if (!contactPattern.test(restaurantData.contact)) {
+      setRestaurantData((prevData) => ({
+        ...prevData,
+        contactError: "Please enter a valid mobile number"
+      }));
+    } else {
+      setRestaurantData((prevData) => ({
+        ...prevData,
+        contactError: ""
+      }));
+    }
+  }
+
+    const handleEmailChange = (e) => {
+      setRestaurantData({
+        ...restaurantData,
+        email: e.target.value,
+        emailError: ""
+      });
+    };
+
+  const validateEmail = () => {
+    const emailRegex = /\S+@\S+\.\S+/;
+    if (!emailRegex.test(restaurantData.email)) {
+      setRestaurantData((prevData) => ({
+        ...prevData,
+        emailError: "Please enter a valid email addresss"
+      }));
+    } else {
+      setRestaurantData((prevData) => ({
+        ...prevData,
+        emailError: ""
+      }));
+    }
+  };
+
+
+  const handleDateChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      date: e.target.value,
+    });
+  };
+
+  const handleOpenTimeChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      opening_time: e.target.value,
+    });
+  };
+
+  const handleCloseTimeChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      closing_time: e.target.value,
+    });
+  };
+
+  const handleStatusChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      status: e.target.value,
     });
   };
 
@@ -83,25 +156,8 @@ const Profile = () => {
               Your Profile
             </h2>
           </div>
-
-          {/* Profile Image Section */}
           {noImages && (
-            <div className="flex justify-center items-center bg-gray-200 h-[306px] rounded-xl w-full">
-              <div
-                className="rounded-[50%] h-[170px] w-[170px] bg-gray-100 items-center text-[20px] flex justify-center font-semibold hover:cursor-pointer"
-                style={{ color: "#808080" }}
-              >
-                <div className="flex flex-col items-center justify-center h-full w-full relative">
-                  <TbCameraUp size="30px" color="gray" />
-                  <div className="mt-2">Add Images</div>
-                  <input
-                    type="file"
-                    onChange={handleFileUpload}
-                    className="absolute opacity-0 h-full w-full cursor-pointer "
-                  />
-                </div>
-              </div>
-            </div>
+           <ProfileImageBg />
           )}
           {!noImages && (
             <div className="h-[306px]">
@@ -120,9 +176,9 @@ const Profile = () => {
                 <input
                   type="text"
                   name="restaurantName"
-                  value={restaurantData.name}
-                  onChange={handleInputChange}
-                  className={`mt-1 block w-full p-3 border"border-transparent" rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform 
+                  value={restaurantData.restaurant_name}
+                  onChange={handletNameChange}
+                  className={`mt-1 block w-full p-3 border"border-transparent" rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform 
                     `}
                 />
               </div>
@@ -134,10 +190,12 @@ const Profile = () => {
                   type="email"
                   name="email"
                   value={restaurantData.email}
-                  onChange={handleInputChange}
-                  className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform
+                  onChange={handleEmailChange}
+                  onBlur={validateEmail}  
+                  className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform
                     `}
                 />
+                {restaurantData.emailError && <p className="text-red-500 text-sm mt-1">{restaurantData.emailError}</p>}
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-600">
@@ -146,9 +204,10 @@ const Profile = () => {
                 <input
                   type="text"
                   name="date"
-                  value={restaurantData.restaurant_name}
-                  onChange={handleInputChange}
-                  className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform`}
+                  value={restaurantData.date}
+                  onChange={handleDateChange}
+
+                  className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform`}
                 />
               </div>
             </div>
@@ -161,9 +220,9 @@ const Profile = () => {
                   type="text"
                   name="address"
                   value={restaurantData.address}
-                  onChange={handleInputChange}
+                  onChange={handleAddressChange}
                   className={`mt-1 block w-full p-3 borderborder-transparent
-                    rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform `}
+                    rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform `}
                 />
               </div>
               <div>
@@ -171,14 +230,16 @@ const Profile = () => {
                   Contact No.
                 </label>
                 <input
-                  type="text"
+                  type="number"
                   name="contactNo"
-                  value={restaurantData.address}
-                  onChange={handleInputChange}
+                  value={restaurantData.contact}
+                  onChange={handleContactChange}
+                  onBlur={validatePhoneNumber}
                   className={`mt-1 block w-full p-3 borderborder-transparent
-                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform
+                    } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform
                     `}
                 />
+                {restaurantData.contactError && <p className="text-red-500 text-sm mt-1">{restaurantData.contactError}</p>}
               </div>
               <div className="flex space-x-4">
                 <div>
@@ -189,9 +250,10 @@ const Profile = () => {
                     type="time"
                     name="opening_time"
                     value={restaurantData.opening_time}
-                    onChange={handleInputChange}
+                  onChange={handleOpenTimeChange}
+
                     className={`mt-1 block w-full p-3 border border-transparent
-                      rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform `}
+                      rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform `}
                   />
                 </div>
                 <div>
@@ -202,9 +264,10 @@ const Profile = () => {
                     type="time"
                     name="closing_time"
                     value={restaurantData.closing_time}
-                    onChange={handleInputChange}
+                  onChange={handleCloseTimeChange}
+
                     className={`mt-1 block w-full p-3 border border-transparent
-                      rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform`}
+                      rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform`}
                   />
                 </div>
               </div>
@@ -216,11 +279,10 @@ const Profile = () => {
               <select
                 name="status"
                 value={restaurantData.status}
-                onChange={handleInputChange}
-                className={`mt-1 block w-full p-3 borderborder-transparent
-                  } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform duration-300 transform `}
+                onChange={handleStatusChange}
+                className={`mt-1 block w-full p-3 borderborder-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform `}
               >
-                <option value="Open">Open</option>
+                <option value="Open" className="hover:bg-red-800 hover:text-white">Open</option>
                 <option value="Closed">Closed</option>
               </select>
             </div>

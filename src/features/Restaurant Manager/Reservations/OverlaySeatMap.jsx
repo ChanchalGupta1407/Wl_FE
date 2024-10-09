@@ -6,10 +6,11 @@ import AvailableCheckbox from "../Tables/AvailableTableCheckbox";
 
 const OverlaySeatMap = ({ onClose }) => {
   const [checked, setChecked] = useState(false);
-  const [selectedTable, setSelectedtable] = useState(null);
+  const [selectedTable, setSelectedTable] = useState(null);
 
   const handleSelectedTable = (table) => {
-    setSelectedtable(table);
+    setSelectedTable(table);
+    console.log("selected table >>>>> ", selectedTable);
   };
 
   const handleAvailableCheck = () => {
@@ -36,7 +37,7 @@ const OverlaySeatMap = ({ onClose }) => {
           </div>
         </div>
         <div className="m-4">
-          <SittingChart checked={checked} />
+          <SittingChart checked={checked} selectedTable={selectedTable} />
         </div>
 
         <button

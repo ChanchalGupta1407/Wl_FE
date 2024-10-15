@@ -16,9 +16,9 @@ const Profile = () => {
     opening_time: "",
     closing_time: "",
     status: "Open",
-     date : new Date().toISOString().split('T')[0],
-     emailError: "",
-     contactError: ""
+    date: new Date().toISOString().split("T")[0],
+    emailError: "",
+    contactError: "",
   });
 
   const [noImages, setNoImages] = useState(false);
@@ -48,7 +48,7 @@ const Profile = () => {
     setRestaurantData({
       ...restaurantData,
       contact: e.target.value,
-      contactError: ""
+      contactError: "",
     });
   };
 
@@ -57,39 +57,38 @@ const Profile = () => {
     if (!contactPattern.test(restaurantData.contact)) {
       setRestaurantData((prevData) => ({
         ...prevData,
-        contactError: "Please enter a valid mobile number"
+        contactError: "Please enter a valid mobile number",
       }));
     } else {
       setRestaurantData((prevData) => ({
         ...prevData,
-        contactError: ""
+        contactError: "",
       }));
     }
   }
 
-    const handleEmailChange = (e) => {
-      setRestaurantData({
-        ...restaurantData,
-        email: e.target.value,
-        emailError: ""
-      });
-    };
+  const handleEmailChange = (e) => {
+    setRestaurantData({
+      ...restaurantData,
+      email: e.target.value,
+      emailError: "",
+    });
+  };
 
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(restaurantData.email)) {
       setRestaurantData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email addresss"
+        emailError: "Please enter a valid email addresss",
       }));
     } else {
       setRestaurantData((prevData) => ({
         ...prevData,
-        emailError: ""
+        emailError: "",
       }));
     }
   };
-
 
   const handleDateChange = (e) => {
     setRestaurantData({
@@ -156,9 +155,7 @@ const Profile = () => {
               Your Profile
             </h2>
           </div>
-          {noImages && (
-           <ProfileImageBg />
-          )}
+          {noImages && <ProfileImageBg />}
           {!noImages && (
             <div className="h-[306px]">
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
@@ -191,23 +188,26 @@ const Profile = () => {
                   name="email"
                   value={restaurantData.email}
                   onChange={handleEmailChange}
-                  onBlur={validateEmail}  
+                  onBlur={validateEmail}
                   className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform
                     `}
                 />
-                {restaurantData.emailError && <p className="text-red-500 text-sm mt-1">{restaurantData.emailError}</p>}
+                {restaurantData.emailError && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {restaurantData.emailError}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-600">
                   Date
                 </label>
                 <input
-                  type="text"
+                  type="date"
                   name="date"
                   value={restaurantData.date}
                   onChange={handleDateChange}
-
-                  className={`mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform`}
+                  className="mt-1 block w-full p-3 border border-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform"
                 />
               </div>
             </div>
@@ -239,7 +239,11 @@ const Profile = () => {
                     } rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform
                     `}
                 />
-                {restaurantData.contactError && <p className="text-red-500 text-sm mt-1">{restaurantData.contactError}</p>}
+                {restaurantData.contactError && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {restaurantData.contactError}
+                  </p>
+                )}
               </div>
               <div className="flex space-x-4">
                 <div>
@@ -250,8 +254,7 @@ const Profile = () => {
                     type="time"
                     name="opening_time"
                     value={restaurantData.opening_time}
-                  onChange={handleOpenTimeChange}
-
+                    onChange={handleOpenTimeChange}
                     className={`mt-1 block w-full p-3 border border-transparent
                       rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform `}
                   />
@@ -264,8 +267,7 @@ const Profile = () => {
                     type="time"
                     name="closing_time"
                     value={restaurantData.closing_time}
-                  onChange={handleCloseTimeChange}
-
+                    onChange={handleCloseTimeChange}
                     className={`mt-1 block w-full p-3 border border-transparent
                       rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform`}
                   />
@@ -282,7 +284,12 @@ const Profile = () => {
                 onChange={handleStatusChange}
                 className={`mt-1 block w-full p-3 borderborder-transparent rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300 transform `}
               >
-                <option value="Open" className="hover:bg-red-800 hover:text-white">Open</option>
+                <option
+                  value="Open"
+                  className="hover:bg-red-800 hover:text-white"
+                >
+                  Open
+                </option>
                 <option value="Closed">Closed</option>
               </select>
             </div>

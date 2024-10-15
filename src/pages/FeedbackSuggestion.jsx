@@ -14,16 +14,16 @@ const FeedbackSuggestion = () => {
     data: Feedback,
     error,
     isLoading,
-  } = useGetRestaurantFeedbackQuery("66dedb088dafcd2d0a2f0081");
-  console.log(Feedback);
+  } = useGetRestaurantFeedbackQuery("670e0a41d53976dc471fc1f1");
+  console.log(Feedback );
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
-  const [currentPage, setCurrentPage] = useState(1);
-  const reservationsPerPage = 6;
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const reservationsPerPage = 1;
 
   if (isLoading) {
-    return <h1 className="text-center bg-purple-900 text-3xl">Loading...</h1>;
+    return <h1 className="text-center bg-red-800  text-3xl">Loading...</h1>;
   }
 
   if (error) {
@@ -35,15 +35,18 @@ const FeedbackSuggestion = () => {
   }
 
   // Handle the case where the feedback array is received
-  const feedbackArray = Feedback?.feedback || [];
+  const feedbackArray = Feedback && Feedback.data ? Feedback.data : []; 
+  
 
-  const totalReservations = feedbackArray.length;
-  const totalPages = Math.ceil(totalReservations / reservationsPerPage);
+  // const totalReservations = feedbackArray.length();
+  // const totalReservations = 1 ;
+  // const totalPages = Math.ceil(totalReservations / reservationsPerPage);
 
-  const currentReservations = feedbackArray.slice(
-    (currentPage - 1) * reservationsPerPage,
-    currentPage * reservationsPerPage
-  );
+  // const currentReservations = feedbackArray.slice(
+  //   (currentPage - 1) * reservationsPerPage,
+  //   currentPage * reservationsPerPage
+  // );
+  console.log(feedbackArray)
 
   const handleFromDate = (date) => setFromDate(date);
   const handleToDate = (date) => setToDate(date);
@@ -110,14 +113,14 @@ const FeedbackSuggestion = () => {
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 p-4">
-            {currentReservations.map((feedback, index) => (
+            {feedbackArray.map((feedback, index) => (
               <Feedbackcard
                 key={index}
                 photo={
                   feedback.photo ||
                   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1Gu7C3R_fPf1CRmF64GxHMeGq_S8h-5z1uUpvMzVWYDmlzm0Xpuuvltjjk2znYOHYVkM&usqp=CAU"
                 }
-                name={feedback.userId } // Assuming userId as a placeholder for name
+                name={feedback.userId.name } // Assuming userId as a placeholder for name
                 rating={feedback.rating}
                 bookingId={feedback._id} // Use _id instead of bookingId
                 suggestions={feedback.feedbackText}
@@ -126,7 +129,7 @@ const FeedbackSuggestion = () => {
           </div>
 
           {/* Pagination Section */}
-          <div className="flex justify-between items-center px-4 py-2">
+          {/* <div className="flex justify-between items-center px-4 py-2">
             <button
               className={`bg-gray-300 px-4 py-2 rounded ${
                 currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
@@ -150,7 +153,7 @@ const FeedbackSuggestion = () => {
             >
               Next
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </>

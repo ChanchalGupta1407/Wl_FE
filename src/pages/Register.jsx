@@ -47,7 +47,7 @@ const Register = () => {
   const handleContactChange = (e) => {
     setFormData({
       ...formData,
-      contact: e.target.value,
+      contact_no: e.target.value,
       contactError: "",
     });
   };
@@ -194,7 +194,7 @@ const Register = () => {
               type="number"
               placeholder="Contact No"
               name="contact_no"
-              value={formData.contact}
+              value={formData.contact_no}
               onChange={handleContactChange}
               onBlur={validatePhoneNumber}
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"

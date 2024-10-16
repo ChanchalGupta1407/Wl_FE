@@ -8,11 +8,14 @@ const SpacesManagement = () => {
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
 
-  const handleClick = () => {
-    setShowAlert(true);
-    setTimeout(() => {
-      setShowAlert(false);
-    }, 4000);
+  // const handleClick = () => {
+  //   setShowAlert(true);
+  //   setTimeout(() => {
+  //     setShowAlert(false);
+  //   }, 4000);
+  // };
+  const handleNextClick = () => {
+    navigate("/restaurant_manager/Audit")
   };
 
   const handleBackClick = () => {
@@ -72,18 +75,18 @@ const SpacesManagement = () => {
         <div className="flex justify-end">
           <button
             className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg"
-            onClick={handleClick}
+            onClick={handleNextClick}
           >
-            Finish
+            Next
           </button>
         </div>
       </div>
-      {showAlert && (
+      {/* {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
         Your changes have been updated !
       </div>
       
-      )}
+      )} */}
     </div>
   );
 };

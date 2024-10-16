@@ -5,7 +5,20 @@ const restaurantSlice = createSlice({
   initialState: {
     amenities: [],
     spaceTypes: [],
-    user: {},
+    user: {
+      email: "",
+      contact: "",
+      restaurant_name: "",
+      address: "",
+      opening_time: "",
+      closing_time: "",
+      status: "Open",
+      date: new Date().toISOString().split("T")[0],
+      emailError: "",
+      contactError: "",
+      role: "restaurant-manager",
+      newUser: true
+    },
   },
   reducers: {
     addAmenities: (state, action) => {
@@ -24,9 +37,13 @@ const restaurantSlice = createSlice({
         (item) => item !== action.payload
       );
     },
+    addUserData: (state, action) => {
+      const updatedData = Object.assign({}, state.user, action.payload);
+      state.user = updatedData;
+    }
   },
 });
 
 export default restaurantSlice.reducer;
-export const { addAmenities, removeAmenity, addSpace, removeSpace } =
+export const { addAmenities, removeAmenity, addSpace, removeSpace, addUserData } =
   restaurantSlice.actions;

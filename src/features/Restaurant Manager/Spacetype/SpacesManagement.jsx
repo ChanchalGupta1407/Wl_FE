@@ -3,58 +3,92 @@ import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import axios from "../../../axiosConfig";
 import { IoEyeOutline } from "react-icons/io5";
 import SpaceCard from "./SpaceCard";
+import { useDispatch, useSelector } from "react-redux";
+import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
+import { addSpace, removeSpace } from "../../../../restaurantSlice";
 
 const SpacesManagement = () => {
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const spacesInStore = useSelector((store) => store.restaurantData.spaceTypes);
+  const [selectedSpaces, setSelectedSpaces] = useState(spacesInStore);
 
-  // const handleClick = () => {
-  //   setShowAlert(true);
-  //   setTimeout(() => {
-  //     setShowAlert(false);
-  //   }, 4000);
-  // };
-  const handleNextClick = () => {
-    navigate("/restaurant_manager/Audit")
+  // Handle adding and removing spaces, ensuring no duplicates
+  const addOrRemoveSpace = (spaceName) => {
+    if (spacesInStore.includes(spaceName)) {
+      dispatch(removeSpace(spaceName));
+    } else {
+      dispatch(addSpace(spaceName));
+    }
   };
 
+  const handleClickSpace = (spaceName) => {
+    setSelectedSpaces((prevItems) => {
+      if (selectedSpaces.includes(spaceName)) {
+        return selectedSpaces.filter((item) => item != spaceName);
+      } else {
+        return [...prevItems, spaceName];
+      }
+    });
+  };
+
+  const handleFinishClick = () => {
+    setShowAlert(true);
+    setTimeout(() => {
+      setShowAlert(false);
+    }, 4000);
+  };
+
+  useEffect(() => {
+    console.log("Selected Spaces >>>>", selectedSpaces);
+  }, [selectedSpaces]);
+
+  // const handleNextClick = () => {
+  //   navigate("/restaurant_manager/Audit")
+  // };
+
   const handleBackClick = () => {
-    navigate("/restaurant_manager/amenity")
+    navigate("/restaurant_manager/amenity");
   };
   const spaces = [
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/dice.png",
+      title: "Game Zone",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/pet.png",
+      title: "Pet-Friendly",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/eco-friendly.png",
+      title: "Nature-Friendly",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/coffee-cup.png",
+      title: "Cafe",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/tray.png",
+      title: "Restaurant",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/hotel-bed.png",
+      title: "Hotel",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
+      img: "./../../public/live-music.png",
+      title: "Live Music",
     },
     {
-      image: "https://picsum.photos/200/300",
-      title: "Conference Room"
-    }
-  ]
+      img: "./../../public/live-sports.png",
+      title: "Live Sports",
+    },
+    {
+      img: "./../../public/bar-counter.png",
+      title: "Bar",
+    },
+  ];
 
   return (
     <div className="w-full min-h-screen">
@@ -65,28 +99,41 @@ const SpacesManagement = () => {
       </div>
       <div className="mx-44 my-10">
         <div>
-          <button className="text-lg text-red-800 hover:underline font-semibold" onClick={handleBackClick}> {"< "} Back</button>
+          <button
+            className="text-lg text-red-800 hover:underline font-semibold"
+            onClick={handleBackClick}
+          >
+            {" "}
+            {"< "} Back
+          </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
           {spaces.map((space) => (
-            <SpaceCard key={space.title} image={space.image} title={space.title} />
+            <AmenityAndSpaceCard
+              key={space.title}
+              isAmenitiesOrSpace="spaces"
+              img={space.img}
+              title={space.title}
+              addOrRemoveAmenityOrSpace={addOrRemoveSpace}
+              handleClickAmenityOrSpace={handleClickSpace}
+              selectedAmenitiesOrSpace={selectedSpaces}
+            />
           ))}
         </div>
         <div className="flex justify-end">
           <button
             className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg"
-            onClick={handleNextClick}
+            onClick={handleFinishClick}
           >
-            Next
+            Save
           </button>
         </div>
       </div>
-      {/* {showAlert && (
+      {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-        Your changes have been updated !
-      </div>
-      
-      )} */}
+          Your changes have been updated !
+        </div>
+      )}
     </div>
   );
 };

@@ -1,35 +1,42 @@
 import React, { useState } from "react";
-import { getCurrentDate } from "../../../utils/helperFunctions";
+import { getCurrentDate, getOneWeekAgoDate } from "../../../utils/helperFunctions";
 import BasicDatePicker from "../../../components/DatePicker";
 import Select from 'react-select'
 import { notifications, resevationsDropdownOptions } from "../../../../public/dummydata";
 import ReservationCard from "./ReservationCard";
-import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+import { useFilterByDateQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+
+
 
 const AllReservations = ({ handleSeeReservations }) => {
 
-  const { data: reservationData, error, isLoading } = useGetReservationsQuery();
-  console.log(reservationData);
-
-  const [fromDate, setFromDate] = useState(getCurrentDate());
+  const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
   const [toDate, setToDate] = useState(getCurrentDate());
+  const [status, setStatus] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const reservationsPerPage = 2; 
+  const reservationsPerPage = 10; 
 
-  const totalReservations = reservationData && reservationData.data ? reservationData.data.length : 0;
+  const { data: reservation_Data, error, isLoading } = useFilterByDateQuery({ fromDate, toDate ,status});
+  console.log(reservation_Data);
+
+  const totalReservations = reservation_Data && reservation_Data.data ? reservation_Data.data.length : 0;
   
   const totalPages = Math.ceil(totalReservations / reservationsPerPage); 
 
 
-  const reservations = reservationData && reservationData.data ? reservationData.data : [];
+  const reservations = reservation_Data && reservation_Data.data ? reservation_Data.data : [];
   
   const handleFromDate = (date) => {
-    setFromDate(date);
+    setFromDate(date.toISOString());
   };
 
   const handleToDate = (date) => {
-    setToDate(date);
+    setToDate(date.toISOString());
   };
+
+  const handleStatusChange = (selectedOption) => {
+    setStatus(selectedOption.value);
+  }
 
   const customStyles = {
     control: (provided) => ({
@@ -57,7 +64,7 @@ const AllReservations = ({ handleSeeReservations }) => {
       setCurrentPage(prev => prev - 1);
     }
   };
-
+  
   if (isLoading) {
     <h1>is loading</h1>
   }
@@ -89,7 +96,7 @@ const AllReservations = ({ handleSeeReservations }) => {
             <div className="m-8 flex flex-col">
               <div className="text-red-800 font-bold">Status</div>
               <div className="w-40 z-20">
-                <Select options={resevationsDropdownOptions} styles={customStyles} />
+                <Select options={resevationsDropdownOptions} styles={customStyles} onChange={handleStatusChange} />
               </div>
             </div>
           </div>

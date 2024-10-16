@@ -7,6 +7,9 @@ import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../../../public/dummydata";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
+import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+import { useGetRestaurantsQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { useGetTablesQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
 
 
 
@@ -17,6 +20,15 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
   const [fromTime, setFromTime] = useState("2024-08-17T16:00:00Z");
   const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
   const [triggerEffect, setTriggerEffect] = useState(false);
+
+  const {data: reservation_Data} = useGetReservationsQuery();
+  console.log(reservation_Data);
+  
+  const { data: restaurants_data} = useGetRestaurantsQuery();
+  console.log(restaurants_data);
+
+  const { data: tables_data } = useGetTablesQuery();
+  console.log(tables_data)
 
   const handleSetFromTime = (hours) => {
     setFromHours(hours);

@@ -6,15 +6,15 @@ import { TbSpaces } from "react-icons/tb";
 
 export const tableReservations = [
   {
-    tableNumber: 1,
+    table_no: 1,
     tableSize: 2,
     _id: "66e7ead756f6a0ca23eab72e",
     restaurantId: null,
-    totalSeats: 10,
+    occupancy: 10,
     availableSeats: 8,
     reservationsId: null,
     userId: "64f610fe1d94d50f3a4e6187",
-    status: "AVAILABLE",
+    isAvailable: true,
     totalCustomerVisited: 0,
     createdAt: "2024-09-16T08:22:47.531Z",
     updatedAt: "2024-09-16T08:22:47.531Z",
@@ -236,116 +236,114 @@ export const allReservations = [
 ];
 
 export const resevationsDropdownOptions = [
-  { value: 'ACCEPTED', label: 'Accepted' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: 'PENDING', label: 'Pending' },
-
-]
+  { value: "ACCEPTED", label: "Accepted" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "PENDING", label: "Pending" },
+];
 
 export const notifications = [
   {
-    name: 'Joey Tribbiani',
+    name: "Joey Tribbiani",
     table: 21,
     persons: 6,
-    time: '11:00 am - 03:00 pm',
+    time: "11:00 am - 03:00 pm",
     date: 26,
-    month: 'Feb',
-    imgSrc: './../../public/profile-user.png',
+    month: "Feb",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Rachel Green',
+    name: "Rachel Green",
     table: 15,
     persons: 4,
-    time: '12:00 pm - 02:00 pm',
+    time: "12:00 pm - 02:00 pm",
     date: 14,
-    month: 'Mar',
-    imgSrc: './../../public/profile-user.png',
+    month: "Mar",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Monica Geller',
+    name: "Monica Geller",
     table: 8,
     persons: 2,
-    time: '01:00 pm - 03:00 pm',
+    time: "01:00 pm - 03:00 pm",
     date: 5,
-    month: 'Apr',
-    imgSrc: './../../public/profile-user.png',
+    month: "Apr",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Chandler Bing',
+    name: "Chandler Bing",
     table: 12,
     persons: 3,
-    time: '02:00 pm - 04:00 pm',
+    time: "02:00 pm - 04:00 pm",
     date: 19,
-    month: 'May',
-    imgSrc: './../../public/profile-user.png',
+    month: "May",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Phoebe Buffay',
+    name: "Phoebe Buffay",
     table: 9,
     persons: 5,
-    time: '10:00 am - 12:00 pm',
+    time: "10:00 am - 12:00 pm",
     date: 22,
-    month: 'Jun',
-    imgSrc: './../../public/profile-user.png',
+    month: "Jun",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Ross Geller',
+    name: "Ross Geller",
     table: 3,
     persons: 2,
-    time: '03:00 pm - 05:00 pm',
+    time: "03:00 pm - 05:00 pm",
     date: 7,
-    month: 'Jul',
-    imgSrc: './../../public/profile-user.png',
+    month: "Jul",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Janice Hosenstein',
+    name: "Janice Hosenstein",
     table: 18,
     persons: 4,
-    time: '11:30 am - 01:30 pm',
+    time: "11:30 am - 01:30 pm",
     date: 11,
-    month: 'Aug',
-    imgSrc:'./../../public/profile-user.png',
+    month: "Aug",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Gunther',
+    name: "Gunther",
     table: 6,
     persons: 1,
-    time: '09:00 am - 11:00 am',
+    time: "09:00 am - 11:00 am",
     date: 30,
-    month: 'Sep',
-    imgSrc: './../../public/profile-user.png',
+    month: "Sep",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Mike Hannigan',
+    name: "Mike Hannigan",
     table: 10,
     persons: 3,
-    time: '12:30 pm - 02:30 pm',
+    time: "12:30 pm - 02:30 pm",
     date: 15,
-    month: 'Oct',
-    imgSrc: './../../public/profile-user.png',
+    month: "Oct",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Emily Waltham',
+    name: "Emily Waltham",
     table: 5,
     persons: 2,
-    time: '01:30 pm - 03:30 pm',
+    time: "01:30 pm - 03:30 pm",
     date: 20,
-    month: 'Nov',
-    imgSrc: './../../public/profile-user.png',
+    month: "Nov",
+    imgSrc: "./../../public/profile-user.png",
   },
   {
-    name: 'Richard Burke',
+    name: "Richard Burke",
     table: 7,
     persons: 2,
-    time: '02:30 pm - 04:30 pm',
+    time: "02:30 pm - 04:30 pm",
     date: 25,
-    month: 'Dec',
-    imgSrc: './../../public/profile-user.png',
+    month: "Dec",
+    imgSrc: "./../../public/profile-user.png",
   },
 ];
 
  export const Feedback = [
- 
     {
       photo: "https://randomuser.me/api/portraits/men/1.jpg",
       name: "John Doe",
@@ -476,21 +474,19 @@ export const notifications = [
     },
   ];
 
- export const ratingDropdownOptions = [
-    { value: 1, label: "1 Star" },
-    { value: 2, label: "2 Stars" },
-    { value: 3, label: "3 Stars" },
-    { value: 4, label: "4 Stars" },
-    { value: 5, label: "5 Stars" }
-  ];
+export const ratingDropdownOptions = [
+  { value: 1, label: "1 Star" },
+  { value: 2, label: "2 Stars" },
+  { value: 3, label: "3 Stars" },
+  { value: 4, label: "4 Stars" },
+  { value: 5, label: "5 Stars" },
+];
 
- export const personDropdownOptions = [
-    { value: 'john_doe', label: 'John Doe' },
-    { value: 'jane_smith', label: 'Jane Smith' },
-    { value: 'mike_jones', label: 'Mike Jones' },
-    { value: 'john_doe', label: 'John Doe' },
-    { value: 'jane_smith', label: 'Jane Smith' },
-    { value: 'mike_jones', label: 'Mike Jones' },
-  ];
-
- 
+export const personDropdownOptions = [
+  { value: "john_doe", label: "John Doe" },
+  { value: "jane_smith", label: "Jane Smith" },
+  { value: "mike_jones", label: "Mike Jones" },
+  { value: "john_doe", label: "John Doe" },
+  { value: "jane_smith", label: "Jane Smith" },
+  { value: "mike_jones", label: "Mike Jones" },
+];

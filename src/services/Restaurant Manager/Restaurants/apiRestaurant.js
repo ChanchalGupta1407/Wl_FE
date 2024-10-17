@@ -13,4 +13,4 @@ export const restaurantApi = createApi({
   }),
 });
 
-export const { useGetRestaurantsQuery } = restaurantApi;
+export const { useGetRestaurantsQuery, useGetRestaurantByIdQuery } = restaurantApi;

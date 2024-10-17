@@ -8,7 +8,7 @@ const restaurantSlice = createSlice({
     user: {
       email: "",
       contact: "",
-      restaurant_name: "",
+      name: "",
       address: "",
       opening_time: "",
       closing_time: "",
@@ -17,7 +17,7 @@ const restaurantSlice = createSlice({
       emailError: "",
       contactError: "",
       role: "restaurant-manager",
-      newUser: true
+      newUser: "true"
     },
   },
   reducers: {

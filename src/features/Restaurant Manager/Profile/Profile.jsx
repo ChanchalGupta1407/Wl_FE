@@ -1,22 +1,38 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
 import ProfileImageBg from "./ProfileImageBg";
 import { useDispatch, useSelector } from "react-redux";
 import { addUserData } from "../../../../restaurantSlice";
+import { useGetRestaurantByIdQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
 const Profile = () => {
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantDetails);
-
-  
-
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [noImages, setNoImages] = useState(false);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  console.log("restaurant Data >>>> " ,restaurantData);
+  const { data: restaurants_data } = useGetRestaurantByIdQuery("6710da7e4e5db06a7c131b78");
+  console.log(restaurants_data);
+
+  // Only dispatch when restaurants_data changes
+  useEffect(() => {
+    if (restaurants_data?.data) {
+      dispatch(addUserData(restaurants_data.data));
+    }
+  }, [restaurants_data, dispatch]);
+
+  useEffect(() => {
+    if (restaurantDetails) {
+      setRestaurantData(restaurantDetails);
+    }
+  }, [restaurantDetails]);
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
@@ -59,10 +75,11 @@ const Profile = () => {
     if (!restaurantData.emailError && !restaurantData.contactError) {
       setErrorVibrate(false);
       dispatch(addUserData(restaurantData));
-      navigate("/restaurant_manager/amenity");
+      if (restaurantData.newUser) {
+        navigate("/restaurant_manager/amenity");
+      }
     } else {
       setErrorVibrate(true);
-
     }
   };
 
@@ -78,8 +95,7 @@ const Profile = () => {
         emailError: "",
       }));
     }
-    
-  }
+  };
 
   const images = [
     "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
@@ -102,7 +118,7 @@ const Profile = () => {
             </div>
           )}
           {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} />}
-          
+
           {/* Form starts here */}
           <form onSubmit={handleNextClick}>
             <div className="grid grid-cols-2 gap-8 my-10">
@@ -112,7 +128,7 @@ const Profile = () => {
                   <input
                     type="text"
                     name="restaurant_name"
-                    value={restaurantData.restaurant_name}
+                    value={restaurantData.name}
                     onChange={handleInputChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -121,7 +137,7 @@ const Profile = () => {
                 <div>
                   <label className="text-sm font-medium text-gray-600">Email</label>
                   <input
-                    type=""
+                    type="text"
                     name="email"
                     value={restaurantData.email}
                     onChange={handleInputChange}
@@ -131,7 +147,7 @@ const Profile = () => {
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
                   />
                   {restaurantData.emailError && (
-                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}>
+                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""}`}>
                       {restaurantData.emailError}
                     </p>
                   )}
@@ -173,7 +189,7 @@ const Profile = () => {
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
                   />
                   {restaurantData.contactError && (
-                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}>
+                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""}`}>
                       {restaurantData.contactError}
                     </p>
                   )}
@@ -217,17 +233,12 @@ const Profile = () => {
                 </select>
               </div>
             </div>
-<div className="flex justify-end">
-<button
-              type="submit"
-              className=" py-3 px-6 bg-red-800 text-white rounded-md font-semibold text-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 transition-all"
-            >
-              Next
-            </button>
-</div>
+
             
+             {restaurantData.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={""} type={"submit"}/>}
+             {!restaurantData.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={"submit"}/>}
+
           </form>
-          {/* Form ends here */}
         </div>
       </div>
     </div>

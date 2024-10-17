@@ -9,6 +9,8 @@ import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { MdReviews } from "react-icons/md";
+import { AiOutlineAudit } from "react-icons/ai";
+
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -45,6 +47,11 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/restaurant_manager/amenity",
     },
     { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    {
+      title:"Audit",
+      icon: <AiOutlineAudit />,
+      path: "/restaurant_manager/Audit",
+    },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,

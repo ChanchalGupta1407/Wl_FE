@@ -6,6 +6,12 @@ import AvailableCheckbox from "../Tables/AvailableTableCheckbox";
 
 const OverlaySeatMap = ({ onClose }) => {
   const [checked, setChecked] = useState(false);
+  const [selectedTable, setSelectedTable] = useState(null);
+
+  const handleSelectedTable = (table) => {
+    setSelectedTable(table);
+    console.log("selected table >>>>> ", selectedTable);
+  };
 
   const handleAvailableCheck = () => {
     setChecked(!checked);
@@ -16,9 +22,12 @@ const OverlaySeatMap = ({ onClose }) => {
         <h2 className="text-2xl font-bold mb-4">Seat Map</h2>
         <div className="flex justify-evenly m-4">
           <div className="flex align-middle">
-            <TableDropDown />
+            <TableDropDown
+              handleSelectedTable={handleSelectedTable}
+              selectedTable={selectedTable}
+            />
           </div>
-          <div >
+          <div>
             <AvailableCheckbox
               checked={checked}
               checkHandler={handleAvailableCheck}
@@ -28,7 +37,7 @@ const OverlaySeatMap = ({ onClose }) => {
           </div>
         </div>
         <div className="m-4">
-          <SittingChart checked={checked} />
+          <SittingChart checked={checked} selectedTable={selectedTable} />
         </div>
 
         <button

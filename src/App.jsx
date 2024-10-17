@@ -20,6 +20,7 @@ import SpaceDetails from "./features/Restaurant Manager/Spacetype/SpaceDetails";
 import Reservations from "./pages/Reservations";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
+import Audit from './pages/Audit';
 import AdminPortalDashboard from "./features/Admin Portal/AdminPortalDashBoard";
 import AdminPortalLayout from "./features/Admin Portal/AppLayout";
 import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
@@ -102,6 +103,10 @@ const router = createBrowserRouter([
       {
         path: "FeedbackSuggestion",
         element: <FeedbackSuggestion />,
+      },
+      {
+        path: "Audit",
+        element: <Audit />,
       },
     ],
   },

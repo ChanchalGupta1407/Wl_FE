@@ -1,0 +1,22 @@
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const reservationApi = createApi({
+  reducerPath: "reservations",
+  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:3000/api" }),
+  endpoints: (builder) => ({
+    getReservations: builder.query({
+      query: () => `reservations`,
+    }),
+    filterByDate: builder.query({
+      query: ({ fromDate, toDate, status }) => ({
+        url: `reservations/filtered`,
+        params: { fromDate, toDate, status },
+      }),
+    }),
+  }),
+});
+
+export const {
+  useGetReservationsQuery,
+  useFilterByDateQuery,
+} = reservationApi;

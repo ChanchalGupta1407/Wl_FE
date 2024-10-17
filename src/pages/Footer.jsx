@@ -1,13 +1,13 @@
 import React from "react";
 import { FaWhatsapp, FaLinkedin, FaInstagram, FaYoutube } from "react-icons/fa";
 import { AiOutlineMail } from "react-icons/ai";
-import { FaGooglePlay } from "react-icons/fa6";
 import { IoLocationOutline } from "react-icons/io5";
 import { MdOutlineCall } from "react-icons/md";
+import playstore from "../assets/playstore.png";
 
 const Footer = () => {
   return (
-    <footer className="bg-custom-gradient py-10 px-4">
+    <footer className="bg-custom-gradient py-6 px-4">
       <div className="container mx-auto flex flex-wrap justify-between">
         {/* About Us Section */}
         <div className="w-full md:w-1/3 mb-6 md:mb-0">
@@ -25,11 +25,15 @@ const Footer = () => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div className="inline-flex items-center bg-black p-2 rounded-lg cursor-pointer">
-              <FaGooglePlay className="text-white mr-5 hover:text-black h-7 w-7" />
-              <div className="text-left">
-                <span className="text-xs text-white block">GET IT ON</span>
-                <span className="text-lg font-semibold text-white">
+            <div class="inline-flex items-center bg-black p-2 rounded-lg cursor-pointer">
+              <img
+                src={playstore}
+                alt="Google Play Icon"
+                class="mr-5 h-8 w-8"
+              />
+              <div class="text-left">
+                <span class="text-xs text-white block">GET IT ON</span>
+                <span class="text-lg font-semibold text-white">
                   Google Play
                 </span>
               </div>
@@ -44,32 +48,33 @@ const Footer = () => {
           </h3>
 
           {/* Email Section */}
-<p className="flex items-center text-base leading-relaxed mb-2 hover:text-black">
-  <AiOutlineMail className="text-white mr-2 hover:text-black" />
-  <a
-    href="mailto:info@workleisure.in"
-    className="underline text-base text-white hover:text-black"
-  >
-    info@workleisure.in
-  </a>
-</p>
+          <p className="flex items-center text-base leading-relaxed mb-2 hover:text-black">
+            <AiOutlineMail className="text-white mr-2 hover:text-black" />
+            <a
+              href="mailto:info@workleisure.in"
+              className="underline text-base text-white hover:text-black"
+            >
+              info@workleisure.in
+            </a>
+          </p>
 
-{/* Phone Section */}
-<p className="flex items-center text-base leading-relaxed hover:text-black text-white mb-2">
-  <MdOutlineCall className="text-white mr-2 hover:text-black" />
-  +91 7877537410
-</p>
+          {/* Phone Section */}
+          <p className="flex items-center text-base leading-relaxed  text-white mb-2  ">
+            <MdOutlineCall className="text-white mr-2 hover:text-black" />
+            <span className="cursor-pointer hover:text-black">
+              +91 7877537410
+            </span>
+          </p>
 
-{/* Address Section */}
-<p className="flex items-start text-base leading-relaxed hover:text-black text-white mb-2">
-  <IoLocationOutline className="text-white mr-2 text-base hover:text-black mt-1" />
-  <span>
-    Bhamashah Techno Hub, Sansthan Path,
-    <br /> Jhalana Gram, Malviya Nagar,
-    <br /> Jaipur, Rajasthan 302017
-  </span>
-</p>
-
+          {/* Address Section */}
+          <p className="flex items-start text-base leading-relaxed  text-white mb-2">
+            <IoLocationOutline className="text-white mr-2 text-base hover:text-black mt-1" />
+            <span className=" cursor-pointer hover:text-black">
+              Bhamashah Techno Hub, Sansthan Path,
+              <br /> Jhalana Gram, Malviya Nagar,
+              <br /> Jaipur, Rajasthan 302017
+            </span>
+          </p>
         </div>
 
         {/* Follow Us Section */}
@@ -90,7 +95,7 @@ const Footer = () => {
               href="https://linkedin.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white hover:text-blue-900 transition-transform transform hover:scale-125"
+              className="text-white hover:text-[#1b2538] transition-transform transform hover:scale-125"
             >
               <FaLinkedin size={24} />
             </a>
@@ -98,7 +103,7 @@ const Footer = () => {
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white hover:text-pink-800 transition-transform transform hover:scale-125"
+              className="text-white hover:text-[#FE285E] transition-transform transform hover:scale-125"
             >
               <FaInstagram size={24} />
             </a>
@@ -113,9 +118,10 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <div className="text-center mt-6 border-t border-gray-700 pt-4">
+
+      <div className="text-center mt-6 border-t border-white pt-4 ">
         <p className="text-base text-white">
-          &copy; 2024 - Deotech Solutions Pvt. Ltd. All Rights Reserved..
+          &copy; 2024 - Deotech Solutions Pvt. Ltd. All Rights Reserved
         </p>
       </div>
     </footer>

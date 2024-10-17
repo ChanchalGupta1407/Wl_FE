@@ -55,20 +55,21 @@ const SignIn = () => {
   };
 
   return (
-    <div className="relative flex items-center pl-32 min-h-screen">
+    <div className="relative flex items-center justify-center min-h-screen">
       {/* Blurred Background Image */}
       <div
-        className="absolute inset-0 bg-cover bg-center blur-sm"
+        className="absolute inset-0 bg-cover bg-center blur-sm "
         style={{
-          backgroundImage:
-            "url('https://images.creativemarket.com/0.1.0/ps/2815532/5184/3456/m1/fpnw/wm0/1-6031-.jpg?1496845260&s=2bde8914a73645125dbdda6044ccd2c9')",
+          //   backgroundImage:
+          //     "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnUpmwveDzY4Jy_cJh7uJWekNMfaBgyvSg5g&s')",
+          backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)", // Adjust the second color as needed
         }}
       ></div>
 
       {/* Form Container */}
-      <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md">
+      <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
         <h2 className="text-3xl font-bold text-center mb-6">Sign In</h2>
-        <form onSubmit={onSubmit} className="space-y-6">
+        <form onSubmit={onSubmit} className="space-y-6 ">
           <div>
             <label htmlFor="email" className="block text-m font-bold">
               Email
@@ -79,7 +80,7 @@ const SignIn = () => {
               name="email"
               value={formData.email}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
@@ -93,13 +94,13 @@ const SignIn = () => {
               name="password"
               value={formData.password}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
           <button
             type="submit"
-            className="w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200"
+            className="w-full bg-teal-400 text-white py-2 rounded-lg text-lg font-semibold hover:bg-teal-500 transition duration-200"
           >
             {loading ? "Signing In.." : "Sign In"}
           </button>
@@ -107,7 +108,10 @@ const SignIn = () => {
         {error && <p className="text-red-600 mt-4">{error}</p>}
         <p className="mt-6 text-center text-m font-semibold">
           Don't have an account?{" "}
-          <a href="/register" className="text-red-800 hover:underline">
+          <a
+            href="/register"
+            className="text-teal-500 hover:underline hover:text-teal-400"
+          >
             Sign Up
           </a>
         </p>

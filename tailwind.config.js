@@ -11,11 +11,17 @@ export default {
       },
       animation: {
         'spin-y': 'spinX 2s linear infinite',
+        vibrate: 'vibrate 0.3s ease-in-out 2',
       },
       keyframes: {
         spinX: {
           '0%': { transform: 'rotateY(0deg)' },
           '100%': { transform: 'rotateY(360deg)' },
+        },
+        vibrate: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '25%': { transform: 'translateX(-10px)' },
+          '75%': { transform: 'translateX(10px)' },
         },
       },
       boxShadow: {
@@ -32,8 +38,14 @@ export default {
         '.hover\\:shadow-neon-blue': {
           '&:hover': {
             boxShadow: '0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4',
-
           },
+        },
+        'input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button': {
+          '@apply appearance-none': {},
+          margin: '0',
+        },
+        'input[type="number"]': {
+          '@apply appearance-none': {},
         },
       });
     },

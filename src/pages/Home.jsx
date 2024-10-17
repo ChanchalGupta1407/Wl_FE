@@ -49,12 +49,12 @@ const Home = () => {
         strength={500}
         className="w-full h-auto object-cover overflow-hidden"
       >
-        <div className="relative w-full h-[90vh] flex items-center justify-center text-center text-white">
-          <div className="bg-black bg-opacity-50 p-8 rounded-lg">
-            <h1 className="text-5xl md:text-5xl font-bold pb-2">
+        <div className="relative w-full h-[75vh] sm:h-[90vh] flex items-center justify-center text-center text-white">
+          <div className="bg-black bg-opacity-50 p-4 sm:p-8 rounded-lg">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold pb-2">
               Partner with WorkLeisure – Elevate Your Venue
             </h1>
-            <p className="text-lg md:text-xl mt-4 md:mt-8 mb-4 md:mb-8 px-12">
+            <p className="text-sm sm:text-base md:text-lg mt-4 sm:mt-8 mb-4 sm:mb-8 px-4 sm:px-8 md:px-12">
               Partner with us to turn your cafe or restaurant into a
               sought-after workspace for remote professionals. Attract a new
               crowd seeking high-speed internet, comfort, and great dining.
@@ -63,38 +63,40 @@ const Home = () => {
             </p>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button className="modern-btn bg-[#20B08E]">Join Now</button>
+                <button className="modern-btn bg-[#20B08E] ">Join Now</button>
               </Link>
             </div>
           </div>
         </div>
       </Parallax>
       {/* Our Process Section */}
-      <div className="bg-gray-100 py-10">
+      <div className="bg-gray-100 py-6 sm:py-10">
         <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-4">Our Process</h2>
-          <p className="text-lg text-gray-600 ">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4">Our Process</h2>
+          <p className="text-sm sm:text-base md:text-lg text-gray-600 px-4 md:px-0 ">
             At WorkLeisure, we have a simple yet effective process to help
             venues connect with remote workers. Here's how it works:
           </p>
         </div>
       </div>
-      <div className="container mx-auto px-4 md:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+      <div className="container mx-auto px-4 sm:px-6 md:px-10 py-8 sm:py-12 md:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
           {data.map((item, i) => (
             <section
               key={i}
-              className="bg-white p-6 rounded-lg shadow-2xl transition-transform transform hover:scale-105"
+              className="bg-white p-4 sm:p-6 rounded-lg shadow-2xl transition-transform transform hover:scale-105"
             >
               <img
-                className="mx-auto w-32 h-32 object-cover rounded-full"
+                className="mx-auto w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-full"
                 src={item.image}
                 alt={item.title}
               />
               <h3 className="text-xl font-bold mt-6 mb-2 text-center">
                 {item.title}
               </h3>
-              <p className="text-center text-gray-700">{item.description}</p>
+              <p className="text-center text-sm sm:text-base text-gray-700">
+                {item.description}
+              </p>
             </section>
           ))}
         </div>
@@ -104,7 +106,7 @@ const Home = () => {
         strength={300}
         className="bg-cover bg-center"
       >
-        <div className="relative w-full h-[50vh] flex items-center justify-center text-center text-white">
+        <div className="relative w-full h-[40vh] sm:h-[50vh] flex items-center justify-center text-center text-white">
           <div className="bg-black bg-opacity-50 p-8 rounded-lg">
             <h2 className="text-3xl md:text-4xl font-bold">
               Discover Our Story

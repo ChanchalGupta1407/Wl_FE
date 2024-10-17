@@ -263,6 +263,27 @@ const Offering = () => {
                 </a>
               </div>
             </div>
+            {/* Card 10 */}
+            <div className="bg-white p-6 rounded-lg shadow-lg flex">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxmbrfnozchmh34nIi6NZUtL-IutOV0CL34Q&s://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQatcnKD4akHt58ptjTyIo5R0IFAxMzdQd3DA&s"
+                alt="Nature Friendly"
+                className="w-48 h-48 rounded-l-lg object-cover"
+              />
+              <div className="pl-4 text-left">
+                <h4 className="text-xl font-bold mb-2">Smoking Zone</h4>
+                <p className="text-gray-700 text-sm">
+                  Enjoy designated smoking areas that balance relaxation with
+                  productivity, ensuring a comfortable environment for all.
+                </p>
+                <a
+                  href="#"
+                  className="text-indigo-600 hover:underline mt-4 block"
+                >
+                  Read more →
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

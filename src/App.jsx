@@ -1,54 +1,124 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
-import Register from './pages/Register';
-import SignIn from './pages/SignIn';
-import AdminDashboard from './pages/AdminDashboard';
-import AboutUs from './pages/AboutUs';
-import CreateMenuItem from './features/Restaurant Manager/Menu/CreateMenuItem';
-import MenuItemsDetails from './features/Restaurant Manager/Menu/MenuItemsDetails';
-import CreateAmenities from './features/Restaurant Manager/Amenities/CreateAmenities';
-import CreateSpace from './features/Restaurant Manager/Spacetype/CreateSpace';
-import MenuManagement from './features/Restaurant Manager/Menu/MenuManagement';
-import AmenitiesManagement from './features/Restaurant Manager/Amenities/AmenitiesManagement';
-import SpacesManagement from './features/Restaurant Manager/Spacetype/SpacesManagement';
-import Dashboard_UI from './pages/Dashboard_UI';
-import AmenityDetails from './features/Restaurant Manager/Amenities/AmenityDetails';
-import Profile from './features/Restaurant Manager/Profile/Profile';
-import SpaceDetails from './features/Restaurant Manager/Spacetype/SpaceDetails';
-import Admin from './features/Admin Portal/Admin';
-import Reservations from './pages/Reservations';
-import Tables from './pages/Tables';
-import FeedbackSuggestion from './pages/FeedbackSuggestion';
+import React from "react";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { Navigate } from 'react-router-dom';
+import Home from "./pages/Home";
+import Register from "./pages/Register";
+import SignIn from "./pages/SignIn";
+import AdminDashboard from "./pages/AdminDashboard";
+import AboutUs from "./pages/AboutUs";
+import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
+import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
+import CreateAmenities from "./features/Restaurant Manager/Amenities/CreateAmenities";
+import CreateSpace from "./features/Restaurant Manager/Spacetype/CreateSpace";
+import MenuManagement from "./features/Restaurant Manager/Menu/MenuManagement";
+import AmenitiesManagement from "./features/Restaurant Manager/Amenities/AmenitiesManagement";
+import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
+import Dashboard_UI from "./pages/Dashboard_UI";
+import AmenityDetails from "./features/Restaurant Manager/Amenities/AmenityDetails";
+import Profile from "./features/Restaurant Manager/Profile/Profile";
+import SpaceDetails from "./features/Restaurant Manager/Spacetype/SpaceDetails";
+import Reservations from "./pages/Reservations";
+import Tables from "./pages/Tables";
+import FeedbackSuggestion from "./pages/FeedbackSuggestion";
+import AdminPortalDashboard from "./features/Admin Portal/AdminPortalDashBoard";
+import AdminPortalLayout from "./features/Admin Portal/AppLayout";
+import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
+import UserManagement from "./features/Admin Portal/Users/UserManagement";
+import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
 
-const App = () => {
-    return (
-        <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/signin" element={<SignIn />} />
-            <Route path="/restaurant_manager" element={<AdminDashboard />}>
-                <Route path="" element={<Dashboard_UI/>} />
-                <Route path="profile" element={<Profile/>} />
-                <Route path="menu" element={<MenuManagement />} />
-                <Route path='CreateMenuItem' element={<CreateMenuItem/>} />
-                <Route path='menuItemsDetails/:id' element={<MenuItemsDetails/>} />
-                <Route path="amenity" element={<AmenitiesManagement />} />
-                <Route path="CreateAmenity" element={<CreateAmenities/>} />
-                <Route path='AmenityDetails/:id' element={<AmenityDetails/>} />
-                <Route path="Space" element={<SpacesManagement />} />
-                <Route path='CreateSpace' element={<CreateSpace/>} />
-                <Route path='SpaceDetails/:id' element={<SpaceDetails/>} />
-                <Route path="reservations" element={<Reservations/>}/>
-                <Route path="tableManagement" element={<Tables/>}/>
-                <Route path="FeedbackSuggestion" element={<FeedbackSuggestion/>}/>
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Home />,
+  },
+  {
+    path: "/about",
+    element: <AboutUs />,
+  },
+  {
+    path: "/register",
+    element: <Register />,
+  },
+  {
+    path: "/signin",
+    element: <SignIn />,
+  },
+  {
+    path: "/restaurant_manager",
+    element: <AdminDashboard />,
+    children: [
+      {
+        path: "",
+        element: <Dashboard_UI />,
+      },
+      {
+        path: "profile",
+        element: <Profile />,
+      },
+      {
+        path: "menu",
+        element: <MenuManagement />,
+      },
+      {
+        path: "CreateMenuItem",
+        element: <CreateMenuItem />,
+      },
+      {
+        path: "menuItemsDetails/:id",
+        element: <MenuItemsDetails />,
+      },
+      {
+        path: "amenity",
+        element: <AmenitiesManagement />,
+      },
+      {
+        path: "CreateAmenity",
+        element: <CreateAmenities />,
+      },
+      {
+        path: "AmenityDetails/:id",
+        element: <AmenityDetails />,
+      },
+      {
+        path: "Space",
+        element: <SpacesManagement />,
+      },
+      {
+        path: "CreateSpace",
+        element: <CreateSpace />,
+      },
+      {
+        path: "SpaceDetails/:id",
+        element: <SpaceDetails />,
+      },
+      {
+        path: "reservations",
+        element: <Reservations />,
+      },
+      {
+        path: "tableManagement",
+        element: <Tables />,
+      },
+      {
+        path: "FeedbackSuggestion",
+        element: <FeedbackSuggestion />,
+      },
+    ],
+  },
 
+  {
+    path: "/admin",
+    element: <AdminPortalLayout />,
+    children: [
+      { path: "", element: <Navigate to="/admin/dashboard" /> },
+      { path: "dashboard", element: <AdminPortalDashboard /> },
+      { path: "restaurantAudits", element: <RestaurantAudits /> },
+      { path: "usersManagement", element: <UserManagement /> },
+      { path: "restaurants", element: <AdminPortalRestaurant /> },
+    ],
+  },
+]);
 
-            </Route>
-            <Route path="/admin" element={<Admin/>}></Route>
-        </Routes>
-    );
-};
-
-export default App;
+export default function App() {
+  return <RouterProvider router={router} />;
+}

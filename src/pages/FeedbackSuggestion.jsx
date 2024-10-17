@@ -3,38 +3,53 @@ import { getCurrentDate } from "../utils/helperFunctions";
 import BasicDatePicker from "../components/DatePicker";
 import Select from "react-select";
 import {
-  Feedback,
   ratingDropdownOptions,
   personDropdownOptions,
 } from "../../public/dummydata";
 import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
+import { useGetRestaurantFeedbackQuery } from "../services/Restaurant Manager/Feedbacks/apiFeedback";
 
 const FeedbackSuggestion = () => {
+  const {
+    data: Feedback,
+    error,
+    isLoading,
+  } = useGetRestaurantFeedbackQuery("670e0a41d53976dc471fc1f1");
+  console.log(Feedback );
+
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input
-  const reservationsPerPage = 6;
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const reservationsPerPage = 1;
 
-  const totalReservations = Feedback.length;
-  const totalPages = Math.ceil(totalReservations / reservationsPerPage);
+  if (isLoading) {
+    return <h1 className="text-center bg-red-800  text-3xl">Loading...</h1>;
+  }
 
-  // Filter reservations based on booking ID search term
-  const filteredReservations = Feedback.filter((reservation) =>
-    reservation.bookingId
-      .toString()
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase())
-  );
+  if (error) {
+    return (
+      <h1 className="text-center bg-red-800 text-base">
+        Error fetching feedback
+      </h1>
+    );
+  }
 
-  const currentReservations = filteredReservations.slice(
-    (currentPage - 1) * reservationsPerPage,
-    currentPage * reservationsPerPage
-  );
+  // Handle the case where the feedback array is received
+  const feedbackArray = Feedback && Feedback.data ? Feedback.data : []; 
+  
+
+  // const totalReservations = feedbackArray.length();
+  // const totalReservations = 1 ;
+  // const totalPages = Math.ceil(totalReservations / reservationsPerPage);
+
+  // const currentReservations = feedbackArray.slice(
+  //   (currentPage - 1) * reservationsPerPage,
+  //   currentPage * reservationsPerPage
+  // );
+  console.log(feedbackArray)
 
   const handleFromDate = (date) => setFromDate(date);
   const handleToDate = (date) => setToDate(date);
-  const handleSearchChange = (e) => setSearchTerm(e.target.value); // Handle search input change
 
   const customStyles = {
     control: (provided) => ({
@@ -58,7 +73,6 @@ const FeedbackSuggestion = () => {
   };
 
   return (
-    // <div className="w-full min-h-screen bg-gray-100">
     <>
       <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1 border-t-2 border-r-2 pb-4">
         <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
@@ -66,64 +80,56 @@ const FeedbackSuggestion = () => {
         </h2>
       </div>
 
-      <div className="flex justify-center items-center min-h-screen">{/* Updated container */}
-        <div className="bg-white rounded-xl w-full max-w-5xl grid-cols-4">{/* Set max-width to control width */}
-          
-          <div className="flex justify-start mx-10">
-            <div className="flex justify-evenly">
-              <div className="m-8 flex flex-col">
-                <div className="text-red-800 font-bold">From</div>
-                <div className="-mt-8 z-20">
-                  <BasicDatePicker date={fromDate} setDate={handleFromDate} />
-                </div>
+      <div className="flex justify-center items-center min-h-screen px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-xl w-full max-w-5xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4">
+            <div className="m-8 flex flex-col">
+              <div className="text-red-800 font-bold">From</div>
+              <div className="-mt-8 z-20">
+                <BasicDatePicker date={fromDate} setDate={handleFromDate} />
               </div>
-              <div className="m-8 flex flex-col">
-                <div className="text-red-800 font-bold">To</div>
-                <div className="-mt-8 z-20">
-                  <BasicDatePicker date={toDate} setDate={handleToDate} />
-                </div>
+            </div>
+
+            <div className="m-8 flex flex-col">
+              <div className="text-red-800 font-bold">To</div>
+              <div className="-mt-8 z-20">
+                <BasicDatePicker date={toDate} setDate={handleToDate} />
               </div>
-              <div className="m-8 flex flex-col">
-                <div className="text-red-800 font-bold">Rating</div>
-                <div className="w-40 z-20">
-                  <Select
-                    options={ratingDropdownOptions}
-                    styles={customStyles}
-                  />
-                </div>
+            </div>
+
+            <div className="m-8 flex flex-col">
+              <div className="text-red-800 font-bold">Rating</div>
+              <div className="w-full md:w-40 z-20">
+                <Select options={ratingDropdownOptions} styles={customStyles} />
               </div>
-              <div className="m-8 flex flex-col">
-                <div className="text-red-800 font-bold">Person</div>
-                <div className="w-40 z-20">
-                  <Select
-                    options={personDropdownOptions}
-                    styles={customStyles}
-                  />
-                </div>
+            </div>
+
+            <div className="m-8 flex flex-col">
+              <div className="text-red-800 font-bold">Person</div>
+              <div className="w-full md:w-40 z-20">
+                <Select options={personDropdownOptions} styles={customStyles} />
               </div>
-              {/* <div className="m-8 flex flex-col">
-                <input
-                  type="text"
-                  placeholder="Search by ID..."
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  className="p-2 border rounded w-40 m-6 h-auto"
-                />
-              </div> */}
             </div>
           </div>
-          <div className="flex flex-wrap justify-center  gap-6">
-            {currentReservations.map((reservation, index) => (
+
+          <div className="flex flex-wrap justify-center gap-6 p-4">
+            {feedbackArray.map((feedback, index) => (
               <Feedbackcard
                 key={index}
-                photo={reservation.photo}
-                name={reservation.name}
-                bookingId={reservation.bookingId}
-                suggestions={reservation.suggestions}
+                photo={
+                  feedback.photo ||
+                  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1Gu7C3R_fPf1CRmF64GxHMeGq_S8h-5z1uUpvMzVWYDmlzm0Xpuuvltjjk2znYOHYVkM&usqp=CAU"
+                }
+                name={feedback.userId.name } // Assuming userId as a placeholder for name
+                rating={feedback.rating}
+                bookingId={feedback._id} // Use _id instead of bookingId
+                suggestions={feedback.feedbackText}
               />
             ))}
           </div>
-          <div className="flex justify-between items-center mx-10 mb-6 mt-3">
+
+          {/* Pagination Section */}
+          {/* <div className="flex justify-between items-center px-4 py-2">
             <button
               className={`bg-gray-300 px-4 py-2 rounded ${
                 currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
@@ -147,7 +153,7 @@ const FeedbackSuggestion = () => {
             >
               Next
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </>

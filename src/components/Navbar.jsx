@@ -4,6 +4,7 @@ import { GiClick } from "react-icons/gi";
 import { GoStarFill } from "react-icons/go";
 import { FiExternalLink } from "react-icons/fi";
 // import { Link } from 'react-router-dom';
+import Logo1 from '../assets/Logo1.jpg';
 
 function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -25,15 +26,18 @@ function Navbar() {
   }, []);
 
   return (
-    <div className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? 'bg-white' : 'bg-black'}`}>
-    <img className='w-[6vw] h-[10vh] rounded-lg' src="https://res.cloudinary.com/dqsqywrrk/image/upload/v1722530652/uploadFolder/zu7jxtjk4p0yivuv4qlv.png" alt="Logo" />
+    <div className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? 'bg-white z-20' : 'bg-transparent z-20'}`}>
+    <img className='w-[8vw] h-[14vh] object-cover overflow-hidden' src={Logo1} alt="Logo" />
     <div>
-      <div className={`flex gap-8 ${isScrolled ? 'text-black' : 'text-white'}`}>
+      <div className={`flex gap-8 `}>
         <a href='#about' className='font-bold text-lg ml-1 mt-2 flex items-center'>
           About Us
         </a>
         <a href="#footer" className='font-bold text-lg ml-1 mt-2 flex items-center'>
           Contact Us
+        </a>
+        <a href="#footer" className='font-bold text-lg ml-1 mt-2 flex items-center'>
+          Sign In
         </a>
         {/* <div className='relative group ml-1 mt-2 flex items-center'> */}
           {/* <a href="#footer">

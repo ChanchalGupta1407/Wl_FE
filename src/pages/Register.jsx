@@ -91,18 +91,17 @@ const Register = () => {
   };
 
   return (
-    <div className="relative flex items-center pl-32 min-h-screen">
+    <div className="relative flex items-center justify-center   min-h-screen">
       {/* Blurred Background Image */}
       <div
-        className="absolute inset-0 bg-cover bg-center blur-sm"
+        className="absolute inset-0 bg-cover bg-center blur-sm "
         style={{
-          backgroundImage:
-            "url('https://images.creativemarket.com/0.1.0/ps/2815532/5184/3456/m1/fpnw/wm0/1-6031-.jpg?1496845260&s=2bde8914a73645125dbdda6044ccd2c9')",
+          backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)",
         }}
       ></div>
 
       {/* Form Container */}
-      <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 py-6 rounded-lg shadow-lg w-full max-w-md">
+      <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
         <h2 className="text-3xl font-bold text-center mb-4">
           Create an Account
         </h2>
@@ -122,7 +121,7 @@ const Register = () => {
               name="name"
               value={formData.name}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
@@ -137,7 +136,7 @@ const Register = () => {
               value={setFormData.email}
               onChange={handleEmailChange}
               onBlur={validateEmail}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
             {formData.emailError && (
@@ -154,7 +153,7 @@ const Register = () => {
               name="password"
               value={formData.password}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
@@ -168,7 +167,7 @@ const Register = () => {
               name="restaurant_name"
               value={formData.restaurant_name}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
@@ -182,7 +181,7 @@ const Register = () => {
               name="address"
               value={formData.address}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
           </div>
@@ -197,7 +196,7 @@ const Register = () => {
               value={formData.contact_no}
               onChange={handleContactChange}
               onBlur={validatePhoneNumber}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
             {formData.contactError && (
@@ -208,14 +207,17 @@ const Register = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200"
+            className="w-full bg-teal-400 text-white py-2 rounded-lg text-lg font-semibold hover:bg-teal-500 transition duration-200"
           >
             {loading ? "Registering..." : "Register"}
           </button>
         </form>
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
-          <a href="/signin" className="text-red-800 hover:underline">
+          <a
+            href="/signin"
+            className="text-teal-500 hover:underline hover:text-teal-400"
+          >
             Sign In
           </a>
         </p>

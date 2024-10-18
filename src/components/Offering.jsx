@@ -15,7 +15,7 @@ const Offering = () => {
       image: "src/assets/patient.png",
     },
     {
-      name: "Chargin Plugs",
+      name: "Charging Plugs",
       image: "src/assets/power-plug.png",
     },
     {
@@ -222,7 +222,7 @@ const Offering = () => {
             {/* Card 8 */}
             <div className="bg-white p-6 rounded-lg shadow-lg flex">
               <img
-                src="https://th.bing.com/th/id/OIP.Ovb30ecC_SuYZ-E6LlF9HAHaEK?rs=1&pid=ImgDetMain"
+                src="https://t4.ftcdn.net/jpg/06/73/51/37/360_F_673513780_23Jgm9VFJLIIwcrtTYkODLzjOv919jGQ.jpg"
                 alt="Coffee Cup"
                 className="w-48 h-48 rounded-l-lg object-cover"
               />
@@ -254,6 +254,27 @@ const Offering = () => {
                 <p className="text-gray-700 text-sm">
                   Unwind and socialize in our vibrant bar, where work meets
                   leisure with refreshing drinks and a lively atmosphere.
+                </p>
+                <a
+                  href="#"
+                  className="text-indigo-600 hover:underline mt-4 block"
+                >
+                  Read more →
+                </a>
+              </div>
+            </div>
+            {/* Card 10 */}
+            <div className="bg-white p-6 rounded-lg shadow-lg flex">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxmbrfnozchmh34nIi6NZUtL-IutOV0CL34Q&s://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQatcnKD4akHt58ptjTyIo5R0IFAxMzdQd3DA&s"
+                alt="Nature Friendly"
+                className="w-48 h-48 rounded-l-lg object-cover"
+              />
+              <div className="pl-4 text-left">
+                <h4 className="text-xl font-bold mb-2">Smoking Zone</h4>
+                <p className="text-gray-700 text-sm">
+                  Enjoy designated smoking areas that balance relaxation with
+                  productivity, ensuring a comfortable environment for all.
                 </p>
                 <a
                   href="#"

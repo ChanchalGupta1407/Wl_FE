@@ -27,6 +27,13 @@ export default {
       boxShadow: {
         'neon-blue': '0 0 10px #20d2f4, 0 0 20px #20d2f4, 0 0 30px #20d2f4, 0 0 40px #20d2f4',
       },
+      zIndex: {
+        '-1': '-1',
+      },
+      backgroundImage: {
+        // Define a gradient using your custom color
+        'custom-gradient': 'linear-gradient(to left, #20B08E, #1F3F2D)', // Adjust the second color as needed
+      },
     },
   },
   plugins: [

@@ -46,56 +46,9 @@ const SpacesManagement = () => {
     }, 4000);
   };
 
-  // useEffect(() => {
-  //   console.log("Selected Spaces >>>>", selectedSpaces);
-  // }, [selectedSpaces]);
-
-  // const handleNextClick = () => {
-  //   navigate("/restaurant_manager/Audit")
-  // };
-
   const handleBackClick = () => {
     navigate("/restaurant_manager/amenity");
   };
-
-  // const spaces = [
-  //   {
-  //     img: "./../../public/dice.png",
-  //     title: "Game Zone",
-  //   },
-  //   {
-  //     img: "./../../public/pet.png",
-  //     title: "Pet-Friendly",
-  //   },
-  //   {
-  //     img: "./../../public/eco-friendly.png",
-  //     title: "Nature-Friendly",
-  //   },
-  //   {
-  //     img: "./../../public/coffee-cup.png",
-  //     title: "Cafe",
-  //   },
-  //   {
-  //     img: "./../../public/tray.png",
-  //     title: "Restaurant",
-  //   },
-  //   {
-  //     img: "./../../public/hotel-bed.png",
-  //     title: "Hotel",
-  //   },
-  //   {
-  //     img: "./../../public/live-music.png",
-  //     title: "Live Music",
-  //   },
-  //   {
-  //     img: "./../../public/live-sports.png",
-  //     title: "Live Sports",
-  //   },
-  //   {
-  //     img: "./../../public/bar-counter.png",
-  //     title: "Bar",
-  //   },
-  // ];
 
   const spaces = masterData?.data;
 

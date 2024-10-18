@@ -137,13 +137,6 @@ const Profile = () => {
     }
   };
 
-  // const images = [
-    // "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    // "https://images.unsplash.com/photo-1476445704028-a36e0c798192?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    // "https://images.unsplash.com/photo-1506463108611-88834e9f6169?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    // "https://images.unsplash.com/photo-1541471943749-e5976783f6c3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-  // ];
-
   const images = restaurantDetails.images;
   console.log("image array >>", restaurantDetails );
 

@@ -12,11 +12,6 @@ const ProfileImageBg = ({togglePopup}) => {
                 <div className="flex flex-col items-center justify-center h-full w-full relative">
                   <TbCameraUp size="30px" color="gray" />
                   <div className="mt-2">Add Images</div>
-                  {/* <input
-                    type="file"
-                    onChange={handleFileUpload}
-                    className="absolute opacity-0 h-full w-full cursor-pointer "
-                  /> */}
                 </div>
               </div>
             </div>

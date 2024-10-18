@@ -18,7 +18,6 @@ const AmenitiesManagement = () => {
 
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
 
-  // Handle adding and removing amenities, ensuring no duplicates
   const addOrRemoveAmenity = (amenityName) => {
     if (amenitiesInStore.includes(amenityName)) {
       dispatch(removeAmenity(amenityName));
@@ -44,38 +43,6 @@ const AmenitiesManagement = () => {
     navigate("/restaurant_manager/profile");
   };
 
-  //  Log selected amenities after each update
-  // useEffect(() => {
-  //   console.log("Selected Amenities >>>>", selectedAmenities);
-  // }, [selectedAmenities]);
-
-  // const amenities = [
-  //   {
-  //     img: "./../../public/wifi.png",
-  //     title: "Wifi",
-  //   },
-
-  //   { img: "./../../public/parking-area.png", title: "Parking" },
-
-  //   { img: "./../../public/24-7.png", title: "24/7-Access" },
-  //   {
-  //     img: "./../../public/patient.png",
-  //     title: "Wheel-Chair",
-  //   },
-  //   {
-  //     img: "./../../public/power-plug.png",
-  //     title: "Charging Plugs",
-  //   },
-  //   {
-  //     img: "./../../public/meeting.png",
-  //     title: "Meeting Rooms",
-  //   },
-  //   { img: "./../../public/restroom.png", title: "Restrooms" },
-  //   {
-  //     img: "./../../public/water.png",
-  //     title: "Mineral Water",
-  //   },
-  // ];
 
   const amenities = masterData?.data;
 

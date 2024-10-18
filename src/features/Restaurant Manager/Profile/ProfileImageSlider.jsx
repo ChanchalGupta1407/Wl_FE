@@ -25,7 +25,7 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
     <div className="absolute pr-4" style={{ width: "calc(100% - 35px)" }}>
       <Slider {...settings}>
         {images.map((image) => (
-          <div className="h-[306px] w-[100px] bg-yellow-500">
+          <div className="h-[306px] w-[100px]">
             <img src={image} className="object-cover overflow-hidden w-full" />
           </div>
         ))}

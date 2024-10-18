@@ -12,14 +12,14 @@ const Profile = () => {
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantDetails);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [noImages, setNoImages] = useState(restaurantDetails.images.length > 0 ? false : true);
+  const [noImages, setNoImages] = useState(restaurantData.images.length > 0 ? false : true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  console.log("restaurant Data >>>> ", restaurantData);
+  // console.log("restaurant image length >>>> ", restaurantDetails.images.length);
   const { data: restaurants_data } = useGetRestaurantByIdQuery("6710da7e4e5db06a7c131b78");
   console.log(restaurants_data);
 
@@ -36,11 +36,15 @@ const Profile = () => {
     }
   }, [restaurantDetails]);
 
-  const handleFileChange = (fileName) => {
-    const file = event.target.files[0];
-      if (!file) return;
-      setFileName(file.name);
+  const handleNoImages = () => {
+    setNoImages(false);
   }
+
+  // const handleFileChange = (fileName) => {
+  //   const file = event.target.files[0];
+  //     if (!file) return;
+  //     setFileName(file.name);
+  // }
 
 
   const handleFileUpload = async (event) => {
@@ -138,7 +142,7 @@ const Profile = () => {
   };
 
   const images = restaurantDetails.images;
-  console.log("image array >>", restaurantDetails );
+  console.log("image array >>", restaurantDetails.images);
 
 
   return (
@@ -148,13 +152,13 @@ const Profile = () => {
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">Your Profile</h2>
           </div>
-          {noImages && <ProfileImageBg togglePopup={togglePopup} />}
+          {noImages && <ProfileImageBg togglePopup={togglePopup}/>}
           {!noImages && (
             <div className="h-[306px]">
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} handleFileUpload={handleFileUpload} fileName={fileName}/>}
+          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} handleFileUpload={handleFileUpload} fileName={fileName}  handleNoImages={handleNoImages}/>}
 
           {/* Form starts here */}
           <form onSubmit={handleNextClick}>

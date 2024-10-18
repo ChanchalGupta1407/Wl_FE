@@ -15,7 +15,7 @@ const Offering = () => {
       image: "src/assets/patient.png",
     },
     {
-      name: "Chargin Plugs",
+      name: "Charging Plugs",
       image: "src/assets/power-plug.png",
     },
     {
@@ -222,7 +222,7 @@ const Offering = () => {
             {/* Card 8 */}
             <div className="bg-white p-6 rounded-lg shadow-lg flex">
               <img
-                src="https://th.bing.com/th/id/OIP.Ovb30ecC_SuYZ-E6LlF9HAHaEK?rs=1&pid=ImgDetMain"
+                src="https://t4.ftcdn.net/jpg/06/73/51/37/360_F_673513780_23Jgm9VFJLIIwcrtTYkODLzjOv919jGQ.jpg"
                 alt="Coffee Cup"
                 className="w-48 h-48 rounded-l-lg object-cover"
               />

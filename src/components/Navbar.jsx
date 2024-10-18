@@ -4,7 +4,7 @@ import { GiClick } from "react-icons/gi";
 import { GoStarFill } from "react-icons/go";
 import { FiExternalLink } from "react-icons/fi";
 // import { Link } from 'react-router-dom';
-import Logo1 from "../assets/Logo1.jpg";
+import Logo from "../assets/Logo.png";
 
 function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -33,7 +33,7 @@ function Navbar() {
     >
       <img
         className="w-[8vw] h-[14vh] object-cover overflow-hidden"
-        src={Logo1}
+        src={Logo}
         alt="Logo"
       />
       <div>

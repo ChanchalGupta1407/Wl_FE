@@ -104,7 +104,7 @@ const Home = () => {
       <Parallax
         bgImage="https://images.unsplash.com/photo-1533777857889-4be7c70b33f7"
         strength={300}
-        className="bg-cover bg-center"
+        className="relative bg-fixed bg-cover bg-center h-[40vh] sm:h-[50vh]"
       >
         <div className="relative w-full h-[40vh] sm:h-[50vh] flex items-center justify-center text-center text-white">
           <div className="bg-black bg-opacity-50 p-8 rounded-lg">

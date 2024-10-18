@@ -1,6 +1,8 @@
 import React from 'react';
 import styled from 'styled-components';
 import { IoMdClose } from "react-icons/io";
+import { useDispatch, useSelector } from 'react-redux';
+import { removeUserImage } from '../../restaurantSlice';
 
 const Card = styled.div`
   position: relative;
@@ -36,11 +38,19 @@ const CloseButton = styled.button`
   text: large;
 `;
 
-const ImageCard = ({ imageUrl, onClose }) => (
+const ImageCard = ({ imageUrl }) => {
+  const dispatch = useDispatch();
+
+  const onClose = (imageUrl) => {
+    // console.log(imageUrl);
+    dispatch(removeUserImage(imageUrl))
+  };
+
+  return (
   <Card>
     <Image src={imageUrl} alt="Card Image" />
-    <CloseButton onClick={onClose}><IoMdClose /></CloseButton>
+    <CloseButton onClick={() => onClose(imageUrl)}><IoMdClose /></CloseButton>
   </Card>
-);
+);}
 
 export default ImageCard;

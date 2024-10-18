@@ -1,22 +1,80 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
 import ProfileImageBg from "./ProfileImageBg";
 import { useDispatch, useSelector } from "react-redux";
-import { addUserData } from "../../../../restaurantSlice";
+import { addUserData, addUserImages } from "../../../../restaurantSlice";
+import { useGetRestaurantByIdQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
 const Profile = () => {
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantDetails);
-
-  
-
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [noImages, setNoImages] = useState(false);
+  const [noImages, setNoImages] = useState(restaurantData.images.length > 0 ? false : true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const [fileName, setFileName] = useState('');
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  // console.log("restaurant image length >>>> ", restaurantDetails.images.length);
+  const { data: restaurants_data } = useGetRestaurantByIdQuery("6710da7e4e5db06a7c131b78");
+  console.log(restaurants_data);
+
+  // Only dispatch when restaurants_data changes
+  useEffect(() => {
+    if (restaurants_data?.data) {
+      dispatch(addUserData(restaurants_data.data));
+    }
+  }, [restaurants_data, dispatch]);
+
+  useEffect(() => {
+    if (restaurantDetails) {
+      setRestaurantData(restaurantDetails);
+    }
+  }, [restaurantDetails]);
+
+  const handleNoImages = () => {
+    setNoImages(false);
+  }
+
+  // const handleFileChange = (fileName) => {
+  //   const file = event.target.files[0];
+  //     if (!file) return;
+  //     setFileName(file.name);
+  // }
+
+
+  const handleFileUpload = async (event) => {
+    try {
+      const file = event.target.files[0];
+      if (!file) return;
+      setFileName(file.name);
+      console.log("file name >> ", fileName)
+      const data = new FormData();
+      // console.log("data >> ", data);
+
+      data.append("file", file);
+      data.append("upload_preset", "restaurant-images");
+      data.append("cloud_name", "drwwaz5g9")
+      const response = await fetch("https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
+        {
+          method: "POST",
+          body: data
+        }
+      )
+      const uploadedImageURL = await response.json();
+
+      // console.log(uploadedImageURL.url);
+      dispatch(addUserImages(uploadedImageURL.secure_url));
+      setFileName("")
+    }
+    catch (error) {
+      console.log(error);
+    }
+  }
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
@@ -54,15 +112,18 @@ const Profile = () => {
     }
   };
 
+
+
   const handleNextClick = (e) => {
     e.preventDefault();
     if (!restaurantData.emailError && !restaurantData.contactError) {
       setErrorVibrate(false);
       dispatch(addUserData(restaurantData));
-      navigate("/restaurant_manager/amenity");
+      if (restaurantData.newUser) {
+        navigate("/restaurant_manager/amenity");
+      }
     } else {
       setErrorVibrate(true);
-
     }
   };
 
@@ -78,15 +139,11 @@ const Profile = () => {
         emailError: "",
       }));
     }
-    
-  }
+  };
 
-  const images = [
-    "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1476445704028-a36e0c798192?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1506463108611-88834e9f6169?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1541471943749-e5976783f6c3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-  ];
+  const images = restaurantDetails.images;
+  console.log("image array >>", restaurantDetails.images);
+
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -95,14 +152,14 @@ const Profile = () => {
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">Your Profile</h2>
           </div>
-          {noImages && <ProfileImageBg />}
+          {noImages && <ProfileImageBg togglePopup={togglePopup}/>}
           {!noImages && (
             <div className="h-[306px]">
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} />}
-          
+          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} handleFileUpload={handleFileUpload} fileName={fileName}  handleNoImages={handleNoImages}/>}
+
           {/* Form starts here */}
           <form onSubmit={handleNextClick}>
             <div className="grid grid-cols-2 gap-8 my-10">
@@ -112,7 +169,7 @@ const Profile = () => {
                   <input
                     type="text"
                     name="restaurant_name"
-                    value={restaurantData.restaurant_name}
+                    value={restaurantData.name}
                     onChange={handleInputChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -121,7 +178,7 @@ const Profile = () => {
                 <div>
                   <label className="text-sm font-medium text-gray-600">Email</label>
                   <input
-                    type=""
+                    type="text"
                     name="email"
                     value={restaurantData.email}
                     onChange={handleInputChange}
@@ -131,7 +188,7 @@ const Profile = () => {
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
                   />
                   {restaurantData.emailError && (
-                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}>
+                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""}`}>
                       {restaurantData.emailError}
                     </p>
                   )}
@@ -173,7 +230,7 @@ const Profile = () => {
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
                   />
                   {restaurantData.contactError && (
-                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}>
+                    <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""}`}>
                       {restaurantData.contactError}
                     </p>
                   )}
@@ -217,17 +274,12 @@ const Profile = () => {
                 </select>
               </div>
             </div>
-<div className="flex justify-end">
-<button
-              type="submit"
-              className=" py-3 px-6 bg-red-800 text-white rounded-md font-semibold text-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 transition-all"
-            >
-              Next
-            </button>
-</div>
-            
+
+
+            {restaurantData.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={""} type={"submit"} />}
+            {!restaurantData.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={"submit"} />}
+
           </form>
-          {/* Form ends here */}
         </div>
       </div>
     </div>

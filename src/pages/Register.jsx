@@ -16,6 +16,7 @@ const Register = () => {
     role: "restaurant_manager", // Default role is 'restaurant_manager'
     emailError: "",
     contactError: "",
+    newUser: true,
   });
 
   const dispatch = useDispatch();
@@ -52,9 +53,9 @@ const Register = () => {
     });
   };
 
-  function validatePhoneNumber(phoneNumber) {
+  function validatePhoneNumber() {
     const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(formData.contact)) {
+    if (!contactPattern.test(formData.contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
         contactError: "Please enter a valid mobile number",
@@ -113,7 +114,7 @@ const Register = () => {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">
-              Name
+              User Name
             </label>
             <input
               type="text"
@@ -159,7 +160,7 @@ const Register = () => {
           </div>
           <div>
             <label htmlFor="restaurant_name" className="block text-m font-bold">
-              Restaurant Name
+              Entity Name
             </label>
             <input
               type="text"

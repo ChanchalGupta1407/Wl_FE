@@ -1,17 +1,10 @@
 import React, { useEffect, useState } from "react";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import { FaWifi } from "react-icons/fa6";
-import { LuParkingCircle } from "react-icons/lu";
-import { MdOutlinePets } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import { FaRestroom } from "react-icons/fa";
-import { TbHours24 } from "react-icons/tb";
-import { FaWheelchair } from "react-icons/fa6";
-import { PiPlugChargingFill } from "react-icons/pi";
-import { MdMeetingRoom } from "react-icons/md";
-import { FaBottleWater } from "react-icons/fa6";
 import { useDispatch, useSelector } from "react-redux";
 import { addAmenities, removeAmenity } from "../../../../restaurantSlice";
+import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -19,9 +12,12 @@ const AmenitiesManagement = () => {
   const amenitiesInStore = useSelector(
     (store) => store.restaurantData.amenities
   );
+  const restaurantDetails = useSelector((store) => store.restaurantData.user);
+
+  const { data: masterData, error, isLoading } = useGetAmenityMasterDataQuery();
+
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
 
-  // Handle adding and removing amenities, ensuring no duplicates
   const addOrRemoveAmenity = (amenityName) => {
     if (amenitiesInStore.includes(amenityName)) {
       dispatch(removeAmenity(amenityName));
@@ -47,38 +43,12 @@ const AmenitiesManagement = () => {
     navigate("/restaurant_manager/profile");
   };
 
-  // Log selected amenities after each update
-  useEffect(() => {
-    console.log("Selected Amenities >>>>", selectedAmenities);
-  }, [selectedAmenities]);
 
-  const amenities = [
-    {
-      img: "./../../public/wifi.png",
-      title: "Wifi",
-    },
+  const amenities = masterData?.data;
 
-    { img: "./../../public/parking-area.png", title: "Parking" },
-
-    { img: "./../../public/24-7.png", title: "24/7-Access" },
-    {
-      img: "./../../public/patient.png",
-      title: "Wheel-Chair",
-    },
-    {
-      img: "./../../public/power-plug.png",
-      title: "Charging Plugs",
-    },
-    {
-      img: "./../../public/meeting.png",
-      title: "Meeting Rooms",
-    },
-    { img: "./../../public/restroom.png", title: "Restrooms" },
-    {
-      img: "./../../public/water.png",
-      title: "Mineral Water",
-    },
-  ];
+  if (isLoading || !restaurantDetails) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
@@ -97,11 +67,11 @@ const AmenitiesManagement = () => {
           </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
-          {amenities.map((amenity) => (
+          {amenities && amenities.map((amenity) => (
             <AmenityAndSpaceCard
               key={amenity.title}
               isAmenitiesOrSpace="amenities"
-              img={amenity.img}
+              img={amenity.logo}
               title={amenity.title}
               addOrRemoveAmenityOrSpace={addOrRemoveAmenity}
               handleClickAmenityOrSpace={handleClickAmenity}
@@ -109,14 +79,10 @@ const AmenitiesManagement = () => {
             />
           ))}
         </div>
-        <div className="flex justify-end">
-          <button
-            className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg"
-            onClick={handleNextClick}
-          >
-            Next
-          </button>
-        </div>
+        
+        {restaurantDetails.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleNextClick} type={""} />}
+             {!restaurantDetails.newUser && <SaveAndNextButton label="Save"  navigationHandler={""} type={""} />}
+
       </div>
     </div>
   );

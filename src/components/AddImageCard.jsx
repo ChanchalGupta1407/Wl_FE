@@ -16,13 +16,31 @@ const Card = styled.div`
 
 
 
-const AddImageCard = () => (
-  <Card>
-   <div className='w-full h-full gap-3 flex flex-col justify-center items-center'>
-   <GrGallery color="#991b1b" size="30px"  className='hover:cursor-pointer'/>
-   <div style={{ color: "#808080" }} className='hover:cursor-pointer'>Add Images</div>
-   </div>
-  </Card>
+const AddImageCard = ({handleFileUpload,  fileName}) => (
+   <Card>
+      <div className='w-full h-full gap-3 flex flex-col justify-center items-center'>
+        <input 
+          type="file" 
+          onChange={handleFileUpload} 
+          style={{ display: 'none' }} 
+          id="fileInput"
+        />
+        <label htmlFor="fileInput" className='hover:cursor-pointer'>
+          <div className='flex justify-center'>
+          <GrGallery color="#991b1b" size="30px" />
+             </div>
+          <div style={{ color: "#808080" }} className='hover:cursor-pointer'>
+          Add Images
+        </div>
+        </label>
+        
+        {fileName && (
+          <div style={{ color: "#808080" }}>
+            {fileName}
+          </div>
+        )}
+      </div>
+    </Card>
 );
 
 export default AddImageCard;

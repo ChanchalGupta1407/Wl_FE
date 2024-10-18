@@ -8,7 +8,7 @@ const restaurantSlice = createSlice({
     user: {
       email: "",
       contact: "",
-      restaurant_name: "",
+      name: "",
       address: "",
       opening_time: "",
       closing_time: "",
@@ -17,7 +17,8 @@ const restaurantSlice = createSlice({
       emailError: "",
       contactError: "",
       role: "restaurant-manager",
-      newUser: true
+      newUser: "true",
+      images: []
     },
   },
   reducers: {
@@ -40,10 +41,19 @@ const restaurantSlice = createSlice({
     addUserData: (state, action) => {
       const updatedData = Object.assign({}, state.user, action.payload);
       state.user = updatedData;
+    },
+    addUserImages: (state, action) => {
+      state.user.images = [...state.user.images, action.payload];
+    },
+    removeUserImage: (state, action) => {
+      console.log("remove clicked");
+      console.log("image url >>> ", action.payload);
+
+      state.user.images = state.user.images.filter((item) => item !== action.payload);
     }
   },
 });
 
 export default restaurantSlice.reducer;
-export const { addAmenities, removeAmenity, addSpace, removeSpace, addUserData } =
+export const { addAmenities, removeAmenity, addSpace, removeSpace, addUserData, addUserImages, removeUserImage } =
   restaurantSlice.actions;

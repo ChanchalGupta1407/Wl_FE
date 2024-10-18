@@ -6,12 +6,17 @@ import SpaceCard from "./SpaceCard";
 import { useDispatch, useSelector } from "react-redux";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
 import { addSpace, removeSpace } from "../../../../restaurantSlice";
+import { useGetSpaceMasterDataQuery } from "../../../services/spaceTypes/apiSpaceTypes";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
 const SpacesManagement = () => {
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const spacesInStore = useSelector((store) => store.restaurantData.spaceTypes);
+  const restaurantDetails = useSelector((store) => store.restaurantData.user);
+
+  const { data: masterData, error, isLoading } = useGetSpaceMasterDataQuery();
   const [selectedSpaces, setSelectedSpaces] = useState(spacesInStore);
 
   // Handle adding and removing spaces, ensuring no duplicates
@@ -37,58 +42,16 @@ const SpacesManagement = () => {
     setShowAlert(true);
     setTimeout(() => {
       setShowAlert(false);
+      navigate('/restaurant_manager/tableManagement');
     }, 4000);
   };
-
-  useEffect(() => {
-    console.log("Selected Spaces >>>>", selectedSpaces);
-  }, [selectedSpaces]);
-
-  // const handleNextClick = () => {
-  //   navigate("/restaurant_manager/Audit")
-  // };
 
   const handleBackClick = () => {
     navigate("/restaurant_manager/amenity");
   };
-  const spaces = [
-    {
-      img: "./../../public/dice.png",
-      title: "Game Zone",
-    },
-    {
-      img: "./../../public/pet.png",
-      title: "Pet-Friendly",
-    },
-    {
-      img: "./../../public/eco-friendly.png",
-      title: "Nature-Friendly",
-    },
-    {
-      img: "./../../public/coffee-cup.png",
-      title: "Cafe",
-    },
-    {
-      img: "./../../public/tray.png",
-      title: "Restaurant",
-    },
-    {
-      img: "./../../public/hotel-bed.png",
-      title: "Hotel",
-    },
-    {
-      img: "./../../public/live-music.png",
-      title: "Live Music",
-    },
-    {
-      img: "./../../public/live-sports.png",
-      title: "Live Sports",
-    },
-    {
-      img: "./../../public/bar-counter.png",
-      title: "Bar",
-    },
-  ];
+
+  const spaces = masterData?.data;
+
 
   return (
     <div className="w-full min-h-screen">
@@ -108,7 +71,7 @@ const SpacesManagement = () => {
           </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
-          {spaces.map((space) => (
+          {spaces && spaces.map((space) => (
             <AmenityAndSpaceCard
               key={space.title}
               isAmenitiesOrSpace="spaces"
@@ -120,14 +83,8 @@ const SpacesManagement = () => {
             />
           ))}
         </div>
-        <div className="flex justify-end">
-          <button
-            className="bg-red-800 text-white text-xl px-6 py-2 rounded-lg"
-            onClick={handleFinishClick}
-          >
-            Save
-          </button>
-        </div>
+        {restaurantDetails.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""}/>}
+             {!restaurantDetails.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""}/>}
       </div>
       {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">

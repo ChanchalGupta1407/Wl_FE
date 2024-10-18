@@ -1,5 +1,3 @@
-// TableDemo.js
-
 import React, { useState } from "react";
 import CreateIcon from "@material-ui/icons/Create";
 import {
@@ -92,6 +90,8 @@ export function TableDemo() {
     const [deleteIndex, setDeleteIndex] = useState(null);
     const [error, setError] = useState('');
 
+    const [savedRows, setSavedRows] = useState([]);
+
     const handleClose = (event, reason) => {
         if (reason === "clickaway") return;
         setOpen(false);
@@ -110,6 +110,11 @@ export function TableDemo() {
         setEdit(false);
         setDisable(true);
         setOpen(true);
+
+        setSavedRows([...rows]); // Use spread operator to create a copy
+
+    // **Optional: Log the saved data to the console**
+    console.log("Saved Data:", rows);
     };
 
     const handleInputChange = (e, index) => {

@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
 
-const EditImagesOverlay = ({ images, togglePopup }) => {
+const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName }) => {
+
+
+  // const handleUpdateFileName = (name) => {
+  //   setFileName(name);
+  // }
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-4xl h-3/4 overflow-y-auto flex flex-col justify-between">
@@ -10,7 +16,7 @@ const EditImagesOverlay = ({ images, togglePopup }) => {
           {images.map((image, index) => (
             <ImageCard key={index} imageUrl={image} />
           ))}
-          <AddImageCard/>
+          <AddImageCard  handleFileUpload={handleFileUpload} fileName={fileName} />
         </div>
 
         <div className='flex justify-end bottom-0'>

@@ -4,7 +4,7 @@ import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
 import ProfileImageBg from "./ProfileImageBg";
 import { useDispatch, useSelector } from "react-redux";
-import { addUserData } from "../../../../restaurantSlice";
+import { addUserData, addUserImages } from "../../../../restaurantSlice";
 import { useGetRestaurantByIdQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
@@ -12,12 +12,14 @@ const Profile = () => {
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantDetails);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [noImages, setNoImages] = useState(false);
+  const [noImages, setNoImages] = useState(restaurantDetails.images.length > 0 ? false : true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const [fileName, setFileName] = useState('');
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  console.log("restaurant Data >>>> " ,restaurantData);
+  console.log("restaurant Data >>>> ", restaurantData);
   const { data: restaurants_data } = useGetRestaurantByIdQuery("6710da7e4e5db06a7c131b78");
   console.log(restaurants_data);
 
@@ -33,6 +35,42 @@ const Profile = () => {
       setRestaurantData(restaurantDetails);
     }
   }, [restaurantDetails]);
+
+  const handleFileChange = (fileName) => {
+    const file = event.target.files[0];
+      if (!file) return;
+      setFileName(file.name);
+  }
+
+
+  const handleFileUpload = async (event) => {
+    try {
+      const file = event.target.files[0];
+      if (!file) return;
+      setFileName(file.name);
+      console.log("file name >> ", fileName)
+      const data = new FormData();
+      // console.log("data >> ", data);
+
+      data.append("file", file);
+      data.append("upload_preset", "restaurant-images");
+      data.append("cloud_name", "drwwaz5g9")
+      const response = await fetch("https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
+        {
+          method: "POST",
+          body: data
+        }
+      )
+      const uploadedImageURL = await response.json();
+
+      // console.log(uploadedImageURL.url);
+      dispatch(addUserImages(uploadedImageURL.secure_url));
+      setFileName("")
+    }
+    catch (error) {
+      console.log(error);
+    }
+  }
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
@@ -70,6 +108,8 @@ const Profile = () => {
     }
   };
 
+
+
   const handleNextClick = (e) => {
     e.preventDefault();
     if (!restaurantData.emailError && !restaurantData.contactError) {
@@ -97,12 +137,16 @@ const Profile = () => {
     }
   };
 
-  const images = [
-    "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1476445704028-a36e0c798192?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1506463108611-88834e9f6169?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-    "https://images.unsplash.com/photo-1541471943749-e5976783f6c3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
-  ];
+  // const images = [
+    // "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
+    // "https://images.unsplash.com/photo-1476445704028-a36e0c798192?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
+    // "https://images.unsplash.com/photo-1506463108611-88834e9f6169?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
+    // "https://images.unsplash.com/photo-1541471943749-e5976783f6c3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8cGF0dGVybnxlbnwwfDB8MHx8fDI%3D",
+  // ];
+
+  const images = restaurantDetails.images;
+  console.log("image array >>", restaurantDetails );
+
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -111,13 +155,13 @@ const Profile = () => {
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">Your Profile</h2>
           </div>
-          {noImages && <ProfileImageBg />}
+          {noImages && <ProfileImageBg togglePopup={togglePopup} />}
           {!noImages && (
             <div className="h-[306px]">
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} />}
+          {isPopupVisible && <EditImagesOverlay images={images} togglePopup={togglePopup} handleFileUpload={handleFileUpload} fileName={fileName}/>}
 
           {/* Form starts here */}
           <form onSubmit={handleNextClick}>
@@ -234,9 +278,9 @@ const Profile = () => {
               </div>
             </div>
 
-            
-             {restaurantData.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={""} type={"submit"}/>}
-             {!restaurantData.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={"submit"}/>}
+
+            {restaurantData.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={""} type={"submit"} />}
+            {!restaurantData.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={"submit"} />}
 
           </form>
         </div>

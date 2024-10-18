@@ -91,17 +91,18 @@ const Sidebar = ({ open, setOpen }) => {
           onClick={() => setOpen(!open)}
         />
         <img
-          src="https://res.cloudinary.com/dqsqywrrk/image/upload/v1722530652/uploadFolder/zu7jxtjk4p0yivuv4qlv.png"
-          className={`w-12 mt-4 cursor-pointer mx-auto duration-500 ${
-            open && "rotate-[360deg]"
-          }`}
-        />
+  src="./../../public/latestLogo.png"
+  className={`w-12 h-12 mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${
+    open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+  } `}
+/>
+
         <h1
-          className={`mt-2 text-white text-center origin-left font-bold text-xl duration-200 ${
+          className={`mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${
             !open && "scale-0"
           }`}
         >
-          Dine On Time
+         Workleisure
         </h1>
 
         <ul className="pt-6 min-[320px]:-ml-3 sm:ml-auto">

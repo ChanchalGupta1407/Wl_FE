@@ -115,7 +115,7 @@ const Register = () => {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">
-              Entity Name
+              User Name
             </label>
             <input
               type="text"
@@ -161,7 +161,7 @@ const Register = () => {
           </div>
           <div>
             <label htmlFor="restaurant_name" className="block text-m font-bold">
-              Restaurant Name
+              Entity Name
             </label>
             <input
               type="text"

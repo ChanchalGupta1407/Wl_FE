@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import axios from '../../../axiosConfig';
 import { toast } from 'react-toastify';
 import { FaBackward } from "react-icons/fa";
-import EditSpace from './EditSapce';
+import EditSpace from './EditSpace';
 
 function SpaceDetails() {
     const navigate = useNavigate(); 

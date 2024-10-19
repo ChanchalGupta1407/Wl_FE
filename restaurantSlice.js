@@ -35,9 +35,12 @@ const restaurantSlice = createSlice({
     addSpace: (state, action) => {
       state.spaceTypes = [...state.spaceTypes, action.payload];
     },
+    addAllSpaces: (state, action) => {
+      state.spaceTypes = action.payload;
+    },
     removeSpace: (state, action) => {
       state.spaceTypes = state.spaceTypes.filter(
-        (item) => item !== action.payload
+        (item) => item._id !== action.payload._id
       );
     },
     addUserData: (state, action) => {
@@ -64,6 +67,7 @@ export const {
   addAmenities,
   removeAmenity,
   addSpace,
+  addAllSpaces,
   removeSpace,
   addUserData,
   addUserImages,

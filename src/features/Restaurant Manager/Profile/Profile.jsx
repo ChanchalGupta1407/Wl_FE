@@ -33,16 +33,11 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      // console.log("res data fetched here from api call >>> ", fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
       dispatch(addAmenities(fetchedResData.data.amenities));
       setNoImages(fetchedResData.data.images.length > 0 ? false : true);
     }
-
-    // const localStorageResData =
-    //   JSON.parse(window.localStorage.getItem("User_Data")) || [];
-    // dispatch(addUserData(localStorageResData));
   }, [fetchedResData]);
 
   useEffect(() => {
@@ -62,20 +57,12 @@ const Profile = () => {
     dispatch(addUserData(restaurantData)); // updated store as soon as we get data
   }, [restaurantData]);
 
-  // const handleFileChange = (fileName) => {
-  //   const file = event.target.files[0];
-  //     if (!file) return;
-  //     setFileName(file.name);
-  // }
-
   const handleFileUpload = async (event) => {
     try {
       const file = event.target.files[0];
       if (!file) return;
       setFileName(file.name);
-      console.log("file name >> ", fileName);
       const data = new FormData();
-      // console.log("data >> ", data);
 
       data.append("file", file);
       data.append("upload_preset", "restaurant-images");
@@ -89,7 +76,6 @@ const Profile = () => {
       );
       const uploadedImageURL = await response.json();
 
-      // console.log(uploadedImageURL.url);
       dispatch(addUserImages(uploadedImageURL.secure_url));
       setFileName("");
     } catch (error) {
@@ -106,9 +92,6 @@ const Profile = () => {
       ...restaurantData,
       name: e.target.value,
     });
-
-    // console.log("updated name: >> ", restaurantData.name);
-    // console.log(restaurantData);
   };
   const handleAddressChange = (e) => {
     setRestaurantData({
@@ -123,16 +106,7 @@ const Profile = () => {
       contact_no: e.target.value,
       contactError: "",
     });
-  }; // const handleInputChange = (e) => {
-  //   console.log("event >> ", e);
-  //   const { name, value } = e.target;
-  //   setRestaurantData((prevData) => ({
-  //     ...prevData,
-  //     [name]: value,
-  //     emailError: name === "email" ? "" : prevData.emailError,
-  //     contactError: name === "contact" ? "" : prevData.contactError,
-  //   }));
-  // };
+  };
 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
@@ -206,7 +180,6 @@ const Profile = () => {
         };
 
         const response = await updateRestaurantDetails(body);
-        console.log(response);
         if (response?.error?.status >= 400) {
           console.log(
             "Some error occurred. Response from server: ",
@@ -221,22 +194,7 @@ const Profile = () => {
     }
   };
 
-  // const handleFocus = (field) => {
-  //   if (field === "contact") {
-  //     setRestaurantData((prevData) => ({
-  //       ...prevData,
-  //       contactError: "",
-  //     }));
-  //   } else if (field === "email") {
-  //     setRestaurantData((prevData) => ({
-  //       ...prevData,
-  //       emailError: "",
-  //     }));
-  //   }
-  // };
-
   let images = restaurantStoreData.images;
-  // console.log("image array >>", restaurantStoreData.images);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -274,7 +232,6 @@ const Profile = () => {
                     type="text"
                     name="restaurant_name"
                     value={restaurantData.name}
-                    // onChange={handleInputChange}
                     onChange={handleNameChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -288,7 +245,6 @@ const Profile = () => {
                     type="text"
                     name="email"
                     value={restaurantData.email}
-                    // onChange={handleInputChange}
                     onChange={handleEmailChange}
                     onBlur={validateEmail}
                     onFocus={() => handleFocus("email")}
@@ -313,7 +269,6 @@ const Profile = () => {
                     type="date"
                     name="date"
                     value={restaurantData.date}
-                    // onChange={handleInputChange}
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -329,7 +284,6 @@ const Profile = () => {
                     type="text"
                     name="address"
                     value={restaurantData.address}
-                    // onChange={handleInputChange}
                     onChange={handleAddressChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -343,10 +297,8 @@ const Profile = () => {
                     type="number"
                     name="contact"
                     value={restaurantData.contact_no}
-                    // onChange={handleInputChange}
                     onChange={handleContactChange}
                     onBlur={validatePhoneNumber}
-                    // onFocus={() => handleFocus("contact")}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
                   />
@@ -369,7 +321,6 @@ const Profile = () => {
                       type="time"
                       name="opening_time"
                       value={restaurantData.opening_time}
-                      // onChange={handleInputChange}
                       onChange={handleOpenTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -383,7 +334,6 @@ const Profile = () => {
                       type="time"
                       name="closing_time"
                       value={restaurantData.closing_time}
-                      // onChange={handleInputChange}
                       onChange={handleCloseTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
@@ -398,7 +348,6 @@ const Profile = () => {
                 <select
                   name="status"
                   value={restaurantData.status}
-                  // onChange={handleInputChange}
                   onChange={handleStatusChange}
                   required
                   className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"

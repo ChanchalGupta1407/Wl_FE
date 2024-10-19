@@ -51,9 +51,6 @@ const restaurantSlice = createSlice({
       state.user.images = [...state.user.images, action.payload];
     },
     removeUserImage: (state, action) => {
-      console.log("remove clicked");
-      console.log("image url >>> ", action.payload);
-
       state.user.images = state.user.images.filter(
         (item) => item !== action.payload
       );

@@ -14,8 +14,6 @@ const SpacesManagement = () => {
   const spacesInStore = useSelector((store) => store.restaurantData.user.spacetypes) || [];
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
 
-  console.log(">>> spacesInStore: ", spacesInStore);
-
   const { data: masterData, error, isLoading } = useGetSpaceMasterDataQuery();
   const [selectedSpaces, setSelectedSpaces] = useState(spacesInStore);
 
@@ -25,7 +23,6 @@ const SpacesManagement = () => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
-    // addAllSpaces(userDataInStore.spacetypes);
     setSelectedSpaces(userDataInStore.spacetypes);
     dispatch(addAllSpaces(userDataInStore.spacetypes));
   }, []);
@@ -36,8 +33,6 @@ const SpacesManagement = () => {
       selectedSpaces.map((space) => space._id)
     );
   }
-
-  console.log(">>>> selectedSpacesSet: ", selectedSpacesSet);
 
   const handleClickSpace = (space) => {
     if (space.selected) {
@@ -60,6 +55,7 @@ const SpacesManagement = () => {
     });
     const body = {
       spacetypes: spaceIds,
+      newUser: false
     };
     // update in mongo
     updateRestaurantDetails(body);
@@ -96,8 +92,6 @@ const SpacesManagement = () => {
   if (isLoading || !restaurantDetails) {
     return <div>Loading...</div>;
   }
-
-  console.log(">>>> updatedSpaces: ", updatedSpaces);
 
   return (
     <div className="w-full min-h-screen">

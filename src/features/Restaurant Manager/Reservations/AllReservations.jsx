@@ -17,7 +17,6 @@ const AllReservations = ({ handleSeeReservations }) => {
   const reservationsPerPage = 10; 
 
   const { data: reservation_Data, error, isLoading } = useFilterByDateQuery({ fromDate, toDate ,status});
-  console.log(reservation_Data);
 
   const totalReservations = reservation_Data && reservation_Data.data ? reservation_Data.data.length : 0;
   

@@ -25,13 +25,9 @@ const AmenitiesManagement = () => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
-    // console.log("userdatainstore: ", userDataInStore);
-    // console.log("userdatainstore amenities: ", userDataInStore.amenities);
     setSelectedAmenities(userDataInStore.amenities);
     dispatch(addAmenities(userDataInStore.amenities));
   }, []);
-
-  selectedAmenities && console.log("selected amenities", selectedAmenities);
 
   let selectedAmenitiesSet = [];
   if (selectedAmenities) {
@@ -39,7 +35,6 @@ const AmenitiesManagement = () => {
       selectedAmenities.map((amenity) => amenity._id)
     );
   }
-  // console.log(">>> selectedAmenitiesSet: ", selectedAmenitiesSet);
 
   const handleClickAmenity = (amenity) => {
     if (amenity.selected) {

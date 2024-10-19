@@ -14,7 +14,6 @@ import { AiOutlineAudit } from "react-icons/ai";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
-  console.log(location);
 
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to logout?")) {

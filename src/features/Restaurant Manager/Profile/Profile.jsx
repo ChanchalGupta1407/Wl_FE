@@ -22,9 +22,7 @@ const Profile = () => {
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
-  const [noImages, setNoImages] = useState(
-    restaurantData.images.length > 0 ? false : true
-  );
+  const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
 
@@ -38,9 +36,8 @@ const Profile = () => {
       // console.log("res data fetched here from api call >>> ", fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
-      fetchedResData.data.amenities.map((amenity) => {
-        dispatch(addAmenities(amenity));
-      });
+      dispatch(addAmenities(fetchedResData.data.amenities));
+      setNoImages(fetchedResData.data.images.length > 0 ? false : true);
     }
 
     // const localStorageResData =
@@ -110,8 +107,8 @@ const Profile = () => {
       name: e.target.value,
     });
 
-    console.log("updated name: >> ", restaurantData.name);
-    console.log(restaurantData);
+    // console.log("updated name: >> ", restaurantData.name);
+    // console.log(restaurantData);
   };
   const handleAddressChange = (e) => {
     setRestaurantData({
@@ -238,7 +235,7 @@ const Profile = () => {
   //   }
   // };
 
-  const images = restaurantStoreData.images;
+  let images = restaurantStoreData.images;
   // console.log("image array >>", restaurantStoreData.images);
 
   return (

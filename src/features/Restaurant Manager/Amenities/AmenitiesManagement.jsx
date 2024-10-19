@@ -2,40 +2,78 @@ import React, { useEffect, useState } from "react";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { addAmenities, removeAmenity } from "../../../../restaurantSlice";
+import {
+  addAmenities,
+  addAmenity,
+  removeAmenity,
+} from "../../../../restaurantSlice";
 import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const amenitiesInStore = useSelector(
-    (store) => store.restaurantData.amenities
-  );
+  const amenitiesInStore =
+    useSelector((store) => store.restaurantData.user.amenities) || [];
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
-
   const { data: masterData, error, isLoading } = useGetAmenityMasterDataQuery();
-
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
+  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
-  const addOrRemoveAmenity = (amenity) => {
-    if (amenitiesInStore.includes(amenity)) {
-      dispatch(removeAmenity(amenity));
-    } else {
-      dispatch(addAmenities(amenity));
-    }
-  };
+  useEffect(() => {
+    const userDataInStore = JSON.parse(
+      window.localStorage.getItem("User_Data")
+    );
+    // console.log("userdatainstore: ", userDataInStore);
+    // console.log("userdatainstore amenities: ", userDataInStore.amenities);
+    setSelectedAmenities(userDataInStore.amenities);
+    dispatch(addAmenities(userDataInStore.amenities));
+  }, []);
+
+  selectedAmenities && console.log("selected amenities", selectedAmenities);
+
+  let selectedAmenitiesSet = [];
+  if (selectedAmenities) {
+    selectedAmenitiesSet = new Set(
+      selectedAmenities.map((amenity) => amenity._id)
+    );
+  }
+  // console.log(">>> selectedAmenitiesSet: ", selectedAmenitiesSet);
 
   const handleClickAmenity = (amenity) => {
-    setSelectedAmenities((prevItems) => {
-      if (selectedAmenities.includes(amenity)) {
-        return selectedAmenities.filter((item) => item != amenity);
-      } else {
-        return [...prevItems, amenity];
-      }
-    });
+    if (amenity.selected) {
+      const filteredAmenity = selectedAmenities.filter(
+        (item) => item._id != amenity._id
+      );
+      setSelectedAmenities(filteredAmenity);
+      dispatch(removeAmenity(amenity));
+    } else {
+      // add new amenity
+      setSelectedAmenities([...selectedAmenities, amenity]);
+      dispatch(addAmenity(amenity));
+    }
   };
   const handleNextClick = () => {
+    const amenitiesIds = [];
+    selectedAmenities.forEach((item) => {
+      amenitiesIds.push(item._id);
+    });
+
+    const body = {
+      amenities: amenitiesIds,
+    };
+
+    // update in mongo
+    updateRestaurantDetails(body);
+
+    // update localstorage
+    const localStorageData = JSON.parse(
+      window.localStorage.getItem("User_Data")
+    );
+    localStorageData.amenities = selectedAmenities;
+    window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
+
     navigate("/restaurant_manager/space");
   };
 
@@ -44,6 +82,17 @@ const AmenitiesManagement = () => {
   };
 
   const amenities = masterData?.data;
+  const updatedAmenities = [];
+
+  // update selection flag in all amentities list
+  amenities &&
+    amenities.forEach((amenity) => {
+      if (selectedAmenitiesSet.has(amenity._id)) {
+        updatedAmenities.push({ ...amenity, selected: true });
+      } else {
+        updatedAmenities.push({ ...amenity, selected: false });
+      }
+    });
 
   if (isLoading || !restaurantDetails) {
     return <div>Loading...</div>;
@@ -66,16 +115,15 @@ const AmenitiesManagement = () => {
           </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
-          {amenities &&
-            amenities.map((amenity) => (
+          {updatedAmenities &&
+            updatedAmenities.map((amenity) => (
               <AmenityAndSpaceCard
                 key={amenity.title}
                 isAmenitiesOrSpace="amenities"
                 img={amenity.logo}
                 title={amenity.title}
-                addOrRemoveAmenityOrSpace={addOrRemoveAmenity}
                 handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
-                selectedAmenitiesOrSpace={selectedAmenities}
+                selected={amenity.selected || false}
               />
             ))}
         </div>
@@ -88,7 +136,11 @@ const AmenitiesManagement = () => {
           />
         )}
         {!restaurantDetails.newUser && (
-          <SaveAndNextButton label="Save" navigationHandler={""} type={""} />
+          <SaveAndNextButton
+            label="Save"
+            navigationHandler={handleNextClick}
+            type={""}
+          />
         )}
       </div>
     </div>

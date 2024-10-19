@@ -26,7 +26,10 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
       <Slider {...settings}>
         {images.map((image) => (
           <div className="h-[306px] w-[100px]">
-            <img src={image} className="object-cover overflow-hidden w-full" />
+            <img
+              src={image}
+              className="object-cover overflow-hidden h-full w-full"
+            />
           </div>
         ))}
       </Slider>

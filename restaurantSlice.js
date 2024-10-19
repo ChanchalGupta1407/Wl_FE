@@ -21,12 +21,15 @@ const restaurantSlice = createSlice({
     },
   },
   reducers: {
-    addAmenities: (state, action) => {
+    addAmenity: (state, action) => {
       state.amenities = [...state.amenities, action.payload];
+    },
+    addAmenities: (state, action) => {
+      state.amenities = action.payload;
     },
     removeAmenity: (state, action) => {
       state.amenities = state.amenities.filter(
-        (item) => item !== action.payload
+        (item) => item._id !== action.payload._id
       );
     },
     addSpace: (state, action) => {
@@ -57,6 +60,7 @@ const restaurantSlice = createSlice({
 
 export default restaurantSlice.reducer;
 export const {
+  addAmenity,
   addAmenities,
   removeAmenity,
   addSpace,

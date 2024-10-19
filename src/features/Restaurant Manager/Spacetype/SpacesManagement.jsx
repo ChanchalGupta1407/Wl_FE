@@ -55,7 +55,6 @@ const SpacesManagement = () => {
     });
     const body = {
       spacetypes: spaceIds,
-      newUser: false
     };
     // update in mongo
     updateRestaurantDetails(body);

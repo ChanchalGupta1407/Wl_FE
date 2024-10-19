@@ -18,20 +18,20 @@ const AmenitiesManagement = () => {
 
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
 
-  const addOrRemoveAmenity = (amenityName) => {
-    if (amenitiesInStore.includes(amenityName)) {
-      dispatch(removeAmenity(amenityName));
+  const addOrRemoveAmenity = (amenity) => {
+    if (amenitiesInStore.includes(amenity)) {
+      dispatch(removeAmenity(amenity));
     } else {
-      dispatch(addAmenities(amenityName));
+      dispatch(addAmenities(amenity));
     }
   };
 
-  const handleClickAmenity = (amenityName) => {
+  const handleClickAmenity = (amenity) => {
     setSelectedAmenities((prevItems) => {
-      if (selectedAmenities.includes(amenityName)) {
-        return selectedAmenities.filter((item) => item != amenityName);
+      if (selectedAmenities.includes(amenity)) {
+        return selectedAmenities.filter((item) => item != amenity);
       } else {
-        return [...prevItems, amenityName];
+        return [...prevItems, amenity];
       }
     });
   };
@@ -42,7 +42,6 @@ const AmenitiesManagement = () => {
   const handleBackClick = () => {
     navigate("/restaurant_manager/profile");
   };
-
 
   const amenities = masterData?.data;
 
@@ -67,22 +66,30 @@ const AmenitiesManagement = () => {
           </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
-          {amenities && amenities.map((amenity) => (
-            <AmenityAndSpaceCard
-              key={amenity.title}
-              isAmenitiesOrSpace="amenities"
-              img={amenity.logo}
-              title={amenity.title}
-              addOrRemoveAmenityOrSpace={addOrRemoveAmenity}
-              handleClickAmenityOrSpace={handleClickAmenity}
-              selectedAmenitiesOrSpace={selectedAmenities}
-            />
-          ))}
+          {amenities &&
+            amenities.map((amenity) => (
+              <AmenityAndSpaceCard
+                key={amenity.title}
+                isAmenitiesOrSpace="amenities"
+                img={amenity.logo}
+                title={amenity.title}
+                addOrRemoveAmenityOrSpace={addOrRemoveAmenity}
+                handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
+                selectedAmenitiesOrSpace={selectedAmenities}
+              />
+            ))}
         </div>
-        
-        {restaurantDetails.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleNextClick} type={""} />}
-             {!restaurantDetails.newUser && <SaveAndNextButton label="Save"  navigationHandler={""} type={""} />}
 
+        {restaurantDetails.newUser && (
+          <SaveAndNextButton
+            label="Save and Next"
+            navigationHandler={handleNextClick}
+            type={""}
+          />
+        )}
+        {!restaurantDetails.newUser && (
+          <SaveAndNextButton label="Save" navigationHandler={""} type={""} />
+        )}
       </div>
     </div>
   );

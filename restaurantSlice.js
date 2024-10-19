@@ -7,18 +7,17 @@ const restaurantSlice = createSlice({
     spaceTypes: [],
     user: {
       email: "",
-      contact: "",
       name: "",
       address: "",
       opening_time: "",
       closing_time: "",
-      status: "Open",
+      status: "",
       date: new Date().toISOString().split("T")[0],
       emailError: "",
       contactError: "",
       role: "restaurant-manager",
       newUser: "true",
-      images: []
+      images: [],
     },
   },
   reducers: {
@@ -49,11 +48,20 @@ const restaurantSlice = createSlice({
       console.log("remove clicked");
       console.log("image url >>> ", action.payload);
 
-      state.user.images = state.user.images.filter((item) => item !== action.payload);
-    }
+      state.user.images = state.user.images.filter(
+        (item) => item !== action.payload
+      );
+    },
   },
 });
 
 export default restaurantSlice.reducer;
-export const { addAmenities, removeAmenity, addSpace, removeSpace, addUserData, addUserImages, removeUserImage } =
-  restaurantSlice.actions;
+export const {
+  addAmenities,
+  removeAmenity,
+  addSpace,
+  removeSpace,
+  addUserData,
+  addUserImages,
+  removeUserImage,
+} = restaurantSlice.actions;

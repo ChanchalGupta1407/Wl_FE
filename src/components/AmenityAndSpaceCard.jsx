@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addAmenities } from "../../restaurantSlice";
 
 const AmenityAndSpaceCard = ({
-  isAmenitiesOrSpaces,
+  isAmenitiesOrSpace,
   img,
   title,
   addOrRemoveAmenityOrSpace,
@@ -11,9 +11,9 @@ const AmenityAndSpaceCard = ({
   selectedAmenitiesOrSpace,
 }) => {
   let storeData = [];
-  if (isAmenitiesOrSpaces === "amenities") {
+  if (isAmenitiesOrSpace === "amenities") {
     storeData = useSelector((store) => store.restaurantData.amenities);
-  } else if (isAmenitiesOrSpaces === "spaces") {
+  } else if (isAmenitiesOrSpace === "spaces") {
     storeData = useSelector((store) => store.restaurantData.spaceTypes);
   }
 
@@ -28,7 +28,14 @@ const AmenityAndSpaceCard = ({
   };
 
   const ifExistsInStore = (title) => {
-    return storeData.includes(title);
+    storeData && console.log("store data  ", storeData);
+    const amenity = storeData.filter(
+      (amenityOrSpace) => amenityOrSpace.title === title
+    );
+
+    if (amenity) {
+      return true;
+    } else return false;
   };
 
   return (

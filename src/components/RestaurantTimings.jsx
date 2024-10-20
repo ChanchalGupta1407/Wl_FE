@@ -14,7 +14,6 @@ function RestaurantTimings() {
         const fetchRestaurantData = async () => {
             try {
                 const response = await axios.get('/api/auth/user');
-                console.log(response.data);
                 setRestaurantData(response.data);
             } catch (err) {
                 console.log(err.message);
@@ -41,7 +40,6 @@ function RestaurantTimings() {
             console.error(err);
         }
     };
-    console.log("gfhgfhjfhfh");
     return (
         <div className='mb-14'>
             <div className="space-y-4">

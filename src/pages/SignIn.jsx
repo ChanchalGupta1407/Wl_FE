@@ -22,6 +22,13 @@ const SignIn = () => {
 
     const resultAction = await dispatch(login(formData));
 
+    window.localStorage.setItem(
+      "token",
+      resultAction.payload.token.replace('"', "")
+    );
+
+    console.log(resultAction);
+
     if (login.fulfilled.match(resultAction)) {
       if (resultAction.payload.user.role === "admin") {
         navigate("/admin");

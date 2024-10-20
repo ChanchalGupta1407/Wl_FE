@@ -42,7 +42,6 @@ const ImageCard = ({ imageUrl }) => {
   const dispatch = useDispatch();
 
   const onClose = (imageUrl) => {
-    // console.log(imageUrl);
     dispatch(removeUserImage(imageUrl))
   };
 

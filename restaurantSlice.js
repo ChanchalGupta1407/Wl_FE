@@ -7,35 +7,40 @@ const restaurantSlice = createSlice({
     spaceTypes: [],
     user: {
       email: "",
-      contact: "",
       name: "",
       address: "",
       opening_time: "",
       closing_time: "",
-      status: "Open",
+      status: "",
       date: new Date().toISOString().split("T")[0],
       emailError: "",
       contactError: "",
       role: "restaurant-manager",
       newUser: "true",
-      images: []
+      images: [],
     },
   },
   reducers: {
-    addAmenities: (state, action) => {
+    addAmenity: (state, action) => {
       state.amenities = [...state.amenities, action.payload];
+    },
+    addAmenities: (state, action) => {
+      state.amenities = action.payload;
     },
     removeAmenity: (state, action) => {
       state.amenities = state.amenities.filter(
-        (item) => item !== action.payload
+        (item) => item._id !== action.payload._id
       );
     },
     addSpace: (state, action) => {
       state.spaceTypes = [...state.spaceTypes, action.payload];
     },
+    addAllSpaces: (state, action) => {
+      state.spaceTypes = action.payload;
+    },
     removeSpace: (state, action) => {
       state.spaceTypes = state.spaceTypes.filter(
-        (item) => item !== action.payload
+        (item) => item._id !== action.payload._id
       );
     },
     addUserData: (state, action) => {
@@ -46,14 +51,22 @@ const restaurantSlice = createSlice({
       state.user.images = [...state.user.images, action.payload];
     },
     removeUserImage: (state, action) => {
-      console.log("remove clicked");
-      console.log("image url >>> ", action.payload);
-
-      state.user.images = state.user.images.filter((item) => item !== action.payload);
-    }
+      state.user.images = state.user.images.filter(
+        (item) => item !== action.payload
+      );
+    },
   },
 });
 
 export default restaurantSlice.reducer;
-export const { addAmenities, removeAmenity, addSpace, removeSpace, addUserData, addUserImages, removeUserImage } =
-  restaurantSlice.actions;
+export const {
+  addAmenity,
+  addAmenities,
+  removeAmenity,
+  addSpace,
+  addAllSpaces,
+  removeSpace,
+  addUserData,
+  addUserImages,
+  removeUserImage,
+} = restaurantSlice.actions;

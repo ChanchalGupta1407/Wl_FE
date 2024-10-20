@@ -10,7 +10,6 @@ const OverlaySeatMap = ({ onClose }) => {
 
   const handleSelectedTable = (table) => {
     setSelectedTable(table);
-    console.log("selected table >>>>> ", selectedTable);
   };
 
   const handleAvailableCheck = () => {

@@ -1,44 +1,71 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import axios from "../../../axiosConfig";
-import { IoEyeOutline } from "react-icons/io5";
-import SpaceCard from "./SpaceCard";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import { addSpace, removeSpace } from "../../../../restaurantSlice";
+import { addSpace, addAllSpaces, removeSpace } from "../../../../restaurantSlice";
 import { useGetSpaceMasterDataQuery } from "../../../services/spaceTypes/apiSpaceTypes";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 
 const SpacesManagement = () => {
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spacesInStore = useSelector((store) => store.restaurantData.spaceTypes);
+  const spacesInStore = useSelector((store) => store.restaurantData.user.spacetypes) || [];
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
 
   const { data: masterData, error, isLoading } = useGetSpaceMasterDataQuery();
   const [selectedSpaces, setSelectedSpaces] = useState(spacesInStore);
 
-  // Handle adding and removing spaces, ensuring no duplicates
-  const addOrRemoveSpace = (spaceName) => {
-    if (spacesInStore.includes(spaceName)) {
-      dispatch(removeSpace(spaceName));
+  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+
+  useEffect(() => {
+    const userDataInStore = JSON.parse(
+      window.localStorage.getItem("User_Data")
+    );
+    setSelectedSpaces(userDataInStore.spacetypes);
+    dispatch(addAllSpaces(userDataInStore.spacetypes));
+  }, []);
+
+  let selectedSpacesSet = [];
+  if (selectedSpaces) {
+    selectedSpacesSet = new Set(
+      selectedSpaces.map((space) => space._id)
+    );
+  }
+
+  const handleClickSpace = (space) => {
+    if (space.selected) {
+      const filteredSpaces = selectedSpaces.filter(
+        (item) => item._id != space._id
+      );
+      setSelectedSpaces(filteredSpaces);
+      dispatch(removeSpace(space));
     } else {
-      dispatch(addSpace(spaceName));
+      // add new space
+      setSelectedSpaces([...selectedSpaces, space]);
+      dispatch(addSpace(space));
     }
   };
 
-  const handleClickSpace = (spaceName) => {
-    setSelectedSpaces((prevItems) => {
-      if (selectedSpaces.includes(spaceName)) {
-        return selectedSpaces.filter((item) => item != spaceName);
-      } else {
-        return [...prevItems, spaceName];
-      }
-    });
-  };
-
   const handleFinishClick = () => {
+    const spaceIds = [];
+    selectedSpaces.forEach((item) => {
+      spaceIds.push(item._id);
+    });
+    const body = {
+      spacetypes: spaceIds,
+    };
+    // update in mongo
+    updateRestaurantDetails(body);
+
+    // update localstorage
+    const localStorageData = JSON.parse(
+      window.localStorage.getItem("User_Data")
+    );
+    localStorageData.spacetypes = selectedSpaces;
+    window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
+
     setShowAlert(true);
     setTimeout(() => {
       setShowAlert(false);
@@ -51,7 +78,19 @@ const SpacesManagement = () => {
   };
 
   const spaces = masterData?.data;
+  const updatedSpaces = [];
+  // update selection flag in all spaces list
+  spaces && spaces.forEach((space) => {
+    if (selectedSpacesSet.has(space._id)) {
+      updatedSpaces.push({ ...space, selected: true });
+    } else {
+      updatedSpaces.push({ ...space, selected: false });
+    }
+  });
 
+  if (isLoading || !restaurantDetails) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="w-full min-h-screen">
@@ -71,15 +110,14 @@ const SpacesManagement = () => {
           </button>
         </div>
         <div className="p-4 flex flex-wrap justify-start">
-          {spaces && spaces.map((space) => (
+          {updatedSpaces && updatedSpaces.map((space) => (
             <AmenityAndSpaceCard
               key={space.title}
               isAmenitiesOrSpace="spaces"
-              img={space.img}
+              img={space.logo}
               title={space.title}
-              addOrRemoveAmenityOrSpace={addOrRemoveSpace}
-              handleClickAmenityOrSpace={handleClickSpace}
-              selectedAmenitiesOrSpace={selectedSpaces}
+              handleClickAmenityOrSpace={() => handleClickSpace(space)}
+              selected={space.selected || false}
             />
           ))}
         </div>

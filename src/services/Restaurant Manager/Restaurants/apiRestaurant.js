@@ -1,16 +1,43 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
+const baseQueryWithAuth = async (args, api, extraOptions) => {
+  const baseQuery = fetchBaseQuery({
+    baseUrl: "http://localhost:3000/api",
+    prepareHeaders: (headers) => {
+      let token = localStorage.getItem("token");
+
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
+  });
+
+  return baseQuery(args, api, extraOptions);
+};
+
 export const restaurantApi = createApi({
   reducerPath: "restaurants",
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:3000/api" }),
+  baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getRestaurants: builder.query({
       query: () => "restaurants",
     }),
-    getRestaurantById: builder.query({
-        query: (id) => `restaurants/${id}`,
+    getRestaurantDetails: builder.query({
+      query: () => `restaurantDetails`,
+    }),
+    updateRestaurantDetails: builder.mutation({
+      query: (data) => ({
+        url: "restaurants",
+        method: "PUT",
+        body: data,
       }),
+    }),
   }),
 });
 
-export const { useGetRestaurantsQuery, useGetRestaurantByIdQuery } = restaurantApi;
+export const {
+  useGetRestaurantsQuery,
+  useGetRestaurantDetailsQuery,
+  useUpdateRestaurantDetailsMutation,
+} = restaurantApi;

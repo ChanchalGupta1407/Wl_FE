@@ -1,20 +1,22 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addAmenities } from "../../restaurantSlice";
 
 const AmenityAndSpaceCard = ({
-  isAmenitiesOrSpaces,
+  isAmenitiesOrSpace,
   img,
   title,
-  addOrRemoveAmenityOrSpace,
   handleClickAmenityOrSpace,
-  selectedAmenitiesOrSpace,
+  selected,
 }) => {
-  let storeData = [];
-  if (isAmenitiesOrSpaces === "amenities") {
-    storeData = useSelector((store) => store.restaurantData.amenities);
-  } else if (isAmenitiesOrSpaces === "spaces") {
-    storeData = useSelector((store) => store.restaurantData.spaceTypes);
+  let fetchedAmenitiesOrSpaces = [];
+  if (isAmenitiesOrSpace === "amenities") {
+    fetchedAmenitiesOrSpaces = useSelector(
+      (store) => store.restaurantData.user.amenities
+    );
+  } else if (isAmenitiesOrSpace === "spaces") {
+    fetchedAmenitiesOrSpaces = useSelector(
+      (store) => store.restaurantData.user.spaceTypes
+    );
   }
 
   const notSelectedCssString =
@@ -24,20 +26,11 @@ const AmenityAndSpaceCard = ({
 
   const handleClick = (title) => {
     handleClickAmenityOrSpace(title);
-    addOrRemoveAmenityOrSpace(title);
-  };
-
-  const ifExistsInStore = (title) => {
-    return storeData.includes(title);
   };
 
   return (
     <div
-      className={`${
-        ifExistsInStore(title) || selectedAmenitiesOrSpace.includes(title)
-          ? selectedCssString
-          : notSelectedCssString
-      }`}
+      className={`${selected ? selectedCssString : notSelectedCssString}`}
       onClick={() => handleClick(title)}
     >
       <div className="h-[80%] flex justify-center items-center">

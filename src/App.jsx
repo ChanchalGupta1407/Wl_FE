@@ -26,11 +26,16 @@ import AdminPortalLayout from "./features/Admin Portal/AppLayout";
 import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
+import ErrorPage from "./pages/Error";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+  },
+  {
+    path: "/error",
+    element: <ErrorPage />,
   },
   {
     path: "/about",

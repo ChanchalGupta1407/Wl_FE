@@ -29,6 +29,7 @@ const store = configureStore({
         [amenityApi.reducerPath]: amenityApi.reducer,
         [spaceTypeApi.reducerPath] :spaceTypeApi.reducer,
         [feedbackApi.reducerPath]: feedbackApi.reducer,
+        [restaurantApi.reducerPath]: restaurantApi.reducer,
         restaurantData: restaurantReducer,
     },
 });

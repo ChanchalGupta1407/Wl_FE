@@ -22,6 +22,7 @@ import Reservations from './pages/Reservations';
 import Tables from './pages/Tables';
 import FeedbackSuggestion from './pages/FeedbackSuggestion';
 import Audit from './pages/Audit';
+import ErrorPage from './pages/Error';
 
 const App = () => {
     return (
@@ -30,27 +31,28 @@ const App = () => {
             <Route path="/about" element={<AboutUs />} />
             <Route path="/register" element={<Register />} />
             <Route path="/signin" element={<SignIn />} />
+            <Route path='/error' element={<ErrorPage />} />
             <Route path="/restaurant_manager" element={<AdminDashboard />}>
-                <Route path="" element={<Dashboard_UI/>} />
-                <Route path="profile" element={<Profile/>} />
+                <Route path="" element={<Dashboard_UI />} />
+                <Route path="profile" element={<Profile />} />
                 <Route path="menu" element={<MenuManagement />} />
-                <Route path='CreateMenuItem' element={<CreateMenuItem/>} />
-                <Route path='menuItemsDetails/:id' element={<MenuItemsDetails/>} />
+                <Route path='CreateMenuItem' element={<CreateMenuItem />} />
+                <Route path='menuItemsDetails/:id' element={<MenuItemsDetails />} />
                 <Route path="amenity" element={<AmenitiesManagement />} />
-                <Route path="CreateAmenity" element={<CreateAmenities/>} />
-                <Route path='AmenityDetails/:id' element={<AmenityDetails/>} />
+                <Route path="CreateAmenity" element={<CreateAmenities />} />
+                <Route path='AmenityDetails/:id' element={<AmenityDetails />} />
                 <Route path="Space" element={<SpacesManagement />} />
-                <Route path='CreateSpace' element={<CreateSpace/>} />
-                <Route path='SpaceDetails/:id' element={<SpaceDetails/>} />
-                <Route path="reservations" element={<Reservations/>}/>
-                <Route path="tableManagement" element={<Tables/>}/>
-                <Route path="FeedbackSuggestion" element={<FeedbackSuggestion/>}/>
-                <Route path="Audit" element={<Audit/>}/>
+                <Route path='CreateSpace' element={<CreateSpace />} />
+                <Route path='SpaceDetails/:id' element={<SpaceDetails />} />
+                <Route path="reservations" element={<Reservations />} />
+                <Route path="tableManagement" element={<Tables />} />
+                <Route path="FeedbackSuggestion" element={<FeedbackSuggestion />} />
+                <Route path="Audit" element={<Audit />} />
 
 
 
             </Route>
-            <Route path="/admin" element={<Admin/>}></Route>
+            <Route path="/admin" element={<Admin />}></Route>
         </Routes>
     );
 };

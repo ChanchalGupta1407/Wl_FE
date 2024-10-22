@@ -4,7 +4,7 @@ import BasicDatePicker from "../../../components/DatePicker";
 import Select from 'react-select'
 import { notifications, resevationsDropdownOptions } from "../../../../public/dummydata";
 import ReservationCard from "./ReservationCard";
-import { useFilterByDateQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
 
 
 
@@ -16,7 +16,7 @@ const AllReservations = ({ handleSeeReservations }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const reservationsPerPage = 10; 
 
-  const { data: reservation_Data, error, isLoading } = useFilterByDateQuery({ fromDate, toDate ,status});
+  const { data: reservation_Data, error, isLoading } = useFilterByDateForRestaurantQuery({ fromDate, toDate ,status});
 
   const totalReservations = reservation_Data && reservation_Data.data ? reservation_Data.data.length : 0;
   

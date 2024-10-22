@@ -31,7 +31,6 @@ import { allReservations, notifications } from "../../public/dummydata";
 
 const Reservations = () => {
 
-  
   const notiCount = 4;
 
   const [showOverlay, setShowOverlay] = useState(false);

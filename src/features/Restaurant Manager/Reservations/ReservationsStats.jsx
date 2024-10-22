@@ -7,9 +7,8 @@ import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../../../public/dummydata";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
-import { useGetRestaurantsQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { useGetTablesQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
+import { useFilterByDateForRestaurantQuery, useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+
 
 
 
@@ -17,18 +16,12 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
   const [date, setDate] = useState(getCurrentDate());
-  const [fromTime, setFromTime] = useState("2024-08-17T16:00:00Z");
-  const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
+  const [fromTime, setFromTime] = useState("");
+  const [toTime, setToTime] = useState("");
   const [triggerEffect, setTriggerEffect] = useState(false);
 
-  const {data: reservation_Data} = useGetReservationsQuery();
-  console.log(reservation_Data);
-  
-  const { data: restaurants_data} = useGetRestaurantsQuery();
-  console.log(restaurants_data);
-
-  const { data: tables_data } = useGetTablesQuery();
-  console.log(tables_data)
+  const {data: reservation_data, error, isLoading } = useFilterByDateForRestaurantQuery({ visiting_date: date, fromTime, toTime});
+  console.log(reservation_data);
 
   const handleSetFromTime = (hours) => {
     setFromHours(hours);
@@ -53,7 +46,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     const toTimeStamp =
       new Date(reservation.visiting_date).getTime() +
       reservation.duration * 60 * 60 * 1000;
-    console.log(fromTime);
+    // console.log(fromTime);
     return (
       reservation.status === "ACCEPTED" &&
       fromTimeStamp >= new Date(fromTime).getTime() &&
@@ -71,8 +64,18 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
 
     setFromTime(fromIsoString);
     setToTime(toIsoString);
-  }, [triggerEffect]);
+  }, [triggerEffect, fromHours, toHours, date]);
 
+  if (isLoading) {
+    <h1>is loading</h1>
+  }
+
+  if (error) {
+    return <h1>Error fetching reservations</h1>;
+  }
+  // if (reservation_data?.data.length === 0) {
+  //   return <h1>No reservations found for the selected date and time range</h1>;
+  // }
   return (
     <div className="flex justify-center mt-10">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">

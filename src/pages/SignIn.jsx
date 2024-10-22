@@ -3,6 +3,7 @@ import axios from "../axiosConfig";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../services/Restaurant Manager/auth/authSlice";
+import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -12,7 +13,9 @@ const SignIn = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user, loading, error } = useSelector((state) => state.auth);
+  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
+
+  // const { data: fetchedResData } = useGetRestaurantDetailsQuery();
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -22,23 +25,39 @@ const SignIn = () => {
 
     const resultAction = await dispatch(login(formData));
 
-    window.localStorage.setItem(
-      "token",
-      resultAction.payload.token.replace('"', "")
-    );
+   
 
-    console.log(resultAction);
+    // console.log(resultAction);
 
-    if (login.fulfilled.match(resultAction)) {
-      if (resultAction.payload.user.role === "admin") {
+    if (login.fulfilled.match(resultAction)) 
+    {
+
+      window.localStorage.setItem(
+        "token",
+        resultAction.payload.token.replace('"', "")
+      );
+
+      if (resultAction.payload.user.role === "admin")
+      {
         navigate("/admin");
-      } else if (resultAction.payload.user.role === "restaurant_manager") {
+      } 
+      else if (resultAction.payload.user.role === "restaurant_manager")
+      {
+        // console.log(fetchedResData);
+        // if (fetchedResData && fetchedResData.data.owner.isNewUser) {
+        // navigate("/restaurant_manager");
+          
+        // } else if (fetchedResData && !fetchedResData.data.owner.isNewUser) {
         navigate("/restaurant_manager/profile");
-      } else {
-        alert("Invalid role");
+
+        // }
       }
-    } else {
-      console.error(resultAction.payload);
+      else
+        alert("Invalid role");
+    } 
+    else 
+    {
+      // console.error(resultAction.payload);
       alert("Login failed");
     }
     // try {

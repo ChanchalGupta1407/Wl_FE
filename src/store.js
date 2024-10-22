@@ -1,4 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
+import restaurantsReducer from './features/Admin Portal/Audit/RestaurantAdminSlice';
+ 
 import { reservationApi } from "./services/Restaurant Manager/Reservations/apiReservation";
 import { tableApi } from "./services/Restaurant Manager/Tables/apiTables";
 import { feedbackApi } from "./services/Restaurant Manager/Feedbacks/apiFeedback";
@@ -20,6 +22,7 @@ const store = configureStore({
             .concat(spaceTypeApi.middleware),
 
     reducer: {
+        restaurants: restaurantsReducer,
         auth: authReducer,
         [reservationApi.reducerPath]: reservationApi.reducer,
         [tableApi.reducerPath]: tableApi.reducer,

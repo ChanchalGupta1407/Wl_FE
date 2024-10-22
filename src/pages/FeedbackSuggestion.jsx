@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getCurrentDate } from "../utils/helperFunctions";
 import BasicDatePicker from "../components/DatePicker";
 import Select from "react-select";
@@ -8,6 +8,8 @@ import {
 } from "../../public/dummydata";
 import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
 import { useGetRestaurantFeedbackQuery } from "../services/Restaurant Manager/Feedbacks/apiFeedback";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const FeedbackSuggestion = () => {
   const {
@@ -22,10 +24,16 @@ const FeedbackSuggestion = () => {
   // const [currentPage, setCurrentPage] = useState(1);
   // const reservationsPerPage = 1;
 
-  if (isLoading) {
-    return <h1 className="text-center bg-red-800  text-3xl">Loading...</h1>;
-  }
+  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantStoreData, navigate]);
+
+ 
   if (error) {
     return (
       <h1 className="text-center bg-red-800 text-base">
@@ -72,6 +80,15 @@ const FeedbackSuggestion = () => {
     }
   };
 
+  if (isLoading) {
+    const loading = <div className="h-screen w-full flex justify-center items-center">
+      <div>
+<img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]"/>
+      </div>
+    </div>;
+
+    return loading;
+  }
   return (
     <>
       <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1 border-t-2 border-r-2 pb-4">

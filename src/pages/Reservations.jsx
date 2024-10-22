@@ -10,6 +10,8 @@ import Notifications from "../components/Notifications";
 import ReservationsStats from "../features/Restaurant Manager/Reservations/ReservationsStats";
 import AllReservations from "../features/Restaurant Manager/Reservations/AllReservations";
 import { allReservations, notifications } from "../../public/dummydata";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 
 // const [allReservations, setAllReservations] = useState([]);
@@ -30,15 +32,22 @@ import { allReservations, notifications } from "../../public/dummydata";
 
 
 const Reservations = () => {
-
-  
   const notiCount = 4;
 
   const [showOverlay, setShowOverlay] = useState(false);
   const [seeReservation, setSeeReservation] = useState(false);
 
   const [showNotifications, setShowNotifications] = useState(false);
-  const [status, setStatus] = useState(null);
+
+  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantStoreData, navigate]);
+
 
   const handleDetailsClick = () => {
     setShowOverlay(true);

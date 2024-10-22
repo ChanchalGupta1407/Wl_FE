@@ -10,17 +10,11 @@ import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { MdReviews } from "react-icons/md";
 import { AiOutlineAudit } from "react-icons/ai";
+import { handleLogout } from "../utils/helperFunctions";
 
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
-
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to logout?")) {
-      localStorage.removeItem("token");
-      navigate("/signin");
-    }
-  };
 
   const Menus = [
     { title: "Dashboard", icon: <IoHome/>, path: "/restaurant_manager" },

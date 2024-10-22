@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const ErrorPage = () => {
     const navigate = useNavigate();
     const handleClick = () => {
-        navigate("/signin")
+        navigate("/")
     }
     return (
         <div className='flex flex-col h-screen w-screen items-center justify-center mb-4'>

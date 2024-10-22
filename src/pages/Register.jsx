@@ -16,7 +16,6 @@ const Register = () => {
     role: "restaurant_manager", // Default role is 'restaurant_manager'
     emailError: "",
     contactError: "",
-    newUser: true,
   });
 
   const dispatch = useDispatch();

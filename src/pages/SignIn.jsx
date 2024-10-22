@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import axios from "../axiosConfig";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../services/Restaurant Manager/auth/authSlice";
@@ -11,11 +10,16 @@ const SignIn = () => {
     password: "",
   });
 
+  const [isVerified, setIsVerifed] = useState(false);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
 
-  // const { data: fetchedResData } = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData } = useGetRestaurantDetailsQuery(undefined, {
+    skip: !isVerified,
+  });
+  
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -36,21 +40,21 @@ const SignIn = () => {
         "token",
         resultAction.payload.token.replace('"', "")
       );
-
+        setIsVerifed(true);
       if (resultAction.payload.user.role === "admin")
       {
         navigate("/admin");
       } 
       else if (resultAction.payload.user.role === "restaurant_manager")
       {
-        // console.log(fetchedResData);
-        // if (fetchedResData && fetchedResData.data.owner.isNewUser) {
-        // navigate("/restaurant_manager");
-          
-        // } else if (fetchedResData && !fetchedResData.data.owner.isNewUser) {
-        navigate("/restaurant_manager/profile");
+        if (isVerified && fetchedResData?.data.owner?.isNewUser) {
+          // console.log("fetched res data >> " , fetchedResData)
+          navigate("/restaurant_manager/profile");
+        } else if (isVerified && !fetchedResData.data.owner.isNewUser) {
+          console.log(fetchedResData?.data.owner?.isNewUser);
+        navigate("/restaurant_manager");
 
-        // }
+        }
       }
       else
         alert("Invalid role");

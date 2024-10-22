@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { FcSalesPerformance } from "react-icons/fc";
 import { FaBoxOpen } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
@@ -21,6 +21,8 @@ import {
   PointElement,
 } from "chart.js";
 import RestaurantTimings from "../components/RestaurantTimings";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 ChartJS.register(
   CategoryScale,
@@ -33,6 +35,16 @@ ChartJS.register(
   PointElement // Register PointElement for handling point elements
 );
 function Dashboard_UI() {
+
+  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantStoreData, navigate]);
+  
   const lineChartData = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
     datasets: [

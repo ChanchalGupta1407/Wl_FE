@@ -1,8 +1,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
+const baseUrl='https://restaurant-be.workleisure.in';
+// const baseUrl='http://localhost:3000/api';
+
 export const reservationApi = createApi({
     reducerPath: 'reservations',
-    baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3000/api' }),
+    baseQuery: fetchBaseQuery({ baseUrl:  baseUrl }),
     endpoints: (builder) => ({
       getReservations: builder.query({
         query: () => `reservations`,

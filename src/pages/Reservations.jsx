@@ -16,7 +16,7 @@ import { allReservations, notifications } from "../../public/dummydata";
 
 // const fetchRestaurantData = async () => {
 //   try {
-//       const response = await axios.get('/api/reservations');
+//       const response = await axios.get('reservations');
 //       setAllReservations(response.data);
 //   } catch (err) {
 //       console.log(err.message);

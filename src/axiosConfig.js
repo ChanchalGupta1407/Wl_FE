@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const instance = axios.create({
-    baseURL: 'http://localhost:3000', // Base URL for your API
+    // baseURL: 'http://localhost:3000', // Base URL for your API
+    baseURL: 'https://restaurant-be.workleisure.in/api', // Base URL for your API
 });
 
 instance.interceptors.request.use(

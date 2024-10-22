@@ -37,7 +37,7 @@ const Register = () => {
         console.error(err);
       });
     // try {
-    //     await axios.post('/api/auth/register', formData);
+    //     await axios.post('auth/register', formData);
     //     navigate('/signin');
     // } catch (err) {
     //     console.error(err);

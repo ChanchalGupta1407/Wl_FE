@@ -1,8 +1,11 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
+const baseUrl='https://restaurant-be.workleisure.in/api';
+// const baseUrl='http://localhost:3000/';
+
 const baseQueryWithAuth = async (args, api, extraOptions) => {
   const baseQuery = fetchBaseQuery({
-    baseUrl: "http://localhost:3000/api",
+    baseUrl: baseUrl,
     prepareHeaders: (headers) => {
       let token = localStorage.getItem("token");
 

@@ -42,6 +42,7 @@
     "react-spinners": "^0.14.1",
     "react-toastify": "^10.0.5",
     "react-typing-effect": "^2.0.5",
+    "recharts": "^2.13.0",
     "slick-carousel": "^1.8.1",
     "styled-components": "^6.1.13",
     "toastify": "^2.0.1"

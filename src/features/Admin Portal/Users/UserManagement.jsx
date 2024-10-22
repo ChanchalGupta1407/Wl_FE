@@ -51,7 +51,7 @@ const BlockSwitch = styled(Switch)(({ theme }) => ({
 }));
 
 
-function RestaurantAudits() {
+function AdminUserManagement() {
   const [restaurants, setRestaurants] = useState(mockRestaurants);
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
@@ -182,4 +182,4 @@ function RestaurantAudits() {
   );
 }
 
-export default RestaurantAudits;
+export default AdminUserManagement;

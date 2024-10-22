@@ -18,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 
 // const fetchRestaurantData = async () => {
 //   try {
-//       const response = await axios.get('/api/reservations');
+//       const response = await axios.get('reservations');
 //       setAllReservations(response.data);
 //   } catch (err) {
 //       console.log(err.message);

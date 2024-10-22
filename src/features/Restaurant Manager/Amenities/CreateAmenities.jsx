@@ -31,7 +31,7 @@ function CreateAmenities() {
 
 
     try {
-      await axios.post('/api/restaurant/addAmenity', formData, {
+      await axios.post('restaurant/addAmenity', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

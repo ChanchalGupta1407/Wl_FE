@@ -12,7 +12,7 @@ function MenuItemsDetails() {
     
     const getSingleProduct = async () => {
         try {
-            const response = await axios.get(`/api/restaurant/getmenuItemById/${id}`);
+            const response = await axios.get(`restaurant/getmenuItemById/${id}`);
             setProduct(response.data.data);
         } catch (error) {
             console.error('Error fetching the product:', error);
@@ -26,7 +26,7 @@ function MenuItemsDetails() {
     const handleProductDelete = async (productId) => {
         if (window.confirm("Are you sure you want to delete this product?")) {
             try {
-                await axios.delete(`/api/restaurant/deleteMenuItem/${productId}`);
+                await axios.delete(`restaurant/deleteMenuItem/${productId}`);
                 toast.success("Item deleted successfully");
                 navigate(-1);
             } catch (err) {

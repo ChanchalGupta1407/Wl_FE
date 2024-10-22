@@ -20,6 +20,12 @@ const SpacesManagement = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
+    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantDetails, navigate]);
+
+  useEffect(() => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
@@ -67,15 +73,15 @@ const SpacesManagement = () => {
     localStorageData.spacetypes = selectedSpaces;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
-    if(restaurantDetails.owner.isNewUser) {
+    if (restaurantDetails?.owner?.isNewUser) {
       setShowAlert(true);
-    setTimeout(() => {
-      setShowAlert(false);
-      navigate('/restaurant_manager/tableManagement');
-    }, 4000);
-    } else  setShowAlert(true);
+      setTimeout(() => {
+        setShowAlert(false);
+        navigate('/restaurant_manager/tableManagement');
+      }, 4000);
+    } else setShowAlert(true);
 
-    
+
   };
 
   const handleBackClick = () => {
@@ -96,7 +102,7 @@ const SpacesManagement = () => {
   if (isLoading || !restaurantDetails) {
     const loading = <div className="h-screen w-full flex justify-center items-center">
       <div>
-<img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]"/>
+        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]" />
       </div>
     </div>;
 
@@ -132,8 +138,8 @@ const SpacesManagement = () => {
             />
           ))}
         </div>
-        {restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""}/>}
-             {!restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""}/>}
+        {restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""} />}
+        {!restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""} />}
       </div>
       {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">

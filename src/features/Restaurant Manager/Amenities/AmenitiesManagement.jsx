@@ -24,6 +24,12 @@ const AmenitiesManagement = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
+    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantDetails, navigate]);
+
+  useEffect(() => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
@@ -74,7 +80,7 @@ const AmenitiesManagement = () => {
     if (restaurantDetails?.owner?.isNewUser) {
       navigate("/restaurant_manager/space");
 
-  } else  setShowAlert(true);
+    } else setShowAlert(true);
 
   };
 
@@ -95,16 +101,16 @@ const AmenitiesManagement = () => {
       }
     });
 
-    if (isLoading || !restaurantDetails) {
-      const loading = <div className="h-screen w-full flex justify-center items-center">
-        <div>
-  <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]"/>
-        </div>
-      </div>;
-  
-      return loading;
-    }
-  
+  if (isLoading || !restaurantDetails) {
+    const loading = <div className="h-screen w-full flex justify-center items-center">
+      <div>
+        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]" />
+      </div>
+    </div>;
+
+    return loading;
+  }
+
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">

@@ -16,6 +16,8 @@ export const handleLogout = () => {
   if (window.confirm("Are you sure you want to logout?")) {
     localStorage.removeItem("token");
     localStorage.removeItem("User_Data");
+    localStorage.removeItem("isSignedIn");
+
     navigate("/signin");
   }
 };

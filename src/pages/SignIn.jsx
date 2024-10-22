@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../services/Restaurant Manager/auth/authSlice";
-import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -10,16 +9,9 @@ const SignIn = () => {
     password: "",
   });
 
-  const [isVerified, setIsVerifed] = useState(false);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
-
-  const { data: fetchedResData } = useGetRestaurantDetailsQuery(undefined, {
-    skip: !isVerified,
-  });
-  
+  const { loading, error } = useSelector((state) => state.auth);
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -29,60 +21,37 @@ const SignIn = () => {
 
     const resultAction = await dispatch(login(formData));
 
-   
-
-    // console.log(resultAction);
-
-    if (login.fulfilled.match(resultAction)) 
-    {
-
+    if (login.fulfilled.match(resultAction)) {
       window.localStorage.setItem(
         "token",
         resultAction.payload.token.replace('"', "")
       );
-        setIsVerifed(true);
-      if (resultAction.payload.user.role === "admin")
-      {
-        navigate("/admin");
-      } 
-      else if (resultAction.payload.user.role === "restaurant_manager")
-      {
-        if (isVerified && fetchedResData?.data.owner?.isNewUser) {
-          // console.log("fetched res data >> " , fetchedResData)
-          navigate("/restaurant_manager/profile");
-        } else if (isVerified && !fetchedResData.data.owner.isNewUser) {
-          console.log(fetchedResData?.data.owner?.isNewUser);
-        navigate("/restaurant_manager");
+      window.localStorage.setItem(
+        "isSignedIn", true);
 
+      if (resultAction?.payload?.user?.role === "admin") {
+        navigate("/admin");
+      }
+      else if (resultAction?.payload?.user?.role === "restaurant_manager") {
+        if (resultAction?.payload?.user?.isNewUser) {
+          navigate("/restaurant_manager/profile");
+        } else {
+          navigate("/restaurant_manager");
         }
       }
       else
         alert("Invalid role");
-    } 
-    else 
-    {
-      // console.error(resultAction.payload);
+    }
+    else {
       alert("Login failed");
     }
-    // try {
-    //   const response = await axios.post("/api/auth/login", formData);
-    //   console.log("Login response:", response.data);
-    //   localStorage.setItem("token", response.data.token);
-    //   // localStorage.setItem('user', JSON.stringify(response.data.user));
-
-    //   // Role-based redirection
-    //   if (response.data.user.role === "admin") {
-    //     navigate("/admin");
-    //   } else if (response.data.user.role === "restaurant_manager") {
-    //     navigate("/RestaurantManager");
-    //   } else {
-    //     alert("Invalid role");
-    //   }
-    // } catch (err) {
-    //   console.error(err);
-    //   alert("Login failed");
-    // }
   };
+
+  useEffect(() => {
+    if (window.localStorage.getItem("isSignedIn")) {
+      navigate("/restaurant_manager");
+    }
+  }, []);
 
   return (
     <div className="relative flex items-center justify-center min-h-screen">

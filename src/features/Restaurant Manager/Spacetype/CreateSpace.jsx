@@ -31,7 +31,7 @@ function CreateSpace() {
 
 
     try {
-      await axios.post('/api/restaurant/addSpace', formData, {
+      await axios.post('restaurant/addSpace', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

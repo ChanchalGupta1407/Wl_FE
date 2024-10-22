@@ -13,7 +13,7 @@ function RestaurantTimings() {
     useEffect(() => {
         const fetchRestaurantData = async () => {
             try {
-                const response = await axios.get('/api/auth/user');
+                const response = await axios.get('auth/user');
                 setRestaurantData(response.data);
             } catch (err) {
                 console.log(err.message);
@@ -28,7 +28,7 @@ function RestaurantTimings() {
             return;
         }
         try {
-            const response = await axios.put('/api/restaurant/update-timing', {
+            const response = await axios.put('restaurant/update-timing', {
                 id: restaurantData._id,
                 opening_time: restaurantData.opening_time,
                 closing_time: restaurantData.closing_time,

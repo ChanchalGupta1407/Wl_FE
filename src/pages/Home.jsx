@@ -10,6 +10,8 @@ import Offering from "../components/Offering";
 import Partners from "../components/Partners";
 
 const Home = () => {
+
+  
   const data = [
     {
       title: "Step 1",

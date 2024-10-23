@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
@@ -16,7 +16,6 @@ const Register = () => {
     role: "restaurant_manager", // Default role is 'restaurant_manager'
     emailError: "",
     contactError: "",
-    newUser: true,
   });
 
   const dispatch = useDispatch();
@@ -90,6 +89,12 @@ const Register = () => {
       }));
     }
   };
+
+  useEffect(() => {
+    if (window.localStorage.getItem("isSignedIn")) {
+      navigate("/restaurant_manager");
+    }
+  }, [])
 
   return (
     <div className="relative flex items-center justify-center   min-h-screen">

@@ -5,9 +5,14 @@ import { GoStarFill } from "react-icons/go";
 import { FiExternalLink } from "react-icons/fi";
 // import { Link } from 'react-router-dom';
 import Logo from "../assets/Logo.png";
+import { useNavigate } from "react-router-dom";
 
 function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const navigate = useNavigate();
+  const handleClick = () => {
+      navigate("/underConstruction")
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,9 +70,8 @@ function Navbar() {
           <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full bg-black text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer duration-300 w-52">
             Become a Referral Partner
           </div> */}
-          <div className=" border-[4px] border-transparent border-double hover:border-neon-blue hover:shadow-neon-blue">
+          <div className=" border-[4px] border-transparent border-double hover:border-neon-blue hover:shadow-neon-blue hover:cursor-pointer" onClick={handleClick}>
             <a
-              href="#footer"
               className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500 p-2 "
             >
               {/* <HiMiniCursorArrowRays size="25px" color='yellow' className='mr-2'/> */}

@@ -47,12 +47,12 @@ const router = createBrowserRouter([
     element: <Register />,
   },
   {
-    path: "/signin",
+    path: "/login",
     element: <SignIn />,
   },
   {
     path: "/underConstruction",
-    element: <ComingSoon/>
+    element: <ComingSoon />
   },
   {
     path: "/restaurant_manager",

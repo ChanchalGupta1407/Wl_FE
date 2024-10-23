@@ -4,35 +4,35 @@ const Offering = () => {
   const amenities = [
     {
       name: "High-Speed WiFi",
-      image: "src/assets/wifi.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/wifi.png",
     },
     {
       name: "Parking",
-      image: "src/assets/parking-area.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/parking-area.png",
     },
     {
       name: "Wheel Chair Acessibility",
-      image: "src/assets/patient.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
     },
     {
       name: "Charging Plugs",
-      image: "src/assets/power-plug.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/power-plug.png",
     },
     {
       name: "Restrooms",
-      image: "src/assets/restroom.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/restroom.png",
     },
     {
       name: "Meeting Rooms",
-      image: "src/assets/meeting.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/meeting.png",
     },
     {
       name: "24/7 Access",
-      image: "src/assets/24-7.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/24-7.png",
     },
     {
       name: "Mineral water",
-      image: "src/assets/bar-counter.png",
+      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/water.png",
     },
   ];
 

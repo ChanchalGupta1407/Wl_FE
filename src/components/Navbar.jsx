@@ -55,9 +55,9 @@ function Navbar() {
             Contact Us
           </a>
           <a
-            href="/auth/login"
             rel="noopener noreferrer"
-            className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500"
+            className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500 hover:cursor-pointer"
+            onClick={() => navigate("/signin")}
           >
             Sign In
           </a>

@@ -30,7 +30,7 @@ const Register = () => {
     dispatch(register(formData))
       .unwrap()
       .then(() => {
-        navigate("/auth/login"); // Redirect on success
+        navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
         console.error(err);
@@ -221,7 +221,7 @@ const Register = () => {
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
           <a
-            href="/auth/login"
+            href="/signin"
             className="text-teal-500 hover:underline hover:text-teal-400"
           >
             Sign In

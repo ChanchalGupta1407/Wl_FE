@@ -11,7 +11,7 @@ function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
   const handleClick = () => {
-      navigate("/underConstruction")
+    navigate("/underConstruction")
   }
 
   useEffect(() => {
@@ -32,9 +32,8 @@ function Navbar() {
 
   return (
     <div
-      className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${
-        isScrolled ? "bg-white z-20" : "bg-transparent z-20"
-      }`}
+      className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? "bg-white z-20" : "bg-transparent z-20"
+        }`}
     >
       <img
         className="w-[8vw] h-[14vh] object-cover overflow-hidden"
@@ -56,8 +55,7 @@ function Navbar() {
             Contact Us
           </a>
           <a
-            href="http://localhost:5173/signin"
-            target="_blank"
+            href="/signin"
             rel="noopener noreferrer"
             className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500"
           >

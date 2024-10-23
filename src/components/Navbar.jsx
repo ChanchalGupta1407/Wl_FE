@@ -55,7 +55,7 @@ function Navbar() {
             Contact Us
           </a>
           <a
-            href="/login"
+            href="/auth/login"
             rel="noopener noreferrer"
             className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500"
           >

@@ -18,6 +18,6 @@ export const handleLogout = () => {
     localStorage.removeItem("User_Data");
     localStorage.removeItem("isSignedIn");
 
-    navigate("/login");
+    navigate("/auth/login");
   }
 };

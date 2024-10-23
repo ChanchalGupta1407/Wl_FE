@@ -75,9 +75,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
   if (error) {
     return <h1>Error fetching reservations</h1>;
   }
-  // if (reservation_data?.data.length === 0) {
-  //   return <h1>No reservations found for the selected date and time range</h1>;
-  // }
+ 
   return (
     <div className="flex justify-center mt-10">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">

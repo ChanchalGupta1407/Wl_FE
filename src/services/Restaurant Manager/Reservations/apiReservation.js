@@ -1,41 +1,58 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-const baseUrl='https://restaurant-be.workleisure.in/api';
-// const baseUrl='http://localhost:3000/';
+// const baseUrl='https://restaurant-be.workleisure.in/api';
+const baseUrl = "http://localhost:3000/api";
+
+const baseQueryWithAuth = async (args, api, extraOptions) => {
+  const baseQuery = fetchBaseQuery({
+    baseUrl: baseUrl,
+    prepareHeaders: (headers) => {
+      let token = localStorage.getItem("token");
+
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
+  });
+
+  return baseQuery(args, api, extraOptions);
+};
 
 export const reservationApi = createApi({
   reducerPath: "reservations",
-  baseQuery: fetchBaseQuery({ baseUrl:baseUrl }),
+  baseQuery: baseQueryWithAuth,
+  tagTypes: ["reservations"], // Tag type for caching
   endpoints: (builder) => ({
     getReservations: builder.query({
       query: () => `reservations`,
     }),
     filterByDateForRestaurant: builder.query({
-      query: ({ visiting_date, fromTime, toTime, status }) => {
-        // Construct the full URL manually (without base URL)
+      query: ({
+        visiting_date,
+        fromTime,
+        toTime,
+        status,
+        fromDate,
+        toDate,
+      }) => {
         const url = `/restaurant/reservations/filter`;
         const params = {
-          visiting_date,  // e.g., '2024-09-20'
-          fromTime,       // e.g., '12:00'
-          toTime,         // e.g., '18:00'
-          status          // Optional: if API accepts it
+          visiting_date,
+          fromTime,
+          toTime,
+          status,
+          fromDate,
+          toDate,
         };
-        // Log the constructed URL and params to check
-        console.log("API Request URL:", url);
-        console.log("Query Parameters:", params);
- 
         return {
           url,
-          params
+          params,
         };
       },
-      providesTags: ['reservations'],  // For caching
     }),
   }),
 });
 
-
-export const {
-  useGetReservationsQuery,
-  useFilterByDateForRestaurantQuery,
-} = reservationApi;
+export const { useGetReservationsQuery, useFilterByDateForRestaurantQuery } =
+  reservationApi;

@@ -26,7 +26,7 @@ instance.interceptors.response.use(
             // If the error status is 401, the token might be expired
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            window.location.href = '/auth/login'; // Redirect to sign-in page
+            window.location.href = '/signin'; // Redirect to sign-in page
         }
         return Promise.reject(error);
     }

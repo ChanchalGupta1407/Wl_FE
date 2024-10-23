@@ -12,7 +12,7 @@ function SpaceDetails() {
     
     const getSingleProduct = async () => {
         try {
-            const response = await axios.get(`/api/restaurant/getSpaceById/${id}`);
+            const response = await axios.get(`restaurant/getSpaceById/${id}`);
             setProduct(response.data.data);
         } catch (error) {
             console.error('Error fetching the product:', error);
@@ -26,7 +26,7 @@ function SpaceDetails() {
     const handleProductDelete = async (productId) => {
         if (window.confirm("Are you sure you want to delete this space?")) {
             try {
-                await axios.delete(`/api/restaurant/deleteSpace/${productId}`);
+                await axios.delete(`restaurant/deleteSpace/${productId}`);
                 toast.success("Space deleted successfully");
                 navigate(-1);
             } catch (err) {

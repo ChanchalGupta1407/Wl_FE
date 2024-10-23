@@ -11,7 +11,6 @@ import {
 } from "../../../../restaurantSlice";
 import {
   useGetRestaurantDetailsQuery,
-  useGetRestaurantsQuery,
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
@@ -21,6 +20,8 @@ const Profile = () => {
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+  const [showAlert, setShowAlert] = useState(false);
+
 
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -29,7 +30,14 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, status } = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData, isLoading} = useGetRestaurantDetailsQuery();
+
+  useEffect(() => {
+    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantStoreData, navigate]);
+
 
   useEffect(() => {
     if (fetchedResData) {
@@ -167,7 +175,7 @@ const Profile = () => {
     e.preventDefault();
     if (!restaurantData.emailError && !restaurantData.contactError) {
       setErrorVibrate(false);
-      if (restaurantStoreData.newUser) {
+      
         const body = {
           name: restaurantStoreData.name,
           email: restaurantStoreData.email,
@@ -185,16 +193,30 @@ const Profile = () => {
             "Some error occurred. Response from server: ",
             JSON.stringify(response)
           );
-        } else {
+        } else if (restaurantStoreData?.owner?.isNewUser) {
           navigate("/restaurant_manager/amenity");
+        } else if (!restaurantStoreData?.owner?.isNewUser) {
+          setShowAlert(true);
         }
-      }
+      
     } else {
       setErrorVibrate(true);
     }
   };
+  console.log(restaurantStoreData);
 
   let images = restaurantStoreData.images;
+
+  if (isLoading || !restaurantData) {
+    const loading = <div className="h-screen w-full flex justify-center items-center">
+      <div>
+<img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]"/>
+      </div>
+    </div>;
+
+    return loading;
+  }
+
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -356,14 +378,14 @@ const Profile = () => {
               </div>
             </div>
 
-            {restaurantStoreData.newUser && (
+            {restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save and Next"
                 navigationHandler={""}
                 type="submit"
               />
             )}
-            {!restaurantStoreData.newUser && (
+            {!restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save"
                 navigationHandler={""}
@@ -372,6 +394,11 @@ const Profile = () => {
             )}
           </form>
         </div>
+        {showAlert && (
+        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
+          Your changes have been updated !
+        </div>
+      )}
       </div>
     </div>
   );

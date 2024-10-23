@@ -10,7 +10,7 @@ const MenuManagement = () => {
 
   const getItems = () => {
     axios
-      .get("/api/restaurant/getMenuItem")
+      .get("restaurant/getMenuItem")
       .then((response) => {
         setItems(response.data.data);
       })

@@ -7,21 +7,21 @@ import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../../../public/dummydata";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useFilterByDateForRestaurantQuery, useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
-
-
+import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
 
 
 const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOverlay, handleCloseOverlay }) => {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
-  const [date, setDate] = useState(getCurrentDate());
+  const [visiting_date, setVisiting_date] = useState(getCurrentDate());
   const [fromTime, setFromTime] = useState("");
   const [toTime, setToTime] = useState("");
   const [triggerEffect, setTriggerEffect] = useState(false);
 
-  const {data: reservation_data, error, isLoading } = useFilterByDateForRestaurantQuery({ visiting_date: date, fromTime, toTime});
+  const {data: reservation_data, error, isLoading } = useFilterByDateForRestaurantQuery({ visiting_date, fromTime, toTime});
   console.log(reservation_data);
+  console.log(visiting_date ,fromTime, toTime);
+  const allReservations = reservation_data && reservation_data.data ? reservation_data.data : [];
 
   const handleSetFromTime = (hours) => {
     setFromHours(hours);
@@ -39,7 +39,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     const day = String(dateObj.getDate()).padStart(2, "0");
 
     const formattedDate = `${year}-${month}-${day}`;
-    setDate(formattedDate);
+    setVisiting_date(formattedDate);
   };
   const filteredReservations = allReservations.filter((reservation) => {
     const fromTimeStamp = new Date(reservation.visiting_date).getTime();
@@ -54,17 +54,19 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     );
   });
 
-  const totalSeats = allReservations[0].total_seats;
+  const totalSeats = allReservations.total_seats;
   const occupiedSeats = filteredReservations.length;
   const vacantSeats = totalSeats - occupiedSeats;
 
   useEffect(() => {
-    const fromIsoString = `${date}T${fromHours}:00Z`;
-    const toIsoString = `${date}T${toHours}:00Z`;
+    // const fromIsoString = `${date}T${fromHours}:00Z`;
+    // const toIsoString = `${date}T${toHours}:00Z`;
+    const fromIsoString = fromHours;
+    const toIsoString = toHours;
 
     setFromTime(fromIsoString);
     setToTime(toIsoString);
-  }, [triggerEffect, fromHours, toHours, date]);
+  }, [triggerEffect]);
 
   if (isLoading) {
     <h1>is loading</h1>
@@ -87,7 +89,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
         </div>
         <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
         <div className="mx-2 flex justify-center">
-              <BasicDatePicker date={date} setDate={handleSetDate} />
+              <BasicDatePicker date={visiting_date} setDate={handleSetDate} />
             </div>
           <div className="lg:flex lg:justify-evenly">
             <div className="flex justify-center mx-2">

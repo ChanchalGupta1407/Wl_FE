@@ -20,6 +20,12 @@ const SpacesManagement = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
+    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantDetails, navigate]);
+
+  useEffect(() => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
@@ -55,6 +61,7 @@ const SpacesManagement = () => {
     });
     const body = {
       spacetypes: spaceIds,
+      isNewUser: false
     };
     // update in mongo
     updateRestaurantDetails(body);
@@ -66,11 +73,15 @@ const SpacesManagement = () => {
     localStorageData.spacetypes = selectedSpaces;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
-    setShowAlert(true);
-    setTimeout(() => {
-      setShowAlert(false);
-      navigate('/restaurant_manager/tableManagement');
-    }, 4000);
+    if (restaurantDetails?.owner?.isNewUser) {
+      setShowAlert(true);
+      setTimeout(() => {
+        setShowAlert(false);
+        navigate('/restaurant_manager/tableManagement');
+      }, 4000);
+    } else setShowAlert(true);
+
+
   };
 
   const handleBackClick = () => {
@@ -89,7 +100,13 @@ const SpacesManagement = () => {
   });
 
   if (isLoading || !restaurantDetails) {
-    return <div>Loading...</div>;
+    const loading = <div className="h-screen w-full flex justify-center items-center">
+      <div>
+        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]" />
+      </div>
+    </div>;
+
+    return loading;
   }
 
   return (
@@ -100,7 +117,7 @@ const SpacesManagement = () => {
         </h2>
       </div>
       <div className="mx-44 my-10">
-        <div>
+        {restaurantDetails?.owner?.isNewUser && <div>
           <button
             className="text-lg text-red-800 hover:underline font-semibold"
             onClick={handleBackClick}
@@ -108,7 +125,7 @@ const SpacesManagement = () => {
             {" "}
             {"< "} Back
           </button>
-        </div>
+        </div>}
         <div className="p-4 flex flex-wrap justify-start">
           {updatedSpaces && updatedSpaces.map((space) => (
             <AmenityAndSpaceCard
@@ -121,8 +138,8 @@ const SpacesManagement = () => {
             />
           ))}
         </div>
-        {restaurantDetails.newUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""}/>}
-             {!restaurantDetails.newUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""}/>}
+        {restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""} />}
+        {!restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""} />}
       </div>
       {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">

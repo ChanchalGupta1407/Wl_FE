@@ -14,12 +14,20 @@ import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [showAlert, setShowAlert] = useState(false);
+
   const amenitiesInStore =
     useSelector((store) => store.restaurantData.user.amenities) || [];
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const { data: masterData, error, isLoading } = useGetAmenityMasterDataQuery();
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+
+  useEffect(() => {
+    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantDetails, navigate]);
 
   useEffect(() => {
     const userDataInStore = JSON.parse(
@@ -69,7 +77,11 @@ const AmenitiesManagement = () => {
     localStorageData.amenities = selectedAmenities;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
-    navigate("/restaurant_manager/space");
+    if (restaurantDetails?.owner?.isNewUser) {
+      navigate("/restaurant_manager/space");
+
+    } else setShowAlert(true);
+
   };
 
   const handleBackClick = () => {
@@ -90,8 +102,15 @@ const AmenitiesManagement = () => {
     });
 
   if (isLoading || !restaurantDetails) {
-    return <div>Loading...</div>;
+    const loading = <div className="h-screen w-full flex justify-center items-center">
+      <div>
+        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]" />
+      </div>
+    </div>;
+
+    return loading;
   }
+
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
@@ -101,14 +120,14 @@ const AmenitiesManagement = () => {
         </h2>
       </div>
       <div className="mx-44 my-10">
-        <div>
+        {restaurantDetails?.owner?.isNewUser && <div>
           <button
             className="text-lg text-red-800 hover:underline font-semibold"
             onClick={handleBackClick}
           >
             {"< "} Back
           </button>
-        </div>
+        </div>}
         <div className="p-4 flex flex-wrap justify-start">
           {updatedAmenities &&
             updatedAmenities.map((amenity) => (
@@ -123,14 +142,14 @@ const AmenitiesManagement = () => {
             ))}
         </div>
 
-        {restaurantDetails.newUser && (
+        {restaurantDetails?.owner?.isNewUser && (
           <SaveAndNextButton
             label="Save and Next"
             navigationHandler={handleNextClick}
             type={""}
           />
         )}
-        {!restaurantDetails.newUser && (
+        {!restaurantDetails?.owner?.isNewUser && (
           <SaveAndNextButton
             label="Save"
             navigationHandler={handleNextClick}
@@ -138,6 +157,11 @@ const AmenitiesManagement = () => {
           />
         )}
       </div>
+      {showAlert && (
+        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
+          Your changes have been updated !
+        </div>
+      )}
     </div>
   );
 };

@@ -25,15 +25,15 @@ const Footer = () => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div class="inline-flex items-center bg-black p-2 rounded-lg cursor-pointer">
+            <div className="inline-flex items-center bg-black p-2 rounded-lg cursor-pointer">
               <img
                 src={playstore}
                 alt="Google Play Icon"
-                class="mr-5 h-8 w-8"
+                className="mr-5 h-8 w-8"
               />
-              <div class="text-left">
-                <span class="text-xs text-white block">GET IT ON</span>
-                <span class="text-lg font-semibold text-white">
+              <div className="text-left">
+                <span className="text-xs text-white block">GET IT ON</span>
+                <span className="text-lg font-semibold text-white">
                   Google Play
                 </span>
               </div>

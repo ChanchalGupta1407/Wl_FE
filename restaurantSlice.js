@@ -15,8 +15,6 @@ const restaurantSlice = createSlice({
       date: new Date().toISOString().split("T")[0],
       emailError: "",
       contactError: "",
-      role: "restaurant-manager",
-      newUser: "true",
       images: [],
     },
   },

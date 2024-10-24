@@ -13,7 +13,7 @@ function EditMenuItem({ onEditComplete }) {
 
     const getSingleProduct = async () => {
         try {
-            const response = await axios.get(`/api/restaurant/getmenuItemById/${id}`);
+            const response = await axios.get(`restaurant/getmenuItemById/${id}`);
             setProduct(response.data.data);
         } catch (error) {
             console.error('Error fetching the product:', error);
@@ -31,7 +31,7 @@ function EditMenuItem({ onEditComplete }) {
     const handleEdit = async (e) => {
         e.preventDefault();
         try {
-            await axios.put(`/api/restaurant/editMenuItem/${id}`, product);
+            await axios.put(`restaurant/editMenuItem/${id}`, product);
             toast.success("Product edited successfully");
             if (onEditComplete) onEditComplete(); 
         } catch (err) {

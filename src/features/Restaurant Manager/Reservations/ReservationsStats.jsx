@@ -7,28 +7,21 @@ import SeatManagementCard from "./SeatManagementCard";
 import { allReservations } from "../../../../public/dummydata";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useGetReservationsQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
-import { useGetRestaurantsQuery } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { useGetTablesQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
-
+import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
 
 
 const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOverlay, handleCloseOverlay }) => {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
-  const [date, setDate] = useState(getCurrentDate());
-  const [fromTime, setFromTime] = useState("2024-08-17T16:00:00Z");
-  const [toTime, setToTime] = useState("2024-08-17T23:00:00Z");
+  const [visiting_date, setVisiting_date] = useState(getCurrentDate());
+  const [fromTime, setFromTime] = useState("");
+  const [toTime, setToTime] = useState("");
   const [triggerEffect, setTriggerEffect] = useState(false);
 
-  const {data: reservation_Data} = useGetReservationsQuery();
-  console.log(reservation_Data);
-  
-  const { data: restaurants_data} = useGetRestaurantsQuery();
-  console.log(restaurants_data);
-
-  const { data: tables_data } = useGetTablesQuery();
-  console.log(tables_data)
+  const {data: reservation_data, error, isLoading } = useFilterByDateForRestaurantQuery({ visiting_date, fromTime, toTime});
+  console.log(reservation_data);
+  console.log(visiting_date ,fromTime, toTime);
+  const allReservations = reservation_data && reservation_data.data ? reservation_data.data : [];
 
   const handleSetFromTime = (hours) => {
     setFromHours(hours);
@@ -46,14 +39,14 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     const day = String(dateObj.getDate()).padStart(2, "0");
 
     const formattedDate = `${year}-${month}-${day}`;
-    setDate(formattedDate);
+    setVisiting_date(formattedDate);
   };
   const filteredReservations = allReservations.filter((reservation) => {
     const fromTimeStamp = new Date(reservation.visiting_date).getTime();
     const toTimeStamp =
       new Date(reservation.visiting_date).getTime() +
       reservation.duration * 60 * 60 * 1000;
-    console.log(fromTime);
+    // console.log(fromTime);
     return (
       reservation.status === "ACCEPTED" &&
       fromTimeStamp >= new Date(fromTime).getTime() &&
@@ -61,18 +54,28 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     );
   });
 
-  const totalSeats = allReservations[0].total_seats;
+  const totalSeats = allReservations.total_seats;
   const occupiedSeats = filteredReservations.length;
   const vacantSeats = totalSeats - occupiedSeats;
 
   useEffect(() => {
-    const fromIsoString = `${date}T${fromHours}:00Z`;
-    const toIsoString = `${date}T${toHours}:00Z`;
+    // const fromIsoString = `${date}T${fromHours}:00Z`;
+    // const toIsoString = `${date}T${toHours}:00Z`;
+    const fromIsoString = fromHours;
+    const toIsoString = toHours;
 
     setFromTime(fromIsoString);
     setToTime(toIsoString);
   }, [triggerEffect]);
 
+  if (isLoading) {
+    <h1>is loading</h1>
+  }
+
+  if (error) {
+    return <h1>Error fetching reservations</h1>;
+  }
+ 
   return (
     <div className="flex justify-center mt-10">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
@@ -84,7 +87,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
         </div>
         <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
         <div className="mx-2 flex justify-center">
-              <BasicDatePicker date={date} setDate={handleSetDate} />
+              <BasicDatePicker date={visiting_date} setDate={handleSetDate} />
             </div>
           <div className="lg:flex lg:justify-evenly">
             <div className="flex justify-center mx-2">

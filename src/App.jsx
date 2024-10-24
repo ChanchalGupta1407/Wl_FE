@@ -27,6 +27,7 @@ import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
 import ErrorPage from "./pages/Error";
+import ComingSoon from "./pages/ComingSoon";
 
 const router = createBrowserRouter([
   {
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
   {
     path: "/signin",
     element: <SignIn />,
+  },
+  {
+    path: "/underConstruction",
+    element: <ComingSoon />
   },
   {
     path: "/restaurant_manager",

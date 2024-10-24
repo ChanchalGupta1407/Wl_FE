@@ -105,10 +105,12 @@ const SignIn = () => {
           </button>
         </form>
         {error && <p className="text-red-600 mt-4">{error}</p>}
-        <p className="mt-6 text-center text-m font-semibold">
+        <p className="mt-6 text-center text-m font-semibold" 
+            onClick={() => navigate("/register")}
+            >
           Don't have an account?{" "}
           <a
-            href="/register"
+            // href="/register"
             className="text-teal-500 hover:underline hover:text-teal-400"
           >
             Sign Up

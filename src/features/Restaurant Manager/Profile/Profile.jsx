@@ -41,12 +41,23 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
+      console.log(fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
       dispatch(addAmenities(fetchedResData.data.amenities));
       setNoImages(fetchedResData.data.images.length > 0 ? false : true);
     }
   }, [fetchedResData]);
+
+  useEffect(() => {
+    if (showAlert) {
+      const timer = setTimeout(() => {
+        setShowAlert(false);
+      }, 5000); 
+      return () => clearTimeout(timer);
+    }
+  }, [showAlert]);
+
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -151,6 +162,7 @@ const Profile = () => {
       ...restaurantData,
       date: e.target.value,
     });
+    console.log(restaurantData);
   };
   const handleOpenTimeChange = (e) => {
     setRestaurantData({
@@ -187,6 +199,8 @@ const Profile = () => {
           images: restaurantStoreData.images,
         };
 
+        console.log("body", body);
+
         const response = await updateRestaurantDetails(body);
         if (response?.error?.status >= 400) {
           console.log(
@@ -203,7 +217,20 @@ const Profile = () => {
       setErrorVibrate(true);
     }
   };
-  console.log(restaurantStoreData);
+  // console.log(restaurantStoreData);
+
+  const dateFormatter = (dateString) => {
+    // const date = new Date(dateString);
+    // const day = String(date.getDate()).padStart(2, '0');
+    // const month = String(date.getMonth() + 1).padStart(2, '0'); 
+    // const year = date.getFullYear();
+    
+    // const formattedDate = `${day}-${month}-${year}`;
+    // return formattedDate;
+    const formattedDate = dateString.split('T')[0];
+    return formattedDate;
+
+      }
 
   let images = restaurantStoreData.images;
 
@@ -217,6 +244,7 @@ const Profile = () => {
     return loading;
   }
 
+ console.log("date >>  ", dateFormatter(restaurantData.date));
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -289,7 +317,7 @@ const Profile = () => {
                   <input
                     type="date"
                     name="date"
-                    value={restaurantData.date}
+                    value={dateFormatter(restaurantData.date)}
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"

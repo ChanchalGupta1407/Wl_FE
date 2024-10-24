@@ -122,7 +122,7 @@ const AmenitiesManagement = () => {
       <div className="mx-44 my-10">
         {restaurantDetails?.owner?.isNewUser && <div>
           <button
-            className="text-lg text-red-800 hover:underline font-semibold"
+            className="text-lg text-[#20B08E] hover:underline font-semibold"
             onClick={handleBackClick}
           >
             {"< "} Back

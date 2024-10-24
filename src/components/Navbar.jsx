@@ -11,8 +11,8 @@ function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
   const handleClick = () => {
-    navigate("/underConstruction")
-  }
+    navigate("/underConstruction");
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,8 +32,9 @@ function Navbar() {
 
   return (
     <div
-      className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? "bg-white z-20" : "bg-transparent z-20"
-        }`}
+      className={`flex justify-between items-center px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${
+        isScrolled ? "bg-white z-20" : "bg-transparent z-20"
+      }`}
     >
       <img
         className="w-[8vw] h-[14vh] object-cover overflow-hidden"
@@ -68,10 +69,11 @@ function Navbar() {
           <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full bg-black text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer duration-300 w-52">
             Become a Referral Partner
           </div> */}
-          <div className=" border-[4px] border-transparent border-double hover:border-neon-blue hover:shadow-neon-blue hover:cursor-pointer" onClick={handleClick}>
-            <a
-              className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500 p-2 "
-            >
+          <div
+            className=" border-[4px] border-transparent border-double hover:border-neon-blue hover:shadow-neon-blue hover:cursor-pointer"
+            onClick={handleClick}
+          >
+            <a className="font-bold text-lg ml-1 mt-2 flex items-center text-teal-500 p-2 ">
               {/* <HiMiniCursorArrowRays size="25px" color='yellow' className='mr-2'/> */}
               Referral Partner {"   "}
               <FiExternalLink size="22px" color="teal" className="ml-2" />

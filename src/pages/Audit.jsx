@@ -70,7 +70,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="text-red-800 cursor-pointer" />
+              <MdInfoOutline className="text-[#20B08E] cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
                 Info about Amenities <br />
               </div>
@@ -83,7 +83,7 @@ const Audit = () => {
             <div className="flex justify-start items-center ml-6 mb-4">
               <div className="ml-4 md:flex md:justify-between items-center gap-x-9">
                 {/* Icons container */}
-                <div className="border-2 border-red-800 md:w-[146px] md:h-[100px] flex flex-col items-center">
+                <div className="border-2 border-[#20B08E] md:w-[146px] md:h-[100px] flex flex-col items-center">
                   <div>
                     <FaWifi size="50px" color="#20B08E" />
                   </div>
@@ -94,7 +94,7 @@ const Audit = () => {
                   </div>
                 </div>
                 <div>
-                  <button className="bg-red-800 text-white py-2 px-4 rounded  flex items-center gap-2 cursor-pointer  w-44">
+                  <button className="bg-[#20B08E] text-white py-2 px-4 rounded  flex items-center gap-2 cursor-pointer  w-44">
                     <AiOutlineCloudUpload size="24px" />
                     Upload File
                     <input
@@ -136,7 +136,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="text-red-800 cursor-pointer" />
+              <MdInfoOutline className="text-[#20B08E] cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
                 Info about Space Type
               </div>
@@ -148,7 +148,7 @@ const Audit = () => {
           <>
             <div className="flex justify-start items-center ml-6 mb-4">
               <div className="ml-4 md:flex md:justify-between items-center gap-x-9">
-                <div className="border-2 border-red-800 md:w-[146px] md:h-[100px] flex flex-col items-center">
+                <div className="border-2 border-[#20B08E] md:w-[146px] md:h-[100px] flex flex-col items-center">
                   <div>
                     <FaWifi size="50px" color="#20B08E" />
                   </div>
@@ -160,7 +160,7 @@ const Audit = () => {
                 </div>
 
                 <div>
-                  <button className="bg-red-800 text-white py-2 px-4 rounded  flex items-center gap-2 w-44">
+                  <button className="bg-[#20B08E] text-white py-2 px-4 rounded  flex items-center gap-2 w-44">
                     <AiOutlineCloudUpload size="24px" />
                     Upload File
                     <input
@@ -198,7 +198,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="text-red-800 cursor-pointer" />
+              <MdInfoOutline className="text-[#20B08E] cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white  p-2 rounded invisible group-hover:visible inline-block text-nowrap text-sm">
                 Info about General Information
               </div>
@@ -225,7 +225,7 @@ const Audit = () => {
 
                   <div className="flex items-end ml-12">
                     <div>
-                      <button className="bg-red-800 text-white py-2 px-4 rounded md:mr-4 flex items-center gap-2">
+                      <button className="bg-[#20B08E] text-white py-2 px-4 rounded md:mr-4 flex items-center gap-2">
                         <AiOutlineCloudUpload size="24px" />
                         Upload Certificate
                         <input
@@ -246,7 +246,7 @@ const Audit = () => {
                 </div>
 
                 <div className="flex items-end mr-24">
-                  <button className="bg-red-800 text-white py-2 px-6 rounded text-lg">
+                  <button className="bg-[#20B08E] text-white py-2 px-6 rounded text-lg">
                     Submit
                   </button>
                 </div>

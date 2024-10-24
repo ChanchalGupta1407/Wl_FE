@@ -52,7 +52,7 @@ function EditMenuItem({ onEditComplete }) {
                             name="imageUrl"
                             value={product.imageUrl}
                             onChange={handleChange}
-                            className='mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent'
+                            className='mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[#20B08E] focus:border-transparent'
                             required
                         />
                     </div>
@@ -64,7 +64,7 @@ function EditMenuItem({ onEditComplete }) {
                             name="itemTitle"
                             value={product.itemTitle}
                             onChange={handleChange}
-                            className='mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent'
+                            className='mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[#20B08E] focus:border-transparent'
                             required
                         />
                     </div>
@@ -80,7 +80,7 @@ function EditMenuItem({ onEditComplete }) {
                             required
                         />
                     </div>
-                    <button type="submit" className='w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200'>
+                    <button type="submit" className='w-full bg-[#20B08E] text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200'>
                         Edit Item
                     </button>
                 </form>

@@ -220,12 +220,13 @@ const Register = () => {
         </form>
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
-          <a
+          {/* <a
             href="/signin"
             className="text-teal-500 hover:underline hover:text-teal-400"
           >
             Sign In
-          </a>
+          </a> */}
+          <span className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400" onClick={()=> navigate("/signin")}>Sign In</span>
         </p>
       </div>
     </div>

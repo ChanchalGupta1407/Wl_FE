@@ -109,12 +109,13 @@ const SignIn = () => {
             onClick={() => navigate("/register")}
             >
           Don't have an account?{" "}
-          <a
-            // href="/register"
+          {/* <a
+            href="/register"
             className="text-teal-500 hover:underline hover:text-teal-400"
           >
             Sign Up
-          </a>
+          </a> */}
+          <span className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400" onClick={()=> navigate("/register")}>Sign Up</span>
         </p>
       </div>
     </div>

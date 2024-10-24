@@ -7,7 +7,6 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AboutUs from "./pages/AboutUs";
 import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
 import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
-import CreateSpace from "./features/Restaurant Manager/Spacetype/CreateSpace";
 import MenuManagement from "./features/Restaurant Manager/Menu/MenuManagement";
 import AmenitiesManagement from "./features/Restaurant Manager/Amenities/AmenitiesManagement";
 import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
@@ -83,11 +82,6 @@ const router = createBrowserRouter([
         path: "Space",
         element: <SpacesManagement />,
       },
-      {
-        path: "CreateSpace",
-        element: <CreateSpace />,
-      },
-     
       {
         path: "reservations",
         element: <Reservations />,

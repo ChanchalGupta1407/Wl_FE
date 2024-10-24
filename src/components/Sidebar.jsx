@@ -63,7 +63,7 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full bg-red-900 ${open ? "transition-all duration-300 ease-in-out" : ""
+      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full bg-[#20B08E] ${open ? "transition-all duration-300 ease-in-out" : ""
         }`}
     >
       <div
@@ -99,7 +99,7 @@ const Sidebar = ({ open, setOpen }) => {
               key={index}
               className={() =>
                 `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${Menu.gap ? "mt-9" : "mt-2"
-                } ${location.pathname === Menu.path ? "bg-red-950 " : ""}`
+                } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
               }
             >
               <div className="icon text-xl font-bold">{Menu.icon}</div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
-
+import { RiHomeSmileLine } from "react-icons/ri";
 const Register = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -17,6 +17,10 @@ const Register = () => {
     emailError: "",
     contactError: "",
   });
+
+  const handleClick = () => {
+    navigate("/");
+  };
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -94,7 +98,7 @@ const Register = () => {
     if (window.localStorage.getItem("isSignedIn")) {
       navigate("/restaurant_manager");
     }
-  }, [])
+  }, []);
 
   return (
     <div className="relative flex items-center justify-center   min-h-screen">
@@ -226,7 +230,24 @@ const Register = () => {
           >
             Sign In
           </a> */}
-          <span className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400" onClick={()=> navigate("/signin")}>Sign In</span>
+          <span
+            className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400"
+            onClick={() => navigate("/signin")}
+          >
+            Sign In
+          </span>
+        </p>
+        <p
+          className="mt-6 text-center text-m font-semibold hover:text-teal-400 hover:underline cursor-pointer text-teal-500"
+          onClick={handleClick}
+        >
+          <span> Go To Home</span>
+          {/* <a
+            href="/register"
+            className="text-teal-500 hover:underline hover:text-teal-400"
+          >
+            Sign Up
+          </a> */}
         </p>
       </div>
     </div>

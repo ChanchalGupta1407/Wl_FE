@@ -22,7 +22,6 @@ const Profile = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
   const [showAlert, setShowAlert] = useState(false);
 
-
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -30,14 +29,13 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading} = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantStoreData, navigate]);
-
 
   useEffect(() => {
     if (fetchedResData) {
@@ -53,7 +51,7 @@ const Profile = () => {
     if (showAlert) {
       const timer = setTimeout(() => {
         setShowAlert(false);
-      }, 5000); 
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, [showAlert]);
@@ -187,32 +185,29 @@ const Profile = () => {
     e.preventDefault();
     if (!restaurantData.emailError && !restaurantData.contactError) {
       setErrorVibrate(false);
-      
-        const body = {
-          name: restaurantStoreData.name,
-          email: restaurantStoreData.email,
-          address: restaurantStoreData.address,
-          opening_time: restaurantStoreData.opening_time,
-          closing_time: restaurantStoreData.closing_time,
-          status: restaurantStoreData.status,
-          date: restaurantStoreData.date,
-          images: restaurantStoreData.images,
-        };
 
-        console.log("body", body);
+      const body = {
+        name: restaurantStoreData.name,
+        email: restaurantStoreData.email,
+        address: restaurantStoreData.address,
+        opening_time: restaurantStoreData.opening_time,
+        closing_time: restaurantStoreData.closing_time,
+        status: restaurantStoreData.status,
+        date: restaurantStoreData.date,
+        images: restaurantStoreData.images,
+      };
 
-        const response = await updateRestaurantDetails(body);
-        if (response?.error?.status >= 400) {
-          console.log(
-            "Some error occurred. Response from server: ",
-            JSON.stringify(response)
-          );
-        } else if (restaurantStoreData?.owner?.isNewUser) {
-          navigate("/restaurant_manager/amenity");
-        } else if (!restaurantStoreData?.owner?.isNewUser) {
-          setShowAlert(true);
-        }
-      
+      const response = await updateRestaurantDetails(body);
+      if (response?.error?.status >= 400) {
+        console.log(
+          "Some error occurred. Response from server: ",
+          JSON.stringify(response)
+        );
+      } else if (restaurantStoreData?.owner?.isNewUser) {
+        navigate("/restaurant_manager/amenity");
+      } else if (!restaurantStoreData?.owner?.isNewUser) {
+        setShowAlert(true);
+      }
     } else {
       setErrorVibrate(true);
     }
@@ -224,27 +219,30 @@ const Profile = () => {
     // const day = String(date.getDate()).padStart(2, '0');
     // const month = String(date.getMonth() + 1).padStart(2, '0'); 
     // const year = date.getFullYear();
-    
+
     // const formattedDate = `${day}-${month}-${year}`;
     // return formattedDate;
     const formattedDate = dateString.split('T')[0];
     return formattedDate;
 
-      }
+  }
 
   let images = restaurantStoreData.images;
 
   if (isLoading || !restaurantData) {
-    const loading = <div className="h-screen w-full flex justify-center items-center">
-      <div>
-<img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]"/>
+    const loading = (
+      <div className="h-screen w-full flex justify-center items-center">
+        <div>
+          <img
+            src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif"
+            className="h-[300px]"
+          />
+        </div>
       </div>
-    </div>;
+    );
 
     return loading;
   }
-
- console.log("date >>  ", dateFormatter(restaurantData.date));
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
@@ -284,7 +282,7 @@ const Profile = () => {
                     value={restaurantData.name}
                     onChange={handleNameChange}
                     required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                 </div>
                 <div>
@@ -299,7 +297,7 @@ const Profile = () => {
                     onBlur={validateEmail}
                     onFocus={() => handleFocus("email")}
                     required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                   {restaurantData.emailError && (
                     <p
@@ -320,7 +318,7 @@ const Profile = () => {
                     value={dateFormatter(restaurantData.date)}
                     onChange={handleDateChange}
                     required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                 </div>
               </div>
@@ -335,7 +333,7 @@ const Profile = () => {
                     value={restaurantData.address}
                     onChange={handleAddressChange}
                     required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                 </div>
                 <div>
@@ -349,7 +347,7 @@ const Profile = () => {
                     onChange={handleContactChange}
                     onBlur={validatePhoneNumber}
                     required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                   {restaurantData.contactError && (
                     <p
@@ -371,7 +369,7 @@ const Profile = () => {
                       value={restaurantData.opening_time}
                       onChange={handleOpenTimeChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                     />
                   </div>
                   <div>
@@ -384,7 +382,7 @@ const Profile = () => {
                       value={restaurantData.closing_time}
                       onChange={handleCloseTimeChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                     />
                   </div>
                 </div>
@@ -398,7 +396,7 @@ const Profile = () => {
                   value={restaurantData.status}
                   onChange={handleStatusChange}
                   required
-                  className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-red-800 transition-transform duration-300"
+                  className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                 >
                   <option value="Open">Open</option>
                   <option value="Closed">Closed</option>
@@ -423,10 +421,10 @@ const Profile = () => {
           </form>
         </div>
         {showAlert && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-          Your changes have been updated !
-        </div>
-      )}
+          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
+            Your changes have been updated !
+          </div>
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,8 @@ import React from 'react';
 const UsageCard = ({ title, percentage, count, color }) => {
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percentage / 100) * circumference;
+  const roundedPercentage = Math.round(percentage);  // Rounding the percentage
+  const offset = circumference - (roundedPercentage / 100) * circumference;  // Using rounded percentage
 
   return (
     <div className="bg-white shadow-md rounded-lg p-4 w-64 ">

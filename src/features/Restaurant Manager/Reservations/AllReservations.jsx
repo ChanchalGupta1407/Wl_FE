@@ -7,7 +7,6 @@ import ReservationCard from "./ReservationCard";
 import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
 
 
-
 const AllReservations = ({ handleSeeReservations }) => {
 
   const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
@@ -17,13 +16,12 @@ const AllReservations = ({ handleSeeReservations }) => {
   const reservationsPerPage = 10; 
 
   const { data: reservation_Data, error, isLoading } = useFilterByDateForRestaurantQuery({ fromDate, toDate ,status});
-
-  const totalReservations = reservation_Data && reservation_Data.data ? reservation_Data.data.length : 0;
   
-  const totalPages = Math.ceil(totalReservations / reservationsPerPage); 
-
-
+  const totalReservations = reservation_Data && reservation_Data.data ? reservation_Data.data.length : 0;
   const reservations = reservation_Data && reservation_Data.data ? reservation_Data.data : [];
+
+  const totalPages = Math.ceil(totalReservations / reservationsPerPage); 
+  
   
   const handleFromDate = (date) => {
     setFromDate(date.toISOString());
@@ -50,6 +48,7 @@ const AllReservations = ({ handleSeeReservations }) => {
   const indexOfLastReservation = currentPage * reservationsPerPage;
   const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
   const currentReservations = reservations.slice(indexOfFirstReservation, indexOfLastReservation);
+  console.log(currentReservations)
 
   // Pagination controls
   const handleNextPage = () => {

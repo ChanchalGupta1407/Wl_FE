@@ -1,19 +1,38 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-const baseUrl='https://restaurant-be.workleisure.in/api';
-// const baseUrl='http://localhost:3000/';
+// const baseUrl='https://restaurant-be.workleisure.in/api';
+const baseUrl='http://localhost:3000/api';
+
+const baseQueryWithAuth = async (args, api, extraOptions) => {
+  const baseQuery = fetchBaseQuery({
+    baseUrl: baseUrl,
+    prepareHeaders: (headers) => {
+      let token = localStorage.getItem("token");
+
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
+  });
+
+  return baseQuery(args, api, extraOptions);
+};
 
 export const tableApi = createApi({
   reducerPath: "tables",
-  baseQuery: fetchBaseQuery({ baseUrl:baseUrl }),
+  baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getTables: builder.query({
       query: () => "tables",
     }),
+    getTablesForRestaurant: builder.query({
+      query: () => "/restaurant/tables",
+    })
   }),
 });
 
-export const { useGetTablesQuery } = tableApi;
+export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 
 // import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 

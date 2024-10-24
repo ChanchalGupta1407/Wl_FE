@@ -2,16 +2,18 @@ import React from "react";
 import { format } from "date-fns";
 
 const ReservationCard = ({ reservation }) => {
+  console.log(reservation);
   const {
-    customer_id,
+    customer,
     reservation_date,
     seats_requested,
-    table_id,
+    table,
     duration,
     status,
   } = reservation;
-  const customerName = customer_id?.[0]?.name || "N/A";
-  const tableNo = table_id?.[0]?.table_no || "N/A";
+
+  const customerName = customer?.name || "N/A";
+  const tableNo = table?.table_no || "N/A";
 
   const parsedDate = new Date(reservation_date);
   const formattedDate = format(parsedDate, "dd");

@@ -46,7 +46,7 @@ function CreateMenuItem() {
 
   return (
     <div>
-      <button onClick={() => navigate(-1)} className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold text-white text-lg bg-red-800 rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2">
+      <button onClick={() => navigate(-1)} className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold text-white text-lg bg-[#20B08E] rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2">
             <FaBackward /> Back
       </button>
       <div className="flex items-center justify-center min-h-[90vh] bg-[#FFFFFF]">
@@ -79,7 +79,7 @@ function CreateMenuItem() {
                   name="itemTitle"
                   value={menuItems.itemTitle}
                   onChange={onChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 shadow-xl focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 shadow-xl focus:outline-none focus:ring-2 focus:ring-[#20B08E] focus:border-transparent"
                   placeholder="Enter item name"
                   required
                 />
@@ -91,12 +91,12 @@ function CreateMenuItem() {
                   name="price"
                   value={menuItems.price}
                   onChange={onChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 shadow-xl focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 shadow-xl focus:outline-none focus:ring-2 focus:ring-[#20B08E] focus:border-transparent"
                   placeholder="Enter price"
                   required
                 />
               </div>
-              <button type="submit" className="w-full bg-red-800 text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200">
+              <button type="submit" className="w-full bg-[#20B08E] text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200">
                 Add New Item
               </button>
             </form>

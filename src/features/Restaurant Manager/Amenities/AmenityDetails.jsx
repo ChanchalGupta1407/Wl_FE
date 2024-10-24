@@ -44,7 +44,7 @@ function AmenityDetails() {
 
     return (
       <div className='pt-5 bg-gray-100'>
-          <button onClick={() => navigate(-1)} className="bg-red-800 text-white text-lg font-semibold ml-10 py-1 px-3 rounded-md shadow hover:bg-red-700 transition">
+          <button onClick={() => navigate(-1)} className="bg-[#20B08E] text-white text-lg font-semibold ml-10 py-1 px-3 rounded-md shadow hover:bg-red-700 transition">
               <FaBackward className="inline-block mr-2" /> Back
           </button>
           <div className="flex  p-10 pt-5 gap-8">
@@ -54,7 +54,7 @@ function AmenityDetails() {
                     <img className="w-full h-[45vh] object-cover shadow-md" src={product.imageUrl} alt={product.amenityTitle} />
                 </div>
                 <h2 className="text-xl font-semibold text-gray-600 mb-4"><span className='font-bold text-black text-2xl text-m mr-1'>Amenity Name:</span>{product.amenityTitle}</h2>
-                <button onClick={() => handleProductDelete(product._id)} className="bg-red-800 text-white text-lg font-semibold py-[5px] px-3 rounded-lg shadow hover:bg-red-700 transition">
+                <button onClick={() => handleProductDelete(product._id)} className="bg-[#20B08E] text-white text-lg font-semibold py-[5px] px-3 rounded-lg shadow hover:bg-red-700 transition">
                         Delete Amenity
                 </button>
             </div>

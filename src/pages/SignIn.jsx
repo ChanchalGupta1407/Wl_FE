@@ -8,6 +8,9 @@ const SignIn = () => {
     email: "",
     password: "",
   });
+  const handleClick = () => {
+    navigate("/");
+  };
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -26,23 +29,18 @@ const SignIn = () => {
         "token",
         resultAction.payload.token.replace('"', "")
       );
-      window.localStorage.setItem(
-        "isSignedIn", true);
+      window.localStorage.setItem("isSignedIn", true);
 
       if (resultAction?.payload?.user?.role === "admin") {
         navigate("/admin");
-      }
-      else if (resultAction?.payload?.user?.role === "restaurant_manager") {
+      } else if (resultAction?.payload?.user?.role === "restaurant_manager") {
         if (resultAction?.payload?.user?.isNewUser) {
           navigate("/restaurant_manager/profile");
         } else {
           navigate("/restaurant_manager");
         }
-      }
-      else
-        alert("Invalid role");
-    }
-    else {
+      } else alert("Invalid role");
+    } else {
       alert("Login failed");
     }
   };
@@ -107,12 +105,30 @@ const SignIn = () => {
         {error && <p className="text-red-600 mt-4">{error}</p>}
         <p className="mt-6 text-center text-m font-semibold">
           Don't have an account?{" "}
-          <a
+          {/* <a
             href="/register"
             className="text-teal-500 hover:underline hover:text-teal-400"
           >
             Sign Up
-          </a>
+          </a> */}
+          <span
+            className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400"
+            onClick={() => navigate("/register")}
+          >
+            Sign Up
+          </span>
+        </p>
+        <p
+          className="mt-6 text-center text-m font-semibold hover:text-teal-400 hover:underline cursor-pointer text-teal-500"
+          onClick={handleClick}
+        >
+          Go To Home
+          {/* <a
+            href="/register"
+            className="text-teal-500 hover:underline hover:text-teal-400"
+          >
+            Sign Up
+          </a> */}
         </p>
       </div>
     </div>

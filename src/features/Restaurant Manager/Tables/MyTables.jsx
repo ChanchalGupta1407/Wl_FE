@@ -63,7 +63,7 @@ const useStyles = makeStyles((theme) => ({
         fontWeight: "bold",
     },
     firstRow: {
-        backgroundColor: "rgb(127, 29, 29)",
+        backgroundColor:"#20B08E",
         color: "white",
     },
     firstRowCell: {
@@ -169,7 +169,7 @@ export function TableDemo() {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <div>
                     <Button onClick={handleAdd} className={classes.navText}>
-                        <AddBoxIcon style={{ color: "rgb(127, 29, 29)" }}/>
+                        <AddBoxIcon style={{ color: "#20B08E" }}/>
                         Add a table
                     </Button>
                     {rows.length > 0 && (
@@ -184,7 +184,7 @@ export function TableDemo() {
                     )}
                 </div>
                 <Button onClick={handleEdit} className={classes.navText} >
-                    <CreateIcon style={{ color: "rgb(127, 29, 29)" }}/>
+                    <CreateIcon style={{ color: "#20B08E" }}/>
                     Edit
                 </Button>
             </div>

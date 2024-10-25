@@ -47,6 +47,16 @@ const Profile = () => {
   }, [fetchedResData]);
 
   useEffect(() => {
+    if (showAlert) {
+      const timer = setTimeout(() => {
+        setShowAlert(false);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showAlert]);
+
+
+  useEffect(() => {
     if (restaurantStoreData) {
       window.localStorage.setItem(
         "User_Data",
@@ -200,7 +210,12 @@ const Profile = () => {
       setErrorVibrate(true);
     }
   };
-  console.log(restaurantStoreData);
+
+  const dateFormatter = (dateString) => {
+    const formattedDate = dateString.split('T')[0];
+    return formattedDate;
+
+  }
 
   let images = restaurantStoreData.images;
 
@@ -276,9 +291,8 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -291,7 +305,7 @@ const Profile = () => {
                   <input
                     type="date"
                     name="date"
-                    value={restaurantData.date}
+                    value={dateFormatter(restaurantData.date)}
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -327,9 +341,8 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.contactError}
                     </p>

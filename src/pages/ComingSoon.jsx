@@ -37,7 +37,7 @@ const ComingSoon = () => {
           </button>
         </div>
       </div>
-      <div className="z-10">
+      <div className="z-10 md:visible">
         <img
           src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/tree.png"
           className=" h-screen object-cover overflow-hidden"

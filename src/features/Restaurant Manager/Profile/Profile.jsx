@@ -14,38 +14,39 @@ import {
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
-
+ 
 const Profile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
   const [showAlert, setShowAlert] = useState(false);
-
+ 
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
-
+ 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
+ 
   const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
-
+ 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantStoreData, navigate]);
-
+ 
   useEffect(() => {
     if (fetchedResData) {
+      console.log("fetched data >>> ", fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
       dispatch(addAmenities(fetchedResData.data.amenities));
       setNoImages(fetchedResData.data.images.length > 0 ? false : true);
     }
   }, [fetchedResData]);
-
+ 
   useEffect(() => {
     if (showAlert) {
       const timer = setTimeout(() => {
@@ -54,8 +55,8 @@ const Profile = () => {
       return () => clearTimeout(timer);
     }
   }, [showAlert]);
-
-
+ 
+ 
   useEffect(() => {
     if (restaurantStoreData) {
       window.localStorage.setItem(
@@ -64,22 +65,22 @@ const Profile = () => {
       ); // save in local storage
     }
   }, [restaurantStoreData]);
-
+ 
   const handleNoImages = () => {
     setNoImages(false);
   };
-
+ 
   useEffect(() => {
     dispatch(addUserData(restaurantData)); // updated store as soon as we get data
   }, [restaurantData]);
-
+ 
   const handleFileUpload = async (event) => {
     try {
       const file = event.target.files[0];
       if (!file) return;
       setFileName(file.name);
       const data = new FormData();
-
+ 
       data.append("file", file);
       data.append("upload_preset", "restaurant-images");
       data.append("cloud_name", "drwwaz5g9");
@@ -91,18 +92,18 @@ const Profile = () => {
         }
       );
       const uploadedImageURL = await response.json();
-
+ 
       dispatch(addUserImages(uploadedImageURL.secure_url));
       setFileName("");
     } catch (error) {
       console.log(error);
     }
   };
-
+ 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
   };
-
+ 
   const handleNameChange = (e) => {
     setRestaurantData({
       ...restaurantData,
@@ -115,7 +116,7 @@ const Profile = () => {
       address: e.target.value,
     });
   };
-
+ 
   const handleContactChange = (e) => {
     setRestaurantData({
       ...restaurantData,
@@ -123,7 +124,7 @@ const Profile = () => {
       contactError: "",
     });
   };
-
+ 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
     const contactPattern = /^\d{10}$/;
@@ -134,7 +135,7 @@ const Profile = () => {
       }));
     }
   };
-
+ 
   const handleEmailChange = (e) => {
     setRestaurantData({
       ...restaurantData,
@@ -142,7 +143,7 @@ const Profile = () => {
       emailError: "",
     });
   };
-
+ 
   const validateEmail = () => {
     setErrorVibrate(false);
     const emailRegex = /\S+@\S+\.\S+/;
@@ -153,7 +154,7 @@ const Profile = () => {
       }));
     }
   };
-
+ 
   const handleDateChange = (e) => {
     setRestaurantData({
       ...restaurantData,
@@ -178,12 +179,12 @@ const Profile = () => {
       status: e.target.value,
     });
   };
-
+ 
   const handleNextClick = async (e) => {
     e.preventDefault();
     if (!restaurantData.emailError && !restaurantData.contactError) {
       setErrorVibrate(false);
-
+ 
       const body = {
         name: restaurantStoreData.name,
         email: restaurantStoreData.email,
@@ -194,7 +195,7 @@ const Profile = () => {
         date: restaurantStoreData.date,
         images: restaurantStoreData.images,
       };
-
+ 
       const response = await updateRestaurantDetails(body);
       if (response?.error?.status >= 400) {
         console.log(
@@ -210,15 +211,33 @@ const Profile = () => {
       setErrorVibrate(true);
     }
   };
-
+ 
   const dateFormatter = (dateString) => {
+    console.log(dateString);
+    console.log(restaurantData);
     const formattedDate = dateString.split('T')[0];
     return formattedDate;
-
+ 
   }
-
+ 
+  const currentDate = () => {
+    let timestamp = Date.now();
+ 
+    // Create a new Date object
+    let date = new Date(timestamp);
+ 
+    // Format the date as yyyy-mm-ddThh:mm:ss.sssZ
+    let isoString = date.toISOString();
+ 
+    // Split the string by 'T' and return the first part
+    let formattedDate = isoString.split('T')[0];
+ 
+    return formattedDate;
+  }
+ 
+ 
   let images = restaurantStoreData.images;
-
+ 
   if (isLoading || !restaurantData) {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
@@ -230,10 +249,10 @@ const Profile = () => {
         </div>
       </div>
     );
-
+ 
     return loading;
   }
-
+ 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
@@ -258,7 +277,7 @@ const Profile = () => {
               handleNoImages={handleNoImages}
             />
           )}
-
+ 
           <form onSubmit={handleNextClick}>
             <div className="grid grid-cols-2 gap-8 my-10">
               <div className="space-y-5">
@@ -305,7 +324,7 @@ const Profile = () => {
                   <input
                     type="date"
                     name="date"
-                    value={dateFormatter(restaurantData.date)}
+                    value={restaurantData?.date ? dateFormatter(restaurantData?.date) : currentDate()}
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -393,7 +412,7 @@ const Profile = () => {
                 </select>
               </div>
             </div>
-
+ 
             {restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save and Next"
@@ -419,5 +438,5 @@ const Profile = () => {
     </div>
   );
 };
-
+ 
 export default Profile;

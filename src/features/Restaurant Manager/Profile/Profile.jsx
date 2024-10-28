@@ -254,7 +254,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 lg:ml-10">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">

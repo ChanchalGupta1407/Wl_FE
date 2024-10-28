@@ -103,14 +103,14 @@ const AmenitiesManagement = () => {
       }
     });
 
-    useEffect(() => {
-      if (showAlert) {
-        const timer = setTimeout(() => {
-          setShowAlert(false);
-        }, 5000); 
-        return () => clearTimeout(timer);
-      }
-    }, [showAlert]);
+  useEffect(() => {
+    if (showAlert) {
+      const timer = setTimeout(() => {
+        setShowAlert(false);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showAlert]);
 
   if (isLoading || !restaurantDetails) {
     const loading = <div className="h-screen w-full flex justify-center items-center">

@@ -57,8 +57,6 @@ const SignIn = () => {
       <div
         className="absolute inset-0 bg-cover bg-center blur-sm "
         style={{
-          //   backgroundImage:
-          //     "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnUpmwveDzY4Jy_cJh7uJWekNMfaBgyvSg5g&s')",
           backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)", // Adjust the second color as needed
         }}
       ></div>
@@ -103,16 +101,12 @@ const SignIn = () => {
           </button>
         </form>
         {error && <p className="text-red-600 mt-4">{error}</p>}
+
         <p className="mt-6 text-center text-m font-semibold"
+
           onClick={() => navigate("/register")}
         >
           Don't have an account?{" "}
-          {/* <a
-            href="/register"
-            className="text-teal-500 hover:underline hover:text-teal-400"
-          >
-            Sign Up
-          </a> */}
           <span
             className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400"
             onClick={() => navigate("/register")}
@@ -125,12 +119,6 @@ const SignIn = () => {
           onClick={handleClick}
         >
           Go To Home
-          {/* <a
-            href="/register"
-            className="text-teal-500 hover:underline hover:text-teal-400"
-          >
-            Sign Up
-          </a> */}
         </p>
       </div>
     </div>

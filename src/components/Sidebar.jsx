@@ -12,7 +12,6 @@ import { MdReviews } from "react-icons/md";
 import { AiOutlineAudit } from "react-icons/ai";
 import { handleLogout } from "../utils/helperFunctions";
 
-
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
 
@@ -39,7 +38,11 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <BiSolidCool />,
       path: "/restaurant_manager/amenity",
     },
-    { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    {
+      title: "Space Type",
+      icon: <TbSpaces />,
+      path: "/restaurant_manager/space",
+    },
     {
       title: "Audit",
       icon: <AiOutlineAudit />,
@@ -63,10 +66,15 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full bg-[#20B08E] ${open ? "transition-all duration-300 ease-in-out" : ""
-        }`}
+      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${
+        open ? "transition-all duration-300 ease-in-out" : ""
+      }`}
+      style={{
+        backgroundImage: "linear-gradient(to top, #20B08E, #1F3F2D)", // Adjust the second color as needed
+      }}
     >
       <div
+
         className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
           } h-full p-2 md:p-5  relative duration-300 transition-all ease-in-out`}
       >
@@ -89,8 +97,9 @@ const Sidebar = ({ open, setOpen }) => {
         />
 
         <h1
-          className={`mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
-            }`}
+          className={`mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${
+            !open && "scale-0"
+          }`}
         >
           Workleisure
         </h1>
@@ -101,7 +110,8 @@ const Sidebar = ({ open, setOpen }) => {
               to={Menu.path}
               key={index}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${Menu.gap ? "mt-9" : "mt-2"
+                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${
+                  Menu.gap ? "mt-9" : "mt-2"
                 } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
               }
             >
@@ -117,14 +127,16 @@ const Sidebar = ({ open, setOpen }) => {
               key={index}
               onClick={handleLogout}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${Menu.gap ? "mt-4" : "mt-2"
+                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${
+                  Menu.gap ? "mt-4" : "mt-2"
                 } `
               }
             >
               <div className="icon text-2xl font-bold">{Menu.icon}</div>
               <span
-                className={`${!open && "hidden"
-                  } origin-left duration-200 text-m font-semibold`}
+                className={`${
+                  !open && "hidden"
+                } origin-left duration-200 text-m font-semibold`}
               >
                 {Menu.title}
               </span>

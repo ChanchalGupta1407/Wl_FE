@@ -1,10 +1,7 @@
-
-
 import { useEffect } from "react";
 import { TableDemo } from "../features/Restaurant Manager/Tables/MyTables";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-
 
 const Tables = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);

@@ -55,7 +55,6 @@ const Profile = () => {
     }
   }, [showAlert]);
 
-
   useEffect(() => {
     if (restaurantStoreData) {
       window.localStorage.setItem(
@@ -212,10 +211,9 @@ const Profile = () => {
   };
 
   const dateFormatter = (dateString) => {
-    const formattedDate = dateString.split('T')[0];
+    const formattedDate = dateString.split("T")[0];
     return formattedDate;
-
-  }
+  };
 
   let images = restaurantStoreData.images;
 
@@ -291,8 +289,9 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -341,8 +340,9 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.contactError}
                     </p>

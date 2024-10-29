@@ -8,7 +8,7 @@ const ComingSoon = () => {
   };
 
   return (
-    <div className="h-full w-full flex justify-center items-center bg-teal-200">
+    <div className="h-screen w-full flex justify-center items-center bg-teal-200">
       <div className="flex flex-col justify-center h-[80%] w-[60%]">
         <div className="h-[300px] flex justify-center z-30">
           {/* <h1 className='text-2xl text-black'>
@@ -37,7 +37,7 @@ const ComingSoon = () => {
           </button>
         </div>
       </div>
-      <div className="z-10">
+      <div className="z-10 hidden md:block">
         <img
           src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/tree.png"
           className=" h-screen object-cover overflow-hidden"

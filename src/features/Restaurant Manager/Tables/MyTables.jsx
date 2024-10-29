@@ -9,7 +9,6 @@ import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
 import AddBoxIcon from "@material-ui/icons/AddBox";
 import DoneIcon from "@material-ui/icons/Done";
 import ClearIcon from "@material-ui/icons/Clear";
-import { makeStyles } from "@material-ui/core/styles";
 import Alert from "@material-ui/lab/Alert";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
@@ -18,78 +17,17 @@ import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import { useTheme } from "@emotion/react";
 
-
-// Creating styles
 const theme = createTheme();
-
-const useStyles = makeStyles((theme) => ({
-    root: {
-        "& > *": {
-            borderBottom: "unset",
-        },
-    },
-    table: {
-        minWidth: 650,
-        border: "2px double gray",
-        marginTop: "20px",
-        width: "100%",
-        [theme.breakpoints.up('sm')]: {
-            width: "90%",
-        },
-        [theme.breakpoints.up('md')]: {
-            width: "80%",
-        },
-        [theme.breakpoints.up('lg')]: {
-            width: "70%",
-        },
-        [theme.breakpoints.up('xl')]: {
-            width: "60%",
-        },
-    },
-    snackbar: {
-        bottom: "104px",
-    },
-    input: {
-        width: '100%',
-        padding: '8px',
-        margin: '4px 0',
-        borderRadius: '4px',
-        border: '1px solid #ccc',
-    },
-    actionButton: {
-        marginLeft: '10px',
-    },
-    navText: {
-        fontWeight: "bold",
-    },
-    firstRow: {
-        backgroundColor:"#20B08E",
-        color: "white",
-    },
-    firstRowCell: {
-        color: "white",
-    },
-    saveIconAbled: {
-        color: "rgb(102, 204, 0)",
-        fontSize: "27px"
-    },
-    saveIconDisabled: {
-        color: "rgb(224, 224, 224)",
-        fontSize: "27px"
-    }
-}));
 
 export function TableDemo() {
     const theme = useTheme();
-    const classes = useStyles(theme);
-    const [rows, setRows] = useState([{ tableNo: 1, seatCount: "4 " }]);
+    const [rows, setRows] = useState([{ tableNo: 1, seatCount: "4" }]);
     const [open, setOpen] = useState(false);
     const [isEdit, setEdit] = useState(false);
     const [disable, setDisable] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
     const [deleteIndex, setDeleteIndex] = useState(null);
     const [error, setError] = useState('');
-
     const [savedRows, setSavedRows] = useState([]);
 
     const handleClose = (event, reason) => {
@@ -110,24 +48,11 @@ export function TableDemo() {
         setEdit(false);
         setDisable(true);
         setOpen(true);
-
-        setSavedRows([...rows]); // Use spread operator to create a copy
-
-    // **Optional: Log the saved data to the console**
-    console.log("Saved Data:", rows);
+        setSavedRows([...rows]);
     };
 
     const handleInputChange = (e, index) => {
         setDisable(false);
-
-        // const regex = /^-?\d*$/;
-
-        // if (regex.test(newValue)) {
-        //     setError(''); // Clear error message if input is valid
-        // } else {
-        //     setError('Only numbers allowed'); // Set error message if input is invalid
-        // }
-        
         const { name, value } = e.target;
         const list = [...rows];
         list[index][name] = value;
@@ -141,7 +66,6 @@ export function TableDemo() {
 
     const handleRemoveClick = () => {
         setDisable(false);
-
         const list = [...rows];
         list.splice(deleteIndex, 1);
         setRows(list);
@@ -155,81 +79,82 @@ export function TableDemo() {
     };
 
     return (
-        <Box margin={1}>
+        <Box className="max-w-4xl mx-auto my-10 p-6 bg-white shadow-lg rounded-lg">
             <Snackbar
                 open={open}
                 autoHideDuration={2000}
                 onClose={handleClose}
-                className={classes.snackbar}
             >
                 <Alert onClose={handleClose} severity="success">
                     Changes saved successfully!
                 </Alert>
             </Snackbar>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+
+            <div className="flex justify-between items-center mb-6">
                 <div>
-                    <Button onClick={handleAdd} className={classes.navText}>
-                        <AddBoxIcon style={{ color: "#20B08E" }}/>
-                        Add a table
+                    <Button onClick={handleAdd} className="text-lg font-semibold text-teal-500 flex items-center space-x-2">
+                        <AddBoxIcon className="text-teal-500" />
+                        <span>Add Table</span>
                     </Button>
                     {rows.length > 0 && (
                         <Button
                             disabled={disable}
                             onClick={handleSave}
-                            className={classes.navText}
+                            className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500'
+                                }`}
                         >
-                            <DoneIcon className={disable ? classes.saveIconDisabled : classes.saveIconAbled}/>
-                            Save
+                            <DoneIcon className={disable ? 'text-gray-400' : 'text-green-500'} />
+                            <span>Save</span>
                         </Button>
                     )}
                 </div>
-                <Button onClick={handleEdit} className={classes.navText} >
-                    <CreateIcon style={{ color: "#20B08E" }}/>
-                    Edit
+                <Button onClick={handleEdit} className="text-lg font-semibold text-teal-500 flex items-center space-x-2">
+                    <CreateIcon className="text-teal-500" />
+                    <span>Edit</span>
                 </Button>
             </div>
 
-            <Table className={classes.table} size="small" aria-label="a dense table">
+            <Table className="w-full bg-gray-100 rounded-lg shadow-md overflow-hidden">
                 <TableHead>
-                    <TableRow className={ classes.firstRow}>
-                    <TableCell className={classes.firstRowCell} align="center">Table Number</TableCell>
-        <TableCell className={classes.firstRowCell} align="center">Seat Count</TableCell>
-        <TableCell className={classes.firstRowCell} align="center">Actions</TableCell>
+                    <TableRow className="bg-teal-500 text-white">
+                        <TableCell align="center" className="text-white font-semibold p-4">Table Number</TableCell>
+                        <TableCell align="center" className="text-white font-semibold p-4">Seat Count</TableCell>
+                        <TableCell align="center" className="text-white font-semibold p-4">Actions</TableCell>
                     </TableRow>
                 </TableHead>
                 <TableBody>
                     {rows.map((row, i) => (
-                        <TableRow key={i}>
-                            <TableCell padding="5px" align="center">
-                            {error && <div style={{ color: 'red' }}>{error}</div>}
+                        <TableRow
+                            key={i}
+                            className="hover:bg-gray-50 transition duration-200 border-b border-gray-200"
+                        >
+                            <TableCell className="p-4 text-center" align="center">
+                                {error && <div className="text-red-500">{error}</div>}
                                 {isEdit ? (
                                     <input
                                         value={row.tableNo}
                                         name="tableNo"
                                         onChange={(e) => handleInputChange(e, i)}
-                                        className={classes.input}
+                                        className="w-full p-2 rounded border border-gray-300 focus:ring-2 focus:ring-teal-500"
                                     />
                                 ) : (
                                     row.tableNo
                                 )}
                             </TableCell>
-                            <TableCell padding="5px" align="center">
+                            <TableCell className="p-4 text-center" align="center">
                                 {isEdit ? (
                                     <input
                                         value={row.seatCount}
                                         name="seatCount"
                                         onChange={(e) => handleInputChange(e, i)}
-                                        className={classes.input}
+                                        className="w-full p-2 rounded border border-gray-300 focus:ring-2 focus:ring-teal-500"
                                     />
                                 ) : (
                                     row.seatCount
                                 )}
                             </TableCell>
-                            <TableCell padding="5px" align="center">
-                                <Button
-                                    className={classes.navText}
-                                    onClick={() => handleConfirm(i)}
-                                >
+                            <TableCell className="p-4 text-center" align="center">
+                                <Button onClick={() => handleConfirm(i)} className="text-red-500 hover:text-red-700">
                                     {isEdit ? <ClearIcon /> : <DeleteOutlineIcon />}
                                 </Button>
                             </TableCell>
@@ -244,17 +169,19 @@ export function TableDemo() {
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
             >
-                <DialogTitle id="alert-dialog-title">{"Confirm Delete"}</DialogTitle>
+                <DialogTitle id="alert-dialog-title" className="text-lg font-semibold">
+                    Confirm Delete
+                </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         Are you sure you want to delete this table?
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleRemoveClick} color="primary" autoFocus>
+                    <Button onClick={handleRemoveClick} color="primary" autoFocus className="text-blue-500">
                         Yes
                     </Button>
-                    <Button onClick={handleNo} color="primary">
+                    <Button onClick={handleNo} color="primary" className="text-blue-500">
                         No
                     </Button>
                 </DialogActions>

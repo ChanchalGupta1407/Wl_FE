@@ -29,8 +29,8 @@ const SpacesManagement = () => {
     const userDataInStore = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
-    setSelectedSpaces(userDataInStore.spacetypes);
-    dispatch(addAllSpaces(userDataInStore.spacetypes));
+    userDataInStore && setSelectedSpaces(userDataInStore.spacetypes);
+    userDataInStore && dispatch(addAllSpaces(userDataInStore.spacetypes));
   }, []);
 
   let selectedSpacesSet = [];
@@ -102,7 +102,7 @@ const SpacesManagement = () => {
   if (isLoading || !restaurantDetails) {
     const loading = <div className="h-screen w-full flex justify-center items-center">
       <div>
-        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif" className="h-[300px]" />
+        <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
       </div>
     </div>;
 
@@ -116,7 +116,7 @@ const SpacesManagement = () => {
           Space Management
         </h2>
       </div>
-      <div className="mx-44 my-10">
+      <div className="my-4 mx-6">
         {restaurantDetails?.owner?.isNewUser && <div>
           <button
             className="text-lg text-[#20B08E] hover:underline font-semibold"
@@ -126,7 +126,7 @@ const SpacesManagement = () => {
             {"< "} Back
           </button>
         </div>}
-        <div className="p-4 flex flex-wrap justify-start">
+        <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
           {updatedSpaces && updatedSpaces.map((space) => (
             <AmenityAndSpaceCard
               key={space.title}

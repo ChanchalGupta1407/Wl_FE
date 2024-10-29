@@ -23,8 +23,8 @@ const Tables = () => {
           Table Management
         </h2>
       </div>
-      <div className="flex justify-center bg-gray-100 ">
-        <div className=" mt-14 bg-white p-10 rounded-lg">
+      <div className="">
+        <div className="">
           <TableDemo />
         </div>
       </div>

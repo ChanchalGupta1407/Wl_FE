@@ -39,16 +39,16 @@ const Offering = () => {
   return (
     <div className="bg-gray-100 py-10">
       <div className="container mx-auto text-center">
-        <h2 className="text-4xl font-bold mb-8">Our Workspace Offerings</h2>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8">Our Workspace Offerings</h2>
 
         {/* Amenity Type Section */}
         <div className="mb-12">
           {/* <h3 className="text-3xl font-bold mb-6">Amenity Type</h3> */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8 gap-4 sm:gap-4">
             {amenities.map((amenity, index) => (
               <div
                 key={index}
-                className="bg-white p-6 rounded-lg shadow-lg text-center hover:scale-105 transition-transform"
+                className="bg-white md:p-6 p-5 rounded-lg shadow-lg text-center hover:scale-105 transition-transform mx-4"
               >
                 <img
                   src={amenity.image}

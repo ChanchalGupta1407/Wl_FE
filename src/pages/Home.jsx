@@ -52,7 +52,7 @@ const Home = () => {
         className="w-full h-auto object-cover overflow-hidden"
       >
         <div className="relative w-full h-[75vh] sm:h-[90vh] flex items-center justify-center text-center text-white">
-          <div className="bg-black bg-opacity-50 p-4 sm:p-8 rounded-lg">
+          <div className="bg-black bg-opacity-50 p-4 sm:p-8 rounded-lg m-3">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold pb-2">
               Partner with WorkLeisure – Elevate Your Venue
             </h1>
@@ -110,10 +110,10 @@ const Home = () => {
       >
         <div className="relative w-full h-[40vh] sm:h-[50vh] flex items-center justify-center text-center text-white">
           <div className="bg-black bg-opacity-50 p-8 rounded-lg">
-            <h2 className="text-3xl md:text-4xl font-bold">
+            <h2 className="text-2xl md:text-4xl font-bold">
               Discover Our Story
             </h2>
-            <p className="text-lg md:text-xl mt-4">
+            <p className="text-md md:text-xl mt-4">
               At WorkLeisure, we’re redefining remote work by connecting
               professionals with the best local venues. Whether it’s a quiet
               café for focus or a lively spot for collaboration, we ensure your

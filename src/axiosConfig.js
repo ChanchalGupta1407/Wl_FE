@@ -20,13 +20,16 @@ instance.interceptors.request.use(
 );
 // Response Interceptor
 instance.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      // If the error status is 401, the token might be expired
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/signin"; // Redirect to sign-in page
+    response => response,
+    error => {
+        if (error.response && error.response.status === 401) {
+            // If the error status is 401, the token might be expired
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            // window.location.href = '/signin'; // Redirect to sign-in page
+        }
+        // return Promise.reject(error);
+
     }
     return Promise.reject(error);
   }

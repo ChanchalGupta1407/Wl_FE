@@ -30,7 +30,7 @@ const AdminDashboard = () => {
   return (
     <div className="flex">
       <Sidebar open={open} setOpen={setOpen} />
-      <div className="flex-1 min-[320px]:ml-14 sm:ml-20 lg:ml-12">
+      <div className="flex-1 min-[320px]:pl-14 sm:pl-20 lg:pl-24">
         <Outlet context={{ open }} />
       </div>
     </div>

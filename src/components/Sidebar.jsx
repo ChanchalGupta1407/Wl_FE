@@ -74,26 +74,26 @@ const Sidebar = ({ open, setOpen }) => {
       }}
     >
       <div
-        className={`${
-          open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out overflow-y-auto`}
+
+        className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
+          } h-full p-2 md:p-5  relative duration-300 transition-all ease-in-out`}
       >
-        <img
-          src={`${
-            open
+        <div className="flex justify-end">
+          <img
+            src={`${open
               ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
               : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-          }`}
-          className={`absolute cursor-pointer -right-4 mr-4 top-0  mt-2 w-8  ${
-            !open && "rotate-180"
-          }`}
-          onClick={() => setOpen(!open)}
-        />
+              }`}
+            className={` cursor-pointer  w-6 md:w-8 md:-mr-3  ${!open && "rotate-180"
+              }`}
+            onClick={() => setOpen(!open)}
+          />
+        </div>
+
         <img
           src="./../../public/latestLogo.png"
-          className={`w-12 h-12 mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${
-            open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
-          } `}
+          className={`w-10 md:w-16 mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+            } `}
         />
 
         <h1
@@ -104,7 +104,7 @@ const Sidebar = ({ open, setOpen }) => {
           Workleisure
         </h1>
 
-        <ul className="pt-6 min-[320px]:-ml-3 sm:ml-auto">
+        <ul className="pt-6">
           {Menus.map((Menu, index) => (
             <NavLink
               to={Menu.path}

@@ -39,6 +39,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
+      console.log("fetched data >>> ", fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
       dispatch(addAmenities(fetchedResData.data.amenities));
@@ -211,9 +212,28 @@ const Profile = () => {
   };
 
   const dateFormatter = (dateString) => {
-    const formattedDate = dateString.split("T")[0];
+
+    console.log(dateString);
+    console.log(restaurantData);
+    const formattedDate = dateString.split('T')[0];
     return formattedDate;
   };
+
+  const currentDate = () => {
+    let timestamp = Date.now();
+
+    // Create a new Date object
+    let date = new Date(timestamp);
+
+    // Format the date as yyyy-mm-ddThh:mm:ss.sssZ
+    let isoString = date.toISOString();
+
+    // Split the string by 'T' and return the first part
+    let formattedDate = isoString.split('T')[0];
+
+    return formattedDate;
+  }
+
 
   let images = restaurantStoreData.images;
 
@@ -222,7 +242,7 @@ const Profile = () => {
       <div className="h-screen w-full flex justify-center items-center">
         <div>
           <img
-            src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzNtenNyN2hqZXZtZzZyamVkZ3RvM3hiczBsMWNsa3J4bnZ2YzJicCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDrmyLuEV8XFOe7lU6/giphy.gif"
+            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
             className="h-[300px]"
           />
         </div>
@@ -233,7 +253,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 lg:ml-10">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
@@ -258,7 +278,7 @@ const Profile = () => {
           )}
 
           <form onSubmit={handleNextClick}>
-            <div className="grid grid-cols-2 gap-8 my-10">
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
               <div className="space-y-5">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
@@ -304,7 +324,7 @@ const Profile = () => {
                   <input
                     type="date"
                     name="date"
-                    value={dateFormatter(restaurantData.date)}
+                    value={restaurantData?.date ? dateFormatter(restaurantData?.date) : currentDate()}
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -348,7 +368,7 @@ const Profile = () => {
                     </p>
                   )}
                 </div>
-                <div className="flex space-x-4">
+                <div className="md:flex md:space-x-4 space-y-5 md:space-y-0">
                   <div>
                     <label className="text-sm font-medium text-gray-600">
                       Opening Time
@@ -377,7 +397,7 @@ const Profile = () => {
                   </div>
                 </div>
               </div>
-              <div className="col-span-full">
+              <div className="md:col-span-full">
                 <label className="text-sm font-medium text-gray-600">
                   Status
                 </label>

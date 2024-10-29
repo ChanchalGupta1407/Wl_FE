@@ -27,8 +27,10 @@ import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
-import "./styles/main.scss";
-import "./styles/theme.scss";
+import "./styles/_main.scss";
+import "./styles/_theme.scss";
+
+
 
 const router = createBrowserRouter([
   {

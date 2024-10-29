@@ -42,9 +42,8 @@ function Navbar() {
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${
-        isScrolled ? "bg-blue-400 sm:bg-rose-400 md:bg-amber-400 lg:bg-emerald-400 xl:bg-gray-400 2xl:bg-violet-400 z-20" : "bg-transparent z-20"
-      }`}
+      className={`flex justify-between items-center px-2 md:px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? "bg-white z-20" : "bg-transparent z-20"
+        }`}
     >
       <img
         className="h-[8vh] sm:h-[8vh] md:h-[8vh] lg:h-[10vh] xl:h-[10vh] 2xl:h-[10vh] md:ml-0 md:scale-150"
@@ -57,34 +56,30 @@ function Navbar() {
         </button>
       </div>
       <div
-        className={`fixed top-0 left-0 h-full w-64 bg-black opacity-85 transition-transform transform ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
-        } md:hidden`}
+        className={`fixed top-0 left-0 h-full w-64 bg-black opacity-85 transition-transform transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+          } md:hidden`}
       >
         <nav className="flex flex-col p-4">
           <a
             href="#about"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "about" ? "text-teal-500" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "about" ? "text-teal-500" : "text-white"
+              }`}
             onClick={() => handleNavItemClick("about")}
           >
             About Us
           </a>
           <a
             href="#footer"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "footer" ?  "text-teal-500" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "footer" ? "text-teal-500" : "text-white"
+              }`}
             onClick={() => handleNavItemClick("footer")}
           >
             Contact Us
           </a>
           <a
             rel="noopener noreferrer"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "signin" ?  "text-teal-500" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "signin" ? "text-teal-500" : "text-white"
+              }`}
             onClick={() => {
               handleNavItemClick("signin");
               navigate("/signin");
@@ -97,9 +92,8 @@ function Navbar() {
             onClick={handleClick}
           >
             <a
-              className={`font-bold text-lg flex items-center ${
-                activeNavItem === "referral" ?  "text-teal-500" : "text-white"
-              }`}
+              className={`font-bold text-lg flex items-center ${activeNavItem === "referral" ? "text-teal-500" : "text-white"
+                }`}
               onClick={() => handleNavItemClick("referral")}
             >
               Referral Partner

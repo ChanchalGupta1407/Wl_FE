@@ -28,36 +28,32 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <SiTablecheck />,
       path: "/restaurant_manager/tableManagement",
     },
-    {
-      title: "Menu",
-      icon: <BiSolidFoodMenu />,
-      path: "/restaurant_manager/menu",
-    },
+    // {
+    //   title: "Menu",
+    //   icon: <BiSolidFoodMenu />,
+    //   path: "/restaurant_manager/menu",
+    // },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
       path: "/restaurant_manager/amenity",
     },
-    {
-      title: "Space Type",
-      icon: <TbSpaces />,
-      path: "/restaurant_manager/space",
-    },
-    {
-      title: "Audit",
-      icon: <AiOutlineAudit />,
-      path: "/restaurant_manager/Audit",
-    },
+    { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    // {
+    //   title: "Audit",
+    //   icon: <AiOutlineAudit />,
+    //   path: "/restaurant_manager/Audit",
+    // },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
-    {
-      title: "Feedbacks",
-      icon: <MdReviews />,
-      path: "/restaurant_manager/FeedbackSuggestion",
-    },
+    // {
+    //   title: "Feedbacks",
+    //   icon: <MdReviews />,
+    //   path: "/restaurant_manager/FeedbackSuggestion",
+    // },
   ];
 
   const Logout = [

@@ -12,7 +12,6 @@ import { MdReviews } from "react-icons/md";
 import { AiOutlineAudit } from "react-icons/ai";
 import { handleLogout } from "../utils/helperFunctions";
 
-
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
 
@@ -63,12 +62,16 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full bg-[#20B08E] ${open ? "transition-all duration-300 ease-in-out" : ""
+      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${open ? "transition-all duration-300 ease-in-out" : ""
         }`}
+      style={{
+        backgroundImage: "linear-gradient(to top, #20B08E, #1F3F2D)", // Adjust the second color as needed
+      }}
     >
       <div
+
         className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-          } h-full p-2 md:p-5  relative duration-300 transition-all ease-in-out`}
+          } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
       >
         <div className="flex justify-end">
           <img
@@ -83,25 +86,25 @@ const Sidebar = ({ open, setOpen }) => {
         </div>
 
         <img
-          src="./../../public/latestLogo.png"
-          className={`w-10 md:w-16 mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
             } `}
         />
 
         <h1
-          className={`mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
+          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
             }`}
         >
           Workleisure
         </h1>
 
-        <ul className="pt-6">
+        <ul className="pt-3 xl:pt-6 flex flex-col justify-center">
           {Menus.map((Menu, index) => (
             <NavLink
               to={Menu.path}
               key={index}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${Menu.gap ? "mt-9" : "mt-2"
+                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
               }
             >
@@ -117,7 +120,7 @@ const Sidebar = ({ open, setOpen }) => {
               key={index}
               onClick={handleLogout}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${Menu.gap ? "mt-4" : "mt-2"
+                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } `
               }
             >

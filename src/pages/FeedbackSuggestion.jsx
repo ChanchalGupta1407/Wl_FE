@@ -240,7 +240,6 @@ const FeedbackSuggestion = () => {
         <div>
           <img
             src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-            className="h-[300px]"
           />
         </div>
       </div>

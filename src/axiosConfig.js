@@ -1,10 +1,9 @@
 import axios from 'axios';
-
+ 
 const instance = axios.create({
-    // baseURL: 'http://localhost:3000', // Base URL for your API
     baseURL: 'https://restaurant-be.workleisure.in/api', // Base URL for your API
 });
-
+ 
 instance.interceptors.request.use(
     config => {
         const token = localStorage.getItem('token');
@@ -26,11 +25,10 @@ instance.interceptors.response.use(
             // If the error status is 401, the token might be expired
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            window.location.href = '/signin'; // Redirect to sign-in page
         }
-        return Promise.reject(error);
+        // return Promise.reject(error);
     }
 );
-
-
+ 
+ 
 export default instance;

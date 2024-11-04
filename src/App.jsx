@@ -1,5 +1,9 @@
 import React from "react";
-import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Navigate,
+} from "react-router-dom";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import SignIn from "./pages/SignIn";
@@ -15,7 +19,7 @@ import Profile from "./features/Restaurant Manager/Profile/Profile";
 import Reservations from "./pages/Reservations";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
-import Audit from './pages/Audit';
+import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/AdminPortalDashBoard";
 import AdminPortalLayout from "./features/Admin Portal/AppLayout";
 import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
@@ -23,6 +27,10 @@ import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
+import "./styles/_main.scss";
+import "./styles/_theme.scss";
+
+
 
 const router = createBrowserRouter([
   {
@@ -47,7 +55,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/underConstruction",
-    element: <ComingSoon />
+    element: <ComingSoon />,
   },
   {
     path: "/restaurant_manager",
@@ -77,7 +85,7 @@ const router = createBrowserRouter([
         path: "amenity",
         element: <AmenitiesManagement />,
       },
-      
+
       {
         path: "Space",
         element: <SpacesManagement />,

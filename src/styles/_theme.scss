@@ -2,15 +2,45 @@
 @import 'variables';
 
 body {
-  background-color: $background-color;
+  background: $background-color;
 //   color: $primary-color;
 }
 
 .button {
-  background-color: $primary-color;
+  background: $btn-background;
   color: #fff;
-
+  
   &:hover {
-    background-color: $secondary-color;
+    background: $primary-color;
   }
+}
+.a{
+  // background: $background-color;
+  color: $primary-color;
+  &:hover {
+    color: $tersary-color;
+  }
+
+}
+.p{
+  // background: $background-color;
+  color: $primary-color;
+  &:hover {
+    color: $tersary-color;
+  }
+
+}
+.span{
+  // background: $background-color;
+  color: $primary-color;
+  &:hover {
+    color: $tersary-color;
+  }
+
+}
+.footer{
+  color:white;
+}
+.div{
+  background: $div-background;
 }

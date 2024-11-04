@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../services/Restaurant Manager/auth/authSlice";
+import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -39,9 +42,13 @@ const SignIn = () => {
         } else {
           navigate("/restaurant_manager");
         }
-      } else alert("Invalid role");
+      } else {
+        console.log("Invalid role");
+      }
     } else {
-      alert("Login failed");
+      const errorMessage =
+        resultAction.payload?.message || "An error occurred. Please try again.";
+      toast.error(errorMessage); // Show the error message in a toast
     }
   };
 
@@ -55,10 +62,10 @@ const SignIn = () => {
     <div className="relative flex items-center justify-center min-h-screen">
       {/* Blurred Background Image */}
       <div
-        className="absolute inset-0 bg-cover bg-center blur-sm "
-        style={{
-          backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)", // Adjust the second color as needed
-        }}
+        className=" div absolute inset-0 bg-cover bg-center blur-sm"
+        // style={{
+        //   backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)", // Adjust the second color as needed
+        // }}
       ></div>
 
       {/* Form Container */}
@@ -95,32 +102,32 @@ const SignIn = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-teal-400 text-white py-2 rounded-lg text-lg font-semibold hover:bg-teal-500 transition duration-200"
+            className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
           >
             {loading ? "Signing In.." : "Sign In"}
           </button>
         </form>
         {error && <p className="text-red-600 mt-4">{error}</p>}
-
-        <p className="mt-6 text-center text-m font-semibold"
-
+        <p
+          className="mt-6 text-center text-m font-semibold"
           onClick={() => navigate("/register")}
         >
           Don't have an account?{" "}
           <span
-            className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400"
+            className="span hover:underline cursor-pointer "
             onClick={() => navigate("/register")}
           >
             Sign Up
           </span>
         </p>
         <p
-          className="mt-6 text-center text-m font-semibold hover:text-teal-400 hover:underline cursor-pointer text-teal-500"
+          className=" span mt-6 text-center text-m font-semibold hover:underline cursor-pointer "
           onClick={handleClick}
         >
           Go To Home
         </p>
       </div>
+      <ToastContainer />
     </div>
   );
 };

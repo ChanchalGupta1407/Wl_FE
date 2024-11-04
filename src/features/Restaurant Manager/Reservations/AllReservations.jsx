@@ -74,25 +74,25 @@ const AllReservations = ({ handleSeeReservations }) => {
   return (
     <div className="flex justify-center mx-44 mt-10 mb-14 ">
       <div className="bg-white rounded-xl h-full w-[90%]">
-        <div className="flex justify-start m-6 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer" onClick={handleSeeReservations}>
+        <div className="flex justify-start m-6 text-md font-[600] Button hover:underline hover:cursor-pointer" onClick={handleSeeReservations}>
           &lt; Back
         </div>
         <div className="flex justify-start mx-10 mb-2">
           <div className="flex justify-evenly ">
             <div className="m-8 flex flex-col ">
-              <div className="text-[#20B08E] font-bold">From</div>
+              <div className="Button font-bold">From</div>
               <div className="z-20 -mt-8">
                 <BasicDatePicker date={fromDate} setDate={handleFromDate} />
               </div>
             </div>
             <div className="m-8 flex flex-col">
-              <div className="text-[#20B08E] font-bold">To</div>
+              <div className="Button font-bold">To</div>
               <div className="z-20 -mt-8">
                 <BasicDatePicker date={toDate} setDate={handleToDate} />
               </div>
             </div>
             <div className="m-8 flex flex-col">
-              <div className="text-[#20B08E] font-bold">Status</div>
+              <div className="Button font-bold">Status</div>
               <div className="w-40 z-20">
                 <Select options={resevationsDropdownOptions} styles={customStyles} onChange={handleStatusChange} />
               </div>

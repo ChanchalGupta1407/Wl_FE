@@ -21,12 +21,12 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
 
         <div className='flex justify-end bottom-0'>
           <div>
-            <button className='bg-[#20B08E] px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={togglePopup}>
+            <button className='button px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={togglePopup}>
               Cancel
             </button>
           </div>
           <div>
-            <button className='bg-[#20B08E] px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={handleClick}>
+            <button className='button px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={handleClick}>
               Save
             </button>
           </div>

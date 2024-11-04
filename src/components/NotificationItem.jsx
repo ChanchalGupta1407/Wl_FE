@@ -55,7 +55,7 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
                   ✓
                 </button>
                 <button
-                  className="bg-teal-500 hover:bg-[#20B08E] text-white font-boldpy-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
+                  className="TableRow hover:bg-[#20B08E] text-white font-boldpy-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
                   onClick={handleReject}
                 >
                   ✗

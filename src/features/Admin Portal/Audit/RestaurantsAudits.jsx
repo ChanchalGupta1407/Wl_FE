@@ -89,7 +89,7 @@ function RestaurantAudits() {
           {/* Table Section */}
           <div className="overflow-x-auto shadow-md sm:rounded-lg">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#20B08E] text-white uppercase text-xs">
+              <thead className="TableRow text-white uppercase text-xs">
                 <tr>
                   <th className="py-3 px-6">Name</th>
                   <th className="py-3 px-6">Email</th>

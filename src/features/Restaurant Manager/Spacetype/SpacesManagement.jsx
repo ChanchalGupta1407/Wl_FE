@@ -119,7 +119,7 @@ const SpacesManagement = () => {
       <div className="my-4 mx-6">
         {restaurantDetails?.owner?.isNewUser && <div>
           <button
-            className="text-lg text-[#20B08E] hover:underline font-semibold"
+            className="text-lg Button hover:underline font-semibold"
             onClick={handleBackClick}
           >
             {" "}

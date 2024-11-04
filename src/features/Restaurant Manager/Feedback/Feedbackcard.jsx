@@ -15,7 +15,7 @@ const Feedbackcard = ({ photo, name, rating, bookingId, suggestions }) => {
         <p className="text-sm">{suggestions}</p>
       </div>
 
-      <div className="text-base border-t-2 rounded-t-2xl p-1 border-gray-300 text-white bg-[#20B08E] h-auto mt-3">
+      <div className="TableRow text-base border-t-2 rounded-t-2xl p-1 border-gray-300 text-white  h-auto mt-3">
         <Typography sx={{ padding: "3px", marginLeft: "10px" }}>
           Booking Id: {bookingId}
         </Typography>

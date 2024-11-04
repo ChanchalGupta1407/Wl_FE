@@ -1,10 +1,9 @@
-
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { IconButton, Button, TextField, Switch } from "@mui/material";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import BasicDatePicker from "../../../components/DatePicker";
 import Select from "react-select";
-import AdminPortalHeader from '../AdminPortalHeader';
+import AdminPortalHeader from "../AdminPortalHeader";
 
 const mockRestaurants = [
   {
@@ -14,7 +13,7 @@ const mockRestaurants = [
     owner: "John Doe",
     contact: "123-456-7890",
     submissionDate: "2024-09-20",
-    blocked: false,  
+    blocked: false,
   },
   {
     id: 2,
@@ -23,12 +22,9 @@ const mockRestaurants = [
     owner: "Jane Smith",
     contact: "987-654-3210",
     submissionDate: "2024-09-21",
-    blocked: true,   
+    blocked: true,
   },
 ];
-
-
-
 
 import { styled } from "@mui/material/styles";
 
@@ -36,20 +32,19 @@ import { styled } from "@mui/material/styles";
 const BlockSwitch = styled(Switch)(({ theme }) => ({
   "& .MuiSwitch-switchBase": {
     "&.Mui-checked": {
-      color: "green", 
+      color: "green",
       "& + .MuiSwitch-track": {
         backgroundColor: "green",
       },
     },
     "&.Mui-disabled": {
-      color: theme.palette.grey[400], 
+      color: theme.palette.grey[400],
     },
   },
   "& .MuiSwitch-track": {
-    backgroundColor: "#ff0707", 
+    backgroundColor: "#ff0707",
   },
 }));
-
 
 function AdminUserManagement() {
   const [restaurants, setRestaurants] = useState(mockRestaurants);
@@ -76,57 +71,53 @@ function AdminUserManagement() {
       <AdminPortalHeader title="User Management" />
       <div className="flex justify-center">
         <div className="bg-slate-50 rounded-lg shadow-lg grid grid-cols-1  p-4  mt-10 ml-20 w-full md:w-3/4 lg:w-3/4 xl:w-3/4 sm:w-9/12">
-        {/* <div className="max-w-7xl mx-auto bg-white shadow-lg rounded-lg p-8 w-full ml-8"> */}
+          {/* <div className="max-w-7xl mx-auto bg-white shadow-lg rounded-lg p-8 w-full ml-8"> */}
           {/* Top Filters Section */}
-           <div className="grid grid-cols-1 mb-4  md:grid-cols-4 md:gap-4 lg:grid-cols-4 lg:gap-8 ">
-            
-              <div>
-                <BasicDatePicker
-                  date={fromDate}
-                  setDate={setFromDate}
-                  placeholderText={"  From"}
-                />
-              </div>
-              <div >
-                <BasicDatePicker
-                  date={toDate}
-                  setDate={setToDate}
-                  placeholderText={"  To"}
-                />
-              
+          <div className="grid grid-cols-1 mb-4  md:grid-cols-4 md:gap-4 lg:grid-cols-4 lg:gap-8 ">
+            <div>
+              <BasicDatePicker
+                date={fromDate}
+                setDate={setFromDate}
+                placeholderText={"  From"}
+              />
             </div>
-            
-              <div>
-                <Select
-                  options={[]}
-                  styles={{
-                    control: (provided) => ({
-                      ...provided,
-                      width: "90%",
-                    }),
-                  }}
-                />
-              </div>
-              <div>
-            <TextField
-              label="Search by Name"
-              variant="outlined"
-              size="small"
-              style={{
-                width:"90%"
-              }}
-              value={search}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
+            <div>
+              <BasicDatePicker
+                date={toDate}
+                setDate={setToDate}
+                placeholderText={"  To"}
+              />
             </div>
-          </div> 
 
-          
+            <div>
+              <Select
+                options={[]}
+                styles={{
+                  control: (provided) => ({
+                    ...provided,
+                    width: "90%",
+                  }),
+                }}
+              />
+            </div>
+            <div>
+              <TextField
+                label="Search by Name"
+                variant="outlined"
+                size="small"
+                style={{
+                  width: "90%",
+                }}
+                value={search}
+                onChange={(e) => setSearchValue(e.target.value)}
+              />
+            </div>
+          </div>
 
           {/* Table Section */}
           <div className="overflow-x-auto shadow-md sm:rounded-lg">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#20B08E] text-white uppercase text-xs">
+              <thead className="TableRow text-white uppercase text-xs">
                 <tr>
                   <th className="py-3 px-6">Name</th>
                   <th className="py-3 px-6">Location</th>
@@ -176,7 +167,7 @@ function AdminUserManagement() {
             <Button variant="outlined">Next</Button>
           </div>
         </div>
-        </div>
+      </div>
       {/* </div> */}
     </>
   );

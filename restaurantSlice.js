@@ -17,6 +17,7 @@ const restaurantSlice = createSlice({
       contactError: "",
       images: [],
     },
+    role: "",
   },
   reducers: {
     addAmenity: (state, action) => {
@@ -53,6 +54,12 @@ const restaurantSlice = createSlice({
         (item) => item !== action.payload
       );
     },
+    addRole: (state, action) => {
+      state.role = action.payload;
+    },
+    removeRole: (state, action) => {
+      state.role = "";
+    }
   },
 });
 
@@ -67,4 +74,6 @@ export const {
   addUserData,
   addUserImages,
   removeUserImage,
+  addRole,
+  removeRole
 } = restaurantSlice.actions;

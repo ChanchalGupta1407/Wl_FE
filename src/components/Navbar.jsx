@@ -5,12 +5,15 @@ import { GoStarFill } from "react-icons/go";
 import { FiExternalLink } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import Logo from "../assets/Logo.png";
+import { addRole } from "../../restaurantSlice";
+import { useDispatch } from "react-redux";
 
 function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeNavItem, setActiveNavItem] = useState(null);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const handleClick = () => {
     navigate("/underConstruction");
@@ -82,14 +85,18 @@ function Navbar() {
               }`}
             onClick={() => {
               handleNavItemClick("signin");
-              navigate("/signin");
+              dispatch(addRole("restaurant_manager"))
+              navigate("/signin")
             }}
           >
             Sign In
           </a>
           <div
             className="border-2 border-transparent hover:border-neon-blue hover:shadow-neon-blue cursor-pointer p-2"
-            onClick={handleClick}
+            onClick={() => {
+              handleClick();
+              dispatch(addRole("referral_partner"));
+            }}
           >
             <a
               className={`font-bold text-lg flex items-center ${activeNavItem === "referral" ? "text-teal-500" : "text-white"
@@ -112,13 +119,19 @@ function Navbar() {
         <a
           rel="noopener noreferrer"
           className="font-bold text-md xl:text-lg flex items-center text-teal-500 hover:cursor-pointer"
-          onClick={() => navigate("/signin")}
+          onClick={() => {
+            dispatch(addRole("restaurant_manager"))
+            navigate("/signin")
+          }}
         >
           Sign In
         </a>
         <div
           className="border-2 border-transparent hover:border-neon-blue hover:shadow-neon-blue cursor-pointer"
-          onClick={handleClick}
+          onClick={() => {
+            handleClick();
+            dispatch(addRole("referral_partner"));
+          }}
         >
           <a className="font-bold text-md xl:text-lg flex items-center text-teal-500 p-2">
             Referral Partner

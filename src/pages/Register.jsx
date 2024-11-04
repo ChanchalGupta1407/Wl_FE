@@ -4,6 +4,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 const Register = () => {
+  const role = useSelector((store) => store.restaurantData.role);
+  // console.log(role);
+
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,7 +17,7 @@ const Register = () => {
     opening_time: "",
     closing_time: "",
     status: "Closed",
-    role: "restaurant_manager", // Default role is 'restaurant_manager'
+    role: role,
     emailError: "",
     contactError: "",
   });
@@ -94,6 +98,7 @@ const Register = () => {
     }
   };
 
+
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
       navigate("/restaurant_manager");
@@ -167,7 +172,7 @@ const Register = () => {
               required
             />
           </div>
-          <div>
+          {role === "restaurant_manager" && <div>
             <label htmlFor="restaurant_name" className="block text-m font-bold">
               Entity Name
             </label>
@@ -180,7 +185,7 @@ const Register = () => {
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
-          </div>
+          </div>}
           <div>
             <label htmlFor="address" className="block text-m font-bold">
               Address

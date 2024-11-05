@@ -67,7 +67,6 @@ const Sidebar = ({ open, setOpen }) => {
     if (now.getTime() > expiry) {
       handleTimeOut();
     }
-    // navigate("/");
   })
 
   return (

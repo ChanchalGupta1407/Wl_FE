@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { IoHome } from "react-icons/io5";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import { BiSolidCool } from "react-icons/bi";
@@ -10,10 +10,11 @@ import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { MdReviews } from "react-icons/md";
 import { AiOutlineAudit } from "react-icons/ai";
-import { handleLogout } from "../utils/helperFunctions";
+import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const Menus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
@@ -59,6 +60,14 @@ const Sidebar = ({ open, setOpen }) => {
   const Logout = [
     { title: "Logout", icon: <CiLogout />, gap: true, path: "/" },
   ];
+
+  useEffect(() => {
+    const now = new Date();
+    const expiry = localStorage.getItem("expiry");
+    if (now.getTime() > expiry) {
+      handleTimeOut();
+    }
+  })
 
   return (
     <div

@@ -39,7 +39,6 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      console.log("fetched data >>> ", fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
       dispatch(addAmenities(fetchedResData.data.amenities));
@@ -213,8 +212,6 @@ const Profile = () => {
 
   const dateFormatter = (dateString) => {
 
-    console.log(dateString);
-    console.log(restaurantData);
     const formattedDate = dateString.split('T')[0];
     return formattedDate;
   };

@@ -1,22 +1,5 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-
-const baseUrl = 'https://restaurant-be.workleisure.in/api';
-
-const baseQueryWithAuth = async (args, api, extraOptions) => {
-  const baseQuery = fetchBaseQuery({
-    baseUrl,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem("token");
-
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      return headers;
-    },
-  });
-
-  return baseQuery(args, api, extraOptions);
-};
+import { createApi} from '@reduxjs/toolkit/query/react';
+import { baseQueryWithAuth } from '../../../utils/baseQueryWithAuth';
 
 export const tableManagementApi = createApi({
   reducerPath: 'api',

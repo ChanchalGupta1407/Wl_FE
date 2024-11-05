@@ -41,7 +41,9 @@ const SignIn = () => {
         } else {
           navigate("/restaurant_manager");
         }
-      } else alert("Invalid role");
+      } else if (resultAction?.payload?.user?.role === "referral_partner") {
+          navigate("/referral_partner")
+      }else alert("Invalid role");
     } else {
       alert("Login failed");
     }

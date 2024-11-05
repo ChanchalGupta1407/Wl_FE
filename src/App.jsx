@@ -29,6 +29,7 @@ import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
 import "./styles/_theme.scss";
+import RPLayout from "./pages/ReferralPartnerLayout";
 
 
 
@@ -120,6 +121,15 @@ const router = createBrowserRouter([
       { path: "restaurants", element: <AdminPortalRestaurant /> },
     ],
   },
+  {
+    path: "/referral_partner",
+    element: <RPLayout/>,
+    children: [
+      { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
+      { path: "dashboard", element: <refDashboard/> },
+     
+    ],
+  }
 ]);
 
 export default function App() {

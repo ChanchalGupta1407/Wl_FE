@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import ProfileImageSlider from "./ProfileImageSlider";
-import EditImagesOverlay from "./EditImagesOverlay";
-import ProfileImageBg from "./ProfileImageBg";
 import { useDispatch, useSelector } from "react-redux";
 import {
   addAmenities,
   addUserData,
-  addUserImages,
 } from "../../../../restaurantSlice";
 import {
   useGetRestaurantDetailsQuery,
@@ -15,7 +11,7 @@ import {
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
-const Profile = () => {
+const refProfile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
@@ -271,20 +267,11 @@ const Profile = () => {
                 </div>
               </div>
             </div>
-            {restaurantStoreData?.owner?.isNewUser && (
-              <SaveAndNextButton
-                label="Save and Next"
-                navigationHandler={""}
-                type="submit"
-              />
-            )}
-            {!restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save"
                 navigationHandler={""}
                 type={"submit"}
               />
-            )}
           </form>
         </div>
         {showAlert && (
@@ -297,4 +284,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default refProfile;

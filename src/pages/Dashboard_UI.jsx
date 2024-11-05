@@ -36,6 +36,7 @@ ChartJS.register(
   Legend,
   PointElement // Register PointElement for handling point elements
 );
+
 function Dashboard_UI() {
 
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);

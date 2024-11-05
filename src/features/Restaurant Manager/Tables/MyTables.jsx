@@ -16,15 +16,17 @@ import AddBoxIcon from "@material-ui/icons/AddBox";
 import DoneIcon from "@material-ui/icons/Done";
 import DoneOutlinedIcon from "@mui/icons-material/DoneOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import WarningIcon from '@mui/icons-material/Warning';
-import CloseIcon from '@mui/icons-material/Close';
+import WarningIcon from "@mui/icons-material/Warning";
+import InfoIcon from "@mui/icons-material/Info";
+import Tooltip from "@mui/material/Tooltip";
+import CloseIcon from "@mui/icons-material/Close";
 import Alert from "@material-ui/lab/Alert";
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogContentText from "@material-ui/core/DialogContentText";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import Typography from '@mui/material/Typography';
+import Typography from "@mui/material/Typography";
 import { useTheme } from "@emotion/react";
 import {
   useGetTablesQuery,
@@ -36,12 +38,11 @@ import {
 const theme = createTheme();
 
 export function TableDemo() {
+  const theme = useTheme();
   const { data: tableData, refetch } = useGetTablesQuery();
-  console.log(tableData);
   const [saveTables] = useSaveTablesMutation();
   const [editTable] = useEditTableMutation();
   const [deleteTable] = useDeleteTableMutation();
-  const theme = useTheme();
   const [rows, setRows] = useState([]);
   const [open, setOpen] = useState(false);
   const [isEdit, setEdit] = useState(false);
@@ -56,6 +57,8 @@ export function TableDemo() {
   const [editRow, setEditRow] = useState(false);
   const [newTables, setNewTables] = useState([]);
 
+  const tableList = tableData && tableData.data ? tableData.data : [];
+
   const handleCloseSnackbar = (event, reason) => {
     if (reason === "clickaway") return;
     setOpenSnackbar(false);
@@ -68,53 +71,121 @@ export function TableDemo() {
   }, [tableData]);
 
   const handleAdd = () => {
-    const newTable = { table_no: rows.length + 1, occupancy: "" };
+    const newTable = { table_no: "", occupancy: "" };
     setRows([...rows, newTable]);
     setNewTables([...newTables, newTable]);
     setEdit(true);
     setEditableRowIndex(rows.length);
   };
+  
 
   const handleEdit = () => {
     setShowActions(!showActions);
     setEditableRowIndex(null);
   };
 
-  const handleSave = async () => {
+const handleSave = async () => {
     setEdit(false);
     setDisable(true);
     setOpen(true);
-    setEditableRowIndex(null); 
-
+    setEditableRowIndex(null);
+  
     const formattedTables = newTables.map((row) => ({
       table_no: row.table_no,
       occupancy: parseInt(row.occupancy, 10),
     }));
-
+  
+    // check within table entries
+    const tableNumbersInNewTables = new Set();
+    const hasDuplicateInNewTables = formattedTables.some((table) => {
+      if (tableNumbersInNewTables.has(table.table_no)) {
+        return true; 
+      }
+      tableNumbersInNewTables.add(table.table_no);
+      return false;
+    });
+  
+    if (hasDuplicateInNewTables) {
+      setSnackbarMessage(
+        "Error: Duplicate table number detected within new entries. Please ensure each new table number is unique."
+      );
+      setSnackbarSeverity("error");
+      setRows(tableList);
+      setNewTables([]);
+      setOpenSnackbar(true);
+      return;
+    }
+  
+    // check within existing Table
+    const existingTableNumbers = new Set(
+      tableList.map((row) => String(row.table_no))
+    );
+    const hasDuplicateInTableList = formattedTables.some((table) =>
+      existingTableNumbers.has(String(table.table_no))
+    );
+  
+    if (hasDuplicateInTableList) {
+      setSnackbarMessage(
+        "Error: Duplicate table number detected with existing tables. Please enter a unique table number."
+      );
+      setSnackbarSeverity("error");
+      setOpenSnackbar(true);
+      setNewTables([]);
+      setRows(tableList);
+      return;
+    }
+  
+    // If no duplicates, proceed to save
     try {
       await saveTables(formattedTables).unwrap();
       setSnackbarMessage("Tables saved successfully!");
-      refetch();
       setSnackbarSeverity("success");
+      refetch();
     } catch (error) {
       setSnackbarMessage("Error saving tables. Please try again.");
       setSnackbarSeverity("error");
+      refetch();
     } finally {
       setOpenSnackbar(true);
     }
   };
+  
 
   const handleInputChange = (e, index) => {
+    const { name, value } = e.target;
+
+
+      // Check for uniqueness if the field being updated is 'table_no'
+  if (name === "table_no") {
+    const isDuplicate = tableList.some((row, i) => row.table_no === value && i !== index);
+    if (isDuplicate) {
+      setSnackbarMessage("Table number must be unique. Please enter a different table number.");
+      setSnackbarSeverity("error");
+      setOpenSnackbar(true);
+      return; // Prevent updating the state with a duplicate table number
+    }
+  }
+
+    if (name === "occupancy" && value !== "") {
+      const seatCount = parseInt(value, 10);
+      if (isNaN(seatCount) || seatCount % 2 !== 0) {
+        setSnackbarMessage(
+          "Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
+        );
+        setSnackbarSeverity("warning");
+        setOpenSnackbar(true);
+        return;
+      }
+    }
+
     if (!showActions) {
       setDisable(false);
     }
-    const { name, value } = e.target;
 
     const updatedRows = rows.map((row, i) =>
       i === index ? { ...row, [name]: value } : row
     );
     setRows(updatedRows);
-
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>
@@ -131,6 +202,22 @@ export function TableDemo() {
 
   const handleSaveRow = async (index) => {
     const { _id, table_no, occupancy } = rows[index];
+    const tableNumbersArray = tableList.map((row) => String(row.table_no));
+    const indexToRemove = index; 
+    tableNumbersArray.splice(indexToRemove, 1);
+    const existingTableNumbers = new Set(tableNumbersArray);
+
+    const isDuplicate = existingTableNumbers.has(table_no);
+
+    if (isDuplicate) {
+      setSnackbarMessage(
+        "Error: Duplicate table number detected. Please enter a unique table number."
+      );
+      setSnackbarSeverity("error");
+      setOpenSnackbar(true);
+      return;
+    }
+
     try {
       await editTable({ id: _id, table_no, occupancy }).unwrap();
       setOpenSnackbar(true);
@@ -174,8 +261,6 @@ export function TableDemo() {
     setShowConfirm(false);
     setDeleteIndex(null);
   };
-
-  console.log(newTables);
 
   return (
     <Box className="max-w-4xl mx-auto my-10 p-6 bg-white shadow-lg rounded-lg">
@@ -242,67 +327,81 @@ export function TableDemo() {
           </TableRow>
         </TableHead>
         <TableBody>
-  {rows.map((row, index) => (
-    <TableRow
-      key={row._id}
-      className="hover:bg-gray-50 transition duration-200 border-b border-gray-200"
-    >
-      <TableCell className="p-4 text-center" align="center">
-        {editableRowIndex === index ? (
-          <input
-            value={row.table_no}
-            name="table_no"
-            onChange={(e) => handleInputChange(e, index)}
-            className="w-full border border-gray-300 rounded p-2"
-            disabled={editableRowIndex !== index}
-          />
-        ) : (
-          row.table_no
-        )}
-      </TableCell>
-      <TableCell className="p-4 text-center" align="center">
-        {editableRowIndex === index ? (
-          <input
-            value={row.occupancy}
-            name="occupancy"
-            onChange={(e) => handleInputChange(e, index)}
-            className="w-full border border-gray-300 rounded p-2"
-            disabled={editableRowIndex !== index}
-          />
-        ) : (
-          row.occupancy
-        )}
-      </TableCell>
-      {showActions && (
-        <TableCell className="p-4 text-center" align="center">
-          <Button
-            onClick={() => handleConfirm(index)}
-            className="text-red-500"
-            disabled={editableRowIndex !== null && editableRowIndex !== index}
-          >
-            <DeleteOutlineIcon />
-          </Button>
-          {editableRowIndex === index ? (
-            <Button
-              onClick={() => handleSaveRow(index)}
-              className="text-blue-500"
+          {rows.map((row, index) => (
+            <TableRow
+              key={row._id}
+              className="hover:bg-gray-50 transition duration-200 border-b border-gray-200"
             >
-              <DoneOutlinedIcon />
-            </Button>
-          ) : (
-            <Button
-              onClick={() => handleEditRow(index)}
-              className="text-blue-500"
-              disabled={editableRowIndex !== null && editableRowIndex !== index}
-            >
-              <EditOutlinedIcon />
-            </Button>
-          )}
-        </TableCell>
-      )}
-    </TableRow>
-  ))}
-</TableBody>
+              <TableCell className="p-4 text-center" align="center">
+                {editableRowIndex === index ? (
+                  <input
+                    value={row.table_no}
+                    name="table_no"
+                    onChange={(e) => handleInputChange(e, index)}
+                    className="w-full border border-gray-300 rounded p-2"
+                    disabled={editableRowIndex !== index}
+                  />
+                ) : (
+                  row.table_no
+                )}
+              </TableCell>
+              <TableCell className="p-4 text-center" align="center">
+                {editableRowIndex === index ? (
+                  <div className="flex items-center space-x-2">
+                    <input
+                      value={row.occupancy}
+                      name="occupancy"
+                      onChange={(e) => handleInputChange(e, index)}
+                      className="w-full border border-gray-300 rounded p-2"
+                      disabled={editableRowIndex !== index}
+                      type="number"
+                      min="2"
+                    />
+                    <Tooltip
+                      title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
+                      arrow
+                    >
+                      <InfoIcon style={{ color: "#757575" }} />
+                    </Tooltip>
+                  </div>
+                ) : (
+                  row.occupancy
+                )}
+              </TableCell>
+              {showActions && (
+                <TableCell className="p-4 text-center" align="center">
+                  <Button
+                    onClick={() => handleConfirm(index)}
+                    className="text-red-500"
+                    disabled={
+                      editableRowIndex !== null && editableRowIndex !== index
+                    }
+                  >
+                    <DeleteOutlineIcon />
+                  </Button>
+                  {editableRowIndex === index ? (
+                    <Button
+                      onClick={() => handleSaveRow(index)}
+                      className="text-blue-500"
+                    >
+                      <DoneOutlinedIcon />
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={() => handleEditRow(index)}
+                      className="text-blue-500"
+                      disabled={
+                        editableRowIndex !== null && editableRowIndex !== index
+                      }
+                    >
+                      <EditOutlinedIcon />
+                    </Button>
+                  )}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
       <Dialog
         open={showConfirm}

@@ -39,7 +39,11 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <BiSolidCool />,
       path: "/restaurant_manager/amenity",
     },
-    { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    {
+      title: "Space Type",
+      icon: <TbSpaces />,
+      path: "/restaurant_manager/space",
+    },
     // {
     //   title: "Audit",
     //   icon: <AiOutlineAudit />,
@@ -71,38 +75,43 @@ const Sidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${open ? "transition-all duration-300 ease-in-out" : ""
-        }`}
+      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${
+        open ? "transition-all duration-300 ease-in-out" : ""
+      }`}
       style={{
         backgroundImage: "linear-gradient(to top, #20B08E, #1F3F2D)", // Adjust the second color as needed
       }}
     >
       <div
-
-        className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-          } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
+        className={`${
+          open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
+        } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
       >
         <div className="flex justify-end">
           <img
-            src={`${open
-              ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-              : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-              }`}
-            className={` cursor-pointer  w-6 md:w-8 md:-mr-3  ${!open && "rotate-180"
-              }`}
+            src={`${
+              open
+                ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
+                : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
+            }`}
+            className={` cursor-pointer  w-6 md:w-8 md:-mr-3  ${
+              !open && "rotate-180"
+            }`}
             onClick={() => setOpen(!open)}
           />
         </div>
 
         <img
           src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
-          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
-            } `}
+          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${
+            open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+          } `}
         />
 
         <h1
-          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
-            }`}
+          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${
+            !open && "scale-0"
+          }`}
         >
           Workleisure
         </h1>
@@ -135,8 +144,9 @@ const Sidebar = ({ open, setOpen }) => {
             >
               <div className="icon text-2xl font-bold">{Menu.icon}</div>
               <span
-                className={`${!open && "hidden"
-                  } origin-left duration-200 text-m font-semibold`}
+                className={`${
+                  !open && "hidden"
+                } origin-left duration-200 text-m font-semibold`}
               >
                 {Menu.title}
               </span>

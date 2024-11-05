@@ -2,7 +2,6 @@ import React from "react";
 import { format } from "date-fns";
 
 const ReservationCard = ({ reservation }) => {
-  console.log(reservation);
   const {
     customer,
     reservation_date,

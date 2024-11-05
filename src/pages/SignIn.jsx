@@ -29,6 +29,8 @@ const SignIn = () => {
         "token",
         resultAction.payload.token.replace('"', "")
       );
+      const now = new Date();
+      window.localStorage.setItem("expiry", now.getTime() + (2 * 60 * 60 * 1000));
       window.localStorage.setItem("isSignedIn", true);
 
       if (resultAction?.payload?.user?.role === "admin") {

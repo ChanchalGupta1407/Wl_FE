@@ -48,7 +48,6 @@ const AllReservations = ({ handleSeeReservations }) => {
   const indexOfLastReservation = currentPage * reservationsPerPage;
   const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
   const currentReservations = reservations.slice(indexOfFirstReservation, indexOfLastReservation);
-  console.log(currentReservations)
 
   // Pagination controls
   const handleNextPage = () => {

@@ -1,10 +1,14 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 const ComingSoon = () => {
   const navigate = useNavigate();
+  const role = useSelector((store) => store.restaurantData.role);
+  console.log(role);
   const handleClick = () => {
     navigate("/");
+    // navigate("/register")
   };
 
   return (

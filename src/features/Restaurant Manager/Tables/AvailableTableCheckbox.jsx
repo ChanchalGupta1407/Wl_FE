@@ -3,7 +3,6 @@ import Checkbox from "@mui/material/Checkbox";
 
 const AvailableCheckbox = ({ checked, checkHandler }) => {
   const handleChange = (event) => {
-    console.log(event.target.checked);
     checkHandler(event.target.checked);
   };
 

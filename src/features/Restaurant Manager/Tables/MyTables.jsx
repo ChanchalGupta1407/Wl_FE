@@ -34,9 +34,9 @@ import {
   useEditTableMutation,
   useDeleteTableMutation,
 } from "../../../services/Restaurant Manager/Tables/apiTableManagement";
- 
+
 const theme = createTheme();
- 
+
 export function TableDemo() {
   const theme = useTheme();
   const { data: tableData, refetch } = useGetTablesQuery();
@@ -56,20 +56,20 @@ export function TableDemo() {
   const [snackbarSeverity, setSnackbarSeverity] = useState("success");
   const [editRow, setEditRow] = useState(false);
   const [newTables, setNewTables] = useState([]);
- 
+
   const tableList = tableData && tableData.data ? tableData.data : [];
- 
+
   const handleCloseSnackbar = (event, reason) => {
     if (reason === "clickaway") return;
     setOpenSnackbar(false);
   };
- 
+
   useEffect(() => {
     if (tableData?.data) {
       setRows(tableData.data);
     }
   }, [tableData]);
- 
+
   const handleAdd = () => {
     const newTable = { table_no: "", occupancy: "" };
     setRows([...rows, newTable]);
@@ -77,24 +77,23 @@ export function TableDemo() {
     setEdit(true);
     setEditableRowIndex(rows.length);
   };
-  
- 
+
   const handleEdit = () => {
     setShowActions(!showActions);
     setEditableRowIndex(null);
   };
- 
-const handleSave = async () => {
+
+  const handleSave = async () => {
     setEdit(false);
     setDisable(true);
     setOpen(true);
     setEditableRowIndex(null);
-  
+
     const formattedTables = newTables.map((row) => ({
       table_no: row.table_no,
       occupancy: parseInt(row.occupancy, 10),
     }));
-  
+
     // check within table entries
     const tableNumbersInNewTables = new Set();
     const hasDuplicateInNewTables = formattedTables.some((table) => {
@@ -104,7 +103,7 @@ const handleSave = async () => {
       tableNumbersInNewTables.add(table.table_no);
       return false;
     });
-  
+
     if (hasDuplicateInNewTables) {
       setSnackbarMessage(
         "Error: Duplicate table number detected within new entries. Please ensure each new table number is unique."
@@ -115,7 +114,7 @@ const handleSave = async () => {
       setOpenSnackbar(true);
       return;
     }
-  
+
     // check within existing Table
     const existingTableNumbers = new Set(
       tableList.map((row) => String(row.table_no))
@@ -123,7 +122,7 @@ const handleSave = async () => {
     const hasDuplicateInTableList = formattedTables.some((table) =>
       existingTableNumbers.has(String(table.table_no))
     );
-  
+
     if (hasDuplicateInTableList) {
       setSnackbarMessage(
         "Error: Duplicate table number detected with existing tables. Please enter a unique table number."
@@ -134,7 +133,7 @@ const handleSave = async () => {
       setRows(tableList);
       return;
     }
-  
+
     // If no duplicates, proceed to save
     try {
       await saveTables(formattedTables).unwrap();
@@ -149,23 +148,25 @@ const handleSave = async () => {
       setOpenSnackbar(true);
     }
   };
-  
- 
+
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
- 
- 
-      // Check for uniqueness if the field being updated is 'table_no'
-  if (name === "table_no") {
-    const isDuplicate = tableList.some((row, i) => row.table_no === value && i !== index);
-    if (isDuplicate) {
-      setSnackbarMessage("Table number must be unique. Please enter a different table number.");
-      setSnackbarSeverity("error");
-      setOpenSnackbar(true);
-      return; // Prevent updating the state with a duplicate table number
+
+    // Check for uniqueness if the field being updated is 'table_no'
+    if (name === "table_no") {
+      const isDuplicate = tableList.some(
+        (row, i) => row.table_no === value && i !== index
+      );
+      if (isDuplicate) {
+        setSnackbarMessage(
+          "Table number must be unique. Please enter a different table number."
+        );
+        setSnackbarSeverity("error");
+        setOpenSnackbar(true);
+        return; // Prevent updating the state with a duplicate table number
+      }
     }
-  }
- 
+
     if (name === "occupancy" && value !== "") {
       const seatCount = parseInt(value, 10);
       if (isNaN(seatCount) || seatCount % 2 !== 0) {
@@ -177,11 +178,11 @@ const handleSave = async () => {
         return;
       }
     }
- 
+
     if (!showActions) {
       setDisable(false);
     }
- 
+
     const updatedRows = rows.map((row, i) =>
       i === index ? { ...row, [name]: value } : row
     );
@@ -194,21 +195,21 @@ const handleSave = async () => {
       setNewTables(updatedNewTables);
     }
   };
- 
+
   const handleEditRow = (index) => {
     setEditRow(() => !editRow);
     setEditableRowIndex(index);
   };
- 
+
   const handleSaveRow = async (index) => {
     const { _id, table_no, occupancy } = rows[index];
     const tableNumbersArray = tableList.map((row) => String(row.table_no));
     const indexToRemove = index;
     tableNumbersArray.splice(indexToRemove, 1);
     const existingTableNumbers = new Set(tableNumbersArray);
- 
+
     const isDuplicate = existingTableNumbers.has(table_no);
- 
+
     if (isDuplicate) {
       setSnackbarMessage(
         "Error: Duplicate table number detected. Please enter a unique table number."
@@ -217,7 +218,7 @@ const handleSave = async () => {
       setOpenSnackbar(true);
       return;
     }
- 
+
     try {
       await editTable({ id: _id, table_no, occupancy }).unwrap();
       setOpenSnackbar(true);
@@ -233,17 +234,17 @@ const handleSave = async () => {
       setSnackbarSeverity("error");
     }
   };
- 
+
   const handleConfirm = (index) => {
     setShowConfirm(true);
     setDeleteIndex(index);
   };
- 
+
   const handleRemoveClick = async () => {
     const tableToDelete = rows[deleteIndex];
     setShowConfirm(false);
     setDeleteIndex(null);
- 
+
     try {
       await deleteTable(tableToDelete._id).unwrap();
       setSnackbarMessage("Table deleted successfully!");
@@ -256,12 +257,12 @@ const handleSave = async () => {
       setOpenSnackbar(true);
     }
   };
- 
+
   const handleNo = () => {
     setShowConfirm(false);
     setDeleteIndex(null);
   };
- 
+
   return (
     <Box className="max-w-4xl mx-auto my-10 p-6 bg-white shadow-lg rounded-lg">
       <Snackbar
@@ -273,7 +274,7 @@ const handleSave = async () => {
           {snackbarMessage}
         </Alert>
       </Snackbar>
- 
+
       <div className="flex justify-between items-center mb-6">
         <div>
           <Button
@@ -306,7 +307,7 @@ const handleSave = async () => {
           <span>Edit</span>
         </Button>
       </div>
- 
+
       <Table className="w-full bg-gray-100 rounded-lg shadow-md overflow-hidden">
         <TableHead>
           <TableRow className="bg-teal-500 text-white">

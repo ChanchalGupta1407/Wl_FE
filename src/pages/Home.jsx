@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Parallax } from "react-parallax";
 import Navbar from "../components/Navbar";
@@ -8,8 +8,16 @@ import "./Home.css";
 import img3 from "../assets/hq720.jpg";
 import Offering from "../components/Offering";
 import Partners from "../components/Partners";
+import { addRole, addUserData, removeRole } from "../../restaurantSlice";
+import { useDispatch } from "react-redux";
 
 const Home = () => {
+  const dispatch = useDispatch();
+
+  const handleClick = () => {
+    dispatch(addRole("restaurant_manager"));
+  };
+
   const data = [
     {
       title: "Step 1",
@@ -41,6 +49,10 @@ const Home = () => {
     },
   ];
 
+  useEffect(() => {
+    dispatch(removeRole());
+  }, []);
+
   return (
     <div className="font-outfit">
       <Navbar />
@@ -63,7 +75,12 @@ const Home = () => {
             </p>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button className="modern-btn Link ">Join Now</button>
+                <button
+                  className="modern-btn bg-[#20B08E]"
+                  onClick={handleClick}
+                >
+                  Join Now
+                </button>
               </Link>
             </div>
           </div>

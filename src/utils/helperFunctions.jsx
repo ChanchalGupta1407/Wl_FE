@@ -17,7 +17,19 @@ export const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("User_Data");
     localStorage.removeItem("isSignedIn");
+    localStorage.removeItem("expiry");
 
-    navigate("/signin");
+
+    // navigate("/signin");
   }
+};
+
+export const handleTimeOut = () => {
+  alert("Your session has timed out. Please login again. Wait you are being redirected...");
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("User_Data");
+  localStorage.removeItem("isSignedIn");
+  localStorage.removeItem("expiry");
+
 };

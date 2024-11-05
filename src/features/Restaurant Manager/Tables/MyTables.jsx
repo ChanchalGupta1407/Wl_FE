@@ -77,45 +77,70 @@ export function TableDemo() {
     setEdit(true);
     setEditableRowIndex(rows.length);
   };
+  
 
   const handleEdit = () => {
     setShowActions(!showActions);
     setEditableRowIndex(null);
   };
 
-  const handleSave = async () => {
+const handleSave = async () => {
     setEdit(false);
     setDisable(true);
     setOpen(true);
     setEditableRowIndex(null);
-
+  
     const formattedTables = newTables.map((row) => ({
       table_no: row.table_no,
       occupancy: parseInt(row.occupancy, 10),
     }));
-
+  
+    // check within table entries
+    const tableNumbersInNewTables = new Set();
+    const hasDuplicateInNewTables = formattedTables.some((table) => {
+      if (tableNumbersInNewTables.has(table.table_no)) {
+        return true; 
+      }
+      tableNumbersInNewTables.add(table.table_no);
+      return false;
+    });
+  
+    if (hasDuplicateInNewTables) {
+      setSnackbarMessage(
+        "Error: Duplicate table number detected within new entries. Please ensure each new table number is unique."
+      );
+      setSnackbarSeverity("error");
+      setRows(tableList);
+      setNewTables([]);
+      setOpenSnackbar(true);
+      return;
+    }
+  
+    // check within existing Table
     const existingTableNumbers = new Set(
       tableList.map((row) => String(row.table_no))
     );
-
-    const duplicate = formattedTables.some((table) =>
+    const hasDuplicateInTableList = formattedTables.some((table) =>
       existingTableNumbers.has(String(table.table_no))
     );
-
-    if (duplicate) {
+  
+    if (hasDuplicateInTableList) {
       setSnackbarMessage(
-        "Error: Duplicate table number detected. Please enter a unique table number."
+        "Error: Duplicate table number detected with existing tables. Please enter a unique table number."
       );
       setSnackbarSeverity("error");
       setOpenSnackbar(true);
+      setNewTables([]);
       setRows(tableList);
       return;
     }
-
+  
+    // If no duplicates, proceed to save
     try {
       await saveTables(formattedTables).unwrap();
       setSnackbarMessage("Tables saved successfully!");
       setSnackbarSeverity("success");
+      refetch();
     } catch (error) {
       setSnackbarMessage("Error saving tables. Please try again.");
       setSnackbarSeverity("error");
@@ -124,9 +149,22 @@ export function TableDemo() {
       setOpenSnackbar(true);
     }
   };
+  
 
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
+
+
+      // Check for uniqueness if the field being updated is 'table_no'
+  if (name === "table_no") {
+    const isDuplicate = tableList.some((row, i) => row.table_no === value && i !== index);
+    if (isDuplicate) {
+      setSnackbarMessage("Table number must be unique. Please enter a different table number.");
+      setSnackbarSeverity("error");
+      setOpenSnackbar(true);
+      return; // Prevent updating the state with a duplicate table number
+    }
+  }
 
     if (name === "occupancy" && value !== "") {
       const seatCount = parseInt(value, 10);
@@ -148,8 +186,6 @@ export function TableDemo() {
       i === index ? { ...row, [name]: value } : row
     );
     setRows(updatedRows);
-
-    // Update the newTables array if editing a newly added row
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>

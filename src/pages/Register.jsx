@@ -5,8 +5,6 @@ import { register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 const Register = () => {
   const role = useSelector((store) => store.restaurantData.role);
-  // console.log(role);
-
 
   const [formData, setFormData] = useState({
     name: "",

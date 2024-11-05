@@ -70,7 +70,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="Button cursor-pointer" />
+              <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
                 Info about Amenities <br />
               </div>
@@ -94,7 +94,7 @@ const Audit = () => {
                   </div>
                 </div>
                 <div>
-                  <button className="TableRow text-white py-2 px-4 rounded  flex items-center gap-2 cursor-pointer  w-44">
+                  <button className="background text-white py-2 px-4 rounded  flex items-center gap-2 cursor-pointer  w-44">
                     <AiOutlineCloudUpload size="24px" />
                     Upload File
                     <input
@@ -136,7 +136,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="Button cursor-pointer" />
+              <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
                 Info about Space Type
               </div>
@@ -160,7 +160,7 @@ const Audit = () => {
                 </div>
 
                 <div>
-                  <button className="TableRow text-white py-2 px-4 rounded  flex items-center gap-2 w-44">
+                  <button className="background text-white py-2 px-4 rounded  flex items-center gap-2 w-44">
                     <AiOutlineCloudUpload size="24px" />
                     Upload File
                     <input
@@ -198,7 +198,7 @@ const Audit = () => {
 
             {/* Info Icon with Tooltip */}
             <div className="relative group">
-              <MdInfoOutline className="Button cursor-pointer" />
+              <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white  p-2 rounded invisible group-hover:visible inline-block text-nowrap text-sm">
                 Info about General Information
               </div>
@@ -225,7 +225,7 @@ const Audit = () => {
 
                   <div className="flex items-end ml-12">
                     <div>
-                      <button className="TableRow text-white py-2 px-4 rounded md:mr-4 flex items-center gap-2">
+                      <button className="background text-white py-2 px-4 rounded md:mr-4 flex items-center gap-2">
                         <AiOutlineCloudUpload size="24px" />
                         Upload Certificate
                         <input
@@ -246,7 +246,7 @@ const Audit = () => {
                 </div>
 
                 <div className="flex items-end mr-24">
-                  <button className="TableRow text-white py-2 px-6 rounded text-lg">
+                  <button className="background text-white py-2 px-6 rounded text-lg">
                     Submit
                   </button>
                 </div>

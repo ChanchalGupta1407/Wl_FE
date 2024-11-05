@@ -88,7 +88,7 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
     <div className="flex justify-center mt-10">
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
         <div
-          className="float-right p-3 text-md font-[600] Button hover:underline hover:cursor-pointer"
+          className="float-right p-3 text-md font-[600] text hover:underline hover:cursor-pointer"
           onClick={handleSeeReservations}
         >
           See All Reservations &gt;
@@ -118,8 +118,8 @@ const ReservationsStats = ({ handleSeeReservations, handleDetailsClick, showOver
             
             <div className="mx-2 flex justify-center">
               <button
-                className="TableRow hover:bg-teal-400 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
-                onClick={handleButtonClick}
+                className="background hover:bg-teal-400 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
+                onClick={handletextClick}
               >
                 Apply
               </button>

@@ -279,9 +279,9 @@ export function TableDemo() {
         <div>
           <Button
             onClick={handleAdd}
-            className="text-lg font-semibold text-teal-500 flex items-center space-x-2"
+            className="text-lg font-semibold text flex items-center space-x-2"
           >
-            <AddBoxIcon className="text-teal-500" />
+            <AddBoxIcon className="text" />
             <span>Add Table</span>
           </Button>
           {rows.length > 0 && (
@@ -301,16 +301,16 @@ export function TableDemo() {
         </div>
         <Button
           onClick={handleEdit}
-          className="text-lg font-semibold text-teal-500 flex items-center space-x-2"
+          className="text-lg font-semibold text flex items-center space-x-2"
         >
-          <CreateIcon className="text-teal-500" />
+          <CreateIcon className="text" />
           <span>Edit</span>
         </Button>
       </div>
 
       <Table className="w-full bg-gray-100 rounded-lg shadow-md overflow-hidden">
         <TableHead>
-          <TableRow className="bg-teal-500 text-white">
+          <TableRow className="background text-white">
             <TableCell align="center" className="text-white font-semibold p-4">
               Table Number
             </TableCell>

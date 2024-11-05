@@ -7,7 +7,7 @@
 //   TableCell,
 //   TableContainer,
 //   TableHead,
-//   TableRow,
+//   background,
 //   Paper,
 //   Switch,
 // } from "@mui/material";
@@ -41,18 +41,18 @@
 //       <TableContainer component={Paper}>
 //         <Table>
 //           <TableHead>
-//             <TableRow>
+//             <background>
 //               <TableCell sx={{ fontWeight: "bold" }}>Restaurant Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Location</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Owner Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>
 //                 Activate/Deactivate
 //               </TableCell>
-//             </TableRow>
+//             </background>
 //           </TableHead>
 //           <TableBody>
 //             {filteredRestaurants.map((restaurant) => (
-//               <TableRow key={restaurant.id}
+//               <background key={restaurant.id}
 //               sx={{ backgroundColor: restaurant.active ? "inherit" : "#f8d7da" }}
 //               >
 //                 <TableCell sx={{ fontWeight: "bold" }}>
@@ -71,7 +71,7 @@
 //                   >
 //                   </Switch>
 //                 </TableCell>
-//               </TableRow>
+//               </background>
 //             ))}
 //           </TableBody>
 //         </Table>

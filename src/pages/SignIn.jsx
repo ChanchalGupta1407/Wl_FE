@@ -33,7 +33,7 @@ const SignIn = () => {
         resultAction.payload.token.replace('"', "")
       );
       const now = new Date();
-      window.localStorage.setItem("expiry", now.getTime() + (2 * 60 * 60 * 1000));
+      window.localStorage.setItem("expiry", now.getTime() + 2 * 60 * 60 * 1000);
       window.localStorage.setItem("isSignedIn", true);
 
       if (resultAction?.payload?.user?.role === "admin") {
@@ -63,7 +63,7 @@ const SignIn = () => {
   return (
     <div className="relative flex items-center justify-center min-h-screen">
       {/* Blurred Background Image */}
-      <div className=" div absolute inset-0 bg-cover bg-center blur-sm"></div>
+      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
 
       {/* Form Container */}
       <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">

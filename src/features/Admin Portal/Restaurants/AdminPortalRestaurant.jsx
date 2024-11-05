@@ -71,7 +71,7 @@ function AdminPortalRestaurant() {
           {/* Table Section */}
           <div className="overflow-x-auto shadow-md sm:rounded-lg">
             <table className="min-w-full text-left text-sm">
-              <thead className="TableRow text-white uppercase text-xs">
+              <thead className="background text-white uppercase text-xs">
                 <tr>
                   <th className="py-3 px-6">Name</th>
                   <th className="py-3 px-6">Email</th>

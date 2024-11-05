@@ -71,8 +71,6 @@ function AdminUserManagement() {
       <AdminPortalHeader title="User Management" />
       <div className="flex justify-center">
         <div className="bg-slate-50 rounded-lg shadow-lg grid grid-cols-1  p-4  mt-10 ml-20 w-full md:w-3/4 lg:w-3/4 xl:w-3/4 sm:w-9/12">
-          {/* <div className="max-w-7xl mx-auto bg-white shadow-lg rounded-lg p-8 w-full ml-8"> */}
-          {/* Top Filters Section */}
           <div className="grid grid-cols-1 mb-4  md:grid-cols-4 md:gap-4 lg:grid-cols-4 lg:gap-8 ">
             <div>
               <BasicDatePicker
@@ -117,7 +115,7 @@ function AdminUserManagement() {
           {/* Table Section */}
           <div className="overflow-x-auto shadow-md sm:rounded-lg">
             <table className="min-w-full text-left text-sm">
-              <thead className="TableRow text-white uppercase text-xs">
+              <thead className="background text-white uppercase text-xs">
                 <tr>
                   <th className="py-3 px-6">Name</th>
                   <th className="py-3 px-6">Location</th>
@@ -168,7 +166,6 @@ function AdminUserManagement() {
           </div>
         </div>
       </div>
-      {/* </div> */}
     </>
   );
 }

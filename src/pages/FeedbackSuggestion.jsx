@@ -33,7 +33,7 @@ const FeedbackSuggestion = () => {
 
   if (error) {
     return (
-      <h1 className="text-center TableRow text-base">
+      <h1 className="text-center background text-base">
         Error fetching feedback
       </h1>
     );
@@ -77,28 +77,28 @@ const FeedbackSuggestion = () => {
         <div className="bg-white rounded-xl w-full max-w-5xl">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4">
             <div className=" flex flex-col">
-              <div className="Button font-bold">From</div>
+              <div className="text font-bold">From</div>
               <div className="z-20">
                 <BasicDatePicker date={fromDate} setDate={handleFromDate} />
               </div>
             </div>
 
             <div className=" flex flex-col">
-              <div className="Button font-bold">To</div>
+              <div className="text font-bold">To</div>
               <div className=" z-20">
                 <BasicDatePicker date={toDate} setDate={handleToDate} />
               </div>
             </div>
 
             <div className=" flex flex-col">
-              <div className="Button font-bold">Rating</div>
+              <div className="text font-bold">Rating</div>
               <div className="w-full  z-20">
                 <Select options={ratingDropdownOptions} styles={customStyles} />
               </div>
             </div>
 
             <div className=" flex flex-col">
-              <div className="Button font-bold">Person</div>
+              <div className="text font-bold">Person</div>
               <div className="w-full z-20">
                 <Select options={personDropdownOptions} styles={customStyles} />
               </div>

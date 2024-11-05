@@ -75,10 +75,7 @@ const Home = () => {
             </p>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button
-                  className="modern-btn bg-[#20B08E]"
-                  onClick={handleClick}
-                >
+                <button className="modern-btn background" onClick={handleClick}>
                   Join Now
                 </button>
               </Link>

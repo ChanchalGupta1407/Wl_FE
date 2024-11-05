@@ -130,7 +130,7 @@ function Navbar() {
         </a>
         <a
           rel="noopener noreferrer"
-          className="font-bold text-md xl:text-lg flex items-center text-teal-500 hover:cursor-pointer"
+          className="font-bold text-md xl:text-lg flex items-center text hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
             navigate("/signin");

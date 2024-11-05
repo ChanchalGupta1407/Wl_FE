@@ -3,7 +3,6 @@
 
 body {
   background: $background-color;
-//   color: $primary-color;
 }
 
 .button {
@@ -15,7 +14,6 @@ body {
   }
 }
 .a{
-  // background: $background-color;
   color: $primary-color;
   &:hover {
     color: $tersary-color;
@@ -23,7 +21,6 @@ body {
 
 }
 .p{
-  // background: $background-color;
   color: $primary-color;
   &:hover {
     color: $tersary-color;
@@ -31,7 +28,6 @@ body {
 
 }
 .span{
-  // background: $background-color;
   color: $primary-color;
   &:hover {
     color: $tersary-color;
@@ -41,19 +37,15 @@ body {
 .footer{
   color:white;
 }
-.div{
-  background: $div-background;
+.sidebar-background{
+  background: $sidebar-background;
 }
-.NavLink{
-  background:$NavLink ;
+.sidebar-text{
+  background:$sidebar-text ;
 }
-.Button{
+.text{
   color: $primary-color;
 }
-.TableRow{
+.background{
   background: $primary-color;
-}
-.Link{
-  color: white;
-  background:$primary-color ;
 }

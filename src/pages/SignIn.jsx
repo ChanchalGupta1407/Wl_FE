@@ -61,12 +61,7 @@ const SignIn = () => {
   return (
     <div className="relative flex items-center justify-center min-h-screen">
       {/* Blurred Background Image */}
-      <div
-        className=" div absolute inset-0 bg-cover bg-center blur-sm"
-        // style={{
-        //   backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)", // Adjust the second color as needed
-        // }}
-      ></div>
+      <div className=" div absolute inset-0 bg-cover bg-center blur-sm"></div>
 
       {/* Form Container */}
       <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">

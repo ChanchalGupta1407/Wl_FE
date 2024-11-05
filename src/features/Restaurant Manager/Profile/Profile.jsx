@@ -193,6 +193,7 @@ const Profile = () => {
         status: restaurantStoreData.status,
         date: restaurantStoreData.date,
         images: restaurantStoreData.images,
+        contact_no: restaurantStoreData.contact_no
       };
 
       const response = await updateRestaurantDetails(body);

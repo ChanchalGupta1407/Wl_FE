@@ -28,36 +28,32 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <SiTablecheck />,
       path: "/restaurant_manager/tableManagement",
     },
-    {
-      title: "Menu",
-      icon: <BiSolidFoodMenu />,
-      path: "/restaurant_manager/menu",
-    },
+    // {
+    //   title: "Menu",
+    //   icon: <BiSolidFoodMenu />,
+    //   path: "/restaurant_manager/menu",
+    // },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
       path: "/restaurant_manager/amenity",
     },
-    {
-      title: "Space Type",
-      icon: <TbSpaces />,
-      path: "/restaurant_manager/space",
-    },
-    {
-      title: "Audit",
-      icon: <AiOutlineAudit />,
-      path: "/restaurant_manager/Audit",
-    },
+    { title: "Space Type", icon: <TbSpaces />, path: "/restaurant_manager/space" },
+    // {
+    //   title: "Audit",
+    //   icon: <AiOutlineAudit />,
+    //   path: "/restaurant_manager/Audit",
+    // },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
-    {
-      title: "Feedbacks",
-      icon: <MdReviews />,
-      path: "/restaurant_manager/FeedbackSuggestion",
-    },
+    // {
+    //   title: "Feedbacks",
+    //   icon: <MdReviews />,
+    //   path: "/restaurant_manager/FeedbackSuggestion",
+    // },
   ];
 
   const Logout = [
@@ -76,7 +72,7 @@ const Sidebar = ({ open, setOpen }) => {
       <div
         className={`${
           open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-        } h-full p-2 md:p-5  relative duration-300 transition-all ease-in-out`}
+        } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
       >
         <div className="flex justify-end">
           <img
@@ -94,27 +90,24 @@ const Sidebar = ({ open, setOpen }) => {
 
         <img
           src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
-          className={`w-10 md:w-16 mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${
-            open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
-          } `}
+          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+            } `}
         />
 
         <h1
-          className={`mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${
-            !open && "scale-0"
-          }`}
+          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
+            }`}
         >
           Workleisure
         </h1>
 
-        <ul className="pt-6">
+        <ul className="pt-3 xl:pt-6 flex flex-col justify-center">
           {Menus.map((Menu, index) => (
             <NavLink
               to={Menu.path}
               key={index}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${
-                  Menu.gap ? "mt-9" : "mt-2"
+                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "NavLink " : ""}`
               }
             >
@@ -130,16 +123,14 @@ const Sidebar = ({ open, setOpen }) => {
               key={index}
               onClick={handleLogout}
               className={() =>
-                `flex rounded-md p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 ${
-                  Menu.gap ? "mt-4" : "mt-2"
+                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } `
               }
             >
               <div className="icon text-2xl font-bold">{Menu.icon}</div>
               <span
-                className={`${
-                  !open && "hidden"
-                } origin-left duration-200 text-m font-semibold`}
+                className={`${!open && "hidden"
+                  } origin-left duration-200 text-m font-semibold`}
               >
                 {Menu.title}
               </span>

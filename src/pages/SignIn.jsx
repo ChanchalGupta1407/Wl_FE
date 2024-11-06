@@ -111,17 +111,17 @@ const SignIn = () => {
         >
           Don't have an account?{" "}
           <span
-            className="span hover:underline cursor-pointer "
+            className="text-color hover:underline cursor-pointer "
             onClick={() => navigate("/register")}
           >
             Sign Up
           </span>
         </p>
         <p
-          className=" span mt-6 text-center text-m font-semibold hover:underline cursor-pointer "
+          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer "
           onClick={handleClick}
         >
-          Go To Home
+          <span> Go To Home</span>
         </p>
       </div>
       <ToastContainer />

@@ -1,4 +1,3 @@
-
 // import { useDispatch, useSelector } from "react-redux";
 // import {
 //   Container,
@@ -7,7 +6,7 @@
 //   TableCell,
 //   TableContainer,
 //   TableHead,
-//   background,
+//   TableRow,
 //   Paper,
 //   Switch,
 // } from "@mui/material";
@@ -41,18 +40,18 @@
 //       <TableContainer component={Paper}>
 //         <Table>
 //           <TableHead>
-//             <background>
+//             <TableRow>
 //               <TableCell sx={{ fontWeight: "bold" }}>Restaurant Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Location</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Owner Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>
 //                 Activate/Deactivate
 //               </TableCell>
-//             </background>
+//             </TableRow>
 //           </TableHead>
 //           <TableBody>
 //             {filteredRestaurants.map((restaurant) => (
-//               <background key={restaurant.id}
+//               <TableRow key={restaurant.id}
 //               sx={{ backgroundColor: restaurant.active ? "inherit" : "#f8d7da" }}
 //               >
 //                 <TableCell sx={{ fontWeight: "bold" }}>
@@ -71,7 +70,7 @@
 //                   >
 //                   </Switch>
 //                 </TableCell>
-//               </background>
+//               </TableRow>
 //             ))}
 //           </TableBody>
 //         </Table>

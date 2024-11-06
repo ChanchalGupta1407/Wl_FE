@@ -68,7 +68,7 @@ function Navbar() {
           <a
             href="#about"
             className={`font-bold text-lg p-2 ${
-              activeNavItem === "about" ? "text-teal-500" : "text-white"
+              activeNavItem === "about" ? "text-color" : "text-white"
             }`}
             onClick={() => handleNavItemClick("about")}
           >
@@ -77,7 +77,7 @@ function Navbar() {
           <a
             href="#footer"
             className={`font-bold text-lg p-2 ${
-              activeNavItem === "footer" ? "text-teal-500" : "text-white"
+              activeNavItem === "footer" ? "text-color" : "text-white"
             }`}
             onClick={() => handleNavItemClick("footer")}
           >
@@ -86,7 +86,7 @@ function Navbar() {
           <a
             rel="noopener noreferrer"
             className={`font-bold text-lg p-2 ${
-              activeNavItem === "signin" ? "text-teal-500" : "text-white"
+              activeNavItem === "signin" ? "text-color" : "text-white"
             }`}
             onClick={() => {
               handleNavItemClick("signin");
@@ -105,7 +105,7 @@ function Navbar() {
           >
             <a
               className={`font-bold text-lg flex items-center ${
-                activeNavItem === "referral" ? "text-teal-500" : "text-white"
+                activeNavItem === "referral" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("referral")}
             >
@@ -118,7 +118,7 @@ function Navbar() {
       <div className="hidden md:flex gap-3 md:gap-8">
         <a
           href="#about"
-          className="font-bold text-md :text-lg flex items-center"
+          className="font-bold text-md xl:text-lg flex items-center"
         >
           About Us
         </a>
@@ -130,7 +130,7 @@ function Navbar() {
         </a>
         <a
           rel="noopener noreferrer"
-          className="font-bold text-md xl:text-lg flex items-center text hover:cursor-pointer"
+          className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
             navigate("/signin");
@@ -145,7 +145,7 @@ function Navbar() {
             dispatch(addRole("referral_partner"));
           }}
         >
-          <a className="font-bold text-md xl:text-lg flex items-center text-teal-500 p-2">
+          <a className="font-bold text-md xl:text-lg flex items-center text-color p-2">
             Referral Partner
             <FiExternalLink size="22px" color="teal" className="ml-2" />
           </a>

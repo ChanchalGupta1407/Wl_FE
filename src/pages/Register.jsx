@@ -226,30 +226,18 @@ const Register = () => {
         </form>
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
-          {/* <a
-            href="/signin"
-            className="text hover:underline hover:text-teal-400"
-          >
-            Sign In
-          </a> */}
           <span
-            className="span hover:underline cursor-pointer "
+            className="text-color hover:underline cursor-pointer "
             onClick={() => navigate("/signin")}
           >
             Sign In
           </span>
         </p>
         <p
-          className=" span mt-6 text-center text-m font-semibold  hover:underline cursor-pointer "
+          className=" text-color mt-6 text-center text-m font-semibold  hover:underline cursor-pointer "
           onClick={handleClick}
         >
           <span> Go To Home</span>
-          {/* <a
-            href="/register"
-            className="text hover:underline hover:text-teal-400"
-          >
-            Sign Up
-          </a> */}
         </p>
       </div>
     </div>

@@ -302,7 +302,6 @@ export function TableDemo() {
     setDeleteIndex(null);
   };
 
-  console.log(rows.length);
 
   return (
     <>

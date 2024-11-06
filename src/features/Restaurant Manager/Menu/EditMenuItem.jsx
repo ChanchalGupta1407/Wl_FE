@@ -80,7 +80,7 @@ function EditMenuItem({ onEditComplete }) {
                             required
                         />
                     </div>
-                    <button type="submit" className='w-full bg-[#20B08E] text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200'>
+                    <button type="submit" className='w-full background text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200'>
                         Edit Item
                     </button>
                 </form>

@@ -33,7 +33,7 @@ const MenuManagement = () => {
 
   return (
     <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl bg-white border-b-2 border-t-2 border-r-2 border-gray-400">
+      <div className="sticky top-0 z-20 bg-white shadow-xl  border-b-2 border-t-2 border-r-2 border-gray-400">
         <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">
           Menu Management
         </h2>

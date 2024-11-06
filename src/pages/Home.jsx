@@ -52,7 +52,7 @@ const Home = () => {
   ];
 
   useEffect(() => {
-    dispatch(removeRole())
+    dispatch(removeRole());
   }, []);
 
   return (
@@ -77,7 +77,9 @@ const Home = () => {
             </p>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button className="modern-btn bg-[#20B08E]" onClick={handleClick}>Join Now</button>
+                <button className="modern-btn background" onClick={handleClick}>
+                  Join Now
+                </button>
               </Link>
             </div>
           </div>

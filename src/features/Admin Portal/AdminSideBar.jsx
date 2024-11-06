@@ -190,14 +190,14 @@ export default AdminSidebar;
                 type="text"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
-                className="bg-[#20B08E] rounded text-center text-white w-full p-1 mb-2"
+                className="background rounded text-center text-white w-full p-1 mb-2"
                 placeholder="Name"
               />
               <input
                 type="text"
                 value={userContact}
                 onChange={(e) => setUserContact(e.target.value)}
-                className="bg-[#20B08E] rounded text-center text-white w-full p-1 mb-2"
+                className="background rounded text-center text-white w-full p-1 mb-2"
                 placeholder="Contact"
               /> */
 }
@@ -208,7 +208,7 @@ export default AdminSidebar;
                 type="text"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
-                className="bg-[#20B08E] rounded text-center text-white w-full p-1"
+                className="background rounded text-center text-white w-full p-1"
                 placeholder="Email"
               />
             </div> */

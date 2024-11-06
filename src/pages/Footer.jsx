@@ -7,11 +7,11 @@ import playstore from "../assets/playstore.png";
 
 const Footer = () => {
   return (
-    <footer className="bg-custom-gradient py-6 px-4">
+    <footer className="bg-custom-gradient py-6 px-4 footer">
       <div className="container mx-auto flex flex-wrap justify-between">
         {/* About Us Section */}
         <div className="w-full md:w-1/3 mb-6 md:mb-0">
-          <h3 className="text-xl font-semibold mb-4 border-b-2 border-white pb-2 text-white">
+          <h3 className="text-xl font-semibold mb-4 border-b-2 border-white pb-2 ">
             About Us
           </h3>
           <p className="text-base leading-relaxed ml-1 text-white mb-6">
@@ -79,7 +79,7 @@ const Footer = () => {
 
         {/* Follow Us Section */}
         <div className="w-full md:w-1/3 mb-6 md:mb-0">
-          <h3 className="text-xl font-semibold mb-4 border-b-2 border-white pb-2 text-white">
+          <h3 className="text-xl font-semibold mb-4 border-b-2 border-white pb-2 ">
             Follow Us
           </h3>
           <div className="flex space-x-4">
@@ -120,7 +120,7 @@ const Footer = () => {
       </div>
 
       <div className="text-center mt-6 border-t border-white pt-4 ">
-        <p className="text-base text-white">
+        <p className="text-base ">
           &copy; 2024 - Deotech Solutions Pvt. Ltd. All Rights Reserved
         </p>
       </div>

@@ -88,11 +88,6 @@ const Sidebar = ({ open, setOpen, role }) => {
       icon: <SiTablecheck />,
       path: "/restaurant_manager/tableManagement",
     },
-    // {
-    //   title: "Menu",
-    //   icon: <BiSolidFoodMenu />,
-    //   path: "/restaurant_manager/menu",
-    // },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
@@ -103,21 +98,11 @@ const Sidebar = ({ open, setOpen, role }) => {
       icon: <TbSpaces />,
       path: "/restaurant_manager/space",
     },
-    // {
-    //   title: "Audit",
-    //   icon: <AiOutlineAudit />,
-    //   path: "/restaurant_manager/Audit",
-    // },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,
       path: "/restaurant_manager/reservations",
     },
-    // {
-    //   title: "Feedbacks",
-    //   icon: <MdReviews />,
-    //   path: "/restaurant_manager/FeedbackSuggestion",
-    // },
   ];
 
   const Logout = [
@@ -130,15 +115,12 @@ const Sidebar = ({ open, setOpen, role }) => {
     if (now.getTime() > expiry) {
       handleTimeOut();
     }
-  })
+  });
 
   return (
     <div
-      className={`flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${open ? "transition-all duration-300 ease-in-out" : ""
+      className={`sidebar-background flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${open ? "transition-all duration-300 ease-in-out" : ""
         }`}
-      style={{
-        backgroundImage: "linear-gradient(to top, #20B08E, #1F3F2D)", // Adjust the second color as needed
-      }}
     >
       <div
         className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
@@ -176,7 +158,7 @@ const Sidebar = ({ open, setOpen, role }) => {
               key={index}
               className={() =>
                 `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
-                } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
+                } ${location.pathname === Menu.path ? "sidebar-text" : ""}`
               }
             >
               <div className="icon text-xl font-bold">{Menu.icon}</div>

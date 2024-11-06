@@ -65,7 +65,7 @@ function Navbar() {
         <nav className="flex flex-col p-4">
           <a
             href="#about"
-            className={`font-bold text-lg p-2 ${activeNavItem === "about" ? "text-teal-500" : "text-white"
+            className={`font-bold text-lg p-2 ${activeNavItem === "about" ? "text-color" : "text-white"
               }`}
             onClick={() => handleNavItemClick("about")}
           >
@@ -73,7 +73,7 @@ function Navbar() {
           </a>
           <a
             href="#footer"
-            className={`font-bold text-lg p-2 ${activeNavItem === "footer" ? "text-teal-500" : "text-white"
+            className={`font-bold text-lg p-2 ${activeNavItem === "footer" ? "text-color" : "text-white"
               }`}
             onClick={() => handleNavItemClick("footer")}
           >
@@ -81,7 +81,7 @@ function Navbar() {
           </a>
           <a
             rel="noopener noreferrer"
-            className={`font-bold text-lg p-2 ${activeNavItem === "signin" ? "text-teal-500" : "text-white"
+            className={`font-bold text-lg p-2 ${activeNavItem === "signin" ? "text-color" : "text-white"
               }`}
             onClick={() => {
               handleNavItemClick("signin");
@@ -101,7 +101,7 @@ function Navbar() {
             }}
           >
             <a
-              className={`font-bold text-lg flex items-center ${activeNavItem === "referral" ? "text-teal-500" : "text-white"
+              className={`font-bold text-lg flex items-center ${activeNavItem === "referral" ? "text-color" : "text-white"
                 }`}
               onClick={() => handleNavItemClick("referral")}
             >
@@ -112,19 +112,29 @@ function Navbar() {
         </nav>
       </div>
       <div className="hidden md:flex gap-3 md:gap-8">
-        <a href="#about" className="font-bold text-md :text-lg flex items-center">
+        <a
+          href="#about"
+          className="font-bold text-md xl:text-lg flex items-center"
+        >
           About Us
         </a>
-        <a href="#footer" className="font-bold text-md xl:text-lg flex items-center">
+        <a
+          href="#footer"
+          className="font-bold text-md xl:text-lg flex items-center"
+        >
           Contact Us
         </a>
         <a
           rel="noopener noreferrer"
-          className="font-bold text-md xl:text-lg flex items-center text-teal-500 hover:cursor-pointer"
+          className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
+<<<<<<< HEAD
             window.localStorage.setItem("role", "restaurant_manager");
             navigate("/signin")
+=======
+            navigate("/signin");
+>>>>>>> origin/main
           }}
         >
           Sign In
@@ -137,7 +147,7 @@ function Navbar() {
             window.localStorage.setItem("role", "referral_partner");
           }}
         >
-          <a className="font-bold text-md xl:text-lg flex items-center text-teal-500 p-2">
+          <a className="font-bold text-md xl:text-lg flex items-center text-color p-2">
             Referral Partner
             <FiExternalLink size="22px" color="teal" className="ml-2" />
           </a>

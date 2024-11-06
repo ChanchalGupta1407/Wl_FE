@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
+import { addRole } from "../../restaurantSlice";
 const Register = () => {
   const role = useSelector((store) => store.restaurantData.role);
+  // console.log(">>>> checking role: ", role);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -18,11 +20,31 @@ const Register = () => {
     role: role,
     emailError: "",
     contactError: "",
+    contact_no: ""
   });
+
+  let formReqBody = {};
+
+  useEffect(() => {
+    formReqBody = {
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+      restaurant_name: formData.restaurant_name,
+      address: formData.address,
+      status: formData.status,
+      role: formData.role,
+      contact_no: formData.contact_no
+    }
+  }, [formData]);
 
   const handleClick = () => {
     navigate("/");
   };
+
+  useEffect(() => {
+    dispatch(addRole(window.localStorage.getItem("role")));
+  }, [])
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -33,13 +55,14 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    dispatch(register(formData))
+    console.log(formReqBody);
+    dispatch(register(formReqBody))
       .unwrap()
       .then(() => {
         navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
-        console.error(err);
+        alert("Oops! Something went wrong during sign-up. Please try again in a few moments.")
       });
     // try {
     //     await axios.post('auth/register', formData);

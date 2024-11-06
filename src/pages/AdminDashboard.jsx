@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { Outlet } from "react-router-dom";
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ role }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -29,7 +29,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="flex">
-      <Sidebar open={open} setOpen={setOpen} />
+      <Sidebar open={open} setOpen={setOpen} role={role} />
       <div className="flex-1 min-[320px]:pl-14 sm:pl-20 lg:pl-24">
         <Outlet context={{ open }} />
       </div>

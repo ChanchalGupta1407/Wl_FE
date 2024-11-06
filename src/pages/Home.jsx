@@ -16,6 +16,7 @@ const Home = () => {
 
   const handleClick = () => {
     dispatch(addRole("restaurant_manager"));
+    window.localStorage.setItem("role", "restaurant_manager");
   }
 
 

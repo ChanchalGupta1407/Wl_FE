@@ -7,39 +7,39 @@ import { FaArrowDown } from "react-icons/fa";
 import { FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { addAmenities, addUserData } from "../../restaurantSlice";
+// import { addAmenities, addUserData } from "../../restaurantSlice";
+import { useGetRestaurantDetailsQuery } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { addUserData } from "../../../restaurantSlice";
 
-const refDashboard = () => {
+const RefDashboard = () => {
+  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-    const restaurantStoreData = useSelector((store) => store.restaurantData.user);
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
-  
-    const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
-  
-    useEffect(() => {
-      if (!restaurantStoreData || !window.localStorage.getItem("token")) {
-        navigate("/error"); // Redirect to home page if user is not signed in
-      }
-    }, [restaurantStoreData, navigate]);
-  
-    useEffect(() => {
-      if (fetchedResData) {
-        dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
-        dispatch(addAmenities(fetchedResData.data.amenities));
-      }
-    }, [fetchedResData]);
-  
-  
-    useEffect(() => {
-      if (restaurantStoreData) {
-        window.localStorage.setItem(
-          "User_Data",
-          JSON.stringify(restaurantStoreData)
-        ); // save in local storage
-      }
-    }, [restaurantStoreData]);
+  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
+
+  useEffect(() => {
+    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+      navigate("/error"); // Redirect to home page if user is not signed in
+    }
+  }, [restaurantStoreData, navigate]);
+
+  useEffect(() => {
+    if (fetchedResData) {
+      console.log(fetchedResData);
+      dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
+    }
+  }, [fetchedResData]);
+
+
+  useEffect(() => {
+    if (restaurantStoreData) {
+      window.localStorage.setItem(
+        "User_Data",
+        JSON.stringify(restaurantStoreData)
+      ); // save in local storage
+    }
+  }, [restaurantStoreData]);
 
 
   return (
@@ -99,4 +99,4 @@ const refDashboard = () => {
   );
 }
 
-export default refDashboard
+export default RefDashboard;

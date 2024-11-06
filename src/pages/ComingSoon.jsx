@@ -7,8 +7,8 @@ const ComingSoon = () => {
   const role = useSelector((store) => store.restaurantData.role);
   console.log(role);
   const handleClick = () => {
-    navigate("/");
-    // navigate("/register")
+    // navigate("/");
+    navigate("/register")
   };
 
   return (

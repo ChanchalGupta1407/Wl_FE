@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  addAmenities,
-  addUserData,
-} from "../../../../restaurantSlice";
-import {
-  useGetRestaurantDetailsQuery,
-  useUpdateRestaurantDetailsMutation,
-} from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import { addUserData } from "../../../restaurantSlice";
+import { useGetRestaurantDetailsQuery, useUpdateRestaurantDetailsMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import SaveAndNextButton from "../../components/SaveAndNextButton";
 
-const refProfile = () => {
+const RefProfile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
@@ -31,11 +25,9 @@ const refProfile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      console.log("fetched data >>> ", fetchedResData);
+      console.log(fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData.data);
-      dispatch(addAmenities(fetchedResData.data.amenities));
-      setNoImages(fetchedResData.data.images.length > 0 ? false : true);
     }
   }, [fetchedResData]);
 
@@ -119,7 +111,7 @@ const refProfile = () => {
       setErrorVibrate(false);
 
       const body = {
-        name: restaurantStoreData.name,
+        name: restaurantStoreData.owner.name,
         email: restaurantStoreData.email,
         address: restaurantStoreData.address,
         contact_no: restaurantStoreData.contact_no
@@ -131,38 +123,13 @@ const refProfile = () => {
           "Some error occurred. Response from server: ",
           JSON.stringify(response)
         );
-      } else if (restaurantStoreData?.owner?.isNewUser) {
-        navigate("/restaurant_manager/amenity");
-      } else if (!restaurantStoreData?.owner?.isNewUser) {
+      } else {
         setShowAlert(true);
       }
     } else {
       setErrorVibrate(true);
     }
   };
-
-  const dateFormatter = (dateString) => {
-
-    console.log(dateString);
-    console.log(restaurantData);
-    const formattedDate = dateString.split('T')[0];
-    return formattedDate;
-  };
-
-  const currentDate = () => {
-    let timestamp = Date.now();
-
-    // Create a new Date object
-    let date = new Date(timestamp);
-
-    // Format the date as yyyy-mm-ddThh:mm:ss.sssZ
-    let isoString = date.toISOString();
-
-    // Split the string by 'T' and return the first part
-    let formattedDate = isoString.split('T')[0];
-
-    return formattedDate;
-  }
 
   if (isLoading || !restaurantData) {
     const loading = (
@@ -192,12 +159,12 @@ const refProfile = () => {
               <div className="space-y-5">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Restaurant Name
+                    Name
                   </label>
                   <input
                     type="text"
                     name="restaurant_name"
-                    value={restaurantData.name}
+                    value={restaurantData?.owner?.name}
                     onChange={handleNameChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -210,7 +177,7 @@ const refProfile = () => {
                   <input
                     type="text"
                     name="email"
-                    value={restaurantData.email}
+                    value={restaurantData?.email}
                     onChange={handleEmailChange}
                     onBlur={validateEmail}
                     onFocus={() => handleFocus("email")}
@@ -219,11 +186,10 @@ const refProfile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
-                      {restaurantData.emailError}
+                      {restaurantData?.emailError}
                     </p>
                   )}
                 </div>
@@ -236,7 +202,7 @@ const refProfile = () => {
                   <input
                     type="text"
                     name="address"
-                    value={restaurantData.address}
+                    value={restaurantData?.address}
                     onChange={handleAddressChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -249,29 +215,28 @@ const refProfile = () => {
                   <input
                     type="number"
                     name="contact"
-                    value={restaurantData.contact_no}
+                    value={restaurantData?.contact_no}
                     onChange={handleContactChange}
                     onBlur={validatePhoneNumber}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
-                  {restaurantData.contactError && (
+                  {restaurantData?.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
-                      {restaurantData.contactError}
+                      {restaurantData?.contactError}
                     </p>
                   )}
                 </div>
               </div>
             </div>
-              <SaveAndNextButton
-                label="Save"
-                navigationHandler={""}
-                type={"submit"}
-              />
+            <SaveAndNextButton
+              label="Save"
+              navigationHandler={""}
+              type={"submit"}
+            />
           </form>
         </div>
         {showAlert && (
@@ -284,4 +249,4 @@ const refProfile = () => {
   );
 };
 
-export default refProfile;
+export default RefProfile;

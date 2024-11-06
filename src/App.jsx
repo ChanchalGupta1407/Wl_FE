@@ -30,8 +30,8 @@ import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
 import "./styles/_theme.scss";
 import RPLayout from "./pages/ReferralPartnerLayout";
-
-
+import RefDashboard from "./pages/referral_partner/RefDashboard";
+import RefProfile from "./pages/referral_partner/RefProfile";
 
 const router = createBrowserRouter([
   {
@@ -60,7 +60,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/restaurant_manager",
-    element: <AdminDashboard />,
+    element: <AdminDashboard role={"restaurant_manager"} />,
     children: [
       {
         path: "",
@@ -123,11 +123,14 @@ const router = createBrowserRouter([
   },
   {
     path: "/referral_partner",
-    element: <RPLayout/>,
+    element: <RPLayout role={"referral_partner"} />,
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
-      { path: "dashboard", element: <refDashboard/> },
-     
+      { path: "dashboard", element: <RefDashboard /> },
+      { path: "profile", element: <RefProfile /> },
+      // { path: "restaurants", element: <refDashboard /> },
+
+
     ],
   }
 ]);

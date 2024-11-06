@@ -85,7 +85,8 @@ function Navbar() {
               }`}
             onClick={() => {
               handleNavItemClick("signin");
-              dispatch(addRole("restaurant_manager"))
+              dispatch(addRole("restaurant_manager"));
+              window.localStorage.setItem("role", "restaurant_manager");
               navigate("/signin")
             }}
           >
@@ -96,6 +97,7 @@ function Navbar() {
             onClick={() => {
               handleClick();
               dispatch(addRole("referral_partner"));
+              window.localStorage.setItem("role", "referral_partner");
             }}
           >
             <a
@@ -120,7 +122,8 @@ function Navbar() {
           rel="noopener noreferrer"
           className="font-bold text-md xl:text-lg flex items-center text-teal-500 hover:cursor-pointer"
           onClick={() => {
-            dispatch(addRole("restaurant_manager"))
+            dispatch(addRole("restaurant_manager"));
+            window.localStorage.setItem("role", "restaurant_manager");
             navigate("/signin")
           }}
         >
@@ -131,6 +134,7 @@ function Navbar() {
           onClick={() => {
             handleClick();
             dispatch(addRole("referral_partner"));
+            window.localStorage.setItem("role", "referral_partner");
           }}
         >
           <a className="font-bold text-md xl:text-lg flex items-center text-teal-500 p-2">

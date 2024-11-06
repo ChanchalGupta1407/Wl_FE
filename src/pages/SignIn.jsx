@@ -44,9 +44,7 @@ const SignIn = () => {
         } else {
           navigate("/restaurant_manager");
         }
-      } else {
-        console.log("Invalid role");
-      }
+      } 
     } else {
       const errorMessage =
         resultAction.payload?.message || "An error occurred. Please try again.";
@@ -121,7 +119,7 @@ const SignIn = () => {
           className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer "
           onClick={handleClick}
         >
-          <span> Go To Home</span>
+          Go To Home
         </p>
       </div>
       <ToastContainer />

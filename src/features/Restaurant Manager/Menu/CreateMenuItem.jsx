@@ -46,7 +46,7 @@ function CreateMenuItem() {
 
   return (
     <div>
-      <button onClick={() => navigate(-1)} className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold text-white text-lg bg-[#20B08E] rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2">
+      <button onClick={() => navigate(-1)} className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold text-white text-lg background rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2">
             <FaBackward /> Back
       </button>
       <div className="flex items-center justify-center min-h-[90vh] bg-[#FFFFFF]">
@@ -96,7 +96,7 @@ function CreateMenuItem() {
                   required
                 />
               </div>
-              <button type="submit" className="w-full bg-[#20B08E] text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200">
+              <button type="submit" className="w-full background text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200">
                 Add New Item
               </button>
             </form>

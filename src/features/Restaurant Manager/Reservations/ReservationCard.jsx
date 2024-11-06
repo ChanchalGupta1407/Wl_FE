@@ -37,9 +37,15 @@ const ReservationCard = ({ reservation }) => {
                 {formattedMonth}
               </div>
             </div>
-            <div className={`flex justify-center -mt-2 font-bold lg:ml-[13px] ml-[30px] ${
-    status === 'PENDING' ? 'text-yellow-500' : status === 'ACCEPTED' ? 'text-green-500' : 'text-red-500'
-  }`}>
+            <div
+              className={`flex justify-center -mt-2 font-bold lg:ml-[13px] ml-[30px] ${
+                status === "PENDING"
+                  ? "text-yellow-500"
+                  : status === "ACCEPTED"
+                  ? "text-green-500"
+                  : "text-red-500"
+              }`}
+            >
               {status}
             </div>
           </div>

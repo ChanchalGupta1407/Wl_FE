@@ -79,16 +79,12 @@ const AmenitiesManagement = () => {
 
     if (restaurantDetails?.owner?.isNewUser) {
       navigate("/restaurant_manager/space");
-
     } else setShowAlert(true);
-
   };
 
   const handleBackClick = () => {
     navigate("/restaurant_manager/profile");
   };
-
-
 
   const amenities = masterData?.data;
   const updatedAmenities = [];
@@ -113,15 +109,16 @@ const AmenitiesManagement = () => {
   }, [showAlert]);
 
   if (isLoading || !restaurantDetails) {
-    const loading = <div className="h-screen w-full flex justify-center items-center">
-      <div>
-        <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
+    const loading = (
+      <div className="h-screen w-full flex justify-center items-center">
+        <div>
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
+        </div>
       </div>
-    </div>;
+    );
 
     return loading;
   }
-
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
@@ -131,14 +128,16 @@ const AmenitiesManagement = () => {
         </h2>
       </div>
       <div className="my-4 mx-6">
-        {restaurantDetails?.owner?.isNewUser && <div>
-          <button
-            className="text-lg text-[#20B08E] hover:underline font-semibold"
-            onClick={handleBackClick}
-          >
-            {"< "} Back
-          </button>
-        </div>}
+        {restaurantDetails?.owner?.isNewUser && (
+          <div>
+            <button
+              className="text-lg text hover:underline font-semibold"
+              onClick={handleBackClick}
+            >
+              {"< "} Back
+            </button>
+          </div>
+        )}
         <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
           {updatedAmenities &&
             updatedAmenities.map((amenity) => (

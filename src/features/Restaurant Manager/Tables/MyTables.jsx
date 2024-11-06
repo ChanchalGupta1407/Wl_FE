@@ -39,11 +39,7 @@ const theme = createTheme();
 
 export function TableDemo() {
   const theme = useTheme();
-  const {
-    data: tableData,
-    refetch,
-    isLoading
-  } = useGetTablesQuery();
+  const { data: tableData, refetch, isLoading } = useGetTablesQuery();
   const [saveTables] = useSaveTablesMutation();
   const [editTable] = useEditTableMutation();
   const [deleteTable] = useDeleteTableMutation();
@@ -302,7 +298,6 @@ export function TableDemo() {
     setDeleteIndex(null);
   };
 
-
   return (
     <>
       {isLoading ? (
@@ -329,9 +324,9 @@ export function TableDemo() {
             <div>
               <Button
                 onClick={handleAdd}
-                className="text-lg font-semibold text-teal-500 flex items-center space-x-2"
+                className="text-lg font-semibold text flex items-center space-x-2"
               >
-                <AddBoxIcon className="text-teal-500" />
+                <AddBoxIcon className="text-color" />
                 <span>Add Table</span>
               </Button>
               {rows.length > 0 && (
@@ -351,16 +346,16 @@ export function TableDemo() {
             </div>
             <Button
               onClick={handleEdit}
-              className="text-lg font-semibold text-teal-500 flex items-center space-x-2"
+              className="text-lg font-semibold text flex items-center space-x-2"
             >
-              <CreateIcon className="text-teal-500" />
+              <CreateIcon className="text-color" />
               <span>Edit</span>
             </Button>
           </div>
 
           <Table className="w-full bg-gray-100 rounded-lg shadow-md overflow-hidden">
             <TableHead>
-              <TableRow className="bg-teal-500 text-white">
+              <TableRow className="background text-white">
                 <TableCell
                   align="center"
                   className="text-white font-semibold p-4"

@@ -211,8 +211,7 @@ const Profile = () => {
   };
 
   const dateFormatter = (dateString) => {
-
-    const formattedDate = dateString.split('T')[0];
+    const formattedDate = dateString.split("T")[0];
     return formattedDate;
   };
 
@@ -226,11 +225,10 @@ const Profile = () => {
     let isoString = date.toISOString();
 
     // Split the string by 'T' and return the first part
-    let formattedDate = isoString.split('T')[0];
+    let formattedDate = isoString.split("T")[0];
 
     return formattedDate;
-  }
-
+  };
 
   let images = restaurantStoreData.images;
 
@@ -321,7 +319,11 @@ const Profile = () => {
                   <input
                     type="date"
                     name="date"
-                    value={restaurantData?.date ? dateFormatter(restaurantData?.date) : currentDate()}
+                    value={
+                      restaurantData?.date
+                        ? dateFormatter(restaurantData?.date)
+                        : currentDate()
+                    }
                     onChange={handleDateChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"

@@ -96,7 +96,6 @@ const Register = () => {
     }
   };
 
-
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
       navigate("/restaurant_manager");
@@ -106,12 +105,7 @@ const Register = () => {
   return (
     <div className="relative flex items-center justify-center   min-h-screen">
       {/* Blurred Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center blur-sm "
-        style={{
-          backgroundImage: "linear-gradient(to bottom, #20B08E, #A2CBBC)",
-        }}
-      ></div>
+      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm "></div>
 
       {/* Form Container */}
       <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
@@ -170,20 +164,25 @@ const Register = () => {
               required
             />
           </div>
-          {role === "restaurant_manager" && <div>
-            <label htmlFor="restaurant_name" className="block text-m font-bold">
-              Entity Name
-            </label>
-            <input
-              type="text"
-              placeholder="Restaurant Name"
-              name="restaurant_name"
-              value={formData.restaurant_name}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>}
+          {role === "restaurant_manager" && (
+            <div>
+              <label
+                htmlFor="restaurant_name"
+                className="block text-m font-bold"
+              >
+                Entity Name
+              </label>
+              <input
+                type="text"
+                placeholder="Restaurant Name"
+                name="restaurant_name"
+                value={formData.restaurant_name}
+                onChange={onChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                required
+              />
+            </div>
+          )}
           <div>
             <label htmlFor="address" className="block text-m font-bold">
               Address
@@ -220,37 +219,25 @@ const Register = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-teal-400 text-white py-2 rounded-lg text-lg font-semibold hover:bg-teal-500 transition duration-200"
+            className="w-full button text-white py-2 rounded-lg text-lg font-semibold  transition duration-200"
           >
             {loading ? "Registering..." : "Register"}
           </button>
         </form>
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
-          {/* <a
-            href="/signin"
-            className="text-teal-500 hover:underline hover:text-teal-400"
-          >
-            Sign In
-          </a> */}
           <span
-            className="text-teal-500 hover:underline cursor-pointer hover:text-teal-400"
+            className="text-color hover:underline cursor-pointer "
             onClick={() => navigate("/signin")}
           >
             Sign In
           </span>
         </p>
         <p
-          className="mt-6 text-center text-m font-semibold hover:text-teal-400 hover:underline cursor-pointer text-teal-500"
+          className=" text-color mt-6 text-center text-m font-semibold  hover:underline cursor-pointer "
           onClick={handleClick}
         >
           <span> Go To Home</span>
-          {/* <a
-            href="/register"
-            className="text-teal-500 hover:underline hover:text-teal-400"
-          >
-            Sign Up
-          </a> */}
         </p>
       </div>
     </div>

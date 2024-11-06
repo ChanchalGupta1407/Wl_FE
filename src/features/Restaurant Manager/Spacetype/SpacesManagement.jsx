@@ -2,7 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import { addSpace, addAllSpaces, removeSpace } from "../../../../restaurantSlice";
+import {
+  addSpace,
+  addAllSpaces,
+  removeSpace,
+} from "../../../../restaurantSlice";
 import { useGetSpaceMasterDataQuery } from "../../../services/spaceTypes/apiSpaceTypes";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
@@ -11,7 +15,8 @@ const SpacesManagement = () => {
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spacesInStore = useSelector((store) => store.restaurantData.user.spacetypes) || [];
+  const spacesInStore =
+    useSelector((store) => store.restaurantData.user.spacetypes) || [];
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
 
   const { data: masterData, error, isLoading } = useGetSpaceMasterDataQuery();
@@ -35,9 +40,7 @@ const SpacesManagement = () => {
 
   let selectedSpacesSet = [];
   if (selectedSpaces) {
-    selectedSpacesSet = new Set(
-      selectedSpaces.map((space) => space._id)
-    );
+    selectedSpacesSet = new Set(selectedSpaces.map((space) => space._id));
   }
 
   const handleClickSpace = (space) => {
@@ -61,7 +64,7 @@ const SpacesManagement = () => {
     });
     const body = {
       spacetypes: spaceIds,
-      isNewUser: false
+      isNewUser: false,
     };
     // update in mongo
     updateRestaurantDetails(body);
@@ -77,11 +80,9 @@ const SpacesManagement = () => {
       setShowAlert(true);
       setTimeout(() => {
         setShowAlert(false);
-        navigate('/restaurant_manager/tableManagement');
+        navigate("/restaurant_manager/tableManagement");
       }, 4000);
     } else setShowAlert(true);
-
-
   };
 
   const handleBackClick = () => {
@@ -91,55 +92,69 @@ const SpacesManagement = () => {
   const spaces = masterData?.data;
   const updatedSpaces = [];
   // update selection flag in all spaces list
-  spaces && spaces.forEach((space) => {
-    if (selectedSpacesSet.has(space._id)) {
-      updatedSpaces.push({ ...space, selected: true });
-    } else {
-      updatedSpaces.push({ ...space, selected: false });
-    }
-  });
+  spaces &&
+    spaces.forEach((space) => {
+      if (selectedSpacesSet.has(space._id)) {
+        updatedSpaces.push({ ...space, selected: true });
+      } else {
+        updatedSpaces.push({ ...space, selected: false });
+      }
+    });
 
   if (isLoading || !restaurantDetails) {
-    const loading = <div className="h-screen w-full flex justify-center items-center">
-      <div>
-        <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
+    const loading = (
+      <div className="h-screen w-full flex justify-center items-center">
+        <div>
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
+        </div>
       </div>
-    </div>;
+    );
 
     return loading;
   }
 
   return (
     <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl  border-b-2 border-t-2 border-r-2 border-gray-400">
-        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">
+      <div className="sticky top-0 z-20 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 ">
+        <h2 className="text-3xl  text-black text-center font-bold pt-3 mb-4">
           Space Management
         </h2>
       </div>
       <div className="my-4 mx-6">
-        {restaurantDetails?.owner?.isNewUser && <div>
-          <button
-            className="text-lg text-[#20B08E] hover:underline font-semibold"
-            onClick={handleBackClick}
-          >
-            {" "}
-            {"< "} Back
-          </button>
-        </div>}
+        {restaurantDetails?.owner?.isNewUser && (
+          <div>
+            <button
+              className="text-lg text-color hover:underline font-semibold"
+              onClick={handleBackClick}
+            >
+              {" "}
+              {"< "} Back
+            </button>
+          </div>
+        )}
         <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
-          {updatedSpaces && updatedSpaces.map((space) => (
-            <AmenityAndSpaceCard
-              key={space.title}
-              isAmenitiesOrSpace="spaces"
-              img={space.logo}
-              title={space.title}
-              handleClickAmenityOrSpace={() => handleClickSpace(space)}
-              selected={space.selected || false}
-            />
-          ))}
+          {updatedSpaces &&
+            updatedSpaces.map((space) => (
+              <AmenityAndSpaceCard
+                key={space.title}
+                isAmenitiesOrSpace="spaces"
+                img={space.logo}
+                title={space.title}
+                handleClickAmenityOrSpace={() => handleClickSpace(space)}
+                selected={space.selected || false}
+              />
+            ))}
         </div>
-        {restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save and Next" navigationHandler={handleFinishClick} type={""} />}
-        {!restaurantDetails?.owner?.isNewUser && <SaveAndNextButton label="Save" navigationHandler={""} type={""} />}
+        {restaurantDetails?.owner?.isNewUser && (
+          <SaveAndNextButton
+            label="Save and Next"
+            navigationHandler={handleFinishClick}
+            type={""}
+          />
+        )}
+        {!restaurantDetails?.owner?.isNewUser && (
+          <SaveAndNextButton label="Save" navigationHandler={""} type={""} />
+        )}
       </div>
       {showAlert && (
         <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">

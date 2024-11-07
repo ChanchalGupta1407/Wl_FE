@@ -43,11 +43,11 @@ const RefDashboard = () => {
 
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 ">
+    <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
         <div className='p-2 sm:p-8'>
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">Welcome to Restaurant Dashboard</h2>
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">Welcome to the Dashboard</h2>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
@@ -57,7 +57,7 @@ const RefDashboard = () => {
                 <FcDatabase size="50px" />
               </div>
               <div>
-                <h3 className="text-gray-600 text-sm">Total Reservations </h3>
+                <h3 className="text-gray-600 text-sm">Total Referrals </h3>
                 <p className="text-2xl font-semibold">$12,345</p>
               </div>
             </div>
@@ -71,7 +71,7 @@ const RefDashboard = () => {
                 <FcAcceptDatabase size="50px" />
               </div>
               <div>
-                <h3 className="text-gray-600 text-sm">Approved Reservations </h3>
+                <h3 className="text-gray-600 text-sm">Approved Referrals </h3>
                 <p className="text-2xl font-semibold">234</p>
               </div>
             </div>
@@ -85,7 +85,7 @@ const RefDashboard = () => {
                 <FcDeleteDatabase size="50px" />
               </div>
               <div>
-                <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
+                <h3 className="text-gray-600 text-sm">Rejected Referrals</h3>
                 <p className="text-2xl font-semibold">12</p>
               </div>
             </div>

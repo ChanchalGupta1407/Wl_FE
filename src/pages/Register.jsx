@@ -188,38 +188,41 @@ const Register = () => {
             />
           </div>
           {role === "restaurant_manager" && (
-            <div>
-              <label
-                htmlFor="restaurant_name"
-                className="block text-m font-bold"
-              >
-                Entity Name
-              </label>
-              <input
-                type="text"
-                placeholder="Restaurant Name"
-                name="restaurant_name"
-                value={formData.restaurant_name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-              />
-            </div>
+            <>
+              <div>
+                <label
+                  htmlFor="restaurant_name"
+                  className="block text-m font-bold"
+                >
+                  Entity Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Restaurant Name"
+                  name="restaurant_name"
+                  value={formData.restaurant_name}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="address" className="block text-m font-bold">
+                  Address
+                </label>
+                <input
+                  type="text"
+                  placeholder="Address"
+                  name="address"
+                  value={formData.address}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+            </>
           )}
-          <div>
-            <label htmlFor="address" className="block text-m font-bold">
-              Address
-            </label>
-            <input
-              type="text"
-              placeholder="Address"
-              name="address"
-              value={formData.address}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>
+
           <div>
             <label htmlFor="contactNo" className="block text-m font-bold">
               Contact No.

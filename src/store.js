@@ -11,6 +11,7 @@ import authReducer from "../src/services/Restaurant Manager/auth/authSlice";
 import { amenityApi } from "./services/Restaurant Manager/amenity/apiAmenity";
 import { spaceTypeApi } from "./services/spaceTypes/apiSpaceTypes";
 import { tableManagementApi } from "./services/Restaurant Manager/Tables/apiTableManagement";
+import { currentUserApi } from "./services/Current User/apiCurrentUser";
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -21,7 +22,8 @@ const store = configureStore({
             .concat(tableApi.middleware)
             .concat(amenityApi.middleware)
             .concat(spaceTypeApi.middleware)
-            .concat(tableManagementApi.middleware),
+            .concat(tableManagementApi.middleware)
+            .concat(currentUserApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -33,6 +35,7 @@ const store = configureStore({
         [feedbackApi.reducerPath]: feedbackApi.reducer,
         [restaurantApi.reducerPath]: restaurantApi.reducer,
         [tableManagementApi.reducerPath]: tableManagementApi.reducer,
+        [currentUserApi.reducerPath]:currentUserApi.reducer,
         restaurantData: restaurantReducer,
     },
 });

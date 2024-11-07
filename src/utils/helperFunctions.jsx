@@ -13,6 +13,9 @@ export const getOneWeekAgoDate = () => {
 };
 
 export const handleLogout = () => {
+  // const reply = window.confirm("Are you sure you want to logout?");
+
+  // console.log(reply);
   if (window.confirm("Are you sure you want to logout?")) {
     localStorage.removeItem("token");
     localStorage.removeItem("User_Data");

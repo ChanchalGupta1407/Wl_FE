@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addUserData } from "../../../restaurantSlice";
 import { useGetRestaurantDetailsQuery, useUpdateRestaurantDetailsMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../components/SaveAndNextButton";
+import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
 
 const RefProfile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -15,7 +16,7 @@ const RefProfile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
+  const { data: userData, isLoading } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
@@ -24,12 +25,12 @@ const RefProfile = () => {
   }, [restaurantStoreData, navigate]);
 
   useEffect(() => {
-    if (fetchedResData) {
-      console.log(fetchedResData);
-      dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
-      setRestaurantData(fetchedResData.data);
+    if (userData) {
+      console.log("user Data", userData);
+      dispatch(addUserData(userData.data)); // updated store as soon as we get data
+      setRestaurantData(userData.data);
     }
-  }, [fetchedResData]);
+  }, [userData]);
 
   useEffect(() => {
     if (showAlert) {
@@ -146,107 +147,72 @@ const RefProfile = () => {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
-        <div className="p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
-              Your Profile
-            </h2>
-          </div>
-          <form onSubmit={handleNextClick}>
-            <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
-              <div className="space-y-5">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    name="restaurant_name"
-                    value={restaurantData?.owner?.name}
-                    onChange={handleNameChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Email
-                  </label>
-                  <input
-                    type="text"
-                    name="email"
-                    value={restaurantData?.email}
-                    onChange={handleEmailChange}
-                    onBlur={validateEmail}
-                    onFocus={() => handleFocus("email")}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                  {restaurantData.emailError && (
-                    <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
-                    >
-                      {restaurantData?.emailError}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="space-y-5">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Address
-                  </label>
-                  <input
-                    type="text"
-                    name="address"
-                    value={restaurantData?.address}
-                    onChange={handleAddressChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Contact No.
-                  </label>
-                  <input
-                    type="number"
-                    name="contact"
-                    value={restaurantData?.contact_no}
-                    onChange={handleContactChange}
-                    onBlur={validatePhoneNumber}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                  {restaurantData?.contactError && (
-                    <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
-                    >
-                      {restaurantData?.contactError}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-            <SaveAndNextButton
-              label="Save"
-              navigationHandler={""}
-              type={"submit"}
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200">
+      <div className="bg-white shadow-xl rounded-lg w-full max-w-lg p-6 md:p-8 mx-4">
+        <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
+
+        <form onSubmit={handleNextClick} className="space-y-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-600">Name</label>
+            <input
+              type="text"
+              name="restaurant_name"
+              value={restaurantData?.owner?.name}
+              onChange={handleNameChange}
+              required
+              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
-          </form>
-        </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={restaurantData?.email}
+              onChange={handleEmailChange}
+              onBlur={validateEmail}
+              required
+              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+            />
+            {restaurantData.emailError && (
+              <p className="text-red-500 text-sm mt-1">{restaurantData.emailError}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600">Contact No.</label>
+            <input
+              type="number"
+              name="contact"
+              value={restaurantData?.contact_no}
+              onChange={handleContactChange}
+              onBlur={validatePhoneNumber}
+              required
+              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+            />
+            {restaurantData.contactError && (
+              <p className="text-red-500 text-sm mt-1">{restaurantData.contactError}</p>
+            )}
+          </div>
+
+          <SaveAndNextButton
+            label="Save"
+            navigationHandler={""}
+            type="submit"
+            className="w-full bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+          />
+        </form>
+
         {showAlert && (
-          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-            Your changes have been updated !
+          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
+            Your changes have been updated!
           </div>
         )}
       </div>
     </div>
   );
+
 };
 
 export default RefProfile;

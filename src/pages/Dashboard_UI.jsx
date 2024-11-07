@@ -53,8 +53,8 @@ function Dashboard_UI() {
 
   useEffect(() => {
     if (fetchedResData) {
-      dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
-      dispatch(addAmenities(fetchedResData.data.amenities));
+      dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
+      dispatch(addAmenities(fetchedResData?.data?.amenities));
     }
   }, [fetchedResData]);
 

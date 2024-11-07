@@ -9,10 +9,13 @@ import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
+import { useDispatch } from "react-redux";
+import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../../restaurantSlice";
+import { PiListStarBold } from "react-icons/pi";
 
 const Sidebar = ({ open, setOpen, role }) => {
   const location = useLocation();
-  console.log(role);
+  const dispatch = useDispatch();
 
   const restaurantManagerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
@@ -68,10 +71,10 @@ const Sidebar = ({ open, setOpen, role }) => {
       path: "/referral_partner/profile",
     },
     {
-      title: "My Restaurants",
-      icon: <IoCalendarSharp />,
+      title: "My Referrals",
+      icon: <PiListStarBold />,
       gap: true,
-      path: "/referral_partner/restaurants",
+      path: "/referral_partner/referrals",
     },
   ];
 
@@ -114,8 +117,23 @@ const Sidebar = ({ open, setOpen, role }) => {
     const expiry = localStorage.getItem("expiry");
     if (now.getTime() > expiry) {
       handleTimeOut();
+
+      // remove user data from the redux store
+      dispatch(clearUserData());
+      dispatch(clearAllAmenities());
+      dispatch(clearAllSpaceTypes());
+
     }
   });
+
+  const logoutClick = () => {
+    handleLogout();
+
+    // remove user data from the redux store
+    dispatch(clearUserData());
+    dispatch(clearAllAmenities());
+    dispatch(clearAllSpaceTypes());
+  }
 
   return (
     <div
@@ -201,7 +219,7 @@ const Sidebar = ({ open, setOpen, role }) => {
             <NavLink
               to={Menu.path}
               key={index}
-              onClick={handleLogout}
+              onClick={logoutClick}
               className={() =>
                 `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } `

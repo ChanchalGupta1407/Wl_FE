@@ -1,7 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-
-const baseUrl='https://restaurant-be.workleisure.in/api';
-// const baseUrl='http://localhost:3000';
+import { baseUrl } from '../../utils/Constant';
 
 export const reservationApi = createApi({
     reducerPath: 'reservations',

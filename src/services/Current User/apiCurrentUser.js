@@ -1,0 +1,14 @@
+import { createApi } from "@reduxjs/toolkit/query/react"
+import { baseQueryWithAuth } from "../../utils/baseQueryWithAuth";
+
+export const currentUserApi = createApi({
+  reducerPath: "user",
+  baseQuery: baseQueryWithAuth,
+  endpoints: (builder) => ({
+    getCurrentUserDetails: builder.query({
+    query: () => "user/details"
+    }) 
+  })
+})
+
+export const {useGetCurrentUserDetailsQuery} = currentUserApi;

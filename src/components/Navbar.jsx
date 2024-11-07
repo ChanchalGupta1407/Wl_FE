@@ -129,12 +129,8 @@ function Navbar() {
           className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
-<<<<<<< HEAD
             window.localStorage.setItem("role", "restaurant_manager");
             navigate("/signin")
-=======
-            navigate("/signin");
->>>>>>> origin/main
           }}
         >
           Sign In

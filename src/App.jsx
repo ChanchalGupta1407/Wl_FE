@@ -32,6 +32,7 @@ import "./styles/_theme.scss";
 import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RefDashboard";
 import RefProfile from "./pages/referral_partner/RefProfile";
+import Referrals from "./pages/referral_partner/Referrals";
 
 const router = createBrowserRouter([
   {
@@ -128,7 +129,7 @@ const router = createBrowserRouter([
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },
       { path: "profile", element: <RefProfile /> },
-      // { path: "restaurants", element: <refDashboard /> },
+      { path: "referrals", element: <Referrals /> },
 
 
     ],

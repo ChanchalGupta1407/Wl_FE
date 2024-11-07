@@ -39,10 +39,10 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
-      setRestaurantData(fetchedResData.data);
-      dispatch(addAmenities(fetchedResData.data.amenities));
-      setNoImages(fetchedResData.data.images.length > 0 ? false : true);
+      dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
+      setRestaurantData(fetchedResData?.data);
+      dispatch(addAmenities(fetchedResData?.data?.amenities));
+      setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
   }, [fetchedResData]);
 
@@ -192,6 +192,7 @@ const Profile = () => {
         status: restaurantStoreData.status,
         date: restaurantStoreData.date,
         images: restaurantStoreData.images,
+        contact_no: restaurantStoreData.contact_no
       };
 
       const response = await updateRestaurantDetails(body);
@@ -304,9 +305,8 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -359,9 +359,8 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.contactError}
                     </p>

@@ -153,7 +153,7 @@ const SpacesManagement = () => {
           />
         )}
         {!restaurantDetails?.owner?.isNewUser && (
-          <SaveAndNextButton label="Save" navigationHandler={""} type={""} />
+          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} type={""} />
         )}
       </div>
       {showAlert && (

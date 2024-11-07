@@ -44,7 +44,9 @@ const SignIn = () => {
         } else {
           navigate("/restaurant_manager");
         }
-      } 
+      } else if (resultAction?.payload?.user?.role === "referral_partner") {
+        navigate("/referral_partner")
+      } else alert("Invalid role");
     } else {
       const errorMessage =
         resultAction.payload?.message || "An error occurred. Please try again.";

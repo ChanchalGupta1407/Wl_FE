@@ -46,6 +46,21 @@ const restaurantSlice = createSlice({
       const updatedData = Object.assign({}, state.user, action.payload);
       state.user = updatedData;
     },
+    clearUserData: (state) => {
+      state.user = {
+        email: "",
+        name: "",
+        address: "",
+        opening_time: "",
+        closing_time: "",
+        status: "",
+        date: new Date().toISOString().split("T")[0],
+        emailError: "",
+        contactError: "",
+        images: [],
+      };
+      state.role = "";
+    },
     addUserImages: (state, action) => {
       state.user.images = [...state.user.images, action.payload];
     },
@@ -59,7 +74,13 @@ const restaurantSlice = createSlice({
     },
     removeRole: (state, action) => {
       state.role = "";
-    }
+    },
+    clearAllAmenities: (state) => {
+      state.amenities = [];
+    },
+    clearAllSpaceTypes: (state) => {
+      state.spaceTypes = [];
+    },
   },
 });
 
@@ -75,5 +96,8 @@ export const {
   addUserImages,
   removeUserImage,
   addRole,
-  removeRole
+  removeRole,
+  clearUserData,
+  clearAllAmenities,
+  clearAllSpaceTypes
 } = restaurantSlice.actions;

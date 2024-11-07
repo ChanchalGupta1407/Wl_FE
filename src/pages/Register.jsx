@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
+import { addRole } from "../../restaurantSlice";
 const Register = () => {
   const role = useSelector((store) => store.restaurantData.role);
 
@@ -18,11 +19,31 @@ const Register = () => {
     role: role,
     emailError: "",
     contactError: "",
+    contact_no: ""
   });
+
+  let formReqBody = {};
+
+  useEffect(() => {
+    formReqBody = {
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+      restaurant_name: formData.restaurant_name,
+      address: formData.address,
+      status: formData.status,
+      role: formData.role,
+      contact_no: formData.contact_no
+    }
+  }, [formData]);
 
   const handleClick = () => {
     navigate("/");
   };
+
+  useEffect(() => {
+    dispatch(addRole(window.localStorage.getItem("role")));
+  }, [])
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -33,21 +54,14 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    dispatch(register(formData))
+    dispatch(register(formReqBody))
       .unwrap()
       .then(() => {
         navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
-        console.error(err);
+        alert("Oops! Something went wrong during sign-up. Please try again in a few moments.")
       });
-    // try {
-    //     await axios.post('auth/register', formData);
-    //     navigate('/signin');
-    // } catch (err) {
-    //     console.error(err);
-    //     alert('Registration failed');
-    // }
   };
 
   const handleContactChange = (e) => {
@@ -165,38 +179,41 @@ const Register = () => {
             />
           </div>
           {role === "restaurant_manager" && (
-            <div>
-              <label
-                htmlFor="restaurant_name"
-                className="block text-m font-bold"
-              >
-                Entity Name
-              </label>
-              <input
-                type="text"
-                placeholder="Restaurant Name"
-                name="restaurant_name"
-                value={formData.restaurant_name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-              />
-            </div>
+            <>
+              <div>
+                <label
+                  htmlFor="restaurant_name"
+                  className="block text-m font-bold"
+                >
+                  Entity Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Restaurant Name"
+                  name="restaurant_name"
+                  value={formData.restaurant_name}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="address" className="block text-m font-bold">
+                  Address
+                </label>
+                <input
+                  type="text"
+                  placeholder="Address"
+                  name="address"
+                  value={formData.address}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+            </>
           )}
-          <div>
-            <label htmlFor="address" className="block text-m font-bold">
-              Address
-            </label>
-            <input
-              type="text"
-              placeholder="Address"
-              name="address"
-              value={formData.address}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>
+
           <div>
             <label htmlFor="contactNo" className="block text-m font-bold">
               Contact No.

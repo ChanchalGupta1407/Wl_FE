@@ -45,9 +45,8 @@ function Navbar() {
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${
-        isScrolled ? "bg-white z-20" : "bg-transparent z-20"
-      }`}
+      className={`flex justify-between items-center px-2 md:px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${isScrolled ? "bg-white z-20" : "bg-transparent z-20"
+        }`}
     >
       <img
         className="h-[8vh] sm:h-[8vh] md:h-[8vh] lg:h-[10vh] xl:h-[10vh] 2xl:h-[10vh] md:ml-0 md:scale-150"
@@ -60,38 +59,35 @@ function Navbar() {
         </button>
       </div>
       <div
-        className={`fixed top-0 left-0 h-full w-64 bg-black opacity-85 transition-transform transform ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
-        } md:hidden`}
+        className={`fixed top-0 left-0 h-full w-64 bg-black opacity-85 transition-transform transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+          } md:hidden`}
       >
         <nav className="flex flex-col p-4">
           <a
             href="#about"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "about" ? "text-color" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "about" ? "text-color" : "text-white"
+              }`}
             onClick={() => handleNavItemClick("about")}
           >
             About Us
           </a>
           <a
             href="#footer"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "footer" ? "text-color" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "footer" ? "text-color" : "text-white"
+              }`}
             onClick={() => handleNavItemClick("footer")}
           >
             Contact Us
           </a>
           <a
             rel="noopener noreferrer"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "signin" ? "text-color" : "text-white"
-            }`}
+            className={`font-bold text-lg p-2 ${activeNavItem === "signin" ? "text-color" : "text-white"
+              }`}
             onClick={() => {
               handleNavItemClick("signin");
               dispatch(addRole("restaurant_manager"));
-              navigate("/signin");
+              window.localStorage.setItem("role", "restaurant_manager");
+              navigate("/signin")
             }}
           >
             Sign In
@@ -101,12 +97,12 @@ function Navbar() {
             onClick={() => {
               handleClick();
               dispatch(addRole("referral_partner"));
+              window.localStorage.setItem("role", "referral_partner");
             }}
           >
             <a
-              className={`font-bold text-lg flex items-center ${
-                activeNavItem === "referral" ? "text-color" : "text-white"
-              }`}
+              className={`font-bold text-lg flex items-center ${activeNavItem === "referral" ? "text-color" : "text-white"
+                }`}
               onClick={() => handleNavItemClick("referral")}
             >
               Referral Partner
@@ -133,7 +129,8 @@ function Navbar() {
           className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
-            navigate("/signin");
+            window.localStorage.setItem("role", "restaurant_manager");
+            navigate("/signin")
           }}
         >
           Sign In
@@ -143,6 +140,7 @@ function Navbar() {
           onClick={() => {
             handleClick();
             dispatch(addRole("referral_partner"));
+            window.localStorage.setItem("role", "referral_partner");
           }}
         >
           <a className="font-bold text-md xl:text-lg flex items-center text-color p-2">

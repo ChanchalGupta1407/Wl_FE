@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 const SaveAndNextButton = ({ label, type, navigationHandler }) => {
   return (
-    <div className="flex justify-end lg:mr-28 mt-4">
+    <div className="flex justify-end mt-4">
       <button
         type={type}
         onClick={navigationHandler}

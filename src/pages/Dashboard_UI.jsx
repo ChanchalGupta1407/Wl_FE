@@ -36,6 +36,7 @@ ChartJS.register(
   Legend,
   PointElement // Register PointElement for handling point elements
 );
+
 function Dashboard_UI() {
 
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -52,8 +53,8 @@ function Dashboard_UI() {
 
   useEffect(() => {
     if (fetchedResData) {
-      dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
-      dispatch(addAmenities(fetchedResData.data.amenities));
+      dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
+      dispatch(addAmenities(fetchedResData?.data?.amenities));
     }
   }, [fetchedResData]);
 

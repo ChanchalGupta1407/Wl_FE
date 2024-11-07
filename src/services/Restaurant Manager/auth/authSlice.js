@@ -23,7 +23,7 @@ export const register = createAsyncThunk(
       const response = await axios.post("auth/register", registrationData);
       return response.data;
     } catch (error) {
-      return thunkAPI.rejectWithValue(error.response.data);
+      return thunkAPI.rejectWithValue(error);
     }
   }
 );

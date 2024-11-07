@@ -7,7 +7,6 @@ import {
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import SignIn from "./pages/SignIn";
-import AdminDashboard from "./pages/AdminDashboard";
 import AboutUs from "./pages/AboutUs";
 import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
 import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
@@ -29,8 +28,11 @@ import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
 import "./styles/_theme.scss";
-
-
+import RPLayout from "./pages/ReferralPartnerLayout";
+import RefDashboard from "./pages/referral_partner/RefDashboard";
+import RefProfile from "./pages/referral_partner/RefProfile";
+import Referrals from "./pages/referral_partner/Referrals";
+import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 
 const router = createBrowserRouter([
   {
@@ -59,7 +61,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/restaurant_manager",
-    element: <AdminDashboard />,
+    element: <RestaurantManagerLayout role={"restaurant_manager"} />,
     children: [
       {
         path: "",
@@ -120,6 +122,18 @@ const router = createBrowserRouter([
       { path: "restaurants", element: <AdminPortalRestaurant /> },
     ],
   },
+  {
+    path: "/referral_partner",
+    element: <RPLayout role={"referral_partner"} />,
+    children: [
+      { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
+      { path: "dashboard", element: <RefDashboard /> },
+      { path: "profile", element: <RefProfile /> },
+      { path: "referrals", element: <Referrals /> },
+
+
+    ],
+  }
 ]);
 
 export default function App() {

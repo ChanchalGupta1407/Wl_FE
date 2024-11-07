@@ -26,7 +26,6 @@ const RefDashboard = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      console.log(fetchedResData);
       dispatch(addUserData(fetchedResData.data)); // updated store as soon as we get data
     }
   }, [fetchedResData]);

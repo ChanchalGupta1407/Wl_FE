@@ -5,9 +5,9 @@ import { useNavigate } from "react-router-dom";
 const ComingSoon = () => {
   const navigate = useNavigate();
   const role = useSelector((store) => store.restaurantData.role);
-  console.log(role);
   const handleClick = () => {
-    // navigate("/");
+    // for testing; later to be modified
+    // navigate("/"); 
     navigate("/register")
   };
 

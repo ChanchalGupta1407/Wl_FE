@@ -6,7 +6,6 @@ import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../../restaurantSlice";
 const Register = () => {
   const role = useSelector((store) => store.restaurantData.role);
-  // console.log(">>>> checking role: ", role);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -55,7 +54,6 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    console.log(formReqBody);
     dispatch(register(formReqBody))
       .unwrap()
       .then(() => {
@@ -64,13 +62,6 @@ const Register = () => {
       .catch((err) => {
         alert("Oops! Something went wrong during sign-up. Please try again in a few moments.")
       });
-    // try {
-    //     await axios.post('auth/register', formData);
-    //     navigate('/signin');
-    // } catch (err) {
-    //     console.error(err);
-    //     alert('Registration failed');
-    // }
   };
 
   const handleContactChange = (e) => {

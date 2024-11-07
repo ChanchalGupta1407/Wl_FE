@@ -112,27 +112,25 @@ const Sidebar = ({ open, setOpen, role }) => {
     { title: "Logout", icon: <CiLogout />, gap: true, path: "/" },
   ];
 
+  const clearUserDataFromRedux = () => {
+    // remove user data from the redux store
+    dispatch(clearUserData());
+    dispatch(clearAllAmenities());
+    dispatch(clearAllSpaceTypes());
+  }
+
   useEffect(() => {
     const now = new Date();
     const expiry = localStorage.getItem("expiry");
     if (now.getTime() > expiry) {
       handleTimeOut();
-
-      // remove user data from the redux store
-      dispatch(clearUserData());
-      dispatch(clearAllAmenities());
-      dispatch(clearAllSpaceTypes());
-
+      clearUserDataFromRedux();
     }
   });
 
   const logoutClick = () => {
     handleLogout();
-
-    // remove user data from the redux store
-    dispatch(clearUserData());
-    dispatch(clearAllAmenities());
-    dispatch(clearAllSpaceTypes());
+    clearUserDataFromRedux();
   }
 
   return (

@@ -26,7 +26,6 @@ const RefProfile = () => {
 
   useEffect(() => {
     if (userData) {
-      console.log("user Data", userData);
       dispatch(addUserData(userData.data)); // updated store as soon as we get data
       setRestaurantData(userData.data);
     }

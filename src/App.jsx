@@ -7,7 +7,6 @@ import {
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import SignIn from "./pages/SignIn";
-import AdminDashboard from "./pages/AdminDashboard";
 import AboutUs from "./pages/AboutUs";
 import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
 import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
@@ -33,6 +32,7 @@ import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RefDashboard";
 import RefProfile from "./pages/referral_partner/RefProfile";
 import Referrals from "./pages/referral_partner/Referrals";
+import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 
 const router = createBrowserRouter([
   {
@@ -61,7 +61,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/restaurant_manager",
-    element: <AdminDashboard role={"restaurant_manager"} />,
+    element: <RestaurantManagerLayout role={"restaurant_manager"} />,
     children: [
       {
         path: "",

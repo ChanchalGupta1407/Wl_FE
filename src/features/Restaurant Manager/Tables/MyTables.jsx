@@ -212,13 +212,13 @@ export function TableDemo() {
     }
 
     const updatedRows = rows.map((row, i) =>
-      i === index ? { ...row, [name]: value } : row
+      i === index ? { ...row, [name]: value.toUpperCase() } : row
     );
     setRows(updatedRows);
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>
-        i === newTableIndex ? { ...table, [name]: value } : table
+        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table
       );
       setNewTables(updatedNewTables);
     }

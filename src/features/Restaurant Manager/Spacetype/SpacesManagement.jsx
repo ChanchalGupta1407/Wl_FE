@@ -6,7 +6,7 @@ import {
   addSpace,
   addAllSpaces,
   removeSpace,
-} from "../../../../restaurantSlice";
+} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useGetSpaceMasterDataQuery } from "../../../services/spaceTypes/apiSpaceTypes";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";

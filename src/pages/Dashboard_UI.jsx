@@ -24,7 +24,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { addAmenities, addUserData } from "../../restaurantSlice";
+import { addAmenities, addUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 
 ChartJS.register(
   CategoryScale,

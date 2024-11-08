@@ -6,7 +6,7 @@ import {
   addAmenities,
   addAmenity,
   removeAmenity,
-} from "../../../../restaurantSlice";
+} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";

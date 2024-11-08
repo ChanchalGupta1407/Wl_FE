@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 // import { addAmenities, addUserData } from "../../restaurantSlice";
 import { useGetRestaurantDetailsQuery } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { addUserData } from "../../../restaurantSlice";
+import { addUserData } from "../../services/Restaurant Manager/Restaurants/restaurantSlice";
 
 const RefDashboard = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);

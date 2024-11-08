@@ -4,14 +4,14 @@ import restaurantsReducer from './features/Admin Portal/Audit/RestaurantAdminSli
 import { reservationApi } from "./services/Restaurant Manager/Reservations/apiReservation";
 import { tableApi } from "./services/Restaurant Manager/Tables/apiTables";
 import { feedbackApi } from "./services/Restaurant Manager/Feedbacks/apiFeedback";
-import restaurantSlice from "../restaurantSlice";
-import restaurantReducer from "../restaurantSlice";
+import restaurantReducer from "./../src/services/Restaurant Manager/Restaurants/restaurantSlice"
 import { restaurantApi } from "./services/Restaurant Manager/Restaurants/apiRestaurant";
 import authReducer from "../src/services/Restaurant Manager/auth/authSlice";
 import { amenityApi } from "./services/Restaurant Manager/amenity/apiAmenity";
 import { spaceTypeApi } from "./services/spaceTypes/apiSpaceTypes";
 import { tableManagementApi } from "./services/Restaurant Manager/Tables/apiTableManagement";
 import { currentUserApi } from "./services/Current User/apiCurrentUser";
+import currentUserReducer from "./services/Current User/currentUserSlice"
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -37,6 +37,7 @@ const store = configureStore({
         [tableManagementApi.reducerPath]: tableManagementApi.reducer,
         [currentUserApi.reducerPath]:currentUserApi.reducer,
         restaurantData: restaurantReducer,
+        currentUserData: currentUserReducer
     },
 });
 

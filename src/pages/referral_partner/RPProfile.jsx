@@ -1,35 +1,35 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { addUserData } from "../../../restaurantSlice";
-import { useGetRestaurantDetailsQuery, useUpdateRestaurantDetailsMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { addUserData } from "../../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { useUpdateRestaurantDetailsMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../components/SaveAndNextButton";
 import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
+import { addCurrentUser } from "../../services/Current User/currentUserSlice";
 
 const RefProfile = () => {
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
-  const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
+  const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
+  const [userData, setUserData] = useState(userStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
   const [showAlert, setShowAlert] = useState(false);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: userData, isLoading } = useGetCurrentUserDetailsQuery();
+  const { data: fetchedUserData, isLoading } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+    if (!userStoreData || !window.localStorage.getItem("token")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [userStoreData, navigate]);
 
   useEffect(() => {
-    if (userData) {
-      dispatch(addUserData(userData.data)); // updated store as soon as we get data
-      setRestaurantData(userData.data);
+    if (fetchedUserData) {
+      dispatch(addCurrentUser(fetchedUserData?.data?.user)); // updated store as soon as we get data
+      setUserData(fetchedUserData?.data?.user);
     }
-  }, [userData]);
+  }, [fetchedUserData]);
 
   useEffect(() => {
     if (showAlert) {
@@ -41,34 +41,28 @@ const RefProfile = () => {
   }, [showAlert]);
 
   useEffect(() => {
-    if (restaurantStoreData) {
+    if (userStoreData) {
       window.localStorage.setItem(
         "User_Data",
-        JSON.stringify(restaurantStoreData)
+        JSON.stringify(userStoreData)
       ); // save in local storage
     }
-  }, [restaurantStoreData]);
+  }, [userStoreData]);
 
   useEffect(() => {
-    dispatch(addUserData(restaurantData)); // updated store as soon as we get data
-  }, [restaurantData]);
+    dispatch(addCurrentUser(userData)); // updated store as soon as we get data
+  }, [userData]);
 
   const handleNameChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setUserData({
+      ...userData,
       name: e.target.value,
     });
   };
-  const handleAddressChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
-      address: e.target.value,
-    });
-  };
-
+ 
   const handleContactChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setUserData({
+      ...userData,
       contact_no: e.target.value,
       contactError: "",
     });
@@ -77,8 +71,8 @@ const RefProfile = () => {
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
     const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(restaurantData.contact_no)) {
-      setRestaurantData((prevData) => ({
+    if (!contactPattern.test(userData.contact_no)) {
+      setUserData((prevData) => ({
         ...prevData,
         contactError: "Please enter a valid mobile number",
       }));
@@ -86,8 +80,8 @@ const RefProfile = () => {
   };
 
   const handleEmailChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setUserData({
+      ...userData,
       email: e.target.value,
       emailError: "",
     });
@@ -96,8 +90,8 @@ const RefProfile = () => {
   const validateEmail = () => {
     setErrorVibrate(false);
     const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(restaurantData.email)) {
-      setRestaurantData((prevData) => ({
+    if (!emailRegex.test(userData.email)) {
+      setUserData((prevData) => ({
         ...prevData,
         emailError: "Please enter a valid email address",
       }));
@@ -105,33 +99,31 @@ const RefProfile = () => {
   };
 
 
-  const handleNextClick = async (e) => {
-    e.preventDefault();
-    if (!restaurantData.emailError && !restaurantData.contactError) {
-      setErrorVibrate(false);
+  // const handleNextClick = async (e) => {
+  //   if (!userData.emailError && !userData.contactError) {
+  //     setErrorVibrate(false);
 
-      const body = {
-        name: restaurantStoreData.owner.name,
-        email: restaurantStoreData.email,
-        address: restaurantStoreData.address,
-        contact_no: restaurantStoreData.contact_no
-      };
+  //     const body = {
+  //       name: userStoreData.name,
+  //       email: userStoreData.email,
+  //       contact_no: userStoreData.contact_no
+  //     };
 
-      const response = await updateRestaurantDetails(body);
-      if (response?.error?.status >= 400) {
-        console.log(
-          "Some error occurred. Response from server: ",
-          JSON.stringify(response)
-        );
-      } else {
-        setShowAlert(true);
-      }
-    } else {
-      setErrorVibrate(true);
-    }
-  };
+  //     const response = await updateRestaurantDetails(body);
+  //     if (response?.error?.status >= 400) {
+  //       console.log(
+  //         "Some error occurred. Response from server: ",
+  //         JSON.stringify(response)
+  //       );
+  //     } else {
+  //       setShowAlert(true);
+  //     }
+  //   } else {
+  //     setErrorVibrate(true);
+  //   }
+  // };
 
-  if (isLoading || !restaurantData) {
+  if (isLoading || !userData) {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
@@ -150,13 +142,13 @@ const RefProfile = () => {
       <div className="bg-white shadow-xl rounded-lg w-full max-w-lg p-6 md:p-8 mx-4">
         <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
 
-        <form onSubmit={handleNextClick} className="space-y-6">
+        <form  className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-600">Name</label>
             <input
               type="text"
               name="restaurant_name"
-              value={restaurantData?.owner?.name}
+              value={userData.name}
               onChange={handleNameChange}
               required
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
@@ -168,14 +160,15 @@ const RefProfile = () => {
             <input
               type="email"
               name="email"
-              value={restaurantData?.email}
+              value={userData?.email}
               onChange={handleEmailChange}
               onBlur={validateEmail}
               required
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
-            {restaurantData.emailError && (
-              <p className="text-red-500 text-sm mt-1">{restaurantData.emailError}</p>
+            {userData.emailError && (
+              <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+              }`}>{userData.emailError}</p>
             )}
           </div>
 
@@ -184,17 +177,17 @@ const RefProfile = () => {
             <input
               type="number"
               name="contact"
-              value={restaurantData?.contact_no}
+              value={userData?.contact_no}
               onChange={handleContactChange}
               onBlur={validatePhoneNumber}
               required
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
-            {restaurantData.contactError && (
-              <p className="text-red-500 text-sm mt-1">{restaurantData.contactError}</p>
+            {userData.contactError && (
+              <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+              }`}>{userData.contactError}</p>
             )}
           </div>
-
           <SaveAndNextButton
             label="Save"
             navigationHandler={""}

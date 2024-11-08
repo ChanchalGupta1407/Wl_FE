@@ -10,7 +10,7 @@ import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
 import { useDispatch } from "react-redux";
-import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../../restaurantSlice";
+import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
 
 const Sidebar = ({ open, setOpen, role }) => {

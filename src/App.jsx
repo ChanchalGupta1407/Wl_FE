@@ -29,8 +29,8 @@ import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
 import "./styles/_theme.scss";
 import RPLayout from "./pages/ReferralPartnerLayout";
-import RefDashboard from "./pages/referral_partner/RefDashboard";
-import RefProfile from "./pages/referral_partner/RefProfile";
+import RefDashboard from "./pages/referral_partner/RPDashboard";
+import RefProfile from "./pages/referral_partner/RPfProfile";
 import Referrals from "./pages/referral_partner/Referrals";
 import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 

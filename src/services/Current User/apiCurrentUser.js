@@ -7,8 +7,15 @@ export const currentUserApi = createApi({
   endpoints: (builder) => ({
     getCurrentUserDetails: builder.query({
     query: () => "user/details"
-    }) 
+    }),
+    updateCurrentUserDetails: builder.mutation({
+      query: (data) => ({
+        url: "user",
+        method: "PUT",
+        body: data,
+      }),
+    }),
   })
 })
 
-export const {useGetCurrentUserDetailsQuery} = currentUserApi;
+export const {useGetCurrentUserDetailsQuery, useUpdateCurrentUserDetailsMutation} = currentUserApi;

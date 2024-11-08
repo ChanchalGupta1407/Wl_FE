@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { addUserData } from "../../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useUpdateRestaurantDetailsMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../components/SaveAndNextButton";
-import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
+import { useGetCurrentUserDetailsQuery, useUpdateCurrentUserDetailsMutation } from "../../services/Current User/apiCurrentUser";
 import { addCurrentUser } from "../../services/Current User/currentUserSlice";
 
 const RefProfile = () => {
@@ -12,7 +10,7 @@ const RefProfile = () => {
   const [userData, setUserData] = useState(userStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
-
+  const [updateCurrentUserDetails] = useUpdateCurrentUserDetailsMutation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -98,30 +96,31 @@ const RefProfile = () => {
     }
   };
 
+  const handleNextClick = async (e) => {
+    e.preventDefault();
+    console.log("executing this...")
+    if (!userData.emailError && !userData.contactError) {
+      setErrorVibrate(false);
 
-  // const handleNextClick = async (e) => {
-  //   if (!userData.emailError && !userData.contactError) {
-  //     setErrorVibrate(false);
+      const body = {
+        name: userStoreData.name,
+        email: userStoreData.email,
+        contact_no: userStoreData.contact_no
+      };
 
-  //     const body = {
-  //       name: userStoreData.name,
-  //       email: userStoreData.email,
-  //       contact_no: userStoreData.contact_no
-  //     };
-
-  //     const response = await updateRestaurantDetails(body);
-  //     if (response?.error?.status >= 400) {
-  //       console.log(
-  //         "Some error occurred. Response from server: ",
-  //         JSON.stringify(response)
-  //       );
-  //     } else {
-  //       setShowAlert(true);
-  //     }
-  //   } else {
-  //     setErrorVibrate(true);
-  //   }
-  // };
+      const response = await updateCurrentUserDetails(body);
+      if (response?.error?.status >= 400) {
+        console.log(
+          "Some error occurred. Response from server: ",
+          JSON.stringify(response)
+        );
+      } else {
+        setShowAlert(true);
+      }
+    } else {
+      setErrorVibrate(true);
+    }
+  };
 
   if (isLoading || !userData) {
     const loading = (
@@ -142,7 +141,7 @@ const RefProfile = () => {
       <div className="bg-white shadow-xl rounded-lg w-full max-w-lg p-6 md:p-8 mx-4">
         <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
 
-        <form  className="space-y-6">
+        <form onSubmit={handleNextClick} className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-600">Name</label>
             <input
@@ -154,7 +153,6 @@ const RefProfile = () => {
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
           </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-600">Email</label>
             <input
@@ -171,7 +169,6 @@ const RefProfile = () => {
               }`}>{userData.emailError}</p>
             )}
           </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-600">Contact No.</label>
             <input

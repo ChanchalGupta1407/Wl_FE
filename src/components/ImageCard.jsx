@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from 'react-redux';
-import { removeUserImage } from '../../restaurantSlice';
+import { removeUserImage } from '../services/Restaurant Manager/Restaurants/restaurantSlice';
 
 const Card = styled.div`
   position: relative;

@@ -8,7 +8,7 @@ import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../../restaurantSlice";
+} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
 import {
   useGetRestaurantDetailsQuery,
   useUpdateRestaurantDetailsMutation,

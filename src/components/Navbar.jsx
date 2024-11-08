@@ -5,7 +5,7 @@ import { GoStarFill } from "react-icons/go";
 import { FiExternalLink } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import Logo from "../assets/Logo.png";
-import { addRole } from "../../restaurantSlice";
+import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useDispatch } from "react-redux";
 
 function Navbar() {

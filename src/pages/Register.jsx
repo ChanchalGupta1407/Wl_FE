@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
-import { addRole } from "../../restaurantSlice";
+import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 const Register = () => {
   const role = useSelector((store) => store.restaurantData.role);
 

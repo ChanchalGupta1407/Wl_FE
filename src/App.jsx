@@ -30,7 +30,7 @@ import "./styles/_main.scss";
 import "./styles/_theme.scss";
 import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RPDashboard";
-import RefProfile from "./pages/referral_partner/RPfProfile";
+import RefProfile from "./pages/referral_partner/RPProfile";
 import Referrals from "./pages/referral_partner/Referrals";
 import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 

@@ -8,7 +8,7 @@ import "./Home.css";
 import img3 from "../assets/hq720.jpg";
 import Offering from "../components/Offering";
 import Partners from "../components/Partners";
-import { addRole, addUserData, removeRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { addRole, removeRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useDispatch } from "react-redux";
 
 const Home = () => {

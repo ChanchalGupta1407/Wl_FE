@@ -61,7 +61,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/restaurant_manager",
-    element: <RestaurantManagerLayout role={"restaurant_manager"} />,
+    element: <RestaurantManagerLayout  />,
     children: [
       {
         path: "",
@@ -124,7 +124,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/referral_partner",
-    element: <RPLayout role={"referral_partner"} />,
+    element: <RPLayout />,
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },

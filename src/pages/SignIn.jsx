@@ -11,6 +11,7 @@ const SignIn = () => {
     email: "",
     password: "",
   });
+  const role = useSelector(store => store?.auth?.user?.role)
   const handleClick = () => {
     navigate("/");
   };
@@ -56,7 +57,13 @@ const SignIn = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      navigate("/restaurant_manager");
+      if(role === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (role === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (role === "admin") {
+        navigate("/admin/dashboard");
+      }
     }
   }, []);
 

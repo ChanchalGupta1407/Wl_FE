@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { login } from "../services/Restaurant Manager/auth/authSlice";
+import { loadAuthFromStorage, login } from "../services/Restaurant Manager/auth/authSlice";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
@@ -11,6 +11,8 @@ const SignIn = () => {
     email: "",
     password: "",
   });
+  const role = useSelector(store => store?.auth?.user?.role)
+
   const handleClick = () => {
     navigate("/");
   };
@@ -55,8 +57,18 @@ const SignIn = () => {
   };
 
   useEffect(() => {
+    dispatch(loadAuthFromStorage());
+  }, [dispatch])
+
+  useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      navigate("/restaurant_manager");
+      if (role === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (role === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (role === "admin") {
+        navigate("/admin/dashboard");
+      }
     }
   }, []);
 

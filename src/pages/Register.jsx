@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { register } from "../services/Restaurant Manager/auth/authSlice";
+import { loadAuthFromStorage, register } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 const Register = () => {
-  const role = useSelector((store) => store.restaurantData.role);
-
+  const role = useSelector(store => store?.auth?.user?.role)
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state) => state.auth);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -43,11 +45,24 @@ const Register = () => {
 
   useEffect(() => {
     dispatch(addRole(window.localStorage.getItem("role")));
-  }, [])
+  }, []);
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth);
+  useEffect(() => {
+    dispatch(loadAuthFromStorage());
+  }, [dispatch])
+
+  useEffect(() => {
+    if (window.localStorage.getItem("isSignedIn")) {
+      if (role === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (role === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (role === "admin") {
+        navigate("/admin/dashboard");
+      }
+    }
+  }, []);
+
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -109,12 +124,6 @@ const Register = () => {
       }));
     }
   };
-
-  useEffect(() => {
-    if (window.localStorage.getItem("isSignedIn")) {
-      navigate("/restaurant_manager");
-    }
-  }, []);
 
   return (
     <div className="relative flex items-center justify-center   min-h-screen">

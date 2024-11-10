@@ -9,13 +9,15 @@ import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
+import { clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/authSlice";
 
-const Sidebar = ({ open, setOpen, role }) => {
+const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
   const dispatch = useDispatch();
+  const role = useSelector(store => store.auth.user.role)
 
   const restaurantManagerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
@@ -117,6 +119,7 @@ const Sidebar = ({ open, setOpen, role }) => {
     dispatch(clearUserData());
     dispatch(clearAllAmenities());
     dispatch(clearAllSpaceTypes());
+    dispatch(clearAuthDataFromStorage());
   }
 
   useEffect(() => {

@@ -12,8 +12,9 @@ import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
 import { useDispatch, useSelector } from "react-redux";
 import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
+import { clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/authSlice";
 
-const Sidebar = ({ open, setOpen}) => {
+const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
   const dispatch = useDispatch();
   const role = useSelector(store => store.auth.user.role)
@@ -118,6 +119,7 @@ const Sidebar = ({ open, setOpen}) => {
     dispatch(clearUserData());
     dispatch(clearAllAmenities());
     dispatch(clearAllSpaceTypes());
+    dispatch(clearAuthDataFromStorage());
   }
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 import Select from "react-select";
 import BasicDatePicker from "../../../components/DatePicker";
-import AdminPortalHeader from "../AdminPortalHeader";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
 
 function AdminPortalRestaurant() {
   const [search, setSearchValue] = useState("");

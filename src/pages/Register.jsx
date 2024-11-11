@@ -5,7 +5,8 @@ import { loadAuthFromStorage, register } from "../services/Restaurant Manager/au
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 const Register = () => {
-  const role = useSelector(store => store?.auth?.user?.role)
+  const roleFromAuth = useSelector(store => store?.auth?.user?.role);
+  const rolefromRedux = useSelector(store => store?.restaurantData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
@@ -18,7 +19,7 @@ const Register = () => {
     opening_time: "",
     closing_time: "",
     status: "Closed",
-    role: role,
+    role: rolefromRedux,
     emailError: "",
     contactError: "",
     contact_no: ""
@@ -53,11 +54,11 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      if (role === "restaurant_manager") {
+      if (roleFromAuth === "restaurant_manager") {
         navigate("/restaurant_manager");
-      } else if (role === "referral_partner") {
+      } else if (roleFromAuth === "referral_partner") {
         navigate("/referral_partner/dashboard");
-      } else if (role === "admin") {
+      } else if (roleFromAuth === "admin") {
         navigate("/admin/dashboard");
       }
     }
@@ -187,7 +188,7 @@ const Register = () => {
               required
             />
           </div>
-          {role === "restaurant_manager" && (
+          {rolefromRedux === "restaurant_manager" && (
             <>
               <div>
                 <label

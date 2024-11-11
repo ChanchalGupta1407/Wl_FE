@@ -18,10 +18,12 @@ export const handleLogout = () => {
     localStorage.removeItem("User_Data");
     localStorage.removeItem("isSignedIn");
     localStorage.removeItem("expiry");
+    localStorage.removeItem("auth");
+    localStorage.removeItem("role");
 
-
-    // navigate("/signin");
+    return true;
   }
+  return false; // Return false if the user clicks "Cancel"
 };
 
 export const handleTimeOut = () => {
@@ -31,5 +33,8 @@ export const handleTimeOut = () => {
   localStorage.removeItem("User_Data");
   localStorage.removeItem("isSignedIn");
   localStorage.removeItem("expiry");
+  localStorage.removeItem("expiry");
+  localStorage.removeItem("auth");
+  localStorage.removeItem("role");
 
 };

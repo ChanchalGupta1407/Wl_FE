@@ -3,7 +3,7 @@ import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import BasicDatePicker from "../../../components/DatePicker";
-import AdminPortalHeader from "../AdminPortalHeader";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
 
 
 const mockAudit= [

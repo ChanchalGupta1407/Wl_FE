@@ -77,7 +77,7 @@ const AllReservations = ({ handleSeeReservations }) => {
   };
 
   if (isLoading) {
-    <h1>is loading</h1>;
+    return <h1>Loading...</h1>;
   }
 
   if (error) {
@@ -85,45 +85,47 @@ const AllReservations = ({ handleSeeReservations }) => {
   }
 
   return (
-    <div className="flex justify-center mx-44 mt-10 mb-14 ">
-      <div className="bg-white rounded-xl h-full w-[90%]">
+    <div className="flex justify-center mx-auto mt-10 mb-14 px-4 sm:px-8 lg:px-16">
+      <div className="bg-white rounded-xl w-full max-w-5xl">
         <div
-          className="flex justify-start m-6 text-md font-[600] text hover:underline hover:cursor-pointer"
+          className="flex justify-start m-6 text-md font-semibold hover:underline cursor-pointer text-color"
           onClick={handleSeeReservations}
         >
           &lt; Back
         </div>
-        <div className="flex justify-start mx-10 mb-2">
-          <div className="flex justify-evenly ">
-            <div className="m-8 flex flex-col ">
-              <div className="text font-bold">From</div>
-              <div className="z-20 -mt-8">
-                <BasicDatePicker date={fromDate} setDate={handleFromDate} />
-              </div>
+
+        {/* Filter Controls */}
+        <div className="flex flex-col md:flex-row md:justify-between mx-10 mb-2">
+          <div className="flex flex-col">
+            <span className="font-bold text-color">From</span>
+            <div className="lg:mt-1 -mt-7">
+              <BasicDatePicker date={fromDate} setDate={handleFromDate} />
             </div>
-            <div className="m-8 flex flex-col">
-              <div className="text font-bold">To</div>
-              <div className="z-20 -mt-8">
-                <BasicDatePicker date={toDate} setDate={handleToDate} />
-              </div>
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold text-color">To</span>
+            <div className="lg:mt-1 -mt-7">
+              <BasicDatePicker date={toDate} setDate={handleToDate} />
             </div>
-            <div className="m-8 flex flex-col">
-              <div className="text font-bold">Status</div>
-              <div className="w-40 z-20">
-                <Select
-                  options={resevationsDropdownOptions}
-                  styles={customStyles}
-                  onChange={handleStatusChange}
-                />
-              </div>
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold text-color">Status</span>
+            <div>
+              <Select
+                options={resevationsDropdownOptions}
+                styles={customStyles}
+                onChange={handleStatusChange}
+              />
             </div>
           </div>
         </div>
-        <div className="mx-10 flex flex-wrap justify-start my-7 -mt-2">
+
+        {/* Reservations List */}
+        <div className="flex flex-wrap justify-center mx-10 my-7 gap-4">
           {currentReservations.length > 0 ? (
             currentReservations.map((reservation, _id) => (
-              <div key={_id} className="">
-                <ReservationCard reservation={reservation} key={_id} />
+              <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
+                <ReservationCard reservation={reservation} />
               </div>
             ))
           ) : (

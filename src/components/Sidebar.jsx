@@ -132,8 +132,10 @@ const Sidebar = ({ open, setOpen }) => {
   });
 
   const logoutClick = () => {
-    handleLogout();
-    clearUserDataFromRedux();
+    const logout = handleLogout();
+    if (logout) {
+      clearUserDataFromRedux();
+    }
   }
 
   return (

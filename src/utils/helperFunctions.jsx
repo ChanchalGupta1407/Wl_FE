@@ -13,13 +13,13 @@ export const getOneWeekAgoDate = () => {
 };
 
 export const handleLogout = () => {
-  if (window.confirm("Are you sure you want to logout?")) {
+  if (window.confirm("Are you sure you want to logout?") === true) {
     localStorage.removeItem("token");
     localStorage.removeItem("User_Data");
     localStorage.removeItem("isSignedIn");
     localStorage.removeItem("expiry");
 
-
+    return true;
     // navigate("/signin");
   }
 };

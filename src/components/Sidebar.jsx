@@ -17,7 +17,8 @@ import { clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/au
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
   const dispatch = useDispatch();
-  const role = useSelector(store => store.auth.user.role)
+  const role = useSelector(store => store.auth.user.role);
+  const navigate = useNavigate();
 
   const restaurantManagerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
@@ -111,7 +112,7 @@ const Sidebar = ({ open, setOpen }) => {
   ];
 
   const Logout = [
-    { title: "Logout", icon: <CiLogout />, gap: true, path: "/" },
+    { title: "Logout", icon: <CiLogout />, gap: true, },
   ];
 
   const clearUserDataFromRedux = () => {
@@ -120,6 +121,7 @@ const Sidebar = ({ open, setOpen }) => {
     dispatch(clearAllAmenities());
     dispatch(clearAllSpaceTypes());
     dispatch(clearAuthDataFromStorage());
+    navigate("/");
   }
 
   useEffect(() => {
@@ -135,7 +137,9 @@ const Sidebar = ({ open, setOpen }) => {
     const logout = handleLogout();
     if (logout) {
       clearUserDataFromRedux();
-    }
+  } else {
+      // Do nothing if the user cancels the logout
+  }
   }
 
   return (
@@ -220,7 +224,6 @@ const Sidebar = ({ open, setOpen }) => {
           ))} */}
           {Logout.map((Menu, index) => (
             <NavLink
-              to={Menu.path}
               key={index}
               onClick={logoutClick}
               className={() =>

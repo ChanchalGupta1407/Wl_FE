@@ -239,7 +239,6 @@ const Profile = () => {
         <div>
           <img
             src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-            className="h-[300px]"
           />
         </div>
       </div>
@@ -374,7 +373,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="opening_time"
-                      value={restaurantData.opening_time}
+                      value={
+                        restaurantData?.opening_time
+                          ? restaurantData?.opening_time
+                          : "00:00"
+                      }
                       onChange={handleOpenTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -387,7 +390,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="closing_time"
-                      value={restaurantData.closing_time}
+                      value={
+                        restaurantData?.closing_time
+                          ? restaurantData?.closing_time
+                          : "00:00"
+                      }
                       onChange={handleCloseTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"

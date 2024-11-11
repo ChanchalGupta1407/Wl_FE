@@ -18,7 +18,6 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
           ))}
           <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
         </div>
-
         <div className='flex justify-end bottom-0'>
           <div>
             <button className='button px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={togglePopup}>

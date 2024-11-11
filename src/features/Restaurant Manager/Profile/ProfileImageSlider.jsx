@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Slider from "react-slick";
 import { FaEdit } from "react-icons/fa";
 import "slick-carousel/slick/slick.css";
@@ -8,7 +8,7 @@ import EditImagesOverlay from "./EditImagesOverlay";
 const ProfileImageSlider = ({ images, togglePopup }) => {
   const settings = {
     dots: true,
-    infinite: true,
+    infinite: images.length > 1, 
     speed: 400,
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -24,11 +24,12 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
   return (
     <div className="absolute pr-4" style={{ width: "calc(100% - 35px)" }}>
       <Slider {...settings}>
-        {images.map((image) => (
-          <div className="h-[306px] w-[100px]">
+        {images.map((image, index) => (
+          <div key={index} className="h-[306px] w-[100px]">
             <img
               src={image}
               className="object-cover overflow-hidden h-full w-full"
+              alt={`Slide ${index}`}
             />
           </div>
         ))}

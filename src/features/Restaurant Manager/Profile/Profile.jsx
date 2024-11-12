@@ -251,7 +251,6 @@ const Profile = () => {
         <div>
           <img
             src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-            className="h-[300px]"
           />
         </div>
       </div>
@@ -275,16 +274,6 @@ const Profile = () => {
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && (
-            <EditImagesOverlay
-              images={images}
-              togglePopup={togglePopup}
-              handleFileUpload={handleFileUpload}
-              fileName={fileName}
-              handleNoImages={handleNoImages}
-            />
-          )}
-
           <form onSubmit={handleNextClick}>
             <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
               <div className="space-y-5">
@@ -388,7 +377,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="opening_time"
-                      value={restaurantData.opening_time}
+                      value={
+                        restaurantData?.opening_time
+                          ? restaurantData?.opening_time
+                          : "00:00"
+                      }
                       onChange={handleOpenTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -401,7 +394,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="closing_time"
-                      value={restaurantData.closing_time}
+                      value={
+                        restaurantData?.closing_time
+                          ? restaurantData?.closing_time
+                          : "00:00"
+                      }
                       onChange={handleCloseTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -442,8 +439,16 @@ const Profile = () => {
             )}
           </form>
         </div>
+        
       </div>
+      <EditImagesOverlay isOpen={isPopupVisible} images={images}
+              togglePopup={togglePopup}
+              handleFileUpload={handleFileUpload}
+              fileName={fileName}
+              handleNoImages={handleNoImages}/>
+
       <ToastContainer />
+
     </div>
   );
 };

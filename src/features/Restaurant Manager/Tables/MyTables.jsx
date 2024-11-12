@@ -195,12 +195,10 @@ export function TableDemo() {
       }
     }
 
-    if (name === "occupancy" && value !== "") {
+    if (name === "occupancy" && value !== "" && value.length > 1) {
       const seatCount = parseInt(value, 10);
-      if (isNaN(seatCount) || seatCount % 2 !== 0) {
-        setSnackbarMessage(
-          "Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
-        );
+      if (isNaN(seatCount) || seatCount % 2 !== 0 || value.length > 2 || seatCount === 0) {
+        setSnackbarMessage("Seat count must be an even number (2,4,6,8 ...) upto 2 digits.");
         setSnackbarSeverity("warning");
         setOpenSnackbar(true);
         return;

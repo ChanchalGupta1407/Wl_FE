@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
 import ProfileImageBg from "./ProfileImageBg";
@@ -201,10 +203,20 @@ const Profile = () => {
           "Some error occurred. Response from server: ",
           JSON.stringify(response)
         );
-      } else if (restaurantStoreData?.owner?.isNewUser) {
-        navigate("/restaurant_manager/amenity");
-      } else if (!restaurantStoreData?.owner?.isNewUser) {
-        setShowAlert(true);
+      } else {
+        // Show success toast
+        toast.success("Your changes have been updated!", {
+          position: "bottom-center",
+          autoClose: 5000,
+          hideProgressBar: true,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
+
+        if (restaurantStoreData?.owner?.isNewUser) {
+          navigate("/restaurant_manager/amenity");
+        }
       }
     } else {
       setErrorVibrate(true);
@@ -430,12 +442,8 @@ const Profile = () => {
             )}
           </form>
         </div>
-        {showAlert && (
-          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-            Your changes have been updated !
-          </div>
-        )}
       </div>
+      <ToastContainer />
     </div>
   );
 };

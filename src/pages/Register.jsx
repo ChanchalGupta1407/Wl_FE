@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { register } from "../services/Restaurant Manager/auth/authSlice";
+import {
+  loadAuthFromStorage,
+  register,
+} from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
-
+import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 const Register = () => {
-  const role = useSelector((store) => store.restaurantData.role);
-
+  const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
+  const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state) => state.auth);
+  const [isFormValid, setIsFormValid] = useState(false); // Define isFormValid here
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -16,36 +23,66 @@ const Register = () => {
     opening_time: "",
     closing_time: "",
     status: "Closed",
-    role: role,
+    role: rolefromRedux,
     emailError: "",
     contactError: "",
+    contact_no: "",
   });
 
-  const [isFormValid, setIsFormValid] = useState(true);
+  let formReqBody = {};
+
+  useEffect(() => {
+    formReqBody = {
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+      restaurant_name: formData.restaurant_name,
+      address: formData.address,
+      status: formData.status,
+      role: formData.role,
+      contact_no: formData.contact_no,
+    };
+  }, [formData]);
 
   const handleClick = () => {
     navigate("/");
   };
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth);
+  useEffect(() => {
+    dispatch(addRole(window.localStorage.getItem("role")));
+  }, []);
+
+  useEffect(() => {
+    dispatch(loadAuthFromStorage());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (window.localStorage.getItem("isSignedIn")) {
+      if (roleFromAuth === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (roleFromAuth === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (roleFromAuth === "admin") {
+        navigate("/admin/dashboard");
+      }
+    }
+  }, []);
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (isFormValid) {
-      dispatch(register(formData))
-        .unwrap()
-        .then(() => {
-          navigate("/signin"); // Redirect on success
-        })
-        .catch((err) => {
-          console.error(err);
-        });
-    }
+    dispatch(register(formReqBody))
+      .unwrap()
+      .then(() => {
+        navigate("/signin"); // Redirect on success
+      })
+      .catch((err) => {
+        alert(
+          "Oops! Something went wrong during sign-up. Please try again in a few moments."
+        );
+      });
   };
 
   const handleContactChange = (e) => {
@@ -58,7 +95,6 @@ const Register = () => {
     validatePhoneNumber(contact_no);
   };
 
-  // Phone Number Validation Function
   function validatePhoneNumber(contact_no) {
     const contactPattern = /^\d{10}$/;
     if (!contactPattern.test(contact_no)) {
@@ -89,7 +125,7 @@ const Register = () => {
     if (!emailRegex.test(formData.email)) {
       setFormData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email address",
+        emailError: "Please enter a valid email addresss",
       }));
     } else {
       setFormData((prevData) => ({
@@ -99,19 +135,13 @@ const Register = () => {
     }
   };
 
-  useEffect(() => {
-    if (window.localStorage.getItem("isSignedIn")) {
-      navigate("/restaurant_manager");
-    }
-  }, []);
-
   return (
-    <div className="relative flex items-center justify-center min-h-screen">
+    <div className="relative flex items-center justify-center   min-h-screen">
       {/* Blurred Background Image */}
-      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
+      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm "></div>
 
       {/* Form Container */}
-      <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
+      <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
         <h2 className="text-3xl font-bold text-center mb-4">
           Create an Account
         </h2>
@@ -143,7 +173,7 @@ const Register = () => {
               type="email"
               placeholder="Email"
               name="email"
-              value={formData.email}
+              value={setFormData.email}
               onChange={handleEmailChange}
               onBlur={validateEmail}
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -167,43 +197,47 @@ const Register = () => {
               required
             />
           </div>
-          {role === "restaurant_manager" && (
-            <div>
-              <label
-                htmlFor="restaurant_name"
-                className="block text-m font-bold"
-              >
-                Entity Name
-              </label>
-              <input
-                type="text"
-                placeholder="Restaurant Name"
-                name="restaurant_name"
-                value={formData.restaurant_name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-              />
-            </div>
+          {rolefromRedux === "restaurant_manager" && (
+            <>
+              <div>
+                <label
+                  htmlFor="restaurant_name"
+                  className="block text-m font-bold"
+                >
+                  Entity Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Restaurant Name"
+                  name="restaurant_name"
+                  value={formData.restaurant_name}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="address" className="block text-m font-bold">
+                  Address
+                </label>
+                <input
+                  type="text"
+                  placeholder="Address"
+                  name="address"
+                  value={formData.address}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                />
+              </div>
+            </>
           )}
-          <div>
-            <label htmlFor="address" className="block text-m font-bold">
-              Address
-            </label>
-            <input
-              type="text"
-              placeholder="Address"
-              name="address"
-              value={formData.address}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>
+
           <div>
             <label htmlFor="contactNo" className="block text-m font-bold">
               Contact No.
             </label>
+
             <input
               type="number" // Changed from 'number' to 'text'
               placeholder="Contact No"
@@ -214,12 +248,14 @@ const Register = () => {
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
+
             {formData.contactError && (
               <p className="text-red-500 text-sm mt-1">
                 {formData.contactError}
               </p>
             )}
           </div>
+
           <button
             type="submit"
             className="w-full button text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
@@ -231,14 +267,14 @@ const Register = () => {
         <p className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
           <span
-            className="text-color hover:underline cursor-pointer"
+            className="text-color hover:underline cursor-pointer "
             onClick={() => navigate("/signin")}
           >
             Sign In
           </span>
         </p>
         <p
-          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
+          className=" text-color mt-6 text-center text-m font-semibold  hover:underline cursor-pointer "
           onClick={handleClick}
         >
           <span> Go To Home</span>

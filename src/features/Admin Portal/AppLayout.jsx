@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
-import AdminSidebar from "./AdminSideBar";
+import AdminSidebar from "./Sidebar/AdminSideBar";
 
 const AdminPortalLayout = () => {
   const [open, setOpen] = useState(true);

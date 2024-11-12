@@ -3,7 +3,7 @@ import { IconButton, Button, TextField, Switch } from "@mui/material";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import BasicDatePicker from "../../../components/DatePicker";
 import Select from "react-select";
-import AdminPortalHeader from "../AdminPortalHeader";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
 
 const mockRestaurants = [
   {

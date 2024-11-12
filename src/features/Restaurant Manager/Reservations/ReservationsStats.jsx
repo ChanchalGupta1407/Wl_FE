@@ -88,11 +88,22 @@ const ReservationsStats = ({
     setToTime(toHours);
   }, [triggerEffect]);
 
-  if (isLoadingReservations || isLoadingTables) return <div>Loading...</div>;
   if (reservationError || tablesError)
     return (
       <div>Error: {reservationError?.message || tablesError?.message}</div>
     );
+
+  if (isLoadingReservations || isLoadingTables) {
+    const loading = (
+      <div className="h-screen w-full flex justify-center items-center">
+        <div>
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
+        </div>
+      </div>
+    );
+
+    return loading;
+  }
 
   return (
     <div className="flex justify-center mt-10">

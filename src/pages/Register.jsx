@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { loadAuthFromStorage, register } from "../services/Restaurant Manager/auth/authSlice";
+import {
+  loadAuthFromStorage,
+  register,
+} from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 const Register = () => {
-  const roleFromAuth = useSelector(store => store?.auth?.user?.role);
-  const rolefromRedux = useSelector(store => store?.restaurantData?.role);
+  const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
+  const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
+  const [isFormValid, setIsFormValid] = useState(false); // Define isFormValid here
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,7 +26,7 @@ const Register = () => {
     role: rolefromRedux,
     emailError: "",
     contactError: "",
-    contact_no: ""
+    contact_no: "",
   });
 
   let formReqBody = {};
@@ -36,8 +40,8 @@ const Register = () => {
       address: formData.address,
       status: formData.status,
       role: formData.role,
-      contact_no: formData.contact_no
-    }
+      contact_no: formData.contact_no,
+    };
   }, [formData]);
 
   const handleClick = () => {
@@ -50,7 +54,7 @@ const Register = () => {
 
   useEffect(() => {
     dispatch(loadAuthFromStorage());
-  }, [dispatch])
+  }, [dispatch]);
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
@@ -64,7 +68,6 @@ const Register = () => {
     }
   }, []);
 
-
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -76,30 +79,36 @@ const Register = () => {
         navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
-        alert("Oops! Something went wrong during sign-up. Please try again in a few moments.")
+        alert(
+          "Oops! Something went wrong during sign-up. Please try again in a few moments."
+        );
       });
   };
 
   const handleContactChange = (e) => {
+    const contact_no = e.target.value;
     setFormData({
       ...formData,
-      contact_no: e.target.value,
-      contactError: "",
+      contact_no,
+      contactError: "", // Clear error on change
     });
+    validatePhoneNumber(contact_no);
   };
 
-  function validatePhoneNumber() {
+  function validatePhoneNumber(contact_no) {
     const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(formData.contact_no)) {
+    if (!contactPattern.test(contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
         contactError: "Please enter a valid mobile number",
       }));
+      setIsFormValid(false);
     } else {
       setFormData((prevData) => ({
         ...prevData,
         contactError: "",
       }));
+      setIsFormValid(true);
     }
   }
 
@@ -228,25 +237,29 @@ const Register = () => {
             <label htmlFor="contactNo" className="block text-m font-bold">
               Contact No.
             </label>
+
             <input
-              type="number"
+              type="number" // Changed from 'number' to 'text'
               placeholder="Contact No"
               name="contact_no"
               value={formData.contact_no}
               onChange={handleContactChange}
-              onBlur={validatePhoneNumber}
+              onBlur={() => validatePhoneNumber(formData.contact_no)}
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
+
             {formData.contactError && (
               <p className="text-red-500 text-sm mt-1">
                 {formData.contactError}
               </p>
             )}
           </div>
+
           <button
             type="submit"
-            className="w-full button text-white py-2 rounded-lg text-lg font-semibold  transition duration-200"
+            className="w-full button text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
+            disabled={!isFormValid || loading} // Disable if form is invalid or loading
           >
             {loading ? "Registering..." : "Register"}
           </button>

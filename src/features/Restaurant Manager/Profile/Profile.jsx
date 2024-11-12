@@ -102,7 +102,6 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-    console.log(isPopupVisible);
   };
 
   const handleNameChange = (e) => {

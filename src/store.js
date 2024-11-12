@@ -12,6 +12,9 @@ import { spaceTypeApi } from "./services/spaceTypes/apiSpaceTypes";
 import { tableManagementApi } from "./services/Restaurant Manager/Tables/apiTableManagement";
 import { currentUserApi } from "./services/Current User/apiCurrentUser";
 import currentUserReducer from "./services/Current User/currentUserSlice"
+import { restaurantAuditApi } from "./services/AdminPortal/Audit/apiRestaurantAudit";
+import { adminRestaurantApi } from "./services/AdminPortal/Restaurant/apiAdminRestaurant";
+import { userManagementApi } from "./services/AdminPortal/UserManagement/apiUserManagement";
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -23,7 +26,10 @@ const store = configureStore({
             .concat(amenityApi.middleware)
             .concat(spaceTypeApi.middleware)
             .concat(tableManagementApi.middleware)
-            .concat(currentUserApi.middleware),
+            .concat(currentUserApi.middleware)
+            .concat(restaurantAuditApi.middleware)
+            .concat(adminRestaurantApi.middleware)
+            .concat(userManagementApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -37,7 +43,10 @@ const store = configureStore({
         [tableManagementApi.reducerPath]: tableManagementApi.reducer,
         [currentUserApi.reducerPath]:currentUserApi.reducer,
         restaurantData: restaurantReducer,
-        currentUserData: currentUserReducer
+        currentUserData: currentUserReducer,
+        [restaurantAuditApi.reducerPath]:restaurantAuditApi.reducer,
+        [adminRestaurantApi.reducerPath]:adminRestaurantApi.reducer,
+        [userManagementApi.reducerPath]:userManagementApi.reducer,
     },
 });
 

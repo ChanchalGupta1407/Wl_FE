@@ -1,4 +1,3 @@
-
 import { Divider, IconButton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import React from "react";

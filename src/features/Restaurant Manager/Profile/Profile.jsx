@@ -192,7 +192,7 @@ const Profile = () => {
         status: restaurantStoreData.status,
         date: restaurantStoreData.date,
         images: restaurantStoreData.images,
-        contact_no: restaurantStoreData.contact_no
+        contact_no: restaurantStoreData.contact_no,
       };
 
       const response = await updateRestaurantDetails(body);
@@ -305,8 +305,9 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -359,8 +360,9 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.contactError}
                     </p>

@@ -100,6 +100,7 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
+    console.log(isPopupVisible);
   };
 
   const handleNameChange = (e) => {
@@ -262,7 +263,7 @@ const Profile = () => {
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && (
+          {/* {isPopupVisible && (
             <EditImagesOverlay
               images={images}
               togglePopup={togglePopup}
@@ -270,7 +271,7 @@ const Profile = () => {
               fileName={fileName}
               handleNoImages={handleNoImages}
             />
-          )}
+          )} */}
 
           <form onSubmit={handleNextClick}>
             <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
@@ -441,6 +442,11 @@ const Profile = () => {
           </div>
         )}
       </div>
+      <EditImagesOverlay isOpen={isPopupVisible} images={images}
+              togglePopup={togglePopup}
+              handleFileUpload={handleFileUpload}
+              fileName={fileName}
+              handleNoImages={handleNoImages}/>
     </div>
   );
 };

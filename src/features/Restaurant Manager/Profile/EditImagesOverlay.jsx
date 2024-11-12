@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
 
-const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages }) => {
+const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages, isOpen }) => {
 
   const handleClick = () => {
     togglePopup();
@@ -10,28 +10,35 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-4xl h-3/4 overflow-y-auto flex flex-col justify-between">
-        <div className="flex justify-start flex-wrap">
-          {images.map((image, index) => (
-            <ImageCard key={index} imageUrl={image} />
-          ))}
-          <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
-        </div>
-        <div className='flex justify-end bottom-0'>
-          <div>
-            <button className='button px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={togglePopup}>
-              Cancel
-            </button>
-          </div>
-          <div>
-            <button className='button px-6 py-2 w-24 text-white font-semibold rounded-md mx-2' onClick={handleClick}>
-              Save
-            </button>
-          </div>
-        </div>
+    <>
+    {isOpen && <div className="fixed inset-0 bg-black bg-opacity-50 z-40"></div>}
+    <dialog
+    id="custom-backdrop"
+    open={isOpen}
+    className="custom-backdrop  rounded-2xl p-6 w-[90%] sm:w-[80%] md:w-[60%] lg:w-[50%] xl:w-[40%] max-w-lg mx-auto z-50"
+  >
+    <div>
+      <div className="flex flex-wrap justify-center sm:justify-start gap-4">
+        {images.map((image, index) => (
+          <ImageCard key={index} imageUrl={image} />
+        ))}
+        <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
+      </div>
+      <div className="flex justify-end mt-6 space-x-4 temp">
+        <button onClick={togglePopup} className="text-red-500 hover:text-red-700 font-bold py-2 px-4 rounded">
+          Cancel
+        </button>
+        <button onClick={handleClick} className="bg-teal-500 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded">
+          Save
+        </button>
       </div>
     </div>
+  </dialog>
+    
+    </>
+    
+  
+
   );
 };
 

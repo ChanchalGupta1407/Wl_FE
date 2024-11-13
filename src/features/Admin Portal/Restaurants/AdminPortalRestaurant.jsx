@@ -8,7 +8,6 @@ import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/
 function AdminPortalRestaurant() {
   // calling api to fetch list of restaurants
   const { data, isLoading} = useGetRestaurantQuery();
-  console.log(data);
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

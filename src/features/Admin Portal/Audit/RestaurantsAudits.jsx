@@ -36,7 +36,6 @@ const mockAudit= [
 
 function RestaurantAudits() {
   const {data} = useRestaurantGetAuditsQuery();
-  console.log(data);
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

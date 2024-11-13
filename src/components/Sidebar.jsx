@@ -88,32 +88,20 @@ const Sidebar = ({ open, setOpen }) => {
   ];
 
   const adminMenues = [
-    { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
+    { title: "Dashboard", icon: <IoHome />, path: "/admin/dashboard" },
+    { title: "Audit", icon: <SiTablecheck />, path: "/admin/restaurantAudits" },
     {
-      title: "Profile",
-      icon: <FaCircleUser />,
-      gap: true,
-      path: "/restaurant_manager/profile",
+      title: "Restaurants",
+      icon: <BiSolidFoodMenu />,
+      path: "/admin/restaurants",
     },
-    {
-      title: "Tables",
-      icon: <SiTablecheck />,
-      path: "/restaurant_manager/tableManagement",
-    },
-    {
-      title: "Amenities",
-      icon: <BiSolidCool />,
-      path: "/restaurant_manager/amenity",
-    },
-    {
-      title: "Space Type",
-      icon: <TbSpaces />,
-      path: "/restaurant_manager/space",
-    },
+    { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
+    { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
+    { title: "Visitors", icon: <TbSpaces />, path: "/admin/visitors" },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,
-      path: "/restaurant_manager/reservations",
+      path: "/admin/reservations",
     },
   ];
 
@@ -234,21 +222,24 @@ const Sidebar = ({ open, setOpen }) => {
                 </span>
               </NavLink>
             ))}
-          {/* {role === "admin" && adminMenues.map((Menu, index) => (
-            <NavLink
-              to={Menu.path}
-              key={index}
-              className={() =>
-                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
+          {role === "admin" &&
+            adminMenues.map((Menu, index) => (
+              <NavLink
+                to={Menu.path}
+                key={index}
+                className={() =>
+                  `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
-              }
-            >
-              <div className="icon text-xl font-bold">{Menu.icon}</div>
-              <span className={`${!open && "hidden"} origin-left duration-200`}>
-                {Menu.title}
-              </span>
-            </NavLink>
-          ))} */}
+                }
+              >
+                <div className="icon text-xl font-bold">{Menu.icon}</div>
+                <span
+                  className={`${!open && "hidden"} origin-left duration-200`}
+                >
+                  {Menu.title}
+                </span>
+              </NavLink>
+            ))}
           {Logout.map((Menu, index) => (
             <NavLink
               key={index}

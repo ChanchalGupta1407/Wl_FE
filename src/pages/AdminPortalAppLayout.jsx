@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
-import AdminSidebar from "./Sidebar/AdminSideBar";
+import Sidebar from "../components/Sidebar";
 
 const AdminPortalLayout = () => {
   const [open, setOpen] = useState(true);
 
   return (
     <div className="admin-dashboard">
-      <AdminSidebar open={open} setOpen={setOpen} />
+      <Sidebar open={open} setOpen={setOpen} />
       <main className={`main-content ${open ? 'sidebar-open' : ''}`}>
         <Outlet />
       </main>

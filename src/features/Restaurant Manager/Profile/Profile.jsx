@@ -22,8 +22,6 @@ const Profile = () => {
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
-  const [showAlert, setShowAlert] = useState(false);
-
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -31,7 +29,9 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(null, {
+    refetchOnMountOrArgChange: true,  // Ensures the query is refetched every time the component mounts
+  });
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
@@ -41,21 +41,13 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
+      console.log(fetchedResData);
       dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData?.data);
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
-  }, [fetchedResData]);
-
-  useEffect(() => {
-    if (showAlert) {
-      const timer = setTimeout(() => {
-        setShowAlert(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showAlert]);
+  },[fetchedResData]);
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -102,7 +94,7 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-  };
+    };
 
   const handleNameChange = (e) => {
     setRestaurantData({
@@ -205,6 +197,7 @@ const Profile = () => {
         );
       } else {
         // Show success toast
+        console.log(response);
         toast.success("Your changes have been updated!", {
           position: "bottom-center",
           autoClose: 5000,
@@ -213,6 +206,8 @@ const Profile = () => {
           pauseOnHover: true,
           draggable: true,
         });
+
+        // window.location.reload();
 
         if (restaurantStoreData?.owner?.isNewUser) {
           navigate("/restaurant_manager/amenity");
@@ -446,9 +441,7 @@ const Profile = () => {
               handleFileUpload={handleFileUpload}
               fileName={fileName}
               handleNoImages={handleNoImages}/>
-
       <ToastContainer />
-
     </div>
   );
 };

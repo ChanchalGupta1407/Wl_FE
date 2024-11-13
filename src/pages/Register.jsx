@@ -7,13 +7,14 @@ import {
 } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
-  const [isFormValid, setIsFormValid] = useState(false); // Define isFormValid here
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -73,42 +74,46 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.emailError || formData.contactError) {
+      toast.error("Please fix the errors before submitting.");
+      return;
+    }
+
     dispatch(register(formReqBody))
       .unwrap()
       .then(() => {
+        toast.success("Registration successful!");
+
         navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
-        alert(
+        toast.error(
           "Oops! Something went wrong during sign-up. Please try again in a few moments."
         );
       });
   };
 
   const handleContactChange = (e) => {
-    const contact_no = e.target.value;
     setFormData({
       ...formData,
-      contact_no,
-      contactError: "", // Clear error on change
+      contact_no: e.target.value,
+      contactError: "",
     });
-    validatePhoneNumber(contact_no);
   };
 
-  function validatePhoneNumber(contact_no) {
+  function validatePhoneNumber() {
     const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(contact_no)) {
+    if (!contactPattern.test(formData.contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
         contactError: "Please enter a valid mobile number",
       }));
-      setIsFormValid(false);
     } else {
       setFormData((prevData) => ({
         ...prevData,
         contactError: "",
       }));
-      setIsFormValid(true);
     }
   }
 
@@ -237,29 +242,25 @@ const Register = () => {
             <label htmlFor="contactNo" className="block text-m font-bold">
               Contact No.
             </label>
-
             <input
-              type="number" // Changed from 'number' to 'text'
+              type="number"
               placeholder="Contact No"
               name="contact_no"
               value={formData.contact_no}
               onChange={handleContactChange}
-              onBlur={() => validatePhoneNumber(formData.contact_no)}
+              onBlur={validatePhoneNumber}
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               required
             />
-
             {formData.contactError && (
               <p className="text-red-500 text-sm mt-1">
                 {formData.contactError}
               </p>
             )}
           </div>
-
           <button
             type="submit"
-            className="w-full button text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
-            disabled={!isFormValid || loading} // Disable if form is invalid or loading
+            className="w-full button text-white py-2 rounded-lg text-lg font-semibold  transition duration-200"
           >
             {loading ? "Registering..." : "Register"}
           </button>
@@ -280,6 +281,7 @@ const Register = () => {
           <span> Go To Home</span>
         </p>
       </div>
+      <ToastContainer />
     </div>
   );
 };

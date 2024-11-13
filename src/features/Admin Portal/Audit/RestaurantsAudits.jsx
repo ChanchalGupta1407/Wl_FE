@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import BasicDatePicker from "../../../components/DatePicker";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
+import { useRestaurantGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiRestaurantAudit";
 
 
 const mockAudit= [
@@ -34,15 +35,13 @@ const mockAudit= [
 
 
 function RestaurantAudits() {
+  const {data} = useRestaurantGetAuditsQuery();
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState("");
   const handleFromDate = (date) => setFromDate(date);
   const handleToDate = (date) => setToDate(date);
-
- 
-
 
   const navigate = useNavigate();
 

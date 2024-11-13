@@ -8,7 +8,7 @@ import restaurantReducer from "./../src/services/Restaurant Manager/Restaurants/
 import { restaurantApi } from "./services/Restaurant Manager/Restaurants/apiRestaurant";
 import authReducer from "../src/services/Restaurant Manager/auth/authSlice";
 import { amenityApi } from "./services/Restaurant Manager/amenity/apiAmenity";
-import { spaceTypeApi } from "./services/spaceTypes/apiSpaceTypes";
+import { spaceTypeApi } from "./services/Restaurant Manager/spaceTypes/apiSpaceTypes";
 import { tableManagementApi } from "./services/Restaurant Manager/Tables/apiTableManagement";
 import { currentUserApi } from "./services/Current User/apiCurrentUser";
 import currentUserReducer from "./services/Current User/currentUserSlice"

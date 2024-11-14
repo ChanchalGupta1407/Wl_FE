@@ -194,12 +194,7 @@ const Profile = () => {
           JSON.stringify(response)
         );
       } else {
-<<<<<<< HEAD
-        // Show success toast
-        // console.log(response);
         refetch();
-=======
->>>>>>> origin
         toast.success("Your changes have been updated!", {
           position: "bottom-center",
           autoClose: 5000,
@@ -213,8 +208,6 @@ const Profile = () => {
             width: "100%",
           },
         });
-
-        // window.location.reload();
 
         if (restaurantStoreData?.owner?.isNewUser) {
           navigate("/restaurant_manager/amenity");

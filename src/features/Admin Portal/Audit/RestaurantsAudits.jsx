@@ -67,9 +67,7 @@ function RestaurantAudits() {
                 placeholderText="To"
               />
             </div>
-            <button className="button w-24 h-10  text-white font-bold mt-0.5 ml-3 py-2 px-4 rounded shadow-md transition-all duration-300 ease-in-out">
-              Apply
-            </button>
+              <button className="button w-24 h-10  text-white font-bold mt-0.5 ml-3 py-2 px-4 rounded shadow-md transition-all duration-300 ease-in-out">Apply</button>
             <div>
               <TextField
                 label="Search by Name"

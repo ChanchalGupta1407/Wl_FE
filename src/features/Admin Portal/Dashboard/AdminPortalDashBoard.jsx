@@ -121,10 +121,8 @@ function AdminPortalDashboard() {
           {/* Box 5 - Total Visitors Today */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <div className="flex flex-row gap-10 items-center mt-3 ">
-              <FaCalendarAlt className="text-5xl text-color " />
-              <p className="text-3xl shadow-md font-bold text-gray-800">
-                12345+
-              </p>
+            <FaCalendarAlt className="text-5xl text-color " />
+            <p className="text-3xl shadow-md font-bold text-gray-800">12345+</p>
             </div>
 
             <div className="w-full text-center">

@@ -10,11 +10,12 @@ import {
 import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [showAlert, setShowAlert] = useState(false);
 
   const amenitiesInStore =
     useSelector((store) => store.restaurantData.user.amenities) || [];
@@ -79,9 +80,16 @@ const AmenitiesManagement = () => {
 
     if (restaurantDetails?.owner?.isNewUser) {
       navigate("/restaurant_manager/space");
-    } else setShowAlert(true);
+    } else {
+      toast.success("Your changes have been updated!", {
+        style: {
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        },
+      });
+    }
   };
-
   const handleBackClick = () => {
     navigate("/restaurant_manager/profile");
   };
@@ -98,15 +106,6 @@ const AmenitiesManagement = () => {
         updatedAmenities.push({ ...amenity, selected: false });
       }
     });
-
-  useEffect(() => {
-    if (showAlert) {
-      const timer = setTimeout(() => {
-        setShowAlert(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showAlert]);
 
   if (isLoading || !restaurantDetails) {
     const loading = (
@@ -167,11 +166,7 @@ const AmenitiesManagement = () => {
           />
         )}
       </div>
-      {showAlert && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-          Your changes have been updated !
-        </div>
-      )}
+      <ToastContainer />
     </div>
   );
 };

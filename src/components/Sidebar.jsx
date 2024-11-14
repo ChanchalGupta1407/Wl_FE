@@ -17,6 +17,7 @@ import {
 } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
 import { clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/authSlice";
+import ConfirmationModal from "./ConfirmationModal";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -24,6 +25,7 @@ const Sidebar = ({ open, setOpen }) => {
   const role = useSelector((store) => store.auth.user.role);
   const navigate = useNavigate();
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const restaurantManagerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
     {
@@ -124,12 +126,23 @@ const Sidebar = ({ open, setOpen }) => {
   });
 
   const logoutClick = () => {
-    const logout = handleLogout();
-    if (logout) {
-      clearUserDataFromRedux();
-    } else {
-      // Do nothing if the user cancels the logout
-    }
+    setIsModalOpen(true);
+  };
+
+  const handleLogoutConfirm = () => {
+    clearUserDataFromRedux();
+    localStorage.removeItem("token");
+    localStorage.removeItem("User_Data");
+    localStorage.removeItem("isSignedIn");
+    localStorage.removeItem("expiry");
+    localStorage.removeItem("auth");
+    localStorage.removeItem("role");
+    navigate("/");
+    setIsModalOpen(false);
+  };
+
+  const handleLogoutClose = () => {
+    setIsModalOpen(false);
   };
 
   return (
@@ -248,6 +261,11 @@ const Sidebar = ({ open, setOpen }) => {
           ))}
         </ul>
       </div>
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        onClose={handleLogoutClose}
+        onConfirm={handleLogoutConfirm}
+      />
     </div>
   );
 };

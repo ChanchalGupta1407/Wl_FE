@@ -68,7 +68,6 @@ const AdminSidebar = ({ open, setOpen }) => {
         open ? "transition-all duration-300 ease-in-out" : ""
       }`}
     >
-    
       <div
         className={`${
           open ? "w-[225px]" : "w-14 sm:w-20 lg:w-24"
@@ -171,7 +170,9 @@ const AdminSidebar = ({ open, setOpen }) => {
             >
               <span className="text-xl">{menu.icon}</span>
               <span
-                className={`${open ? "block" : "hidden"} origin-left duration-200`}
+                className={`${
+                  open ? "block" : "hidden"
+                } origin-left duration-200`}
               >
                 {menu.title}
               </span>

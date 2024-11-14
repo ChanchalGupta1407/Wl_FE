@@ -41,6 +41,8 @@ const SignIn = () => {
       window.localStorage.setItem("expiry", now.getTime() + 2 * 60 * 60 * 1000);
       window.localStorage.setItem("isSignedIn", true);
 
+      toast.success("Sign in successfully");
+
       if (resultAction?.payload?.user?.role === "admin") {
         navigate("/admin");
       } else if (resultAction?.payload?.user?.role === "restaurant_manager") {
@@ -51,11 +53,11 @@ const SignIn = () => {
         }
       } else if (resultAction?.payload?.user?.role === "referral_partner") {
         navigate("/referral_partner");
-      } else alert("Invalid role");
+      } else toast.error("Invalid role");
     } else {
       const errorMessage =
         resultAction.payload?.message || "An error occurred. Please try again.";
-      toast.error(errorMessage); // Show the error message in a toast
+      toast.error(errorMessage);
     }
   };
 

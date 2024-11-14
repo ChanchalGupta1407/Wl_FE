@@ -22,16 +22,15 @@ const Profile = () => {
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
-  const [showAlert, setShowAlert] = useState(false);
-
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(null, {
+    refetchOnMountOrArgChange: true,  // Ensures the query is refetched every time the component mounts
+  });
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
@@ -46,16 +45,7 @@ const Profile = () => {
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
-  }, [fetchedResData]);
-
-  useEffect(() => {
-    if (showAlert) {
-      const timer = setTimeout(() => {
-        setShowAlert(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showAlert]);
+  },[fetchedResData]);
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -102,7 +92,7 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-  };
+    };
 
   const handleNameChange = (e) => {
     setRestaurantData({
@@ -204,6 +194,7 @@ const Profile = () => {
           JSON.stringify(response)
         );
       } else {
+        refetch();
         toast.success("Your changes have been updated!", {
           position: "bottom-center",
           autoClose: 5000,
@@ -266,7 +257,7 @@ const Profile = () => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mx-auto">
               Your Profile
             </h2>
           </div>

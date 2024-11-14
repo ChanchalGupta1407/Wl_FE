@@ -64,11 +64,10 @@ const AdminSidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`grid-flow-col fixed overflow-scroll z-50 border-r-2 min-h-screen bg-red-900 ${
+      className={`grid-flow-col fixed overflow-scroll z-50 border-r-2 min-h-screen sidebar-background ${
         open ? "transition-all duration-300 ease-in-out" : ""
       }`}
     >
-    
       <div
         className={`${
           open ? "w-[225px]" : "w-14 sm:w-20 lg:w-24"
@@ -145,7 +144,7 @@ const AdminSidebar = ({ open, setOpen }) => {
               to={menu.path}
               key={index}
               className={`${
-                location.pathname === menu.path ? "bg-red-950" : ""
+                location.pathname === menu.path ? "sidebar-text" : ""
               } text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
               activeClassName="bg-gray-800"
             >
@@ -171,7 +170,9 @@ const AdminSidebar = ({ open, setOpen }) => {
             >
               <span className="text-xl">{menu.icon}</span>
               <span
-                className={`${open ? "block" : "hidden"} origin-left duration-200`}
+                className={`${
+                  open ? "block" : "hidden"
+                } origin-left duration-200`}
               >
                 {menu.title}
               </span>

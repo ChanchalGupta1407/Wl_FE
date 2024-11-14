@@ -58,7 +58,7 @@ function AdminPortalDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 p-4 mt-10">
           {/* Box 1 - Total Customers Visited */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUsers className="text-5xl text-green-600" />
+            <FaUsers className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">1,234</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">Total Customers Visited</h3>
@@ -67,7 +67,7 @@ function AdminPortalDashboard() {
 
           {/* Box 2 - Total Restaurants Onboarded */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUtensils className="text-5xl text-green-600" />
+            <FaUtensils className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">567</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">Total Restaurants Onboarded</h3>
@@ -76,7 +76,7 @@ function AdminPortalDashboard() {
 
           {/* Box 3 - Active Restaurants */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-green-600" />
+            <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">450</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">Active Restaurants</h3>
@@ -85,7 +85,7 @@ function AdminPortalDashboard() {
 
           {/* Box 4 - Deactive Restaurants */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-red-600" />
+            <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">117</p>
               <h3 className="text-sm font-bold text-gray-600">Deactive Restaurants</h3>
@@ -95,7 +95,7 @@ function AdminPortalDashboard() {
           {/* Box 5 - Total Visitors Today */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <div className="flex flex-row gap-10 items-center mt-3 ">
-            <FaCalendarAlt className="text-5xl text-green-600 " />
+            <FaCalendarAlt className="text-5xl text-color " />
             <p className="text-3xl shadow-md font-bold text-gray-800">12345+</p>
             </div>
             
@@ -107,7 +107,7 @@ function AdminPortalDashboard() {
 
           {/* Box 6 - Total Reservations */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaDatabase className="text-5xl text-green-600" />
+            <FaDatabase className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">89</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">Total Reservations</h3>

@@ -15,7 +15,7 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
       <dialog
         id="custom-backdrop"
         open={isOpen}
-        className="custom-backdrop  rounded-2xl p-6 w-[90%] sm:w-[80%] md:w-[60%] lg:w-[50%] xl:w-[40%] max-w-lg mx-auto z-50"
+        className="custom-backdrop rounded-2xl p-6 w-[90%] sm:w-[80%] md:w-[70%] lg:w-[60%] xl:w-[50%] max-w-lg mx-auto z-50 max-h-[80vh] overflow-y-auto"
       >
         <div>
           <div className="flex flex-wrap justify-center sm:justify-start gap-4">

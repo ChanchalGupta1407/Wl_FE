@@ -21,6 +21,7 @@ import {
   Cell,
   ResponsiveContainer,
 } from "recharts";
+import { useGetDashBoardDataQuery } from "../../../services/AdminPortal/Dashboard/apiDashBoard";
 
 const dummyLineData = [
   { date: "01/01", visitors: 120 },
@@ -60,7 +61,17 @@ const fetchReservationsByTime = () => {
 const COLORS = ["#00C49F", "#FF8042"];
 
 function AdminPortalDashboard() {
+  const {data: dashboard} = useGetDashBoardDataQuery();
+  const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [reservationData, setReservationData] = useState([]);
+  const {
+    active_restaurants,
+    deactive_restaurants,
+    total_customers_visited,
+    total_reservations,
+    total_restaurants_onboarded,
+    total_visitors_today,
+  } = dashboardData;
 
   useEffect(() => {
     // Simulating an API call to fetch reservations by time
@@ -78,7 +89,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaUsers className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">1,234</p>
+              <p className="text-3xl font-bold text-gray-800">{total_customers_visited}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Total Customers Visited
               </h3>
@@ -89,7 +100,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaUtensils className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">567</p>
+              <p className="text-3xl font-bold text-gray-800">{total_restaurants_onboarded}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Total Restaurants Onboarded
               </h3>
@@ -100,7 +111,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">450</p>
+              <p className="text-3xl font-bold text-gray-800">{active_restaurants}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Active Restaurants
               </h3>
@@ -111,7 +122,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">117</p>
+              <p className="text-3xl font-bold text-gray-800">{deactive_restaurants}</p>
               <h3 className="text-sm font-bold text-gray-600">
                 Deactive Restaurants
               </h3>
@@ -122,7 +133,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <div className="flex flex-row gap-10 items-center mt-3 ">
             <FaCalendarAlt className="text-5xl text-color " />
-            <p className="text-3xl shadow-md font-bold text-gray-800">12345+</p>
+            <p className="text-3xl shadow-md font-bold text-gray-800">{total_visitors_today}</p>
             </div>
 
             <div className="w-full text-center">
@@ -136,7 +147,7 @@ function AdminPortalDashboard() {
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaDatabase className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">89</p>
+              <p className="text-3xl font-bold text-gray-800">{total_reservations}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Total Reservations
               </h3>

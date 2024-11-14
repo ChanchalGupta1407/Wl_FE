@@ -25,7 +25,6 @@ const Profile = () => {
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -41,7 +40,6 @@ const Profile = () => {
 
   useEffect(() => {
     if (fetchedResData) {
-      console.log(fetchedResData);
       dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
       setRestaurantData(fetchedResData?.data);
       dispatch(addAmenities(fetchedResData?.data?.amenities));
@@ -260,7 +258,7 @@ const Profile = () => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mx-auto">
               Your Profile
             </h2>
           </div>

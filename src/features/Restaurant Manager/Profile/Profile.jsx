@@ -197,7 +197,8 @@ const Profile = () => {
         );
       } else {
         // Show success toast
-        console.log(response);
+        // console.log(response);
+        refetch();
         toast.success("Your changes have been updated!", {
           position: "bottom-center",
           autoClose: 5000,

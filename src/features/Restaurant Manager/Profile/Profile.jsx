@@ -194,16 +194,24 @@ const Profile = () => {
           JSON.stringify(response)
         );
       } else {
+<<<<<<< HEAD
         // Show success toast
         // console.log(response);
         refetch();
+=======
+>>>>>>> origin
         toast.success("Your changes have been updated!", {
           position: "bottom-center",
           autoClose: 5000,
-          hideProgressBar: true,
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
+          style: {
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "100%",
+          },
         });
 
         // window.location.reload();
@@ -243,9 +251,7 @@ const Profile = () => {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
-          <img
-            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-          />
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
         </div>
       </div>
     );
@@ -433,13 +439,16 @@ const Profile = () => {
             )}
           </form>
         </div>
-        
       </div>
-      <EditImagesOverlay isOpen={isPopupVisible} images={images}
-              togglePopup={togglePopup}
-              handleFileUpload={handleFileUpload}
-              fileName={fileName}
-              handleNoImages={handleNoImages}/>
+      <EditImagesOverlay
+        isOpen={isPopupVisible}
+        images={images}
+        togglePopup={togglePopup}
+        handleFileUpload={handleFileUpload}
+        fileName={fileName}
+        handleNoImages={handleNoImages}
+      />
+
       <ToastContainer />
     </div>
   );

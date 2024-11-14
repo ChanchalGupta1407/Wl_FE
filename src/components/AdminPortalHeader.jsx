@@ -10,7 +10,7 @@ function AdminPortalHeader({ title }) {
         <h1 className="text-2xl font-bold text-center flex-grow">{title}</h1>
 
         {/* Notification Icon on the right */}
-        <IconButton edge="end" sx={{color:"#c60e0e"}}>
+        <IconButton edge="end" sx={{ color: "#20B08E" }}>
           <NotificationsIcon />
         </IconButton>
       </div>

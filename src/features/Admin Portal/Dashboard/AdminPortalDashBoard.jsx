@@ -1,8 +1,26 @@
 import React, { useEffect, useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import { FaClipboardList, FaUtensils, FaUser, FaDatabase, FaUsers, FaCalendarAlt } from "react-icons/fa";
-import { LineChart, Line, XAxis, YAxis, Tooltip, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-
+import {
+  FaClipboardList,
+  FaUtensils,
+  FaUser,
+  FaDatabase,
+  FaUsers,
+  FaCalendarAlt,
+} from "react-icons/fa";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+} from "recharts";
 
 const dummyLineData = [
   { date: "01/01", visitors: 120 },
@@ -58,85 +76,109 @@ function AdminPortalDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 p-4 mt-10">
           {/* Box 1 - Total Customers Visited */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUsers className="text-5xl text-green-600" />
+            <FaUsers className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">1,234</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">Total Customers Visited</h3>
+              <h3 className="text-sm font-bold text-gray-600 mt-2">
+                Total Customers Visited
+              </h3>
             </div>
           </div>
 
           {/* Box 2 - Total Restaurants Onboarded */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUtensils className="text-5xl text-green-600" />
+            <FaUtensils className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">567</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">Total Restaurants Onboarded</h3>
+              <h3 className="text-sm font-bold text-gray-600 mt-2">
+                Total Restaurants Onboarded
+              </h3>
             </div>
           </div>
 
           {/* Box 3 - Active Restaurants */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-green-600" />
+            <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">450</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">Active Restaurants</h3>
+              <h3 className="text-sm font-bold text-gray-600 mt-2">
+                Active Restaurants
+              </h3>
             </div>
           </div>
 
           {/* Box 4 - Deactive Restaurants */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-red-600" />
+            <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">117</p>
-              <h3 className="text-sm font-bold text-gray-600">Deactive Restaurants</h3>
+              <h3 className="text-sm font-bold text-gray-600">
+                Deactive Restaurants
+              </h3>
             </div>
           </div>
 
           {/* Box 5 - Total Visitors Today */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <div className="flex flex-row gap-10 items-center mt-3 ">
-            <FaCalendarAlt className="text-5xl text-green-600 " />
-            <p className="text-3xl shadow-md font-bold text-gray-800">12345+</p>
+              <FaCalendarAlt className="text-5xl text-color " />
+              <p className="text-3xl shadow-md font-bold text-gray-800">
+                12345+
+              </p>
             </div>
-            
+
             <div className="w-full text-center">
-              
-              <h3 className="text-md font-bold text-black mt-2">Total Visitors Today</h3>
+              <h3 className="text-md font-bold text-black mt-2">
+                Total Visitors Today
+              </h3>
             </div>
           </div>
 
           {/* Box 6 - Total Reservations */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaDatabase className="text-5xl text-green-600" />
+            <FaDatabase className="text-5xl text-color" />
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">89</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">Total Reservations</h3>
+              <h3 className="text-sm font-bold text-gray-600 mt-2">
+                Total Reservations
+              </h3>
             </div>
           </div>
         </div>
       </div>
 
       {/* Graphs Container */}
-{/* Graphs Container */}
-<div className="mt-10 p-4 m-14 ml-32">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Statistics Overview</h2>
+      {/* Graphs Container */}
+      <div className="mt-10 p-4 m-14 ml-32">
+        <h2 className="text-xl font-semibold text-gray-800 mb-4">
+          Statistics Overview
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Line Chart - Visitors by Date */}
           <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">Visitors by Date</h3>
+            <h3 className="text-lg font-medium text-gray-800 mb-4">
+              Visitors by Date
+            </h3>
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={dummyLineData}>
                 <XAxis dataKey="date" />
                 <YAxis />
                 <Tooltip />
-                <Line type="monotone" dataKey="visitors" stroke="#8884d8" strokeWidth={2} />
+                <Line
+                  type="monotone"
+                  dataKey="visitors"
+                  stroke="#8884d8"
+                  strokeWidth={2}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
 
           {/* Bar Chart - Restaurant Growth */}
           <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">Restaurant Growth</h3>
+            <h3 className="text-lg font-medium text-gray-800 mb-4">
+              Restaurant Growth
+            </h3>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={dummyBarData}>
                 <XAxis dataKey="name" />
@@ -149,12 +191,17 @@ function AdminPortalDashboard() {
 
           {/* Pie Chart - Active vs Deactive Restaurants */}
           <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">Active vs Deactive Restaurants</h3>
+            <h3 className="text-lg font-medium text-gray-800 mb-4">
+              Active vs Deactive Restaurants
+            </h3>
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>
                 <Pie data={dummyPieData} dataKey="value" outerRadius={80}>
                   {dummyPieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />

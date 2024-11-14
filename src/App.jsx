@@ -20,7 +20,7 @@ import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
-import AdminPortalLayout from "./features/Admin Portal/AppLayout";
+import AdminPortalLayout from "./pages/AdminPortalAppLayout";
 import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";

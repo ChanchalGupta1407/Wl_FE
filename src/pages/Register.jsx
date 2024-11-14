@@ -7,6 +7,8 @@ import {
 } from "../services/Restaurant Manager/auth/authSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
@@ -73,13 +75,21 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.emailError || formData.contactError) {
+      toast.error("Please fix the errors before submitting.");
+      return;
+    }
+
     dispatch(register(formReqBody))
       .unwrap()
       .then(() => {
+        toast.success("Registration successful!");
+
         navigate("/signin"); // Redirect on success
       })
       .catch((err) => {
-        alert(
+        toast.error(
           "Oops! Something went wrong during sign-up. Please try again in a few moments."
         );
       });
@@ -280,6 +290,7 @@ const Register = () => {
           <span> Go To Home</span>
         </p>
       </div>
+      <ToastContainer />
     </div>
   );
 };

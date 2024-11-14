@@ -12,10 +12,12 @@ import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ConfirmationModal from "../../../components/ConfirmationModal";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const amenitiesInStore =
     useSelector((store) => store.restaurantData.user.amenities) || [];
@@ -58,6 +60,7 @@ const AmenitiesManagement = () => {
       dispatch(addAmenity(amenity));
     }
   };
+  
   const handleNextClick = () => {
     const amenitiesIds = [];
     selectedAmenities.forEach((item) => {
@@ -90,8 +93,17 @@ const AmenitiesManagement = () => {
       });
     }
   };
-  const handleBackClick = () => {
+
+  const naigateToPrevious = () => {
     navigate("/restaurant_manager/profile");
+  };
+
+  const closeConfirmWindow = () => {
+    setConfirmOpen(false);
+  }
+
+  const handleBackClick = () => {
+    setConfirmOpen(true);
   };
 
   const amenities = masterData?.data;
@@ -167,7 +179,14 @@ const AmenitiesManagement = () => {
         )}
       </div>
       <ToastContainer />
+      <ConfirmationModal
+      text={"Your changes might disappear. Do you still want to go back?"}
+        isOpen={confirmOpen}
+        onClose={closeConfirmWindow}
+        onConfirm={naigateToPrevious}
+      />
     </div>
+    
   );
 };
 

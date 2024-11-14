@@ -6,8 +6,7 @@ import BasicDatePicker from "../../../components/DatePicker";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useRestaurantGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiRestaurantAudit";
 
-
-const mockAudit= [
+const mockAudit = [
   {
     id: 123456789,
     name: "Cafe Aroma",
@@ -30,12 +29,10 @@ const mockAudit= [
     status: "Pending",
     active: true,
   },
-]
-
-
+];
 
 function RestaurantAudits() {
-  const {data} = useRestaurantGetAuditsQuery();
+  const { data } = useRestaurantGetAuditsQuery();
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -54,7 +51,6 @@ function RestaurantAudits() {
       <AdminPortalHeader title="Audit Portal" />
       <div className=" flex justify-center">
         <div className="bg-slate-50 rounded-lg shadow-lg grid grid-cols-1  p-4  mt-10 ml-20 w-full md:w-3/4 lg:w-3/4 xl:w-3/4 sm:w-9/12">
-          
           {/* Top Filters Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4 lg:grid-cols-4 gap-12 lg:gap-0 mb-2">
             <div>
@@ -71,7 +67,9 @@ function RestaurantAudits() {
                 placeholderText="To"
               />
             </div>
-              <button className="bg-red-700 w-24 h-10 hover:bg-blue-600 text-white font-bold mt-0.5 ml-3 py-2 px-4 rounded shadow-md transition-all duration-300 ease-in-out">Apply</button>
+            <button className="button w-24 h-10  text-white font-bold mt-0.5 ml-3 py-2 px-4 rounded shadow-md transition-all duration-300 ease-in-out">
+              Apply
+            </button>
             <div>
               <TextField
                 label="Search by Name"
@@ -82,7 +80,6 @@ function RestaurantAudits() {
                 className="w-3/4"
               />
             </div>
-  
           </div>
 
           {/* Table Section */}

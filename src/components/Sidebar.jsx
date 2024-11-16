@@ -262,6 +262,7 @@ const Sidebar = ({ open, setOpen }) => {
         </ul>
       </div>
       <ConfirmationModal
+      text={"Are you sure you want to log out?"}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
         onConfirm={handleLogoutConfirm}

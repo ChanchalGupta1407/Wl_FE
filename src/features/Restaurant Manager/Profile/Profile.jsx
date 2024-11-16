@@ -215,6 +215,10 @@ const Profile = () => {
             overflow: "hidden",
             textOverflow: "ellipsis",
             width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 5px",
           },
         });
 

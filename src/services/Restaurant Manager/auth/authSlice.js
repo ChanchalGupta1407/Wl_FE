@@ -1,51 +1,71 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "../../../axiosConfig";
 
+// Helper to save auth state to localStorage
+const saveAuthToLocalStorage = (auth) => {
+  localStorage.setItem("auth", JSON.stringify(auth));
+};
+
+// Helper to clear auth state from localStorage
+const clearAuthFromLocalStorage = () => {
+  localStorage.removeItem("auth");
+};
+
+// Retrieve initial state from localStorage if available
+const storedAuth = JSON.parse(localStorage.getItem("auth"));
+const initialState = {
+  user: storedAuth?.user || null,
+  token: storedAuth?.token || null,
+  isAuthenticated: !!storedAuth?.token,
+  loading: false,
+  error: null,
+};
+
 // Async thunk for login
-export const login = createAsyncThunk(
-  "auth/login",
-  async (credentials, thunkAPI) => {
-    try {
-      const response = await axios.post("auth/login", credentials);
-      // console.log(response.data);
-      return response.data;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(error.response.data);
-    }
+export const login = createAsyncThunk("auth/login", async (credentials, thunkAPI) => {
+  try {
+    const response = await axios.post("auth/login", credentials);
+    return response.data;
+  } catch (error) {
+    return thunkAPI.rejectWithValue(error.response.data);
   }
-);
+});
 
 // Async thunk for register
-export const register = createAsyncThunk(
-  "auth/register",
-  async (registrationData, thunkAPI) => {
-    try {
-      const response = await axios.post("auth/register", registrationData);
-      return response.data;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(error);
-    }
+export const register = createAsyncThunk("auth/register", async (registrationData, thunkAPI) => {
+  try {
+    const response = await axios.post("auth/register", registrationData);
+    return response?.data;
+  } catch (error) {
+    return thunkAPI.rejectWithValue(error);
   }
-);
+});
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: {
-    user: null,
-    token: null,
-    isAuthenticated: false,
-    loading: false,
-    error: null,
-  },
+  initialState,
   reducers: {
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
+      clearAuthFromLocalStorage();
     },
+    loadAuthFromStorage: (state) => {
+      const storedAuth = JSON.parse(localStorage.getItem("auth"));
+      if (storedAuth) {
+        state.user = storedAuth.user;
+        state.token = storedAuth.token;
+        state.isAuthenticated = storedAuth.isAuthenticated;
+      }
+    },
+    clearAuthDataFromStorage: (state) => {
+      state.user = {};
+        state.token = {};
+        state.isAuthenticated = {};
+    }
   },
   extraReducers: (builder) => {
-    // Login actions
     builder
       .addCase(login.pending, (state) => {
         state.loading = true;
@@ -56,14 +76,16 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.token = action.payload.token;
         state.isAuthenticated = true;
+        saveAuthToLocalStorage({
+          user: state.user,
+          token: state.token,
+          isAuthenticated: state.isAuthenticated,
+        });
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
-
-    // Register actions
-    builder
+      })
       .addCase(register.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -73,6 +95,11 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.token = action.payload.token;
         state.isAuthenticated = true;
+        saveAuthToLocalStorage({
+          user: state.user,
+          token: state.token,
+          isAuthenticated: state.isAuthenticated,
+        });
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
@@ -81,6 +108,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { logout, loadAuthFromStorage, clearAuthDataFromStorage } = authSlice.actions;
 
 export default authSlice.reducer;

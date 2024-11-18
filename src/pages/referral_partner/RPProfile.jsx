@@ -2,11 +2,16 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import SaveAndNextButton from "../../components/SaveAndNextButton";
-import { useGetCurrentUserDetailsQuery, useUpdateCurrentUserDetailsMutation } from "../../services/Current User/apiCurrentUser";
+import {
+  useGetCurrentUserDetailsQuery,
+  useUpdateCurrentUserDetailsMutation,
+} from "../../services/Current User/apiCurrentUser";
 import { addCurrentUser } from "../../services/Current User/currentUserSlice";
 
 const RefProfile = () => {
-  const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
+  const userStoreData = useSelector(
+    (store) => store?.currentUserData?.currentUser
+  );
   const [userData, setUserData] = useState(userStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -40,10 +45,7 @@ const RefProfile = () => {
 
   useEffect(() => {
     if (userStoreData) {
-      window.localStorage.setItem(
-        "User_Data",
-        JSON.stringify(userStoreData)
-      ); // save in local storage
+      window.localStorage.setItem("User_Data", JSON.stringify(userStoreData)); // save in local storage
     }
   }, [userStoreData]);
 
@@ -57,7 +59,7 @@ const RefProfile = () => {
       name: e.target.value,
     });
   };
- 
+
   const handleContactChange = (e) => {
     setUserData({
       ...userData,
@@ -98,14 +100,14 @@ const RefProfile = () => {
 
   const handleNextClick = async (e) => {
     e.preventDefault();
-    console.log("executing this...")
+    console.log("executing this...");
     if (!userData.emailError && !userData.contactError) {
       setErrorVibrate(false);
 
       const body = {
         name: userStoreData.name,
         email: userStoreData.email,
-        contact_no: userStoreData.contact_no
+        contact_no: userStoreData.contact_no,
       };
 
       const response = await updateCurrentUserDetails(body);
@@ -126,9 +128,7 @@ const RefProfile = () => {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
-          <img
-            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-          />
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
         </div>
       </div>
     );
@@ -139,11 +139,15 @@ const RefProfile = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200">
       <div className="bg-white shadow-xl rounded-lg w-full max-w-lg p-6 md:p-8 mx-4">
-        <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
+        <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
+          Your Profile
+        </h2>
 
         <form onSubmit={handleNextClick} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Name</label>
+            <label className="block text-sm font-medium text-gray-600">
+              Name
+            </label>
             <input
               type="text"
               name="restaurant_name"
@@ -154,7 +158,9 @@ const RefProfile = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-600">Email</label>
+            <label className="block text-sm font-medium text-gray-600">
+              Email
+            </label>
             <input
               type="email"
               name="email"
@@ -165,12 +171,19 @@ const RefProfile = () => {
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
             {userData.emailError && (
-              <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-              }`}>{userData.emailError}</p>
+              <p
+                className={`text-red-500 text-sm font-semibold mt-1 ${
+                  errorVibrate ? "animate-vibrate" : ""
+                }`}
+              >
+                {userData.emailError}
+              </p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-600">Contact No.</label>
+            <label className="block text-sm font-medium text-gray-600">
+              Contact No.
+            </label>
             <input
               type="number"
               name="contact"
@@ -181,8 +194,13 @@ const RefProfile = () => {
               className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
             />
             {userData.contactError && (
-              <p className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-              }`}>{userData.contactError}</p>
+              <p
+                className={`text-red-500 text-sm font-semibold mt-1 ${
+                  errorVibrate ? "animate-vibrate" : ""
+                }`}
+              >
+                {userData.contactError}
+              </p>
             )}
           </div>
           <SaveAndNextButton
@@ -201,7 +219,6 @@ const RefProfile = () => {
       </div>
     </div>
   );
-
 };
 
 export default RefProfile;

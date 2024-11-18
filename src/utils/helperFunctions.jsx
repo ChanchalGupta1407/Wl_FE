@@ -1,3 +1,6 @@
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 export const getCurrentDate = () => {
   const date = new Date();
   const year = date.getFullYear();
@@ -18,18 +21,29 @@ export const handleLogout = () => {
     localStorage.removeItem("User_Data");
     localStorage.removeItem("isSignedIn");
     localStorage.removeItem("expiry");
+    localStorage.removeItem("auth");
+    localStorage.removeItem("role");
 
-
-    // navigate("/signin");
+    return true;
   }
+  return false; // Return false if the user clicks "Cancel"
 };
 
 export const handleTimeOut = () => {
-  alert("Your session has timed out. Please login again. Wait you are being redirected...");
+  toast.error("Your session has timed out. Please login again. Redirecting...", {
+    position: "top-center",
+    autoClose: 5000,
+    // hideProgressBar: true,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+  });
 
   localStorage.removeItem("token");
   localStorage.removeItem("User_Data");
   localStorage.removeItem("isSignedIn");
   localStorage.removeItem("expiry");
-
+  localStorage.removeItem("expiry");
+  localStorage.removeItem("auth");
+  localStorage.removeItem("role");
 };

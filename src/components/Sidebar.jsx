@@ -9,14 +9,23 @@ import { CiLogout } from "react-icons/ci";
 import { IoCalendarSharp } from "react-icons/io5";
 import { SiTablecheck } from "react-icons/si";
 import { handleLogout, handleTimeOut } from "../utils/helperFunctions";
-import { useDispatch } from "react-redux";
-import { clearAllAmenities, clearAllSpaceTypes, clearUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  clearAllAmenities,
+  clearAllSpaceTypes,
+  clearUserData,
+} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
+import { clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/authSlice";
+import ConfirmationModal from "./ConfirmationModal";
 
-const Sidebar = ({ open, setOpen, role }) => {
+const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
   const dispatch = useDispatch();
+  const role = useSelector((store) => store.auth.user.role);
+  const navigate = useNavigate();
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const restaurantManagerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
     {
@@ -79,45 +88,33 @@ const Sidebar = ({ open, setOpen, role }) => {
   ];
 
   const adminMenues = [
-    { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
+    { title: "Dashboard", icon: <IoHome />, path: "/admin/dashboard" },
+    { title: "Audit", icon: <SiTablecheck />, path: "/admin/restaurantAudits" },
     {
-      title: "Profile",
-      icon: <FaCircleUser />,
-      gap: true,
-      path: "/restaurant_manager/profile",
+      title: "Restaurants",
+      icon: <BiSolidFoodMenu />,
+      path: "/admin/restaurants",
     },
-    {
-      title: "Tables",
-      icon: <SiTablecheck />,
-      path: "/restaurant_manager/tableManagement",
-    },
-    {
-      title: "Amenities",
-      icon: <BiSolidCool />,
-      path: "/restaurant_manager/amenity",
-    },
-    {
-      title: "Space Type",
-      icon: <TbSpaces />,
-      path: "/restaurant_manager/space",
-    },
+    { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
+    { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
+    { title: "Visitors", icon: <TbSpaces />, path: "/admin/visitors" },
     {
       title: "Reservations",
       icon: <IoCalendarSharp />,
-      path: "/restaurant_manager/reservations",
+      path: "/admin/reservations",
     },
   ];
 
-  const Logout = [
-    { title: "Logout", icon: <CiLogout />, gap: true, path: "/" },
-  ];
+  const Logout = [{ title: "Logout", icon: <CiLogout />, gap: true }];
 
   const clearUserDataFromRedux = () => {
     // remove user data from the redux store
     dispatch(clearUserData());
     dispatch(clearAllAmenities());
     dispatch(clearAllSpaceTypes());
-  }
+    dispatch(clearAuthDataFromStorage());
+    navigate("/");
+  };
 
   useEffect(() => {
     const now = new Date();
@@ -129,93 +126,122 @@ const Sidebar = ({ open, setOpen, role }) => {
   });
 
   const logoutClick = () => {
-    handleLogout();
+    setIsModalOpen(true);
+  };
+
+  const handleLogoutConfirm = () => {
     clearUserDataFromRedux();
-  }
+    localStorage.removeItem("token");
+    localStorage.removeItem("User_Data");
+    localStorage.removeItem("isSignedIn");
+    localStorage.removeItem("expiry");
+    localStorage.removeItem("auth");
+    localStorage.removeItem("role");
+    navigate("/");
+    setIsModalOpen(false);
+  };
+
+  const handleLogoutClose = () => {
+    setIsModalOpen(false);
+  };
 
   return (
     <div
-      className={`sidebar-background flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${open ? "transition-all duration-300 ease-in-out" : ""
-        }`}
+      className={`sidebar-background flex fixed z-50 border-r-2 h-screen lg:h-screen min-[320px]:h-full ${
+        open ? "transition-all duration-300 ease-in-out" : ""
+      }`}
     >
       <div
-        className={`${open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
-          } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
+        className={`${
+          open ? "min-[320px]:w-[225px]" : "min-[320px]:w-14 sm:w-20 lg:w-24 "
+        } h-full p-3 xl:p-5  relative duration-300 transition-all ease-in-out`}
       >
         <div className="flex -mr-2 justify-end md:mr-2 xl:mr-auto">
           <img
-            src={`${open
-              ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-              : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-              }`}
-            className={` cursor-pointer  w-6 md:w-8 md:-mr-3  ${!open && "rotate-180"
-              }`}
+            src={`${
+              open
+                ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
+                : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
+            }`}
+            className={` cursor-pointer  w-6 md:w-8 md:-mr-3  ${
+              !open && "rotate-180"
+            }`}
             onClick={() => setOpen(!open)}
           />
         </div>
 
         <img
           src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
-          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
-            } `}
+          className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${
+            open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
+          } `}
         />
 
         <h1
-          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${!open && "scale-0"
-            }`}
+          className={`mt-4 xl:mt-6 text-white text-center origin-left font-bold text-xl duration-200 ${
+            !open && "scale-0"
+          }`}
         >
           Workleisure
         </h1>
 
         <ul className="pt-3 xl:pt-6 flex flex-col justify-center">
-          {role === "restaurant_manager" && restaurantManagerMenus.map((Menu, index) => (
-            <NavLink
-              to={Menu.path}
-              key={index}
-              className={() =>
-                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
+          {role === "restaurant_manager" &&
+            restaurantManagerMenus.map((Menu, index) => (
+              <NavLink
+                to={Menu.path}
+                key={index}
+                className={() =>
+                  `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "sidebar-text" : ""}`
-              }
-            >
-              <div className="icon text-xl font-bold">{Menu.icon}</div>
-              <span className={`${!open && "hidden"} origin-left duration-200`}>
-                {Menu.title}
-              </span>
-            </NavLink>
-          ))}
-          {role === "referral_partner" && referralPartnerMenus.map((Menu, index) => (
-            <NavLink
-              to={Menu.path}
-              key={index}
-              className={() =>
-                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
+                }
+              >
+                <div className="icon text-xl font-bold">{Menu.icon}</div>
+                <span
+                  className={`${!open && "hidden"} origin-left duration-200`}
+                >
+                  {Menu.title}
+                </span>
+              </NavLink>
+            ))}
+          {role === "referral_partner" &&
+            referralPartnerMenus.map((Menu, index) => (
+              <NavLink
+                to={Menu.path}
+                key={index}
+                className={() =>
+                  `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
-              }
-            >
-              <div className="icon text-xl font-bold">{Menu.icon}</div>
-              <span className={`${!open && "hidden"} origin-left duration-200`}>
-                {Menu.title}
-              </span>
-            </NavLink>
-          ))}
-          {/* {role === "admin" && adminMenues.map((Menu, index) => (
-            <NavLink
-              to={Menu.path}
-              key={index}
-              className={() =>
-                `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
+                }
+              >
+                <div className="icon text-xl font-bold">{Menu.icon}</div>
+                <span
+                  className={`${!open && "hidden"} origin-left duration-200`}
+                >
+                  {Menu.title}
+                </span>
+              </NavLink>
+            ))}
+          {role === "admin" &&
+            adminMenues.map((Menu, index) => (
+              <NavLink
+                to={Menu.path}
+                key={index}
+                className={() =>
+                  `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
-              }
-            >
-              <div className="icon text-xl font-bold">{Menu.icon}</div>
-              <span className={`${!open && "hidden"} origin-left duration-200`}>
-                {Menu.title}
-              </span>
-            </NavLink>
-          ))} */}
+                }
+              >
+                <div className="icon text-xl font-bold">{Menu.icon}</div>
+                <span
+                  className={`${!open && "hidden"} origin-left duration-200`}
+                >
+                  {Menu.title}
+                </span>
+              </NavLink>
+            ))}
           {Logout.map((Menu, index) => (
             <NavLink
-              to={Menu.path}
               key={index}
               onClick={logoutClick}
               className={() =>
@@ -225,8 +251,9 @@ const Sidebar = ({ open, setOpen, role }) => {
             >
               <div className="icon text-2xl font-bold">{Menu.icon}</div>
               <span
-                className={`${!open && "hidden"
-                  } origin-left duration-200 text-m font-semibold`}
+                className={`${
+                  !open && "hidden"
+                } origin-left duration-200 text-m font-semibold`}
               >
                 {Menu.title}
               </span>
@@ -234,6 +261,12 @@ const Sidebar = ({ open, setOpen, role }) => {
           ))}
         </ul>
       </div>
+      <ConfirmationModal
+      text={"Are you sure you want to log out?"}
+        isOpen={isModalOpen}
+        onClose={handleLogoutClose}
+        onConfirm={handleLogoutConfirm}
+      />
     </div>
   );
 };

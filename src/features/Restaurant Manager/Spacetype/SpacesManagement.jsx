@@ -7,12 +7,13 @@ import {
   addAllSpaces,
   removeSpace,
 } from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useGetSpaceMasterDataQuery } from "../../../services/spaceTypes/apiSpaceTypes";
+import { useGetSpaceMasterDataQuery } from "../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const SpacesManagement = () => {
-  const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const spacesInStore =
@@ -77,13 +78,28 @@ const SpacesManagement = () => {
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
     if (restaurantDetails?.owner?.isNewUser) {
-      setShowAlert(true);
+      toast.success("Your changes have been updated!", {
+        position: "bottom-center",
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+
       setTimeout(() => {
-        setShowAlert(false);
         navigate("/restaurant_manager/tableManagement");
       }, 4000);
-    } else setShowAlert(true);
-  };
+    } else {
+      toast.success("Your changes have been updated!", {
+
+        style: { 
+          whiteSpace: "nowrap", 
+          overflow: "hidden", 
+          textOverflow: "ellipsis" 
+        },
+      });
+  };}
 
   const handleBackClick = () => {
     navigate("/restaurant_manager/amenity");
@@ -153,14 +169,14 @@ const SpacesManagement = () => {
           />
         )}
         {!restaurantDetails?.owner?.isNewUser && (
-          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} type={""} />
+          <SaveAndNextButton
+            label="Save"
+            navigationHandler={handleFinishClick}
+            type={""}
+          />
         )}
       </div>
-      {showAlert && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-          Your changes have been updated !
-        </div>
-      )}
+      <ToastContainer />
     </div>
   );
 };

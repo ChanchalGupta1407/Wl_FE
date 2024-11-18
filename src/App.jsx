@@ -19,8 +19,8 @@ import Reservations from "./pages/Reservations";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
-import AdminPortalDashboard from "./features/Admin Portal/AdminPortalDashBoard";
-import AdminPortalLayout from "./features/Admin Portal/AppLayout";
+import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
+import AdminPortalLayout from "./pages/AdminPortalAppLayout";
 import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
 import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
@@ -61,7 +61,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/restaurant_manager",
-    element: <RestaurantManagerLayout role={"restaurant_manager"} />,
+    element: <RestaurantManagerLayout  />,
     children: [
       {
         path: "",
@@ -124,7 +124,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/referral_partner",
-    element: <RPLayout role={"referral_partner"} />,
+    element: <RPLayout />,
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },

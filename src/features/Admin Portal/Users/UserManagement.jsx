@@ -3,7 +3,7 @@ import { IconButton, Button, TextField, Switch } from "@mui/material";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import BasicDatePicker from "../../../components/DatePicker";
 import Select from "react-select";
-import AdminPortalHeader from "../AdminPortalHeader";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
 
 const mockRestaurants = [
   {
@@ -27,6 +27,7 @@ const mockRestaurants = [
 ];
 
 import { styled } from "@mui/material/styles";
+// import { useGetUserManagementQuery } from "../../../services/AdminPortal/UserManagement/apiUserManagement";
 
 // Customizing the switch for inner color change
 const BlockSwitch = styled(Switch)(({ theme }) => ({
@@ -47,6 +48,8 @@ const BlockSwitch = styled(Switch)(({ theme }) => ({
 }));
 
 function AdminUserManagement() {
+//  const {data, isLoading } = useGetUserManagementQuery();
+ 
   const [restaurants, setRestaurants] = useState(mockRestaurants);
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);

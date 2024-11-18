@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import ProfileImageSlider from "./ProfileImageSlider";
 import EditImagesOverlay from "./EditImagesOverlay";
 import ProfileImageBg from "./ProfileImageBg";
@@ -20,16 +22,15 @@ const Profile = () => {
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
-  const [showAlert, setShowAlert] = useState(false);
-
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
+  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(null, {
+    refetchOnMountOrArgChange: true,  // Ensures the query is refetched every time the component mounts
+  });
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("token")) {
@@ -44,16 +45,7 @@ const Profile = () => {
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
-  }, [fetchedResData]);
-
-  useEffect(() => {
-    if (showAlert) {
-      const timer = setTimeout(() => {
-        setShowAlert(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showAlert]);
+  },[fetchedResData]);
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -100,7 +92,7 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-  };
+    };
 
   const handleNameChange = (e) => {
     setRestaurantData({
@@ -192,7 +184,7 @@ const Profile = () => {
         status: restaurantStoreData.status,
         date: restaurantStoreData.date,
         images: restaurantStoreData.images,
-        contact_no: restaurantStoreData.contact_no
+        contact_no: restaurantStoreData.contact_no,
       };
 
       const response = await updateRestaurantDetails(body);
@@ -201,10 +193,25 @@ const Profile = () => {
           "Some error occurred. Response from server: ",
           JSON.stringify(response)
         );
-      } else if (restaurantStoreData?.owner?.isNewUser) {
-        navigate("/restaurant_manager/amenity");
-      } else if (!restaurantStoreData?.owner?.isNewUser) {
-        setShowAlert(true);
+      } else {
+        refetch();
+        toast.success("Your changes have been updated!", {
+          position: "bottom-center",
+          autoClose: 5000,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          style: {
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "100%",
+          },
+        });
+
+        if (restaurantStoreData?.owner?.isNewUser) {
+          navigate("/restaurant_manager/amenity");
+        }
       }
     } else {
       setErrorVibrate(true);
@@ -237,10 +244,7 @@ const Profile = () => {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
-          <img
-            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-            className="h-[300px]"
-          />
+          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
         </div>
       </div>
     );
@@ -253,7 +257,7 @@ const Profile = () => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-4xl font-extrabold text-gray-800 mx-auto">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mx-auto">
               Your Profile
             </h2>
           </div>
@@ -263,16 +267,6 @@ const Profile = () => {
               <ProfileImageSlider images={images} togglePopup={togglePopup} />
             </div>
           )}
-          {isPopupVisible && (
-            <EditImagesOverlay
-              images={images}
-              togglePopup={togglePopup}
-              handleFileUpload={handleFileUpload}
-              fileName={fileName}
-              handleNoImages={handleNoImages}
-            />
-          )}
-
           <form onSubmit={handleNextClick}>
             <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
               <div className="space-y-5">
@@ -305,8 +299,9 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -359,8 +354,9 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.contactError}
                     </p>
@@ -374,7 +370,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="opening_time"
-                      value={restaurantData.opening_time}
+                      value={
+                        restaurantData?.opening_time
+                          ? restaurantData?.opening_time
+                          : "00:00"
+                      }
                       onChange={handleOpenTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -387,7 +387,11 @@ const Profile = () => {
                     <input
                       type="time"
                       name="closing_time"
-                      value={restaurantData.closing_time}
+                      value={
+                        restaurantData?.closing_time
+                          ? restaurantData?.closing_time
+                          : "00:00"
+                      }
                       onChange={handleCloseTimeChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -428,12 +432,17 @@ const Profile = () => {
             )}
           </form>
         </div>
-        {showAlert && (
-          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white font-bold px-4 py-2 rounded">
-            Your changes have been updated !
-          </div>
-        )}
       </div>
+      <EditImagesOverlay
+        isOpen={isPopupVisible}
+        images={images}
+        togglePopup={togglePopup}
+        handleFileUpload={handleFileUpload}
+        fileName={fileName}
+        handleNoImages={handleNoImages}
+      />
+
+      <ToastContainer />
     </div>
   );
 };

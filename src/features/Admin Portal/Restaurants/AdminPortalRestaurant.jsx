@@ -2,9 +2,12 @@ import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 import Select from "react-select";
 import BasicDatePicker from "../../../components/DatePicker";
-import AdminPortalHeader from "../AdminPortalHeader";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
+import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/apiAdminRestaurant";
 
 function AdminPortalRestaurant() {
+  // calling api to fetch list of restaurants
+  const { data, isLoading} = useGetRestaurantQuery();
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

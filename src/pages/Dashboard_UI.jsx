@@ -42,11 +42,13 @@ function Dashboard_UI() {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const authStr = window?.localStorage?.auth;
+  const authObj = JSON.parse(authStr);
+  const resId = authObj.user.restaurantId;
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery();
-
+  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery(resId);
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantStoreData, navigate]);

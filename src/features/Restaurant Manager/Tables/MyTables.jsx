@@ -270,6 +270,7 @@ export function TableDemo() {
     setDeleteIndex(null);
   };
 
+
   return (
     <>
       {isLoading ? (
@@ -277,7 +278,6 @@ export function TableDemo() {
           <img
             src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
             alt="Loading"
-            className="h-[300px]"
           />
         </div>
       ) : (
@@ -295,9 +295,8 @@ export function TableDemo() {
                 <Button
                   disabled={disable}
                   onClick={handleSave}
-                  className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                    disable ? "text-gray-400" : "text-green-500"
-                  }`}
+                  className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? "text-gray-400" : "text-green-500"
+                    }`}
                 >
                   <DoneIcon
                     className={disable ? "text-gray-400" : "text-green-500"}

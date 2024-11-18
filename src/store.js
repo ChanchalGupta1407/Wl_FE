@@ -15,6 +15,7 @@ import currentUserReducer from "./services/Current User/currentUserSlice"
 import { restaurantAuditApi } from "./services/AdminPortal/Audit/apiRestaurantAudit";
 import { adminRestaurantApi } from "./services/AdminPortal/Restaurant/apiAdminRestaurant";
 import { userManagementApi } from "./services/AdminPortal/UserManagement/apiUserManagement";
+import { adminDashBoardApi } from "./services/AdminPortal/Dashboard/apiDashBoard";
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -29,7 +30,8 @@ const store = configureStore({
             .concat(currentUserApi.middleware)
             .concat(restaurantAuditApi.middleware)
             .concat(adminRestaurantApi.middleware)
-            .concat(userManagementApi.middleware),
+            .concat(userManagementApi.middleware)
+            .concat(adminDashBoardApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -47,6 +49,7 @@ const store = configureStore({
         [restaurantAuditApi.reducerPath]:restaurantAuditApi.reducer,
         [adminRestaurantApi.reducerPath]:adminRestaurantApi.reducer,
         [userManagementApi.reducerPath]:userManagementApi.reducer,
+        [adminDashBoardApi.reducerPath]:adminDashBoardApi.reducer,
     },
 });
 

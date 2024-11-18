@@ -32,7 +32,8 @@ const mockAudit = [
 ];
 
 function RestaurantAudits() {
-  const { data } = useRestaurantGetAuditsQuery();
+  const { data: restaurantData } = useRestaurantGetAuditsQuery();
+  const restaurantAuditData = restaurantData && restaurantData.data ? restaurantData.data : [];
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -94,7 +95,7 @@ function RestaurantAudits() {
                 </tr>
               </thead>
               <tbody className="bg-white">
-                {mockAudit.map((restaurant, id) => (
+                {restaurantAuditData.map((restaurant, id) => (
                   <tr
                     key={id}
                     className={`hover:bg-gray-100 transition duration-300 ${
@@ -102,10 +103,10 @@ function RestaurantAudits() {
                     }`}
                   >
                     <td className="py-4 px-6">{restaurant.name}</td>
-                    <td className="py-4 px-6">{restaurant.contact}</td>
-                    <td className="py-4 px-6">{restaurant.phone}</td>
-                    <td className="py-4 px-6">{restaurant.contact}</td>
-                    <td className="py-4 px-6">{restaurant.submissionDate}</td>
+                    <td className="py-4 px-6">{restaurant.email}</td>
+                    <td className="py-4 px-6">{restaurant.contact_no}</td>
+                    <td className="py-4 px-6">{restaurant.address}</td>
+                    <td className="py-4 px-6">{restaurant.createdAt}</td>
                     <td className="py-4 px-6">
                       <IconButton onClick={() => handleRowClick(restaurant.id)}>
                         <Link to={`/restaurantAudits/${restaurant.id}`}>

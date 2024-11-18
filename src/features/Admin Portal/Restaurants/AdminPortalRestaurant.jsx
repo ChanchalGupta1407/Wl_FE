@@ -7,7 +7,8 @@ import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/
 
 function AdminPortalRestaurant() {
   // calling api to fetch list of restaurants
-  const { data, isLoading} = useGetRestaurantQuery();
+  const { data: restaurantData} = useGetRestaurantQuery();
+  const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
   const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -85,7 +86,7 @@ function AdminPortalRestaurant() {
                 </tr>
               </thead>
               <tbody className="bg-white">
-                {restaurants.map((restaurant, id) => (
+                {restaurantStatusData.map((restaurant, id) => (
                   <tr
                     key={id}
                     className={`hover:bg-gray-100 transition duration-300 ${
@@ -94,10 +95,10 @@ function AdminPortalRestaurant() {
                   >
                     <td className="py-4 px-6">{restaurant.name}</td>
                     <td className="py-4 px-6">{restaurant.email}</td>
-                    <td className="py-4 px-6">{restaurant.phone}</td>
-                    <td className="py-4 px-6">{restaurant.location}</td>
-                    <td className="py-4 px-6">{restaurant.submissionDate}</td>
-                    <td className={`py-4 px-6 font-bold ${restaurant.status === 'Accepted' ? 'text-green-600' : 'text-red-600'}`}>
+                    <td className="py-4 px-6">{restaurant.contact_no}</td>
+                    <td className="py-4 px-6">{restaurant.address}</td>
+                    <td className="py-4 px-6">{restaurant.submissionDate || "NA"}</td>
+                    <td className={`py-4 px-6 font-bold ${restaurant.status === 'Open' ? 'text-green-600' : 'text-red-600'}`}>
                       {restaurant.status}
                     </td>
                   </tr>

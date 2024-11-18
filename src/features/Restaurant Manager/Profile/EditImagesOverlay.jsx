@@ -8,21 +8,6 @@ import 'react-toastify/dist/ReactToastify.css';
 const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages, isOpen }) => {
 
   const handleClick = () => {
-    toast.success("Images saved successfully!", {
-      position: "top-right",
-      autoClose: 5000,
-      // hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-      progress: undefined,
-      style: {
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        width: "100%",
-      },
-    });
     togglePopup();
     handleNoImages();
   };

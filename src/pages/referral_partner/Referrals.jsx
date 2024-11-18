@@ -19,7 +19,7 @@ const Referrals = () => {
                 </div>
                 <div className=''>
                     <div className='w-[70%]'>
-<ReferralTable/>
+                        <ReferralTable />
                     </div>
                     <div>
 

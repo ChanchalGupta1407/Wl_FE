@@ -6,7 +6,7 @@ export const userManagementApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getUserManagement: builder.query({
-      query: () => '/restaurants',
+      query: () => '/users',
     })
 
   })

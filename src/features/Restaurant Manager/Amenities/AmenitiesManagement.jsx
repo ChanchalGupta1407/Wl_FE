@@ -27,7 +27,7 @@ const AmenitiesManagement = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
-    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+    if (!restaurantDetails || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantDetails, navigate]);
@@ -60,7 +60,7 @@ const AmenitiesManagement = () => {
       dispatch(addAmenity(amenity));
     }
   };
-  
+
   const handleNextClick = () => {
     const amenitiesIds = [];
     selectedAmenities.forEach((item) => {
@@ -180,13 +180,13 @@ const AmenitiesManagement = () => {
       </div>
       <ToastContainer />
       <ConfirmationModal
-      text={"Your changes might disappear. Do you still want to go back?"}
+        text={"Your changes might disappear. Do you still want to go back?"}
         isOpen={confirmOpen}
         onClose={closeConfirmWindow}
         onConfirm={naigateToPrevious}
       />
     </div>
-    
+
   );
 };
 

@@ -9,7 +9,7 @@ export const restaurantApi = createApi({
       query: () => "restaurants",
     }),
     getRestaurantDetails: builder.query({
-      query: () => "restaurantDetails",
+      query: (id) => `restaurant/${id}`,
     }),
     updateRestaurantDetails: builder.mutation({
       query: (data) => ({

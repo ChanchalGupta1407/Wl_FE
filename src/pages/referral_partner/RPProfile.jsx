@@ -19,10 +19,10 @@ const RefProfile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedUserData, isLoading } = useGetCurrentUserDetailsQuery();
+  const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
-    if (!userStoreData || !window.localStorage.getItem("token")) {
+    if (!userStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [userStoreData, navigate]);
@@ -117,6 +117,7 @@ const RefProfile = () => {
           JSON.stringify(response)
         );
       } else {
+        refetch();
         setShowAlert(true);
       }
     } else {
@@ -172,9 +173,8 @@ const RefProfile = () => {
             />
             {userData.emailError && (
               <p
-                className={`text-red-500 text-sm font-semibold mt-1 ${
-                  errorVibrate ? "animate-vibrate" : ""
-                }`}
+                className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                  }`}
               >
                 {userData.emailError}
               </p>
@@ -195,9 +195,8 @@ const RefProfile = () => {
             />
             {userData.contactError && (
               <p
-                className={`text-red-500 text-sm font-semibold mt-1 ${
-                  errorVibrate ? "animate-vibrate" : ""
-                }`}
+                className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                  }`}
               >
                 {userData.contactError}
               </p>

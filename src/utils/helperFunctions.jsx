@@ -17,10 +17,7 @@ export const getOneWeekAgoDate = () => {
 
 export const handleLogout = () => {
   if (window.confirm("Are you sure you want to logout?")) {
-    localStorage.removeItem("token");
     localStorage.removeItem("User_Data");
-    localStorage.removeItem("isSignedIn");
-    localStorage.removeItem("expiry");
     localStorage.removeItem("auth");
     localStorage.removeItem("role");
 
@@ -30,7 +27,7 @@ export const handleLogout = () => {
 };
 
 export const handleTimeOut = () => {
-  toast.error("Your session has timed out. Please login again. Redirecting...", {
+  toast.error("Your session has timed out. Please login again.", {
     position: "top-center",
     autoClose: 5000,
     // hideProgressBar: true,
@@ -39,11 +36,7 @@ export const handleTimeOut = () => {
     draggable: true,
   });
 
-  localStorage.removeItem("token");
   localStorage.removeItem("User_Data");
-  localStorage.removeItem("isSignedIn");
-  localStorage.removeItem("expiry");
-  localStorage.removeItem("expiry");
   localStorage.removeItem("auth");
   localStorage.removeItem("role");
 };

@@ -8,7 +8,7 @@ import EditImagesOverlay from "./EditImagesOverlay";
 const ProfileImageSlider = ({ images, togglePopup }) => {
   const settings = {
     dots: true,
-    infinite: images.length > 1, 
+    infinite: images.length > 1,
     speed: 400,
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -38,7 +38,7 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
         className="absolute z-20 top-3 right-7 text-gray-500 hover:text-gray-700 cursor-pointer"
         onClick={togglePopup}
       >
-        <FaEdit size="25px" color="white" />
+        <FaEdit size="25px" color="teal" />
       </div>
     </div>
   );

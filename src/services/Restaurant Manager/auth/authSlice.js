@@ -24,7 +24,7 @@ const initialState = {
 // Async thunk for login
 export const login = createAsyncThunk("auth/login", async (credentials, thunkAPI) => {
   try {
-    const response = await axios.post("auth/login", credentials);
+    const response = await axios.post("auth/login", credentials, { withCredentials: true });
     return response.data;
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response.data);
@@ -41,28 +41,38 @@ export const register = createAsyncThunk("auth/register", async (registrationDat
   }
 });
 
+// Async thunk for logout
+export const logoutAsync = createAsyncThunk("auth/logout", async (_, thunkAPI) => {
+  try {
+    await axios.post("logout", {}, { withCredentials: true }); // Call logout API
+    return true; // Success
+  } catch (error) {
+    return thunkAPI.rejectWithValue(error.response.data);
+  }
+});
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
     logout: (state) => {
       state.user = null;
-      state.token = null;
-      state.isAuthenticated = false;
+      // state.token = null;
+      // state.isAuthenticated = false;
       clearAuthFromLocalStorage();
     },
     loadAuthFromStorage: (state) => {
       const storedAuth = JSON.parse(localStorage.getItem("auth"));
       if (storedAuth) {
         state.user = storedAuth.user;
-        state.token = storedAuth.token;
-        state.isAuthenticated = storedAuth.isAuthenticated;
+        // state.token = storedAuth.token;
+        // state.isAuthenticated = storedAuth.isAuthenticated;
       }
     },
     clearAuthDataFromStorage: (state) => {
       state.user = {};
-        state.token = {};
-        state.isAuthenticated = {};
+        // state.token = {};
+        // state.isAuthenticated = {};
     }
   },
   extraReducers: (builder) => {
@@ -74,12 +84,12 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
-        state.isAuthenticated = true;
+        // state.token = action.payload.token;
+        // state.isAuthenticated = true;
         saveAuthToLocalStorage({
           user: state.user,
-          token: state.token,
-          isAuthenticated: state.isAuthenticated,
+          // token: state.token,
+          // isAuthenticated: state.isAuthenticated,
         });
       })
       .addCase(login.rejected, (state, action) => {
@@ -93,15 +103,30 @@ const authSlice = createSlice({
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
-        state.isAuthenticated = true;
+        // state.token = action.payload.token;
+        // state.isAuthenticated = true;
         saveAuthToLocalStorage({
           user: state.user,
-          token: state.token,
-          isAuthenticated: state.isAuthenticated,
+          // token: state.token,
+          // isAuthenticated: state.isAuthenticated,
         });
       })
       .addCase(register.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(logoutAsync.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(logoutAsync.fulfilled, (state) => {
+        state.loading = false;
+        state.user = null;
+        state.token = null;
+        state.isAuthenticated = false;
+        clearAuthFromLocalStorage();
+      })
+      .addCase(logoutAsync.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

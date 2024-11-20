@@ -26,10 +26,11 @@ const SpacesManagement = () => {
   const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
-    if (!restaurantDetails || !window.localStorage.getItem("token")) {
+    if (!restaurantDetails || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantDetails, navigate]);
+
 
   useEffect(() => {
     const userDataInStore = JSON.parse(
@@ -93,13 +94,14 @@ const SpacesManagement = () => {
     } else {
       toast.success("Your changes have been updated!", {
 
-        style: { 
-          whiteSpace: "nowrap", 
-          overflow: "hidden", 
-          textOverflow: "ellipsis" 
+        style: {
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis"
         },
       });
-  };}
+    };
+  }
 
   const handleBackClick = () => {
     navigate("/restaurant_manager/amenity");

@@ -1,124 +1,84 @@
-import { Button, TextField } from "@mui/material";
-import { useState } from "react";
-import Select from "react-select";
-import BasicDatePicker from "../../../components/DatePicker";
+import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/apiAdminRestaurant";
+import DataTable from "../../../components/DataTable";
 
 function AdminPortalRestaurant() {
-  // calling api to fetch list of restaurants
-  const { data: restaurantData} = useGetRestaurantQuery();
-  const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
-  const [search, setSearchValue] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(null);
+  const [search, setSearchValue] = useState("");
+  const { data: restaurantData } = useGetRestaurantQuery();
+  const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
+  console.log(restaurantStatusData)
 
-  const handleFromDate = (date) => setFromDate(date);
-  const handleToDate = (date) => setToDate(date);
-
-  // Dummy data for restaurants
-  const restaurants = [
-    { id: 1, name: "Restaurant A", email: "a@example.com", phone: "123456789", location: "Location A", submissionDate: "2023-10-01", status: "Accepted" },
-    { id: 2, name: "Restaurant B", email: "b@example.com", phone: "987654321", location: "Location B", submissionDate: "2023-10-03", status: "Rejected" },
-    { id: 3, name: "Restaurant C", email: "c@example.com", phone: "123123123", location: "Location C", submissionDate: "2023-10-05", status: "Accepted" },
-    { id: 4, name: "Restaurant D", email: "d@example.com", phone: "321321321", location: "Location D", submissionDate: "2023-10-10", status: "Rejected" }
+  const columns = [
+    { label: "Name", field: "name" },
+    { label: "Email", field: "email" },
+    { label: "Contact NO.", field: "contact_no" },
+    { label: "Location", field: "address" },
+    { label: "Modified Date", field: "updatedAt",
+      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
+     },
+    {
+      label: "Status",
+      field: "status",
+      render: (status) => (
+        <span className={`font-bold ${status === "Accepted" ?  "text-green-600" : "text-red-600"}`}>
+          {status}
+        </span>
+      ),
+    },
   ];
-
   const statusOptions = [
     { value: "Accepted", label: "Accepted" },
-    { value: "Rejected", label: "Rejected" }
+    { value: "Rejected", label: "Rejected" },
   ];
+
+  const filters = [
+    {
+      type: "date",
+      value: fromDate,
+      onChange: setFromDate,
+      placeholder: "From",
+    },
+    {
+      type: "date",
+      value: toDate,
+      onChange: setToDate,
+      placeholder: "To",
+    },
+    {
+      type: "select",
+      value: status,
+      onChange: setStatus,
+      placeholder: "Filter by Status",
+      options: statusOptions,
+    },
+    {
+      type: "text",
+      value: search,
+      onChange: setSearchValue,
+      placeholder: "Search by Name",
+    },
+  ];
+
+  const handleApply = () => {
+    // Add logic to fetch or filter data based on applied filters.
+  };
 
   return (
     <>
-      <AdminPortalHeader title=" Restaurants" />
-      <div className="flex justify-center">
-        <div className="bg-slate-50 rounded-lg shadow-lg grid grid-cols-1 p-4 mt-10 ml-20 w-full md:w-3/4 lg:w-3/4 xl:w-3/4 sm:w-9/12">
-          
-          {/* Top Filters Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4 lg:grid-cols-4 gap-12 lg:gap-0 mb-2">
-            <div>
-              <BasicDatePicker
-                date={fromDate}
-                setDate={handleFromDate}
-                placeholderText="From"
-              />
-            </div>
-            <div>
-              <BasicDatePicker
-                date={toDate}
-                setDate={handleToDate}
-                placeholderText="To"
-              />
-            </div>
-            <div>
-              <Select
-                options={statusOptions}
-                className="w-3/4"
-                placeholder="Filter by Status"
-                onChange={(selectedOption) => setStatus(selectedOption?.value)}
-              />
-            </div>
-            <div>
-              <TextField
-                label="Search by Name"
-                variant="outlined"
-                size="small"
-                value={search}
-                onChange={(e) => setSearchValue(e.target.value)}
-                className="w-3/4"
-              />
-            </div>
-          </div>
-
-          {/* Table Section */}
-          <div className="overflow-x-auto shadow-md sm:rounded-lg">
-            <table className="min-w-full text-left text-sm">
-              <thead className="background text-white uppercase text-xs">
-                <tr>
-                  <th className="py-3 px-6">Name</th>
-                  <th className="py-3 px-6">Email</th>
-                  <th className="py-3 px-6">Contact NO.</th>
-                  <th className="py-3 px-6">Location</th>
-                  <th className="py-3 px-6">Modified Date</th>
-                  <th className="py-3 px-6">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white">
-                {restaurantStatusData.map((restaurant, id) => (
-                  <tr
-                    key={id}
-                    className={`hover:bg-gray-100 transition duration-300 ${
-                      id % 2 === 0 ? "bg-gray-100" : "bg-white"
-                    }`}
-                  >
-                    <td className="py-4 px-6">{restaurant.name}</td>
-                    <td className="py-4 px-6">{restaurant.email}</td>
-                    <td className="py-4 px-6">{restaurant.contact_no}</td>
-                    <td className="py-4 px-6">{restaurant.address}</td>
-                    <td className="py-4 px-6">{restaurant.submissionDate || "NA"}</td>
-                    <td className={`py-4 px-6 font-bold ${restaurant.status === 'Open' ? 'text-green-600' : 'text-red-600'}`}>
-                      {restaurant.status}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <div className="flex justify-between items-center mt-4">
-            <Button variant="outlined">Prev</Button>
-            <div className="space-x-2">
-              <Button variant="text">1</Button>
-              <Button variant="text">2</Button>
-              <Button variant="text">3</Button>
-            </div>
-            <Button variant="outlined">Next</Button>
-          </div>
-        </div>
-      </div>
+    <AdminPortalHeader title="Audit Portal" />
+    <div className="flex justify-center">
+      <DataTable
+        columns={columns}
+        data={restaurantStatusData}
+        keyField="id"
+        filters={filters}
+        onApplyFilters={handleApply}
+      />
+    </div>
     </>
   );
 }

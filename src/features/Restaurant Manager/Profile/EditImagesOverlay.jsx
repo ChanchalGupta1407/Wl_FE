@@ -25,10 +25,10 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
             <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
           </div>
           <div className="flex justify-end mt-6 space-x-4 temp">
-            <button onClick={togglePopup} className="text-red-500 hover:text-red-700 font-bold py-2 px-4 rounded">
+            <button onClick={togglePopup} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>
-            <button onClick={handleClick} className="bg-teal-500 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded">
+            <button onClick={handleClick} className="button text-white font-bold py-2 px-4 rounded">
               Save
             </button>
           </div>

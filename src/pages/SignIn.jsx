@@ -33,13 +33,13 @@ const SignIn = () => {
     const resultAction = await dispatch(login(formData));
 
     if (login.fulfilled.match(resultAction)) {
-      window.localStorage.setItem(
-        "token",
-        resultAction.payload.token.replace('"', "")
-      );
-      const now = new Date();
-      window.localStorage.setItem("expiry", now.getTime() + 2 * 60 * 60 * 1000);
-      window.localStorage.setItem("isSignedIn", true);
+      // window.localStorage.setItem(
+      //   "token",
+      //   resultAction?.payload?.token?.replace('"', "")
+      // );
+      // const now = new Date();
+      // window.localStorage.setItem("expiry", now.getTime() + 2 * 60 * 60 * 1000);
+      // window.localStorage.setItem("isSignedIn", true);
 
       toast.success("Sign in successfully");
 
@@ -66,7 +66,7 @@ const SignIn = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (window.localStorage.getItem("isSignedIn")) {
+    if (window.localStorage.getItem("auth")) {
       if (role === "restaurant_manager") {
         navigate("/restaurant_manager");
       } else if (role === "referral_partner") {

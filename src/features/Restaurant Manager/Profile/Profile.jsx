@@ -28,12 +28,14 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(null, {
-    refetchOnMountOrArgChange: true,  // Ensures the query is refetched every time the component mounts
-  });
+  const authStr = window?.localStorage?.auth;
+  const authObj = JSON.parse(authStr);
+  const resId = authObj.user.restaurantId;
+
+  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(resId);
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantStoreData, navigate]);
@@ -45,7 +47,7 @@ const Profile = () => {
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
-  },[fetchedResData]);
+  }, [fetchedResData]);
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -92,7 +94,7 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-    };
+  };
 
   const handleNameChange = (e) => {
     setRestaurantData({
@@ -299,9 +301,8 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -354,9 +355,8 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.contactError}
                     </p>

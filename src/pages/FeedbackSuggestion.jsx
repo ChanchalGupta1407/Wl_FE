@@ -27,7 +27,7 @@ const FeedbackSuggestion = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("token")) {
+    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantStoreData, navigate]);

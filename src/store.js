@@ -17,6 +17,7 @@ import { adminRestaurantApi } from "./services/AdminPortal/Restaurant/apiAdminRe
 import { userManagementApi } from "./services/AdminPortal/UserManagement/apiUserManagement";
 import { adminDashBoardApi } from "./services/AdminPortal/Dashboard/apiDashBoard";
 import { referralDashBoardApi } from "./services/ReferralPartner/Dashboard/apiReferraldashboard";
+import { restaurantDashBoardApi } from "./services/Restaurant Manager/Dashboard/apiRMDashboard";
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -33,7 +34,8 @@ const store = configureStore({
             .concat(adminRestaurantApi.middleware)
             .concat(userManagementApi.middleware)
             .concat(adminDashBoardApi.middleware)
-            .concat(referralDashBoardApi.middleware),
+            .concat(referralDashBoardApi.middleware)
+            .concat(restaurantDashBoardApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -53,6 +55,7 @@ const store = configureStore({
         [userManagementApi.reducerPath]:userManagementApi.reducer,
         [adminDashBoardApi.reducerPath]:adminDashBoardApi.reducer,
         [referralDashBoardApi.reducerPath]:referralDashBoardApi.reducer,
+        [restaurantDashBoardApi.reducerPath]:restaurantDashBoardApi.reducer,
     },
 });
 

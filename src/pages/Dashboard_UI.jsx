@@ -25,6 +25,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
 import { addAmenities, addUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { useGetDashBoardDataQuery } from "../services/Restaurant Manager/Dashboard/apiRMDashboard";
 
 ChartJS.register(
   CategoryScale,
@@ -38,6 +39,14 @@ ChartJS.register(
 );
 
 function Dashboard_UI() {
+  const{data:rmDashboard}=useGetDashBoardDataQuery();
+  const rmDashboardData = rmDashboard && rmDashboard.body ? rmDashboard.body : {};
+  const {
+    total_approved_reservations,
+    total_rejected_reseravtions,
+    total_reservations
+  } = rmDashboardData;
+
 
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const navigate = useNavigate();
@@ -156,7 +165,7 @@ function Dashboard_UI() {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Total Reservations </h3>
-                <p className="text-2xl font-semibold">$12,345</p>
+                <p className="text-2xl font-semibold">{total_reservations}</p>
               </div>
             </div>
             <div className="text-3xl ">
@@ -170,7 +179,7 @@ function Dashboard_UI() {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Approved Reservations </h3>
-                <p className="text-2xl font-semibold">234</p>
+                <p className="text-2xl font-semibold">{total_approved_reservations}</p>
               </div>
             </div>
             <div className="text-green-700 text-3xl">
@@ -184,7 +193,7 @@ function Dashboard_UI() {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
-                <p className="text-2xl font-semibold">12</p>
+                <p className="text-2xl font-semibold">{total_rejected_reseravtions}</p>
               </div>
             </div>
             <div className="text-red-900 text-3xl">

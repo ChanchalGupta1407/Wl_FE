@@ -20,7 +20,6 @@ const RefDashboard = () => {
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.restaurantId;
   const { data: referralDashboard } = useGetDashBoardDataQuery();
-  console.log(referralDashboard);
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
   const {

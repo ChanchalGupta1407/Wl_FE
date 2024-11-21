@@ -27,7 +27,7 @@ const AddImageCard = ({handleFileUpload,  fileName}) => (
         />
         <label htmlFor="fileInput" className='hover:cursor-pointer'>
           <div className='flex justify-center'>
-          <GrGallery color="#991b1b" size="30px" />
+          <GrGallery className='text-color' size="30px" />
              </div>
           <div style={{ color: "#808080" }} className='hover:cursor-pointer'>
           Add Images

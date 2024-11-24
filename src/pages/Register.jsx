@@ -183,7 +183,7 @@ const Register = () => {
               type="email"
               placeholder="Email"
               name="email"
-              value={setFormData.email}
+              value={formData.email}
               onChange={handleEmailChange}
               onBlur={validateEmail}
               className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"

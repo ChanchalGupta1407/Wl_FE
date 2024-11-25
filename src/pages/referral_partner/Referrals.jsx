@@ -67,10 +67,6 @@ const Referrals = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
-//   const [fromDate, setFromDate] = useState(null);
-//   const [toDate, setToDate] = useState(null);
-//   const [search, setSearchValue] = useState("");
-  
 
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
@@ -88,6 +84,9 @@ const Referrals = () => {
         restaurant.id === updatedRestaurant.id ? updatedRestaurant : restaurant
       )
     );
+  };
+  const handleclick = () => {
+    navigate("/referral_partner/addEntity");
   };
 
   const columns = [
@@ -113,27 +112,6 @@ const Referrals = () => {
     },
   ];
 
-//   const filters = [
-//     {
-//       type: "date",
-//       value: fromDate,
-//       onChange: setFromDate,
-//       placeholder: "From",
-//     },
-//     {
-//       type: "date",
-//       value: toDate,
-//       onChange: setToDate,
-//       placeholder: "To",
-//     },
-//     {
-//       type: "text",
-//       value: search,
-//       onChange: setSearchValue,
-//       placeholder: "Search by Name",
-//     },
-//   ];
-
   const actions = [
     {
       icon: <VisibilityIcon />,
@@ -149,7 +127,16 @@ const Referrals = () => {
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">
               My Referrals
             </h2>
+            
           </div>
+          <div className="relative top-14 mr-4 md:mr-8 lg:mr-16 xl:mr-28 flex justify-center md:justify-end">
+              <button
+                onClick={handleclick}
+                className="background text-white p-2 mb-5 rounded-lg text-sm md:text-base lg:text-lg shadow transition-transform transform hover:scale-105"
+              >
+                + Add Entity
+              </button>
+            </div>
         </div>
         <div className="flex justify-center">
           <DataTable

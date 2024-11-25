@@ -68,6 +68,7 @@ const Referrals = () => {
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
 
+
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
     setIsSidebarOpen(true);
@@ -85,9 +86,11 @@ const Referrals = () => {
       )
     );
   };
+  
   const handleclick = () => {
     navigate("/referral_partner/addEntity");
   };
+
 
   const columns = [
     { label: "Serial No.", field: "serialNo" },
@@ -112,6 +115,7 @@ const Referrals = () => {
     },
   ];
 
+
   const actions = [
     {
       icon: <VisibilityIcon />,
@@ -127,7 +131,6 @@ const Referrals = () => {
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">
               My Referrals
             </h2>
-            
           </div>
           <div className="relative top-14 mr-4 md:mr-8 lg:mr-16 xl:mr-28 flex justify-center md:justify-end">
               <button
@@ -137,6 +140,7 @@ const Referrals = () => {
                 + Add Entity
               </button>
             </div>
+          </div>
         </div>
         <div className="flex justify-center">
           <DataTable

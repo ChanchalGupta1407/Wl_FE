@@ -1,0 +1,299 @@
+import React, { useState } from "react";
+import { useGetAmenityMasterDataQuery } from "../services/Restaurant Manager/amenity/apiAmenity";
+import { useGetSpaceMasterDataQuery } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
+
+
+const statusOptions = ["Pending", "Accepted", "Rejected"];
+
+const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
+  const [editedRestaurant, setEditedRestaurant] = useState({
+    ...restaurant,
+    amenities: Array.isArray(restaurant.amenities) ? restaurant.amenities : [],
+    spacetypes: Array.isArray(restaurant.spacetypes)
+      ? restaurant.spacetypes
+      : [],
+    images: Array.isArray(restaurant.images) ? restaurant.images : [],
+    filePreviews: Array.isArray(restaurant.images)
+      ? restaurant.images.map((img) => URL.createObjectURL(img))
+      : [],
+    restaurant_id: restaurant.restaurant_id || "",
+    address: restaurant.address || "",
+    Opening_time: restaurant.Opening_time || "",
+    Closing_time: restaurant.Closing_time || "",
+    email: restaurant.email || "",
+    status: restaurant.status || "Pending",
+  });
+
+  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
+  const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
+
+  const amenities = masterDataAmenities?.data;
+  const amenitiesOptions = amenities ? amenities.map((item) => item.title) : [];
+
+  const spaceTypes = masterDataSpaceTypes?.data;
+  const spacetypesOptions = spaceTypes
+    ? spaceTypes.map((item) => item.title)
+    : [];
+
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (field, value) => {
+    setEditedRestaurant({
+      ...editedRestaurant,
+      [field]: value,
+    });
+  };
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    const filePreviews = files.map((file) => URL.createObjectURL(file));
+    setEditedRestaurant((prevState) => ({
+      ...prevState,
+      images: [...prevState.images, ...files],
+      filePreviews: [...prevState.filePreviews, ...filePreviews],
+    }));
+  };
+
+  const handleCheckboxChange = (field, value) => {
+    const updatedValues = editedRestaurant[field].includes(value)
+      ? editedRestaurant[field].filter((item) => item !== value)
+      : [...editedRestaurant[field], value];
+    handleChange(field, updatedValues);
+  };
+
+  const validateFields = () => {
+    const newErrors = {};
+
+    if (!/^\d{10}$/.test(editedRestaurant.contactNumber)) {
+      newErrors.contactNumber = "Contact number must be 10 digits.";
+    }
+
+    if (
+      !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
+        editedRestaurant.email
+      )
+    ) {
+      newErrors.email = "Enter a valid email address.";
+    }
+
+    if (!editedRestaurant.status) {
+      newErrors.status = "Status is required.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSave = () => {
+    if (validateFields()) {
+      onEdit(editedRestaurant);
+      onClose();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-end">
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-black opacity-50 cursor-pointer"
+      ></div>
+      <div className="relative bg-white w-full md:w-2/3 lg:w-1/3 h-full shadow-lg transform transition-transform duration-300 ease-in-out translate-x-0">
+        <button
+          onClick={onClose}
+          className="absolute top-2 right-8 text-color text-2xl "
+        >
+          &times;
+        </button>
+
+        {editedRestaurant && (
+          <div className="p-8  rounded-lg shadow-lg overflow-y-auto h-full">
+            <div className="space-y-5">
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Restaurant ID:
+                </label>
+                <input
+                  type="text"
+                  value={editedRestaurant.restaurant_id}
+                  onChange={(e) =>
+                    handleChange("restaurant_id", e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Restaurant Name:
+                </label>
+                <input
+                  type="text"
+                  value={editedRestaurant.restaurantName}
+                  onChange={(e) =>
+                    handleChange("restaurantName", e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">Email:</label>
+                <input
+                  type="email"
+                  value={editedRestaurant.email}
+                  onChange={(e) => handleChange("email", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+                {errors.email && (
+                  <span className="text-red-600 text-sm">{errors.email}</span>
+                )}
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">Address:</label>
+                <input
+                  type="text"
+                  value={editedRestaurant.address}
+                  onChange={(e) => handleChange("address", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Opening Time:
+                </label>
+                <input
+                  type="time"
+                  value={editedRestaurant.Opening_time}
+                  onChange={(e) => handleChange("Opening_time", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Closing Time:
+                </label>
+                <input
+                  type="time"
+                  value={editedRestaurant.Closing_time}
+                  onChange={(e) => handleChange("Closing_time", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">Status:</label>
+                <select
+                  value={editedRestaurant.status}
+                  onChange={(e) => handleChange("status", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                >
+                  {statusOptions.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+                {errors.status && (
+                  <span className="text-red-600 text-sm">{errors.status}</span>
+                )}
+              </div>
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">Images:</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleImageChange}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                />
+
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  {editedRestaurant.filePreviews.map((preview, index) => (
+                    <div key={index} className="relative">
+                      <img
+                        src={preview}
+                        alt={`image-preview-${index}`}
+                        className="w-full h-auto object-cover overflow-hidden"
+                      />
+                      <button
+                        onClick={() => {
+                          const updatedFiles = editedRestaurant.images.filter(
+                            (_, i) => i !== index
+                          );
+                          const updatedPreviews =
+                            editedRestaurant.filePreviews.filter(
+                              (_, i) => i !== index
+                            );
+                          setEditedRestaurant({
+                            ...editedRestaurant,
+                            images: updatedFiles,
+                            filePreviews: updatedPreviews,
+                          });
+                        }}
+                        className="absolute top-0 right-0 background text-white "
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Amenities:
+                </label>
+                <div className="space-y-2">
+                  {amenitiesOptions.map((amenity) => (
+                    <div key={amenity} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        checked={editedRestaurant.amenities.includes(amenity)}
+                        onChange={() =>
+                          handleCheckboxChange("amenities", amenity)
+                        }
+                        className="mr-2 accent-teal-600"
+                      />
+                      <span>{amenity}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col text-lg">
+                <label className="font-semibold text-gray-700">
+                  Space Types:
+                </label>
+                <div className="space-y-2">
+                  {spacetypesOptions.map((spacetype) => (
+                    <div key={spacetype} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        checked={editedRestaurant.spacetypes.includes(
+                          spacetype
+                        )}
+                        onChange={() =>
+                          handleCheckboxChange("spacetypes", spacetype)
+                        }
+                        className="mr-2 accent-teal-600"
+                      />
+                      <span>{spacetype}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-around items-center space-x-4">
+              <button
+                onClick={handleSave}
+                className="button text-white px-6 py-3 rounded-lg shadow-md  transform transition duration-300 ease-in-out"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ReferralDetails;

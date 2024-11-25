@@ -6,7 +6,7 @@ export const adminDashBoardApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getDashBoardData: builder.query({
-      query: () => '/admin/dashboard',
+      query: () => '/dashboard',
     })
 
   })

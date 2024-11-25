@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { IoHome } from "react-icons/io5";
+import { IoHome, IoWalletOutline } from "react-icons/io5";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import { BiSolidCool } from "react-icons/bi";
 import { TbSpaces } from "react-icons/tb";
@@ -84,6 +84,12 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <PiListStarBold />,
       gap: true,
       path: "/referral_partner/referrals",
+    },
+    {
+      title: "Wallet",
+      icon:<IoWalletOutline />,
+      gap: true,
+      path: "/referral_partner/wallet",
     },
   ];
 

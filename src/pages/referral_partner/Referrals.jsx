@@ -99,13 +99,12 @@ const Referrals = () => {
       field: "status",
       render: (status) => (
         <span
-          className={`font-bold ${
-            status === "Accepted"
+          className={`font-bold ${status === "Accepted"
               ? "text-green-600"
               : status === "Pending"
-              ? "text-yellow-600"
-              : "text-red-600"
-          }`}
+                ? "text-yellow-600"
+                : "text-red-600"
+            }`}
         >
           {status}
         </span>

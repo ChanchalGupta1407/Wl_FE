@@ -68,7 +68,6 @@ const Referrals = () => {
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
 
-
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
     setIsSidebarOpen(true);
@@ -86,11 +85,10 @@ const Referrals = () => {
       )
     );
   };
-  
+
   const handleclick = () => {
     navigate("/referral_partner/addEntity");
   };
-
 
   const columns = [
     { label: "Serial No.", field: "serialNo" },
@@ -115,7 +113,6 @@ const Referrals = () => {
     },
   ];
 
-
   const actions = [
     {
       icon: <VisibilityIcon />,
@@ -128,14 +125,13 @@ const Referrals = () => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
         <div className="p-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto ">
               My Referrals
             </h2>
-          </div>
-          <div className="relative top-14 mr-4 md:mr-8 lg:mr-16 xl:mr-28 flex justify-center md:justify-end">
+            <div className="relative top-14 right-28 ">
               <button
                 onClick={handleclick}
-                className="background text-white p-2 mb-5 rounded-lg text-sm md:text-base lg:text-lg shadow transition-transform transform hover:scale-105"
+                className="border-2 background text-white p-2 rounded-xl mb-6"
               >
                 + Add Entity
               </button>

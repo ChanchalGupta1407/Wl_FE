@@ -68,6 +68,7 @@ const Referrals = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
+
 //   const [fromDate, setFromDate] = useState(null);
 //   const [toDate, setToDate] = useState(null);
 //   const [search, setSearchValue] = useState("");
@@ -91,19 +92,18 @@ console.log("testing");
       )
     );
   };
-  
+
   const handleclick = () => {
     navigate("/referral_partner/addEntity");
   };
 
-
   const columns = [
-    { label: "Serial No.", field: "serialNo" },
-    { label: "Restaurant Name", field: "restaurantName" },
+    { label: "Restaurant Id", field: "restaurant_id" },
+    { label: "Restaurant Name", field: "name" },
     { label: "Referred On", field: "referredOn" },
     {
       label: "Status",
-      field: "status",
+      field: "Status",
       render: (status) => (
         <span
           className={`font-bold ${
@@ -120,7 +120,6 @@ console.log("testing");
     },
   ];
 
-
   const actions = [
     {
       icon: <VisibilityIcon />,
@@ -129,19 +128,17 @@ console.log("testing");
   ];
 
   return (
-    <div>
     <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
         <div className="p-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto ">
               My Referrals
             </h2>
-          </div>
-          <div className="relative top-14 mr-4 md:mr-8 lg:mr-16 xl:mr-28 flex justify-center md:justify-end">
+            <div className="relative top-14 right-28 ">
               <button
                 onClick={handleclick}
-                className="background text-white p-2 mb-5 rounded-lg text-sm md:text-base lg:text-lg shadow transition-transform transform hover:scale-105"
+                className="border-2 background text-white p-2 rounded-xl mb-6"
               >
                 + Add Entity
               </button>

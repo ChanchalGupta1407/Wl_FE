@@ -33,6 +33,7 @@ import RefDashboard from "./pages/referral_partner/RPDashboard";
 import RefProfile from "./pages/referral_partner/RPProfile";
 import Referrals from "./pages/referral_partner/Referrals";
 import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
+import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 
 const router = createBrowserRouter([
@@ -131,6 +132,8 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <RefDashboard /> },
       { path: "profile", element: <RefProfile /> },
       { path: "referrals", element: <Referrals /> },
+      { path: "wallet", element: <RefWallet /> },
+
       { path: "addEntity", element: <EntityRegistration /> }
 
 

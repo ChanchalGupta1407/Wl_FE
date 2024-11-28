@@ -3,9 +3,9 @@ import React from "react";
 const PricingCard = ({ plan, isSelected, onSelect }) => {
     return (
         <div
-            className={`relative flex flex-col w-72 max-w-xs max-h-[500px] rounded-xl shadow-xl transition-all duration-300 cursor-pointer
+            className={`relative flex flex-col w-64 bg-white max-h-[500px] rounded-xl shadow-xl transition-all duration-300 cursor-pointer
       ${isSelected ? "shadow-3xl md:scale-110 -translate-y-2 shadow-gray-500" : "hover:shadow-md hover:-translate-y-1"} 
-      sm:w-80 md:w-96 lg:w-96 xl:w-72`}
+       xl:w-72`}
             onClick={onSelect}
         >
             {/* Header Section */}
@@ -35,7 +35,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
             </div>
 
             {/* Feature List */}
-            <ul className="mt-4 p-4 space-y-6 text-gray-600">
+            <ul className="mt-4 p-4 space-y-6 text-gray-600 ">
                 {plan.features.map((feature, index) => (
                     <li
                         key={index}

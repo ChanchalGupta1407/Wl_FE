@@ -8,15 +8,15 @@ import { toast } from 'react-toastify';
 const EntityRegistration = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    Email: "",
-    Name: "",
-    Address: "",
-    Images: [],
-    Opening_time: "",
-    Closing_time: "",
-    Status: "Closed",
-    Amenities: [],
-    Spacetypes: [],
+    email: "",
+    name: "",
+    address: "",
+    images: [],
+    opening_time: "",
+    closing_time: "",
+    status: "Closed",
+    amenities: [],
+    spacetypes: [],
     emailError: "",
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
@@ -41,6 +41,7 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, value) => {
+    console.log(value);
     setFormData((prevData) => {
       const updatedList = prevData[name].includes(value)
         ? prevData[name].filter((item) => item !== value)
@@ -82,7 +83,7 @@ const EntityRegistration = () => {
           ]);
           setFormData((prevData) => ({
             ...prevData,
-            Images: [...prevData.Images, cloudinaryUrl],
+            Images: [...prevData.images, cloudinaryUrl],
           }));
         } else {
           console.error("Cloudinary upload failed", result);
@@ -101,7 +102,7 @@ const EntityRegistration = () => {
     // Remove the image from form data (Cloudinary URLs)
     setFormData((prevData) => ({
       ...prevData,
-      Images: prevData.Images.filter((url) => url !== cloudinaryUrl),
+      Images: prevData.images.filter((url) => url !== cloudinaryUrl),
     }));
 
     // Remove the corresponding preview from image previews
@@ -116,12 +117,12 @@ const EntityRegistration = () => {
 
   const validateForm = () => {
     if (
-      !formData.Email ||
-      !formData.Name ||
-      !formData.Address ||
-      !formData.Opening_time ||
-      !formData.Closing_time ||
-      !formData.Status
+      !formData.email ||
+      !formData.name ||
+      !formData.address ||
+      !formData.opening_time ||
+      !formData.closing_time ||
+      !formData.status
     ) {
       setFormError("All fields marked * are required");
       return false;
@@ -146,6 +147,7 @@ const EntityRegistration = () => {
         JSON.stringify(response)
       );
     } else {
+      console.log("inside else if")
       toast.success("Entity is successfully registered", {
         position: "bottom-center",
         autoClose: 5000,
@@ -159,6 +161,21 @@ const EntityRegistration = () => {
           width: "100%",
         },
       });
+
+      setFormData({
+        email: "",
+        name: "",
+        address: "",
+        images: [],
+        opening_time: "",
+        closing_time: "",
+        status: "Closed",
+        amenities: [],
+        spacetypes: [],
+        emailError: "",
+      });
+
+      console.log(formData);
     }
   };
 
@@ -171,14 +188,14 @@ const EntityRegistration = () => {
   const handleEmailChange = (e) => {
     setFormData({
       ...formData,
-      Email: e.target.value,
+      email: e.target.value,
       emailError: "",
     });
   };
 
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(formData.Email)) {
+    if (!emailRegex.test(formData.email)) {
       setFormData((prevData) => ({
         ...prevData,
         emailError: "Please enter a valid email address",
@@ -193,216 +210,226 @@ const EntityRegistration = () => {
 
   useEffect(() => {
     formReqBody = {
-      Name: formData.Name,
-      Email: formData.Email,
-      Address: formData.Address,
-      Images: formData.Images,
-      Opening_time: formData.Opening_time,
-      Closing_time: formData.Closing_time,
-      Status: formData.Status,
-      Amenities: formData.Amenities,
-      Spacetypes: formData.Spacetypes,
+      name: formData.name,
+      email: formData.email,
+      address: formData.address,
+      images: formData.images,
+      opening_time: formData.opening_time,
+      closing_time: formData.closing_time,
+      Status: formData.status,
+      Amenities: formData.amenities,
+      Spacetypes: formData.spacetypes,
     };
 
     // console.log(formReqBody);
   }, [formData]);
 
+  const handleBack = () => {
+    navigate(-1); // Navigate to the previous page
+  };
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 p-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-4xl bg-white rounded-lg shadow-lg p-8 space-y-6"
-      >
-        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-center text-gray-700">
-          Register Entity
-        </h2>
-        {formError && <p className="text-red-500 text-center text-sm sm:text-base">{formError}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-          <div>
-            <label
-              htmlFor="Name"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Entity Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              id="Name"
-              name="Name"
-              value={formData.Name}
-              onChange={handleChange}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              placeholder="Enter entity name"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="Email"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Email <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              id="Email"
-              name="Email"
-              value={formData.Email}
-              onChange={handleEmailChange}
-              onBlur={validateEmail}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              placeholder="Enter email"
-            />
-            {formData.emailError && (
-              <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.emailError}</p>
-            )}
-          </div>
-          <div className="col-span-1 sm:col-span-2">
-            <label
-              htmlFor="Address"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Address <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              id="Address"
-              name="Address"
-              value={formData.Address}
-              onChange={handleChange}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              placeholder="Enter address"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="Opening_time"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Opening Time <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="time"
-              id="Opening_time"
-              name="Opening_time"
-              value={formData.Opening_time}
-              onChange={handleChange}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="Closing_time"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Closing Time <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="time"
-              id="Closing_time"
-              name="Closing_time"
-              value={formData.Closing_time}
-              onChange={handleChange}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-            />
-          </div>
-          <div className="col-span-1 sm:col-span-2">
-            <label
-              htmlFor="Status"
-              className="block text-gray-600 text-sm sm:text-base font-medium"
-            >
-              Status <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="Status"
-              name="Status"
-              value={formData.Status}
-              onChange={handleChange}
-              className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-            >
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
-          <div className="col-span-1 sm:col-span-2">
-            <label className="block text-gray-600 text-sm sm:text-base font-medium">
-              Upload Images
-            </label>
-            <input
-              type="file"
-              multiple
-              onChange={handleImageUpload}
-              ref={fileInputRef}
-              className="block w-full text-xs sm:text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs sm:file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200"
-            />
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {imagePreviews.map((image, index) => (
-                <div key={index} className="relative border rounded">
-                  <img
-                    src={image.previewUrl}
-                    alt={`Uploaded ${index}`}
-                    className="w-full h-20 sm:h-24 object-cover rounded"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleImageDelete(image.cloudinaryUrl)}
-                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 sm:w-6 h-5 sm:h-6 flex justify-center items-center"
-                  >
-                    &times;
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="col-span-1 sm:col-span-2">
-            <label className="block text-gray-600 text-sm sm:text-base font-medium">
-              Amenities
-            </label>
-            <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
-              {amenities.map((amenity) => (
-                <label key={amenity._id} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id={amenity.title}
-                    value={amenity.tite}
-                    checked={formData.Amenities.includes(amenity._id)}
-                    onChange={() => handleMultiSelectChange("Amenities", amenity._id)}
-                    className="mr-2 accent-teal-600"
-                  />
-                  {amenity.title}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="col-span-1 sm:col-span-2">
-            <label className="block text-gray-600 text-sm sm:text-base font-medium">
-              Space Types
-            </label>
-            <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
-              {spaceTypes.map((spacetype) => (
-                <label key={spacetype._id} className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id={spacetype.title}
-                    value={spacetype.title}
-                    checked={formData.Spacetypes.includes(spacetype._id)}
-                    onChange={() => handleMultiSelectChange("Spacetypes", spacetype._id)}
-                    className="mr-2 accent-teal-600"
-                  />
-                  {spacetype.title}
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="w-full max-w-4xl">
         <button
-          type="submit"
-          className="w-full text-white py-2 rounded bg-teal-500 focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
+          onClick={handleBack}
+          className="mb-4 text-teal-500 hover:underline text-sm sm:text-lg font-bold"
         >
-          Register
+          &larr; Back
         </button>
-      </form>
-    </div>
+        <form
+          onSubmit={handleSubmit}
+          className=" bg-white rounded-lg shadow-lg p-8 space-y-6"
+        >
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-center text-gray-700">
+            Register Entity
+          </h2>
+          {formError && <p className="text-red-500 text-center text-sm sm:text-base">{formError}</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+            <div>
+              <label
+                htmlFor="name"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Entity Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter entity name"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Email <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleEmailChange}
+                onBlur={validateEmail}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter email"
+              />
+              {formData.emailError && (
+                <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.emailError}</p>
+              )}
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="address"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Address <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="address"
+                name="address"
+                value={formData.address}
+                onChange={handleChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter address"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="opening_time"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Opening Time <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="time"
+                id="opening_time"
+                name="opening_time"
+                value={formData.opening_time}
+                onChange={handleChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="closing_time"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Closing Time <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="time"
+                id="closing_time"
+                name="closing_time"
+                value={formData.closing_time}
+                onChange={handleChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="status"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Status <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+              >
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label className="block text-gray-600 text-sm sm:text-base font-medium">
+                Upload Images
+              </label>
+              <input
+                type="file"
+                multiple
+                onChange={handleImageUpload}
+                ref={fileInputRef}
+                className="block w-full text-xs sm:text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs sm:file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200"
+              />
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {imagePreviews.map((image, index) => (
+                  <div key={index} className="relative border rounded">
+                    <img
+                      src={image.previewUrl}
+                      alt={`Uploaded ${index}`}
+                      className="w-full h-20 sm:h-24 object-cover rounded"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleImageDelete(image.cloudinaryUrl)}
+                      className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 sm:w-6 h-5 sm:h-6 flex justify-center items-center"
+                    >
+                      &times;
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label className="block text-gray-600 text-sm sm:text-base font-medium">
+                Amenities
+              </label>
+              <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
+                {amenities.map((amenity) => (
+                  <label key={amenity._id} className="flex items-center">
+                    <input
+                      type="checkbox"
+                      id={amenity.title}
+                      value={amenity.tite}
+                      checked={formData.amenities.includes(amenity._id)}
+                      onChange={() => handleMultiSelectChange("amenities", amenity._id)}
+                      className="mr-2 accent-teal-600"
+                    />
+                    {amenity.title}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label className="block text-gray-600 text-sm sm:text-base font-medium">
+                Space Types
+              </label>
+              <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
+                {spaceTypes.map((spacetype) => (
+                  <label key={spacetype._id} className="flex items-center">
+                    <input
+                      type="checkbox"
+                      id={spacetype.title}
+                      value={spacetype.title}
+                      checked={formData.spacetypes.includes(spacetype._id)}
+                      onChange={() => handleMultiSelectChange("spacetypes", spacetype._id)}
+                      className="mr-2 accent-teal-600"
+                    />
+                    {spacetype.title}
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="w-full text-white py-2 rounded bg-teal-500 focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
+          >
+            Register
+          </button>
+        </form>
+      </div></div>
 
   );
 };

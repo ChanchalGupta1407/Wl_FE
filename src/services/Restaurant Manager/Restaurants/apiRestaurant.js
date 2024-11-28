@@ -18,6 +18,16 @@ export const restaurantApi = createApi({
         body: data,
       }),
     }),
+    addEntity: builder.mutation({
+      query: (formData) => {
+        console.log('FormData:', formData); // Log the formData here
+        return {
+          url: "restaurants",
+          method: "POST",
+          body: formData,
+        };
+      },
+    }),    
   }),
 });
 
@@ -25,4 +35,5 @@ export const {
   useGetRestaurantsQuery,
   useGetRestaurantDetailsQuery,
   useUpdateRestaurantDetailsMutation,
+  useAddEntityMutation
 } = restaurantApi;

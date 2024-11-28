@@ -7,6 +7,7 @@ export const referralTableApi = createApi({
   endpoints: (builder) => ({
     getReferralTableData: builder.query({
       query: () => '/restaurants',
+      method: 'GET',
     })
 
   })

@@ -74,7 +74,6 @@ const Referrals = () => {
 //   const [search, setSearchValue] = useState("");
 const{data}=useGetReferralTableDataQuery();
 console.log(data);
-console.log("testing");
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
     setIsSidebarOpen(true);
@@ -106,13 +105,12 @@ console.log("testing");
       field: "Status",
       render: (status) => (
         <span
-          className={`font-bold ${
-            status === "Accepted"
+          className={`font-bold ${status === "Accepted"
               ? "text-green-600"
               : status === "Pending"
-              ? "text-yellow-600"
-              : "text-red-600"
-          }`}
+                ? "text-yellow-600"
+                : "text-red-600"
+            }`}
         >
           {status}
         </span>

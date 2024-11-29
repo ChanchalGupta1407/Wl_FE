@@ -12,13 +12,13 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, text }) => {
         <div className="flex justify-evenly mt-6">
           <button
             onClick={onConfirm}
-            className="background  text-white font-semibold px-8 py-2 rounded-md "
+            className="button text-white font-semibold px-8 py-2 rounded-md "
           >
             Yes
           </button>
           <button
             onClick={onClose}
-            className="background text-white font-semibold px-8 py-2 rounded-md"
+            className="button text-white font-semibold px-8 py-2 rounded-md"
           >
             No
           </button>

@@ -8,7 +8,7 @@ const SeatManagementCard = ({ clickHandler }) => {
         <img src="./../../public/new.png" className="h-24 md:h-20 lg:h-24" />
       </div>
       <p
-        className="text-gray-600 mt-2 font-bold hover:cursor-pointer hover:text-[#20B08E] "
+        className="text-gray-600 mt-2 font-bold hover:cursor-pointer hover:text-[#20B08E] text-center"
         onClick={clickHandler}
       >
         See Details

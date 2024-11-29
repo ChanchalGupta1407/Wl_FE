@@ -33,7 +33,9 @@ import RefDashboard from "./pages/referral_partner/RPDashboard";
 import RefProfile from "./pages/referral_partner/RPProfile";
 import Referrals from "./pages/referral_partner/Referrals";
 import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
+import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
+import ErrorFallback from "./components/ErrorFallback";
 
 const router = createBrowserRouter([
   {
@@ -63,6 +65,7 @@ const router = createBrowserRouter([
   {
     path: "/restaurant_manager",
     element: <RestaurantManagerLayout />,
+    errorElement: <ErrorFallback />,
     children: [
       {
         path: "",
@@ -115,6 +118,7 @@ const router = createBrowserRouter([
   {
     path: "/admin",
     element: <AdminPortalLayout />,
+    errorElement: <ErrorFallback />,
     children: [
       { path: "", element: <Navigate to="/admin/dashboard" /> },
       { path: "dashboard", element: <AdminPortalDashboard /> },
@@ -126,11 +130,14 @@ const router = createBrowserRouter([
   {
     path: "/referral_partner",
     element: <RPLayout />,
+    errorElement: <ErrorFallback />,
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },
       { path: "profile", element: <RefProfile /> },
       { path: "referrals", element: <Referrals /> },
+      { path: "wallet", element: <RefWallet /> },
+
       { path: "addEntity", element: <EntityRegistration /> }
 
 

@@ -105,12 +105,13 @@ console.log(data);
       field: "Status",
       render: (status) => (
         <span
-          className={`font-bold ${status === "Accepted"
+          className={`font-bold ${
+            status === "Accepted"
               ? "text-green-600"
               : status === "Pending"
-                ? "text-yellow-600"
-                : "text-red-600"
-            }`}
+              ? "text-yellow-600"
+              : "text-red-600"
+          }`}
         >
           {status}
         </span>
@@ -126,24 +127,25 @@ console.log(data);
   ];
 
   return (
-    <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="p-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto ">
+    <div className="flex flex-col justify-center items-center  bg-gradient-to-r from-gray-100 to-gray-200">
+      <div className="bg-white shadow-lg rounded-lg w-full md:w-4/5 lg:w-3/5 xl:w-2/3 transform transition-transform duration-300 overflow-hidden px-4 py-6">
+        <div className="mb-2">
+          <div className=" flex flex-col md:flex-row md:justify-evenly justify-center items-center gap-4">
+            <h2 className="text-xl md:text-2xl lg:text-3xl font-extrabold text-gray-800 mx-auto ">
               My Referrals
             </h2>
-            <div className="relative top-14 right-28 ">
+            <div className="flex justify-center md:justify-end md:w-auto ">
               <button
                 onClick={handleclick}
-                className="border-2 background text-white p-2 rounded-xl mb-6"
+                className="border-2 button text-white p-2 rounded-xl "
               >
                 + Add Entity
               </button>
             </div>
           </div>
         </div>
-        <div className="flex justify-center">
+
+        <div className="overflow-x-auto">
           <DataTable
             columns={columns}
             data={referrals}
@@ -152,6 +154,7 @@ console.log(data);
             filters={[]}
           />
         </div>
+
         {isSidebarOpen && (
           <ReferralDetails
             restaurant={selectedRestaurant}

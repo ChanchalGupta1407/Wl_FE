@@ -17,6 +17,7 @@ import {
 } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { PiListStarBold } from "react-icons/pi";
 import { clearAuthDataFromStorage, logoutAsync } from "../services/Restaurant Manager/auth/authSlice";
+import { BiSolidSelectMultiple } from "react-icons/bi";
 import ConfirmationModal from "./ConfirmationModal";
 
 const Sidebar = ({ open, setOpen }) => {
@@ -86,8 +87,14 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/referral_partner/referrals",
     },
     {
+      title: "Subscriptions",
+      icon: <BiSolidSelectMultiple />,
+      gap: true,
+      path: "/referral_partner/subscriptions",
+    },
+    {
       title: "Wallet",
-      icon:<IoWalletOutline />,
+      icon: <IoWalletOutline />,
       gap: true,
       path: "/referral_partner/wallet",
     },

@@ -41,6 +41,7 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/error",
@@ -49,22 +50,22 @@ const router = createBrowserRouter([
   {
     path: "/about",
     element: <AboutUs />,
-    // errorElement: <ErrorPage />
+    errorElement: <ErrorPage />,
   },
   {
     path: "/register",
     element: <Register />,
-    // errorElement: <ErrorPage />
+    errorElement: <ErrorPage />,
   },
   {
     path: "/signin",
     element: <SignIn />,
-    // errorElement: <ErrorPage />
+    errorElement: <ErrorPage />,
   },
   {
     path: "/underConstruction",
     element: <ComingSoon />,
-    // errorElement: <ErrorPage />
+    errorElement: <ErrorPage />,
   },
   {
     path: "/restaurant_manager",

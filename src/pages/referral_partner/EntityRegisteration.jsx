@@ -113,6 +113,7 @@ const EntityRegistration = () => {
       fileInputRef.current.value = null; // Clear the file input field
     }
   };
+
   const validateForm = () => {
     if (
       !formData.Email ||
@@ -192,15 +193,15 @@ const EntityRegistration = () => {
 
   useEffect(() => {
     formReqBody = {
-      name: formData.Name,
-      email: formData.Email,
-      address: formData.Address,
-      images: formData.Images,
-      opening_time: formData.Opening_time,
-      closing_time: formData.Closing_time,
-      status: formData.Status,
-      amenities: formData.Amenities,
-      spacetypes: formData.Spacetypes,
+      Name: formData.Name,
+      Email: formData.Email,
+      Address: formData.Address,
+      Images: formData.Images,
+      Opening_time: formData.Opening_time,
+      Closing_time: formData.Closing_time,
+      Status: formData.Status,
+      Amenities: formData.Amenities,
+      Spacetypes: formData.Spacetypes,
     };
 
     // console.log(formReqBody);

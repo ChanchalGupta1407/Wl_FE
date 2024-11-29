@@ -36,10 +36,12 @@ import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 
+
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/error",
@@ -48,22 +50,27 @@ const router = createBrowserRouter([
   {
     path: "/about",
     element: <AboutUs />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/register",
     element: <Register />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/signin",
     element: <SignIn />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/underConstruction",
     element: <ComingSoon />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/restaurant_manager",
     element: <RestaurantManagerLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "",
@@ -116,6 +123,7 @@ const router = createBrowserRouter([
   {
     path: "/admin",
     element: <AdminPortalLayout />,
+    errorElement: <ErrorPage />,
     children: [
       { path: "", element: <Navigate to="/admin/dashboard" /> },
       { path: "dashboard", element: <AdminPortalDashboard /> },
@@ -127,6 +135,7 @@ const router = createBrowserRouter([
   {
     path: "/referral_partner",
     element: <RPLayout />,
+    errorElement: <ErrorPage />,
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },

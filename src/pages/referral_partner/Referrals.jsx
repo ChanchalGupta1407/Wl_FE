@@ -3,6 +3,7 @@ import DataTable from "../../components/DataTable";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
+import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
 
 const referraldata = [
   {
@@ -68,6 +69,10 @@ const Referrals = () => {
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
 
+//   const [fromDate, setFromDate] = useState(null);
+//   const [toDate, setToDate] = useState(null);
+//   const [search, setSearchValue] = useState("");
+const{data}=useGetReferralTableDataQuery();
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
     setIsSidebarOpen(true);
@@ -91,12 +96,12 @@ const Referrals = () => {
   };
 
   const columns = [
-    { label: "Serial No.", field: "serialNo" },
-    { label: "Restaurant Name", field: "restaurantName" },
+    { label: "Restaurant Id", field: "restaurant_id" },
+    { label: "Restaurant Name", field: "name" },
     { label: "Referred On", field: "referredOn" },
     {
       label: "Status",
-      field: "status",
+      field: "Status",
       render: (status) => (
         <span
           className={`font-bold ${

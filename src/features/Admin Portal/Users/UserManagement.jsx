@@ -12,14 +12,76 @@ function AdminUserManagement() {
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
 
   const columns = [
-    {label: "Name", field:"name"},
-    {label: "Location", field:"location"},
-    {label:"Owner Name", field:"owner_name"},
-    {label:"Contact", field:"contact_no"},
-    {label:"Submission Date", field:"submission_date",
-      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
+    {
+      label: "Name",
+      field: "name",
+      render: (value) => (
+        <span
+          className={`${
+            value ? "text-gray-800" : "text-gray-500 italic"
+          }`}
+        >
+          {value || "Not Provided"}
+        </span>
+      ),
     },
-  ]
+    {
+      label: "Location",
+      field: "location",
+      render: (value) => (
+        <span
+          className={`${
+            value ? "text-gray-800" : "text-gray-500 italic"
+          }`}
+        >
+          {value || "Not Provided"}
+        </span>
+      ),
+    },
+    {
+      label: "User Name",
+      field: "owner_name",
+    },
+    {
+      label: "Role",
+      field: "role",
+      render: (value) => {
+        const formattedRole = value
+          .replace(/_/g, " ")
+          .toLowerCase()
+          .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase());
+  
+        const badgeStyles =
+          value === "restaurant_manager"
+            ? "bg-orange-100 text-orange-600"
+            : value === "referral_partner"
+            ? "bg-green-100 text-green-600"
+            : "bg-gray-100 text-gray-600";
+        return (
+          <span
+            className={`px-3 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}
+          >
+            {formattedRole}
+          </span>
+        );
+      },
+    },
+    {
+      label: "Contact",
+      field: "contact_no",
+    },
+    {
+      label: "Submission Date",
+      field: "submission_date",
+      render: (value) =>
+        new Intl.DateTimeFormat("en-US", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        }).format(new Date(value)),
+    },
+  ];
+  
   
   const statusOptions = [
     { value: "Blocked", label: "Blocked" },

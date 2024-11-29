@@ -8,6 +8,7 @@ import AdminPortalHeader from "../../../components/AdminPortalHeader";
 function RestaurantAudits() {
   const { data: restaurantData } = useRestaurantGetAuditsQuery();
   const restaurantAuditData = restaurantData && restaurantData.data ? restaurantData.data : [];
+  
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

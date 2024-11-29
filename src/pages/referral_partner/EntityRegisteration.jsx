@@ -137,8 +137,6 @@ const EntityRegistration = () => {
       return;
     }
 
-    console.log("Form submitted:", formData);
-
     const response = await addRestaurant(formReqBody);
     if (response?.error?.status >= 400) {
       toast.error("Failed to add product");
@@ -147,7 +145,6 @@ const EntityRegistration = () => {
         JSON.stringify(response)
       );
     } else {
-      console.log("inside else if")
       toast.success("Entity is successfully registered", {
         position: "bottom-center",
         autoClose: 5000,
@@ -174,8 +171,6 @@ const EntityRegistration = () => {
         spacetypes: [],
         emailError: "",
       });
-
-      console.log(formData);
     }
   };
 
@@ -221,7 +216,6 @@ const EntityRegistration = () => {
       Spacetypes: formData.spacetypes,
     };
 
-    // console.log(formReqBody);
   }, [formData]);
 
   const handleBack = () => {

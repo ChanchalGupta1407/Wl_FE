@@ -141,7 +141,7 @@ const ReservationsStats = ({
           <div className="lg:flex lg:justify-evenly ">
             <div className="mx-2 flex justify-center">
               <button
-                className="bg-[#20B08E] hover:bg-teal-400 text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
+                className="button text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
                 onClick={handleButtonClick}
               >
                 Apply

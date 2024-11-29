@@ -10,7 +10,6 @@ function AdminUserManagement() {
   const [search, setSearchValue] = useState("");
   const {data: userManagement, isLoading } = useGetUserManagementQuery();
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-  console.log(userManagementData);
 
   // const columns = [
   //   {label: "Name", field:"name"},

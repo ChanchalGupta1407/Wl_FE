@@ -19,15 +19,12 @@ export const restaurantApi = createApi({
       }),
     }),
     addEntity: builder.mutation({
-      query: (formData) => {
-        console.log('FormData:', formData); // Log the formData here
-        return {
-          url: "restaurants",
-          method: "POST",
-          body: formData,
-        };
-      },
-    }),    
+      query: (formData) => ({
+        url: "restaurants",
+        method: "POST",
+        body: formData,
+      }),
+    }),
   }),
 });
 

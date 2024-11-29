@@ -73,7 +73,6 @@ const Referrals = () => {
 //   const [toDate, setToDate] = useState(null);
 //   const [search, setSearchValue] = useState("");
 const{data}=useGetReferralTableDataQuery();
-console.log(data);
   const handleOpenSidebar = (row) => {
     setSelectedRestaurant(row);
     setIsSidebarOpen(true);

@@ -127,7 +127,7 @@ const{data}=useGetReferralTableDataQuery();
 
   return (
     <div className="flex flex-col justify-center items-center  bg-gradient-to-r from-gray-100 to-gray-200">
-      <div className="bg-white shadow-lg rounded-lg w-full md:w-4/5 lg:w-3/5 xl:w-2/3 transform transition-transform duration-300 overflow-hidden px-4 py-6">
+      <div className="bg-white mt-10 shadow-lg rounded-lg w-full md:w-4/5 lg:w-3/5 xl:w-2/3 transform transition-transform duration-300 overflow-hidden px-4 py-6">
         <div className="mb-2">
           <div className=" flex flex-col md:flex-row md:justify-evenly justify-center items-center gap-4">
             <h2 className="text-xl md:text-2xl lg:text-3xl font-extrabold text-gray-800 mx-auto ">

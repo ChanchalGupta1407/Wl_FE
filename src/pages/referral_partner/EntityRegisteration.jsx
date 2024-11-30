@@ -227,7 +227,7 @@ const EntityRegistration = () => {
       <div className="w-full max-w-4xl">
         <button
           onClick={handleBack}
-          className="mb-4 text-teal-500 hover:underline text-sm sm:text-lg font-bold"
+          className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"
         >
           &larr; Back
         </button>
@@ -418,7 +418,7 @@ const EntityRegistration = () => {
           </div>
           <button
             type="submit"
-            className="w-full text-white py-2 rounded bg-teal-500 focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
+            className="w-full text-white py-2 rounded button focus:ring-teal-300 text-sm sm:text-base"
           >
             Register
           </button>

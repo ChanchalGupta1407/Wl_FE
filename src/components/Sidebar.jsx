@@ -109,7 +109,7 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/admin/restaurants",
     },
     { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
-    { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
+    { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterData" },
     { title: "Visitors", icon: <TbSpaces />, path: "/admin/visitors" },
     {
       title: "Reservations",

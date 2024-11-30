@@ -96,12 +96,12 @@ const{data}=useGetReferralTableDataQuery();
   };
 
   const columns = [
-    { label: "Restaurant Id", field: "restaurant_id" },
-    { label: "Restaurant Name", field: "name" },
+    { label: "Restaurant Id", field: "id" },
+    { label: "Restaurant Name", field: "restaurantName" },
     { label: "Referred On", field: "referredOn" },
     {
       label: "Status",
-      field: "Status",
+      field: "status",
       render: (status) => (
         <span
           className={`font-bold ${

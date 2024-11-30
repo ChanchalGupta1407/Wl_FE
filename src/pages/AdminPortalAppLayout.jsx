@@ -6,11 +6,11 @@ const AdminPortalLayout = () => {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="admin-dashboard">
+    <div className="flex">
       <Sidebar open={open} setOpen={setOpen} />
-      <main className={`main-content ${open ? 'sidebar-open' : ''}`}>
-        <Outlet />
-      </main>
+      <div className="flex-1 min-[320px]:pl-14 sm:pl-20 lg:pl-24">
+        <Outlet context={{ open }} />
+      </div>
     </div>
   );
 };

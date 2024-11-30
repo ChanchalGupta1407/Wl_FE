@@ -36,6 +36,7 @@ import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
+import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
 
 
 const router = createBrowserRouter([
@@ -131,6 +132,7 @@ const router = createBrowserRouter([
       { path: "restaurantAudits", element: <RestaurantAudits /> },
       { path: "usersManagement", element: <UserManagement /> },
       { path: "restaurants", element: <AdminPortalRestaurant /> },
+      { path: "masterData", element: <AdminMasterData /> },
     ],
   },
   {

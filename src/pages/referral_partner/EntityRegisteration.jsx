@@ -418,7 +418,7 @@ const EntityRegistration = () => {
           </div>
           <button
             type="submit"
-            className="w-full text-white py-2 rounded button focus:ring-teal-300 text-sm sm:text-base"
+            className="w-full text-white py-2 rounded button focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
           >
             Register
           </button>

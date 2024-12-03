@@ -4,7 +4,6 @@ import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
 import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
-import AdminPortalHeader from "../../components/AdminPortalHeader";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const referraldata = [

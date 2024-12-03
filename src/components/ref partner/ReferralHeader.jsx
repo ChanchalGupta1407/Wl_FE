@@ -5,7 +5,7 @@ import React from "react";
 function ReferralHeader({ title, onHandleClick }) {
   return (
     <>
-      <div className="bg-white py-4 px-4 flex items-center justify-between">
+      <div className="bg-white py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
           <button
             onClick={onHandleClick}
@@ -15,7 +15,7 @@ function ReferralHeader({ title, onHandleClick }) {
           </button>
         </div>
         {/* Title */}
-        <h1 className="text-2xl font-bold text-center flex-grow">{title}</h1>
+        <h1 className="text-2xl font-bold text-center flex-grow mr-7">{title}</h1>
 
         {/* Notification Icon on the right */}
         <IconButton edge="end" sx={{ color: "#20B08E"}}>

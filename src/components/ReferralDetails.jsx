@@ -329,7 +329,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 onClick={handleSave}
                 disabled={editDisable}
                 className={` text-white px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
-                  editDisable ? "bg-gray-200 hover:bg-slate-200" : "bg-teal-600 hover:bg-teal-700"
+                  editDisable ? "bg-gray-200 hover:bg-slate-200" : "button"
                 }`}
               >
                 Save

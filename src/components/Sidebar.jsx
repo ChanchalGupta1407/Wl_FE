@@ -217,7 +217,7 @@ const Sidebar = ({ open, setOpen }) => {
                 key={index}
                 className={() =>
                   `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
-                } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
+                } ${location.pathname === Menu.path ? "sidebar-text " : ""}`
                 }
               >
                 <div className="icon text-xl font-bold">{Menu.icon}</div>
@@ -235,7 +235,7 @@ const Sidebar = ({ open, setOpen }) => {
                 key={index}
                 className={() =>
                   `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
-                } ${location.pathname === Menu.path ? "bg-teal-800 " : ""}`
+                } ${location.pathname === Menu.path ? "sidebar-text " : ""}`
                 }
               >
                 <div className="icon text-xl font-bold">{Menu.icon}</div>

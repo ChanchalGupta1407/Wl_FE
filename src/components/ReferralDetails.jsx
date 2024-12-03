@@ -127,7 +127,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
             <div className="space-y-5">
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">
-                  Restaurant ID:
+                  Entity ID:
                 </label>
                 <input
                   type="text"
@@ -143,7 +143,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
               </div>
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">
-                  Restaurant Name:
+                  Entity Name:
                 </label>
                 <input
                   type="text"

@@ -278,7 +278,7 @@ const Profile = () => {
               <div className="space-y-5">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Restaurant Name
+                    Entity Name
                   </label>
                   <input
                     type="text"

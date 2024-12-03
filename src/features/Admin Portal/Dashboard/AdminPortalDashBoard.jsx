@@ -186,7 +186,7 @@ function AdminPortalDashboard() {
           {/* Bar Chart - Restaurant Growth */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Restaurant Growth
+              Entity Growth
             </h3>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={dummyBarData}>

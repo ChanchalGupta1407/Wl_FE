@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
+import { useSelector } from 'react-redux';
 
 const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages, isOpen }) => {
 
+  const userImages = useSelector(store => store.restaurantData.user.images)
   const handleClick = () => {
     togglePopup();
-    handleNoImages();
+    handleNoImages(userImages.length > 0 ? false : true);
   };
 
   return (
@@ -25,7 +27,7 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
             <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
           </div>
           <div className="flex justify-end mt-6 space-x-4 temp">
-            <button onClick={togglePopup} className="button font-bold py-2 px-4 rounded">
+            <button onClick={handleClick} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>
             <button onClick={handleClick} className="button text-white font-bold py-2 px-4 rounded">

@@ -102,17 +102,17 @@ function AdminUserManagement() {
       placeholder: "To",
     },
     {
-      type: "select",
-      value: status,
-      onChange: setStatus,
-      placeholder: "Filter by Status",
-      options: statusOptions,
-    },
-    {
       type: "text",
       value: search,
       onChange: setSearchValue,
-      placeholder: "Search by Name",
+      placeholder: "Search Name",
+    },
+    {
+      type: "select",
+      value: status,
+      onChange: setStatus,
+      placeholder: "Filter By Status",
+      options: statusOptions,
     },
   ];
 
@@ -123,7 +123,7 @@ function AdminUserManagement() {
   return (
     <>
     <AdminPortalHeader title="User Management" />
-    <div className="flex justify-center">
+    <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
         columns={columns}
         data={userManagementData}

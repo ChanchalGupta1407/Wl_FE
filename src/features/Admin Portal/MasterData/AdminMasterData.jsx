@@ -44,7 +44,7 @@ export default function AdminMasterData() {
                 ))}
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
-              <button className="px-6 py-1 mt-4 button text-white font-semibold rounded shadow-2xl shadow-zinc-300">
+              <button className="button w-24 h-10 text-white font-bold mt-0.5 py-2 px-4 rounded-l shadow-md transition-all duration-300 ease-in-out">
                 Add
               </button>
             </div>
@@ -70,7 +70,7 @@ export default function AdminMasterData() {
                 ))}
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
-              <button className="px-6 py-1 mt-4 button text-white font-semibold rounded shadow-2xl shadow-zinc-300">
+              <button className="button w-24 h-10 text-white font-bold mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
                 Add
               </button>
             </div>

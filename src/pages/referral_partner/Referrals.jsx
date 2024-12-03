@@ -4,6 +4,7 @@ import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
 import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
+import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const referraldata = [
   {
@@ -68,32 +69,11 @@ const Referrals = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [referrals, setReferrals] = useState(referraldata);
   const navigate = useNavigate();
-
-//   const [fromDate, setFromDate] = useState(null);
-//   const [toDate, setToDate] = useState(null);
-//   const [search, setSearchValue] = useState("");
-const{data}=useGetReferralTableDataQuery();
-  const handleOpenSidebar = (row) => {
-    setSelectedRestaurant(row);
-    setIsSidebarOpen(true);
-  };
-
-  const handleCloseSidebar = () => {
-    setSelectedRestaurant(null);
-    setIsSidebarOpen(false);
-  };
-
-  const handleEdit = (updatedRestaurant) => {
-    setReferrals((prevReferrals) =>
-      prevReferrals.map((restaurant) =>
-        restaurant.id === updatedRestaurant.id ? updatedRestaurant : restaurant
-      )
-    );
-  };
-
-  const handleclick = () => {
-    navigate("/referral_partner/addEntity");
-  };
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [search, setSearchValue] = useState("");
+  const { data } = useGetReferralTableDataQuery();
 
   const columns = [
     { label: "Restaurant Id", field: "id" },
@@ -118,51 +98,92 @@ const{data}=useGetReferralTableDataQuery();
     },
   ];
 
+  const statusOptions = [
+    { value: "accepted", label: "Accepted" },
+    { value: "pending", label: "Pending" },
+    { value: "rejected", label: "Rejected" },
+  ];
+  const filters = [
+    {
+      type: "date",
+      value: fromDate,
+      onChange: setFromDate,
+      placeholder: "From",
+    },
+    {
+      type: "date",
+      value: toDate,
+      onChange: setToDate,
+      placeholder: "To",
+    },
+    {
+      type: "text",
+      value: search,
+      onChange: setSearchValue,
+      placeholder: "Search Name",
+    },
+    {
+      type: "select",
+      value: status,
+      onChange: setStatus,
+      placeholder: "Filter By Status",
+      options: statusOptions,
+    },
+  ];
+
+  const handleOpenSidebar = (row) => {
+    setSelectedRestaurant(row);
+    setIsSidebarOpen(true);
+  };
+
+  const handleCloseSidebar = () => {
+    setSelectedRestaurant(null);
+    setIsSidebarOpen(false);
+  };
+
+  const handleEdit = (updatedRestaurant) => {
+    setReferrals((prevReferrals) =>
+      prevReferrals.map((restaurant) =>
+        restaurant.id === updatedRestaurant.id ? updatedRestaurant : restaurant
+      )
+    );
+  };
+
+  const handleclick = () => {
+    navigate("/referral_partner/addEntity");
+  };
+
   const actions = [
     {
       icon: <VisibilityIcon />,
       onClick: handleOpenSidebar,
     },
   ];
+  const handleApply = () => {
+    // Add logic to fetch or filter data based on applied filters.
+  };
 
   return (
-    <div className="flex flex-col justify-center items-center  bg-gradient-to-r from-gray-100 to-gray-200">
-      <div className="bg-white m-7 shadow-lg rounded-lg w-full md:w-4/5 lg:w-3/5 xl:w-2/3 transform transition-transform duration-300 overflow-hidden px-4 py-6">
-        <div className="mb-2">
-          <div className=" flex flex-col md:flex-row md:justify-evenly justify-center items-center gap-4">
-            <h2 className="text-xl md:text-2xl lg:text-3xl font-extrabold text-gray-800 mx-auto ">
-              My Referrals
-            </h2>
-            <div className="flex justify-center md:justify-end md:w-auto ">
-              <button
-                onClick={handleclick}
-                className="border-2 button p-2 rounded-lg "
-              >
-                + Add Entity
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <DataTable
-            columns={columns}
-            data={referrals}
-            keyField="id"
-            actions={actions}
-            filters={[]}
-          />
-        </div>
-
-        {isSidebarOpen && (
-          <ReferralDetails
-            restaurant={selectedRestaurant}
-            onClose={handleCloseSidebar}
-            onEdit={handleEdit}
-          />
-        )}
+    <>
+      <ReferralHeader title="My Referrals" onHandleClick={handleclick}/>
+      <div className="grid px-6 py-0  w-full h-full gap-0">
+        <DataTable
+          columns={columns}
+          data={referrals}
+          keyField="id"
+          actions={actions}
+          filters={filters}
+          onApplyFilters={handleApply}
+        />
       </div>
-    </div>
+      {isSidebarOpen && (
+        <ReferralDetails
+          restaurant={selectedRestaurant}
+          onClose={handleCloseSidebar}
+          onEdit={handleEdit}
+        />
+      )}
+    </>
   );
 };
 

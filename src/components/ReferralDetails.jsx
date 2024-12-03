@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { useGetAmenityMasterDataQuery } from "../services/Restaurant Manager/amenity/apiAmenity";
 import { useGetSpaceMasterDataQuery } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
-
+import { FaEdit } from "react-icons/fa";
+import { GiCancel } from "react-icons/gi";
 
 const statusOptions = ["Pending", "Accepted", "Rejected"];
 
 const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
+  const [editDisable, seteditDisable] = useState(true);
   const [editedRestaurant, setEditedRestaurant] = useState({
     ...restaurant,
     amenities: Array.isArray(restaurant.amenities) ? restaurant.amenities : [],
@@ -91,22 +93,37 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
     }
   };
 
+  const handleEditClick = () => {
+    seteditDisable(!editDisable);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end">
+    <div className="fixed inset-0 z-50 flex  items-center justify-end">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black opacity-50 cursor-pointer"
       ></div>
       <div className="relative bg-white w-full md:w-2/3 lg:w-1/3 h-full shadow-lg transform transition-transform duration-300 ease-in-out translate-x-0">
-        <button
-          onClick={onClose}
-          className="absolute top-2 right-8 text-color text-2xl "
-        >
-          &times;
-        </button>
-
+        <div className="my-2">
+          <div>
+            <button
+              onClick={onClose}
+              className="absolute top-2 right-6 text-color text-2xl "
+            >
+              <GiCancel />
+            </button>
+          </div>
+          <div>
+            <button
+              onClick={handleEditClick}
+              className="absolute top-2  border-colo mx-3 text-color text-2xl "
+            >
+              <FaEdit />
+            </button>
+          </div>
+        </div>
         {editedRestaurant && (
-          <div className="p-8  rounded-lg shadow-lg overflow-y-auto h-full">
+          <div className="p-8 ml-2  overflow-y-auto h-full">
             <div className="space-y-5">
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">
@@ -115,10 +132,13 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="text"
                   value={editedRestaurant.restaurant_id}
+                  disabled={editDisable}
                   onChange={(e) =>
                     handleChange("restaurant_id", e.target.value)
                   }
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
               </div>
               <div className="flex flex-col text-lg">
@@ -128,10 +148,13 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="text"
                   value={editedRestaurant.restaurantName}
+                  disabled={editDisable}
                   onChange={(e) =>
                     handleChange("restaurantName", e.target.value)
                   }
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
               </div>
               <div className="flex flex-col text-lg">
@@ -139,8 +162,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="email"
                   value={editedRestaurant.email}
+                  disabled={editDisable}
                   onChange={(e) => handleChange("email", e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
                 {errors.email && (
                   <span className="text-red-600 text-sm">{errors.email}</span>
@@ -151,8 +177,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="text"
                   value={editedRestaurant.address}
+                  disabled={editDisable}
                   onChange={(e) => handleChange("address", e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
               </div>
               <div className="flex flex-col text-lg">
@@ -162,8 +191,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="time"
                   value={editedRestaurant.Opening_time}
+                  disabled={editDisable}
                   onChange={(e) => handleChange("Opening_time", e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
               </div>
               <div className="flex flex-col text-lg">
@@ -173,16 +205,22 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="time"
                   value={editedRestaurant.Closing_time}
+                  disabled={editDisable}
                   onChange={(e) => handleChange("Closing_time", e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
               </div>
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">Status:</label>
                 <select
                   value={editedRestaurant.status}
+                  disabled={editDisable}
                   onChange={(e) => handleChange("status", e.target.value)}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 >
                   {statusOptions.map((status) => (
                     <option key={status} value={status}>
@@ -200,8 +238,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                   type="file"
                   accept="image/*"
                   multiple
+                  disabled={editDisable}
                   onChange={handleImageChange}
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-100"
+                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                    editDisable ? "bg-gray-200" : "bg-white"
+                  }`}
                 />
 
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -245,6 +286,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                     <div key={amenity} className="flex items-center">
                       <input
                         type="checkbox"
+                        disabled={editDisable}
                         checked={editedRestaurant.amenities.includes(amenity)}
                         onChange={() =>
                           handleCheckboxChange("amenities", amenity)
@@ -266,6 +308,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                     <div key={spacetype} className="flex items-center">
                       <input
                         type="checkbox"
+                        disabled={editDisable}
                         checked={editedRestaurant.spacetypes.includes(
                           spacetype
                         )}
@@ -284,7 +327,10 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
             <div className="mt-6 flex justify-around items-center space-x-4">
               <button
                 onClick={handleSave}
-                className="button text-white px-6 py-3 rounded-lg shadow-md  transform transition duration-300 ease-in-out"
+                disabled={editDisable}
+                className={` text-white px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
+                  editDisable ? "bg-gray-200 hover:bg-slate-200" : "button"
+                }`}
               >
                 Save
               </button>

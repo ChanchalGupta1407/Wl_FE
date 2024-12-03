@@ -72,7 +72,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Game Zone</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Game Zone is a thrilling entertainment space packed with
                   exciting video games, immersive experiences, and fun
                   challenges for all ages.
@@ -81,7 +81,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -95,7 +95,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Pet Friendly</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   A pet-friendly space welcomes pets, providing a comfortable
                   environment for both animals and their owners.
                 </p>
@@ -103,7 +103,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -117,7 +117,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Nature Friendly</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Experience the perfect blend of work and leisure in harmony
                   with nature, where productivity meets tranquility.
                 </p>
@@ -125,7 +125,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -139,7 +139,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Cafe</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Relax, work, and connect in our cozy café, where productivity
                   meets comfort and great coffee.
                 </p>
@@ -147,7 +147,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -160,7 +160,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Restaurant</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Savor delicious meals while you work and unwind in our serene
                   restaurant, where productivity meets relaxation.
                 </p>
@@ -168,7 +168,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -181,9 +181,8 @@ const Offering = () => {
                 className="w-48 h-48 rounded-l-lg object-cover"
               />
               <div className="pl-4 text-left">
-                {/* <span className="text-sm text-gray-500">June 7, 2024</span> */}
                 <h4 className="text-xl font-bold mb-2">Hotel</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Discover the perfect balance of work and relaxation at our
                   hotel, where modern amenities meet serene comfort.
                 </p>
@@ -191,7 +190,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -204,9 +203,8 @@ const Offering = () => {
                 className="w-48 h-48 rounded-l-lg object-cover"
               />
               <div className="pl-4 text-left">
-                {/* <span className="text-sm text-gray-500">June 7, 2024</span> */}
                 <h4 className="text-xl font-bold mb-2">Live Music</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Enjoy live music that perfectly complements your work and
                   leisure, creating an inspiring and relaxing atmosphere.
                 </p>
@@ -214,7 +212,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -227,9 +225,8 @@ const Offering = () => {
                 className="w-48 h-48 rounded-l-lg object-cover"
               />
               <div className="pl-4 text-left">
-                {/* <span className="text-sm text-gray-500">June 7, 2024</span> */}
                 <h4 className="text-xl font-bold mb-2">Live Sports</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Catch live sports action while you work and relax, blending
                   excitement with productivity in a vibrant atmosphere.
                 </p>
@@ -237,7 +234,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -249,9 +246,8 @@ const Offering = () => {
                 className="w-48 h-48 rounded-l-lg object-cover"
               />
               <div className="pl-4 text-left">
-                {/* <span className="text-sm text-gray-500">June 7, 2024</span> */}
                 <h4 className="text-xl font-bold mb-2">Bar</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Unwind and socialize in our vibrant bar, where work meets
                   leisure with refreshing drinks and a lively atmosphere.
                 </p>
@@ -259,7 +255,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>
@@ -272,7 +268,7 @@ const Offering = () => {
               />
               <div className="pl-4 text-left">
                 <h4 className="text-xl font-bold mb-2">Smoking Zone</h4>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-md">
                   Enjoy designated smoking areas that balance relaxation with
                   productivity, ensuring a comfortable environment for all.
                 </p>
@@ -280,7 +276,7 @@ const Offering = () => {
                   href="#"
                   className="text-indigo-600 hover:underline mt-4 block"
                 >
-                  Read more →
+                 
                 </a>
               </div>
             </div>

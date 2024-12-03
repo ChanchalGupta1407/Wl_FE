@@ -18,7 +18,6 @@ const FeedbackSuggestion = () => {
     error,
     isLoading,
   } = useGetRestaurantFeedbackQuery("670e0a41d53976dc471fc1f1");
-  console.log(Feedback);
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());

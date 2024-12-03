@@ -100,7 +100,6 @@ const RefProfile = () => {
 
   const handleNextClick = async (e) => {
     e.preventDefault();
-    console.log("executing this...");
     if (!userData.emailError && !userData.contactError) {
       setErrorVibrate(false);
 

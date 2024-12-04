@@ -9,7 +9,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
             onClick={onSelect}
         >
             {/* Header Section */}
-            <div className="bg-[#20b08e] text-white p-4 rounded-t-xl">
+            <div className="background text-white p-4 rounded-t-xl">
                 <h3 className={`text-xl font-bold ${isSelected ? "text-white" : "text-black"}`}>{plan.name}</h3>
                 {plan.popular && (
                     <div className="absolute top-4 right-4 px-2 py-1 bg-black text-white text-xs rounded-md">
@@ -28,7 +28,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
                 {/* Button */}
                 <button
                     className={`mt-4 py-2 text-lg font-semibold rounded-md w-full 
-        ${isSelected ? "bg-white text-gray-900" : "bg-teal-800 text-white hover:bg-teal-700"}`}
+        ${isSelected ? "bg-white text-color " : "button border-2 border-white"}`}
                 >
                     Buy Now
                 </button>
@@ -39,7 +39,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
                 {plan.features.map((feature, index) => (
                     <li
                         key={index}
-                        className={`flex items-center ${feature.included ? "text-teal-600" : "text-red-600"}`}
+                        className={`flex items-center ${feature.included ? "text-color" : "text-red-600"}`}
                     >
                         {feature.included ? "✔" : "✘"} <span className="ml-2">{feature.text}</span>
                     </li>

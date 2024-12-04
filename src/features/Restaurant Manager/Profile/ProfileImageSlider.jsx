@@ -3,7 +3,6 @@ import Slider from "react-slick";
 import { FaEdit } from "react-icons/fa";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import EditImagesOverlay from "./EditImagesOverlay";
 
 const ProfileImageSlider = ({ images, togglePopup }) => {
   const settings = {
@@ -38,7 +37,7 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
         className="absolute z-20 top-3 right-7 text-gray-500 hover:text-gray-700 cursor-pointer"
         onClick={togglePopup}
       >
-        <FaEdit size="25px" color="teal" />
+        <FaEdit size="25px" color="#bab8b8" />
       </div>
     </div>
   );

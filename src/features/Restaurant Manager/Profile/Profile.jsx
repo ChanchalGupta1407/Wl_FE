@@ -296,10 +296,11 @@ const Profile = () => {
                   <input
                     type="text"
                     name="email"
+                    disabled
                     value={restaurantData.email}
                     onChange={handleEmailChange}
                     onBlur={validateEmail}
-                    onFocus={() => handleFocus("email")}
+                    onFocus={() => {"email"}}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
@@ -423,14 +424,14 @@ const Profile = () => {
             {restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save and Next"
-                navigationHandler={""}
+                // navigationHandler={""}
                 type="submit"
               />
             )}
             {!restaurantStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save"
-                navigationHandler={""}
+                //  navigationHandler={""}
                 type={"submit"}
               />
             )}

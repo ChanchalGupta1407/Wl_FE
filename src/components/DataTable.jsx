@@ -1,5 +1,6 @@
 import { IconButton } from "@mui/material";
 import FilterComponent from "./FilterComponent";
+import TablePagination from "./Pagination";
 const DataTable = ({
   columns,
   data,
@@ -10,11 +11,12 @@ const DataTable = ({
   onApplyFilters,
 }) => {
   return (
+    <>
     <div className="grid w-full h-full items-center rounded-lg  shadow-lg">
       <div className="justify-between items-center  w-full h-fit">
       <FilterComponent filters={filters} onApply={onApplyFilters} />
       </div>
-      <div className=" m-0 p-0 gap-0">
+      <div className=" m-0 p-0 gap-0 ">
         <table className="min-w-full text-left text-sm">
           <thead className="background text-white uppercase text-xs">
             <tr>
@@ -65,6 +67,10 @@ const DataTable = ({
         </table>
       </div>
     </div>
+    <div className="mt-4">
+      <TablePagination/>
+    </div>
+    </>
   );
 };
 

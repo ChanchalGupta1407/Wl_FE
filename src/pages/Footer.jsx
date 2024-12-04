@@ -15,8 +15,7 @@ const Footer = () => {
             About Us
           </h3>
           <p className="text-base leading-relaxed ml-1 text-white mb-6">
-            We are a leading food delivery service bringing your favorite meals
-            to you quickly and reliably.
+          WorkLeisure combines productivity and relaxation in one seamless experience. Redefine work-life balance with spaces designed for focus and comfort.
           </p>
 
           {/* <!-- Google Play Button --> */}

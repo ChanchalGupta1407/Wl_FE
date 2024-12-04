@@ -218,7 +218,7 @@ const Register = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="Restaurant Name"
+                  placeholder="Entity Name"
                   name="restaurant_name"
                   value={formData.restaurant_name}
                   onChange={onChange}

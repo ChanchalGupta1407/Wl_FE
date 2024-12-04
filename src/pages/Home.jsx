@@ -70,7 +70,7 @@ const Home = () => {
               Partner with WorkLeisure – Elevate Your Venue
             </h1>
             <p className="text-sm sm:text-base md:text-lg mt-4 sm:mt-8 mb-4 sm:mb-8 px-4 sm:px-8 md:px-12">
-              Partner with us to turn your cafe or restaurant into a
+              Partner with us to turn your entity into a
               sought-after workspace for remote professionals. Attract a new
               crowd seeking high-speed internet, comfort, and great dining.
               Connect with freelancers and small businesses through our
@@ -131,7 +131,7 @@ const Home = () => {
             <p className="text-md md:text-xl mt-4">
               At WorkLeisure, we’re redefining remote work by connecting
               professionals with the best local venues. Whether it’s a quiet
-              café for focus or a lively spot for collaboration, we ensure your
+              entity for focus or a lively spot for collaboration, we ensure your
               workday is both productive and enjoyable.
             </p>
           </div>

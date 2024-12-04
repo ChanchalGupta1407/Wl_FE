@@ -76,8 +76,8 @@ const Referrals = () => {
   const { data } = useGetReferralTableDataQuery();
 
   const columns = [
-    { label: "Restaurant Id", field: "id" },
-    { label: "Restaurant Name", field: "restaurantName" },
+    { label: "Entity Id", field: "id" },
+    { label: "Entity Name", field: "restaurantName" },
     { label: "Referred On", field: "referredOn" },
     {
       label: "Status",

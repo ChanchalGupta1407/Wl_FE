@@ -43,6 +43,10 @@ function AdminUserManagement() {
       field: "owner_name",
     },
     {
+      label: "Referred By",
+      field: "owner_name", // change the field name once it will get from backend
+    },
+    {
       label: "Role",
       field: "role",
       render: (value) => {

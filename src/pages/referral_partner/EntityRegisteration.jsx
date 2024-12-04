@@ -41,7 +41,6 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, value) => {
-    console.log(value);
     setFormData((prevData) => {
       const updatedList = prevData[name].includes(value)
         ? prevData[name].filter((item) => item !== value)

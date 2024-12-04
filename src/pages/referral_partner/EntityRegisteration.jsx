@@ -224,7 +224,7 @@ const EntityRegistration = () => {
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 p-6">
-      <div className="w-full max-w-4xl">
+      <div className="w-full ">
         <button
           onClick={handleBack}
           className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"

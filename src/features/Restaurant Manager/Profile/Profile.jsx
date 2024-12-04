@@ -58,8 +58,8 @@ const Profile = () => {
     }
   }, [restaurantStoreData]);
 
-  const handleNoImages = () => {
-    setNoImages(false);
+  const handleNoImages = (areNoImages) => {
+    setNoImages(areNoImages);
   };
 
   useEffect(() => {

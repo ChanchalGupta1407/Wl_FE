@@ -222,7 +222,10 @@ const EntityRegistration = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-6">
+    <div className="flex justify-center flex-col items-center min-h-screen bg-gray-100 p-6">
+      <h2 className="text-2xl sm:text-3xl bg-white md:text-4xl font-semibold text-black text-center py-5 md:py-7 shadow-md w-full mb-6 rounded-md ">
+        Register Entity
+      </h2>
       <div className="w-full ">
         <button
           onClick={handleBack}
@@ -234,9 +237,7 @@ const EntityRegistration = () => {
           onSubmit={handleSubmit}
           className=" bg-white rounded-lg shadow-lg p-8 space-y-6"
         >
-          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-center text-gray-700">
-            Register Entity
-          </h2>
+
           {formError && <p className="text-red-500 text-center text-sm sm:text-base">{formError}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             <div>
@@ -294,7 +295,7 @@ const EntityRegistration = () => {
                 placeholder="Enter address"
               />
             </div>
-            <div>
+            {/* <div>
               <label
                 htmlFor="opening_time"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -309,8 +310,8 @@ const EntityRegistration = () => {
                 onChange={handleChange}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               />
-            </div>
-            <div>
+            </div> */}
+            {/* <div>
               <label
                 htmlFor="closing_time"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -325,8 +326,8 @@ const EntityRegistration = () => {
                 onChange={handleChange}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               />
-            </div>
-            <div className="col-span-1 sm:col-span-2">
+            </div> */}
+            {/* <div className="col-span-1 sm:col-span-2">
               <label
                 htmlFor="status"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -343,7 +344,7 @@ const EntityRegistration = () => {
                 <option value="Open">Open</option>
                 <option value="Closed">Closed</option>
               </select>
-            </div>
+            </div> */}
             <div className="col-span-1 sm:col-span-2">
               <label className="block text-gray-600 text-sm sm:text-base font-medium">
                 Upload Images

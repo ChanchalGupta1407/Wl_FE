@@ -139,82 +139,96 @@ const RefProfile = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200">
-      <div className="bg-white shadow-xl rounded-lg w-full max-w-lg p-6 md:p-8 mx-4">
-        <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
-          Your Profile
-        </h2>
-
-        <form onSubmit={handleNextClick} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-600">
-              Name
-            </label>
-            <input
-              type="text"
-              name="restaurant_name"
-              value={userData.name}
-              onChange={handleNameChange}
-              required
-              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-600">
-              Email
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={userData?.email}
-              onChange={handleEmailChange}
-              onBlur={validateEmail}
-              required
-              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
-            />
-            {userData.emailError && (
-              <p
-                className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                  }`}
-              >
-                {userData.emailError}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-600">
-              Contact No.
-            </label>
-            <input
-              type="number"
-              name="contact"
-              value={userData?.contact_no}
-              onChange={handleContactChange}
-              onBlur={validatePhoneNumber}
-              required
-              className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
-            />
-            {userData.contactError && (
-              <p
-                className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                  }`}
-              >
-                {userData.contactError}
-              </p>
-            )}
-          </div>
-          <SaveAndNextButton
-            label="Save"
-            navigationHandler={""}
-            type="submit"
-            className="w-full bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+      <div className="bg-white shadow-xl rounded-lg w-full max-w-6xl flex flex-col md:flex-row">
+        {/* Left Side: Image */}
+        <div className="w-full md:w-1/3 p-4 flex justify-center items-center">
+          <img
+            src="./../../../public/profile.jpg" // replace with your image URL
+            alt="Profile"
+            className="w-full h-auto object-cover rounded-lg max-h-96"
           />
-        </form>
+        </div>
 
-        {showAlert && (
-          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
-            Your changes have been updated!
-          </div>
-        )}
+        {/* Right Side: Form */}
+        <div className="w-full md:w-2/3 p-6 md:p-8">
+          <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
+            Your Profile
+          </h2>
+
+          <form onSubmit={handleNextClick} className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-600">
+                Name
+              </label>
+              <input
+                type="text"
+                name="restaurant_name"
+                value={userData.name}
+                onChange={handleNameChange}
+                required
+                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-600">
+                Email
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={userData?.email}
+                onChange={handleEmailChange}
+                onBlur={validateEmail}
+                required
+                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+              />
+              {userData.emailError && (
+                <p
+                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                    }`}
+                >
+                  {userData.emailError}
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-600">
+                Contact No.
+              </label>
+              <input
+                type="number"
+                name="contact"
+                value={userData?.contact_no}
+                onChange={handleContactChange}
+                onBlur={validatePhoneNumber}
+                required
+                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+              />
+              {userData.contactError && (
+                <p
+                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                    }`}
+                >
+                  {userData.contactError}
+                </p>
+              )}
+            </div>
+            <div className="flex md:justify-end justify-center ">
+              <SaveAndNextButton
+                label="Save"
+                navigationHandler={""}
+                type="submit"
+                className="w-full sm:w-auto bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+              />
+            </div>
+          </form>
+
+          {showAlert && (
+            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
+              Your changes have been updated!
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

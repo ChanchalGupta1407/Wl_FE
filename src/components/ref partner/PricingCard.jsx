@@ -10,7 +10,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
         >
             {/* Header Section */}
             <div className="background text-white p-4 rounded-t-xl">
-                <h3 className={`text-xl font-bold ${isSelected ? "text-white" : "text-black"}`}>{plan.name}</h3>
+                <h3 className={`text-xl font-bold ${isSelected ? "text-white" : "text-black"}`}>{plan.planName}</h3>
                 {plan.popular && (
                     <div className="absolute top-4 right-4 px-2 py-1 bg-black text-white text-xs rounded-md">
                         POPULAR
@@ -22,7 +22,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
                     <div className={`text-5xl font-bold ${isSelected ? "text-white" : "text-gray-900"}`}>
                         {plan.price}
                     </div>
-                    <div className={`text-sm font-medium  ${isSelected ? "text-white" : "text-gray-900"}`}>{plan.duration}</div>
+                    <div className={`text-sm font-medium  ${isSelected ? "text-white" : "text-gray-900"}`}>{plan.duration} months</div>
                 </div>
 
                 {/* Button */}
@@ -36,12 +36,12 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
 
             {/* Feature List */}
             <ul className="mt-4 p-4 space-y-6 text-gray-600 ">
-                {plan.features.map((feature, index) => (
+                {plan.benefits.map((feature, index) => (
                     <li
                         key={index}
-                        className={`flex items-center ${feature.included ? "text-color" : "text-red-600"}`}
+                        className={`flex items-center text-color`}
                     >
-                        {feature.included ? "✔" : "✘"} <span className="ml-2">{feature.text}</span>
+                        {"✔"} <span className="ml-2">{feature}</span>
                     </li>
                 ))}
             </ul>

@@ -74,10 +74,11 @@ const Referrals = () => {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
   const { data } = useGetReferralTableDataQuery();
+  const showButton = true;
 
   const columns = [
-    { label: "Restaurant Id", field: "id" },
-    { label: "Restaurant Name", field: "restaurantName" },
+    { label: "Entity Id", field: "id" },
+    { label: "Entity Name", field: "restaurantName" },
     { label: "Referred On", field: "referredOn" },
     {
       label: "Status",
@@ -165,7 +166,7 @@ const Referrals = () => {
 
   return (
     <>
-      <ReferralHeader title="My Referrals" onHandleClick={handleclick}/>
+      <ReferralHeader title="My Referrals" onHandleClick={handleclick} showButton={showButton}/>
       <div className="grid px-6 py-0  w-full h-full gap-0">
         <DataTable
           columns={columns}

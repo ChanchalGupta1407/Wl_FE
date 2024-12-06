@@ -1,29 +1,51 @@
 import { Divider, IconButton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import React from "react";
+import React, { useState } from "react";
+import UserAvatar from "../UserAvatar";
+import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
+import CurrentUserProfile from "../../pages/CurrentUserProfile";
+import Modal from "../../components/Modal";
 
-function ReferralHeader({ title, onHandleClick }) {
+function ReferralHeader({ title, onHandleClick, showButton }) {
+  const [isOpenModal, setIsOpenModal] = useState(false);
+  const { data: currentuser } = useGetCurrentUserDetailsQuery();
+  const currentUserDataName =
+    currentuser && currentuser.data ? currentuser.data.user : {};
+  console.log(currentUserDataName);
+  const { name } = currentUserDataName;
+
   return (
-    <>
+    <header>
       <div className="bg-white py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
-          <button
-            onClick={onHandleClick}
-            className="border-2 button text-white px-3 py-2 rounded-xl"
-          >
-            + Add Entity
-          </button>
+          {showButton && (
+            <button
+              onClick={onHandleClick}
+              className="border-2 button text-white px-3 py-2 rounded-xl"
+            >
+              + Add Entity
+            </button>
+          )}
         </div>
-        {/* Title */}
-        <h1 className="text-2xl font-bold text-center flex-grow mr-7">{title}</h1>
-
-        {/* Notification Icon on the right */}
-        <IconButton edge="end" sx={{ color: "#20B08E"}}>
-          <NotificationsIcon />
-        </IconButton>
+        <h1 className="text-2xl font-bold text-center flex-grow ml-11">
+          {title}
+        </h1>
+        <div className="flex gap-1">
+          <div className="cursor-pointer"
+          onClick={()=> setIsOpenModal((show)=> !show)}
+          >
+            <UserAvatar fullName={name} />
+          </div>
+          <div>
+            <IconButton edge="end" sx={{ color: "#20B08E" }}>
+              <NotificationsIcon />
+            </IconButton>
+          </div>
+          {isOpenModal && <Modal onClose={()=> setIsOpenModal(false)}><CurrentUserProfile onClose={()=> setIsOpenModal(false)}/></Modal>}
+        </div>
       </div>
       <Divider />
-    </>
+    </header>
   );
 }
 

@@ -9,7 +9,6 @@ const TableDropDown = ({ selectedTable, handleSelectedTable }) => {
   const { data: seatMapData } = useGetTablesForRestaurantQuery();
   const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
 
-  console.log(totalTables);
 
   // totalTables.push({table_no: });
 

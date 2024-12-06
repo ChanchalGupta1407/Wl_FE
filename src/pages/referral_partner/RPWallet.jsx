@@ -4,7 +4,7 @@ const RefWallet = () => {
   const transactions = [
     {
       id: 1,
-      restaurantName: "Restaurane Name",
+      restaurantName: "Entity Name",
       date: "Date",
       time: "Time",
       amount: "Amount",
@@ -14,7 +14,7 @@ const RefWallet = () => {
     },
     {
       id: 1,
-      restaurantName: "Restaurane Name",
+      restaurantName: "Entity Name",
       date: "Date",
       time: "Time",
       amount: "Amount",
@@ -24,7 +24,7 @@ const RefWallet = () => {
     },
     {
       id: 1,
-      restaurantName: "Restaurane Name",
+      restaurantName: "Entity Name",
       date: "Date",
       time: "Time",
       amount: "Amount",

@@ -20,9 +20,7 @@ const SittingChart = ({ checked, selectedTable }) => {
 
   // extracting table data from API response
   const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
-  console.log(totalTables);
 
-  console.log("seleted table from tables.jsx >>> ", selectedTable);
 
   // Filter and map tables data into row data for the table
   const rowData = totalTables

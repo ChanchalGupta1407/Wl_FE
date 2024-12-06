@@ -22,32 +22,33 @@ const Home = () => {
 
   const data = [
     {
-      title: "Step 1",
+      title: "Sign Up / Sign In",
       description:
-        "Diam elitr kasd sed at elitr sed ipsum justo dolor sed clita amet diam.",
+        "Create an account or log in to access your personalized experience.",
       image:
-        "https://res.cloudinary.com/dqsqywrrk/image/upload/v1722527993/uploadFolder/e4hllrz7m8vzibznephu.png",
+        "https://t4.ftcdn.net/jpg/11/01/74/89/240_F_1101748923_ahheDmR4fCpsbyIxjBYUwfXA5NZkWxqR.jpg",
     },
     {
-      title: "Step 2",
+      title: "Venue Selection",
       description:
-        "Diam elitr kasd sed at elitr sed ipsum justo dolor sed clita amet diam.",
+        "Choose the perfect venue for your event with ease and convenience.",
+        // Find and select the ideal venue for your event in just a few steps.
       image:
-        "https://res.cloudinary.com/dqsqywrrk/image/upload/v1722527832/uploadFolder/w1oa5xdn96t22qtvs5he.png",
+        "https://images.unsplash.com/photo-1529636695044-9e93499f4de3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8dmVudWV8ZW58MHx8MHx8fDA%3D",
     },
     {
-      title: "Step 3",
+      title: "Table Selection",
       description:
-        "Diam elitr kasd sed at elitr sed ipsum justo dolor sed clita amet diam.",
+        "Easily book your table through our app or website for a hassle-free experience.",
       image:
-        "https://res.cloudinary.com/dqsqywrrk/image/upload/v1722526974/uploadFolder/bec9r3faowsh58eeh9al.png",
+        "https://www.reshot.com/preview-assets/icons/ZDYVG6H8SQ/table-ZDYVG6H8SQ.svg",
     },
     {
-      title: "Step 4",
+      title: "Booking Confirm",
       description:
-        "Diam elitr kasd sed at elitr sed ipsum justo dolor sed clita amet diam.",
+        "Your booking has been confirmed successfully.",
       image:
-        "https://res.cloudinary.com/dqsqywrrk/image/upload/v1722527631/uploadFolder/zzvjgss5a2lpmaytechi.png",
+        "https://as2.ftcdn.net/v2/jpg/09/01/91/77/1000_F_901917751_KwMqnHhtTtKyZeSTcRopvuee2ZRdxABj.jpg",
     },
   ];
 
@@ -69,7 +70,7 @@ const Home = () => {
               Partner with WorkLeisure – Elevate Your Venue
             </h1>
             <p className="text-sm sm:text-base md:text-lg mt-4 sm:mt-8 mb-4 sm:mb-8 px-4 sm:px-8 md:px-12">
-              Partner with us to turn your cafe or restaurant into a
+              Partner with us to turn your entity into a
               sought-after workspace for remote professionals. Attract a new
               crowd seeking high-speed internet, comfort, and great dining.
               Connect with freelancers and small businesses through our
@@ -103,7 +104,7 @@ const Home = () => {
               className="bg-white p-4 sm:p-6 rounded-lg shadow-2xl transition-transform transform hover:scale-105"
             >
               <img
-                className="mx-auto w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-full"
+                className="mx-auto w-24 h-24 sm:w-40 sm:h-32 object-cover "
                 src={item.image}
                 alt={item.title}
               />
@@ -130,7 +131,7 @@ const Home = () => {
             <p className="text-md md:text-xl mt-4">
               At WorkLeisure, we’re redefining remote work by connecting
               professionals with the best local venues. Whether it’s a quiet
-              café for focus or a lively spot for collaboration, we ensure your
+              entity for focus or a lively spot for collaboration, we ensure your
               workday is both productive and enjoyable.
             </p>
           </div>

@@ -16,7 +16,7 @@ function Navbar() {
   const dispatch = useDispatch();
 
   const handleClick = () => {
-    navigate("/underConstruction");
+    navigate("/referralPartnerHome");
   };
 
   const toggleMenu = () => {

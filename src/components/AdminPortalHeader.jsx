@@ -12,7 +12,6 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
   const currentUserDataName =
     currentuser && currentuser.data ? currentuser.data.user : {};
-  console.log(currentUserDataName);
   const { name } = currentUserDataName;
 
   return (

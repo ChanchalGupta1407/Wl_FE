@@ -271,7 +271,6 @@ const Sidebar = ({ open, setOpen }) => {
               </span>
             </NavLink>
           ))} 
-          {/* <button onClick={logoutClick}>logout</button> */}
         </ul>
       </div>
       <ConfirmationModal

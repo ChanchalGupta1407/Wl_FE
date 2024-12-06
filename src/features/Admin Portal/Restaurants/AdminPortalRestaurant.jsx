@@ -10,7 +10,6 @@ function AdminPortalRestaurant() {
   const [search, setSearchValue] = useState("");
   const { data: restaurantData } = useGetRestaurantQuery();
   const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
-  console.log(restaurantStatusData)
 
   const columns = [
     { label: "Name", field: "name" },

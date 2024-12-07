@@ -31,7 +31,12 @@ const RefHome = () => {
 
   return (
     <div className="">
-      <Navbar />
+      <Navbar
+        showAboutUs={false}
+        showContactUs={false}
+        showReferralPartner={false}
+        showHome={true}
+      />
 
       <div className="sidebar-background text-white py-8 px-4 md:px-8">
         <div className="container mx-auto flex flex-col lg:flex-row items-center lg:space-x-10">
@@ -74,10 +79,15 @@ const RefHome = () => {
           </div>
         </div>
       </div>
+
       <div className="container mx-auto py-8 px-4">
-        <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
-          How it works
-        </h2>
+        <div className="flex items-center justify-center mb-12">
+          <div className="border-t-2 border-black flex-grow mx-4"></div>
+          <h2 className="text-2xl md:text-3xl font-bold text-center">
+            How it works
+          </h2>
+          <div className="border-t-2 border-black flex-grow mx-4"></div>
+        </div>
         <div className="flex flex-col md:flex-row items-center justify-evenly gap-8 flex-wrap">
           {referralCards.map((card, index) => (
             <ReferralCard

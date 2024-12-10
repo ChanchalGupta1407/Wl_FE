@@ -40,6 +40,8 @@ import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData"
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
+import RefHome from "./pages/referral_partner/RPHome"
+
 
 const router = createBrowserRouter([
   {

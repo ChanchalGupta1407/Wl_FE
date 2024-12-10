@@ -19,6 +19,7 @@ import { PiListStarBold } from "react-icons/pi";
 import { clearAuthDataFromStorage, logoutAsync } from "../services/Restaurant Manager/auth/authSlice";
 import { BiSolidSelectMultiple } from "react-icons/bi";
 import ConfirmationModal from "./ConfirmationModal";
+import { currentUserApi } from "../services/Current User/apiCurrentUser";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -74,12 +75,12 @@ const Sidebar = ({ open, setOpen }) => {
 
   const referralPartnerMenus = [
     { title: "Dashboard", icon: <IoHome />, path: "/referral_partner" },
-    {
-      title: "Profile",
-      icon: <FaCircleUser />,
-      gap: true,
-      path: "/referral_partner/profile",
-    },
+    // {
+    //   title: "Profile",
+    //   icon: <FaCircleUser />,
+    //   gap: true,
+    //   path: "/referral_partner/profile",
+    // },
     {
       title: "My Referrals",
       icon: <PiListStarBold />,
@@ -150,6 +151,8 @@ const Sidebar = ({ open, setOpen }) => {
     dispatch(logoutAsync());
     navigate("/");
     setIsModalOpen(false);
+
+    dispatch(currentUserApi.util.resetApiState());
   };
 
   const handleLogoutClose = () => {
@@ -246,10 +249,14 @@ const Sidebar = ({ open, setOpen }) => {
                 </span>
               </NavLink>
             ))}
-          {Logout.map((Menu, index) => (
+           {Logout.map((Menu, index) => (
             <NavLink
               key={index}
-              onClick={logoutClick}
+              to="#"
+              onClick={(e) => {
+                e.preventDefault(); 
+                logoutClick(); 
+              }}
               className={() =>
                 `flex rounded-md p-[7px] xl:p-2 cursor-pointer hover:bg-light-white text-white text-m items-center gap-x-4 mt-1 xl:mt-2"
                 } `
@@ -263,7 +270,7 @@ const Sidebar = ({ open, setOpen }) => {
                 {Menu.title}
               </span>
             </NavLink>
-          ))}
+          ))} 
         </ul>
       </div>
       <ConfirmationModal

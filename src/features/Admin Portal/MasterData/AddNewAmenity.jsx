@@ -45,8 +45,8 @@ export default function AddNewAmenity({ onClose }) {
     }),
     control: (provided) => ({
       ...provided,
-      backgroundColor: "#E5E7EB",
-      border: "1px solid #5cd1b3",
+      backgroundColor: "#f1f2f5",
+      border: "1px solid rgb(75 85 99)",
     }),
     singleValue: (provided, state) => ({
       ...provided,
@@ -66,7 +66,7 @@ export default function AddNewAmenity({ onClose }) {
             type="text"
             name="title"
             placeholder="e.g. Parking Facility"
-            className="border border-teal-400 px-4 py-2 focus:outline-none bg-gray-200 text-black focus:ring focus:ring-blue-300"
+            className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100 text-black focus:ring focus:ring-blue-300"
           />
         </div>
 
@@ -79,7 +79,7 @@ export default function AddNewAmenity({ onClose }) {
             type="text"
             name="description"
             placeholder="e.g. Parking facility will be provided"
-            className="border border-teal-400 px-4 py-2 focus:outline-none bg-gray-200 text-black focus:ring focus:ring-blue-300"
+            className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100 text-black focus:ring focus:ring-blue-300"
           />
         </div>
 
@@ -100,7 +100,7 @@ export default function AddNewAmenity({ onClose }) {
           <label htmlFor="filesToUpload" className="font-semibold">
             ADD IMAGE
           </label>
-          <div className="border border-dashed border-teal-400 bg-gray-200 p-4 text-center relative">
+          <div className="border border-dashed border-gray-600 bg-gray-100 p-4 text-center relative">
             <input
               ref={fileInputRef}
               id="filesToUpload"

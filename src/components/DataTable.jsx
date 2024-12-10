@@ -12,7 +12,7 @@ const DataTable = ({
 }) => {
   return (
     <>
-    <div className="grid w-full h-full items-center rounded-lg  shadow-lg">
+    <div className="grid w-full h-full bg-white items-center rounded-lg shadow-lg">
       <div className="justify-between items-center  w-full h-fit">
       <FilterComponent filters={filters} onApply={onApplyFilters} />
       </div>

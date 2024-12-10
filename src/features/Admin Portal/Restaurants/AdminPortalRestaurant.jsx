@@ -16,7 +16,7 @@ function AdminPortalRestaurant() {
     { label: "Email", field: "email" },
     { label: "Contact NO.", field: "contact_no" },
     { label: "Location", field: "address" },
-    { label: "Modified Date", field: "updatedAt",
+    { label: "Submitted At", field: "Submitted_at",
       render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
      },
     {
@@ -67,9 +67,9 @@ function AdminPortalRestaurant() {
   };
 
   return (
-    <>
-    <AdminPortalHeader title="Audit Portal" />
-    <div className="flex justify-center">
+    <div className="w-full h-full min-h-screen">
+    <AdminPortalHeader title="Restaurant Management" />
+    <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
         columns={columns}
         data={restaurantStatusData}
@@ -78,7 +78,7 @@ function AdminPortalRestaurant() {
         onApplyFilters={handleApply}
       />
     </div>
-    </>
+    </div>
   );
 }
 

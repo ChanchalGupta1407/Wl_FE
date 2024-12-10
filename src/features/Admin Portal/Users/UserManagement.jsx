@@ -125,7 +125,7 @@ function AdminUserManagement() {
   };
 
   return (
-    <>
+    <div className="w-full h-full min-h-screen">
     <AdminPortalHeader title="User Management" />
     <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
@@ -136,7 +136,7 @@ function AdminUserManagement() {
         onApplyFilters={handleApply}
       />
     </div>
-    </>
+    </div>
   );
 }
 

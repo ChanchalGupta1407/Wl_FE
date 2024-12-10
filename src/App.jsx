@@ -37,6 +37,7 @@ import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
 import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
+import ChangeProfilePassword from "./pages/ChangeProfilePassword";
 
 
 const router = createBrowserRouter([
@@ -64,6 +65,12 @@ const router = createBrowserRouter([
     element: <SignIn />,
     errorElement: <ErrorPage />,
   },
+  {
+    path: "/change-profile-password",
+    element: <ChangeProfilePassword />,
+    errorElement: <ErrorPage />,
+  },
+
   {
     path: "/underConstruction",
     element: <ComingSoon />,

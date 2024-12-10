@@ -16,6 +16,7 @@ import {
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import {ArrowDropDownCircleOutlined } from "@mui/icons-material";
 
 const Profile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -276,7 +277,7 @@ const Profile = () => {
               Your Profile
             </h2>
             <button onClick={toggleMenu} className="text-3xl text-color">
-              ☰ {/* Hamburger icon */}
+              <ArrowDropDownCircleOutlined/> {/* Hamburger icon */}
             </button>
             {isChangePasswordVisible && (
               <button

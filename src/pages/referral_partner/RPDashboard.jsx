@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { useGetRestaurantDetailsQuery } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import { addUserData } from "../../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useGetDashBoardDataQuery } from "../../services/ReferralPartner/Dashboard/apiReferraldashboard";
+import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const RefDashboard = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -27,6 +28,7 @@ const RefDashboard = () => {
     total_rejected_restaurants,
     total_resturants,
   } = referralDashboardData;
+  const showButton = false;
 
   // const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery(resId);
 
@@ -54,12 +56,8 @@ const RefDashboard = () => {
   return (
     <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="p-2 sm:p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">
-              Welcome to the Dashboard
-            </h2>
-          </div>
+        <div className="mb-2">
+          <ReferralHeader title="Welcome to the Dashboard" showButton={showButton}/>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
           <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">

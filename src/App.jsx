@@ -30,7 +30,7 @@ import "./styles/_main.scss";
 import "./styles/_theme.scss";
 import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RPDashboard";
-import RefProfile from "./pages/referral_partner/RPProfile";
+// import CurrentUserProfile from "./pages/CurrentUserProfile";
 import Referrals from "./pages/referral_partner/Referrals";
 import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
 import RefWallet from "./pages/referral_partner/RPWallet";
@@ -148,7 +148,7 @@ const router = createBrowserRouter([
     children: [
       { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
       { path: "dashboard", element: <RefDashboard /> },
-      { path: "profile", element: <RefProfile /> },
+      // { path: "profile", element: <RefProfile /> },
       { path: "referrals", element: <Referrals /> },
       { path: "addEntity", element: <EntityRegistration /> },
       { path: "subscriptions", element: <RefSubscription /> },

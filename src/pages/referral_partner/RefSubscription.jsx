@@ -1,10 +1,31 @@
 import { useEffect, useState } from "react";
 import PricingCard from "../../components/ref partner/PricingCard";
-import { useGetAllSubscriptionsQuery } from "../../services/ReferralPartner/Subscriptions/apiSubscription";
+import { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } from "../../services/ReferralPartner/Subscriptions/apiSubscription";
+import ConfirmationModal from "../../components/ConfirmationModal";
 
 const RefSubscription = () => {
     const [selectedPlan, setSelectedPlan] = useState(null);
     const { data: plans } = useGetAllSubscriptionsQuery();
+    const [optPlan] = useSelectSubscriptionMutation();
+    const [confirmOpen, setConfirmOpen] = useState(false);
+
+    const closeConfirmationModel = () => {
+        setConfirmOpen(false);
+    };
+
+    const openConfirmationModel = () => {
+        setConfirmOpen(true);
+    };
+
+    const handleClick = () => {
+        openConfirmationModel();
+    }
+
+    const handleConfirm = () => {
+        optPlan(selectedPlan);
+        closeConfirmationModel();
+    }
+
 
     return (
         <div className="bg-slate-100 min-h-screen m-4 md:mx-6 md:my-8">
@@ -29,9 +50,13 @@ const RefSubscription = () => {
                         plan={plan}
                         isSelected={selectedPlan === plan._id}
                         onSelect={() => setSelectedPlan(plan._id)}
+                        confirm={handleClick}
+
                     />
                 ))}
             </div>
+            {confirmOpen && <ConfirmationModal isOpen={confirmOpen} onClose={closeConfirmationModel} onConfirm={handleConfirm} text={"Are your sure you want to update your existing subscription plan?"} />}
+
         </div>
     );
 };

@@ -9,7 +9,13 @@ export const subscriptionApi = createApi({
     query: () => "/subscription",
     method: 'GET',
     }),
+    selectSubscription: builder.mutation({
+      query: (id) => ({
+        url: `subscription/${id}/opt`,
+        method: "POST",
+      }),
+    })
   })
 })
 
-export const { useGetAllSubscriptionsQuery } = subscriptionApi;
+export const { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } = subscriptionApi;

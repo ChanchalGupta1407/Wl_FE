@@ -1,5 +1,3 @@
-import React from "react";
-
 const PricingCard = ({ plan, isSelected, onSelect }) => {
     return (
         <div
@@ -10,24 +8,28 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
         >
             {/* Header Section */}
             <div className="background text-white p-4 rounded-t-xl">
-                <h3 className={`text-xl font-bold ${isSelected ? "text-white" : "text-black"}`}>{plan.planName}</h3>
-                {plan.popular && (
-                    <div className="absolute top-4 right-4 px-2 py-1 bg-black text-white text-xs rounded-md">
-                        POPULAR
+                <h3 className={`text-xl md:text-2xl font-bold ${isSelected ? "text-white" : "text-black"}`}>
+                    {plan.planName}
+                </h3>
+                {plan.planName === "Basic" && (
+                    <div className="absolute top-4 right-4 px-2 py-1 bg-black text-white text-xs md:text-sm rounded-md">
+                        Recommended
                     </div>
                 )}
 
                 {/* Price Section */}
                 <div className="mt-4 p-4 text-center">
-                    <div className={`text-5xl font-bold ${isSelected ? "text-white" : "text-gray-900"}`}>
+                    <div className={`text-5xl md:text-6xl font-bold ${isSelected ? "text-white" : "text-gray-900"}`}>
                         {plan.price}
                     </div>
-                    <div className={`text-sm font-medium  ${isSelected ? "text-white" : "text-gray-900"}`}>{plan.duration} months</div>
+                    <div className={`text-sm md:text-base font-medium ${isSelected ? "text-white" : "text-gray-900"}`}>
+                        / {plan.duration} month(s)
+                    </div>
                 </div>
 
                 {/* Button */}
                 <button
-                    className={`mt-4 py-2 text-lg font-semibold rounded-md w-full 
+                    className={`mt-4 py-2 text-lg md:text-xl font-semibold rounded-md w-full 
         ${isSelected ? "bg-white text-color " : "button border-2 border-white"}`}
                 >
                     Buy Now
@@ -35,11 +37,11 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
             </div>
 
             {/* Feature List */}
-            <ul className="mt-4 p-4 space-y-6 text-gray-600 ">
+            <ul className="mt-4 p-4 space-y-3 text-gray-600 ">
                 {plan.benefits.map((feature, index) => (
                     <li
                         key={index}
-                        className={`flex items-center text-color`}
+                        className={`flex items-center text-sm md:text-base text-color`}
                     >
                         {"✔"} <span className="ml-2">{feature}</span>
                     </li>

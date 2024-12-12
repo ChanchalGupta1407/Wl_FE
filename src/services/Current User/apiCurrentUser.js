@@ -6,7 +6,8 @@ export const currentUserApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getCurrentUserDetails: builder.query({
-    query: () => "user/details"
+    query: () => "user/details",
+    providesTags:["User"]
     }),
     updateCurrentUserDetails: builder.mutation({
       query: (data) => ({

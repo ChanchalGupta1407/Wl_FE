@@ -56,7 +56,7 @@ const RefSubscription = () => {
                     </div>
                 </div>
                 <div className="md:-mt-6 md:mb-8 w-full md:w-auto flex justify-center">
-                <img src="./../../src/assets/Sub.jpeg" alt="WorkLeisure" className="w-full md:w-[800px] h-auto" />
+                <img src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Sub.jpeg" alt="WorkLeisure" className="w-full md:w-[800px] h-auto" />
                 </div>
                 
             </div>

@@ -2,13 +2,15 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useUpdatePasswordMutation } from "../services/Password/apiPassword";
 
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [updatePassword, { isLoading }] = useUpdatePasswordMutation();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (currentPassword === "" || newPassword === "") {
@@ -21,9 +23,15 @@ const ChangeProfilePassword = () => {
       return;
     }
 
-    toast.success("Password updated successfully!");
-    setCurrentPassword("");
-    setNewPassword("");
+    try {
+      const response = await updatePassword(newPassword).unwrap();
+      toast.success(response.message || "Password updated successfully!");
+      setCurrentPassword("");
+      setNewPassword("");
+    } catch (err) {
+      console.error("Failed to update password:", err);
+      toast.error(err?.data?.message || "Error updating password.");
+    }
   };
 
   return (
@@ -68,8 +76,9 @@ const ChangeProfilePassword = () => {
           <button
             type="submit"
             className="w-full button text-white p-3 rounded-md shadow-md hover:bg-[#1b9275] transition"
+            disabled={isLoading}
           >
-            Update Password
+            {isLoading ? "Updating..." : "Update Password"}
           </button>
         </form>
         <p

@@ -4,18 +4,17 @@ import { useNavigate } from "react-router-dom";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useRestaurantGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiRestaurantAudit";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
+import Loading from "../../../components/Loading";
 
 function RestaurantAudits() {
-  const { data: restaurantData } = useRestaurantGetAuditsQuery();
+  const { data: restaurantData, isLoading } = useRestaurantGetAuditsQuery();
   const restaurantAuditData = restaurantData && restaurantData.data ? restaurantData.data : [];
-  console.log(restaurantAuditData);
-  
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-
+  if(isLoading) return <Loading/>
 
   const columns = [
     { label: "Name", field: "name" },

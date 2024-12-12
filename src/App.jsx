@@ -37,6 +37,7 @@ import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
 import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
+import RefHome from "./pages/referral_partner/RPHome"
 
 
 const router = createBrowserRouter([
@@ -67,6 +68,11 @@ const router = createBrowserRouter([
   {
     path: "/underConstruction",
     element: <ComingSoon />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/referralPartnerHome",
+    element: <RefHome />,
     errorElement: <ErrorPage />,
   },
   {

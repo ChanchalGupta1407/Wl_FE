@@ -7,6 +7,7 @@ export const spaceTypeApi = createApi({
   endpoints: (builder) => ({
     getSpaceMasterData: builder.query({
       query: () => "spacetypes",
+      providesTags: ['Spaces'],
     }),
     getSelectedSpaces: builder.query({
       query: (id) => `restaurants/${id}/spacetypes`,

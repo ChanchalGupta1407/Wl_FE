@@ -2,15 +2,16 @@ import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/apiAdminRestaurant";
 import DataTable from "../../../components/DataTable";
+import Loading from "../../../components/Loading";
 
 function AdminPortalRestaurant() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-  const { data: restaurantData } = useGetRestaurantQuery();
+  const { data: restaurantData, isLoading } = useGetRestaurantQuery();
   const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
-
+  if(isLoading) return <Loading/>
   const columns = [
     { label: "Name", field: "name" },
     { label: "Email", field: "email" },

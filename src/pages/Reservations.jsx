@@ -12,7 +12,7 @@ import AllReservations from "../features/Restaurant Manager/Reservations/AllRese
 import { allReservations, notifications } from "../../public/dummydata";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-
+import Header from "../components/Header";
 
 // const [allReservations, setAllReservations] = useState([]);
 
@@ -28,8 +28,6 @@ import { useNavigate } from "react-router-dom";
 // useEffect(() => {
 //   fetchRestaurantData();
 // },[])
-
-
 
 const Reservations = () => {
   const notiCount = 4;
@@ -66,11 +64,14 @@ const Reservations = () => {
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
-      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 z-">
-        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
-          Reservation Management
-        </h2>
+      <div>
+        <Header
+          title="Reservation Management"
+          zIndex={40}
+          className="shadow-xl border-b-1s border-t-2 border-r-2"
+        />
       </div>
+
       {/* <div className="flex justify-end">
         <button onClick={handleNotificationClick} className="float-right">
           <NotificationIcon notificationCount={notiCount} />
@@ -84,9 +85,13 @@ const Reservations = () => {
       {seeReservation ? (
         <AllReservations handleSeeReservations={handleSeeReservations} />
       ) : (
-        <ReservationsStats handleSeeReservations={handleSeeReservations} handleDetailsClick={handleDetailsClick} showOverlay={showOverlay} handleCloseOverlay={handleCloseOverlay} />
+        <ReservationsStats
+          handleSeeReservations={handleSeeReservations}
+          handleDetailsClick={handleDetailsClick}
+          showOverlay={showOverlay}
+          handleCloseOverlay={handleCloseOverlay}
+        />
       )}
-
     </div>
   );
 };

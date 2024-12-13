@@ -24,8 +24,12 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { addAmenities, addUserData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import {
+  addAmenities,
+  addUserData,
+} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useGetDashBoardDataQuery } from "../services/Restaurant Manager/Dashboard/apiRMDashboard";
+import Header from "../components/Header";
 
 ChartJS.register(
   CategoryScale,
@@ -39,14 +43,14 @@ ChartJS.register(
 );
 
 function Dashboard_UI() {
-  const{data:rmDashboard}=useGetDashBoardDataQuery();
-  const rmDashboardData = rmDashboard && rmDashboard.body ? rmDashboard.body : {};
+  const { data: rmDashboard } = useGetDashBoardDataQuery();
+  const rmDashboardData =
+    rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const {
     total_approved_reservations,
     total_rejected_reseravtions,
-    total_reservations
+    total_reservations,
   } = rmDashboardData;
-
 
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const navigate = useNavigate();
@@ -55,7 +59,8 @@ function Dashboard_UI() {
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.restaurantId;
 
-  const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery(resId);
+  const { data: fetchedResData, isLoading } =
+    useGetRestaurantDetailsQuery(resId);
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
@@ -68,7 +73,6 @@ function Dashboard_UI() {
       dispatch(addAmenities(fetchedResData?.data?.amenities));
     }
   }, [fetchedResData]);
-
 
   useEffect(() => {
     if (restaurantStoreData) {
@@ -152,9 +156,13 @@ function Dashboard_UI() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className='p-2 sm:p-8'>
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-800 mx-auto">Welcome to Entity Dashboard</h2>
+        <div className="p-2 sm:p-8">
+          <div>
+            <Header
+              title="Welcome to Entity Dashboard"
+              sticky={false}
+              className="text-2xl md:text-3xl lg:text-4xl font-extrabold "
+            />
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
@@ -178,8 +186,12 @@ function Dashboard_UI() {
                 <FcAcceptDatabase size="50px" />
               </div>
               <div>
-                <h3 className="text-gray-600 text-sm">Approved Reservations </h3>
-                <p className="text-2xl font-semibold">{total_approved_reservations}</p>
+                <h3 className="text-gray-600 text-sm">
+                  Approved Reservations{" "}
+                </h3>
+                <p className="text-2xl font-semibold">
+                  {total_approved_reservations}
+                </p>
               </div>
             </div>
             <div className="text-green-700 text-3xl">
@@ -193,7 +205,9 @@ function Dashboard_UI() {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
-                <p className="text-2xl font-semibold">{total_rejected_reseravtions}</p>
+                <p className="text-2xl font-semibold">
+                  {total_rejected_reseravtions}
+                </p>
               </div>
             </div>
             <div className="text-red-900 text-3xl">

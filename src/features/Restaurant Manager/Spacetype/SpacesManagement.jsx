@@ -12,6 +12,7 @@ import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Header from "../../../components/Header";
 
 const SpacesManagement = () => {
   const navigate = useNavigate();
@@ -30,7 +31,6 @@ const SpacesManagement = () => {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
   }, [restaurantDetails, navigate]);
-
 
   useEffect(() => {
     const userDataInStore = JSON.parse(
@@ -93,15 +93,14 @@ const SpacesManagement = () => {
       }, 4000);
     } else {
       toast.success("Your changes have been updated!", {
-
         style: {
           whiteSpace: "nowrap",
           overflow: "hidden",
-          textOverflow: "ellipsis"
+          textOverflow: "ellipsis",
         },
       });
-    };
-  }
+    }
+  };
 
   const handleBackClick = () => {
     navigate("/restaurant_manager/amenity");
@@ -133,10 +132,12 @@ const SpacesManagement = () => {
 
   return (
     <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 ">
-        <h2 className="text-3xl  text-black text-center font-bold pt-3 mb-4">
-          Space Management
-        </h2>
+      <div>
+        <Header
+          title="Space Management"
+          zIndex={20}
+          className="shadow-xl border-b-1s border-t-2 border-r-2"
+        />
       </div>
       <div className="my-4 mx-6">
         {restaurantDetails?.owner?.isNewUser && (

@@ -288,6 +288,7 @@ const Profile = () => {
               </button>
             )}
           </div>
+
           {noImages && <ProfileImageBg togglePopup={togglePopup} />}
           {!noImages && (
             <div className="h-[306px]">

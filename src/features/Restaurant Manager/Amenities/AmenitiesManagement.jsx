@@ -13,6 +13,7 @@ import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ConfirmationModal from "../../../components/ConfirmationModal";
+import Header from "../../../components/Header";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -100,7 +101,7 @@ const AmenitiesManagement = () => {
 
   const closeConfirmWindow = () => {
     setConfirmOpen(false);
-  }
+  };
 
   const handleBackClick = () => {
     setConfirmOpen(true);
@@ -133,10 +134,12 @@ const AmenitiesManagement = () => {
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
-      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4">
-        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-4">
-          Amenity Management
-        </h2>
+      <div>
+        <Header
+          title="Amenity Management"
+          zIndex={40}
+          className="shadow-xl border-b-1s border-t-2 border-r-2"
+        />
       </div>
       <div className="my-4 mx-6">
         {restaurantDetails?.owner?.isNewUser && (
@@ -186,7 +189,6 @@ const AmenitiesManagement = () => {
         onConfirm={naigateToPrevious}
       />
     </div>
-
   );
 };
 

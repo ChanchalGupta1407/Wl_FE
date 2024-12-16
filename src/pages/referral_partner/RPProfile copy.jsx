@@ -18,8 +18,13 @@ const RefProfile = () => {
   const [updateCurrentUserDetails] = useUpdateCurrentUserDetailsMutation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
 
-  const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
+  const {
+    data: fetchedUserData,
+    isLoading,
+    refetch,
+  } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
     if (!userStoreData || !window.localStorage.getItem("auth")) {
@@ -98,6 +103,10 @@ const RefProfile = () => {
     }
   };
 
+  const toggleMenu = () => {
+    setIsChangePasswordVisible(!isChangePasswordVisible);
+  };
+
   const handleNextClick = async (e) => {
     e.preventDefault();
     if (!userData.emailError && !userData.contactError) {
@@ -153,6 +162,7 @@ const RefProfile = () => {
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
             Your Profile
           </h2>
+          
 
           <form onSubmit={handleNextClick} className="space-y-6">
             <div>
@@ -183,8 +193,9 @@ const RefProfile = () => {
               />
               {userData.emailError && (
                 <p
-                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                    }`}
+                  className={`text-red-500 text-sm font-semibold mt-1 ${
+                    errorVibrate ? "animate-vibrate" : ""
+                  }`}
                 >
                   {userData.emailError}
                 </p>
@@ -205,8 +216,9 @@ const RefProfile = () => {
               />
               {userData.contactError && (
                 <p
-                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                    }`}
+                  className={`text-red-500 text-sm font-semibold mt-1 ${
+                    errorVibrate ? "animate-vibrate" : ""
+                  }`}
                 >
                   {userData.contactError}
                 </p>

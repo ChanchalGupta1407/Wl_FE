@@ -16,6 +16,8 @@ import {
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import { ArrowDropDownCircleOutlined } from "@mui/icons-material";
+import Header from "../../../components/Header";
 
 const Profile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -27,12 +29,17 @@ const Profile = () => {
   const [fileName, setFileName] = useState("");
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.restaurantId;
 
-  const { data: fetchedResData, isLoading, refetch } = useGetRestaurantDetailsQuery(resId);
+  const {
+    data: fetchedResData,
+    isLoading,
+    refetch,
+  } = useGetRestaurantDetailsQuery(resId);
 
   useEffect(() => {
     if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
@@ -94,6 +101,10 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
+  };
+
+  const toggleMenu = () => {
+    setIsChangePasswordVisible(!isChangePasswordVisible);
   };
 
   const handleNameChange = (e) => {
@@ -261,12 +272,31 @@ const Profile = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
-        <div className="p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mx-auto">
-              Your Profile
-            </h2>
+        <div className="p-4 ">
+          <div className="flex-1 flex justify-center">
+            <Header
+              title="Your Profile"
+              className="font-extrabold text-3xl md:text-4xl"
+            />
           </div>
+          <div className="flex justify-end">
+            <button
+              onClick={toggleMenu}
+              className="text-3xl text-color mb-4 mr-2"
+            >
+              <ArrowDropDownCircleOutlined fontSize="large" className="" />{" "}
+              {/* Hamburger icon */}
+            </button>
+            {isChangePasswordVisible && (
+              <button
+                onClick={() => navigate("/change-profile-password")}
+                className="m-2 p-2 button text-white rounded-md shadow-md mb-4"
+              >
+                Change Profile Password
+              </button>
+            )}
+          </div>
+
           {noImages && <ProfileImageBg togglePopup={togglePopup} />}
           {!noImages && (
             <div className="h-[306px]">
@@ -300,14 +330,17 @@ const Profile = () => {
                     value={restaurantData.email}
                     onChange={handleEmailChange}
                     onBlur={validateEmail}
-                    onFocus={() => {"email"}}
+                    onFocus={() => {
+                      "email";
+                    }}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -360,8 +393,9 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${
+                        errorVibrate ? "animate-vibrate" : ""
+                      }`}
                     >
                       {restaurantData.contactError}
                     </p>

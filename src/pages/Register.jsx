@@ -50,6 +50,10 @@ const Register = () => {
     navigate("/");
   };
 
+  const onHandleClick = () => {
+    navigate("/forgotPassword");
+  };
+
   useEffect(() => {
     dispatch(addRole(window.localStorage.getItem("role")));
   }, []);
@@ -214,11 +218,11 @@ const Register = () => {
                   htmlFor="restaurant_name"
                   className="block text-m font-bold"
                 >
-                  Entity Name
+                  Restaurant Name
                 </label>
                 <input
                   type="text"
-                  placeholder="Entity Name"
+                  placeholder="Restaurant Name"
                   name="restaurant_name"
                   value={formData.restaurant_name}
                   onChange={onChange}
@@ -272,6 +276,13 @@ const Register = () => {
             disabled={!isFormValid || loading} // Disable if form is invalid or loading
           >
             {loading ? "Registering..." : "Register"}
+          </button>
+          <button
+            type="button"
+            className="w-full text-color font-semibold text-center mt-4 hover:underline"
+            onClick={onHandleClick}
+          >
+            Forgot Password?
           </button>
         </form>
         <p className="mt-6 text-center text-m font-semibold">

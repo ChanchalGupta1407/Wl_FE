@@ -37,6 +37,10 @@ import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
 import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
+import ChangeProfilePassword from "./pages/ChangeProfilePassword";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
 import RefHome from "./pages/referral_partner/RPHome"
 
 
@@ -61,10 +65,26 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
+    path: "/forgotPassword",
+    element: <ForgotPassword />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/resetPassword",
+    element: <ResetPassword />,
+    errorElement: <ErrorPage />,
+  },
+  {
     path: "/signin",
     element: <SignIn />,
     errorElement: <ErrorPage />,
   },
+  {
+    path: "/change-profile-password",
+    element: <ChangeProfilePassword />,
+    errorElement: <ErrorPage />,
+  },
+
   {
     path: "/underConstruction",
     element: <ComingSoon />,

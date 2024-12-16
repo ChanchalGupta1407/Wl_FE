@@ -6,7 +6,7 @@ import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSl
 import { useDispatch } from "react-redux";
 
 function Navbar({
-  showHome = false,
+  showHome = true,
   showAboutUs = true,
   showContactUs = true,
   showReferralPartner = true,
@@ -136,41 +136,41 @@ function Navbar({
           )}
         </nav>
       </div>
-      <div className="hidden md:flex gap-3 md:gap-8">
+      <div className="hidden md:flex gap-3 md:gap-4">
         {showHome && (
           <a
             href="/"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-serif text-lg xl:text-lg flex items-center"
           >
-            Home
+            HOME
           </a>
         )}
         {showAboutUs && (
           <a
             href="#about"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-serif text-lg xl:text-lg flex items-center"
           >
-            About Us
+            ABOUT US
           </a>
         )}
         {showContactUs && (
           <a
             href="#footer"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-serif text-lg xl:text-lg flex items-center"
           >
-            Contact Us
+            CONTACT US
           </a>
         )}
         <a
           rel="noopener noreferrer"
-          className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
+          className="font-serif text-lg xl:text-lg flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
             window.localStorage.setItem("role", "restaurant_manager");
             navigate("/signin");
           }}
         >
-          Sign In
+          SIGN IN
         </a>
         {showReferralPartner && (
           <div
@@ -181,10 +181,10 @@ function Navbar({
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <a className="font-bold text-md xl:text-lg flex items-center text-color p-2">
-              Referral Partner
-              <FiExternalLink size="22px" color="teal" className="ml-2" />
-            </a>
+            <button className="font-serif text-lg xl:text-lg flex items-center text-white sidebar-background p-1">
+              REFERRAL PARTNER
+              <FiExternalLink size="22px" color="white" className="ml-2" />
+            </button>
           </div>
         )}
       </div>

@@ -218,7 +218,7 @@ const Register = () => {
                   htmlFor="restaurant_name"
                   className="block text-m font-bold"
                 >
-                  Entity Name
+                  Restaurant Name
                 </label>
                 <input
                   type="text"

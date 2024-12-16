@@ -1,6 +1,6 @@
 import React from "react";
 
-const Partner = () => {
+const BrandPartner = () => {
   const partners = [
     {
       name: "PAVAN SAVANSA",
@@ -72,4 +72,4 @@ const Partner = () => {
   );
 };
 
-export default Partner;
+export default BrandPartner;

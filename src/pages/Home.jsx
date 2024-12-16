@@ -12,7 +12,7 @@ import {
 import { useDispatch } from "react-redux";
 import Process from "../components/Process";
 import Offering from "../components/Offering";
-import Partner from "../components/Partner";
+import BrandPartner from "../components/BrandPartner";
 
 const Home = () => {
   const dispatch = useDispatch();
@@ -78,7 +78,7 @@ const Home = () => {
         <Offering />
       </div>
       <div id="Partners" className="mt-2">
-        <Partner />
+        <BrandPartner />
       </div>
       <div id="footer" className="mt-2">
         <Footer />

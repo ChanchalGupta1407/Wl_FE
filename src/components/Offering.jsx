@@ -1,286 +1,168 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 const Offering = () => {
-  const amenities = [
+  const slides = [
     {
-      name: "High-Speed WiFi",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/wifi.png",
+      title: "Game Zone",
+      description:
+        "Game Zone is a thrilling entertainment space packed with exciting video games, immersive experiences, and fun challenges for all ages.",
+      image:
+        "https://s3-alpha-sig.figma.com/img/653b/77b3/fae10fe927223ec88489072404611064?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=j9L9kBnlhJEN8XUPfosIpkbjeF5LaxbJuLsMDjk7j-hpIg22Y2eHgHu9iknOxow2tZbNZOIEtJieJ4xU3BUutpqeU~nTLfDt4YMSm6Cd2m0AWn-o0uVaf52k66WOphSuJrU9XwLphoV1zUI8LJ7-9KV951CGwoHM4PFxUyGTWZN9o6IJqrJxKzL0myzF6aC86-UFWQJXoP0xFIsRF1amMlXfyGjPYrEBnhgwVIIOEVOC5oQr50L57iIMw7PlLj9dXpEvxW~ndahpBPViZioN4I2BquKgJy0M72IJ2yB7XWWLTWohLdyohZmr7zs8E1jIoPN98BFI3NFPyeUE3dgVOg__",
     },
     {
-      name: "Parking",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/parking-area.png",
+      title: "Pet-friendly",
+      description:
+        "A pet-friendly space welcomes pets, providing a comfortable environment for both animals and their owners.",
+      image:
+        "https://static.vecteezy.com/system/resources/previews/007/314/807/non_2x/pet-friendly-sign-stamp-with-paw-animal-icon-sticker-allowed-entrance-dog-and-cat-illustration-vector.jpg",
     },
     {
-      name: "Wheel Chair Acessibility",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
+      title: "Nature Friendly",
+      description:
+        "Experience the perfect blend of work and leisure in harmony with nature, where productivity meets tranquility..",
+      image:
+        "https://img.freepik.com/free-photo/protect-environment_1048-3249.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
-      name: "Charging Plugs",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/power-plug.png",
+      title: "Cafe",
+      description:
+        "Relax, work, and connect in our cozy café, where productivity meets comfort and great coffee.",
+      image:
+        "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/27/21/dd/last-bite-bar.jpg?w=600&h=400&s=1",
     },
     {
-      name: "Restrooms",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/restroom.png",
+      title: "Restaurant",
+      description:
+        "Savor delicious meals while you work and unwind in our serene restaurant, where productivity meets relaxation.",
+      image:
+        "https://img.freepik.com/free-photo/restaurant-interior_1127-3392.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
-      name: "Meeting Rooms",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/meeting.png",
+      title: "Hotel",
+      description:
+        "Discover the perfect balance of work and relaxation at our hotel, where modern amenities meet serene comfort.",
+      image:
+        "https://img.freepik.com/free-photo/athletic-couple-arriving-ski-resort_482257-76721.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
-      name: "24/7 Access",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/24-7.png",
+      title: "Live Music",
+      description:
+        "Enjoy live music that perfectly complements your work and leisure, creating an inspiring and relaxing atmosphere.",
+      image:
+        "https://img.freepik.com/free-photo/long-hair-guitar-guy-vocalist-duet-singing_23-2148751623.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
-      name: "Mineral water",
-      image: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/water.png",
+      title: "Live Sports",
+      description:
+        "Catch live sports action while you work and relax, blending excitement with productivity in a vibrant atmosphere.",
+      image:
+        "https://img.freepik.com/premium-photo/man-watching-live-stream-football-match-tablet_746318-1055.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+    },
+    {
+      title: "Bar",
+      description:
+        "Unwind and socialize in our vibrant bar, where work meets leisure with refreshing drinks and a lively atmosphere.",
+      image:
+        "https://img.freepik.com/premium-vector/cocktail-drink-neon-label_24877-23530.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+    },
+    {
+      title: "Smoking Zone",
+      description:
+        "Enjoy designated smoking areas that balance relaxation with productivity, ensuring a comfortable environment for all.",
+      image:
+        "https://img.freepik.com/premium-vector/smoking-area-signs-with-direction-arrows-designated-smocking-area-signs_1056423-368.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
   ];
 
-  return (
-    <div className="bg-gray-100 py-10">
-      <div className="container mx-auto text-center">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8">Our Workspace Offerings</h2>
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-        {/* Amenity Type Section */}
-        <div className="mb-12">
-          {/* <h3 className="text-3xl font-bold mb-6">Amenity Type</h3> */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8 gap-4 sm:gap-4">
-            {amenities.map((amenity, index) => (
-              <div
-                key={index}
-                className="bg-white md:p-6 p-5 rounded-lg shadow-lg text-center hover:scale-105 transition-transform mx-4"
-              >
-                <img
-                  src={amenity.image}
-                  alt={amenity.name}
-                  className="mx-auto w-16 h-16 object-cover mb-4 overflow-hidden"
-                />
-                <h4 className="text-xl font-semibold">{amenity.name}</h4>
+  const goToPrevious = () => {
+    setCurrentIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  };
+
+  const goToNext = () => {
+    setCurrentIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  };
+
+  useEffect(() => {
+    let interval;
+
+    const handleAutoSlide = () => {
+      const screenWidth = window.innerWidth;
+
+      if (screenWidth < 1024) {
+        interval = setInterval(() => {
+          setCurrentIndex((prev) => (prev + 1) % slides.length);
+        }, 8000);
+      } else {
+        clearInterval(interval);
+      }
+    };
+
+    handleAutoSlide();
+
+    window.addEventListener("resize", handleAutoSlide);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("resize", handleAutoSlide);
+    };
+  }, [slides.length]);
+
+  return (
+    <div className="py-5">
+      <div className="container mx-auto text-center mb-8">
+        <div className="flex items-center justify-center mb-10">
+          <div className="border-t-2 border-teal-700 flex-grow mx-4"></div>
+          <h2 className="text-2xl sm:text-3xl md:text-3xl font-semibold text-teal-700">
+            OUR WORKPLACE OFFERING
+          </h2>
+          <div className="border-t-2 border-teal-700 flex-grow mx-4"></div>
+        </div>
+      </div>
+
+      <div className="relative w-full flex items-center justify-center">
+        <div className="hidden lg:block">
+          <button
+            onClick={goToPrevious}
+            className="relative right-8 button  w-10 h-10  flex items-center justify-center shadow-lg rounded-full border border-teal-200 hover:shadow-teal-600 transition-all duration-300"
+          >
+            <FaArrowLeft />
+          </button>
+        </div>
+
+        <div className="w-full max-w-4xl mx-4 p-6 sidebar-background text-white shadow-lg rounded-2xl border border-teal-200 hover:shadow-teal-600 transition-all duration-300">
+          <div className="flex flex-col lg:flex-row items-center">
+            <img
+              src={slides[currentIndex].image}
+              alt={slides[currentIndex].title}
+              className="w-[320px] h-[320px] object-cover rounded-xl lg:mb-0 lg:mr-6 p-4"
+            />
+
+            <div>
+              <h3 className="text-2xl font-bold mb-10 font-serif text-center ">
+                {slides[currentIndex].title}
+              </h3>
+              <p className="font-serif leading-normal mb-6 text-left text-md">
+                {slides[currentIndex].description}
+              </p>
+              <div className="text-center sm:text-right sm:mr-6">
+                <button className="bg-white mt-10 text-color font-semibold py-2 px-8 rounded transition hover:bg-[#20B08E] hover:text-white">
+                  Read More
+                </button>
               </div>
-            ))}
+            </div>
           </div>
         </div>
 
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Card 1 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8pr0hifjGwVti5Pfhs4zCQu82JwaEbXUl2w&s"
-                alt="Game Zone"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Game Zone</h4>
-                <p className="text-gray-700 text-md">
-                  Game Zone is a thrilling entertainment space packed with
-                  exciting video games, immersive experiences, and fun
-                  challenges for all ages.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRidk3jD7Yhxz_3ngGAyF06KPvSpC_43fI9SxDU_hylsHQojSjRdJPZr9M01mrDiMCP8og&usqp=CAU"
-                alt="Pet Friendly"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Pet Friendly</h4>
-                <p className="text-gray-700 text-md">
-                  A pet-friendly space welcomes pets, providing a comfortable
-                  environment for both animals and their owners.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://th.bing.com/th/id/OIP.HPjWEEjtuPlxyNE9SCN4CQHaEJ?rs=1&pid=ImgDetMain"
-                alt="Nature Friendly"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Nature Friendly</h4>
-                <p className="text-gray-700 text-md">
-                  Experience the perfect blend of work and leisure in harmony
-                  with nature, where productivity meets tranquility.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 4 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/27/21/dd/last-bite-bar.jpg?w=600&h=400&s=1"
-                alt="Cafe"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Cafe</h4>
-                <p className="text-gray-700 text-md">
-                  Relax, work, and connect in our cozy café, where productivity
-                  meets comfort and great coffee.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-            {/* Card 5 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://th.bing.com/th/id/R.a1eb67370b1c79e410a37ebf433dbb31?rik=VAMxtmOWykF5ZQ&pid=ImgRaw&r=0"
-                alt="Coffee Cup"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Restaurant</h4>
-                <p className="text-gray-700 text-md">
-                  Savor delicious meals while you work and unwind in our serene
-                  restaurant, where productivity meets relaxation.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 6 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://th.bing.com/th/id/OIP.FtudhIBH-HYhxMpS4TU-sAHaE8?rs=1&pid=ImgDetMain"
-                alt="Coffee Cup"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Hotel</h4>
-                <p className="text-gray-700 text-md">
-                  Discover the perfect balance of work and relaxation at our
-                  hotel, where modern amenities meet serene comfort.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 7 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://s.hdnux.com/photos/01/15/10/22/20219009/10/rawImage.jpg"
-                alt="Coffee Cup"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Live Music</h4>
-                <p className="text-gray-700 text-md">
-                  Enjoy live music that perfectly complements your work and
-                  leisure, creating an inspiring and relaxing atmosphere.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-
-            {/* Card 8 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://t4.ftcdn.net/jpg/06/73/51/37/360_F_673513780_23Jgm9VFJLIIwcrtTYkODLzjOv919jGQ.jpg"
-                alt="Coffee Cup"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Live Sports</h4>
-                <p className="text-gray-700 text-md">
-                  Catch live sports action while you work and relax, blending
-                  excitement with productivity in a vibrant atmosphere.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-            {/* Card 9 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://th.bing.com/th/id/R.6e956e3551f5fd756e325374bc257cd6?rik=Tcm4Lr%2fvnrncHQ&pid=ImgRaw&r=0"
-                alt="Coffee Cup"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Bar</h4>
-                <p className="text-gray-700 text-md">
-                  Unwind and socialize in our vibrant bar, where work meets
-                  leisure with refreshing drinks and a lively atmosphere.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-            {/* Card 10 */}
-            <div className="bg-white p-6 rounded-lg shadow-lg flex">
-              <img
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxmbrfnozchmh34nIi6NZUtL-IutOV0CL34Q&s://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQatcnKD4akHt58ptjTyIo5R0IFAxMzdQd3DA&s"
-                alt="Nature Friendly"
-                className="w-48 h-48 rounded-l-lg object-cover"
-              />
-              <div className="pl-4 text-left">
-                <h4 className="text-xl font-bold mb-2">Smoking Zone</h4>
-                <p className="text-gray-700 text-md">
-                  Enjoy designated smoking areas that balance relaxation with
-                  productivity, ensuring a comfortable environment for all.
-                </p>
-                <a
-                  href="#"
-                  className="text-indigo-600 hover:underline mt-4 block"
-                >
-                 
-                </a>
-              </div>
-            </div>
-          </div>
+        <div className="hidden lg:block">
+          <button
+            onClick={goToNext}
+            className="relative left-8 button text-white w-10 h-10  flex items-center justify-center shadow-lg rounded-full border border-teal-200 hover:shadow-teal-600 transition-all duration-300"
+          >
+            <FaArrowRight />
+          </button>
         </div>
       </div>
     </div>

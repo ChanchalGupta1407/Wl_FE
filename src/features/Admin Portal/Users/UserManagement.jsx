@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useGetUserManagementQuery } from "../../../services/AdminPortal/UserManagement/apiUserManagement";
 import DataTable from "../../../components/DataTable";
+import Loading from "../../../components/Loading";
 
 function AdminUserManagement() {
   const [fromDate, setFromDate] = useState(null);
@@ -10,7 +11,7 @@ function AdminUserManagement() {
   const [search, setSearchValue] = useState("");
   const {data: userManagement, isLoading } = useGetUserManagementQuery();
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-
+  if(isLoading) return <Loading/>
   const columns = [
     {
       label: "Name",

@@ -3,27 +3,34 @@ import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
 import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
 import { useGetSpaceMasterDataQuery } from "../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
 import Modal from "../../../components/Modal";
-import AddNewAmenity from "./AddNewAmenity";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
+import Loading from "../../../components/Loading";
+import AddNewMasterData from "./AddNewMasterData";
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
+  const [modalType, setModalType] = useState(null);
+
   const {
     data: masterData,
     error: amenityError,
     isLoading: isAmenityLoading,
+    refetch: refetchAmenity
   } = useGetAmenityMasterDataQuery();
   const {
     data: spaceData,
     error: spaceError,
     isLoading: isSpaceLoading,
+    refetch: refetchSpaceType
   } = useGetSpaceMasterDataQuery();
+  if (isAmenityLoading || isSpaceLoading) return <Loading />;
   const masterDataList = masterData && masterData.data ? masterData.data : [];
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
   const handleClickAmenity = () => {};
+
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Master Data Management"/>
+      <AdminPortalHeader title="Master Data Management" />
 
       <div className="grid  gap-6 p-6 w-full h-full bg-gray-100">
         <div className="flex rounded-lg p-4">
@@ -45,12 +52,23 @@ export default function AdminMasterData() {
                 ))}
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
-              <button 
-              onClick={()=> setIsOpenModal((show)=> !show)}
-              className="button w-24 h-10 font-bold  mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
+              <button
+                 onClick={() => {
+                  setModalType("amenityType");
+                  setIsOpenModal(true);
+                }}
+                className="button w-24 h-10 font-bold  mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+              >
                 Add
               </button>
-              {isOpenModal && <Modal onClose={()=> setIsOpenModal(false)}><AddNewAmenity onClose={()=> setIsOpenModal(false)}/></Modal>}
+              {isOpenModal && (
+                <Modal onClose={() => setIsOpenModal(false)}>
+                <AddNewMasterData
+                  type= {modalType}
+                  onClose={() => setIsOpenModal(false)}
+                  refetchAmenity={modalType === "amenityType" ? refetchAmenity : undefined}              />
+              </Modal>
+              )}
             </div>
           </div>
         </div>
@@ -74,12 +92,23 @@ export default function AdminMasterData() {
                 ))}
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
-              <button 
-              onClick={()=> setIsOpenModal((show)=> !show)}
-              className="button w-24 h-10 font-bold mt-0.5  py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
+              <button
+                 onClick={() => {
+                  setModalType("spaceType"); 
+                  setIsOpenModal(true);
+                }}
+                className="button w-24 h-10 font-bold mt-0.5  py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+              >
                 Add
               </button>
-              {isOpenModal && <Modal onClose={()=> setIsOpenModal(false)}><AddNewAmenity onClose={()=> setIsOpenModal(false)}/></Modal>}
+              {isOpenModal && (
+                <Modal onClose={() => setIsOpenModal(false)}>
+                <AddNewMasterData
+                  type= {modalType}
+                  onClose={() => setIsOpenModal(false)}
+                />
+              </Modal>
+              )}
             </div>
           </div>
         </div>

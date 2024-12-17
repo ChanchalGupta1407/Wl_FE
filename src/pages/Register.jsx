@@ -16,6 +16,7 @@ const Register = () => {
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
   const [isFormValid, setIsFormValid] = useState(false); // Define isFormValid here
+  const [passwordError, setPasswordError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -149,6 +150,22 @@ const Register = () => {
     }
   };
 
+  const handlePasswordChange = (e) => {
+    const { value } = e.target;
+    setFormData({ ...formData, password: value });
+    if (value.length < 8) {
+      setPasswordError("Password must be at least 8 characters long.");
+    } else if (!/[A-Z]/.test(value)) {
+      setPasswordError("Password must contain at least one uppercase letter.");
+    } else if (!/[0-9]/.test(value)) {
+      setPasswordError("Password must contain at least one number.");
+    } else if (!/[!@#$%^&*]/.test(value)) {
+      setPasswordError("Password must contain at least one special character.");
+    } else {
+      setPasswordError("");
+    }
+  };
+
   return (
     <div className="relative flex items-center justify-center   min-h-screen">
       {/* Blurred Background Image */}
@@ -206,10 +223,17 @@ const Register = () => {
               placeholder="Password"
               name="password"
               value={formData.password}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              onChange={handlePasswordChange}
+              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
+                passwordError
+                  ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                  : "border-gray-300 focus:ring-2 focus:ring-teal-500"
+              }`}
               required
             />
+            {passwordError && (
+              <p className="text-red-500 text-sm mt-2">{passwordError}</p>
+            )}
           </div>
           {rolefromRedux === "restaurant_manager" && (
             <>

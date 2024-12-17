@@ -26,6 +26,27 @@ import {
 import { BiSolidSelectMultiple } from "react-icons/bi";
 import ConfirmationModal from "./ConfirmationModal";
 import { currentUserApi } from "../services/Current User/apiCurrentUser";
+import { resetState as resetRestaurantData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { resetState as resetCurrentUserData } from "../services/Current User/currentUserSlice";
+import { resetState as resetAuthSlice } from "../services/Restaurant Manager/auth/authSlice";
+import store from "../store";
+import { restaurantApi } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { reservationApi } from "../services/Restaurant Manager/Reservations/apiReservation";
+import { tableApi } from "../services/Restaurant Manager/Tables/apiTables";
+import { amenityApi } from "../services/Restaurant Manager/amenity/apiAmenity";
+import { spaceTypeApi } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
+import { feedbackApi } from "../services/Restaurant Manager/Feedbacks/apiFeedback";
+import { tableManagementApi } from "../services/Restaurant Manager/Tables/apiTableManagement";
+import { restaurantAuditApi } from "../services/AdminPortal/Audit/apiRestaurantAudit";
+import { adminRestaurantApi } from "../services/AdminPortal/Restaurant/apiAdminRestaurant";
+import { userManagementApi } from "../services/AdminPortal/UserManagement/apiUserManagement";
+import { adminDashBoardApi } from "../services/AdminPortal/Dashboard/apiDashBoard";
+import { referralDashBoardApi } from "../services/ReferralPartner/Dashboard/apiReferraldashboard";
+import { restaurantDashBoardApi } from "../services/Restaurant Manager/Dashboard/apiRMDashboard";
+import { referralTableApi } from "../services/ReferralPartner/Referral Table/apiReferralTable";
+import { masterDataApi } from "../services/AdminPortal/MasterData/apiMasterData";
+import { userApi } from "../services/Password/apiPassword";
+import { subscriptionApi } from "../services/ReferralPartner/Subscriptions/apiSubscription";
 
 const Sidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -163,6 +184,27 @@ const Sidebar = ({ open, setOpen }) => {
     setIsModalOpen(false);
 
     dispatch(currentUserApi.util.resetApiState());
+    dispatch(reservationApi.util.resetApiState());
+    dispatch(tableApi.util.resetApiState());
+    dispatch(amenityApi.util.resetApiState());
+    dispatch(spaceTypeApi.util.resetApiState());
+    dispatch(feedbackApi.util.resetApiState());
+    dispatch(restaurantApi.util.resetApiState());
+    dispatch(tableManagementApi.util.resetApiState());
+    dispatch(restaurantAuditApi.util.resetApiState());
+    dispatch(adminRestaurantApi.util.resetApiState());
+    dispatch(userManagementApi.util.resetApiState());
+    dispatch(adminDashBoardApi.util.resetApiState());
+    dispatch(referralDashBoardApi.util.resetApiState());
+    dispatch(restaurantDashBoardApi.util.resetApiState());
+    dispatch(referralTableApi.util.resetApiState());
+    dispatch(masterDataApi.util.resetApiState());
+    dispatch(userApi.util.resetApiState());
+    dispatch(subscriptionApi.util.resetApiState());
+
+    store.dispatch(resetRestaurantData());
+    store.dispatch(resetCurrentUserData());
+    store.dispatch(resetAuthSlice());
   };
 
   const handleLogoutClose = () => {

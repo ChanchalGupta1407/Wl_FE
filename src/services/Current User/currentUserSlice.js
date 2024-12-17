@@ -1,10 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
-
+const initialState = {
+  currentUser: {},
+};
 const currentUserSlice = createSlice({
   name: "currentUserData",
-  initialState: {
-    currentUser: {},
-  },
+  initialState,
   reducers: {
     addCurrentUser: (state, action) => {
       const updatedData = Object.assign({}, state.currentUser, action.payload);
@@ -19,8 +19,9 @@ const currentUserSlice = createSlice({
         contact_no: ""
       };
     },
+    resetState: ()=> initialState,
   },
 });
-
+export const { resetState } = currentUserSlice.actions;
 export default currentUserSlice.reducer;
 export const {addCurrentUser, clearCurrentUser} = currentUserSlice.actions;

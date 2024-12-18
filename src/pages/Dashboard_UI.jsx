@@ -58,7 +58,6 @@ function Dashboard_UI() {
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.restaurant_id;
-  console.log(resId);
   const { data: fetchedResData, isLoading } =
     useGetRestaurantDetailsQuery(resId);
   useEffect(() => {

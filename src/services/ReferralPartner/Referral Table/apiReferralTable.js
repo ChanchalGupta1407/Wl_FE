@@ -11,7 +11,6 @@ export const referralTableApi = createApi({
       method: 'GET',
       providesTags:['referralTables'],
       transformResponse: (response) => {
-        console.log("Raw API Response:", response);
         if (response && Array.isArray(response.data)) {
           const res =  response.data.map((item, index) => ({
             ...item,

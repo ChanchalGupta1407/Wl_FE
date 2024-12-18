@@ -88,22 +88,9 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // const handleSave = () => {
-  //   if (validateFields()) {
-  //     onEdit(editedRestaurant);
-  //     onClose();
-  //   }
-  //   console.log(editedRestaurant);
-  // };
-
   const handleSave = async () => {
-    // if (validateFields()) {
       try {
-        // Call the mutation and pass the edited restaurant data
         const response = await editReferralActions(editedRestaurant).unwrap();
-        console.log("API Response:", response);
-  
-        // Invoke the onEdit callback and close the modal
         onEdit(editedRestaurant);
         onClose();
       } catch (error) {

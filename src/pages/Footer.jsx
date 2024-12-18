@@ -25,7 +25,7 @@ const Footer = () => {
             </p>
 
             {/* <!-- Google Play Button --> */}
-            <a
+            {/* <a
               href="https://play.google.com/store/games?hl=en_US"
               target="_blank"
               rel="noopener noreferrer"
@@ -43,7 +43,7 @@ const Footer = () => {
                   </span>
                 </div>
               </div>
-            </a>
+            </a> */}
           </div>
         </div>
 

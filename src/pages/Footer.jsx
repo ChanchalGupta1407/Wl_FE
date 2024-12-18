@@ -1,11 +1,14 @@
-import React from "react";
 import { FaWhatsapp, FaLinkedin, FaInstagram, FaYoutube } from "react-icons/fa";
 import { AiOutlineMail } from "react-icons/ai";
 import { IoLocationOutline } from "react-icons/io5";
 import { MdOutlineCall } from "react-icons/md";
 import playstore from "../assets/playstore.png";
+import { MdOutlinePrivacyTip } from "react-icons/md";
+import { useNavigate } from "react-router-dom";
+import { FaRegStickyNote } from "react-icons/fa";
 
 const Footer = () => {
+  const navigate = useNavigate();
   return (
     <footer className="bg-custom-gradient py-6 px-4 footer">
       <div className="container mx-auto flex flex-wrap justify-between">
@@ -127,6 +130,24 @@ const Footer = () => {
       </div>
 
       <div className="text-center mt-6 border-t border-white pt-4 ">
+        <div className="flex justify-center">
+          <div className="flex justify-between ">
+            <div className="flex justify-center mr-2 hover:cursor-pointer hover:text-black" onClick={() => navigate("/privacy_policy")}>
+              <div className="flex items-center mr-1">
+                <MdOutlinePrivacyTip />
+              </div>
+              Privacy Policy
+            </div>
+            <div className="flex justify-center hover:cursor-pointer hover:text-black" onClick={() => navigate("/terms_conditions")}>
+              <div className="flex items-center mr-1">
+                <FaRegStickyNote />
+              </div>
+              Terms & Conditions
+            </div>
+          </div>
+
+        </div>
+
         <p className="text-lg font-serif ">
           &copy; 2024 - Deotech Solutions Pvt. Ltd. All Rights Reserved
         </p>

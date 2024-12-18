@@ -9,7 +9,7 @@ import ReferralHeader from "../../components/ref partner/ReferralHeader";
 const Referrals = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [referrals, setReferrals] = useState(referraldata);
+  const [referrals, setReferrals] = useState();
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

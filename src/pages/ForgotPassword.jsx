@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { useForgetPasswordMutation } from "../services/Password/apiForgetPassowrd";
+import EmailPage from "../components/EmailPage";
 import "react-toastify/dist/ReactToastify.css";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [resetLinkSent, setResetLinkSent] = useState(false);
   const [forgetPassword, { isLoading }] = useForgetPasswordMutation();
   const navigate = useNavigate();
 
@@ -37,11 +39,15 @@ const ForgotPassword = () => {
     try {
       await forgetPassword(email).unwrap();
       toast.success("Password reset link has been sent to your email.");
-      navigate("/emailPage");
+      setResetLinkSent(true);
     } catch (error) {
       toast.error(error?.data?.message || "Failed to send reset link.");
     }
   };
+
+  if (resetLinkSent) {
+    return <EmailPage />;
+  }
 
   return (
     <div className="relative flex items-center justify-center min-h-screen">
@@ -73,7 +79,7 @@ const ForgotPassword = () => {
               disabled={!isValidEmail}
               className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
                 isValidEmail
-                  ? "bg-teal-600 hover:bg-teal-500 cursor-pointer"
+                  ? "button cursor-pointer"
                   : "bg-gray-400 cursor-not-allowed"
               }`}
             >
@@ -90,7 +96,7 @@ const ForgotPassword = () => {
               disabled={isLoading}
               className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
                 !isLoading
-                  ? "bg-teal-600 hover:bg-teal-500 cursor-pointer"
+                  ? "button cursor-pointer"
                   : "bg-gray-400 cursor-not-allowed"
               }`}
             >

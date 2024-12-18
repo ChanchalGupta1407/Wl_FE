@@ -42,7 +42,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
 import RefHome from "./pages/referral_partner/RPHome"
-import EmailPage from "./components/EmailPage";
+// import EmailPage from "./components/EmailPage";
 
 
 const router = createBrowserRouter([
@@ -70,11 +70,11 @@ const router = createBrowserRouter([
     element: <ForgotPassword />,
     errorElement: <ErrorPage />,
   },
-  {
-    path: "/emailPage",
-    element: <EmailPage />,
-    errorElement: <ErrorPage />,
-  },
+  // {
+  //   path: "/emailPage",
+  //   element: <EmailPage />,
+  //   errorElement: <ErrorPage />,
+  // },
   {
     path: "/resetPassword",
     element: <ResetPassword />,

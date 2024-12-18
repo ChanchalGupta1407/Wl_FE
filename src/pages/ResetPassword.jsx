@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ResetPageUi from "../components/ResetPageUi";
 
 const ResetPassword = () => {
   const [formData, setFormData] = useState({
@@ -25,7 +26,7 @@ const ResetPassword = () => {
     }
 
     toast.success("Password reset successfully. You can now sign in.");
-    navigate("/signin");
+    navigate("/resetPageui");
   };
 
   return (
@@ -77,12 +78,15 @@ const ResetPassword = () => {
               newPassword &&
               confirmNewPassword &&
               newPassword === confirmNewPassword
-                ? "bg-teal-600 hover:bg-teal-500 cursor-pointer"
+                ? "button cursor-pointer"
                 : "bg-gray-400 cursor-not-allowed"
             }`}
           >
             Reset Password
           </button>
+          <div>
+            <ResetPageUi />
+          </div>
         </form>
         <p
           className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"

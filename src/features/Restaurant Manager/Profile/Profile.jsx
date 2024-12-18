@@ -33,7 +33,7 @@ const Profile = () => {
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurantId;
+  const resId = authObj.user.restaurant_id;
 
   const {
     data: fetchedResData,

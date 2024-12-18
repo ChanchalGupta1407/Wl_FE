@@ -1,11 +1,10 @@
 import { useState } from "react";
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
 import Modal from "../../../components/Modal";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
 import AddNewMasterData from "./AddNewMasterData";
+import { useGetAdminAmenityMasterDataQuery, useGetAdminSpaceMasterDataQuery } from "../../../services/AdminPortal/MasterData/apiMasterData";
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -16,13 +15,13 @@ export default function AdminMasterData() {
     error: amenityError,
     isLoading: isAmenityLoading,
     refetch: refetchAmenity
-  } = useGetAmenityMasterDataQuery();
+  } = useGetAdminAmenityMasterDataQuery();
   const {
     data: spaceData,
     error: spaceError,
     isLoading: isSpaceLoading,
     refetch: refetchSpaceType
-  } = useGetSpaceMasterDataQuery();
+  } = useGetAdminSpaceMasterDataQuery();
   if (isAmenityLoading || isSpaceLoading) return <Loading />;
   const masterDataList = masterData && masterData.data ? masterData.data : [];
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];

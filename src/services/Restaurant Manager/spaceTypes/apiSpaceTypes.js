@@ -4,6 +4,7 @@ import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
 export const spaceTypeApi = createApi({
   reducerPath: "spaceTypes",
   baseQuery: baseQueryWithAuth,
+  tagTypes: ['Spaces'],
   endpoints: (builder) => ({
     getSpaceMasterData: builder.query({
       query: () => "spacetypes",

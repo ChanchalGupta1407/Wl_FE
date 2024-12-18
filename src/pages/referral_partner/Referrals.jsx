@@ -73,16 +73,20 @@ const Referrals = () => {
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-  const { data } = useGetReferralTableDataQuery();
+  const { data: referralData } = useGetReferralTableDataQuery();
+  const referralRestaurantData = referralData && referralData.data ? referralData.data : [];
+  console.log(referralRestaurantData);
   const showButton = true;
 
   const columns = [
-    { label: "Entity Id", field: "id" },
-    { label: "Entity Name", field: "restaurantName" },
-    { label: "Referred On", field: "referredOn" },
+    { label: "Serial No", field: "serialNo" },
+    { label: "Entity Name", field: "name" },
+    { label: "Referred On", field: "referredOn",
+      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
+     },
     {
       label: "Status",
-      field: "status",
+      field: "audit_status",
       render: (status) => (
         <span
           className={`font-bold ${
@@ -170,8 +174,8 @@ const Referrals = () => {
       <div className="grid px-6 py-0  w-full h-full gap-0">
         <DataTable
           columns={columns}
-          data={referrals}
-          keyField="id"
+          data={referralRestaurantData}
+          keyField="restaurant_id"
           actions={actions}
           filters={filters}
           onApplyFilters={handleApply}

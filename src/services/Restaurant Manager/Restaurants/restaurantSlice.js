@@ -1,24 +1,24 @@
 import { createSlice } from "@reduxjs/toolkit";
-
+const initialState= {
+  amenities: [],
+  spaceTypes: [],
+  user: {
+    email: "",
+    name: "",
+    address: "",
+    opening_time: "",
+    closing_time: "",
+    status: "",
+    date: new Date().toISOString().split("T")[0],
+    emailError: "",
+    contactError: "",
+    images: [],
+  },
+  role: "",
+};
 const restaurantSlice = createSlice({
   name: "restaurantData",
-  initialState: {
-    amenities: [],
-    spaceTypes: [],
-    user: {
-      email: "",
-      name: "",
-      address: "",
-      opening_time: "",
-      closing_time: "",
-      status: "",
-      date: new Date().toISOString().split("T")[0],
-      emailError: "",
-      contactError: "",
-      images: [],
-    },
-    role: "",
-  },
+  initialState,
   reducers: {
     addAmenity: (state, action) => {
       state.amenities = [...state.amenities, action.payload];
@@ -81,9 +81,10 @@ const restaurantSlice = createSlice({
     clearAllSpaceTypes: (state) => {
       state.spaceTypes = [];
     },
+    resetState: () => initialState,
   },
 });
-
+export const { resetState } = restaurantSlice.actions;
 export default restaurantSlice.reducer;
 export const {
   addAmenity,

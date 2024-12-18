@@ -96,8 +96,6 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
       } catch (error) {
         console.error("Failed to update restaurant:", error);
       }
-    // }
-    console.log(editedRestaurant);
   };
   
   const handleEditClick = () => {

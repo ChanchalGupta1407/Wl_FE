@@ -11,9 +11,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
   const [editDisable, seteditDisable] = useState(true);
   const [editedRestaurant, setEditedRestaurant] = useState({
     ...restaurant,
-    amenities: Array.isArray(restaurant.amenities) ? restaurant.amenities : [],
+    amenities: Array.isArray(restaurant.amenities)
+      ? restaurant.amenities.filter((item) => item !== null)
+      : [],
     spacetypes: Array.isArray(restaurant.spacetypes)
-      ? restaurant.spacetypes
+      ? restaurant.spacetypes.filter((item) => item !== null)
       : [],
     images: Array.isArray(restaurant.images) ? restaurant.images : [],
     filePreviews: Array.isArray(restaurant.images)
@@ -21,20 +23,21 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
       : [],
     restaurant_id: restaurant.restaurant_id || "",
     address: restaurant.address || "",
-    Opening_time: restaurant.opening_time || "",
-    Closing_time: restaurant.closing_time || "",
+    opening_time: restaurant.opening_time || "",
+    closing_time: restaurant.closing_time || "",
     email: restaurant.email || "",
     status: restaurant.status || "",
-    name: restaurant.name || ""
+    name: restaurant.name || "",
   });
+  
   const {data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [editReferralActions] = useEditReferralActionsMutation();
 
-  const amenities = masterDataAmenities?.data;
+  const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const amenitiesOptions = amenities ? amenities.map((item) => item.title) : [];
 
-  const spaceTypes = masterDataSpaceTypes?.data;
+  const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
   const spacetypesOptions = spaceTypes
     ? spaceTypes.map((item) => item.title)
     : [];
@@ -286,18 +289,18 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                   Amenities:
                 </label>
                 <div className="space-y-2">
-                  {amenitiesOptions.map((amenity) => (
-                    <div key={amenity} className="flex items-center">
+                  {amenities.map((amenity) => (
+                    <div key={amenity._id} className="flex items-center">
                       <input
                         type="checkbox"
                         disabled={editDisable}
-                        checked={editedRestaurant.amenities.includes(amenity)}
+                        checked={editedRestaurant.amenities.includes(amenity._id)}
                         onChange={() =>
-                          handleCheckboxChange("amenities", amenity)
+                          handleCheckboxChange("amenities", amenity._id)
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      <span>{amenity}</span>
+                      <span>{amenity.title}</span>
                     </div>
                   ))}
                 </div>
@@ -308,20 +311,20 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                   Space Types:
                 </label>
                 <div className="space-y-2">
-                  {spacetypesOptions.map((spacetype) => (
-                    <div key={spacetype} className="flex items-center">
+                  {spaceTypes.map((spacetype) => (
+                    <div key={spacetype._id} className="flex items-center">
                       <input
                         type="checkbox"
                         disabled={editDisable}
                         checked={editedRestaurant.spacetypes.includes(
-                          spacetype
+                          spacetype._id
                         )}
                         onChange={() =>
-                          handleCheckboxChange("spacetypes", spacetype)
+                          handleCheckboxChange("spacetypes", spacetype._id)
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      <span>{spacetype}</span>
+                      <span>{spacetype.title}</span>
                     </div>
                   ))}
                 </div>

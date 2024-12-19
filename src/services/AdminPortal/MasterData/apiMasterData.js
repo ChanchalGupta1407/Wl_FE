@@ -6,6 +6,14 @@ export const masterDataApi = createApi({
   baseQuery: baseQueryWithAuth,
   tagTypes: ['Amenities', 'Spaces'],
   endpoints: (builder) => ({
+    getAdminSpaceMasterData: builder.query({
+      query: () => "spacetypes",
+      providesTags: ['Spaces'],
+    }),
+    getAdminAmenityMasterData: builder.query({
+      query: () => "amenities",
+      providesTags: ['Amenities'],
+    }),
     addAmenityData: builder.mutation({
       query: (amenityData) => ({
         url: 'amenities',
@@ -25,4 +33,4 @@ export const masterDataApi = createApi({
   })
 });
 
-export const { useAddAmenityDataMutation, useAddSpaceDataMutation } = masterDataApi;
+export const {useGetAdminAmenityMasterDataQuery, useGetAdminSpaceMasterDataQuery, useAddAmenityDataMutation, useAddSpaceDataMutation } = masterDataApi;

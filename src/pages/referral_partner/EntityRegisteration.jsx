@@ -25,6 +25,7 @@ const EntityRegistration = () => {
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [addRestaurant] = useAddEntityMutation();
+  
 
   const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
@@ -118,10 +119,7 @@ const EntityRegistration = () => {
     if (
       !formData.email ||
       !formData.name ||
-      !formData.address ||
-      !formData.opening_time ||
-      !formData.closing_time ||
-      !formData.status
+      !formData.address
     ) {
       setFormError("All fields marked * are required");
       return false;
@@ -135,7 +133,7 @@ const EntityRegistration = () => {
     if (!validateForm()) {
       return;
     }
-
+    
     const response = await addRestaurant(formReqBody);
     if (response?.error?.status >= 400) {
       toast.error("Failed to add product");

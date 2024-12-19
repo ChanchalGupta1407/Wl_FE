@@ -2,12 +2,13 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useUpdatePasswordMutation } from "../services/Password/apiPassword";
+import { useUpdateCurrentUserPasswordMutation } from "../services/Password/apiPassword";
 
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [updatePassword, { isLoading }] = useUpdatePasswordMutation();
+  const [updatePassword, { isLoading }] =
+    useUpdateCurrentUserPasswordMutation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {

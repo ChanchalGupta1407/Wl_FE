@@ -6,7 +6,7 @@ export const userApi = createApi({
   baseQuery: baseQueryWithAuth,
   tagTypes: ["User"],
   endpoints: (builder) => ({
-    updatePassword: builder.mutation({
+    updateCurrentUserPassword: builder.mutation({
       query: (newPassword) => ({
         url: "user",
         method: "PUT",
@@ -14,7 +14,17 @@ export const userApi = createApi({
       }),
       invalidatesTags: ["User"],
     }),
+    updatePasswordOfUser: builder.mutation({
+      query: ({ newPassword, userId }) => ({
+        url: "user",
+        method: "PUT",
+        body: { password: newPassword, userId },
+      }),
+    }),
   }),
 });
 
-export const { useUpdatePasswordMutation } = userApi;
+export const {
+  useUpdateCurrentUserPasswordMutation,
+  useUpdatePasswordOfUserMutation,
+} = userApi;

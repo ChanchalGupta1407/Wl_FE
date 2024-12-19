@@ -23,6 +23,8 @@ import { masterDataApi } from "./services/AdminPortal/MasterData/apiMasterData";
 import { userApi } from "./services/Password/apiPassword";
 import { subscriptionApi } from "./services/ReferralPartner/Subscriptions/apiSubscription";
 import { forgetPasswordApi } from "./services/Password/apiForgetPassowrd";
+import { verifyTokenApi } from "./services/Password/apiVerifyToken";
+
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -45,7 +47,13 @@ const store = configureStore({
             .concat(masterDataApi.middleware)
             .concat(userApi.middleware)
             .concat(subscriptionApi.middleware)
-            .concat(forgetPasswordApi.middleware),
+            .concat(forgetPasswordApi.middleware)
+            .concat(verifyTokenApi.middleware),
+
+
+
+
+
 
 
     reducer: {
@@ -71,7 +79,12 @@ const store = configureStore({
         [masterDataApi.reducerPath]:masterDataApi.reducer,
         [userApi.reducerPath]:userApi.reducer,
         [subscriptionApi.reducerPath]:subscriptionApi.reducer,
-        [forgetPasswordApi.reducerPath]:forgetPasswordApi.reducer
+        [forgetPasswordApi.reducerPath]:forgetPasswordApi.reducer,
+        [verifyTokenApi.reducerPath]:verifyTokenApi.reducer,
+
+
+
+
 
     },
 });

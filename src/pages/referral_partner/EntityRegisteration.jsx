@@ -206,8 +206,8 @@ const EntityRegistration = () => {
       opening_time: formData.opening_time,
       closing_time: formData.closing_time,
       Status: formData.status,
-      Amenities: formData.amenities,
-      Spacetypes: formData.spacetypes,
+      amenities: formData.amenities,
+      spacetypes: formData.spacetypes,
     };
 
   }, [formData]);

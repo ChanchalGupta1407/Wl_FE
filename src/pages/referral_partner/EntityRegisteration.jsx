@@ -130,7 +130,6 @@ const EntityRegistration = () => {
     if (!validateForm()) {
       return;
     }
-    console.log(formReqBody);
     const response = await addRestaurant(formReqBody);
     if (response?.error?.status >= 400) {
       toast.error("Failed to add product");

@@ -3,8 +3,9 @@ import { useGetAmenityMasterDataQuery } from "../services/Restaurant Manager/ame
 import { useGetSpaceMasterDataQuery } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
 import { FaEdit } from "react-icons/fa";
 import { GiCancel } from "react-icons/gi";
+import { useEditReferralActionsMutation } from "../services/ReferralPartner/Referral Table/apiReferralTable";
 
-const statusOptions = ["Pending", "Accepted", "Rejected"];
+const statusOptions = ["Closed", "Open"];
 
 const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
   const [editDisable, seteditDisable] = useState(true);
@@ -20,14 +21,15 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
       : [],
     restaurant_id: restaurant.restaurant_id || "",
     address: restaurant.address || "",
-    Opening_time: restaurant.Opening_time || "",
-    Closing_time: restaurant.Closing_time || "",
+    Opening_time: restaurant.opening_time || "",
+    Closing_time: restaurant.closing_time || "",
     email: restaurant.email || "",
-    status: restaurant.status || "Pending",
+    status: restaurant.status || "",
+    name: restaurant.name || ""
   });
-
-  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
+  const {data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
+  const [editReferralActions] = useEditReferralActionsMutation();
 
   const amenities = masterDataAmenities?.data;
   const amenitiesOptions = amenities ? amenities.map((item) => item.title) : [];
@@ -86,15 +88,18 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = () => {
-    if (validateFields()) {
-      onEdit(editedRestaurant);
-      onClose();
-    }
+  const handleSave = async () => {
+      try {
+        const response = await editReferralActions(editedRestaurant).unwrap();
+        onEdit(editedRestaurant);
+        onClose();
+      } catch (error) {
+        console.error("Failed to update restaurant:", error);
+      }
   };
-
+  
   const handleEditClick = () => {
-    seteditDisable(!editDisable);
+    seteditDisable((prev) => !prev); 
   };
 
   return (
@@ -124,7 +129,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
         </div>
         {editedRestaurant && (
           <div className="p-8 ml-2  overflow-y-auto h-full">
-            <div className="space-y-5">
+            <div className="space-y-5">     
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">
                   Entity ID:
@@ -132,13 +137,12 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <input
                   type="text"
                   value={editedRestaurant.restaurant_id}
-                  disabled={editDisable}
+                  disabled
                   onChange={(e) =>
                     handleChange("restaurant_id", e.target.value)
                   }
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
-                    editDisable ? "bg-gray-200" : "bg-white"
-                  }`}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-200"
+                  
                 />
               </div>
               <div className="flex flex-col text-lg">
@@ -147,10 +151,10 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="text"
-                  value={editedRestaurant.restaurantName}
+                  value={editedRestaurant.name}
                   disabled={editDisable}
                   onChange={(e) =>
-                    handleChange("restaurantName", e.target.value)
+                    handleChange("name", e.target.value)
                   }
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
                     editDisable ? "bg-gray-200" : "bg-white"
@@ -190,9 +194,9 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="time"
-                  value={editedRestaurant.Opening_time}
+                  value={editedRestaurant.opening_time}
                   disabled={editDisable}
-                  onChange={(e) => handleChange("Opening_time", e.target.value)}
+                  onChange={(e) => handleChange("opening_time", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
@@ -204,9 +208,9 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="time"
-                  value={editedRestaurant.Closing_time}
+                  value={editedRestaurant.closing_time}
                   disabled={editDisable}
-                  onChange={(e) => handleChange("Closing_time", e.target.value)}
+                  onChange={(e) => handleChange("closing_time", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}

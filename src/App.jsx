@@ -42,7 +42,8 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
 import RefHome from "./pages/referral_partner/RPHome"
-// import EmailPage from "./components/EmailPage";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
 
 
 const router = createBrowserRouter([
@@ -70,11 +71,6 @@ const router = createBrowserRouter([
     element: <ForgotPassword />,
     errorElement: <ErrorPage />,
   },
-  // {
-  //   path: "/emailPage",
-  //   element: <EmailPage />,
-  //   errorElement: <ErrorPage />,
-  // },
   {
     path: "/resetPassword",
     element: <ResetPassword />,
@@ -100,6 +96,14 @@ const router = createBrowserRouter([
     path: "/referralPartnerHome",
     element: <RefHome />,
     errorElement: <ErrorPage />,
+  },
+  {
+    path: "/privacy_policy",
+    element: <PrivacyPolicy />
+  },
+  {
+    path: "/terms_conditions",
+    element: <TermsConditions />
   },
   {
     path: "/restaurant_manager",

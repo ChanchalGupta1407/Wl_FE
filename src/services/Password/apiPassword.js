@@ -15,10 +15,14 @@ export const userApi = createApi({
       invalidatesTags: ["User"],
     }),
     updatePasswordOfUser: builder.mutation({
-      query: ({ newPassword, userId }) => ({
+      query: ({ newPassword, userId,token }) => ({
         url: "user",
         method: "PUT",
         body: { password: newPassword, userId },
+        headers: {
+          Authorization: `Bearer ${token}`, // Correct
+        }
+        
       }),
     }),
   }),

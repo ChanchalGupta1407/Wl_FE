@@ -26,18 +26,11 @@ const ResetPassword = () => {
     if (token) {
       let decodedToken = decode(token)?.payload;
       if (decodedToken) {
-        console.log("decodedToken: ", decodedToken);
-        const currentTime = Math.floor(Date.now() / 1000); // Current time in seconds
-        console.log(
-          "Exp Time %s  ::: Current Time: %s",
-          decodedToken.exp,
-          currentTime
-        );
+        const currentTime = Math.floor(Date.now() / 1000);
 
         if (decodedToken.exp < currentTime) {
           setState((prev) => ({ ...prev, isTokenExpired: true }));
         } else {
-          console.info("token isn't expired yet");
           setState({ isTokenExpired: false, decodedTokenObj: decodedToken });
         }
       } else {
@@ -62,11 +55,12 @@ const ResetPassword = () => {
       return;
     }
 
-    if (state.isTokenExpired == false) {
+    if (state.isTokenExpired === false) {
       try {
         const response = await updatePasswordOfUser({
           newPassword,
           userId: state.decodedTokenObj?.id,
+          token,
         }).unwrap();
 
         if (response?.success) {
@@ -82,9 +76,9 @@ const ResetPassword = () => {
     }
   };
 
-  if (state.isTokenExpired == true) {
+  if (state.isTokenExpired) {
     return <ExpiredToken />;
-  } else if (state.isTokenExpired == false) {
+  } else if (state.isTokenExpired === false) {
     return (
       <div className="relative flex items-center justify-center min-h-screen">
         <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>

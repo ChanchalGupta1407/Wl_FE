@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
-// import "react-toastify/dist/ReactToastify.css";
-import { useVerifyTokenMutation } from "../services/Password/apiVerifyToken";
 import { useUpdatePasswordOfUserMutation } from "../services/Password/apiPassword";
 import ExpiredToken from "../components/ExpiredToken";
+import { decode } from "jwt-js-decode";
 
 const ResetPassword = () => {
   const location = useLocation();
@@ -18,36 +17,39 @@ const ResetPassword = () => {
     confirmNewPassword: "",
   });
 
-  const { newPassword, confirmNewPassword } = formData;
-
-  const [verifyToken, { data, error, isLoading }] = useVerifyTokenMutation();
-  const [updatePasswordOfUser, { isLoading: isUpdating }] =
-    useUpdatePasswordOfUserMutation();
-
-  const [isTokenExpired, setIsTokenExpired] = useState(false);
+  const [state, setState] = useState({
+    isTokenExpired: null,
+    decodedTokenObj: null,
+  });
 
   useEffect(() => {
     if (token) {
-      verifyToken(token);
-    }
-  }, [token, verifyToken]);
+      let decodedToken = decode(token)?.payload;
+      if (decodedToken) {
+        console.log("decodedToken: ", decodedToken);
+        const currentTime = Math.floor(Date.now() / 1000); // Current time in seconds
+        console.log(
+          "Exp Time %s  ::: Current Time: %s",
+          decodedToken.exp,
+          currentTime
+        );
 
-  useEffect(() => {
-    if (error) {
-      const errorMessage = error?.data?.message || "Invalid or expired token.";
-      toast.error(errorMessage, {
-        position: "top-center",
-        autoClose: 5000,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-
-      if (errorMessage.includes("expired token")) {
-        setIsTokenExpired(true);
+        if (decodedToken.exp < currentTime) {
+          setState((prev) => ({ ...prev, isTokenExpired: true }));
+        } else {
+          console.info("token isn't expired yet");
+          setState({ isTokenExpired: false, decodedTokenObj: decodedToken });
+        }
+      } else {
+        console.error("Invalid token.");
       }
     }
-  }, [error]);
+  }, [token]);
+
+  const { newPassword, confirmNewPassword } = formData;
+
+  const [updatePasswordOfUser, { isLoading: isUpdating }] =
+    useUpdatePasswordOfUserMutation();
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -60,11 +62,11 @@ const ResetPassword = () => {
       return;
     }
 
-    if (data && data.success) {
+    if (state.isTokenExpired == false) {
       try {
         const response = await updatePasswordOfUser({
           newPassword,
-          userId: data.userId,
+          userId: state.decodedTokenObj?.id,
         }).unwrap();
 
         if (response?.success) {
@@ -80,15 +82,9 @@ const ResetPassword = () => {
     }
   };
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (isTokenExpired) {
-    return <ExpiredToken />; // Render ExpiredToken component
-  }
-
-  if (data && data.success) {
+  if (state.isTokenExpired == true) {
+    return <ExpiredToken />;
+  } else if (state.isTokenExpired == false) {
     return (
       <div className="relative flex items-center justify-center min-h-screen">
         <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
@@ -144,9 +140,9 @@ const ResetPassword = () => {
         <ToastContainer />
       </div>
     );
+  } else {
+    return <div>Loading...</div>;
   }
-
-  return null;
 };
 
 export default ResetPassword;

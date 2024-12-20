@@ -9,7 +9,7 @@ import ReferralHeader from "../../components/ref partner/ReferralHeader";
 const Referrals = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [referrals, setReferrals] = useState();
+  const [referrals, setReferrals] = useState([]);
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -112,7 +112,7 @@ const Referrals = () => {
   return (
     <>
       <ReferralHeader title="My Referrals" onHandleClick={handleclick} showButton={showButton}/>
-      <div className="grid px-6 py-0  w-full h-full gap-0">
+      <div className="grid p-6  w-full h-full gap-6">
         <DataTable
           columns={columns}
           data={referralRestaurantData}

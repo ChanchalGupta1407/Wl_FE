@@ -30,7 +30,7 @@ const Home = () => {
     <div className="font-outfit bg-white w-full overflow-x-hidden">
       <Navbar />
 
-      <div className="w-full bg-white container mx-auto flex flex-col-reverse lg:flex-row items-center py-8 px-4 lg:px-8 border-t-4 border-b-4 border-teal-700">
+      <div className="w-full bg-white container max-w-full flex flex-col-reverse lg:flex-row items-center py-8 px-4 lg:px-8 border-t-4  border-teal-700">
         <div className="lg:w-1/2 w-full text-center lg:text-center mt-10">
           <div>
             <h1 className="text-2xl sm:text-3xl lg:text-2xl font-serif text-color font-semibold leading-tight">

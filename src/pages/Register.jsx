@@ -9,6 +9,7 @@ import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
@@ -50,6 +51,7 @@ const Register = () => {
   const handleClick = () => {
     navigate("/");
   };
+  const role = useSelector((store) => store?.auth?.user?.role);
 
   const onHandleClick = () => {
     navigate("/forgotPassword");
@@ -166,6 +168,19 @@ const Register = () => {
     }
   };
 
+
+  useEffect(() => {
+    if (window.localStorage.getItem("auth")) {
+      if (role === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (role === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (role === "admin") {
+        navigate("/admin/dashboard");
+      }
+    }
+  }, []);
+
   return (
     <div className="relative flex items-center justify-center   min-h-screen">
       {/* Blurred Background Image */}
@@ -224,11 +239,10 @@ const Register = () => {
               name="password"
               value={formData.password}
               onChange={handlePasswordChange}
-              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                passwordError
-                  ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                  : "border-gray-300 focus:ring-2 focus:ring-teal-500"
-              }`}
+              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                : "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                }`}
               required
             />
             {passwordError && (

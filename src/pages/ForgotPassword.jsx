@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { useForgetPasswordMutation } from "../services/Password/apiForgetPassowrd";
 import EmailPage from "../components/EmailPage";
 import "react-toastify/dist/ReactToastify.css";
+import { useSelector } from "react-redux";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -12,6 +13,8 @@ const ForgotPassword = () => {
   const [resetLinkSent, setResetLinkSent] = useState(false);
   const [forgetPassword, { isLoading }] = useForgetPasswordMutation();
   const navigate = useNavigate();
+
+  const role = useSelector((store) => store?.auth?.user?.role);
 
   const validateEmail = (value) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,6 +48,19 @@ const ForgotPassword = () => {
     }
   };
 
+
+  useEffect(() => {
+    if (window.localStorage.getItem("auth")) {
+      if (role === "restaurant_manager") {
+        navigate("/restaurant_manager");
+      } else if (role === "referral_partner") {
+        navigate("/referral_partner/dashboard");
+      } else if (role === "admin") {
+        navigate("/admin/dashboard");
+      }
+    }
+  }, []);
+
   if (resetLinkSent) {
     return <EmailPage />;
   }
@@ -77,11 +93,10 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
-                isValidEmail
-                  ? "button cursor-pointer"
-                  : "bg-gray-400 cursor-not-allowed"
-              }`}
+              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${isValidEmail
+                ? "button cursor-pointer"
+                : "bg-gray-400 cursor-not-allowed"
+                }`}
             >
               Next
             </button>
@@ -94,11 +109,10 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading
-                  ? "button cursor-pointer"
-                  : "bg-gray-400 cursor-not-allowed"
-              }`}
+              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${!isLoading
+                ? "button cursor-pointer"
+                : "bg-gray-400 cursor-not-allowed"
+                }`}
             >
               {isLoading ? "Sending..." : "Send Reset Link"}
             </button>

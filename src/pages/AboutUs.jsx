@@ -1,24 +1,22 @@
 import React from "react";
+import about from "../assets/about.png";
 
 function AboutUs() {
   return (
     <div
       id="about"
-      className="w-full h-auto py-8 md:py-10 px-4  md:px-10 flex flex-col md:flex-row items-center justify-center gap-8"
+      className="w-full h-auto py-8 px-4 lg:px-100 flex flex-col lg:flex-row items-center justify-center  gap-8"
     >
-      <div className="w-full md:w-1/2 flex items-center justify-center">
+      <div className="w-full lg:w-1/2 flex items-center justify-center">
         <div className="w-full max-w-md bg-white p-4 rounded-lg shadow-lg overflow-hidden relative transform transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
-          <div className="absolute inset-0 bg-gradient-to-r from-teal-400 via-blue-500 to-purple-600 opacity-20 rounded-lg"></div>
-          <img
-            className="relative w-full h-auto rounded-lg object-cover transition-transform duration-300 ease-in-out hover:scale-110"
-            src="https://s3-alpha-sig.figma.com/img/2c6d/56ca/5187787ac6dbfe728507859c665b7686?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=N9M34U-Fr-GSILm66cQ4Z6c8AslxagZu-BAbN1JaFSGx-Nd1FYYrLXi0LJd~W5AM1wbuzKPZQWS9jbs1Dxpl7MW5YME1ibvik584NPKI0je8wNqyUiNa4tdltab7z6SltnXEo9TQMzdl9FYonlIW1AtwrjI4fM27aC3pUMz9a278ZCVkSN~P8ZBx-Lr0ApmiOBQvDHJSfBwo4WbL~362Xh2dsWdfj2yNl4rxiWX7oRm8uffTBYYx8V0lUa9yLsEjLUIAg~W~IyAcdn6QzzoGdm7EZrZkhcyFQ3gNOXnRwtSZOSBRGipu9squ5n0Byo4JMDZfL9qO5Ic5EhYR-PQABw__"
-            alt="About Us"
-          />
+          {/* <div className="absolute inset-0 bg-gradient-to-r from-teal-400 via-blue-500 to-purple-600 opacity-20 rounded-lg"></div> */}
+
+          <img src={about} alt="About Us" />
         </div>
       </div>
 
-      <div className="w-full md:w-1/2 flex flex-col items-center md:items-center">
-        <h1 className="text-3xl md:text-5xl font-serif font-medium text-color mb-6 text-center md:text-center tracking-wide">
+      <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-center">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-Montserrat, sans-serif font-medium text-color mb-6 text-center lg:text-left tracking-wide">
           ABOUT US
         </h1>
         <div>

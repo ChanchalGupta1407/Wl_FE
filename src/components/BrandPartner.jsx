@@ -1,35 +1,39 @@
+import { Typography } from "@material-ui/core";
 import React from "react";
 
 const BrandPartner = () => {
   const partners = [
     {
-      name: "PAVAN SAVANSA",
-      title: "RESTAURANT OWNER",
+      name: "On the Go Joe",
       description:
         "It was great working with workleisure, very professional at working.",
       image:
-        "https://s3-alpha-sig.figma.com/img/8391/15d2/487e5db6929a074d5741d053268c532e?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=OwBwVApDUtmIGitM58cKP~k-xRmqUXHm6-BuyomCKSDsznnCttdVjx8guyu~5Xm1PjwkOul5fCHEVojO7jIeqVAZDBxVwF2bTZB82IGJBA7xK1shP055AlGXZMCR7fq8jp0Dg2F5wDaI4OLl0pHqVfd2JRokm2d0NMieKBJW22Zn78Xp~Mkk8x7S-j8AeUWre4zPeslS9cTfPihRXcWSHM~ND-UD8SoZub9PGw2THc~rXMxfRI8gMlLv-tGgxNtv4fN95UrPW4N4JaVXUddRZZcMoV2dBZZg~QbGJWbPt135HX587tps0ZGL8eZx4ePFwfHnlNEKDyazDcQ228FlDQ__",
+        "https://img.freepik.com/free-vector/cafe-terrace-with-welcome-message_23-2147503932.jpg?t=st=1734781859~exp=1734785459~hmac=879c3d2868b1f9f33d59d16db82d08ff556fd929c1210ddfacbea261be208540&w=740",
+      location: " Mahesh Nagar, Jaipur",
     },
     {
-      name: "PAVAN SAVANSA",
+      name: "Pop-Up Perk",
       title: "RESTAURANT OWNER",
       description:
         "Workleisure helped me attract more customers. Highly recommend!",
       image:
-        "https://s3-alpha-sig.figma.com/img/8391/15d2/487e5db6929a074d5741d053268c532e?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=OwBwVApDUtmIGitM58cKP~k-xRmqUXHm6-BuyomCKSDsznnCttdVjx8guyu~5Xm1PjwkOul5fCHEVojO7jIeqVAZDBxVwF2bTZB82IGJBA7xK1shP055AlGXZMCR7fq8jp0Dg2F5wDaI4OLl0pHqVfd2JRokm2d0NMieKBJW22Zn78Xp~Mkk8x7S-j8AeUWre4zPeslS9cTfPihRXcWSHM~ND-UD8SoZub9PGw2THc~rXMxfRI8gMlLv-tGgxNtv4fN95UrPW4N4JaVXUddRZZcMoV2dBZZg~QbGJWbPt135HX587tps0ZGL8eZx4ePFwfHnlNEKDyazDcQ228FlDQ__",
+        "https://img.freepik.com/free-vector/man-woman-work-laptops-sitting-cafe_107791-13677.jpg?t=st=1734781979~exp=1734785579~hmac=92ea3ea9ff874bddc2c56a7b0eaeb9c464aee22c33dc1c52903800ff86770e35&w=900",
+      location: "Gopalpura Road, Jaipur",
     },
     {
-      name: "PAVAN SAVANSA",
+      name: "The Traveling Bean",
       title: "RESTAURANT OWNER",
-      description: "Great experience! Professional and seamless collaboration.",
+      description:
+        "Great experience! Professional and seamless collaboration.Highly recommend!",
       image:
-        "https://s3-alpha-sig.figma.com/img/8391/15d2/487e5db6929a074d5741d053268c532e?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=OwBwVApDUtmIGitM58cKP~k-xRmqUXHm6-BuyomCKSDsznnCttdVjx8guyu~5Xm1PjwkOul5fCHEVojO7jIeqVAZDBxVwF2bTZB82IGJBA7xK1shP055AlGXZMCR7fq8jp0Dg2F5wDaI4OLl0pHqVfd2JRokm2d0NMieKBJW22Zn78Xp~Mkk8x7S-j8AeUWre4zPeslS9cTfPihRXcWSHM~ND-UD8SoZub9PGw2THc~rXMxfRI8gMlLv-tGgxNtv4fN95UrPW4N4JaVXUddRZZcMoV2dBZZg~QbGJWbPt135HX587tps0ZGL8eZx4ePFwfHnlNEKDyazDcQ228FlDQ__",
+        "https://img.freepik.com/free-vector/people-cafe-concept-illustration_114360-23008.jpg?t=st=1734782006~exp=1734785606~hmac=9a6b55934ed614290ae708de5efe6d1e9b722dacec853d45a7d7023ac68c22df&w=740",
+      location: "Malviya Nagar, Jaipur",
     },
   ];
 
   return (
     <div className="py-5">
-      <div className="container mx-auto text-center mb-8">
+      <div className="container mx-auto text-center mb-8 h-auto">
         <div className="flex items-center justify-center mb-10">
           <div className="border-t-2 border-teal-700 flex-grow mx-4"></div>
           <h2 className="text-2xl sm:text-3xl md:text-3xl font-semibold text-teal-700">
@@ -40,29 +44,29 @@ const BrandPartner = () => {
 
         <div className="flex flex-wrap justify-evenly gap-6">
           {partners.map((partner) => (
-            <div className="w-[300px] h-[400px] shadow-lg rounded-2xl border border-teal-200 hover:shadow-teal-600 transition-all duration-300 p-6 text-center">
-              <div className="w-24 h-24 mx-auto mb-7">
+            <div className="w-[300px] h-[400px] shadow-lg  border border-teal-200 hover:shadow-teal-600 transition-all duration-300 p-6 text-center rounded-2xl flex flex-col justify-between">
+              <div className="w-60 h-32 mx-auto mb-6 ">
                 <img
                   src={partner.image}
                   alt={partner.name}
-                  className="w-full h-full object-cover rounded-full"
+                  className="w-full h-full object-cover  "
                 />
               </div>
 
               <div>
-                <h3 className="text-xl font-serif font-medium mb-6 text-center">
+                <h3 className="text-xl font-Montserrat, sans-serif font-medium mb-6 ">
                   {partner.name}
                 </h3>
               </div>
 
               <div>
-                <p className="text-lg font-serif mb-8 text-center">
-                  {partner.title}
-                </p>
+                <p className="text-base mb-6  ">{partner.description}</p>
               </div>
 
               <div>
-                <p className="text-base text-center  ">{partner.description}</p>
+                <p className="text-lg font-Montserrat, sans-serif text-center mt-7 button  border-t-2 rounded-t-2xl p-1 border-gray-300 text-white  h-auto">
+                  📍 {partner.location}
+                </p>
               </div>
             </div>
           ))}

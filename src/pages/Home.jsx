@@ -13,13 +13,17 @@ import { useDispatch } from "react-redux";
 import Process from "../components/Process";
 import Offering from "../components/Offering";
 import BrandPartner from "../components/BrandPartner";
+import {  useNavigate } from "react-router-dom";
 
 const Home = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
 
   const handleClick = () => {
     dispatch(addRole("restaurant_manager"));
     window.localStorage.setItem("role", "restaurant_manager");
+    navigate("/register");
   };
 
   useEffect(() => {
@@ -30,15 +34,15 @@ const Home = () => {
     <div className="font-outfit bg-white w-full overflow-x-hidden">
       <Navbar />
 
-      <div className="w-full bg-white container max-w-full flex flex-col-reverse lg:flex-row items-center py-8 px-4 lg:px-8 border-t-4  border-teal-700">
-        <div className="lg:w-1/2 w-full text-center lg:text-center mt-10">
+      <div className="w-full bg-white container max-w-full flex flex-col-reverse lg:flex-row items-center py-5 px-4 lg:px-8">
+        <div className="lg:w-1/2 w-full text-center lg:text-center mt-0 sm:mt-4 md:mt-0">
           <div>
-            <h1 className="text-2xl sm:text-3xl lg:text-2xl font-serif text-color font-semibold leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-2xl font-serif text-color font-extrabold leading-tight">
               Partner With WorkLeisure – Elevate Your Venue
             </h1>
           </div>
           <div>
-            <p className="mt-7 text-sm sm:text-base lg:text-lg text-gray-600 font-serif leading-relaxed">
+            <p className="mt-7 text-sm sm:text-base lg:text-lg text-gray-600 font-Montserrat, sans-serif leading-relaxed">
               Partner with us to turn your cafe or restaurant into a
               sought-after workspace for remote professionals. Attract a new
               crowd seeking high-speed internet, comfort, and great dining.
@@ -48,7 +52,7 @@ const Home = () => {
           </div>
           <div>
             <button
-              className="mt-8 button text-white text-sm sm:text-base px-6 py-3 rounded-lg shadow-lg transition duration-300 ease-in-out"
+              className="mt-12 button text-white text-sm sm:text-base px-6 py-3 rounded-lg shadow-lg transition duration-300 ease-in-out"
               onClick={handleClick}
             >
               JOIN NOW
@@ -60,7 +64,7 @@ const Home = () => {
           <img
             src={home}
             alt="WorkLeisure Coffee Shop Illustration"
-            className="w-full max-w-sm sm:max-w-md lg:max-w-xl md:max-w-xl h-auto"
+            className="w-full max-w-sm sm:max-w-md lg:max-w-xl md:max-w-2xl h-auto"
           />
         </div>
       </div>

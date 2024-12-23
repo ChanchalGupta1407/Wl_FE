@@ -8,7 +8,7 @@ const Offering = () => {
       description:
         "Game Zone is a thrilling entertainment space packed with exciting video games, immersive experiences, and fun challenges for all ages.",
       image:
-        "https://s3-alpha-sig.figma.com/img/653b/77b3/fae10fe927223ec88489072404611064?Expires=1734912000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=j9L9kBnlhJEN8XUPfosIpkbjeF5LaxbJuLsMDjk7j-hpIg22Y2eHgHu9iknOxow2tZbNZOIEtJieJ4xU3BUutpqeU~nTLfDt4YMSm6Cd2m0AWn-o0uVaf52k66WOphSuJrU9XwLphoV1zUI8LJ7-9KV951CGwoHM4PFxUyGTWZN9o6IJqrJxKzL0myzF6aC86-UFWQJXoP0xFIsRF1amMlXfyGjPYrEBnhgwVIIOEVOC5oQr50L57iIMw7PlLj9dXpEvxW~ndahpBPViZioN4I2BquKgJy0M72IJ2yB7XWWLTWohLdyohZmr7zs8E1jIoPN98BFI3NFPyeUE3dgVOg__",
+        "https://img.freepik.com/free-vector/console-with-games-lettering-neon-sign-brick-background_1262-11854.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
       title: "Pet-friendly",
@@ -132,26 +132,20 @@ const Offering = () => {
           </button>
         </div>
 
-        <div className="w-full max-w-4xl mx-4 p-6 sidebar-background text-white shadow-lg rounded-2xl border border-teal-200 hover:shadow-teal-600 transition-all duration-300">
+        <div className="w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-4xl mx-4 p-4 sm:p-6 sidebar-background text-white shadow-lg rounded-2xl border border-teal-200 hover:shadow-teal-600 transition-all duration-300">
           <div className="flex flex-col lg:flex-row items-center">
             <img
               src={slides[currentIndex].image}
               alt={slides[currentIndex].title}
-              className="w-[320px] h-[320px] object-cover rounded-xl lg:mb-0 lg:mr-6 p-4"
+              className="w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] md:w-[300px] md:h-[300px] lg:w-[320px] lg:h-[320px] xl:w-[350px] xl:h-[350px] object-cover rounded-xl lg:mb-0 lg:mr-6"
             />
-
             <div>
-              <h3 className="text-2xl font-bold mb-10 font-serif text-center ">
+              <h3 className="text-xl sm:text-2xl md:text-2xl font-bold mb-10 font-Montserrat, sans-serif text-center">
                 {slides[currentIndex].title}
               </h3>
-              <p className="font-serif leading-normal mb-6 text-left text-md">
+              <p className="font-Montserrat, sans-serif leading-normal text-sm sm:text-base md:text-base text-left">
                 {slides[currentIndex].description}
               </p>
-              <div className="text-center sm:text-right sm:mr-6">
-                <button className="bg-white mt-10 text-color font-semibold py-2 px-8 rounded transition hover:bg-[#20B08E] hover:text-white">
-                  Read More
-                </button>
-              </div>
             </div>
           </div>
         </div>

@@ -44,6 +44,8 @@ import ResetPassword from "./pages/ResetPassword";
 import RefHome from "./pages/referral_partner/RPHome"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
+import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
+
 
 
 const router = createBrowserRouter([
@@ -169,6 +171,7 @@ const router = createBrowserRouter([
       { path: "usersManagement", element: <UserManagement /> },
       { path: "restaurants", element: <AdminPortalRestaurant /> },
       { path: "masterData", element: <AdminMasterData /> },
+      { path: "visitors", element: <AdminVisitors /> },
     ],
   },
   {

@@ -25,6 +25,7 @@ const EntityRegistration = () => {
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [addRestaurant] = useAddEntityMutation();
+  
 
   const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
@@ -32,8 +33,7 @@ const EntityRegistration = () => {
   const fileInputRef = useRef(null);
   let formReqBody = {};
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (name, value) => {
     setFormData({
       ...formData,
       [name]: value,
@@ -41,12 +41,10 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, value) => {
-    setFormData((prevData) => {
-      const updatedList = prevData[name].includes(value)
-        ? prevData[name].filter((item) => item !== value)
-        : [...prevData[name], value];
-      return { ...prevData, [name]: updatedList };
-    });
+    const updatedValues = formData[name].includes(value)
+      ? formData[field].filter((item) => item !== value)
+      : [...formData[name], value];
+    handleChange(name, updatedValues);
   };
 
   const handleImageUpload = async (e) => {
@@ -118,10 +116,7 @@ const EntityRegistration = () => {
     if (
       !formData.email ||
       !formData.name ||
-      !formData.address ||
-      !formData.opening_time ||
-      !formData.closing_time ||
-      !formData.status
+      !formData.address
     ) {
       setFormError("All fields marked * are required");
       return false;
@@ -135,7 +130,6 @@ const EntityRegistration = () => {
     if (!validateForm()) {
       return;
     }
-
     const response = await addRestaurant(formReqBody);
     if (response?.error?.status >= 400) {
       toast.error("Failed to add product");
@@ -211,8 +205,8 @@ const EntityRegistration = () => {
       opening_time: formData.opening_time,
       closing_time: formData.closing_time,
       Status: formData.status,
-      Amenities: formData.amenities,
-      Spacetypes: formData.spacetypes,
+      amenities: formData.amenities,
+      spacetypes: formData.spacetypes,
     };
 
   }, [formData]);
@@ -252,7 +246,7 @@ const EntityRegistration = () => {
                 id="name"
                 name="name"
                 value={formData.name}
-                onChange={handleChange}
+                onChange={(e)=> handleChange("name", e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter entity name"
               />
@@ -290,7 +284,7 @@ const EntityRegistration = () => {
                 id="address"
                 name="address"
                 value={formData.address}
-                onChange={handleChange}
+                onChange={(e)=> handleChange("address", e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter address"
               />
@@ -384,7 +378,7 @@ const EntityRegistration = () => {
                   <label key={amenity._id} className="flex items-center">
                     <input
                       type="checkbox"
-                      id={amenity.title}
+                      id={amenity._id}
                       value={amenity.tite}
                       checked={formData.amenities.includes(amenity._id)}
                       onChange={() => handleMultiSelectChange("amenities", amenity._id)}

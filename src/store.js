@@ -19,7 +19,11 @@ import { adminDashBoardApi } from "./services/AdminPortal/Dashboard/apiDashBoard
 import { referralDashBoardApi } from "./services/ReferralPartner/Dashboard/apiReferraldashboard";
 import { restaurantDashBoardApi } from "./services/Restaurant Manager/Dashboard/apiRMDashboard";
 import { referralTableApi } from "./services/ReferralPartner/Referral Table/apiReferralTable";
+import { masterDataApi } from "./services/AdminPortal/MasterData/apiMasterData";
+import { userApi } from "./services/Password/apiPassword";
 import { subscriptionApi } from "./services/ReferralPartner/Subscriptions/apiSubscription";
+import { forgetPasswordApi } from "./services/Password/apiForgetPassowrd";
+
 
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
@@ -39,7 +43,10 @@ const store = configureStore({
             .concat(referralDashBoardApi.middleware)
             .concat(restaurantDashBoardApi.middleware)
             .concat(referralTableApi.middleware)
-            .concat(subscriptionApi.middleware),
+            .concat(masterDataApi.middleware)
+            .concat(userApi.middleware)
+            .concat(subscriptionApi.middleware)
+            .concat(forgetPasswordApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -61,7 +68,10 @@ const store = configureStore({
         [referralDashBoardApi.reducerPath]:referralDashBoardApi.reducer,
         [restaurantDashBoardApi.reducerPath]:restaurantDashBoardApi.reducer,
         [referralTableApi.reducerPath]:referralTableApi.reducer,
-        [subscriptionApi.reducerPath]:subscriptionApi.reducer
+        [masterDataApi.reducerPath]:masterDataApi.reducer,
+        [userApi.reducerPath]:userApi.reducer,
+        [subscriptionApi.reducerPath]:subscriptionApi.reducer,
+        [forgetPasswordApi.reducerPath]:forgetPasswordApi.reducer,
     },
 });
 

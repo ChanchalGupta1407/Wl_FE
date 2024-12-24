@@ -20,6 +20,10 @@ const SignIn = () => {
     navigate("/");
   };
 
+  const onHandleClick = () => {
+    navigate("/forgotPassword");
+  };
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
@@ -120,7 +124,15 @@ const SignIn = () => {
           >
             {loading ? "Signing In.." : "Sign In"}
           </button>
+          <button
+            type="button"
+            className="w-full text-color font-semibold text-center mt-4 hover:underline"
+            onClick={onHandleClick}
+          >
+            Forgot Password?
+          </button>
         </form>
+
         {error && <p className="text-red-600 mt-4">{error}</p>}
         <p
           className="mt-6 text-center text-m font-semibold"

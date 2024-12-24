@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import Logo from "../assets/Logo.png";
+import Logo from "../assets/logoo.png";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { useDispatch } from "react-redux";
 
 function Navbar({
-  showHome = false,
+  showHome = true,
   showAboutUs = true,
   showContactUs = true,
   showReferralPartner = true,
@@ -19,6 +19,10 @@ function Navbar({
 
   const handleClick = () => {
     navigate("/referralPartnerHome");
+  };
+
+  const handleClickable = () => {
+    navigate("/");
   };
 
   const toggleMenu = () => {
@@ -47,13 +51,14 @@ function Navbar({
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 pb-3 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out ${
+      className={`flex justify-between items-center px-2 md:px-10 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
         isScrolled ? "bg-white z-20" : "bg-transparent z-20"
       }`}
     >
       <img
-        className="h-[8vh] sm:h-[8vh] md:h-[8vh] lg:h-[10vh] xl:h-[10vh] 2xl:h-[10vh] md:ml-0 md:scale-150"
+        className="h-[20vh] sm:h-[8vh] md:h-[13vh] lg:h-[14vh] xl:h-[16vh] 2xl:h-[24vh] md:ml-0 md:scale-150 mt-2 cursor-pointer"
         src={Logo}
+        onClick={handleClickable}
         alt="Logo"
       />
       <div className="md:hidden">
@@ -70,7 +75,7 @@ function Navbar({
           {showHome && (
             <a
               href="/"
-              className={`font-bold text-lg p-2 ${
+              className={`font-bold text-lg  p-2 ${
                 activeNavItem === "home" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("home")}
@@ -116,7 +121,7 @@ function Navbar({
           </a>
           {showReferralPartner && (
             <div
-              className="border-2 border-transparent hover:border-neon-blue hover:shadow-neon-blue cursor-pointer p-2"
+              className="border-2  border-transparent hover:border-neon-blue hover:shadow-teal-400 cursor-pointer p-2"
               onClick={() => {
                 handleClick();
                 dispatch(addRole("referral_partner"));
@@ -124,7 +129,7 @@ function Navbar({
               }}
             >
               <a
-                className={`font-bold text-lg flex items-center ${
+                className={` font-bold text-lg  flex items-center ${
                   activeNavItem === "referral" ? "text-color" : "text-white"
                 }`}
                 onClick={() => handleNavItemClick("referral")}
@@ -136,55 +141,55 @@ function Navbar({
           )}
         </nav>
       </div>
-      <div className="hidden md:flex gap-3 md:gap-8">
+      <div className="hidden md:flex gap-3 md:gap-4">
         {showHome && (
           <a
             href="/"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center"
           >
-            Home
+            HOME
           </a>
         )}
         {showAboutUs && (
           <a
             href="#about"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center"
           >
-            About Us
+            ABOUT US
           </a>
         )}
         {showContactUs && (
           <a
             href="#footer"
-            className="font-bold text-md xl:text-lg flex items-center"
+            className="font-Montserrat, sans-serif xl:text-lg font-bold flex items-center"
           >
-            Contact Us
+            CONTACT US
           </a>
         )}
         <a
           rel="noopener noreferrer"
-          className="font-bold text-md xl:text-lg flex items-center text-color hover:cursor-pointer"
+          className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
           onClick={() => {
             dispatch(addRole("restaurant_manager"));
             window.localStorage.setItem("role", "restaurant_manager");
             navigate("/signin");
           }}
         >
-          Sign In
+          SIGN IN
         </a>
         {showReferralPartner && (
           <div
-            className="border-2 border-transparent hover:border-neon-blue hover:shadow-neon-blue cursor-pointer"
+            className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
             onClick={() => {
               handleClick();
               dispatch(addRole("referral_partner"));
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <a className="font-bold text-md xl:text-lg flex items-center text-color p-2">
-              Referral Partner
-              <FiExternalLink size="22px" color="teal" className="ml-2" />
-            </a>
+            <button className=" py-2 rounded-md font-Montserrat, sans-serif  xl:text-lg flex items-center text-white sidebar-background p-2">
+              REFERRAL PARTNER
+              <FiExternalLink size="22px" color="white" className="ml-2" />
+            </button>
           </div>
         )}
       </div>

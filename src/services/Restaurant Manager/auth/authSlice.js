@@ -73,7 +73,8 @@ const authSlice = createSlice({
       state.user = {};
         // state.token = {};
         // state.isAuthenticated = {};
-    }
+    },
+    resetState: () => initialState,
   },
   extraReducers: (builder) => {
     builder
@@ -133,6 +134,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, loadAuthFromStorage, clearAuthDataFromStorage } = authSlice.actions;
+export const { logout, loadAuthFromStorage, clearAuthDataFromStorage, resetState } = authSlice.actions;
 
 export default authSlice.reducer;

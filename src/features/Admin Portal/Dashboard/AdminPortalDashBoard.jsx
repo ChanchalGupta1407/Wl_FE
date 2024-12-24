@@ -22,6 +22,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useGetDashBoardDataQuery } from "../../../services/AdminPortal/Dashboard/apiDashBoard";
+import Loading from "../../../components/Loading";
 
 const dummyLineData = [
   { date: "01/01", visitors: 120 },
@@ -61,7 +62,7 @@ const fetchReservationsByTime = () => {
 const COLORS = ["#00C49F", "#FF8042"];
 
 function AdminPortalDashboard() {
-  const {data: dashboard} = useGetDashBoardDataQuery();
+  const {data: dashboard, isLoading} = useGetDashBoardDataQuery();
   const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [reservationData, setReservationData] = useState([]);
   const {
@@ -78,6 +79,7 @@ function AdminPortalDashboard() {
     const data = fetchReservationsByTime();
     setReservationData(data);
   }, []);
+  if(isLoading) return <Loading/>
   return (
     <>
       <AdminPortalHeader title="Welcome to Admin Portal" />

@@ -6,83 +6,28 @@ import ReferralDetails from "../../components/ReferralDetails";
 import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
-const referraldata = [
-  {
-    id: 1,
-    serialNo: "1",
-    restaurantName: "The Gourmet Bistro",
-    referredOn: "2024-11-01",
-    status: "Pending",
-    amenities: "Bar",
-    spaceManagement: "Yes",
-    contactNumber: "1234567890",
-    email: "info@gourmetbistro.com",
-  },
-  {
-    id: 2,
-    serialNo: "2",
-    restaurantName: "Urban Eatery",
-    referredOn: "2024-11-10",
-    status: "Accepted",
-    amenities: "Rooftop",
-    spaceManagement: "No",
-    contactNumber: "9876543210",
-    email: "contact@urbaneatery.com",
-  },
-  {
-    id: 3,
-    serialNo: "3",
-    restaurantName: "Cafe Delight",
-    referredOn: "2024-11-15",
-    status: "Rejected",
-    amenities: "Rooftop",
-    spaceManagement: "Yes",
-    contactNumber: "5556781234",
-    email: "hello@cafedelight.com",
-  },
-  {
-    id: 4,
-    serialNo: "4",
-    restaurantName: "Dine Divine",
-    referredOn: "2024-11-18",
-    status: "Pending",
-    amenities: "Rooftop",
-    spaceManagement: "Yes",
-    contactNumber: "4442226789",
-    email: "support@dinedivine.com",
-  },
-  {
-    id: 5,
-    serialNo: "5",
-    restaurantName: "Urban Eatery",
-    referredOn: "2024-11-10",
-    status: "Accepted",
-    amenities: "Dining",
-    spaceManagement: "No",
-    contactNumber: "9876543210",
-    email: "contact@urbaneatery.com",
-  },
-];
-
 const Referrals = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [referrals, setReferrals] = useState(referraldata);
+  const [referrals, setReferrals] = useState([]);
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-  const { data } = useGetReferralTableDataQuery();
+  const { data: referralData } = useGetReferralTableDataQuery();
+  const referralRestaurantData = referralData && referralData.data ? referralData.data : [];
   const showButton = true;
 
   const columns = [
-    { label: "Entity Id", field: "id" },
-    { label: "Entity Name", field: "restaurantName" },
-    { label: "Referred On", field: "referredOn" },
+    { label: "Serial No", field: "serialNo" },
+    { label: "Entity Name", field: "name" },
+    { label: "Referred On", field: "referredOn",
+      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
+     },
     {
       label: "Status",
-      field: "status",
+      field: "audit_status",
       render: (status) => (
         <span
           className={`font-bold ${
@@ -167,11 +112,11 @@ const Referrals = () => {
   return (
     <>
       <ReferralHeader title="My Referrals" onHandleClick={handleclick} showButton={showButton}/>
-      <div className="grid px-6 py-0  w-full h-full gap-0">
+      <div className="grid p-6  w-full h-full gap-6">
         <DataTable
           columns={columns}
-          data={referrals}
-          keyField="id"
+          data={referralRestaurantData}
+          keyField="restaurant_id"
           actions={actions}
           filters={filters}
           onApplyFilters={handleApply}

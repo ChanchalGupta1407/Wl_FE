@@ -1,0 +1,193 @@
+import { useRef, useState } from "react";
+import { FaCloudUploadAlt } from "react-icons/fa";
+import Select from "react-select";
+import { useAddAmenityDataMutation, useAddSpaceDataMutation } from "../../../services/AdminPortal/MasterData/apiMasterData";
+
+export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
+  const fileInputRef = useRef(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState(null);
+  const [addSpaceData] = useAddSpaceDataMutation();
+  const [addAmenity] = useAddAmenityDataMutation();
+
+  const handleBrowseFileClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setSelectedFile(URL.createObjectURL(file));
+
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", "restaurant-images");
+    data.append("cloud_name", "drwwaz5g9");
+
+    try {
+      const response = await fetch(
+        "https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
+        {
+          method: "POST",
+          body: data,
+        }
+      );
+      const result = await response.json();
+
+      if (response.ok) {
+        setUploadedImageUrl(result.secure_url);
+      } else {
+        console.error("Cloudinary upload failed", result);
+      }
+    } catch (error) {
+      console.error("Error uploading image to Cloudinary:", error);
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+  
+    if (uploadedImageUrl) {
+      formData.append("logo", uploadedImageUrl);
+    } else {
+      console.error("Image not uploaded. Please try again.");
+      return;
+    }
+  
+    const formValues = Object.fromEntries(formData.entries());
+  
+    try {
+      if (type === "amenityType") {
+        await addAmenity(formValues);
+        refetchAmenity();
+        
+      } else if (type === "spaceType") {
+        await addSpaceData(formValues); 
+      }
+      console.log(`${type} added successfully!`);
+    } catch (error) {
+      console.error(`Error adding ${type}:`, error);
+    }
+    onClose();
+  };
+  
+
+  const statusOptions = [
+    { value: "PENDING", label: "PENDING", color: "#FBBF24" },
+    { value: "ACCEPTED", label: "ACCEPTED", color: "#22C55E" },
+    { value: "REJECTED", label: "REJECTED", color: "#EF4444" },
+  ];
+
+  const customStyles = {
+    option: (provided, state) => ({
+      ...provided,
+      color: state.data.color,
+      backgroundColor: state.isFocused ? "#E5E7EB" : "#FFFFFF",
+    }),
+    control: (provided) => ({
+      ...provided,
+      backgroundColor: "#f1f2f5",
+      border: "1px solid rgb(75 85 99)",
+    }),
+    singleValue: (provided, state) => ({
+      ...provided,
+      color: state.data.color,
+    }),
+  };
+
+  return (
+    <form className="grid gap-6 text-lg p-4" onSubmit={handleSubmit}>
+      <h2 className="text-xl font-bold">Add New {type}</h2>
+
+      <div className="flex flex-col">
+        <label htmlFor="title" className="font-semibold">
+          TITLE
+        </label>
+        <input
+          id="title"
+          type="text"
+          name="title"
+          placeholder={`e.g. ${type} Title`}
+          className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+        />
+      </div>
+
+      <div className="flex flex-col">
+        <label htmlFor="description" className="font-semibold">
+          DESCRIPTION
+        </label>
+        <input
+          id="description"
+          type="text"
+          name="description"
+          placeholder={`e.g. ${type} Description`}
+          className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+        />
+      </div>
+
+      <div className="flex flex-col">
+        <label htmlFor="status" className="font-semibold">
+          STATUS
+        </label>
+        <Select
+          id="status"
+          name="status"
+          options={statusOptions}
+          styles={customStyles}
+          placeholder="Choose Status"
+          onChange={(selectedOption) => setStatus(selectedOption?.value)}
+        />
+      </div>
+
+      <div className="flex flex-col">
+        <label htmlFor="logo" className="font-semibold">
+          ADD IMAGE
+        </label>
+        <div className="border border-dashed border-gray-600 bg-gray-100 p-4 text-center relative">
+          <input
+            ref={fileInputRef}
+            id="logo"
+            type="file"
+            accept="image/png, image/jpeg, image/jpg"
+            name="logo"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <div className="flex flex-col items-center justify-center">
+            {!selectedFile ? (
+              <>
+                <FaCloudUploadAlt className="text-gray-500 text-5xl mb-2" />
+                <p className="text-gray-500">Choose a file or drag & drop it</p>
+              </>
+            ) : (
+              <img
+                src={selectedFile}
+                alt="Preview"
+                className="w-full h-32 object-cover border border-gray-300 rounded-md"
+              />
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={handleBrowseFileClick}
+            className="mt-4 px-4 py-2 button rounded-md"
+          >
+            Browse File
+          </button>
+        </div>
+      </div>
+
+      <div className="flex justify-center gap-4 mt-4">
+        <button type="button" className="px-4 py-2 bg-gray-500 text-white rounded-md" onClick={onClose}>
+          Cancel
+        </button>
+        <button type="submit" className="px-6 py-2 button rounded-lg">
+          Add
+        </button>
+      </div>
+    </form>
+  );
+}

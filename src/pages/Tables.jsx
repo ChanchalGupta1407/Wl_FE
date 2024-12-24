@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { TableDemo } from "../features/Restaurant Manager/Tables/MyTables";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import Header from "../components/Header";
 
 const Tables = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
@@ -15,10 +16,12 @@ const Tables = () => {
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
-      <div className="sticky top-0 z-20 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4 ">
-        <h2 className="text-3xl  text-black text-center font-bold pt-3 mb-4">
-          Table Management
-        </h2>
+      <div>
+        <Header
+          title="Table Management"
+          zIndex={20}
+          className="shadow-xl border-b-1s border-t-2 border-r-2"
+        />
       </div>
       <div className="">
         <div className="">

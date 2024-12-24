@@ -56,7 +56,7 @@ function Navbar({
       }`}
     >
       <img
-        className="h-[20vh] sm:h-[8vh] md:h-[13vh] lg:h-[14vh] xl:h-[16vh] 2xl:h-[24vh] md:ml-0 md:scale-150 mt-2"
+        className="h-[20vh] sm:h-[8vh] md:h-[13vh] lg:h-[14vh] xl:h-[16vh] 2xl:h-[24vh] md:ml-0 md:scale-150 mt-2 cursor-pointer"
         src={Logo}
         onClick={handleClickable}
         alt="Logo"
@@ -179,7 +179,7 @@ function Navbar({
         </a>
         {showReferralPartner && (
           <div
-            className="border-2  border-transparent font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
+            className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
             onClick={() => {
               handleClick();
               dispatch(addRole("referral_partner"));

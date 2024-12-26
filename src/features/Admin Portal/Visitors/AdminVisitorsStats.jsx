@@ -1,7 +1,6 @@
 import {
   CartesianGrid,
   Cell,
-  Label,
   Legend,
   Line,
   LineChart,
@@ -17,8 +16,6 @@ import {
   Bar,
 } from "recharts";
 import { GoDotFill } from "react-icons/go";
-
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useState } from "react";
 
 function AdminVisitorsStats() {
@@ -290,7 +287,7 @@ function AdminVisitorsStats() {
               </div>
             </div>
           </div>
-          <div className="grid grid-rows-[40%_58%] px-4 py-1 gap-y-6">
+          <div className="grid grid-rows-[40%_%] px-4 py-1 gap-y-6">
             <div className="bg-white rounded-md shadow-lg p-2 flex flex-col gap-4  border border-gray-300 hover:border-teal-300">
               <div className={title}>
                 <GoDotFill

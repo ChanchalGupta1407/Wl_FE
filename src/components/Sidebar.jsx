@@ -136,7 +136,7 @@ const Sidebar = ({ open, setOpen }) => {
       path: "/admin/restaurantAudits",
     },
     {
-      title: "Restaurants",
+      title: "Entities",
       icon: <IoRestaurant />,
       path: "/admin/restaurants",
     },

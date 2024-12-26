@@ -155,12 +155,12 @@ function Dashboard_UI() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="p-2 sm:p-8">
+        <div className="p-2 ">
           <div>
             <Header
               title="Welcome to Entity Dashboard"
               sticky={false}
-              className="text-2xl md:text-3xl lg:text-4xl font-extrabold "
+              className="text-2xl md:text-3xl lg:text-4xl font-extrabold  "
             />
           </div>
         </div>

@@ -69,7 +69,7 @@ function AdminPortalRestaurant() {
 
   return (
     <div className="w-full h-full min-h-screen">
-    <AdminPortalHeader title="Restaurant Management" />
+    <AdminPortalHeader title="Entity Management" />
     <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
         columns={columns}

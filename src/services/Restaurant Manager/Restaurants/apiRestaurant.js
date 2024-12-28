@@ -12,8 +12,8 @@ export const restaurantApi = createApi({
       query: (id) => `restaurant/${id}`,
     }),
     updateRestaurantDetails: builder.mutation({
-      query: (data) => ({
-        url: "restaurants",
+      query: (id, data) => ({
+        url: `restaurant/${id}`,
         method: "PUT",
         body: data,
       }),

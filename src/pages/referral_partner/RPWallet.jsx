@@ -1,145 +1,181 @@
-import React from "react";
+import React, { useState } from "react";
+import ReferralHeader from "../../components/ref partner/ReferralHeader";
+import Delete from "../../assets/delete.png";
+import edit from "../../assets/edit.webp";
+import arrow from "../../assets/arrow.svg";
+import down from "../../assets/down.png";
 
 const RefWallet = () => {
+  const [showBankName, setShowBankName] = useState(false);
+  const [showCardOptions, setShowCardOptions] = useState(false);
+  const showButton = false;
+
+  const bankNames = ["Bank Name", "Bank Name", "Bank Name", "Bank Name"];
+
   const transactions = [
     {
       id: 1,
-      restaurantName: "Entity Name",
-      date: "Date",
-      time: "Time",
+      restaurantName: "Restaurant Name",
+      dateTime: "DATE / TIME",
       amount: "Amount",
-      paymentMethod: "Payment method",
+      paymentMethod: "Payment Method",
       status: "COMPLETED",
-      statusColor: "text-green-500 hover:bg-green-500 hover:text-white",
-    },
-    {
-      id: 1,
-      restaurantName: "Entity Name",
-      date: "Date",
-      time: "Time",
-      amount: "Amount",
-      paymentMethod: "Payment method",
-      status: "DECLINED",
-      statusColor: "text-red-500 hover:bg-red-500 hover:text-white",
-    },
-    {
-      id: 1,
-      restaurantName: "Entity Name",
-      date: "Date",
-      time: "Time",
-      amount: "Amount",
-      paymentMethod: "Payment method",
-      status: "PENDING",
-      statusColor: "text-yellow-500 hover:bg-yellow-500 hover:text-white",
-    },
-  ];
-
-  const cards = [
-    {
-      id: 1,
-      src: "https://www.visa.co.in/dam/VCOM/regional/ap/india/global-elements/images/in-visa-gold-card-498x280.png",
-      alt: "Card 1",
+      statusColor: "bg-green-100 text-green-600",
     },
     {
       id: 2,
-      src: "https://www.visa.co.in/dam/VCOM/regional/ap/india/global-elements/images/in-visa-gold-card-498x280.png",
-      alt: "Card 2",
+      restaurantName: "Restaurant Name",
+      dateTime: "DATE / TIME",
+      amount: "Amount",
+      paymentMethod: "Payment Method",
+      status: "DECLINED",
+      statusColor: "bg-red-100 text-red-600",
     },
     {
       id: 3,
-      src: "https://www.visa.co.in/dam/VCOM/regional/ap/india/global-elements/images/in-visa-gold-card-498x280.png",
-      alt: "Card 3",
-    },
-    {
-      id: 4,
-      src: "https://www.visa.co.in/dam/VCOM/regional/ap/india/global-elements/images/in-visa-gold-card-498x280.png",
-      alt: "Card 4",
+      restaurantName: "Restaurant Name",
+      dateTime: "DATE / TIME",
+      amount: "Amount",
+      paymentMethod: "Payment Method",
+      status: "PENDING",
+      statusColor: "bg-yellow-100 text-yellow-600",
     },
   ];
 
   return (
-    <div className="p-4 md:p-8 flex justify-center">
-      <div className="max-w-6xl mx-auto w-full">
-        <div className="mb-4 md:text-left text-center">
-          <h1 className="text-xl md:text-2xl font-bold">USER NAME</h1>
-          <p className="text-gray-500 text-sm md:text-base">Wallet History</p>
+    <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
+        <div className="mb-2">
+          <ReferralHeader
+            title="Payment And Wallet Managment System"
+            showButton={showButton}
+          />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 background p-4 rounded-xl">
-          <div className="lg:col-span-3 bg-white p-4 rounded-lg shadow">
-            <div className="flex flex-col md:flex-row justify-between items-center md:items-center">
-              <h2 className="text-lg font-semibold mb-2 md:mb-2 ml-4">
-                My Cards
-              </h2>
-              <button className="mb-2 md:mb-2 px-4 py-2 bg-black text-white rounded-lg font-normal">
-                + Add Bank Details
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="lg:w-2/3 bg-white p-6 shadow-md rounded-lg">
+            <div className="flex justify-between items-center mb-6 gap-3">
+              <button
+                className="flex items-center gap-2 px-4 py-2 rounded-lg shadow-md bg-white text-black hover:bg-gray-50 transition"
+                onClick={() => setShowBankName(!showBankName)}
+              >
+                Add ➕
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-              {cards.map((card) => (
-                <img
-                  key={card.id}
-                  src={card.src}
-                  alt={card.alt}
-                  className="w-60 h-auto rounded-lg"
-                />
-              ))}
+            {showBankName && (
+              <div className="mb-6">
+                <h2 className="font-semibold mb-2">Bank Names</h2>
+                <div className="flex flex-wrap gap-4">
+                  {bankNames.map((bank, index) => (
+                    <div
+                      key={index}
+                      className="p-4 bg-gray-100 border border-gray-300 rounded-lg font-medium w-full sm:w-1/2 lg:w-1/3"
+                    >
+                      🏦 {bank}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mb-6">
+              <div className="flex justify-between items-center ">
+                <h2 className="font-semibold">💳 Card Details</h2>
+                <button
+                  className="text-sm text-blue-500 hover:underline"
+                  onClick={() => setShowCardOptions(!showCardOptions)}
+                >
+                  <img src={down} className="w-4 h-4  ml-4" alt="Expand Icon" />
+                </button>
+              </div>
+
+              {showCardOptions && (
+                <div className="flex flex-wrap gap-4 mt-4">
+                  <div className="p-3 bg-gray-100 border border-gray-300 rounded-lg font-mediumw-full sm:w-1/2 lg:w-1/3">
+                    👤 Card Holder Name
+                  </div>
+                  <div className="p-3 bg-gray-100 border border-gray-300 rounded-lg font-medium w-full sm:w-1/2 lg:w-1/3">
+                    🪪 Card Number
+                  </div>
+                  <div className="p-3 bg-gray-100 border border-gray-300 rounded-lg font-medium w-full sm:w-1/2 lg:w-1/3">
+                    ✅ Valid Thru
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-4 mt-4 justify-start">
+              <div className="flex">
+                <button className="flex items-center gap-2 border-2 border-black rounded-xl py-2 px-4 mb-2 sm:mb-0 hover:bg-gray-100 transition">
+                  <span>Delete</span>
+                  <img src={Delete} className="w-6 h-6" alt="Delete Icon" />
+                </button>
+              </div>
+              <div className="flex">
+                <button className="flex items-center gap-2 border-2 border-black rounded-xl py-2 px-4 mb-2 sm:mb-0 hover:bg-gray-100 transition">
+                  <span>Edit </span>
+                  <img src={edit} className="w-6 h-6" alt="edit Icon" />
+                </button>
+              </div>
             </div>
 
             <div className="mt-8 bg-white p-4 rounded-lg shadow">
-              <h2 className="text-lg font-semibold mb-4 md:text-left text-center">
-                Transaction History
+              <h2 className="text-xl font-semibold mb-4 flex items-center text-color">
+                <span>Transaction History </span>
+                <img
+                  src={arrow}
+                  className="w-6 h-6 bg-teal-500 ml-4"
+                  alt="arrow Icon"
+                />
               </h2>
               <div className="space-y-4">
                 {transactions.map((transaction) => (
                   <div
                     key={transaction.id}
-                    className="flex flex-wrap md:flex-nowrap justify-between items-center border-2 rounded-xl p-2 border-teal-600 bg-gray-100"
+                    className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-gray-50 border rounded-lg"
                   >
-                    <p className="w-full md:w-auto text-center md:text-left">
+                    <p className="w-full sm:w-auto">
                       {transaction.restaurantName}
                     </p>
-                    <p className="w-full md:w-auto text-center md:text-left">
-                      {transaction.date}
-                      <br />
-                      {transaction.time}
-                    </p>
-                    <p className="w-full md:w-auto text-center md:text-left">
-                      {transaction.amount}
-                    </p>
-                    <p className="w-full md:w-auto text-center md:text-left">
+                    <p className="w-full sm:w-auto">{transaction.dateTime}</p>
+                    <p className="w-full sm:w-auto">{transaction.amount}</p>
+                    <p className="w-full sm:w-auto">
                       {transaction.paymentMethod}
                     </p>
-                    <button
-                      className={`font-semibold bg-white border-2 rounded-xl p-2 w-full md:w-auto ${transaction.statusColor}`}
+                    <span
+                      className={`py-1 px-3 rounded-lg text-sm font-semibold ${transaction.statusColor}`}
                     >
                       {transaction.status}
-                    </button>
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg space-y-4">
-            <div className="border-2 border-teal-500 rounded-lg">
-              <h3 className="text-gray-500 text-sm p-14 bg-white rounded-lg text-center">
-                WALLET BALANCE
-              </h3>
+          <div className="w-full lg:w-1/3 flex flex-col gap-6 md:flex-row md:gap-4 justify-center lg:flex-col">
+            <div className="p-6 sidebar-background text-white rounded-lg shadow-md flex flex-col items-center">
+              <h2 className="text-lg md:text-xl font-semibold mb-4 md:mb-6">
+                WALLET
+              </h2>
+              <p className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">
+                ₹ 500
+              </p>
+              <button className="w-full md:w-40 py-2 bg-teal-400 hover:bg-teal-300 font-medium rounded-lg">
+                ADD MONEY
+              </button>
             </div>
-            <div className="border-2 border-teal-500 rounded-lg">
-              <h3 className="text-gray-500 text-sm p-14 bg-white rounded-lg text-center">
-                TOTAL EXPENSES
-              </h3>
-            </div>
-            <div className="border-2 border-teal-500 rounded-lg ">
-              <h3 className="text-gray-500 text-sm p-14 bg-white rounded-lg text-center">
-                REFERRAL EARNINGS
-              </h3>
-            </div>
-            <div className="border-2 border-teal-500 rounded-lg">
-              <h3 className="text-gray-500 text-sm h-64 w-68 bg-white rounded-lg text-center"></h3>
+
+            <div className="p-6 sidebar-background text-white rounded-lg shadow-md flex flex-col items-center">
+              <h2 className="text-lg md:text-xl font-semibold mb-4">COINS</h2>
+              <p className="text-3xl md:text-4xl font-bold mb-4">⭐500</p>
+              <p className="text-sm md:text-base mb-4 md:mb-6">
+                ENTITY ADDED 1
+              </p>
+              <button className="w-full md:w-40 py-2 bg-teal-400 hover:bg-teal-300 font-medium rounded-lg">
+                REDEEM
+              </button>
             </div>
           </div>
         </div>

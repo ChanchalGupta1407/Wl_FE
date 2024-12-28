@@ -72,7 +72,6 @@ const AmenitiesManagement = () => {
       amenities: amenitiesIds,
     };
 
-    console.log(body);
 
     const localStorageData = JSON.parse(
       window.localStorage.getItem("User_Data")
@@ -81,9 +80,11 @@ const AmenitiesManagement = () => {
     const restaurantID = localStorageData.restaurant_id;
     console.log("restaurantID", restaurantID);
 
+    console.log("body before api call", JSON.stringify(body));
+
 
     // update in mongo
-    updateRestaurantDetails(restaurantID, body);
+    updateRestaurantDetails({ restaurantID, body });
 
     // update localstorage
     localStorageData.amenities = selectedAmenities;

@@ -74,10 +74,11 @@ const SpacesManagement = () => {
 
     const restaurantID = localStorageData.restaurant_id;
     console.log("restaurantID", restaurantID);
+    console.log("body before api call", body);
 
 
     // update in mongo
-    updateRestaurantDetails(restaurantID, body);
+    updateRestaurantDetails({ restaurantID, body });
 
     // update localstorage
     localStorageData.spacetypes = selectedSpaces;

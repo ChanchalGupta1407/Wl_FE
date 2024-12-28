@@ -12,11 +12,15 @@ export const restaurantApi = createApi({
       query: (id) => `restaurant/${id}`,
     }),
     updateRestaurantDetails: builder.mutation({
-      query: (id, data) => ({
-        url: `restaurant/${id}`,
-        method: "PUT",
-        body: data,
-      }),
+      query: ( {restaurantID, body} ) => {
+        console.log("Updating restaurant details with ID:", restaurantID);
+        console.log("Data:", body);
+        return {
+          url: `restaurant/${restaurantID}`,
+          method: "PUT",
+          body
+        };
+      },
     }),
     addEntity: builder.mutation({
       query: (formData) => ({

@@ -2,12 +2,83 @@ import { useEffect, useState } from "react";
 import PricingCard from "../../components/ref partner/PricingCard";
 import { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } from "../../services/ReferralPartner/Subscriptions/apiSubscription";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import { useCheckoutMutation, useGetKeyQuery } from "../../services/Payment/apiPayment";
 
 const RefSubscription = () => {
     const [selectedPlan, setSelectedPlan] = useState(null);
     const { data: plans } = useGetAllSubscriptionsQuery();
     const [optPlan] = useSelectSubscriptionMutation();
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const currentUserObj = JSON.parse(localStorage.getItem("User_Data"));
+    const currentUser = currentUserObj.data.user;
+
+    async function getKey() {
+        try {
+            const response = await fetch('https://restaurant-be.workleisure.in/api/getkey');
+            const data = await response.json();
+            return data.key;
+        } catch (error) {
+            console.error('Error fetching key:', error);
+            throw error;
+        }
+    }
+
+    async function checkout(amount) {
+        try {
+            const response = await fetch('https://restaurant-be.workleisure.in/api/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount })
+            });
+
+            const data = await response.json();
+            return data.order;
+        } catch (error) {
+            console.error('Error during checkout:', error);
+            throw error;
+        }
+    }
+
+
+    const checkoutHandler = async (amount, description) => {
+
+        // console.log(description, amount)
+        try {
+            const key = await getKey();
+
+            const order = await checkout(amount);
+
+            const options = {
+                key,
+                amount: order.amount,
+                currency: "INR",
+                name: "Workleisure",
+                description: description,
+                image: "https://workleisure.in/assets/Logo-z4eEEvHP.png",
+                order_id: order.id,
+                callback_url: "https://restaurant-be.workleisure.in/api/paymentverification",
+                prefill: {
+                    name: currentUser.name,
+                    email: currentUser.email,
+                    contact: currentUser.contact_no
+                },
+                notes: {
+                    "address": "Razorpay Corporate Office"
+                },
+                theme: {
+                    "color": "#36B6AA"
+                }
+            };
+            const razor = new window.Razorpay(options);
+            razor.open();
+        } catch (err) {
+            window.alert("Some error occured while creating your order !");
+            console.log(err);
+        }
+    }
+
 
     const closeConfirmationModel = () => {
         setConfirmOpen(false);
@@ -21,8 +92,15 @@ const RefSubscription = () => {
         openConfirmationModel();
     }
 
-    const handleConfirm = () => {
-        optPlan(selectedPlan);
+    const handleConfirm = async (plan) => {
+        // console.log(plan);
+        // optPlan(selectedPlan);
+
+        const paymentStatus = await checkoutHandler(plan.price, `Referral Partner Subscription Plan - ${plan.planName}`);
+        if (paymentStatus && paymentStatus.success) {
+            "Payment Successfull";
+            optPlan(plan._id);
+        }
         closeConfirmationModel();
     }
 
@@ -39,7 +117,7 @@ const RefSubscription = () => {
                     </div>
                 </div>
                 <div className="md:-mt-6 md:mb-8 w-full md:w-auto flex justify-center">
-                <img src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Sub.jpeg" alt="WorkLeisure" className="w-full md:w-[800px] h-auto" />
+                    <img src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Sub.jpeg" alt="WorkLeisure" className="w-full md:w-[800px] h-auto" />
                 </div>
 
             </div>
@@ -48,14 +126,14 @@ const RefSubscription = () => {
                     <PricingCard
                         key={plan._id}
                         plan={plan}
-                        isSelected={selectedPlan === plan._id}
-                        onSelect={() => setSelectedPlan(plan._id)}
+                        isSelected={selectedPlan && selectedPlan._id === plan._id}
+                        onSelect={() => setSelectedPlan(plan)}
                         confirm={handleClick}
 
                     />
                 ))}
             </div>
-            {confirmOpen && <ConfirmationModal isOpen={confirmOpen} onClose={closeConfirmationModel} onConfirm={handleConfirm} text={"Are your sure you want to update your existing subscription plan?"} />}
+            {confirmOpen && <ConfirmationModal isOpen={confirmOpen} onClose={closeConfirmationModel} onConfirm={() => handleConfirm(selectedPlan)} text={"Are your sure you want to update your existing subscription plan?"} />}
 
         </div>
     );

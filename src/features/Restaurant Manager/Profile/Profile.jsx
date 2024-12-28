@@ -206,7 +206,7 @@ const Profile = () => {
         if (isSuccess) {
           refetch();
           toast.success("Your changes have been updated!", {
-            position: "bottom-center",
+            position: "top-right",
             autoClose: 5000,
             closeOnClick: true,
             pauseOnHover: true,
@@ -228,7 +228,7 @@ const Profile = () => {
           }
         } else if (isError) {
           toast.error("Failed to update changes. Please try again later.", {
-            position: "bottom-center",
+            position: "top-right",
             autoClose: 5000,
             closeOnClick: true,
             pauseOnHover: true,
@@ -237,7 +237,7 @@ const Profile = () => {
         }
       } catch (error) {
         toast.error("An unexpected error occurred. Please try again.", {
-          position: "bottom-center",
+          position: "top-right",
           autoClose: 5000,
           closeOnClick: true,
           pauseOnHover: true,

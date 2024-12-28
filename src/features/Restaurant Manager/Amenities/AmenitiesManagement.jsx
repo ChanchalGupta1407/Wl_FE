@@ -25,7 +25,8 @@ const AmenitiesManagement = () => {
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
   const { data: masterData, error, isLoading } = useGetAmenityMasterDataQuery();
   const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
-  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+  const [updateRestaurantDetails, { isSuccess, isError }] =
+    useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
     if (!restaurantDetails || !window.localStorage.getItem("auth")) {
@@ -82,15 +83,36 @@ const AmenitiesManagement = () => {
     localStorageData.amenities = selectedAmenities;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
-    if (restaurantDetails?.owner?.isNewUser) {
-      navigate("/restaurant_manager/space");
-    } else {
+    if (isSuccess) {
       toast.success("Your changes have been updated!", {
+        position: "top-right",
+        autoClose: 5000,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
         style: {
           whiteSpace: "nowrap",
           overflow: "hidden",
           textOverflow: "ellipsis",
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 5px",
         },
+      });
+      if (restaurantDetails?.owner?.isNewUser) {
+        navigate("/restaurant_manager/space");
+      }
+    }
+
+    if (isError) {
+      toast.error("Failed to update changes. Please try again later.", {
+        position: "top-right",
+        autoClose: 5000,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
       });
     }
   };

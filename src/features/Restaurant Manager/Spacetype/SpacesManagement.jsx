@@ -24,7 +24,8 @@ const SpacesManagement = () => {
   const { data: masterData, error, isLoading } = useGetSpaceMasterDataQuery();
   const [selectedSpaces, setSelectedSpaces] = useState(spacesInStore);
 
-  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+  const [updateRestaurantDetails, { isSuccess, isError }] =
+    useUpdateRestaurantDetailsMutation();
 
   useEffect(() => {
     if (!restaurantDetails || !window.localStorage.getItem("auth")) {
@@ -78,26 +79,39 @@ const SpacesManagement = () => {
     localStorageData.spacetypes = selectedSpaces;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 
-    if (restaurantDetails?.owner?.isNewUser) {
+    if (isSuccess) {
       toast.success("Your changes have been updated!", {
-        position: "bottom-center",
+        position: "top-right",
         autoClose: 5000,
-        hideProgressBar: true,
         closeOnClick: true,
         pauseOnHover: true,
         draggable: true,
-      });
-
-      setTimeout(() => {
-        navigate("/restaurant_manager/tableManagement");
-      }, 4000);
-    } else {
-      toast.success("Your changes have been updated!", {
         style: {
           whiteSpace: "nowrap",
           overflow: "hidden",
           textOverflow: "ellipsis",
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 5px",
         },
+      });
+
+      if (restaurantDetails?.owner?.isNewUser) {
+        setTimeout(() => {
+          navigate("/restaurant_manager/tableManagement");
+        }, 4000);
+      }
+    }
+
+    if (isError) {
+      toast.error("Failed to update spaces. Please try again later.", {
+        position: "top-right",
+        autoClose: 5000,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
       });
     }
   };

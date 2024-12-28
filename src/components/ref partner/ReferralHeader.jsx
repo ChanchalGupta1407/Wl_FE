@@ -1,6 +1,6 @@
 import { Divider, IconButton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import UserAvatar from "../UserAvatar";
 import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
 import CurrentUserProfile from "../../pages/CurrentUserProfile";
@@ -12,6 +12,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
   const currentUserDataName =
     currentuser && currentuser.data ? currentuser.data.user : {};
   const { name } = currentUserDataName;
+
+  useEffect(() => {
+    if (currentuser) {
+      window.localStorage.setItem("User_Data", JSON.stringify(currentuser)); // save in local storage
+    }
+  }, [currentuser]);
 
   return (
     <header>
@@ -31,7 +37,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
         </h1>
         <div className="flex gap-1">
           <div className="cursor-pointer"
-          onClick={()=> setIsOpenModal((show)=> !show)}
+            onClick={() => setIsOpenModal((show) => !show)}
           >
             <UserAvatar fullName={name} />
           </div>
@@ -40,7 +46,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
               <NotificationsIcon />
             </IconButton>
           </div>
-          {isOpenModal && <Modal onClose={()=> setIsOpenModal(false)}><CurrentUserProfile onClose={()=> setIsOpenModal(false)}/></Modal>}
+          {isOpenModal && <Modal onClose={() => setIsOpenModal(false)}><CurrentUserProfile onClose={() => setIsOpenModal(false)} /></Modal>}
         </div>
       </div>
       <Divider />

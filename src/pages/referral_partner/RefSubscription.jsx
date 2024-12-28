@@ -3,6 +3,7 @@ import PricingCard from "../../components/ref partner/PricingCard";
 import { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } from "../../services/ReferralPartner/Subscriptions/apiSubscription";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import { useCheckoutMutation, useGetKeyQuery } from "../../services/Payment/apiPayment";
+import { useNavigate } from "react-router-dom";
 
 const RefSubscription = () => {
     const [selectedPlan, setSelectedPlan] = useState(null);
@@ -11,6 +12,7 @@ const RefSubscription = () => {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const currentUserObj = JSON.parse(localStorage.getItem("User_Data"));
     const currentUser = currentUserObj.data.user;
+    const navigate = useNavigate();
 
     async function getKey() {
         try {
@@ -41,6 +43,41 @@ const RefSubscription = () => {
         }
     }
 
+    const paymentVerification = async (razorpay_payment_id, razorpay_order_id, razorpay_signature) => {
+
+        try {
+            const response = await fetch('https://restaurant-be.workleisure.in/api/paymentverification', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ razorpay_payment_id, razorpay_order_id, razorpay_signature })
+            });
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error during payment verification:', error);
+            throw error;
+        }
+    }
+
+    const handlerFunc = async (response) => {
+        // alert(response.razorpay_payment_id);
+        // alert(response.razorpay_order_id);
+        // alert(response.razorpay_signature)
+        // console.log(response);
+        const result = await paymentVerification(response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature);
+
+        console.log(result);
+
+        if (result && result.success) {
+            window.location.href = `https://workleisure.in/payment_success?reference=${result.payment_id}`;
+        } else {
+            window.alert("Some error occured while processing your payment !");
+            navigate('/referral_partner/dashboard');
+        }
+    };
 
     const checkoutHandler = async (amount, description) => {
 
@@ -59,6 +96,7 @@ const RefSubscription = () => {
                 image: "https://workleisure.in/assets/Logo-z4eEEvHP.png",
                 order_id: order.id,
                 callback_url: "https://restaurant-be.workleisure.in/api/paymentverification",
+                handler: handlerFunc,
                 prefill: {
                     name: currentUser.name,
                     email: currentUser.email,

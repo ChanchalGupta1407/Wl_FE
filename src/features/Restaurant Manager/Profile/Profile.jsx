@@ -23,7 +23,8 @@ const Profile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+  const [updateRestaurantDetails, { isSuccess, isError }] =
+    useUpdateRestaurantDetailsMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -200,35 +201,48 @@ const Profile = () => {
         contact_no: restaurantStoreData.contact_no,
       };
 
-      const response = await updateRestaurantDetails(body);
-      if (response?.error?.status >= 400) {
-        console.log(
-          "Some error occurred. Response from server: ",
-          JSON.stringify(response)
-        );
-      } else {
-        refetch();
-        toast.success("Your changes have been updated!", {
-          position: "bottom-center",
+      try {
+        await updateRestaurantDetails(body);
+        if (isSuccess) {
+          refetch();
+          toast.success("Your changes have been updated!", {
+            position: "top-right",
+            autoClose: 5000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            style: {
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 5px",
+            },
+          });
+
+          if (restaurantStoreData?.owner?.isNewUser) {
+            navigate("/restaurant_manager/amenity");
+          }
+        } else if (isError) {
+          toast.error("Failed to update changes. Please try again later.", {
+            position: "top-right",
+            autoClose: 5000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+          });
+        }
+      } catch (error) {
+        toast.error("An unexpected error occurred. Please try again.", {
+          position: "top-right",
           autoClose: 5000,
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
-          style: {
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "0 5px",
-          },
         });
-
-        if (restaurantStoreData?.owner?.isNewUser) {
-          navigate("/restaurant_manager/amenity");
-        }
       }
     } else {
       setErrorVibrate(true);
@@ -486,4 +500,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default Profile;

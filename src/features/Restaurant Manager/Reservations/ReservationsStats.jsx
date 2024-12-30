@@ -115,12 +115,9 @@ const ReservationsStats = ({
           See All Reservations &gt;
         </div>
         <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
-          {/* <div className="lg:flex lg:justify-evenly"> */}
           <div className=" flex justify-center mx-2 md:mt-8">
             <BasicDatePicker date={visiting_date} setDate={handleSetDate} />
           </div>
-          {/* </div> */}
-
           <div className="lg:flex lg:justify-evenly">
             <div className="flex justify-center mx-2">
               <HourPicker
@@ -137,7 +134,6 @@ const ReservationsStats = ({
               />
             </div>
           </div>
-
           <div className="lg:flex lg:justify-evenly ">
             <div className="mx-2 flex justify-center">
               <button

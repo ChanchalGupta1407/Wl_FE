@@ -37,7 +37,7 @@ export const register = createAsyncThunk("auth/register", async (registrationDat
     const response = await axios.post("auth/register", registrationData);
     return response?.data;
   } catch (error) {
-    return thunkAPI.rejectWithValue(error);
+    return thunkAPI.rejectWithValue(error.response.data);
   }
 });
 
@@ -74,7 +74,14 @@ const authSlice = createSlice({
         // state.token = {};
         // state.isAuthenticated = {};
     },
-    resetState: () => initialState,
+    resetState: (state) => {
+    state.user = null;
+    state.token = null;
+    state.isAuthenticated = false;
+    state.loading = false; // Reset loading
+    state.error = null; // Reset error
+    clearAuthFromLocalStorage();
+  },
   },
   extraReducers: (builder) => {
     builder
@@ -97,9 +104,9 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(register.pending, (state) => {
+      .addCase(register.pending, (state, action) => {
         state.loading = true;
-        state.error = null;
+        state.error = action.payload;
       })
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;

@@ -104,7 +104,7 @@ function AdminPortalDashboard() {
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">{total_restaurants_onboarded}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Total Restaurants Onboarded
+                Total Entities Onboarded
               </h3>
             </div>
           </div>
@@ -115,7 +115,7 @@ function AdminPortalDashboard() {
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">{active_restaurants}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Active Restaurants
+                Active Entities
               </h3>
             </div>
           </div>
@@ -126,7 +126,7 @@ function AdminPortalDashboard() {
             <div className="w-full text-center">
               <p className="text-3xl font-bold text-gray-800">{deactive_restaurants}</p>
               <h3 className="text-sm font-bold text-gray-600">
-                Deactive Restaurants
+                Deactive Entities
               </h3>
             </div>
           </div>
@@ -203,7 +203,7 @@ function AdminPortalDashboard() {
           {/* Pie Chart - Active vs Deactive Restaurants */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Active vs Deactive Restaurants
+              Active vs Deactive Entities
             </h3>
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>

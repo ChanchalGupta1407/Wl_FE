@@ -45,6 +45,7 @@ import RefHome from "./pages/referral_partner/RPHome"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
+import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 
 
@@ -178,6 +179,7 @@ const router = createBrowserRouter([
       { path: "restaurants", element: <AdminPortalRestaurant /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
+      { path: "reservations", element: <AdminReservations /> }
     ],
   },
   {

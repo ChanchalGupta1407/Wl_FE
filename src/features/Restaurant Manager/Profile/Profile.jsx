@@ -195,8 +195,14 @@ const Profile = () => {
         contact_no: restaurantStoreData.contact_no,
       };
 
+
       try {
-        await updateRestaurantDetails(body);
+        const localStorageData = JSON.parse(
+          window.localStorage.getItem("User_Data")
+        );
+
+        const restaurantID = localStorageData.restaurant_id;
+        await updateRestaurantDetails({ restaurantID, body });
         if (isSuccess) {
           refetch();
           toast.success("Your changes have been updated!", {
@@ -329,9 +335,8 @@ const Profile = () => {
                   />
                   {restaurantData.emailError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.emailError}
                     </p>
@@ -384,9 +389,8 @@ const Profile = () => {
                   />
                   {restaurantData.contactError && (
                     <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${
-                        errorVibrate ? "animate-vibrate" : ""
-                      }`}
+                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
+                        }`}
                     >
                       {restaurantData.contactError}
                     </p>
@@ -477,4 +481,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default Profile;

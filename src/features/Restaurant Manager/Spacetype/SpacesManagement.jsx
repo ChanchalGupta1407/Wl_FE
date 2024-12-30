@@ -69,13 +69,19 @@ const SpacesManagement = () => {
       spacetypes: spaceIds,
       isNewUser: false,
     };
-    // update in mongo
-    updateRestaurantDetails(body);
-
-    // update localstorage
     const localStorageData = JSON.parse(
       window.localStorage.getItem("User_Data")
     );
+
+    const restaurantID = localStorageData.restaurant_id;
+    console.log("restaurantID", restaurantID);
+    console.log("body before api call", body);
+
+
+    // update in mongo
+    updateRestaurantDetails({ restaurantID, body });
+
+    // update localstorage
     localStorageData.spacetypes = selectedSpaces;
     window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
 

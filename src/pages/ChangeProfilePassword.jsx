@@ -36,7 +36,7 @@ const ChangeProfilePassword = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen sidebar-background">
+    <div className="flex items-center justify-center min-h-screen sidebar-background px-4 sm:px-6 lg:px-8">
       <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
         <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">
           Change Password

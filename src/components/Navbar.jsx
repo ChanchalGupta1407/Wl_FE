@@ -10,6 +10,8 @@ function Navbar({
   showAboutUs = true,
   showContactUs = true,
   showReferralPartner = true,
+  showSignIn = true,
+  showSignINRP = false,
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -56,7 +58,14 @@ function Navbar({
       }`}
     >
       <img
-        className="h-[20vh] sm:h-[8vh] md:h-[13vh] lg:h-[14vh] xl:h-[16vh] 2xl:h-[24vh] md:ml-0 md:scale-150 mt-2 cursor-pointer"
+        className="
+          w-[20vw] sm:w-[30vw] md:w-[8vw] lg:w-[6vw] xl:w-[6vw] 2xl:w-[10vw]
+          h-auto
+          mt-2
+          cursor-pointer
+          md:ml-0
+          md:scale-150
+        "
         src={Logo}
         onClick={handleClickable}
         alt="Logo"
@@ -105,20 +114,51 @@ function Navbar({
               Contact Us
             </a>
           )}
-          <a
-            rel="noopener noreferrer"
-            className={`font-bold text-lg p-2 ${
-              activeNavItem === "signin" ? "text-color" : "text-white"
-            }`}
-            onClick={() => {
-              handleNavItemClick("signin");
-              dispatch(addRole("restaurant_manager"));
-              window.localStorage.setItem("role", "restaurant_manager");
-              navigate("/signin");
-            }}
-          >
-            Sign In
-          </a>
+          {showSignIn && (
+            <a
+              rel="noopener noreferrer"
+              className={`font-bold text-lg p-2 ${
+                activeNavItem === "signin" ? "text-color" : "text-white"
+              }`}
+              onClick={() => {
+                handleNavItemClick("signin");
+                dispatch(addRole("restaurant_manager"));
+                if (
+                  window.localStorage.getItem("role") === "referral_partner"
+                ) {
+                  window.localStorage.setItem("role", "referral_partner");
+                } else {
+                  window.localStorage.setItem("role", "restaurant_manager");
+                }
+                navigate("/signin");
+              }}
+            >
+              Sign In
+            </a>
+          )}
+          {showSignINRP && (
+            <a
+              rel="noopener noreferrer"
+              className={`font-bold text-lg p-2 ${
+                activeNavItem === "signin" ? "text-color" : "text-white"
+              }`}
+              onClick={() => {
+                handleNavItemClick("signin");
+                dispatch(addRole("referral_partner"));
+                if (
+                  window.localStorage.getItem("role") === "referral_partner"
+                ) {
+                  window.localStorage.setItem("role", "referral_partner");
+                } else {
+                  window.localStorage.setItem("role", "referral_partner");
+                }
+                navigate("/signin");
+              }}
+            >
+              Sign In
+            </a>
+          )}
+
           {showReferralPartner && (
             <div
               className="border-2  border-transparent hover:border-neon-blue hover:shadow-teal-400 cursor-pointer p-2"
@@ -166,17 +206,33 @@ function Navbar({
             CONTACT US
           </a>
         )}
-        <a
-          rel="noopener noreferrer"
-          className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
-          onClick={() => {
-            dispatch(addRole("restaurant_manager"));
-            window.localStorage.setItem("role", "restaurant_manager");
-            navigate("/signin");
-          }}
-        >
-          SIGN IN
-        </a>
+        {showSignIn && (
+          <a
+            rel="noopener noreferrer"
+            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
+            onClick={() => {
+              dispatch(addRole("restaurant_manager"));
+              window.localStorage.setItem("role", "restaurant_manager");
+              navigate("/signin");
+            }}
+          >
+            SIGN IN
+          </a>
+        )}
+        {showSignINRP && (
+          <a
+            rel="noopener noreferrer"
+            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
+            onClick={() => {
+              dispatch(addRole("referral_partner"));
+              window.localStorage.setItem("role", "referral_partner");
+              navigate("/signin");
+            }}
+          >
+            SIGN IN
+          </a>
+        )}
+
         {showReferralPartner && (
           <div
             className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"

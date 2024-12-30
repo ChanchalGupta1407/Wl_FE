@@ -36,6 +36,8 @@ const RefHome = () => {
         showContactUs={false}
         showReferralPartner={false}
         showHome={true}
+        showSignIn={false}
+        showSignINRP={true}
       />
 
       <div className="sidebar-background text-white py-8 px-4 md:px-8">

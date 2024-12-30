@@ -49,7 +49,14 @@ const Register = () => {
   }, [formData]);
 
   const handleClick = () => {
-    navigate("/");
+    const role = window.localStorage.getItem("role") || "";
+    if (role === "referral_partner") {
+      navigate("/referralPartnerHome");
+    } else if (role === "restaurant_manager") {
+      navigate("/");
+    } else {
+      navigate("/");
+    }
   };
   const role = useSelector((store) => store?.auth?.user?.role);
 
@@ -168,7 +175,6 @@ const Register = () => {
     }
   };
 
-
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
       if (role === "restaurant_manager") {
@@ -239,10 +245,11 @@ const Register = () => {
               name="password"
               value={formData.password}
               onChange={handlePasswordChange}
-              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                : "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                }`}
+              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
+                passwordError
+                  ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                  : "border-gray-300 focus:ring-2 focus:ring-teal-500"
+              }`}
               required
             />
             {passwordError && (
@@ -256,11 +263,11 @@ const Register = () => {
                   htmlFor="restaurant_name"
                   className="block text-m font-bold"
                 >
-                  Restaurant Name
+                  Entity Name
                 </label>
                 <input
                   type="text"
-                  placeholder="Restaurant Name"
+                  placeholder="Entity Name"
                   name="restaurant_name"
                   value={formData.restaurant_name}
                   onChange={onChange}

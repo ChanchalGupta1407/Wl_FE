@@ -46,6 +46,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
 import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
+import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 
 
 
@@ -109,6 +110,10 @@ const router = createBrowserRouter([
     element: <TermsConditions />
   },
   {
+    path: "payment_success",
+    element: <PaymentSuccess />
+  },
+  {
     path: "/restaurant_manager",
     element: <RestaurantManagerLayout />,
     errorElement: <ErrorPage />,
@@ -158,6 +163,7 @@ const router = createBrowserRouter([
         path: "Audit",
         element: <Audit />,
       },
+
     ],
   },
 

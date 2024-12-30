@@ -18,7 +18,7 @@ const Footer = () => {
             <h3 className="text-xl font-semibold mb-9 border-b-2 border-white pb-2 text-center">
               About Us
             </h3>
-            <p className="text-base font-serif tracking-normal leading-relaxed ml-1 text-white mb-9 text-left">
+            <p className="text-base font-Montserrat, sans-serif tracking-normal leading-relaxed ml-1 text-white mb-9 text-left">
               WorkLeisure combines productivity and relaxation in one seamless
               experience. Redefine work-life balance with spaces designed for
               focus and comfort.
@@ -59,7 +59,7 @@ const Footer = () => {
               <AiOutlineMail size={20} className="mr-2" />
               <a
                 href="mailto:info@workleisure.in"
-                className="underline font-serif text-lg"
+                className="underline font-Montserrat, sans-serif text-lg"
               >
                 info@workleisure.in
               </a>
@@ -68,7 +68,7 @@ const Footer = () => {
             {/* Address Section */}
             <address className="not-italic text-center text-white hover:text-black transition-colors">
               <IoLocationOutline size={20} className="mr-2 inline-block" />
-              <span className="font-serif text-base">
+              <span className="font-Montserrat, sans-serif text-base">
                 Bhamashah Techno Hub, Sansthan Path,
                 <br />
                 Jhalana Gram, Malviya Nagar,
@@ -148,7 +148,7 @@ const Footer = () => {
 
         </div>
 
-        <p className="text-lg font-serif ">
+        <p className="text-lg font-Montserrat, sans-serif ">
           &copy; 2024 - Deotech Solutions Pvt. Ltd. All Rights Reserved
         </p>
       </div>

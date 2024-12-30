@@ -30,7 +30,7 @@ const RefHome = () => {
   ];
 
   return (
-    <div className="">
+    <div>
       <Navbar
         showAboutUs={false}
         showContactUs={false}
@@ -71,7 +71,7 @@ const RefHome = () => {
             </div>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button className=" bg-white text-center lg:text-center text-color px-8 py-2 rounded-md font-semibold hover:bg-teal-300 hover:text-white mt-10">
+                <button className=" bg-white text-center lg:text-center text-color px-8 py-2 rounded-md font-semibold hover:bg-teal-400 hover:text-white mt-10">
                   Register Now
                 </button>
               </Link>

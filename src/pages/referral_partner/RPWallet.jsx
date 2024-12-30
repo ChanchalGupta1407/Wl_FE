@@ -8,6 +8,7 @@ import down from "../../assets/down.png";
 const RefWallet = () => {
   const [showBankName, setShowBankName] = useState(false);
   const [showCardOptions, setShowCardOptions] = useState(false);
+  const [showTransactionHistory, setShowTransactionHistory] = useState(true);
   const showButton = false;
 
   const bankNames = ["Bank Name", "Bank Name", "Bank Name", "Bank Name"];
@@ -121,7 +122,12 @@ const RefWallet = () => {
             </div>
 
             <div className="mt-8 bg-white p-4 rounded-lg shadow">
-              <h2 className="text-xl font-semibold mb-4 flex items-center text-color">
+              <h2
+                className="text-xl font-semibold mb-4 flex items-center text-color  cursor-pointer"
+                onClick={() =>
+                  setShowTransactionHistory(!showTransactionHistory)
+                }
+              >
                 <span>Transaction History </span>
                 <img
                   src={arrow}
@@ -129,28 +135,30 @@ const RefWallet = () => {
                   alt="arrow Icon"
                 />
               </h2>
-              <div className="space-y-4">
-                {transactions.map((transaction) => (
-                  <div
-                    key={transaction.id}
-                    className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-gray-50 border rounded-lg"
-                  >
-                    <p className="w-full sm:w-auto">
-                      {transaction.restaurantName}
-                    </p>
-                    <p className="w-full sm:w-auto">{transaction.dateTime}</p>
-                    <p className="w-full sm:w-auto">{transaction.amount}</p>
-                    <p className="w-full sm:w-auto">
-                      {transaction.paymentMethod}
-                    </p>
-                    <span
-                      className={`py-1 px-3 rounded-lg text-sm font-semibold ${transaction.statusColor}`}
+              {showTransactionHistory && (
+                <div className="space-y-4">
+                  {transactions.map((transaction) => (
+                    <div
+                      key={transaction.id}
+                      className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-gray-50 border rounded-lg"
                     >
-                      {transaction.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                      <p className="w-full sm:w-auto">
+                        {transaction.restaurantName}
+                      </p>
+                      <p className="w-full sm:w-auto">{transaction.dateTime}</p>
+                      <p className="w-full sm:w-auto">{transaction.amount}</p>
+                      <p className="w-full sm:w-auto">
+                        {transaction.paymentMethod}
+                      </p>
+                      <span
+                        className={`py-1 px-3 rounded-lg text-sm font-semibold ${transaction.statusColor}`}
+                      >
+                        {transaction.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

@@ -17,7 +17,14 @@ const SignIn = () => {
   const role = useSelector((store) => store?.auth?.user?.role);
 
   const handleClick = () => {
-    navigate("/");
+    const role = window.localStorage.getItem("role") || "";
+    if (role === "referral_partner") {
+      navigate("/referralPartnerHome");
+    } else if (role === "restaurant_manager") {
+      navigate("/");
+    } else {
+      navigate("/");
+    }
   };
 
   const onHandleClick = () => {

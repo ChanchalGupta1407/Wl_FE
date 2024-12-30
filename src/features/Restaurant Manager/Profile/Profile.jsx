@@ -16,7 +16,6 @@ import {
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import { ArrowDropDownCircleOutlined } from "@mui/icons-material";
 import Header from "../../../components/Header";
 
 const Profile = () => {
@@ -30,7 +29,6 @@ const Profile = () => {
   const [fileName, setFileName] = useState("");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
@@ -102,10 +100,6 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-  };
-
-  const toggleMenu = () => {
-    setIsChangePasswordVisible(!isChangePasswordVisible);
   };
 
   const handleNameChange = (e) => {
@@ -287,28 +281,11 @@ const Profile = () => {
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-4 ">
-          <div className="flex-1 flex justify-center">
+          <div className="">
             <Header
               title="Your Profile"
-              className="font-extrabold text-3xl md:text-4xl"
+              className="font-extrabold text-3xl md:text-4xl "
             />
-          </div>
-          <div className="flex justify-end">
-            <button
-              onClick={toggleMenu}
-              className="text-3xl text-color mb-4 mr-2"
-            >
-              <ArrowDropDownCircleOutlined fontSize="large" className="" />{" "}
-              {/* Hamburger icon */}
-            </button>
-            {isChangePasswordVisible && (
-              <button
-                onClick={() => navigate("/change-profile-password")}
-                className="m-2 p-2 button text-white rounded-md shadow-md mb-4"
-              >
-                Change Profile Password
-              </button>
-            )}
           </div>
 
           {noImages && <ProfileImageBg togglePopup={togglePopup} />}

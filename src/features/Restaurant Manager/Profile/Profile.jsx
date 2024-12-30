@@ -16,20 +16,19 @@ import {
   useUpdateRestaurantDetailsMutation,
 } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import { ArrowDropDownCircleOutlined } from "@mui/icons-material";
 import Header from "../../../components/Header";
 
 const Profile = () => {
   const restaurantStoreData = useSelector((store) => store.restaurantData.user);
   const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateRestaurantDetails] = useUpdateRestaurantDetailsMutation();
+  const [updateRestaurantDetails, { isSuccess, isError }] =
+    useUpdateRestaurantDetailsMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
@@ -101,10 +100,6 @@ const Profile = () => {
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
-  };
-
-  const toggleMenu = () => {
-    setIsChangePasswordVisible(!isChangePasswordVisible);
   };
 
   const handleNameChange = (e) => {
@@ -200,41 +195,54 @@ const Profile = () => {
         contact_no: restaurantStoreData.contact_no,
       };
 
-      const localStorageData = JSON.parse(
-        window.localStorage.getItem("User_Data")
-      );
 
-      const restaurantID = localStorageData.restaurant_id;
-      const response = await updateRestaurantDetails({ restaurantID, body });
-
-      if (response?.error?.status >= 400) {
-        console.log(
-          "Some error occurred. Response from server: ",
-          JSON.stringify(response)
+      try {
+        const localStorageData = JSON.parse(
+          window.localStorage.getItem("User_Data")
         );
-      } else {
-        refetch();
-        toast.success("Your changes have been updated!", {
-          position: "bottom-center",
+
+        const restaurantID = localStorageData.restaurant_id;
+        await updateRestaurantDetails({ restaurantID, body });
+        if (isSuccess) {
+          refetch();
+          toast.success("Your changes have been updated!", {
+            position: "top-right",
+            autoClose: 5000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            style: {
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 5px",
+            },
+          });
+
+          if (restaurantStoreData?.owner?.isNewUser) {
+            navigate("/restaurant_manager/amenity");
+          }
+        } else if (isError) {
+          toast.error("Failed to update changes. Please try again later.", {
+            position: "top-right",
+            autoClose: 5000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+          });
+        }
+      } catch (error) {
+        toast.error("An unexpected error occurred. Please try again.", {
+          position: "top-right",
           autoClose: 5000,
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
-          style: {
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "0 5px",
-          },
         });
-
-        if (restaurantStoreData?.owner?.isNewUser) {
-          navigate("/restaurant_manager/amenity");
-        }
       }
     } else {
       setErrorVibrate(true);
@@ -279,28 +287,11 @@ const Profile = () => {
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
         <div className="p-4 ">
-          <div className="flex-1 flex justify-center">
+          <div className="">
             <Header
               title="Your Profile"
-              className="font-extrabold text-3xl md:text-4xl"
+              className="font-extrabold text-3xl md:text-4xl "
             />
-          </div>
-          <div className="flex justify-end">
-            <button
-              onClick={toggleMenu}
-              className="text-3xl text-color mb-4 mr-2"
-            >
-              <ArrowDropDownCircleOutlined fontSize="large" className="" />{" "}
-              {/* Hamburger icon */}
-            </button>
-            {isChangePasswordVisible && (
-              <button
-                onClick={() => navigate("/change-profile-password")}
-                className="m-2 p-2 button text-white rounded-md shadow-md mb-4"
-              >
-                Change Profile Password
-              </button>
-            )}
           </div>
 
           {noImages && <ProfileImageBg togglePopup={togglePopup} />}

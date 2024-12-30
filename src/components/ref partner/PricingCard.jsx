@@ -1,4 +1,8 @@
-const PricingCard = ({ plan, isSelected, onSelect }) => {
+import { useState } from "react";
+import ConfirmationModal from "../ConfirmationModal";
+
+const PricingCard = ({ plan, isSelected, onSelect, confirm }) => {
+
     return (
         <div
             className={`relative flex flex-col w-64 bg-white max-h-[500px] rounded-xl shadow-xl transition-all duration-300 cursor-pointer
@@ -26,6 +30,7 @@ const PricingCard = ({ plan, isSelected, onSelect }) => {
                 <button
                     className={`mt-4 py-2 text-lg md:text-xl font-semibold rounded-md w-full 
         ${isSelected ? "bg-white text-color " : "button border-2 border-white"}`}
+                    onClick={confirm}
                 >
                     Buy Now
                 </button>

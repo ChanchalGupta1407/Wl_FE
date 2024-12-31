@@ -22,22 +22,30 @@ const initialState = {
 };
 
 // Async thunk for login
-export const login = createAsyncThunk("auth/login", async (credentials, thunkAPI) => {
+export const login = createAsyncThunk("auth/login", async (credentials, {rejectWithValue}) => {
   try {
     const response = await axios.post("auth/login", credentials, { withCredentials: true });
-    return response.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response.data);
+    return response?.data;
+  } catch (err) {
+    if (!err.response) {
+      throw err
+    }
+
+    return rejectWithValue(err.response?.data);
   }
 });
 
 // Async thunk for register
-export const register = createAsyncThunk("auth/register", async (registrationData, thunkAPI) => {
+export const register = createAsyncThunk("auth/register", async (registrationData, {rejectWithValue}) => {
   try {
     const response = await axios.post("auth/register", registrationData);
     return response?.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response.data);
+  } catch (err) {
+    if (!err.response) {
+      throw err
+    }
+
+    return rejectWithValue(err.response.data);
   }
 });
 

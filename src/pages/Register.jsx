@@ -71,6 +71,13 @@ const Register = () => {
       dispatch(authResetState());
     };
   }, [dispatch]);
+
+  useEffect(()=> {
+    if(error){
+      const errorMessage = error?.message || "Registration failed";
+      toast.error(errorMessage);
+    }
+  },[error]);
   
 
   useEffect(() => {
@@ -111,12 +118,6 @@ const Register = () => {
 
         navigate("/signin"); // Redirect on success
       })
-      .catch(() => {
-        const errorMessage = error;
-        toast.error(errorMessage
-          // "Oops! Something went wrong during sign-up. Please try again in a few moments."
-        );
-      });
   };
 
   const handleContactChange = (e) => {
@@ -159,7 +160,7 @@ const Register = () => {
     if (!emailRegex.test(formData.email)) {
       setFormData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email addresss",
+        emailError: "Please enter a valid email address",
       }));
     } else {
       setFormData((prevData) => ({
@@ -207,11 +208,6 @@ const Register = () => {
         <h2 className="text-3xl font-bold text-center mb-4">
           Create an Account
         </h2>
-        {error && (
-          <div className="bg-red-500 text-white p-2 mb-4 rounded">
-            {error.message}
-          </div>
-        )}
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">

@@ -26,7 +26,8 @@ instance.interceptors.response.use(
             localStorage.removeItem('token');
             localStorage.removeItem('user');
         }
-        // return Promise.reject(error);
+        
+        return Promise.reject(error);
     }
 );
  

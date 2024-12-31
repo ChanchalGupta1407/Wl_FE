@@ -35,15 +35,6 @@ export const login = createAsyncThunk("auth/login", async (credentials, {rejectW
   }
 });
 
-// export const login = createAsyncThunk("auth/login", async (credentials, thunkAPI) => {
-//   try {
-//     const response = await axios.post("auth/login", credentials, { withCredentials: true });
-//     return response.data;
-//   } catch (error) {
-//     return thunkAPI.rejectWithValue(error.response.data);
-//   }
-// });
-
 // Async thunk for register
 export const register = createAsyncThunk("auth/register", async (registrationData, {rejectWithValue}) => {
   try {

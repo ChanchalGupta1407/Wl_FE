@@ -63,25 +63,32 @@ const RefSubscription = () => {
     }
 
     const handlerFunc = async (response) => {
-        // alert(response.razorpay_payment_id);
-        // alert(response.razorpay_order_id);
-        // alert(response.razorpay_signature)
-        // console.log(response);
-        const result = await paymentVerification(response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature);
-
-        console.log(result);
-
-        if (result && result.success) {
-            window.location.href = `https://workleisure.in/payment_success?reference=${result.payment_id}`;
-        } else {
-            window.alert("Some error occured while processing your payment !");
-            navigate('/referral_partner/dashboard');
+        try {
+            const result = await paymentVerification(
+                response.razorpay_payment_id,
+                response.razorpay_order_id,
+                response.razorpay_signature
+            );
+    
+            console.log(result);
+    
+            if (result && result.success) {
+                await optPlan(selectedPlan._id); // Call mutation here
+                console.log("Subscription updated successfully!");
+                window.location.href = `https://workleisure.in/payment_success?reference=${result.payment_id}`;
+            } else {
+                window.alert("Some error occurred while processing your payment!");
+                navigate('/referral_partner/dashboard');
+            }
+        } catch (error) {
+            console.error("Error in payment handler:", error);
+            window.alert("Payment verification failed!");
         }
     };
+    
 
     const checkoutHandler = async (amount, description) => {
 
-        // console.log(description, amount)
         try {
             const key = await getKey();
 
@@ -131,18 +138,10 @@ const RefSubscription = () => {
     }
 
     const handleConfirm = async (plan) => {
-        // console.log(plan);
-        // optPlan(selectedPlan);
-
-        const paymentStatus = await checkoutHandler(plan.price, `Referral Partner Subscription Plan - ${plan.planName}`);
-        if (paymentStatus && paymentStatus.success) {
-            "Payment Successfull";
-            optPlan(plan._id);
-        }
+        await checkoutHandler(plan.price, `Referral Partner Subscription Plan - ${plan.planName}`);
         closeConfirmationModel();
-    }
-
-
+    };
+    
     return (
         <div className="bg-slate-100 min-h-screen m-4 md:mx-6 md:my-8">
             <div className="flex flex-col md:flex-row md:justify-between">

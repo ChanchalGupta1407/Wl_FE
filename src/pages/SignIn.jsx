@@ -139,8 +139,6 @@ const SignIn = () => {
             Forgot Password?
           </button>
         </form>
-
-        {error && <p className="text-red-600 mt-4">{error}</p>}
         <p
           className="mt-6 text-center text-m font-semibold"
           onClick={() => navigate("/register")}

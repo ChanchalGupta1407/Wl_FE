@@ -27,6 +27,10 @@ instance.interceptors.response.use(
             localStorage.removeItem('user');
         }
         // return Promise.reject(error);
+        else {
+            console.error("Axios Error (No Response):", error); 
+        }
+        return Promise.reject(error);
     }
 );
  

@@ -208,11 +208,6 @@ const Register = () => {
         <h2 className="text-3xl font-bold text-center mb-4">
           Create an Account
         </h2>
-        {/* {error && (
-          <div className="bg-red-500 text-white p-2 mb-4 rounded">
-            {error.message}
-          </div>
-        )} */}
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">

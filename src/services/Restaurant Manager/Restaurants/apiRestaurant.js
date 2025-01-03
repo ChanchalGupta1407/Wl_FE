@@ -4,9 +4,11 @@ import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
 export const restaurantApi = createApi({
   reducerPath: "restaurants",
   baseQuery: baseQueryWithAuth,
+  tagTypes: ['ResProfile'],
   endpoints: (builder) => ({
     getRestaurants: builder.query({
       query: () => "restaurants",
+      providesTags:['ResProfile'],
     }),
     getRestaurantDetails: builder.query({
       query: (id) => `restaurant/${id}`,
@@ -21,6 +23,7 @@ export const restaurantApi = createApi({
           body
         };
       },
+      invalidatesTags:['ResProfile'],
     }),
     addEntity: builder.mutation({
       query: (formData) => ({

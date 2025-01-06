@@ -131,17 +131,20 @@ const SignIn = () => {
           >
             {loading ? "Signing In.." : "Sign In"}
           </button>
-          <button
-            type="button"
-            className="w-full text-color font-semibold text-center mt-4 hover:underline"
-            onClick={onHandleClick}
-          >
-            Forgot Password?
-          </button>
+          <div className="flex justify-center">
+
+            <button
+              type="button"
+              className="text-color font-semibold text-center mt-4 hover:underline"
+              onClick={onHandleClick}
+            >
+              Forgot Password?
+            </button>
+          </div>
+
         </form>
         <p
           className="mt-6 text-center text-m font-semibold"
-          onClick={() => navigate("/register")}
         >
           Don't have an account?{" "}
           <span
@@ -151,12 +154,14 @@ const SignIn = () => {
             Sign Up
           </span>
         </p>
-        <p
-          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer "
-          onClick={handleClick}
-        >
-          Go To Home
-        </p>
+        <div className="flex justify-center mt-6">
+          <div
+            className=" text-color text-m font-semibold  hover:underline cursor-pointer "
+            onClick={handleClick}
+          >
+            Go To Home
+          </div>
+        </div>
       </div>
       <ToastContainer />
     </div>

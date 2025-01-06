@@ -49,7 +49,7 @@ const Register = () => {
     };
   }, [formData]);
   const isRegistering = useSelector((state) => state.auth.loading);
-  
+
   const handleClick = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
@@ -62,23 +62,19 @@ const Register = () => {
   };
   const role = useSelector((store) => store?.auth?.user?.role);
 
-  const onHandleClick = () => {
-    navigate("/forgotPassword");
-  };
-
   useEffect(() => {
     return () => {
       dispatch(authResetState());
     };
   }, [dispatch]);
 
-  useEffect(()=> {
-    if(error){
+  useEffect(() => {
+    if (error) {
       const errorMessage = error?.message || "Registration failed";
       toast.error(errorMessage);
     }
-  },[error]);
-  
+  }, [error]);
+
 
   useEffect(() => {
     dispatch(addRole(window.localStorage.getItem("role")));
@@ -251,11 +247,10 @@ const Register = () => {
               name="password"
               value={formData.password}
               onChange={handlePasswordChange}
-              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                passwordError
-                  ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                  : "border-gray-300 focus:ring-2 focus:ring-teal-500"
-              }`}
+              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                : "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                }`}
               required
             />
             {passwordError && (
@@ -328,15 +323,8 @@ const Register = () => {
           >
             {isRegistering ? "Registering..." : "Register"}
           </button>
-          <button
-            type="button"
-            className="w-full text-color font-semibold text-center mt-4 hover:underline"
-            onClick={onHandleClick}
-          >
-            Forgot Password?
-          </button>
         </form>
-        <p className="mt-6 text-center text-m font-semibold">
+        <div className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
           <span
             className="text-color hover:underline cursor-pointer "
@@ -344,13 +332,16 @@ const Register = () => {
           >
             Sign In
           </span>
-        </p>
-        <p
-          className=" text-color mt-6 text-center text-m font-semibold  hover:underline cursor-pointer "
-          onClick={handleClick}
-        >
-          <span> Go To Home</span>
-        </p>
+        </div>
+        <div className="flex justify-center mt-6">
+          <div
+            className=" text-color text-m font-semibold  hover:underline cursor-pointer "
+            onClick={handleClick}
+          >
+            Go To Home
+          </div>
+        </div>
+
       </div>
       <ToastContainer />
     </div>

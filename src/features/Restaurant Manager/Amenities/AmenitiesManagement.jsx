@@ -1,19 +1,35 @@
-import React, { useEffect, useState } from "react";
-import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import 'react-toastify/dist/ReactToastify.css';
+
+import React, {
+  useEffect,
+  useState,
+} from 'react';
+
+import {
+  useDispatch,
+  useSelector,
+} from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import {
+  toast,
+  ToastContainer,
+} from 'react-toastify';
+
+import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
+import ConfirmationModal from '../../../components/ConfirmationModal';
+import Header from '../../../components/Header';
+import SaveAndNextButton from '../../../components/SaveAndNextButton';
+import {
+  useGetAmenityMasterDataQuery,
+} from '../../../services/Restaurant Manager/amenity/apiAmenity';
+import {
+  useUpdateRestaurantDetailsMutation,
+} from '../../../services/Restaurant Manager/Restaurants/apiRestaurant';
 import {
   addAmenities,
   addAmenity,
   removeAmenity,
-} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useGetAmenityMasterDataQuery } from "../../../services/Restaurant Manager/amenity/apiAmenity";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import ConfirmationModal from "../../../components/ConfirmationModal";
-import Header from "../../../components/Header";
+} from '../../../services/Restaurant Manager/Restaurants/restaurantSlice';
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -64,13 +80,13 @@ const AmenitiesManagement = () => {
   };
 
   const handleNextClick = () => {
-    const amenitiesIds = [];
+    const amenities = [];
     selectedAmenities.forEach((item) => {
-      amenitiesIds.push(item._id);
+      amenities.push({amenity_id : item._id});
     });
 
     const body = {
-      amenities: amenitiesIds,
+      amenities: amenities,
     };
 
 

@@ -1,9 +1,21 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useGetAmenityMasterDataQuery } from "../../services/Restaurant Manager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
-import { useAddEntityMutation } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+
+import {
+  useGetAmenityMasterDataQuery,
+} from '../../services/Restaurant Manager/amenity/apiAmenity';
+import {
+  useAddEntityMutation,
+} from '../../services/Restaurant Manager/Restaurants/apiRestaurant';
+import {
+  useGetSpaceMasterDataQuery,
+} from '../../services/Restaurant Manager/spaceTypes/apiSpaceTypes';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -25,7 +37,6 @@ const EntityRegistration = () => {
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [addRestaurant] = useAddEntityMutation();
-  
 
   const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
@@ -40,13 +51,22 @@ const EntityRegistration = () => {
     });
   };
 
-  const handleMultiSelectChange = (name, value) => {
-    const updatedValues = formData[name].includes(value)
-      ? formData[field].filter((item) => item !== value)
-      : [...formData[name], value];
-    handleChange(name, updatedValues);
+  const handleMultiSelectChange = (name, item) => {
+    const key = name === "amenities" ? "amenity_id" : "space_id";
+
+    const exists = formData[name].some((el) => el[key] === item[key]);
+
+    const updatedValues = exists
+      ? formData[name].filter((el) => el[key] !== item[key])
+      : [...formData[name], item];
+
+    setFormData({
+      ...formData,
+      [name]: updatedValues,
+    });
   };
 
+  console.log("form data", formData);
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
 
@@ -74,10 +94,7 @@ const EntityRegistration = () => {
           const cloudinaryUrl = result.secure_url;
 
           // Update both previews and form data
-          setImagePreviews((prev) => [
-            ...prev,
-            { previewUrl, cloudinaryUrl },
-          ]);
+          setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl }]);
           setFormData((prevData) => ({
             ...prevData,
             Images: [...prevData.images, cloudinaryUrl],
@@ -113,11 +130,7 @@ const EntityRegistration = () => {
   };
 
   const validateForm = () => {
-    if (
-      !formData.email ||
-      !formData.name ||
-      !formData.address
-    ) {
+    if (!formData.email || !formData.name || !formData.address) {
       setFormError("All fields marked * are required");
       return false;
     }
@@ -208,7 +221,6 @@ const EntityRegistration = () => {
       amenities: formData.amenities,
       spacetypes: formData.spacetypes,
     };
-
   }, [formData]);
 
   const handleBack = () => {
@@ -231,8 +243,11 @@ const EntityRegistration = () => {
           onSubmit={handleSubmit}
           className=" bg-white rounded-lg shadow-lg p-8 space-y-6"
         >
-
-          {formError && <p className="text-red-500 text-center text-sm sm:text-base">{formError}</p>}
+          {formError && (
+            <p className="text-red-500 text-center text-sm sm:text-base">
+              {formError}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             <div>
               <label
@@ -246,7 +261,7 @@ const EntityRegistration = () => {
                 id="name"
                 name="name"
                 value={formData.name}
-                onChange={(e)=> handleChange("name", e.target.value)}
+                onChange={(e) => handleChange("name", e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter entity name"
               />
@@ -269,7 +284,9 @@ const EntityRegistration = () => {
                 placeholder="Enter email"
               />
               {formData.emailError && (
-                <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.emailError}</p>
+                <p className="text-red-500 text-xs sm:text-sm mt-1">
+                  {formData.emailError}
+                </p>
               )}
             </div>
             <div className="col-span-1 sm:col-span-2">
@@ -284,7 +301,7 @@ const EntityRegistration = () => {
                 id="address"
                 name="address"
                 value={formData.address}
-                onChange={(e)=> handleChange("address", e.target.value)}
+                onChange={(e) => handleChange("address", e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter address"
               />
@@ -379,9 +396,15 @@ const EntityRegistration = () => {
                     <input
                       type="checkbox"
                       id={amenity._id}
-                      value={amenity.tite}
-                      checked={formData.amenities.includes(amenity._id)}
-                      onChange={() => handleMultiSelectChange("amenities", amenity._id)}
+                      value={amenity.title}
+                      checked={formData.amenities.some(
+                        (el) => el.amenity_id === amenity._id
+                      )}
+                      onChange={() =>
+                        handleMultiSelectChange("amenities", {
+                          amenity_id: amenity._id,
+                        })
+                      }
                       className="mr-2 accent-teal-600"
                     />
                     {amenity.title}
@@ -400,8 +423,14 @@ const EntityRegistration = () => {
                       type="checkbox"
                       id={spacetype.title}
                       value={spacetype.title}
-                      checked={formData.spacetypes.includes(spacetype._id)}
-                      onChange={() => handleMultiSelectChange("spacetypes", spacetype._id)}
+                      checked={formData.spacetypes.some(
+                        (el) => el.space_id === spacetype._id
+                      )}
+                      onChange={() =>
+                        handleMultiSelectChange("spacetypes", {
+                          space_id: spacetype._id,
+                        })
+                      }
                       className="mr-2 accent-teal-600"
                     />
                     {spacetype.title}
@@ -417,8 +446,8 @@ const EntityRegistration = () => {
             Register
           </button>
         </form>
-      </div></div>
-
+      </div>
+    </div>
   );
 };
 

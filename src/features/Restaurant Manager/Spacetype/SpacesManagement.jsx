@@ -1,18 +1,34 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
+import 'react-toastify/dist/ReactToastify.css';
+
+import React, {
+  useEffect,
+  useState,
+} from 'react';
+
 import {
-  addSpace,
+  useDispatch,
+  useSelector,
+} from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import {
+  toast,
+  ToastContainer,
+} from 'react-toastify';
+
+import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
+import Header from '../../../components/Header';
+import SaveAndNextButton from '../../../components/SaveAndNextButton';
+import {
+  useUpdateRestaurantDetailsMutation,
+} from '../../../services/Restaurant Manager/Restaurants/apiRestaurant';
+import {
   addAllSpaces,
+  addSpace,
   removeSpace,
-} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useGetSpaceMasterDataQuery } from "../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import { useUpdateRestaurantDetailsMutation } from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import Header from "../../../components/Header";
+} from '../../../services/Restaurant Manager/Restaurants/restaurantSlice';
+import {
+  useGetSpaceMasterDataQuery,
+} from '../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes';
 
 const SpacesManagement = () => {
   const navigate = useNavigate();
@@ -61,12 +77,12 @@ const SpacesManagement = () => {
   };
 
   const handleFinishClick = () => {
-    const spaceIds = [];
+    const spaceTypes = [];
     selectedSpaces.forEach((item) => {
-      spaceIds.push(item._id);
+      spaceTypes.push({space_id: item._id});
     });
     const body = {
-      spacetypes: spaceIds,
+      spacetypes: spaceTypes,
       isNewUser: false,
     };
     const localStorageData = JSON.parse(

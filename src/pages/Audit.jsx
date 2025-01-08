@@ -8,6 +8,7 @@ import { MdInfoOutline } from "react-icons/md";
 import { AiOutlineCloudUpload } from "react-icons/ai";
 import AcceptedCase from "../features/Restaurant Manager/Audit/AcceptedCase";
 import RejectedCase from "../features/Restaurant Manager/Audit/RejectedCase";
+import Header from "../components/Header";
 
 const Audit = () => {
   // State to control collapse/expand
@@ -42,16 +43,13 @@ const Audit = () => {
   };
 
   return (
-    <>
-      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4">
-        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-2">
-          Audit Module
-        </h2>
-      </div>
-
-      {/* Main div */}
+    <div>
+      <Header
+        title="Audit"
+        zIndex={40}
+        className="shadow-xl border-b-1s border-t-2 border-r-2"
+      />
       <div className="mx-20 mr-4 bg-white">
-        {/* Amenities Section */}
         <div className="flex items-center justify-start space-x-2 mt-4 mb-4 ml-3">
           <div className="flex justify-between items-center gap-2 mt-4">
             <div>
@@ -68,7 +66,6 @@ const Audit = () => {
               )}
             </div>
 
-            {/* Info Icon with Tooltip */}
             <div className="relative group">
               <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
@@ -82,7 +79,6 @@ const Audit = () => {
           <>
             <div className="flex justify-start items-center ml-6 mb-4">
               <div className="ml-4 md:flex md:justify-between items-center gap-x-9">
-                {/* Icons container */}
                 <div className="border-2 border-[#20B08E] md:w-[146px] md:h-[100px] flex flex-col items-center">
                   <div>
                     <FaWifi size="50px" color="#20B08E" />
@@ -117,7 +113,6 @@ const Audit = () => {
           </>
         )}
 
-        {/* Space Type Section */}
         <div className="flex items-center justify-start mb-4 ml-3 mt-4">
           <div className="flex justify-between items-center gap-2 mt-4">
             <div>
@@ -134,7 +129,6 @@ const Audit = () => {
               )}
             </div>
 
-            {/* Info Icon with Tooltip */}
             <div className="relative group">
               <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
@@ -179,7 +173,6 @@ const Audit = () => {
           </>
         )}
 
-        {/* General Information Section */}
         <div className="flex items-center justify-start space-x-2 mt-4 mb-4 ml-3">
           <div className="flex justify-between items-center gap-2 mt-6">
             <div>
@@ -196,7 +189,6 @@ const Audit = () => {
               )}
             </div>
 
-            {/* Info Icon with Tooltip */}
             <div className="relative group">
               <MdInfoOutline className="text cursor-pointer" />
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white  p-2 rounded invisible group-hover:visible inline-block text-nowrap text-sm">
@@ -255,7 +247,7 @@ const Audit = () => {
           </>
         )}
       </div>
-    </>
+    </ div>
   );
 };
 

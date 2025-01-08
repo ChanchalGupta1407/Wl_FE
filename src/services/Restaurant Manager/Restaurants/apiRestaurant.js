@@ -8,7 +8,7 @@ export const restaurantApi = createApi({
   endpoints: (builder) => ({
     getRestaurants: builder.query({
       query: () => "restaurants",
-      invalidatesTagsTags:['ResProfile'],
+      providesTags:['ResProfile'],
     }),
     getRestaurantDetails: builder.query({
       query: (id) => `restaurant/${id}`,

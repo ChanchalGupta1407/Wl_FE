@@ -2,16 +2,7 @@ import { useState } from "react";
 import { RiUserSettingsLine } from "react-icons/ri";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "./ConfirmationModal";
-import { useDispatch } from "react-redux";
-import { clearAuthDataFromStorage, logoutAsync } from "../services/Restaurant Manager/auth/authSlice";
-import { resetState as resetRestaurantData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { resetState as resetCurrentUserData } from "../services/Current User/currentUserSlice";
-import { resetState as resetAuthSlice } from "../services/Restaurant Manager/auth/authSlice";
-import {
-  clearAllAmenities,
-  clearAllSpaceTypes,
-  clearUserData,
-} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import useHandleLogout from "../hooks/useHandleLogout";
 
 const Header = ({
   title,
@@ -21,9 +12,8 @@ const Header = ({
 }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dispatch = useDispatch();
-
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const handleLogout = useHandleLogout();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -39,48 +29,7 @@ const Header = ({
 
   const handleLogoutClose = () => {
     setIsModalOpen(false);
-  };
-
-  const handleLogoutConfirm = () => {
-    clearUserDataFromRedux();
-    localStorage.removeItem("User_Data");
-    localStorage.removeItem("auth");
-    localStorage.removeItem("role");
-    dispatch(logoutAsync());
-    navigate("/");
-    setIsModalOpen(false);
-
-    dispatch(currentUserApi.util.resetApiState());
-    dispatch(reservationApi.util.resetApiState());
-    dispatch(tableApi.util.resetApiState());
-    dispatch(amenityApi.util.resetApiState());
-    dispatch(spaceTypeApi.util.resetApiState());
-    dispatch(feedbackApi.util.resetApiState());
-    dispatch(restaurantApi.util.resetApiState());
-    dispatch(tableManagementApi.util.resetApiState());
-    dispatch(restaurantAuditApi.util.resetApiState());
-    dispatch(adminRestaurantApi.util.resetApiState());
-    dispatch(userManagementApi.util.resetApiState());
-    dispatch(adminDashBoardApi.util.resetApiState());
-    dispatch(referralDashBoardApi.util.resetApiState());
-    dispatch(restaurantDashBoardApi.util.resetApiState());
-    dispatch(referralTableApi.util.resetApiState());
-    dispatch(masterDataApi.util.resetApiState());
-    dispatch(userApi.util.resetApiState());
-    dispatch(subscriptionApi.util.resetApiState());
-
-    store.dispatch(resetRestaurantData());
-    store.dispatch(resetCurrentUserData());
-    store.dispatch(resetAuthSlice());
-  };
-
-  const clearUserDataFromRedux = () => {
-    // remove user data from the redux store
-    dispatch(clearUserData());
-    dispatch(clearAllAmenities());
-    dispatch(clearAllSpaceTypes());
-    dispatch(clearAuthDataFromStorage());
-    navigate("/");
+    setDropdownOpen(false);
   };
 
   return (
@@ -120,7 +69,7 @@ const Header = ({
         text={"Are you sure you want to log out?"}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={handleLogoutConfirm}
+        onConfirm={handleLogout}
       />
     </div>
   );

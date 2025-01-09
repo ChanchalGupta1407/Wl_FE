@@ -160,7 +160,7 @@ const SpaceTypeManagement = () => {
         isOpen={confirmationModal.isOpen}
         onClose={handleCloseModal}
         onConfirm={handleConfirmRemove}
-        text={`Are you sure you want to remove this Space type (${confirmationModal.spaceType?.title})?`}
+        text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
       />
         <SaveAndNextButton
           label={restaurantDetails?.owner?.isNewUser ? "Save and Next" : "Save"}

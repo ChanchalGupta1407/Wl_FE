@@ -15,8 +15,6 @@ export const restaurantApi = createApi({
     }),
     updateRestaurantDetails: builder.mutation({
       query: ( {restaurantID, body} ) => {
-        console.log("Updating restaurant details with ID:", restaurantID);
-        console.log("Data:", body);
         return {
           url: `restaurant/${restaurantID}`,
           method: "PUT",
@@ -31,6 +29,7 @@ export const restaurantApi = createApi({
         method: "POST",
         body: formData,
       }),
+      invalidatesTags:['ResProfile']
     }),
   }),
 });

@@ -21,7 +21,7 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
   };
 
   return (
-    <div className="absolute pr-4" style={{ width: "calc(100% - 35px)" }}>
+    <div className="absolute " style={{ width: "calc(100% - 35px)" }}>
       <Slider {...settings}>
         {images.map((image, index) => (
           <div key={index} className="h-[306px] w-[100px]">
@@ -34,7 +34,7 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
         ))}
       </Slider>
       <div
-        className="absolute z-20 top-3 right-7 text-gray-500 hover:text-gray-700 cursor-pointer"
+        className="absolute z-10 top-3 right-7 text-gray-500 hover:text-gray-700 cursor-pointer"
         onClick={togglePopup}
       >
         <FaEdit size="25px" color="#bab8b8" />

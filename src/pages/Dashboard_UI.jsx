@@ -153,100 +153,98 @@ function Dashboard_UI() {
   ];
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 ">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="p-2 ">
-          <div>
-            <Header
-              title="Welcome to Entity Dashboard"
-              sticky={false}
-              className="text-2xl md:text-3xl lg:text-4xl font-extrabold  "
-            />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcDatabase size="50px" />
-              </div>
-              <div>
-                <h3 className="text-gray-600 text-sm">Total Reservations </h3>
-                <p className="text-2xl font-semibold">{total_reservations}</p>
-              </div>
-            </div>
-            <div className="text-3xl ">
-              <FaLayerGroup />
-            </div>
-          </div>
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcAcceptDatabase size="50px" />
-              </div>
-              <div>
-                <h3 className="text-gray-600 text-sm">
-                  Approved Reservations{" "}
-                </h3>
-                <p className="text-2xl font-semibold">
-                  {total_approved_reservations}
-                </p>
-              </div>
-            </div>
-            <div className="text-green-700 text-3xl">
-              <FaArrowUp />
-            </div>
-          </div>
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcDeleteDatabase size="50px" />
-              </div>
-              <div>
-                <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
-                <p className="text-2xl font-semibold">
-                  {total_rejected_reseravtions}
-                </p>
-              </div>
-            </div>
-            <div className="text-red-900 text-3xl">
-              <FaArrowDown />
-            </div>
-          </div>
-        </div>
 
-        {/* Sales Chart */}
-        <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
-          <h2 className="text-gray-600 text-lg font-semibold mb-4">
-            Sales Over Time
-          </h2>
-          <div className="md:h-72">
-            <Line data={lineChartData} />
+    <>
+      <Header
+        title="Welcome to Entity Dashboard"
+        sticky={false}
+        className="shadow-xl border-b-1s border-t-2 border-r-2"
+      />
+      <div className="flex items-center justify-center min-h-screen p-4">
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 m-6">
+            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                  <FcDatabase size="50px" />
+                </div>
+                <div>
+                  <h3 className="text-gray-600 text-sm">Total Reservations </h3>
+                  <p className="text-2xl font-semibold">{total_reservations}</p>
+                </div>
+              </div>
+              <div className="text-3xl ">
+                <FaLayerGroup />
+              </div>
+            </div>
+            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                  <FcAcceptDatabase size="50px" />
+                </div>
+                <div>
+                  <h3 className="text-gray-600 text-sm">
+                    Approved Reservations{" "}
+                  </h3>
+                  <p className="text-2xl font-semibold">
+                    {total_approved_reservations}
+                  </p>
+                </div>
+              </div>
+              <div className="text-green-700 text-3xl">
+                <FaArrowUp />
+              </div>
+            </div>
+            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                  <FcDeleteDatabase size="50px" />
+                </div>
+                <div>
+                  <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
+                  <p className="text-2xl font-semibold">
+                    {total_rejected_reseravtions}
+                  </p>
+                </div>
+              </div>
+              <div className="text-red-900 text-3xl">
+                <FaArrowDown />
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Sales by Category */}
-        <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
-          <h2 className="text-gray-600 text-lg font-semibold mb-4">
-            Sales by Category
-          </h2>
-          <div className="md:h-72">
-            <Bar data={barChartData} />
+          {/* Sales Chart */}
+          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+            <h2 className="text-gray-600 text-lg font-semibold mb-4">
+              Sales Over Time
+            </h2>
+            <div className="md:h-72">
+              <Line data={lineChartData} />
+            </div>
           </div>
-        </div>
 
-        {/* Monthly Revenue */}
-        <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
-          <h2 className="text-gray-600 text-lg font-semibold mb-4">
-            Monthly Revenue
-          </h2>
-          <div className="md:h-72">
-            <Line data={monthlyRevenueData} />
+          {/* Sales by Category */}
+          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+            <h2 className="text-gray-600 text-lg font-semibold mb-4">
+              Sales by Category
+            </h2>
+            <div className="md:h-72">
+              <Bar data={barChartData} />
+            </div>
           </div>
-        </div>
 
-        {/* Trending Orders */}
-        {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
+          {/* Monthly Revenue */}
+          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+            <h2 className="text-gray-600 text-lg font-semibold mb-4">
+              Monthly Revenue
+            </h2>
+            <div className="md:h-72">
+              <Line data={monthlyRevenueData} />
+            </div>
+          </div>
+
+          {/* Trending Orders */}
+          {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
           <h2 className="text-gray-600 text-lg font-semibold mb-1 mt-3 pb-5 border-b-2">
             Trending Orders
           </h2>
@@ -285,8 +283,10 @@ function Dashboard_UI() {
             ))}
           </div>
         </div> */}
+        </div>
       </div>
-    </div>
+    </>
+
   );
 }
 

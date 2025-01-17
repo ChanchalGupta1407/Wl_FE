@@ -2,7 +2,7 @@ import React from "react";
 import { IoChevronDownCircleOutline, IoChevronUpCircleOutline } from "react-icons/io5";
 import { MdInfoOutline } from "react-icons/md";
 
-const SectionHeader = ({ title, isOpen, onToggle, infoText }) => {
+const SectionHeader = ({ title, isOpen, onToggle, infoText, }) => {
     return (
         <div className="flex items-center justify-between mt-4 mb-4">
             <div className="flex items-center">

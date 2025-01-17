@@ -23,6 +23,7 @@ import { masterDataApi } from "./services/AdminPortal/MasterData/apiMasterData";
 import { userApi } from "./services/Password/apiPassword";
 import { subscriptionApi } from "./services/ReferralPartner/Subscriptions/apiSubscription";
 import { forgetPasswordApi } from "./services/Password/apiForgetPassowrd";
+import { auditApi } from "./services/Audit/apiAudit";
 
 
 const store = configureStore({
@@ -46,7 +47,8 @@ const store = configureStore({
             .concat(masterDataApi.middleware)
             .concat(userApi.middleware)
             .concat(subscriptionApi.middleware)
-            .concat(forgetPasswordApi.middleware),
+            .concat(forgetPasswordApi.middleware)
+            .concat(auditApi.middleware),
 
     reducer: {
         restaurants: restaurantsReducer,
@@ -72,6 +74,7 @@ const store = configureStore({
         [userApi.reducerPath]:userApi.reducer,
         [subscriptionApi.reducerPath]:subscriptionApi.reducer,
         [forgetPasswordApi.reducerPath]:forgetPasswordApi.reducer,
+        [auditApi.reducerPath]:auditApi.reducer,
     },
 });
 

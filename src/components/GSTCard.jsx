@@ -1,6 +1,6 @@
 import { AiOutlineCloudUpload } from "react-icons/ai";
 
-const GSTCard = ({ handleGstUpload, gstUploaded, gstFileName }) => {
+const GSTCard = ({ handleGstUpload, gstUploaded, gstFileName, rejectionReason, approvalMessage }) => {
     return (
         <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0">
             <input
@@ -24,6 +24,21 @@ const GSTCard = ({ handleGstUpload, gstUploaded, gstFileName }) => {
                         <div className="text-xs md:text-sm font-semibold text-gray-600">{gstFileName}</div>
                         <div className="text-xs md:text-sm text-green-600 font-semibold">
                             Successfully uploaded
+                        </div>
+                    </div>
+                )}
+                {rejectionReason && (
+                    <div className="mt-2 text-center">
+                        <div className="text-xs md:text-sm text-red-600 font-semibold">
+                            {rejectionReason} {"Please upload a valid file."
+                            }
+                        </div>
+                    </div>
+                )}
+                {approvalMessage && (
+                    <div className="mt-2 text-center">
+                        <div className="text-xs md:text-sm text-green-600 font-semibold">
+                            {approvalMessage}
                         </div>
                     </div>
                 )}

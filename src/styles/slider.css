@@ -3,13 +3,13 @@
     width: 100%;
     height: 100vh; /* Full viewport height */
   }
-  
+
   .slide img {
     width: 100%;
     height: 100vh;
     object-fit: cover;
   }
-  
+
   .edit-icon {
     position: absolute;
     top: 10px;

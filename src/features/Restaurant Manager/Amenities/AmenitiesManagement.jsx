@@ -1,181 +1,147 @@
-import 'react-toastify/dist/ReactToastify.css';
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast, ToastContainer } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
-import React, {
-  useEffect,
-  useState,
-} from 'react';
-
-import {
-  useDispatch,
-  useSelector,
-} from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import {
-  toast,
-  ToastContainer,
-} from 'react-toastify';
-
-import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
-import ConfirmationModal from '../../../components/ConfirmationModal';
-import Header from '../../../components/Header';
-import SaveAndNextButton from '../../../components/SaveAndNextButton';
+import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
+import ConfirmationModal from "../../../components/ConfirmationModal";
+import Header from "../../../components/Header";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import {
   useGetAmenityMasterDataQuery,
-} from '../../../services/Restaurant Manager/amenity/apiAmenity';
+} from "../../../services/Restaurant Manager/amenity/apiAmenity";
 import {
+  useGetRestaurantDetailsQuery,
   useUpdateRestaurantDetailsMutation,
-} from '../../../services/Restaurant Manager/Restaurants/apiRestaurant';
+} from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
 import {
-  addAmenities,
   addAmenity,
   removeAmenity,
-} from '../../../services/Restaurant Manager/Restaurants/restaurantSlice';
+} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const amenitiesInStore =
-    useSelector((store) => store.restaurantData.user.amenities) || [];
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [updatedAmenities, setUpdatedAmenities] = useState([]);
+  const [confirmationModal, setConfirmationModal] = useState({
+    isOpen: false,
+    amenity: null,
+  }); 
+  const authStr = window?.localStorage?.auth;
+  const authObj = JSON.parse(authStr);
+  const resId = authObj.user.restaurant_id;
   const restaurantDetails = useSelector((store) => store.restaurantData.user);
-  const { data: masterData, error, isLoading } = useGetAmenityMasterDataQuery();
-  const [selectedAmenities, setSelectedAmenities] = useState(amenitiesInStore);
+  const { data: masterData, isLoading } = useGetAmenityMasterDataQuery();
+  const { data: fetchedResData, refetch } = useGetRestaurantDetailsQuery(
+    resId
+  );
   const [updateRestaurantDetails, { isSuccess, isError }] =
     useUpdateRestaurantDetailsMutation();
 
+  const amenitiesInStore =
+    useSelector((store) => store.restaurantData.user.amenities) || [];
+  
   useEffect(() => {
     if (!restaurantDetails || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+      navigate("/error");
     }
   }, [restaurantDetails, navigate]);
 
   useEffect(() => {
-    const userDataInStore = JSON.parse(
-      window.localStorage.getItem("User_Data")
+    const requiredAmenitiesData =
+      fetchedResData?.data?.amenities || [];
+    const statusMap = new Map(
+      requiredAmenitiesData.map((item) => [item.amenity_id, item.status])
     );
-    userDataInStore && setSelectedAmenities(userDataInStore.amenities);
-    userDataInStore && dispatch(addAmenities(userDataInStore.amenities));
-  }, []);
 
-  let selectedAmenitiesSet = [];
-  if (selectedAmenities) {
-    selectedAmenitiesSet = new Set(
-      selectedAmenities.map((amenity) => amenity._id)
-    );
-  }
+    const updatedData = masterData?.data?.map((amenity) => ({
+      ...amenity,
+      selected: !!statusMap.has(amenity._id),
+      status: statusMap.get(amenity._id) || "New",
+    }));
+
+    setUpdatedAmenities(updatedData || []);
+  }, [masterData, fetchedResData]);
 
   const handleClickAmenity = (amenity) => {
+    if (amenity.status === "Approved" || amenity.status === "Pending") {
+
+      setConfirmationModal({
+        isOpen: true,
+        amenity,
+      });
+      return;
+    }
+
+   
+    toggleAmenitySelection(amenity);
+  };
+
+  const handleNextClick = async () => {
+    const amenitiesToSave = updatedAmenities
+      .filter((amenity) => amenity.selected)
+      .map((amenity) => ({
+        amenity_id: amenity._id,
+      }));
+
+    const body = { amenities: amenitiesToSave };
+
+    try {
+      await updateRestaurantDetails({
+        restaurantID: resId,
+        body,
+      }).unwrap();
+      toast.success("Your changes have been updated!");
+    } catch (error) {
+      toast.error("Failed to update changes. Please try again later.");
+    }
+    refetch();
+    if (restaurantDetails?.owner?.isNewUser) {
+      navigate("/restaurant_manager/space");
+    }
+  };
+
+  const toggleAmenitySelection = (amenity) => {
+    const updatedData = updatedAmenities.map((item) =>
+      item._id === amenity._id
+        ? {
+            ...item,
+            selected: !item.selected,
+            status: item.selected ? "New" : item.status,
+          }
+        : item
+    );
+    setUpdatedAmenities(updatedData);
+
     if (amenity.selected) {
-      const filteredAmenity = selectedAmenities.filter(
-        (item) => item._id != amenity._id
-      );
-      setSelectedAmenities(filteredAmenity);
       dispatch(removeAmenity(amenity));
     } else {
-      // add new amenity
-      setSelectedAmenities([...selectedAmenities, amenity]);
       dispatch(addAmenity(amenity));
     }
-  };
+  }
 
-  const handleNextClick = () => {
-    const amenities = [];
-    selectedAmenities.forEach((item) => {
-      amenities.push({amenity_id : item._id});
-    });
-
-    const body = {
-      amenities: amenities,
-    };
-
-
-    const localStorageData = JSON.parse(
-      window.localStorage.getItem("User_Data")
-    );
-
-    const restaurantID = localStorageData.restaurant_id;
-    console.log("restaurantID", restaurantID);
-
-    console.log("body before api call", JSON.stringify(body));
-
-
-    // update in mongo
-    updateRestaurantDetails({ restaurantID, body });
-
-    // update localstorage
-    localStorageData.amenities = selectedAmenities;
-    window.localStorage.setItem("User_Data", JSON.stringify(localStorageData));
-
-    if (isSuccess) {
-      toast.success("Your changes have been updated!", {
-        position: "top-right",
-        autoClose: 5000,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 5px",
-        },
-      });
-      if (restaurantDetails?.owner?.isNewUser) {
-        navigate("/restaurant_manager/space");
-      }
+  const handleConfirmRemove = () => {
+    if (confirmationModal.amenity) {
+      toggleAmenitySelection(confirmationModal.amenity);
     }
-
-    if (isError) {
-      toast.error("Failed to update changes. Please try again later.", {
-        position: "top-right",
-        autoClose: 5000,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-    }
+    setConfirmationModal({ isOpen: false, amenity: null });
   };
 
-  const naigateToPrevious = () => {
-    navigate("/restaurant_manager/profile");
+  const handleCloseModal = () => {
+    setConfirmationModal({ isOpen: false, amenity: null });
   };
 
-  const closeConfirmWindow = () => {
-    setConfirmOpen(false);
-  };
-
-  const handleBackClick = () => {
-    setConfirmOpen(true);
-  };
-
-  const amenities = masterData?.data;
-  const updatedAmenities = [];
-
-  // update selection flag in all amentities list
-  amenities &&
-    amenities.forEach((amenity) => {
-      if (selectedAmenitiesSet.has(amenity._id)) {
-        updatedAmenities.push({ ...amenity, selected: true });
-      } else {
-        updatedAmenities.push({ ...amenity, selected: false });
-      }
-    });
+  const handleBackClick = () => setConfirmOpen(true);
+  const closeConfirmWindow = () => setConfirmOpen(false);
 
   if (isLoading || !restaurantDetails) {
-    const loading = (
+    return (
       <div className="h-screen w-full flex justify-center items-center">
-        <div>
-          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
-        </div>
+        <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
       </div>
     );
-
-    return loading;
   }
 
   return (
@@ -190,28 +156,33 @@ const AmenitiesManagement = () => {
       <div className="my-4 mx-6">
         {restaurantDetails?.owner?.isNewUser && (
           <div>
-            <button
-              className="text-lg text hover:underline font-semibold"
-              onClick={handleBackClick}
-            >
-              {"< "} Back
-            </button>
-          </div>
+          <button
+            className="text-lg text hover:underline font-semibold"
+            onClick={handleBackClick}
+          >
+            {"< "} Back
+          </button>
+        </div>
         )}
         <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
-          {updatedAmenities &&
-            updatedAmenities.map((amenity) => (
-              <AmenityAndSpaceCard
-                key={amenity.title}
-                isAmenitiesOrSpace="amenities"
-                img={amenity.logo}
-                title={amenity.title}
-                handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
-                selected={amenity.selected || false}
-              />
-            ))}
+          {updatedAmenities.map((amenity) => (
+            <AmenityAndSpaceCard
+              key={amenity._id}
+              isAmenitiesOrSpace="amenities"
+              img={amenity.logo}
+              title={amenity.title}
+              handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
+              selected={amenity.selected}
+              status={amenity.status}
+            />
+          ))}
         </div>
-
+        <ConfirmationModal
+        isOpen={confirmationModal.isOpen}
+        onClose={handleCloseModal}
+        onConfirm={handleConfirmRemove}
+        text={`Are you sure you want to remove this Amenity Type (${confirmationModal.amenity?.title})?`}
+      />
         {restaurantDetails?.owner?.isNewUser && (
           <SaveAndNextButton
             label="Save and Next"
@@ -228,12 +199,6 @@ const AmenitiesManagement = () => {
         )}
       </div>
       <ToastContainer />
-      <ConfirmationModal
-        text={"Your changes might disappear. Do you still want to go back?"}
-        isOpen={confirmOpen}
-        onClose={closeConfirmWindow}
-        onConfirm={naigateToPrevious}
-      />
     </div>
   );
 };

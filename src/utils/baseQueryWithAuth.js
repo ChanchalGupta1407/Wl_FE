@@ -3,36 +3,50 @@ import { baseUrl } from "./Constant";
 import { handleTimeOut } from "./helperFunctions";
 
 export const baseQueryWithAuth = async (args, api, extraOptions) => {
-    const baseQuery = fetchBaseQuery({
-      baseUrl,
-      credentials: "include",
-    });
-  
-    let result = await baseQuery(args, api, extraOptions);
+  const baseQuery = fetchBaseQuery({
+    baseUrl,
+    credentials: "include",
+    prepareHeaders: (headers) => {
+      const accessToken = localStorage.getItem("access_token");
+      const refreshToken = localStorage.getItem("refresh_token");
+
+      if (accessToken) {
+        headers.set("Authorization", `Bearer ${accessToken}`);
+        headers.set("refresh-token", refreshToken);
+      }
+      return headers;
+    },
+  });
+
+  let result;
+  try {
+    result = await baseQuery(args, api, extraOptions);
+  } catch (error) {
+    console.error("Fetch error:", error);
+    return { error: { status: "FETCH_ERROR", error: error.message } };
+  }
 
   // Check for expired token error
   if (result.error?.data?.msg === "Token is not valid" && result.error?.data?.error === "jwt expired") {
     // Call refresh token API
     const refreshResult = await baseQuery(
-      { url: "refresh_token", method: "GET" }, // Replace with your refresh token API endpoint
+      { url: "refresh_token", method: "GET" }, 
       api,
       extraOptions
     );
 
     if (refreshResult.data) {
-      // Store the new token (assuming token is returned as refreshResult.data.token)
-      // const newToken = refreshResult.data.token;
-      // localStorage.setItem("accessToken", newToken); // Store token locally, or update your state management logic
+      const newToken = refreshResult.data.accessToken;
+      localStorage.setItem("access_token", newToken); 
 
       // Retry the original query with the new token
       result = await baseQuery(args, api, extraOptions);
-    } else {
+    } else if (refreshResult.error) {
       // Handle refresh token failure
-      // api.dispatch({ type: "auth/logout" }); // Example action to handle logout
       handleTimeOut();
       console.log("NO access token given");
     }
   }
 
   return result;
-  };
+};

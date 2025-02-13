@@ -44,14 +44,11 @@ const SignIn = () => {
     const resultAction = await dispatch(login(formData));
 
     if (login.fulfilled.match(resultAction)) {
-      // window.localStorage.setItem(
-      //   "token",
-      //   resultAction?.payload?.token?.replace('"', "")
-      // );
-      // const now = new Date();
-      // window.localStorage.setItem("expiry", now.getTime() + 2 * 60 * 60 * 1000);
-      // window.localStorage.setItem("isSignedIn", true);
-
+      window.localStorage.setItem(
+        "access_token",
+        resultAction?.payload?.accessToken?.replace('"', "")
+      );
+      window.localStorage.setItem("refresh_token", resultAction?.payload?.refreshToken);
       toast.success("Sign in successfully");
 
       if (resultAction?.payload?.user?.role === "admin") {

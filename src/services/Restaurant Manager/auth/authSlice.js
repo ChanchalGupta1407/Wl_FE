@@ -52,7 +52,17 @@ export const register = createAsyncThunk("auth/register", async (registrationDat
 // Async thunk for logout
 export const logoutAsync = createAsyncThunk("auth/logout", async (_, thunkAPI) => {
   try {
-    await axios.post("logout", {}, { withCredentials: true }); // Call logout API
+    const accessToken = localStorage.getItem("access_token");
+    const response = await axios.post(
+      "logout",
+      {},
+      {
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
     return true; // Success
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response.data);

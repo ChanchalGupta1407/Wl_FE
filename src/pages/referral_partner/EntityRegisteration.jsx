@@ -66,7 +66,6 @@ const EntityRegistration = () => {
     });
   };
 
-  console.log("form data", formData);
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
 

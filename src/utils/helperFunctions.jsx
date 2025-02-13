@@ -20,6 +20,8 @@ export const handleLogout = () => {
     localStorage.removeItem("User_Data");
     localStorage.removeItem("auth");
     localStorage.removeItem("role");
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
 
     return true;
   }
@@ -39,4 +41,6 @@ export const handleTimeOut = () => {
   localStorage.removeItem("User_Data");
   localStorage.removeItem("auth");
   localStorage.removeItem("role");
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
 };

@@ -1,9 +1,9 @@
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { clearAuthDataFromStorage, logoutAsync } from "../services/Restaurant Manager/auth/authSlice";
+import { useLogoutMutation } from "../services/Restaurant Manager/auth/authApiSlice";
 import { resetState as resetRestaurantData } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { resetState as resetCurrentUserData } from "../services/Current User/currentUserSlice";
-import { resetState as resetAuthSlice } from "../services/Restaurant Manager/auth/authSlice";
+import { resetState as resetAuthSlice, clearAuthDataFromStorage } from "../services/Restaurant Manager/auth/authSlice";
 import {
   clearAllAmenities,
   clearAllSpaceTypes,
@@ -23,10 +23,14 @@ import { userManagementApi } from '../services/AdminPortal/UserManagement/apiUse
 
 const useHandleLogout = () => {
   const dispatch = useDispatch();
-   const navigate = useNavigate();
+  const navigate = useNavigate();
+  const [logout] = useLogoutMutation();
 
-   const handleLogout = async () => {
+  const handleLogout = async () => {
     try {
+      // Dispatch logout action
+      await logout();
+
       // Clear user data from Redux
       clearUserDataFromRedux();
 
@@ -34,9 +38,6 @@ const useHandleLogout = () => {
       localStorage.removeItem("User_Data");
       localStorage.removeItem("auth");
       localStorage.removeItem("role");
-
-      // Dispatch logout action
-      await dispatch(logoutAsync()).unwrap();
 
       // Reset API states
       dispatch(currentUserApi.util.resetApiState());
@@ -63,16 +64,14 @@ const useHandleLogout = () => {
     }
   };
 
-        const clearUserDataFromRedux = () => {
-            dispatch(clearUserData());
-            dispatch(clearAllAmenities());
-            dispatch(clearAllSpaceTypes());
-            dispatch(clearAuthDataFromStorage());
-      navigate("/");
+  const clearUserDataFromRedux = () => {
+    dispatch(clearUserData());
+    dispatch(clearAllAmenities());
+    dispatch(clearAllSpaceTypes());
+    dispatch(clearAuthDataFromStorage());
+  };
 
-          };
-
-          return handleLogout;
-}
+  return handleLogout;
+};
 
 export default useHandleLogout;

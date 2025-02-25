@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  loadAuthFromStorage,
-  login,
-} from "../services/Restaurant Manager/auth/authSlice";
+import { useLoginMutation } from "../services/Restaurant Manager/auth/authApiSlice";
+import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
-import { toast } from "react-toastify";
+import {
+  loginPending,
+  loginFulfilled,
+  loginRejected,
+  resetState as authResetState,
+  loadAuthFromStorage,
+} from "../services/Restaurant Manager/auth/authSlice";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +18,10 @@ const SignIn = () => {
     password: "",
   });
   const role = useSelector((store) => store?.auth?.user?.role);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [login] = useLoginMutation();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleClick = () => {
     const role = window.localStorage.getItem("role") || "";
@@ -31,41 +38,42 @@ const SignIn = () => {
     navigate("/forgotPassword");
   };
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth);
-
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const onSubmit = async (e) => {
     e.preventDefault();
-
-    const resultAction = await dispatch(login(formData));
-
-    if (login.fulfilled.match(resultAction)) {
+    setIsLoading(true); // Set loading state to true
+    dispatch(loginPending());
+    try {
+      const loginFormData = await login(formData);
+      const result = loginFormData.data;
+      dispatch(loginFulfilled(result));
       window.localStorage.setItem(
         "access_token",
-        resultAction?.payload?.accessToken?.replace('"', "")
+        result?.accessToken?.replace('"', "")
       );
-      window.localStorage.setItem("refresh_token", resultAction?.payload?.refreshToken);
+      window.localStorage.setItem("refresh_token", result?.refreshToken);
       toast.success("Sign in successfully");
 
-      if (resultAction?.payload?.user?.role === "admin") {
+      if (result?.user?.role === "admin") {
         navigate("/admin");
-      } else if (resultAction?.payload?.user?.role === "restaurant_manager") {
-        if (resultAction?.payload?.user?.isNewUser) {
+      } else if (result?.user?.role === "restaurant_manager") {
+        if (result?.user?.isNewUser) {
           navigate("/restaurant_manager/profile");
         } else {
           navigate("/restaurant_manager");
         }
-      } else if (resultAction?.payload?.user?.role === "referral_partner") {
+      } else if (result?.user?.role === "referral_partner") {
         navigate("/referral_partner");
-      } else toast.error("Invalid role");
-    } else {
-      const errorMessage =
-        resultAction.payload?.message || "An error occurred. Please try again.";
-      toast.error(errorMessage);
+      } else {
+        toast.error("Invalid role");
+      }
+    } catch (err) {
+      dispatch(loginRejected(err));
+      toast.error("Login failed");
+    } finally {
+      setIsLoading(false); // Set loading state to false
     }
   };
 
@@ -125,11 +133,11 @@ const SignIn = () => {
           <button
             type="submit"
             className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
+            disabled={isLoading} // Disable if loading
           >
-            {loading ? "Signing In.." : "Sign In"}
+            {isLoading ? "Signing In.." : "Sign In"}
           </button>
           <div className="flex justify-center">
-
             <button
               type="button"
               className="text-color font-semibold text-center mt-4 hover:underline"
@@ -138,11 +146,8 @@ const SignIn = () => {
               Forgot Password?
             </button>
           </div>
-
         </form>
-        <p
-          className="mt-6 text-center text-m font-semibold"
-        >
+        <p className="mt-6 text-center text-m font-semibold">
           Don't have an account?{" "}
           <span
             className="text-color hover:underline cursor-pointer "

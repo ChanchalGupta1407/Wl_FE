@@ -1,24 +1,29 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  loadAuthFromStorage,
-  register,
-} from "../services/Restaurant Manager/auth/authSlice";
+import { useRegisterMutation } from "../services/Restaurant Manager/auth/authApiSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { resetState as authResetState } from "../services/Restaurant Manager/auth/authSlice";
+import {
+  registerPending,
+  registerFulfilled,
+  registerRejected,
+  resetState as authResetState,
+  loadAuthFromStorage,
+} from "../services/Restaurant Manager/auth/authSlice";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { error } = useSelector((state) => state.auth);
-  const [isFormValid, setIsFormValid] = useState(false); // Define isFormValid here
+  const [register] = useRegisterMutation();
+  const [isFormValid, setIsFormValid] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -48,7 +53,6 @@ const Register = () => {
       contact_no: formData.contact_no,
     };
   }, [formData]);
-  const isRegistering = useSelector((state) => state.auth.loading);
 
   const handleClick = () => {
     const role = window.localStorage.getItem("role") || "";
@@ -60,7 +64,6 @@ const Register = () => {
       navigate("/");
     }
   };
-  const role = useSelector((store) => store?.auth?.user?.role);
 
   useEffect(() => {
     return () => {
@@ -70,19 +73,14 @@ const Register = () => {
 
   useEffect(() => {
     if (error) {
-      const errorMessage = error?.message || "Registration failed";
+      const errorMessage = error?.data?.message || "Registration failed";
       toast.error(errorMessage);
     }
   }, [error]);
 
-
   useEffect(() => {
     dispatch(addRole(window.localStorage.getItem("role")));
   }, []);
-
-  useEffect(() => {
-    dispatch(loadAuthFromStorage());
-  }, [dispatch]);
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
@@ -107,13 +105,20 @@ const Register = () => {
       return;
     }
 
-    dispatch(register(formReqBody))
-      .unwrap()
-      .then(() => {
-        toast.success("Registration successful!");
-
-        navigate("/signin"); // Redirect on success
-      })
+    setIsLoading(true); // Set loading state to true
+    dispatch(registerPending());
+    try {
+      const result = await register(formReqBody).unwrap();
+      dispatch(registerFulfilled(result));
+      toast.success("Registration successful!");
+      navigate("/signin"); // Redirect on success
+    } catch (err) {
+      setError(err); // Set error state
+      dispatch(registerRejected(err));
+      toast.error("Registration failed");
+    } finally {
+      setIsLoading(false); // Set loading state to false
+    }
   };
 
   const handleContactChange = (e) => {
@@ -319,9 +324,9 @@ const Register = () => {
           <button
             type="submit"
             className="w-full button text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
-            disabled={!isFormValid || isRegistering} // Disable if form is invalid or loading
+            disabled={!isFormValid || isLoading} // Disable if form is invalid or loading
           >
-            {isRegistering ? "Registering..." : "Register"}
+            {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
         <div className="mt-6 text-center text-m font-semibold">

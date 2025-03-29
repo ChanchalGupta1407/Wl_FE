@@ -7,23 +7,23 @@ import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import { 
-  useGetRestaurantDetailsQuery, 
-  useUpdateRestaurantDetailsMutation 
-} from '../../../services/Restaurant Manager/Restaurants/apiRestaurant';
+  useGetEntityDetailsQuery, 
+  useUpdateEntityDetailsMutation 
+} from '../../../services/Entity Manager/Entitys/apiEntity';
 import {
   addSpace,
   removeSpace,
-} from '../../../services/Restaurant Manager/Restaurants/restaurantSlice';
+} from '../../../services/Entity Manager/Entitys/entitySlice';
 import { 
   useGetSpaceMasterDataQuery 
-} from '../../../services/Restaurant Manager/spaceTypes/apiSpaceTypes';
+} from '../../../services/Entity Manager/spaceTypes/apiSpaceTypes';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spaceTypesInStore = useSelector((store) => store.restaurantData.user.spaceTypes) || [];
-  const restaurantDetails = useSelector((store) => store.restaurantData.user);
+  const spaceTypesInStore = useSelector((store) => store.entityData.user.spaceTypes) || [];
+  const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
   const [confirmationModal, setConfirmationModal] = useState({
     isOpen: false,
@@ -32,15 +32,15 @@ const SpaceTypeManagement = () => {
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
-  const [updateRestaurantDetails, { isSuccess, isError }] = useUpdateRestaurantDetailsMutation();
-  const { data: fetchedResData, refetch } = useGetRestaurantDetailsQuery(resId);
+  const resId = authObj.user.entity_id;
+  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!restaurantDetails || !window.localStorage.getItem("auth")) {
+    if (!entityDetails || !window.localStorage.getItem("auth")) {
       navigate("/error");
     }
-  }, [restaurantDetails, navigate]);
+  }, [entityDetails, navigate]);
 
   useEffect(() => {
     const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
@@ -81,8 +81,8 @@ const SpaceTypeManagement = () => {
     const body = { spacetypes: spaceTypesToSave };
 
     try {
-      await updateRestaurantDetails({
-        restaurantID: resId,
+      await updateEntityDetails({
+        entityID: resId,
         body,
       }).unwrap();
       toast.success("Your changes have been updated!");
@@ -124,7 +124,7 @@ const SpaceTypeManagement = () => {
     setConfirmationModal({ isOpen: false, spaceType: null });
   };
 
-  if (isLoading || !restaurantDetails) {
+  if (isLoading || !entityDetails) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
@@ -163,7 +163,7 @@ const SpaceTypeManagement = () => {
         text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
       />
         <SaveAndNextButton
-          label={restaurantDetails?.owner?.isNewUser ? "Save and Next" : "Save"}
+          label={entityDetails?.owner?.isNewUser ? "Save and Next" : "Save"}
           navigationHandler={handleFinishClick}
           type=""
         />

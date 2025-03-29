@@ -27,7 +27,7 @@ const Process = () => {
         "Step 4: Get Verified",
         "Step 5: Manage Booking/Reservation",
       ],
-      frontDetails: ["(Cafe", "Restaurant", "Hotel)"],
+      frontDetails: ["(Cafe", "Entity", "Hotel)"],
     },
     {
       title: "Referral Partner",

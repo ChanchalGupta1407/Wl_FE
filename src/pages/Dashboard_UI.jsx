@@ -20,15 +20,15 @@ import {
   Legend,
   PointElement,
 } from "chart.js";
-// import RestaurantTimings from "../components/RestaurantTimings";
+// import EntityTimings from "../components/EntityTimings";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entitys/apiEntity";
 import {
   addAmenities,
   addUserData,
-} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useGetDashBoardDataQuery } from "../services/Restaurant Manager/Dashboard/apiRMDashboard";
+} from "../services/Entity Manager/Entitys/entitySlice";
+import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
 
 ChartJS.register(
@@ -52,19 +52,19 @@ function Dashboard_UI() {
     total_reservations,
   } = rmDashboardData;
 
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
+  const resId = authObj.user.entity_id;
   const { data: fetchedResData, isLoading } =
-    useGetRestaurantDetailsQuery(resId);
+    useGetEntityDetailsQuery(resId);
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
@@ -74,13 +74,13 @@ function Dashboard_UI() {
   }, [fetchedResData]);
 
   useEffect(() => {
-    if (restaurantStoreData) {
+    if (entityStoreData) {
       window.localStorage.setItem(
         "User_Data",
-        JSON.stringify(restaurantStoreData)
+        JSON.stringify(entityStoreData)
       ); // save in local storage
     }
-  }, [restaurantStoreData]);
+  }, [entityStoreData]);
 
   const lineChartData = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],

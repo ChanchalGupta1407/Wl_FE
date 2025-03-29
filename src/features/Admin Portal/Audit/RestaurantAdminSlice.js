@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  restaurants: [
+  entitys: [
     {
       id: 123456789,
       name: "Cafe Aroma",
@@ -47,53 +47,53 @@ const initialState = {
       active: false,
     },
   ],
-  approvedRestaurants: [],
-  rejectedRestaurants: [],
+  approvedEntitys: [],
+  rejectedEntitys: [],
   searchValue: "",
 };
 
-const restaurantSlice = createSlice({
-  name: "restaurants",
+const entitySlice = createSlice({
+  name: "entitys",
   initialState,
   reducers: {
-    approveRestaurant: (state, action) => {
-      const restaurant = state.restaurants.find(
+    approveEntity: (state, action) => {
+      const entity = state.entitys.find(
         (resto) => resto.id === action.payload
       );
-      if (restaurant) {
-        restaurant.status === "Approved";
-        state.approvedRestaurants.push(restaurant);
-        const filterRestaurant = state.restaurants.filter(
+      if (entity) {
+        entity.status === "Approved";
+        state.approvedEntitys.push(entity);
+        const filterEntity = state.entitys.filter(
           (resto) => resto.id !== action.payload
         );
-        state.restaurants = filterRestaurant;
+        state.entitys = filterEntity;
       }
     },
-    rejectRestaurant: (state, action) => {
-      const restaurant = state.restaurants.find(
+    rejectEntity: (state, action) => {
+      const entity = state.entitys.find(
         (resto) => resto.id === action.payload
       );
-      if (restaurant) {
-        restaurant.status = "Rejected";
-        state.rejectedRestaurants.push(restaurant);
+      if (entity) {
+        entity.status = "Rejected";
+        state.rejectedEntitys.push(entity);
       }
     },
     setSearchValue: (state, action) => {
       state.searchValue = action.payload;
     },
 
-    setStatusRestaurant: (state, action) => {
-     const result =  state.approvedRestaurants.map(
+    setStatusEntity: (state, action) => {
+     const result =  state.approvedEntitys.map(
           (resto) => resto.id === action.payload ? {...resto, active: !resto.active}: resto);
-          state.approvedRestaurants = result;
+          state.approvedEntitys = result;
     },
   },
 });
 
 export const {
-  approveRestaurant,
-  rejectRestaurant,
+  approveEntity,
+  rejectEntity,
   setSearchValue,
-  setStatusRestaurant,
-} = restaurantSlice.actions;
-export default restaurantSlice.reducer;
+  setStatusEntity,
+} = entitySlice.actions;
+export default entitySlice.reducer;

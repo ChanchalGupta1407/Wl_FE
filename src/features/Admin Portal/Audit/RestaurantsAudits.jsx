@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import DataTable from "../../../components/DataTable";
 import { useNavigate } from "react-router-dom";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
-import { useRestaurantGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiRestaurantAudit";
+import { useEntityGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiEntityAudit";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
 
-function RestaurantAudits() {
-  const { data: restaurantData, isLoading } = useRestaurantGetAuditsQuery();
-  const restaurantAuditData = restaurantData && restaurantData.data ? restaurantData.data : [];
+function EntityAudits() {
+  const { data: entityData, isLoading } = useEntityGetAuditsQuery();
+  const entityAuditData = entityData && entityData.data ? entityData.data : [];
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -65,7 +65,7 @@ function RestaurantAudits() {
   const actions = [
     {
       icon: <VisibilityIcon />,
-      onClick: (row) => navigate(`/admin/restaurantAudits/${row.id}`),
+      onClick: (row) => navigate(`/admin/entityAudits/${row.id}`),
     },
   ];
 
@@ -75,11 +75,11 @@ function RestaurantAudits() {
 
   return (
     <div className="w-full h-full min-h-screen">
-    <AdminPortalHeader title="Restaurant Management" />
+    <AdminPortalHeader title="Entity Management" />
     <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
         columns={columns}
-        data={restaurantAuditData}
+        data={entityAuditData}
         keyField="id"
         actions={actions}
         filters={filters}
@@ -90,4 +90,4 @@ function RestaurantAudits() {
   );
 }
 
-export default RestaurantAudits;
+export default EntityAudits;

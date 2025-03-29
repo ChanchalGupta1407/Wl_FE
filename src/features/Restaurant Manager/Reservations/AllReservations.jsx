@@ -10,7 +10,7 @@ import {
   resevationsDropdownOptions,
 } from "../../../../public/dummydata";
 import ReservationCard from "./ReservationCard";
-import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
+import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Reservations/apiReservation";
 
 const AllReservations = ({ handleSeeReservations }) => {
   const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
@@ -23,7 +23,7 @@ const AllReservations = ({ handleSeeReservations }) => {
     data: reservation_Data,
     error,
     isLoading,
-  } = useFilterByDateForRestaurantQuery({ fromDate, toDate, status });
+  } = useFilterByDateForEntityQuery({ fromDate, toDate, status });
 
   const totalReservations =
     reservation_Data && reservation_Data.data

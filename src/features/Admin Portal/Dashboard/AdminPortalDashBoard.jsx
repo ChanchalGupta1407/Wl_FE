@@ -33,11 +33,11 @@ const dummyLineData = [
 ];
 
 const dummyBarData = [
-  { name: "Jan", restaurants: 10 },
-  { name: "Feb", restaurants: 15 },
-  { name: "Mar", restaurants: 20 },
-  { name: "Apr", restaurants: 30 },
-  { name: "May", restaurants: 25 },
+  { name: "Jan", entitys: 10 },
+  { name: "Feb", entitys: 15 },
+  { name: "Mar", entitys: 20 },
+  { name: "Apr", entitys: 30 },
+  { name: "May", entitys: 25 },
 ];
 
 const dummyPieData = [
@@ -66,11 +66,11 @@ function AdminPortalDashboard() {
   const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [reservationData, setReservationData] = useState([]);
   const {
-    active_restaurants,
-    deactive_restaurants,
+    active_entitys,
+    deactive_entitys,
     total_customers_visited,
     total_reservations,
-    total_restaurants_onboarded,
+    total_entitys_onboarded,
     total_visitors_today,
   } = dashboardData;
 
@@ -98,33 +98,33 @@ function AdminPortalDashboard() {
             </div>
           </div>
 
-          {/* Box 2 - Total Restaurants Onboarded */}
+          {/* Box 2 - Total entitys Onboarded */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaUtensils className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{total_restaurants_onboarded}</p>
+              <p className="text-3xl font-bold text-gray-800">{total_entitys_onboarded}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Total Entities Onboarded
               </h3>
             </div>
           </div>
 
-          {/* Box 3 - Active Restaurants */}
+          {/* Box 3 - Active entitys */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{active_restaurants}</p>
+              <p className="text-3xl font-bold text-gray-800">{active_entitys}</p>
               <h3 className="text-sm font-bold text-gray-600 mt-2">
                 Active Entities
               </h3>
             </div>
           </div>
 
-          {/* Box 4 - Deactive Restaurants */}
+          {/* Box 4 - Deactive entitys */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{deactive_restaurants}</p>
+              <p className="text-3xl font-bold text-gray-800">{deactive_entitys}</p>
               <h3 className="text-sm font-bold text-gray-600">
                 Deactive Entities
               </h3>
@@ -185,7 +185,7 @@ function AdminPortalDashboard() {
             </ResponsiveContainer>
           </div>
 
-          {/* Bar Chart - Restaurant Growth */}
+          {/* Bar Chart - entity Growth */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
               Entity Growth
@@ -195,12 +195,12 @@ function AdminPortalDashboard() {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="restaurants" fill="#82ca9d" />
+                <Bar dataKey="entitys" fill="#82ca9d" />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Pie Chart - Active vs Deactive Restaurants */}
+          {/* Pie Chart - Active vs Deactive entitys */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
               Active vs Deactive Entities

@@ -44,11 +44,11 @@ const AdminSidebar = ({ open, setOpen }) => {
 
   const Menus = [
     { title: "Dashboard", icon: <IoHome />, path: "/admin/dashboard" },
-    { title: "Audit", icon: <SiTablecheck />, path: "/admin/restaurantAudits" },
+    { title: "Audit", icon: <SiTablecheck />, path: "/admin/entityAudits" },
     {
-      title: "Restaurants",
+      title: "Entitys",
       icon: <BiSolidFoodMenu />,
-      path: "/admin/restaurants",
+      path: "/admin/entitys",
     },
     { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },

@@ -13,7 +13,7 @@ const BrandPartner = () => {
     },
     {
       name: "Pop-Up Perk",
-      title: "RESTAURANT OWNER",
+      title: "Entity OWNER",
       description:
         "Workleisure helped me attract more customers. Highly recommend!",
       image:
@@ -22,7 +22,7 @@ const BrandPartner = () => {
     },
     {
       name: "The Traveling Bean",
-      title: "RESTAURANT OWNER",
+      title: "Entity OWNER",
       description:
         "Great experience! Professional and seamless collaboration.Highly recommend!",
       image:

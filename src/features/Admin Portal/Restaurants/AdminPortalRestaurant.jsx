@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import { useGetRestaurantQuery } from "../../../services/AdminPortal/Restaurant/apiAdminRestaurant";
+import { useGetEntityQuery } from "../../../services/AdminPortal/Entity/apiAdminEntity";
 import DataTable from "../../../components/DataTable";
 import Loading from "../../../components/Loading";
 
-function AdminPortalRestaurant() {
+function AdminPortalEntity() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-  const { data: restaurantData, isLoading } = useGetRestaurantQuery();
-  const restaurantStatusData = restaurantData && restaurantData.data ? restaurantData.data : [];
+  const { data: entityData, isLoading } = useGetEntityQuery();
+  const entityStatusData = entityData && entityData.data ? entityData.data : [];
   if(isLoading) return <Loading/>
   const columns = [
     { label: "Name", field: "name" },
@@ -73,7 +73,7 @@ function AdminPortalRestaurant() {
     <div className="grid gap-6 p-6 w-full h-full">
       <DataTable
         columns={columns}
-        data={restaurantStatusData}
+        data={entityStatusData}
         keyField="id"
         filters={filters}
         onApplyFilters={handleApply}
@@ -83,4 +83,4 @@ function AdminPortalRestaurant() {
   );
 }
 
-export default AdminPortalRestaurant;
+export default AdminPortalEntity;

@@ -2,8 +2,8 @@ import { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import BasicDatePicker from "../../../components/DatePicker";
 import HourPicker from "../../../components/HourPicker";
-import UsageCard from "../../Restaurant Manager/Reservations/ReservationDataCard";
-import SeatManagementCard from "../../Restaurant Manager/Reservations/SeatManagementCard";
+import UsageCard from "../../Entity Manager/Reservations/ReservationDataCard";
+import SeatManagementCard from "../../Entity Manager/Reservations/SeatManagementCard";
 import BasicCard from "../../../components/BasicDataCard";
 
 function AdminReservations() {

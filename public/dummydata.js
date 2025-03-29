@@ -9,7 +9,7 @@ export const tableReservations = [
     table_no: 1,
     tableSize: 2,
     _id: "66e7ead756f6a0ca23eab72e",
-    restaurantId: null,
+    entityId: null,
     occupancy: 10,
     availableSeats: 8,
     reservationsId: null,
@@ -23,7 +23,7 @@ export const tableReservations = [
   {
     tableSize: 2,
     _id: "66e7ec92b1bd3b821efa8957",
-    restaurantId: null,
+    entityId: null,
     tableNumber: 2,
     totalSeats: 10,
     availableSeats: 8,
@@ -37,7 +37,7 @@ export const tableReservations = [
   },
   {
     _id: "66e92a5e12c85da86d766d2e",
-    restaurantId: null,
+    entityId: null,
     tableNumber: 3,
     tableSize: 4,
     totalSeats: 4,
@@ -52,7 +52,7 @@ export const tableReservations = [
   },
   {
     _id: "66e92a7412c85da86d766d30",
-    restaurantId: null,
+    entityId: null,
     tableNumber: 4,
     tableSize: 2,
     totalSeats: 2,
@@ -67,7 +67,7 @@ export const tableReservations = [
   },
   {
     _id: "66e92a8512c85da86d766d32",
-    restaurantId: null,
+    entityId: null,
     tableNumber: 5,
     tableSize: 8,
     totalSeats: 8,
@@ -85,7 +85,7 @@ export const tableReservations = [
 export const allReservations = [
   {
     reservation_id: "1",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "1",
     customer_id: "1",
     status: "ACCEPTED",
@@ -100,7 +100,7 @@ export const allReservations = [
   },
   {
     reservation_id: "2",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "2",
     customer_id: "2",
     status: "PENDING",
@@ -115,7 +115,7 @@ export const allReservations = [
   },
   {
     reservation_id: "3",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "3",
     customer_id: "3",
     status: "ACCEPTED",
@@ -130,7 +130,7 @@ export const allReservations = [
   },
   {
     reservation_id: "4",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "4",
     customer_id: "4",
     status: "PENDING",
@@ -145,7 +145,7 @@ export const allReservations = [
   },
   {
     reservation_id: "5",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "5",
     customer_id: "5",
     status: "ACCEPTED",
@@ -160,7 +160,7 @@ export const allReservations = [
   },
   {
     reservation_id: "6",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "6",
     customer_id: "6",
     status: "ACCEPTED",
@@ -175,7 +175,7 @@ export const allReservations = [
   },
   {
     reservation_id: "7",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "7",
     customer_id: "7",
     status: "ACCEPTED",
@@ -190,7 +190,7 @@ export const allReservations = [
   },
   {
     reservation_id: "8",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "8",
     customer_id: "8",
     status: "PENDING",
@@ -205,7 +205,7 @@ export const allReservations = [
   },
   {
     reservation_id: "9",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "9",
     customer_id: "9",
     status: "PENDING",
@@ -220,7 +220,7 @@ export const allReservations = [
   },
   {
     reservation_id: "10",
-    restaurant_id: "1",
+    entity_id: "1",
     table_id: "10",
     customer_id: "10",
     status: "ACCEPTED",

@@ -6,8 +6,8 @@ import BasicCard from "../../../components/BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useFilterByDateForRestaurantQuery } from "../../../services/Restaurant Manager/Reservations/apiReservation";
-import { useGetTablesForRestaurantQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
+import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Reservations/apiReservation";
+import { useGetTablesForEntityQuery } from "../../../services/Entity Manager/Tables/apiTables";
 
 const ReservationsStats = ({
   handleSeeReservations,
@@ -26,13 +26,13 @@ const ReservationsStats = ({
     data: reservation_data,
     error: reservationError,
     isLoading: isLoadingReservations,
-  } = useFilterByDateForRestaurantQuery({ visiting_date, fromTime, toTime });
+  } = useFilterByDateForEntityQuery({ visiting_date, fromTime, toTime });
 
   const {
     data: seatMapData,
     error: tablesError,
     isLoading: isLoadingTables,
-  } = useGetTablesForRestaurantQuery();
+  } = useGetTablesForEntityQuery();
 
   const allTables = seatMapData?.data || [];
   const allReservations = reservation_data?.data || [];

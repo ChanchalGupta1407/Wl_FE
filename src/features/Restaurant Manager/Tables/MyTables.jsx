@@ -35,7 +35,7 @@ import {
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
-} from "../../../services/Restaurant Manager/Tables/apiTableManagement";
+} from "../../../services/Entity Manager/Tables/apiTableManagement";
 
 const theme = createTheme();
 

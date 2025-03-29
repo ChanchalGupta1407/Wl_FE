@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useRegisterMutation } from "../services/Restaurant Manager/auth/authApiSlice";
+import { useRegisterMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
-import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { addRole } from "../services/Entity Manager/Entitys/entitySlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -12,11 +12,11 @@ import {
   registerRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/Restaurant Manager/auth/authSlice";
+} from "../services/Entity Manager/auth/authSlice";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
-  const rolefromRedux = useSelector((store) => store?.restaurantData?.role);
+  const rolefromRedux = useSelector((store) => store?.entityData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
@@ -28,7 +28,7 @@ const Register = () => {
     name: "",
     email: "",
     password: "",
-    restaurant_name: "",
+    entity_name: "",
     address: "",
     opening_time: "",
     closing_time: "",
@@ -46,7 +46,7 @@ const Register = () => {
       name: formData.name,
       email: formData.email,
       password: formData.password,
-      restaurant_name: formData.restaurant_name,
+      entity_name: formData.entity_name,
       address: formData.address,
       status: formData.status,
       role: formData.role,
@@ -58,7 +58,7 @@ const Register = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "restaurant_manager") {
+    } else if (role === "entity_manager") {
       navigate("/");
     } else {
       navigate("/");
@@ -84,8 +84,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      if (roleFromAuth === "restaurant_manager") {
-        navigate("/restaurant_manager");
+      if (roleFromAuth === "entity_manager") {
+        navigate("/entity_manager");
       } else if (roleFromAuth === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (roleFromAuth === "admin") {
@@ -189,8 +189,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "restaurant_manager") {
-        navigate("/restaurant_manager");
+      if (role === "entity_manager") {
+        navigate("/entity_manager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {
@@ -262,11 +262,11 @@ const Register = () => {
               <p className="text-red-500 text-sm mt-2">{passwordError}</p>
             )}
           </div>
-          {rolefromRedux === "restaurant_manager" && (
+          {rolefromRedux === "entity_manager" && (
             <>
               <div>
                 <label
-                  htmlFor="restaurant_name"
+                  htmlFor="entity_name"
                   className="block text-m font-bold"
                 >
                   Entity Name
@@ -274,8 +274,8 @@ const Register = () => {
                 <input
                   type="text"
                   placeholder="Entity Name"
-                  name="restaurant_name"
-                  value={formData.restaurant_name}
+                  name="entity_name"
+                  value={formData.entity_name}
                   onChange={onChange}
                   className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   required

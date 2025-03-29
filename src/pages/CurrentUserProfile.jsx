@@ -161,7 +161,7 @@ const CurrentUserProfile = () => {
               </label>
               <input
                 type="text"
-                name="restaurant_name"
+                name="entity_name"
                 value={userData.name}
                 onChange={handleNameChange}
                 required

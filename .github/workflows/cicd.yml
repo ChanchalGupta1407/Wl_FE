@@ -45,7 +45,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
-          aws s3 cp dist/ s3://workleisure-restaurant-fe --recursive
+          aws s3 cp dist/ s3://workleisure-entity-fe --recursive
           echo "Files uploaded to S3 successfully!"
 
       - name: Invalidate CloudFront cache

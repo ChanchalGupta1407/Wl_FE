@@ -8,22 +8,22 @@ import Home from "./pages/Home";
 import Register from "./pages/Register";
 import SignIn from "./pages/SignIn";
 import AboutUs from "./pages/AboutUs";
-import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
-import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
-import MenuManagement from "./features/Restaurant Manager/Menu/MenuManagement";
-import AmenitiesManagement from "./features/Restaurant Manager/Amenities/AmenitiesManagement";
-import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
+import CreateMenuItem from "./features/Entity Manager/Menu/CreateMenuItem";
+import MenuItemsDetails from "./features/Entity Manager/Menu/MenuItemsDetails";
+import MenuManagement from "./features/Entity Manager/Menu/MenuManagement";
+import AmenitiesManagement from "./features/Entity Manager/Amenities/AmenitiesManagement";
+import SpacesManagement from "./features/Entity Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
-import Profile from "./features/Restaurant Manager/Profile/Profile";
+import Profile from "./features/Entity Manager/Profile/Profile";
 import Reservations from "./pages/Reservations";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
 import AdminPortalLayout from "./pages/AdminPortalAppLayout";
-import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
+import EntityAudits from "./features/Admin Portal/Audit/EntitysAudits";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
-import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
+import AdminPortalEntity from "./features/Admin Portal/Entitys/AdminPortalEntity";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
@@ -32,7 +32,7 @@ import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RPDashboard";
 // import CurrentUserProfile from "./pages/CurrentUserProfile";
 import Referrals from "./pages/referral_partner/Referrals";
-import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
+import EntityManagerLayout from "./pages/EntityManagerLayout";
 import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
@@ -114,8 +114,8 @@ const router = createBrowserRouter([
     element: <PaymentSuccess />
   },
   {
-    path: "/restaurant_manager",
-    element: <RestaurantManagerLayout />,
+    path: "/entity_manager",
+    element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
@@ -174,9 +174,9 @@ const router = createBrowserRouter([
     children: [
       { path: "", element: <Navigate to="/admin/dashboard" /> },
       { path: "dashboard", element: <AdminPortalDashboard /> },
-      { path: "restaurantAudits", element: <RestaurantAudits /> },
+      { path: "entityAudits", element: <EntityAudits /> },
       { path: "usersManagement", element: <UserManagement /> },
-      { path: "restaurants", element: <AdminPortalRestaurant /> },
+      { path: "entitys", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
       { path: "reservations", element: <AdminReservations /> }

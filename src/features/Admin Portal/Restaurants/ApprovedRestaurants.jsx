@@ -11,37 +11,37 @@
 //   Switch,
 // } from "@mui/material";
 // import ContainerHeader from "../features/ContainerHeader";
-// import { setStatusRestaurant } from "../Redux/RestaurantAdminSlice";
-// // import { setStatusRestaurant } from "../Redux/RestaurantAdminSlice";
+// import { setStatusEntity } from "../Redux/EntityAdminSlice";
+// // import { setStatusEntity } from "../Redux/EntityAdminSlice";
 
-// function ApprovedRestaurants() {
+// function ApprovedEntitys() {
 //     const dispatch = useDispatch();
 
-//   const approvedRestaurants = useSelector(
-//     (state) => state.restaurants.approvedRestaurants
+//   const approvedEntitys = useSelector(
+//     (state) => state.entitys.approvedEntitys
 //   );
-//   const searchValue = useSelector((state) => state.restaurants.searchValue);
+//   const searchValue = useSelector((state) => state.entitys.searchValue);
 
-//   const filteredRestaurants = approvedRestaurants.filter((restaurant) =>
-//     restaurant.name.toLowerCase().includes(searchValue.toLowerCase())
+//   const filteredEntitys = approvedEntitys.filter((entity) =>
+//     entity.name.toLowerCase().includes(searchValue.toLowerCase())
 //   );
 
 //   const handleToggle = (id)=>{
-//         dispatch(setStatusRestaurant(id))
+//         dispatch(setStatusEntity(id))
 //   }
 
 //   return (
 //     <Container>
 
 //       <ContainerHeader
-//         title="Approved Restaurant"
-//         placeholder="Search Restaurant/Cafe"
+//         title="Approved Entity"
+//         placeholder="Search Entity/Cafe"
 //       ></ContainerHeader>
 //       <TableContainer component={Paper}>
 //         <Table>
 //           <TableHead>
 //             <TableRow>
-//               <TableCell sx={{ fontWeight: "bold" }}>Restaurant Name</TableCell>
+//               <TableCell sx={{ fontWeight: "bold" }}>Entity Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Location</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>Owner Name</TableCell>
 //               <TableCell sx={{ fontWeight: "bold" }}>
@@ -50,22 +50,22 @@
 //             </TableRow>
 //           </TableHead>
 //           <TableBody>
-//             {filteredRestaurants.map((restaurant) => (
-//               <TableRow key={restaurant.id}
-//               sx={{ backgroundColor: restaurant.active ? "inherit" : "#f8d7da" }}
+//             {filteredEntitys.map((Entity) => (
+//               <TableRow key={Entity.id}
+//               sx={{ backgroundColor: Entity.active ? "inherit" : "#f8d7da" }}
 //               >
 //                 <TableCell sx={{ fontWeight: "bold" }}>
-//                   {restaurant.name}
+//                   {Entity.name}
 //                 </TableCell>
-//                 <TableCell >{restaurant.location}</TableCell>
-//                 <TableCell>{restaurant.owner}</TableCell>
+//                 <TableCell >{Entity.location}</TableCell>
+//                 <TableCell>{Entity.owner}</TableCell>
 //                 <TableCell>
 //                   <Switch
-//                    checked={restaurant.active}
+//                    checked={Entity.active}
 //                    variant="contained"
-//                    color={restaurant.active ? "success" : "default"}
+//                    color={Entity.active ? "success" : "default"}
 //                    sx={{ maxWidth: { xs: "100%", sm: "auto" } }}
-//                    onChange={() => handleToggle(restaurant.id)}
+//                    onChange={() => handleToggle(Entity.id)}
 //                    inputProps={{ "aria-label": "controlled" }}
 //                   >
 //                   </Switch>
@@ -79,4 +79,4 @@
 //   );
 // }
 
-// export default ApprovedRestaurants;
+// export default ApprovedEntitys;

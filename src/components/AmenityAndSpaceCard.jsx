@@ -12,11 +12,11 @@ const AmenityAndSpaceCard = ({
   let fetchedAmenitiesOrSpaces = [];
   if (isAmenitiesOrSpace === "amenities") {
     fetchedAmenitiesOrSpaces = useSelector(
-      (store) => store.restaurantData.user.amenities
+      (store) => store.entityData.user.amenities
     );
   } else if (isAmenitiesOrSpace === "spaces") {
     fetchedAmenitiesOrSpaces = useSelector(
-      (store) => store.restaurantData.user.spaceTypes
+      (store) => store.entityData.user.spaceTypes
     );
   }
 

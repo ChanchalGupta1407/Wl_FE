@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useLoginMutation } from "../services/Restaurant Manager/auth/authApiSlice";
+import { useLoginMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -10,7 +10,7 @@ import {
   loginRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/Restaurant Manager/auth/authSlice";
+} from "../services/Entity Manager/auth/authSlice";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -27,7 +27,7 @@ const SignIn = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "restaurant_manager") {
+    } else if (role === "entity_manager") {
       navigate("/");
     } else {
       navigate("/");
@@ -58,11 +58,11 @@ const SignIn = () => {
 
       if (result?.user?.role === "admin") {
         navigate("/admin");
-      } else if (result?.user?.role === "restaurant_manager") {
+      } else if (result?.user?.role === "entity_manager") {
         if (result?.user?.isNewUser) {
-          navigate("/restaurant_manager/profile");
+          navigate("/entity_manager/profile");
         } else {
-          navigate("/restaurant_manager");
+          navigate("/entity_manager");
         }
       } else if (result?.user?.role === "referral_partner") {
         navigate("/referral_partner");
@@ -83,8 +83,8 @@ const SignIn = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "restaurant_manager") {
-        navigate("/restaurant_manager");
+      if (role === "entity_manager") {
+        navigate("/entity_manager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {

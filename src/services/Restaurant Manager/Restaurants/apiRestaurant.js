@@ -1,22 +1,22 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
 
-export const restaurantApi = createApi({
-  reducerPath: "restaurants",
+export const entityApi = createApi({
+  reducerPath: "entitys",
   baseQuery: baseQueryWithAuth,
   tagTypes: ['ResProfile'],
   endpoints: (builder) => ({
-    getRestaurants: builder.query({
-      query: () => "restaurants",
+    getEntitys: builder.query({
+      query: () => "entitys",
       providesTags:['ResProfile'],
     }),
-    getRestaurantDetails: builder.query({
-      query: (id) => `restaurant/${id}`,
+    getEntityDetails: builder.query({
+      query: (id) => `entity/${id}`,
     }),
-    updateRestaurantDetails: builder.mutation({
-      query: ( {restaurantID, body} ) => {
+    updateEntityDetails: builder.mutation({
+      query: ( {entityID, body} ) => {
         return {
-          url: `restaurant/${restaurantID}`,
+          url: `entity/${entityID}`,
           method: "PUT",
           body
         };
@@ -25,7 +25,7 @@ export const restaurantApi = createApi({
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
-        url: "restaurants",
+        url: "entitys",
         method: "POST",
         body: formData,
       }),
@@ -35,8 +35,8 @@ export const restaurantApi = createApi({
 });
 
 export const {
-  useGetRestaurantsQuery,
-  useGetRestaurantDetailsQuery,
-  useUpdateRestaurantDetailsMutation,
+  useGetEntitysQuery,
+  useGetEntityDetailsQuery,
+  useUpdateEntityDetailsMutation,
   useAddEntityMutation
-} = restaurantApi;
+} = entityApi;

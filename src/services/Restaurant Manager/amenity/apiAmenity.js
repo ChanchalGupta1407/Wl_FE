@@ -11,7 +11,7 @@ export const amenityApi = createApi({
       providesTags: ['Amenities'],
     }),
     getSelectedAmenities: builder.query({
-      query: (id) => `restaurants/${id}/amenities`,
+      query: (id) => `entitys/${id}/amenities`,
     }),
   }),
 });

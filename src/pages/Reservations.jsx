@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import NotificationIcon from "../components/NotificationIcon";
-import UsageCard from "../features/Restaurant Manager/Reservations/ReservationDataCard";
+import UsageCard from "../features/Entity Manager/Reservations/ReservationDataCard";
 import HourPicker from "../components/HourPicker";
 import BasicDatePicker from "../components/DatePicker";
-import OverlaySeatMap from "../features/Restaurant Manager/Reservations/OverlaySeatMap";
+import OverlaySeatMap from "../features/Entity Manager/Reservations/OverlaySeatMap";
 import BasicCard from "../components/BasicDataCard";
-import SeatManagementCard from "../features/Restaurant Manager/Reservations/SeatManagementCard";
+import SeatManagementCard from "../features/Entity Manager/Reservations/SeatManagementCard";
 import Notifications from "../components/Notifications";
-import ReservationsStats from "../features/Restaurant Manager/Reservations/ReservationsStats";
-import AllReservations from "../features/Restaurant Manager/Reservations/AllReservations";
+import ReservationsStats from "../features/Entity Manager/Reservations/ReservationsStats";
+import AllReservations from "../features/Entity Manager/Reservations/AllReservations";
 import { allReservations, notifications } from "../../public/dummydata";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +16,7 @@ import Header from "../components/Header";
 
 // const [allReservations, setAllReservations] = useState([]);
 
-// const fetchRestaurantData = async () => {
+// const fetchEntityData = async () => {
 //   try {
 //       const response = await axios.get('reservations');
 //       setAllReservations(response.data);
@@ -26,7 +26,7 @@ import Header from "../components/Header";
 // };
 
 // useEffect(() => {
-//   fetchRestaurantData();
+//   fetchEntityData();
 // },[])
 
 const Reservations = () => {
@@ -37,14 +37,14 @@ const Reservations = () => {
 
   const [showNotifications, setShowNotifications] = useState(false);
 
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   const handleDetailsClick = () => {
     setShowOverlay(true);

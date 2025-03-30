@@ -6,25 +6,25 @@ export const tableManagementApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getTables: builder.query({
-      query: () => 'restaurant/tables',
+      query: () => 'entity/tables',
     }),
     saveTables: builder.mutation({
       query: (tables) => ({
-        url: 'restaurant/tables',
+        url: 'entity/tables',
         method: 'POST',
         body: { tables },
       }),
     }),
     editTable: builder.mutation({
       query: ({ id, table_no, occupancy }) => ({
-        url: `restaurant/table/${id}`,
+        url: `entity/table/${id}`,
         method: 'PUT',
         body: { table_no, occupancy },
       }),
     }),
     deleteTable: builder.mutation({
       query: (id) => ({
-        url: `restaurant/table/${id}`,
+        url: `entity/table/${id}`,
         method: 'DELETE',
       }),
     }),

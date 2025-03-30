@@ -9,7 +9,7 @@ export const reservationApi = createApi({
     getReservations: builder.query({
       query: () => `reservations`,
     }),
-    filterByDateForRestaurant: builder.query({
+    filterByDateForEntity: builder.query({
       query: ({
         visiting_date,
         fromTime,
@@ -18,7 +18,7 @@ export const reservationApi = createApi({
         fromDate,
         toDate,
       }) => {
-        const url = `/restaurant/reservations/filter`;
+        const url = `/entity/reservations/filter`;
         const params = {
           visiting_date,
           fromTime,
@@ -36,5 +36,5 @@ export const reservationApi = createApi({
   }),
 });
 
-export const { useGetReservationsQuery, useFilterByDateForRestaurantQuery } =
+export const { useGetReservationsQuery, useFilterByDateForEntityQuery } =
   reservationApi;

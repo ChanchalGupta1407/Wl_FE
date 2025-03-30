@@ -11,7 +11,7 @@ export const spaceTypeApi = createApi({
       providesTags: ['Spaces'],
     }),
     getSelectedSpaces: builder.query({
-      query: (id) => `restaurants/${id}/spacetypes`,
+      query: (id) => `entitys/${id}/spacetypes`,
     }),
   }),
 });

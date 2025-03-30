@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import { Outlet } from "react-router-dom";
 
-const RestaurantManagerLayout = ({ role }) => {
+const EntityManagerLayout = ({ role }) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -15,4 +15,4 @@ const RestaurantManagerLayout = ({ role }) => {
   );
 };
 
-export default RestaurantManagerLayout;
+export default EntityManagerLayout;

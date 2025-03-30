@@ -27,7 +27,7 @@ const TermsConditions = () => {
 
                     {/* Logo */}
                     <img
-                        src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
                         alt="WorkLeisure Logo"
                         className="h-14 lg:h-20 rounded-[50%]"
                     />
@@ -87,7 +87,7 @@ const TermsConditions = () => {
                 <section className="mb-6">
                     <h2 className="text-xl font-semibold mb-2 text-teal-500">3. Services Offered</h2>
                     <p className="text-gray-700">
-                        WorkLeisure connects users with curated workspaces in cafes, restaurants, and other venues offering
+                        WorkLeisure connects users with curated workspaces in cafes, entitys, and other venues offering
                         high-speed internet and other amenities. Our platform allows:
                     </p>
                     <ul className="list-disc list-inside text-gray-700 mt-2">

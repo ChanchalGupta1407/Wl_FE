@@ -7,36 +7,36 @@ import { FaArrowDown } from "react-icons/fa";
 import { FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-// import { addAmenities, addUserData } from "../../restaurantSlice";
-import { useGetRestaurantDetailsQuery } from "../../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { addUserData } from "../../services/Restaurant Manager/Restaurants/restaurantSlice";
+// import { addAmenities, addUserData } from "../../entitySlice";
+import { useGetEntityDetailsQuery } from "../../services/Entity Manager/Entitys/apiEntity";
+import { addUserData } from "../../services/Entity Manager/Entitys/entitySlice";
 import { useGetDashBoardDataQuery } from "../../services/ReferralPartner/Dashboard/apiReferraldashboard";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const RefDashboard = () => {
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurantId;
+  const resId = authObj.user.entityId;
   const { data: referralDashboard } = useGetDashBoardDataQuery();
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
   const {
-    total_approved_restaurants,
-    total_rejected_restaurants,
-    total_resturants,
+    total_approved_entitys,
+    total_rejected_entitys,
+    total_entitys,
   } = referralDashboardData;
   const showButton = false;
 
-  // const { data: fetchedResData, isLoading } = useGetRestaurantDetailsQuery(resId);
+  // const { data: fetchedResData, isLoading } = useGetentityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   // useEffect(() => {
   //   if (fetchedResData) {
@@ -45,13 +45,13 @@ const RefDashboard = () => {
   // }, [fetchedResData]);
 
   // useEffect(() => {
-  //   if (restaurantStoreData) {
+  //   if (entityStoreData) {
   //     window.localStorage.setItem(
   //       "User_Data",
-  //       JSON.stringify(restaurantStoreData)
+  //       JSON.stringify(entityStoreData)
   //     ); // save in local storage
   //   }
-  // }, [restaurantStoreData]);
+  // }, [entityStoreData]);
 
   return (
     <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
@@ -67,7 +67,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Total Referrals </h3>
-                <p className="text-2xl font-semibold">{total_resturants}</p>
+                <p className="text-2xl font-semibold">{total_entitys}</p>
               </div>
             </div>
             <div className="text-3xl ">
@@ -82,7 +82,7 @@ const RefDashboard = () => {
               <div>
                 <h3 className="text-gray-600 text-sm">Approved Referrals </h3>
                 <p className="text-2xl font-semibold">
-                  {total_approved_restaurants}
+                  {total_approved_entitys}
                 </p>
               </div>
             </div>
@@ -98,7 +98,7 @@ const RefDashboard = () => {
               <div>
                 <h3 className="text-gray-600 text-sm">Rejected Referrals</h3>
                 <p className="text-2xl font-semibold">
-                  {total_rejected_restaurants}
+                  {total_rejected_entitys}
                 </p>
               </div>
             </div>

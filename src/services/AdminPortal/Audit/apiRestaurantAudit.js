@@ -1,15 +1,15 @@
 import { createApi} from '@reduxjs/toolkit/query/react';
 import { baseQueryWithAuth } from '../../../utils/baseQueryWithAuth';
 
-export const restaurantAuditApi = createApi({
+export const entityAuditApi = createApi({
   reducerPath: 'auditapi',
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
-    restaurantGetAudits: builder.query({
-      query: () => '/restaurants',
+    entityGetAudits: builder.query({
+      query: () => '/entitys',
     })
 
   })
 });
 
-export const { useRestaurantGetAuditsQuery  } = restaurantAuditApi;
+export const { useEntityGetAuditsQuery  } = entityAuditApi;

@@ -8,13 +8,13 @@ export const tableApi = createApi({
     getTables: builder.query({
       query: () => "tables",
     }),
-    getTablesForRestaurant: builder.query({
-      query: () => "/restaurant/tables",
+    getTablesForEntity: builder.query({
+      query: () => "/entity/tables",
     })
   }),
 });
 
-export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
+export const { useGetTablesQuery, useGetTablesForEntityQuery } = tableApi;
 
 // import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
@@ -24,7 +24,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 1,
 //     tableSize: 2,
 //     _id: "66e7ead756f6a0ca23eab72e",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 10,
 //     availableSeats: 8,
 //     reservationsId: null,
@@ -39,7 +39,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 2,
 //     tableSize: 4,
 //     _id: "66e7ead756f6a0ca23eab72f",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 8,
 //     availableSeats: 4,
 //     reservationsId: null,
@@ -54,7 +54,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 3,
 //     tableSize: 6,
 //     _id: "66e7ead756f6a0ca23eab730",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 12,
 //     availableSeats: 6,
 //     reservationsId: null,
@@ -69,7 +69,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 4,
 //     tableSize: 8,
 //     _id: "66e7ead756f6a0ca23eab731",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 16,
 //     availableSeats: 8,
 //     reservationsId: null,
@@ -84,7 +84,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 5,
 //     tableSize: 10,
 //     _id: "66e7ead756f6a0ca23eab732",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 20,
 //     availableSeats: 10,
 //     reservationsId: null,
@@ -99,7 +99,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 6,
 //     tableSize: 12,
 //     _id: "66e7ead756f6a0ca23eab733",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 24,
 //     availableSeats: 12,
 //     reservationsId: null,
@@ -114,7 +114,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 7,
 //     tableSize: 14,
 //     _id: "66e7ead756f6a0ca23eab734",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 28,
 //     availableSeats: 14,
 //     reservationsId: null,
@@ -129,7 +129,7 @@ export const { useGetTablesQuery, useGetTablesForRestaurantQuery } = tableApi;
 //     table_no: 8,
 //     tableSize: 16,
 //     _id: "66e7ead756f6a0ca23eab735",
-//     restaurantId: null,
+//     entityId: null,
 //     occupancy: 32,
 //     availableSeats: 16,
 //     reservationsId: null,

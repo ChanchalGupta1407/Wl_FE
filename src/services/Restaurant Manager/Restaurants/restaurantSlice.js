@@ -16,8 +16,8 @@ const initialState= {
   },
   role: "",
 };
-const restaurantSlice = createSlice({
-  name: "restaurantData",
+const entitySlice = createSlice({
+  name: "entityData",
   initialState,
   reducers: {
     addAmenity: (state, action) => {
@@ -84,8 +84,8 @@ const restaurantSlice = createSlice({
     resetState: () => initialState,
   },
 });
-export const { resetState } = restaurantSlice.actions;
-export default restaurantSlice.reducer;
+export const { resetState } = entitySlice.actions;
+export default entitySlice.reducer;
 export const {
   addAmenity,
   addAmenities,
@@ -101,4 +101,4 @@ export const {
   clearUserData,
   clearAllAmenities,
   clearAllSpaceTypes
-} = restaurantSlice.actions;
+} = entitySlice.actions;

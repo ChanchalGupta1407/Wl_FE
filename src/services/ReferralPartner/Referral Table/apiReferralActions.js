@@ -7,7 +7,7 @@ export const referralTableActionsApi = createApi({
   endpoints: (builder) => ({
     postActions: builder.mutation({
         query: (tables) => ({
-          url: '/restaurants',
+          url: '/entitys',
           method: 'POST',
           body: { tables },
         }),

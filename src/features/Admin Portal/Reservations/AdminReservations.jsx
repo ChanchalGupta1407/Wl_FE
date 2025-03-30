@@ -2,11 +2,11 @@ import { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import BasicDatePicker from "../../../components/DatePicker";
 import HourPicker from "../../../components/HourPicker";
-import UsageCard from "../../Entity Manager/Bookings/BookingDataCard";
-import SeatManagementCard from "../../Entity Manager/Bookings/SeatManagementCard";
+import UsageCard from "../../Restaurant Manager/Bookings/ReservationDataCard";
+import SeatManagementCard from "../../Restaurant Manager/Bookings/SeatManagementCard";
 import BasicCard from "../../../components/BasicDataCard";
 
-function AdminBookings() {
+function AdminReservations() {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
   const [visiting_date, setVisiting_date] = useState();
@@ -68,4 +68,4 @@ function AdminBookings() {
     </>
   );
 }
-export default AdminBookings;
+export default AdminReservations;

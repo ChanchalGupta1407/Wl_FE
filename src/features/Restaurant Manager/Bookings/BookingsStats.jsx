@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import HourPicker from "../../../components/HourPicker";
 import BasicDatePicker from "../../../components/DatePicker";
-import UsageCard from "./BookingDataCard";
+import UsageCard from "./ReservationDataCard";
 import BasicCard from "../../../components/BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { getCurrentDate } from "../../../utils/helperFunctions";

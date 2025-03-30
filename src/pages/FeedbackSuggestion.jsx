@@ -6,8 +6,8 @@ import {
   ratingDropdownOptions,
   personDropdownOptions,
 } from "../../public/dummydata";
-import Feedbackcard from "../features/entity Manager/Feedback/Feedbackcard";
-import { useGetentityFeedbackQuery } from "../services/entity Manager/Feedbacks/apiFeedback";
+import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
+import { useGetEntityFeedbackQuery } from "../services/Entity Manager/Feedbacks/apiFeedback";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -17,7 +17,7 @@ const FeedbackSuggestion = () => {
     data: Feedback,
     error,
     isLoading,
-  } = useGetentityFeedbackQuery("670e0a41d53976dc471fc1f1");
+  } = useGetEntityFeedbackQuery("670e0a41d53976dc471fc1f1");
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());

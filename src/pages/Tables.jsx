@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { TableDemo } from "../features/Entity Manager/Tables/MyTables";
+import { TableDemo } from "../features/Restaurant Manager/Tables/MyTables";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Header from "../components/Header";

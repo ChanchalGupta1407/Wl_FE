@@ -8,22 +8,22 @@ import Home from "./pages/Home";
 import Register from "./pages/Register";
 import SignIn from "./pages/SignIn";
 import AboutUs from "./pages/AboutUs";
-import CreateMenuItem from "./features/Entity Manager/Menu/CreateMenuItem";
-import MenuItemsDetails from "./features/Entity Manager/Menu/MenuItemsDetails";
-import MenuManagement from "./features/Entity Manager/Menu/MenuManagement";
-import AmenitiesManagement from "./features/Entity Manager/Amenities/AmenitiesManagement";
-import SpacesManagement from "./features/Entity Manager/Spacetype/SpacesManagement";
+import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
+import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
+import MenuManagement from "./features/Restaurant Manager/Menu/MenuManagement";
+import AmenitiesManagement from "./features/Restaurant Manager/Amenities/AmenitiesManagement";
+import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
-import Profile from "./features/Entity Manager/Profile/Profile";
-import Bookings from "./pages/Bookings";
+import Profile from "./features/Restaurant Manager/Profile/Profile";
+import Reservations from "./pages/Bookings.jsx";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
 import AdminPortalLayout from "./pages/AdminPortalAppLayout";
-import EntityAudits from "./features/Admin Portal/Audit/EntitysAudits";
+import EntityAudits from "./features/Admin Portal/Audit/EntitysAudits.jsx";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
-import AdminPortalEntity from "./features/Admin Portal/Entitys/AdminPortalEntity";
+import AdminPortalEntity from "./features/Admin Portal/Entitys/AdminPortalEntity.jsx";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
@@ -32,9 +32,9 @@ import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RPDashboard";
 // import CurrentUserProfile from "./pages/CurrentUserProfile";
 import Referrals from "./pages/referral_partner/Referrals";
-import EntityManagerLayout from "./pages/EntityManagerLayout";
+import EntityManagerLayout from "./pages/EntityManagerLayout.jsx";
 import RefWallet from "./pages/referral_partner/RPWallet";
-import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
+import EntityRegistration from "./pages/referral_partner/EntityRegisteration.jsx";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
 import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
 import ChangeProfilePassword from "./pages/ChangeProfilePassword";
@@ -45,7 +45,7 @@ import RefHome from "./pages/referral_partner/RPHome"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
-import AdminBookings from "./features/Admin Portal/Bookings/AdminBookings.jsx";
+import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 
 
@@ -148,8 +148,8 @@ const router = createBrowserRouter([
         element: <SpacesManagement />,
       },
       {
-        path: "bookings",
-        element: <Bookings />,
+        path: "reservations",
+        element: <Reservations />,
       },
       {
         path: "tableManagement",
@@ -179,7 +179,7 @@ const router = createBrowserRouter([
       { path: "entitys", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
-      { path: "bookings", element: <AdminBookings /> }
+      { path: "reservations", element: <AdminReservations /> }
     ],
   },
   {

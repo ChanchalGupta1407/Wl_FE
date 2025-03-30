@@ -17,7 +17,7 @@ import {
 import {
   addAmenity,
   removeAmenity,
-} from "../../../services/Entity Manager/Entitys/EntitySlice";
+} from "../../../services/Entity Manager/Entitys/entitySlice";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();

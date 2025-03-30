@@ -6,8 +6,8 @@ import {
 } from "react-icons/io5";
 import { MdInfoOutline } from "react-icons/md";
 import { AiOutlineCloudUpload } from "react-icons/ai";
-import AcceptedCase from "../features/Entity Manager/Audit/AcceptedCase";
-import RejectedCase from "../features/Entity Manager/Audit/RejectedCase";
+import AcceptedCase from "../features/Restaurant Manager/Audit/AcceptedCase";
+import RejectedCase from "../features/Restaurant Manager/Audit/RejectedCase";
 
 const Audit = () => {
   // State to control collapse/expand

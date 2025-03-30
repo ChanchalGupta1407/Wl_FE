@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { IoHome, IoWalletOutline } from "react-icons/io5";
-import { IoEntity } from "react-icons/io5";
+import { IoRestaurant } from "react-icons/io5";
 import { BiSolidCool } from "react-icons/bi";
 import { TbSpaces } from "react-icons/tb";
 import { FaCircleUser } from "react-icons/fa6";
@@ -106,7 +106,7 @@ const Sidebar = ({ open, setOpen }) => {
     },
     {
       title: "Entities",
-      icon: <IoEntity />,
+      icon: <IoRestaurant />,
       path: "/admin/entitys",
     },
     { title: "Users", icon: <FaUserGroup />, path: "/admin/usersManagement" },

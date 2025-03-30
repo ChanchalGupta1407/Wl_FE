@@ -15,7 +15,7 @@ import AmenitiesManagement from "./features/Entity Manager/Amenities/AmenitiesMa
 import SpacesManagement from "./features/Entity Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
 import Profile from "./features/Entity Manager/Profile/Profile";
-import Reservations from "./pages/Reservations";
+import Bookings from "./pages/Bookings";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
@@ -45,7 +45,7 @@ import RefHome from "./pages/referral_partner/RPHome"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
-import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
+import AdminBookings from "./features/Admin Portal/Bookings/AdminBookings.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 
 
@@ -148,8 +148,8 @@ const router = createBrowserRouter([
         element: <SpacesManagement />,
       },
       {
-        path: "reservations",
-        element: <Reservations />,
+        path: "bookings",
+        element: <Bookings />,
       },
       {
         path: "tableManagement",
@@ -179,7 +179,7 @@ const router = createBrowserRouter([
       { path: "entitys", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
-      { path: "reservations", element: <AdminReservations /> }
+      { path: "bookings", element: <AdminBookings /> }
     ],
   },
   {

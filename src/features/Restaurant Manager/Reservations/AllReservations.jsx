@@ -9,30 +9,30 @@ import {
   notifications,
   resevationsDropdownOptions,
 } from "../../../../public/dummydata";
-import ReservationCard from "./ReservationCard";
-import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Reservations/apiReservation";
+import BookingCard from "./BookingCard";
+import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
 
-const AllReservations = ({ handleSeeReservations }) => {
+const AllBookings = ({ handleSeeBookings }) => {
   const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
   const [toDate, setToDate] = useState(getCurrentDate());
   const [status, setStatus] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const reservationsPerPage = 10;
+  const bookingsPerPage = 10;
 
   const {
-    data: reservation_Data,
+    data: booking_Data,
     error,
     isLoading,
   } = useFilterByDateForEntityQuery({ fromDate, toDate, status });
 
-  const totalReservations =
-    reservation_Data && reservation_Data.data
-      ? reservation_Data.data.length
+  const totalBookings =
+    booking_Data && booking_Data.data
+      ? booking_Data.data.length
       : 0;
-  const reservations =
-    reservation_Data && reservation_Data.data ? reservation_Data.data : [];
+  const bookings =
+    booking_Data && booking_Data.data ? booking_Data.data : [];
 
-  const totalPages = Math.ceil(totalReservations / reservationsPerPage);
+  const totalPages = Math.ceil(totalBookings / bookingsPerPage);
 
   const handleFromDate = (date) => {
     setFromDate(date.toISOString());
@@ -55,12 +55,12 @@ const AllReservations = ({ handleSeeReservations }) => {
     }),
   };
 
-  // Get current reservations for the page
-  const indexOfLastReservation = currentPage * reservationsPerPage;
-  const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
-  const currentReservations = reservations.slice(
-    indexOfFirstReservation,
-    indexOfLastReservation
+  // Get current bookings for the page
+  const indexOfLastBooking = currentPage * bookingsPerPage;
+  const indexOfFirstBooking = indexOfLastBooking - bookingsPerPage;
+  const currentBookings = bookings.slice(
+    indexOfFirstBooking,
+    indexOfLastBooking
   );
 
   // Pagination controls
@@ -81,7 +81,7 @@ const AllReservations = ({ handleSeeReservations }) => {
   }
 
   if (error) {
-    return <h1>Error fetching reservations</h1>;
+    return <h1>Error fetching bookings</h1>;
   }
 
   return (
@@ -89,7 +89,7 @@ const AllReservations = ({ handleSeeReservations }) => {
       <div className="bg-white rounded-xl w-full max-w-5xl">
         <div
           className="flex justify-start m-6 text-md font-semibold hover:underline cursor-pointer text-color"
-          onClick={handleSeeReservations}
+          onClick={handleSeeBookings}
         >
           &lt; Back
         </div>
@@ -120,16 +120,16 @@ const AllReservations = ({ handleSeeReservations }) => {
           </div>
         </div>
 
-        {/* Reservations List */}
+        {/* Bookings List */}
         <div className="flex flex-wrap justify-center mx-10 my-7 gap-4">
-          {currentReservations.length > 0 ? (
-            currentReservations.map((reservation, _id) => (
+          {currentBookings.length > 0 ? (
+            currentBookings.map((booking, _id) => (
               <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
-                <ReservationCard reservation={reservation} />
+                <BookingCard booking={booking} />
               </div>
             ))
           ) : (
-            <p>No reservations available.</p>
+            <p>No bookings available.</p>
           )}
         </div>
 
@@ -162,4 +162,4 @@ const AllReservations = ({ handleSeeReservations }) => {
   );
 };
 
-export default AllReservations;
+export default AllBookings;

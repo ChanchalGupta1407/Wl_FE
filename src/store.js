@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import entitysReducer from './features/Admin Portal/Audit/EntityAdminSlice';
  
-import { reservationApi } from "./services/Entity Manager/Reservations/apiReservation";
+import { bookingApi } from "./services/Entity Manager/Bookings/apiBooking";
 import { tableApi } from "./services/Entity Manager/Tables/apiTables";
 import { feedbackApi } from "./services/Entity Manager/Feedbacks/apiFeedback";
 import entityReducer from "./../src/services/Entity Manager/Entitys/entitySlice"
@@ -28,7 +28,7 @@ import { authApiSlice } from './services/Entity Manager/auth/authApiSlice';
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware()
-            .concat(reservationApi.middleware)
+            .concat(bookingApi.middleware)
             .concat(feedbackApi.middleware)
             .concat(entityApi.middleware)
             .concat(tableApi.middleware)
@@ -52,7 +52,7 @@ const store = configureStore({
     reducer: {
         entitys: entitysReducer,
         auth: authReducer,
-        [reservationApi.reducerPath]: reservationApi.reducer,
+        [bookingApi.reducerPath]: bookingApi.reducer,
         [tableApi.reducerPath]: tableApi.reducer,
         [amenityApi.reducerPath]: amenityApi.reducer,
         [spaceTypeApi.reducerPath] :spaceTypeApi.reducer,

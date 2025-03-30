@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from "react";
 import NotificationIcon from "../components/NotificationIcon";
-import UsageCard from "../features/Entity Manager/Reservations/ReservationDataCard";
+import UsageCard from "../features/Entity Manager/Bookings/BookingDataCard";
 import HourPicker from "../components/HourPicker";
 import BasicDatePicker from "../components/DatePicker";
-import OverlaySeatMap from "../features/Entity Manager/Reservations/OverlaySeatMap";
+import OverlaySeatMap from "../features/Entity Manager/Bookings/OverlaySeatMap";
 import BasicCard from "../components/BasicDataCard";
-import SeatManagementCard from "../features/Entity Manager/Reservations/SeatManagementCard";
+import SeatManagementCard from "../features/Entity Manager/Bookings/SeatManagementCard";
 import Notifications from "../components/Notifications";
-import ReservationsStats from "../features/Entity Manager/Reservations/ReservationsStats";
-import AllReservations from "../features/Entity Manager/Reservations/AllReservations";
-import { allReservations, notifications } from "../../public/dummydata";
+import BookingsStats from "../features/Entity Manager/Bookings/BookingsStats";
+import AllBookings from "../features/Entity Manager/Bookings/AllBookings";
+import { allBookings, notifications } from "../../public/dummydata";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 
-// const [allReservations, setAllReservations] = useState([]);
+// const [allBookings, setAllBookings] = useState([]);
 
 // const fetchEntityData = async () => {
 //   try {
-//       const response = await axios.get('reservations');
-//       setAllReservations(response.data);
+//       const response = await axios.get('bookings');
+//       setAllBookings(response.data);
 //   } catch (err) {
 //       console.log(err.message);
 //   }
@@ -29,11 +29,11 @@ import Header from "../components/Header";
 //   fetchEntityData();
 // },[])
 
-const Reservations = () => {
+const Bookings = () => {
   const notiCount = 4;
 
   const [showOverlay, setShowOverlay] = useState(false);
-  const [seeReservation, setSeeReservation] = useState(false);
+  const [seeBooking, setSeeBooking] = useState(false);
 
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -58,15 +58,15 @@ const Reservations = () => {
     setShowOverlay(false);
   };
 
-  const handleSeeReservations = () => {
-    setSeeReservation(!seeReservation);
+  const handleSeeBookings = () => {
+    setSeeBooking(!seeBooking);
   };
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
       <div>
         <Header
-          title="Reservation Management"
+          title="Booking Management"
           zIndex={40}
           className="shadow-xl border-b-1s border-t-2 border-r-2"
         />
@@ -82,11 +82,11 @@ const Reservations = () => {
           />
         )}
       </div> */}
-      {seeReservation ? (
-        <AllReservations handleSeeReservations={handleSeeReservations} />
+      {seeBooking ? (
+        <AllBookings handleSeeBookings={handleSeeBookings} />
       ) : (
-        <ReservationsStats
-          handleSeeReservations={handleSeeReservations}
+        <BookingsStats
+          handleSeeBookings={handleSeeBookings}
           handleDetailsClick={handleDetailsClick}
           showOverlay={showOverlay}
           handleCloseOverlay={handleCloseOverlay}
@@ -96,4 +96,4 @@ const Reservations = () => {
   );
 };
 
-export default Reservations;
+export default Bookings;

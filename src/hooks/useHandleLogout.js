@@ -10,7 +10,7 @@ import {
   clearUserData,
 } from "../services/Entity Manager/Entitys/entitySlice";
 import { currentUserApi } from '../services/Current User/apiCurrentUser';
-import { reservationApi } from '../services/Entity Manager/Reservations/apiReservation';
+import { bookingApi } from '../services/Entity Manager/Bookings/apiBooking';
 import { tableApi } from '../services/Entity Manager/Tables/apiTables';
 import { amenityApi } from '../services/Entity Manager/amenity/apiAmenity';
 import { spaceTypeApi } from '../services/Entity Manager/spaceTypes/apiSpaceTypes';
@@ -41,7 +41,7 @@ const useHandleLogout = () => {
 
       // Reset API states
       dispatch(currentUserApi.util.resetApiState());
-      dispatch(reservationApi.util.resetApiState());
+      dispatch(bookingApi.util.resetApiState());
       dispatch(tableApi.util.resetApiState());
       dispatch(amenityApi.util.resetApiState());
       dispatch(spaceTypeApi.util.resetApiState());

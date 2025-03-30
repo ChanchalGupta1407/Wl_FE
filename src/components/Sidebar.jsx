@@ -58,9 +58,9 @@ const Sidebar = ({ open, setOpen }) => {
     //   path: "/entity_manager/Audit",
     // },
     {
-      title: "Reservations",
+      title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/entity_manager/reservations",
+      path: "/entity_manager/bookings",
     },
     // {
     //   title: "Feedbacks",
@@ -113,9 +113,9 @@ const Sidebar = ({ open, setOpen }) => {
     { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },
     { title: "Visitors", icon: <FaPeopleGroup />, path: "/admin/visitors" },
     {
-      title: "Reservations",
+      title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/admin/reservations",
+      path: "/admin/bookings",
     },
   ];
 

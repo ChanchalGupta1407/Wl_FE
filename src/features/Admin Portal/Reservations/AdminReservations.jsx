@@ -2,11 +2,11 @@ import { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import BasicDatePicker from "../../../components/DatePicker";
 import HourPicker from "../../../components/HourPicker";
-import UsageCard from "../../Entity Manager/Reservations/ReservationDataCard";
-import SeatManagementCard from "../../Entity Manager/Reservations/SeatManagementCard";
+import UsageCard from "../../Entity Manager/Bookings/BookingDataCard";
+import SeatManagementCard from "../../Entity Manager/Bookings/SeatManagementCard";
 import BasicCard from "../../../components/BasicDataCard";
 
-function AdminReservations() {
+function AdminBookings() {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
   const [visiting_date, setVisiting_date] = useState();
@@ -14,12 +14,12 @@ function AdminReservations() {
   const [toTime, setToTime] = useState("");
   return (
     <>
-    <AdminPortalHeader title="Admin Reservations "/>
+    <AdminPortalHeader title="Admin Bookings "/>
       <div className="flex justify-center mt-10">
         
         <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w- m-2 bg-white ">
           <div className="float-right p-3 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer">
-            See All Reservations &gt;
+            See All Bookings &gt;
           </div>
           <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
             <div className=" flex justify-center mx-2 md:mt-8">
@@ -68,4 +68,4 @@ function AdminReservations() {
     </>
   );
 }
-export default AdminReservations;
+export default AdminBookings;

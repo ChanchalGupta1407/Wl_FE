@@ -1,16 +1,16 @@
 import React, { useEffect, useState, useMemo } from "react";
 import HourPicker from "../../../components/HourPicker";
 import BasicDatePicker from "../../../components/DatePicker";
-import UsageCard from "./ReservationDataCard";
+import UsageCard from "./BookingDataCard";
 import BasicCard from "../../../components/BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Reservations/apiReservation";
+import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
 import { useGetTablesForEntityQuery } from "../../../services/Entity Manager/Tables/apiTables";
 
-const ReservationsStats = ({
-  handleSeeReservations,
+const BookingsStats = ({
+  handleSeeBookings,
   handleDetailsClick,
   showOverlay,
   handleCloseOverlay,
@@ -23,9 +23,9 @@ const ReservationsStats = ({
   const [triggerEffect, setTriggerEffect] = useState(false);
 
   const {
-    data: reservation_data,
-    error: reservationError,
-    isLoading: isLoadingReservations,
+    data: booking_data,
+    error: bookingError,
+    isLoading: isLoadingBookings,
   } = useFilterByDateForEntityQuery({ visiting_date, fromTime, toTime });
 
   const {
@@ -35,15 +35,15 @@ const ReservationsStats = ({
   } = useGetTablesForEntityQuery();
 
   const allTables = seatMapData?.data || [];
-  const allReservations = reservation_data?.data || [];
+  const allBookings = booking_data?.data || [];
 
   const totalTables = useMemo(() => allTables.length, [allTables]);
 
   const { occupiedTables, vacantTables } = useMemo(() => {
     const reservedTableIds = new Set();
-    allReservations.forEach((reservation) => {
-      if (reservation.table && reservation.status === "ACCEPTED") {
-        reservedTableIds.add(reservation.table._id);
+    allBookings.forEach((booking) => {
+      if (booking.table && booking.status === "ACCEPTED") {
+        reservedTableIds.add(booking.table._id);
       }
     });
 
@@ -54,13 +54,13 @@ const ReservationsStats = ({
       occupiedTables: occupied,
       vacantTables: Math.max(vacant, 0), // Ensure we don't return negative values
     };
-  }, [allReservations, totalTables, visiting_date]);
+  }, [allBookings, totalTables, visiting_date]);
 
   const totalCustomers = useMemo(() => {
-    return allReservations.reduce((acc, reservation) => {
-      return acc + (reservation.customer?._id ? 1 : 0);
+    return allBookings.reduce((acc, booking) => {
+      return acc + (booking.customer?._id ? 1 : 0);
     }, 0);
-  }, [allReservations]);
+  }, [allBookings]);
 
   const handleSetFromTime = (hours) => {
     setFromHours(hours);
@@ -88,12 +88,12 @@ const ReservationsStats = ({
     setToTime(toHours);
   }, [triggerEffect]);
 
-  if (reservationError || tablesError)
+  if (bookingError || tablesError)
     return (
-      <div>Error: {reservationError?.message || tablesError?.message}</div>
+      <div>Error: {bookingError?.message || tablesError?.message}</div>
     );
 
-  if (isLoadingReservations || isLoadingTables) {
+  if (isLoadingBookings || isLoadingTables) {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
@@ -110,9 +110,9 @@ const ReservationsStats = ({
       <div className="mb-5 mx-5 rounded-lg md:w-[75%] w-auto sm:w-[90%] m-2 bg-white ">
         <div
           className="float-right p-3 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer"
-          onClick={handleSeeReservations}
+          onClick={handleSeeBookings}
         >
-          See All Reservations &gt;
+          See All Bookings &gt;
         </div>
         <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
           <div className=" flex justify-center mx-2 md:mt-8">
@@ -182,4 +182,4 @@ const ReservationsStats = ({
   );
 };
 
-export default ReservationsStats;
+export default BookingsStats;

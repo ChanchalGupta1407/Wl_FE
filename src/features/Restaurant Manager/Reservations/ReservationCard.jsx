@@ -1,20 +1,20 @@
 import React from "react";
 import { format } from "date-fns";
 
-const ReservationCard = ({ reservation }) => {
+const BookingCard = ({ booking }) => {
   const {
     customer,
-    reservation_date,
+    booking_date,
     seats_requested,
     table,
     duration,
     status,
-  } = reservation;
+  } = booking;
 
   const customerName = customer?.name || "N/A";
   const tableNo = table?.table_no || "N/A";
 
-  const parsedDate = new Date(reservation_date);
+  const parsedDate = new Date(booking_date);
   const formattedDate = format(parsedDate, "dd");
   const formattedMonth = format(parsedDate, "MMM");
 
@@ -69,4 +69,4 @@ const ReservationCard = ({ reservation }) => {
   );
 };
 
-export default ReservationCard;
+export default BookingCard;

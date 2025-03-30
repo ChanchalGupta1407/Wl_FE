@@ -54,9 +54,9 @@ const AdminSidebar = ({ open, setOpen }) => {
     { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
     { title: "Visitors", icon: <TbSpaces />, path: "/admin/visitors" },
     {
-      title: "Reservations",
+      title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/admin/reservations",
+      path: "/admin/bookings",
     },
   ];
 

@@ -25,7 +25,7 @@ const Process = () => {
         "Step 2: Fill the Profile Details",
         "Step 3: Add Amenity / Space",
         "Step 4: Get Verified",
-        "Step 5: Manage Booking/Reservation",
+        "Step 5: Manage Booking/Booking",
       ],
       frontDetails: ["(Cafe", "Entity", "Hotel)"],
     },

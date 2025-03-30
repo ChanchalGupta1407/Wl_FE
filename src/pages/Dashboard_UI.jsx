@@ -47,9 +47,9 @@ function Dashboard_UI() {
   const rmDashboardData =
     rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const {
-    total_approved_reservations,
+    total_approved_bookings,
     total_rejected_reseravtions,
-    total_reservations,
+    total_bookings,
   } = rmDashboardData;
 
   const entityStoreData = useSelector((store) => store.entityData.user);
@@ -169,8 +169,8 @@ function Dashboard_UI() {
                   <FcDatabase size="50px" />
                 </div>
                 <div>
-                  <h3 className="text-gray-600 text-sm">Total Reservations </h3>
-                  <p className="text-2xl font-semibold">{total_reservations}</p>
+                  <h3 className="text-gray-600 text-sm">Total Bookings </h3>
+                  <p className="text-2xl font-semibold">{total_bookings}</p>
                 </div>
               </div>
               <div className="text-3xl ">
@@ -184,10 +184,10 @@ function Dashboard_UI() {
                 </div>
                 <div>
                   <h3 className="text-gray-600 text-sm">
-                    Approved Reservations{" "}
+                    Approved Bookings{" "}
                   </h3>
                   <p className="text-2xl font-semibold">
-                    {total_approved_reservations}
+                    {total_approved_bookings}
                   </p>
                 </div>
               </div>
@@ -201,7 +201,7 @@ function Dashboard_UI() {
                   <FcDeleteDatabase size="50px" />
                 </div>
                 <div>
-                  <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
+                  <h3 className="text-gray-600 text-sm">Rejected Bookings</h3>
                   <p className="text-2xl font-semibold">
                     {total_rejected_reseravtions}
                   </p>

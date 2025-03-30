@@ -1,13 +1,13 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
 
-export const reservationApi = createApi({
-  reducerPath: "reservations",
+export const bookingApi = createApi({
+  reducerPath: "bookings",
   baseQuery: baseQueryWithAuth,
-  tagTypes: ["reservations"], // Tag type for caching
+  tagTypes: ["bookings"], // Tag type for caching
   endpoints: (builder) => ({
-    getReservations: builder.query({
-      query: () => `reservations`,
+    getBookings: builder.query({
+      query: () => `bookings`,
     }),
     filterByDateForEntity: builder.query({
       query: ({
@@ -18,7 +18,7 @@ export const reservationApi = createApi({
         fromDate,
         toDate,
       }) => {
-        const url = `/entity/reservations/filter`;
+        const url = `/entity/bookings/filter`;
         const params = {
           visiting_date,
           fromTime,
@@ -36,5 +36,5 @@ export const reservationApi = createApi({
   }),
 });
 
-export const { useGetReservationsQuery, useFilterByDateForEntityQuery } =
-  reservationApi;
+export const { useGetBookingsQuery, useFilterByDateForEntityQuery } =
+bookingApi;

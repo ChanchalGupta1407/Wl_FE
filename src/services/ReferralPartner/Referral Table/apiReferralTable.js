@@ -7,7 +7,7 @@ export const referralTableApi = createApi({
   tagTypes: ['referralTables'],
   endpoints: (builder) => ({
     getReferralTableData: builder.query({
-      query: () => '/restaurants',
+      query: () => '/entities',
       method: 'GET',
       providesTags:['referralTables'],
       transformResponse: (response) => {
@@ -23,7 +23,7 @@ export const referralTableApi = createApi({
     }),
     editReferralActions: builder.mutation({
       query: (updatedData) => ({
-        url: `/restaurant/${updatedData.restaurant_id}`,
+        url: `/entity/${updatedData.entity_id}`,
         method: 'PUT',
         body: updatedData,
       }),

@@ -24,48 +24,48 @@ const Sidebar = ({ open, setOpen }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleLogout = useHandleLogout();
 
-  const restaurantManagerMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/restaurant_manager" },
+  const entityManagerMenus = [
+    { title: "Dashboard", icon: <IoHome />, path: "/entity_manager" },
     {
       title: "Profile",
       icon: <FaCircleUser />,
       gap: true,
-      path: "/restaurant_manager/profile",
+      path: "/entity_manager/profile",
     },
     {
       title: "Tables",
       icon: <SiTablecheck />,
-      path: "/restaurant_manager/tableManagement",
+      path: "/entity_manager/tableManagement",
     },
     // {
     //   title: "Menu",
     //   icon: <BiSolidFoodMenu />,
-    //   path: "/restaurant_manager/menu",
+    //   path: "/entity_manager/menu",
     // },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
-      path: "/restaurant_manager/amenity",
+      path: "/entity_manager/amenity",
     },
     {
       title: "Space Type",
       icon: <TbSpaces />,
-      path: "/restaurant_manager/space",
+      path: "/entity_manager/space",
     },
     // {
     //   title: "Audit",
     //   icon: <AiOutlineAudit />,
-    //   path: "/restaurant_manager/Audit",
+    //   path: "/entity_manager/Audit",
     // },
     {
-      title: "Reservations",
+      title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/restaurant_manager/reservations",
+      path: "/entity_manager/bookings",
     },
     // {
     //   title: "Feedbacks",
     //   icon: <MdReviews />,
-    //   path: "/restaurant_manager/FeedbackSuggestion",
+    //   path: "/entity_manager/FeedbackSuggestion",
     // },
   ];
 
@@ -102,20 +102,20 @@ const Sidebar = ({ open, setOpen }) => {
     {
       title: "Audit",
       icon: <GrDocumentVerified />,
-      path: "/admin/restaurantAudits",
+      path: "/admin/entityAudits",
     },
     {
       title: "Entities",
       icon: <IoRestaurant />,
-      path: "/admin/restaurants",
+      path: "/admin/entities",
     },
     { title: "Users", icon: <FaUserGroup />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },
     { title: "Visitors", icon: <FaPeopleGroup />, path: "/admin/visitors" },
     {
-      title: "Reservations",
+      title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/admin/reservations",
+      path: "/admin/bookings",
     },
   ];
 
@@ -151,7 +151,7 @@ const Sidebar = ({ open, setOpen }) => {
         </div>
 
         <img
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+          src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
           className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
             } `}
         />
@@ -164,8 +164,8 @@ const Sidebar = ({ open, setOpen }) => {
         </h1>
 
         <ul className="pt-3 xl:pt-6 flex flex-col justify-center">
-          {role === "restaurant_manager" &&
-            restaurantManagerMenus.map((Menu, index) => (
+          {role === "entity_manager" &&
+            entityManagerMenus.map((Menu, index) => (
               <NavLink
                 to={Menu.path}
                 key={index}

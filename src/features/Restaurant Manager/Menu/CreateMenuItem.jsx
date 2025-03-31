@@ -31,7 +31,7 @@ function CreateMenuItem() {
     formData.append('price', menuItems.price);
 
     try {
-      await axios.post('restaurant/addMenuItem', formData, {
+      await axios.post('entity/addMenuItem', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

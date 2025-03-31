@@ -1,7 +1,7 @@
 import axios from 'axios';
  
 const instance = axios.create({
-    baseURL: 'https://restaurant-be.workleisure.in/api', // Base URL for your API
+    baseURL: 'https://entity-be.workleisure.in/api', // Base URL for your API
 });
  
 instance.interceptors.request.use(

@@ -16,7 +16,7 @@ const RefWallet = () => {
   const transactions = [
     {
       id: 1,
-      restaurantName: "Restaurant Name",
+      entityName: "Entity Name",
       dateTime: "DATE / TIME",
       amount: "Amount",
       paymentMethod: "Payment Method",
@@ -25,7 +25,7 @@ const RefWallet = () => {
     },
     {
       id: 2,
-      restaurantName: "Restaurant Name",
+      entityName: "Entity Name",
       dateTime: "DATE / TIME",
       amount: "Amount",
       paymentMethod: "Payment Method",
@@ -34,7 +34,7 @@ const RefWallet = () => {
     },
     {
       id: 3,
-      restaurantName: "Restaurant Name",
+      entityName: "Entity Name",
       dateTime: "DATE / TIME",
       amount: "Amount",
       paymentMethod: "Payment Method",
@@ -143,7 +143,7 @@ const RefWallet = () => {
                       className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-gray-50 border rounded-lg"
                     >
                       <p className="w-full sm:w-auto">
-                        {transaction.restaurantName}
+                        {transaction.entityName}
                       </p>
                       <p className="w-full sm:w-auto">{transaction.dateTime}</p>
                       <p className="w-full sm:w-auto">{transaction.amount}</p>

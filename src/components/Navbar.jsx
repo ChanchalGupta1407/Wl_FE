@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import Logo from "../assets/logoo.png";
-import { addRole } from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+import { addRole } from "../services/Entity Manager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 
 function Navbar({
@@ -122,13 +122,13 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick("signin");
-                dispatch(addRole("restaurant_manager"));
+                dispatch(addRole("entity_manager"));
                 if (
                   window.localStorage.getItem("role") === "referral_partner"
                 ) {
                   window.localStorage.setItem("role", "referral_partner");
                 } else {
-                  window.localStorage.setItem("role", "restaurant_manager");
+                  window.localStorage.setItem("role", "entity_manager");
                 }
                 navigate("/signin");
               }}
@@ -211,8 +211,8 @@ function Navbar({
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
             onClick={() => {
-              dispatch(addRole("restaurant_manager"));
-              window.localStorage.setItem("role", "restaurant_manager");
+              dispatch(addRole("entity_manager"));
+              window.localStorage.setItem("role", "entity_manager");
               navigate("/signin");
             }}
           >

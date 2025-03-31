@@ -15,15 +15,15 @@ import AmenitiesManagement from "./features/Restaurant Manager/Amenities/Ameniti
 import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
 import Profile from "./features/Restaurant Manager/Profile/Profile";
-import Reservations from "./pages/Reservations";
+import Reservations from "./pages/Bookings.jsx";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
 import AdminPortalLayout from "./pages/AdminPortalAppLayout";
-import RestaurantAudits from "./features/Admin Portal/Audit/RestaurantsAudits";
+import EntityAudits from "./features/Admin Portal/Audit/EntitiesAudits.jsx";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
-import AdminPortalRestaurant from "./features/Admin Portal/Restaurants/AdminPortalRestaurant";
+import AdminPortalEntity from "./features/Admin Portal/Entity/AdminPortalEntity.jsx";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
@@ -32,9 +32,9 @@ import RPLayout from "./pages/ReferralPartnerLayout";
 import RefDashboard from "./pages/referral_partner/RPDashboard";
 // import CurrentUserProfile from "./pages/CurrentUserProfile";
 import Referrals from "./pages/referral_partner/Referrals";
-import RestaurantManagerLayout from "./pages/RestaurantManagerLayout";
+import EntityManagerLayout from "./pages/EntityManagerLayout.jsx";
 import RefWallet from "./pages/referral_partner/RPWallet";
-import EntityRegistration from "./pages/referral_partner/EntityRegisteration";
+import EntityRegistration from "./pages/referral_partner/EntityRegisteration.jsx";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
 import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
 import ChangeProfilePassword from "./pages/ChangeProfilePassword";
@@ -114,8 +114,8 @@ const router = createBrowserRouter([
     element: <PaymentSuccess />
   },
   {
-    path: "/restaurant_manager",
-    element: <RestaurantManagerLayout />,
+    path: "/entity_manager",
+    element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
@@ -174,9 +174,9 @@ const router = createBrowserRouter([
     children: [
       { path: "", element: <Navigate to="/admin/dashboard" /> },
       { path: "dashboard", element: <AdminPortalDashboard /> },
-      { path: "restaurantAudits", element: <RestaurantAudits /> },
+      { path: "entityAudits", element: <EntityAudits /> },
       { path: "usersManagement", element: <UserManagement /> },
-      { path: "restaurants", element: <AdminPortalRestaurant /> },
+      { path: "entities", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
       { path: "reservations", element: <AdminReservations /> }

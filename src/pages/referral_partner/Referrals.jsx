@@ -7,7 +7,7 @@ import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Ref
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const Referrals = () => {
-  const [selectedRestaurant, setSelectedRestaurant] = useState(null);
+  const [selectedEntity, setSelectedEntity] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [referrals, setReferrals] = useState([]);
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ const Referrals = () => {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
   const { data: referralData } = useGetReferralTableDataQuery();
-  const referralRestaurantData = referralData && referralData.data ? referralData.data : [];
+  const referralEntityData = referralData && referralData.data ? referralData.data : [];
   const showButton = true;
 
   const columns = [
@@ -78,19 +78,19 @@ const Referrals = () => {
   ];
 
   const handleOpenSidebar = (row) => {
-    setSelectedRestaurant(row);
+    setSelectedEntity(row);
     setIsSidebarOpen(true);
   };
 
   const handleCloseSidebar = () => {
-    setSelectedRestaurant(null);
+    setSelectedEntity(null);
     setIsSidebarOpen(false);
   };
 
-  const handleEdit = (updatedRestaurant) => {
+  const handleEdit = (updatedEntity) => {
     setReferrals((prevReferrals) =>
-      prevReferrals.map((restaurant) =>
-        restaurant.id === updatedRestaurant.id ? updatedRestaurant : restaurant
+      prevReferrals.map((entity) =>
+        entity.id === updatedEntity.id ? updatedEntity : entity
       )
     );
   };
@@ -115,8 +115,8 @@ const Referrals = () => {
       <div className="grid p-6  w-full h-full gap-6">
         <DataTable
           columns={columns}
-          data={referralRestaurantData}
-          keyField="restaurant_id"
+          data={referralEntityData}
+          keyField="entity_id"
           actions={actions}
           filters={filters}
           onApplyFilters={handleApply}
@@ -124,7 +124,7 @@ const Referrals = () => {
       </div>
       {isSidebarOpen && (
         <ReferralDetails
-          restaurant={selectedRestaurant}
+          entity={selectedEntity}
           onClose={handleCloseSidebar}
           onEdit={handleEdit}
         />

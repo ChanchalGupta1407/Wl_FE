@@ -27,7 +27,7 @@ const PrivacyPolicy = () => {
 
                     {/* Logo */}
                     <img
-                        src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
                         alt="WorkLeisure Logo"
                         className="h-14 lg:h-20 rounded-[50%]"
                     />

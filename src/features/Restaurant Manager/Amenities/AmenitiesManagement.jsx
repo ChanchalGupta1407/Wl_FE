@@ -9,15 +9,15 @@ import Header from "../../../components/Header";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import {
   useGetAmenityMasterDataQuery,
-} from "../../../services/Restaurant Manager/amenity/apiAmenity";
+} from "../../../services/Entity Manager/amenity/apiAmenity";
 import {
-  useGetRestaurantDetailsQuery,
-  useUpdateRestaurantDetailsMutation,
-} from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+  useGetEntityDetailsQuery,
+  useUpdateEntityDetailsMutation,
+} from "../../../services/Entity Manager/Entity/apiEntity";
 import {
   addAmenity,
   removeAmenity,
-} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
+} from "../../../services/Entity Manager/Entity/entitySlice";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -31,23 +31,23 @@ const AmenitiesManagement = () => {
   }); 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
-  const restaurantDetails = useSelector((store) => store.restaurantData.user);
+  const resId = authObj.user.entity_id;
+  const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetAmenityMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetRestaurantDetailsQuery(
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(
     resId
   );
-  const [updateRestaurantDetails, { isSuccess, isError }] =
-    useUpdateRestaurantDetailsMutation();
+  const [updateEntityDetails, { isSuccess, isError }] =
+    useUpdateEntityDetailsMutation();
 
   const amenitiesInStore =
-    useSelector((store) => store.restaurantData.user.amenities) || [];
+    useSelector((store) => store.entityData.user.amenities) || [];
   
   useEffect(() => {
-    if (!restaurantDetails || !window.localStorage.getItem("auth")) {
+    if (!entityDetails || !window.localStorage.getItem("auth")) {
       navigate("/error");
     }
-  }, [restaurantDetails, navigate]);
+  }, [entityDetails, navigate]);
 
   useEffect(() => {
     const requiredAmenitiesData =
@@ -89,8 +89,8 @@ const AmenitiesManagement = () => {
     const body = { amenities: amenitiesToSave };
 
     try {
-      await updateRestaurantDetails({
-        restaurantID: resId,
+      await updateEntityDetails({
+        entityID: resId,
         body,
       }).unwrap();
       toast.success("Your changes have been updated!");
@@ -98,8 +98,8 @@ const AmenitiesManagement = () => {
       toast.error("Failed to update changes. Please try again later.");
     }
     refetch();
-    if (restaurantDetails?.owner?.isNewUser) {
-      navigate("/restaurant_manager/space");
+    if (entityDetails?.owner?.isNewUser) {
+      navigate("/entity_manager/space");
     }
   };
 
@@ -136,7 +136,7 @@ const AmenitiesManagement = () => {
   const handleBackClick = () => setConfirmOpen(true);
   const closeConfirmWindow = () => setConfirmOpen(false);
 
-  if (isLoading || !restaurantDetails) {
+  if (isLoading || !entityDetails) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
@@ -154,7 +154,7 @@ const AmenitiesManagement = () => {
         />
       </div>
       <div className="my-4 mx-6">
-        {restaurantDetails?.owner?.isNewUser && (
+        {entityDetails?.owner?.isNewUser && (
           <div>
           <button
             className="text-lg text hover:underline font-semibold"
@@ -183,14 +183,14 @@ const AmenitiesManagement = () => {
         onConfirm={handleConfirmRemove}
         text={`Are you sure you want to remove this Amenity Type (${confirmationModal.amenity?.title})?`}
       />
-        {restaurantDetails?.owner?.isNewUser && (
+        {entityDetails?.owner?.isNewUser && (
           <SaveAndNextButton
             label="Save and Next"
             navigationHandler={handleNextClick}
             type={""}
           />
         )}
-        {!restaurantDetails?.owner?.isNewUser && (
+        {!entityDetails?.owner?.isNewUser && (
           <SaveAndNextButton
             label="Save"
             navigationHandler={handleNextClick}

@@ -70,6 +70,7 @@ const SignIn = () => {
         toast.error("Invalid role");
       }
     } catch (err) {
+      console.error("Login error:", err); // Log the error for debugging
       dispatch(loginRejected(err));
       toast.error("Login failed");
     } finally {

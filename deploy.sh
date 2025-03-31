@@ -5,6 +5,6 @@ export AWS_PROFILE=default
 
 npm run build
 
-aws s3 cp dist/ s3://workleisure-entity-fe/ --recursive
+aws s3 cp dist/ s3://workleisure-restaurant-fe/ --recursive
 
 aws cloudfront create-invalidation --distribution-id E3DA9GE99B740N --paths "/*"

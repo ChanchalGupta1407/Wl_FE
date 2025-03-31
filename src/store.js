@@ -4,8 +4,8 @@ import entitysReducer from './features/Admin Portal/Audit/EntityAdminSlice';
 import { bookingApi } from "./services/Entity Manager/Bookings/apiBooking";
 import { tableApi } from "./services/Entity Manager/Tables/apiTables";
 import { feedbackApi } from "./services/Entity Manager/Feedbacks/apiFeedback";
-import entityReducer from "./../src/services/Entity Manager/Entitys/entitySlice"
-import { entityApi } from "./services/Entity Manager/Entitys/apiEntity";
+import entityReducer from "./../src/services/Entity Manager/Entity/entitySlice"
+import { entityApi } from "./services/Entity Manager/Entity/apiEntity";
 import authReducer from "../src/services/Entity Manager/auth/authSlice";
 import { amenityApi } from "./services/Entity Manager/amenity/apiAmenity";
 import { spaceTypeApi } from "./services/Entity Manager/spaceTypes/apiSpaceTypes";
@@ -50,7 +50,7 @@ const store = configureStore({
             .concat(authApiSlice.middleware),
 
     reducer: {
-        entitys: entitysReducer,
+        entities: entitysReducer,
         auth: authReducer,
         [bookingApi.reducerPath]: bookingApi.reducer,
         [tableApi.reducerPath]: tableApi.reducer,

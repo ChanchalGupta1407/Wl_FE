@@ -8,7 +8,7 @@ import Partners from "../components/Partners";
 import {
   addRole,
   removeRole,
-} from "../services/Entity Manager/Entitys/entitySlice";
+} from "../services/Entity Manager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 import Process from "../components/Process";
 import Offering from "../components/Offering";

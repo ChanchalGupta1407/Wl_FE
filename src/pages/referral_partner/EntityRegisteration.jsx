@@ -12,7 +12,7 @@ import {
 } from '../../services/Entity Manager/amenity/apiAmenity';
 import {
   useAddEntityMutation,
-} from '../../services/Entity Manager/Entitys/apiEntity';
+} from '../../services/Entity Manager/Entity/apiEntity';
 import {
   useGetSpaceMasterDataQuery,
 } from '../../services/Entity Manager/spaceTypes/apiSpaceTypes';

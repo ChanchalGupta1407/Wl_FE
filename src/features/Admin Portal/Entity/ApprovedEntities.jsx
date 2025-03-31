@@ -18,9 +18,9 @@
 //     const dispatch = useDispatch();
 
 //   const approvedEntitys = useSelector(
-//     (state) => state.entitys.approvedEntitys
+//     (state) => state.entities.approvedEntitys
 //   );
-//   const searchValue = useSelector((state) => state.entitys.searchValue);
+//   const searchValue = useSelector((state) => state.entities.searchValue);
 
 //   const filteredEntitys = approvedEntitys.filter((entity) =>
 //     entity.name.toLowerCase().includes(searchValue.toLowerCase())

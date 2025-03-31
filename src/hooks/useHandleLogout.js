@@ -1,21 +1,21 @@
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useLogoutMutation } from "../services/Entity Manager/auth/authApiSlice";
-import { resetState as resetEntityData } from "../services/Entity Manager/Entitys/entitySlice";
+import { resetState as resetEntityData } from "../services/Entity Manager/Entity/entitySlice";
 import { resetState as resetCurrentUserData } from "../services/Current User/currentUserSlice";
 import { resetState as resetAuthSlice, clearAuthDataFromStorage } from "../services/Entity Manager/auth/authSlice";
 import {
   clearAllAmenities,
   clearAllSpaceTypes,
   clearUserData,
-} from "../services/Entity Manager/Entitys/entitySlice";
+} from "../services/Entity Manager/Entity/entitySlice";
 import { currentUserApi } from '../services/Current User/apiCurrentUser';
 import { bookingApi } from '../services/Entity Manager/Bookings/apiBooking';
 import { tableApi } from '../services/Entity Manager/Tables/apiTables';
 import { amenityApi } from '../services/Entity Manager/amenity/apiAmenity';
 import { spaceTypeApi } from '../services/Entity Manager/spaceTypes/apiSpaceTypes';
 import { feedbackApi } from '../services/Entity Manager/Feedbacks/apiFeedback';
-import { entityApi } from '../services/Entity Manager/Entitys/apiEntity';
+import { entityApi } from '../services/Entity Manager/Entity/apiEntity';
 import { tableManagementApi } from '../services/Entity Manager/Tables/apiTableManagement';
 import { entityAuditApi } from '../services/AdminPortal/Audit/apiEntityAudit';
 import { adminEntityApi } from '../services/AdminPortal/Entity/apiAdminEntity';

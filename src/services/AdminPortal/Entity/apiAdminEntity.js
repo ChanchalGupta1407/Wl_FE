@@ -6,7 +6,7 @@ export const adminEntityApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     getEntity: builder.query({
-      query: () => '/entitys',
+      query: () => '/entities',
     })
 
   })

@@ -2,12 +2,12 @@ import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
 
 export const entityApi = createApi({
-  reducerPath: "entitys",
+  reducerPath: "entities",
   baseQuery: baseQueryWithAuth,
   tagTypes: ['ResProfile'],
   endpoints: (builder) => ({
     getEntitys: builder.query({
-      query: () => "entitys",
+      query: () => "entities",
       providesTags:['ResProfile'],
     }),
     getEntityDetails: builder.query({
@@ -25,7 +25,7 @@ export const entityApi = createApi({
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
-        url: "entitys",
+        url: "entities",
         method: "POST",
         body: formData,
       }),

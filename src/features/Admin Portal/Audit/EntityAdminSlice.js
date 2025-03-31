@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  entitys: [
+  entities: [
     {
       id: 123456789,
       name: "Cafe Aroma",
@@ -53,24 +53,24 @@ const initialState = {
 };
 
 const entitySlice = createSlice({
-  name: "entitys",
+  name: "entities",
   initialState,
   reducers: {
     approveEntity: (state, action) => {
-      const entity = state.entitys.find(
+      const entity = state.entities.find(
         (resto) => resto.id === action.payload
       );
       if (entity) {
         entity.status === "Approved";
         state.approvedEntitys.push(entity);
-        const filterEntity = state.entitys.filter(
+        const filterEntity = state.entities.filter(
           (resto) => resto.id !== action.payload
         );
-        state.entitys = filterEntity;
+        state.entities = filterEntity;
       }
     },
     rejectEntity: (state, action) => {
-      const entity = state.entitys.find(
+      const entity = state.entities.find(
         (resto) => resto.id === action.payload
       );
       if (entity) {

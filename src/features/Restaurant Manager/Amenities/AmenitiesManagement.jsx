@@ -13,11 +13,11 @@ import {
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/Entity Manager/Entitys/apiEntity";
+} from "../../../services/Entity Manager/Entity/apiEntity";
 import {
   addAmenity,
   removeAmenity,
-} from "../../../services/Entity Manager/Entitys/entitySlice";
+} from "../../../services/Entity Manager/Entity/entitySlice";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();

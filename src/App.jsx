@@ -21,9 +21,9 @@ import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
 import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
 import AdminPortalLayout from "./pages/AdminPortalAppLayout";
-import EntityAudits from "./features/Admin Portal/Audit/EntitysAudits.jsx";
+import EntityAudits from "./features/Admin Portal/Audit/EntitiesAudits.jsx";
 import UserManagement from "./features/Admin Portal/Users/UserManagement";
-import AdminPortalEntity from "./features/Admin Portal/Entitys/AdminPortalEntity.jsx";
+import AdminPortalEntity from "./features/Admin Portal/Entity/AdminPortalEntity.jsx";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
@@ -176,7 +176,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <AdminPortalDashboard /> },
       { path: "entityAudits", element: <EntityAudits /> },
       { path: "usersManagement", element: <UserManagement /> },
-      { path: "entitys", element: <AdminPortalEntity /> },
+      { path: "entities", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
       { path: "reservations", element: <AdminReservations /> }

@@ -48,7 +48,7 @@ const AdminSidebar = ({ open, setOpen }) => {
     {
       title: "Entitys",
       icon: <BiSolidFoodMenu />,
-      path: "/admin/entitys",
+      path: "/admin/entities",
     },
     { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },

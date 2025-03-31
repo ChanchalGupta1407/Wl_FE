@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useRegisterMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
-import { addRole } from "../services/Entity Manager/Entitys/entitySlice";
+import { addRole } from "../services/Entity Manager/Entity/entitySlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {

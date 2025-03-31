@@ -23,11 +23,11 @@ import {
 // import EntityTimings from "../components/EntityTimings";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entitys/apiEntity";
+import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entity/apiEntity";
 import {
   addAmenities,
   addUserData,
-} from "../services/Entity Manager/Entitys/entitySlice";
+} from "../services/Entity Manager/Entity/entitySlice";
 import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
 

@@ -6,7 +6,7 @@ export const entityAuditApi = createApi({
   baseQuery: baseQueryWithAuth,
   endpoints: (builder) => ({
     entityGetAudits: builder.query({
-      query: () => '/entitys',
+      query: () => '/entities',
     })
 
   })

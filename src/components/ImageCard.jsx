@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from 'react-redux';
-import { removeUserImage } from '../services/Entity Manager/Entitys/entitySlice';
+import { removeUserImage } from '../services/Entity Manager/Entity/entitySlice';
 
 const Card = styled.div`
   position: relative;

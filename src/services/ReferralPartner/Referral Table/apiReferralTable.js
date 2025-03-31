@@ -7,7 +7,7 @@ export const referralTableApi = createApi({
   tagTypes: ['referralTables'],
   endpoints: (builder) => ({
     getReferralTableData: builder.query({
-      query: () => '/entitys',
+      query: () => '/entities',
       method: 'GET',
       providesTags:['referralTables'],
       transformResponse: (response) => {

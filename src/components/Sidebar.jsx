@@ -107,7 +107,7 @@ const Sidebar = ({ open, setOpen }) => {
     {
       title: "Entities",
       icon: <IoRestaurant />,
-      path: "/admin/entitys",
+      path: "/admin/entities",
     },
     { title: "Users", icon: <FaUserGroup />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },

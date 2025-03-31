@@ -33,11 +33,11 @@ const dummyLineData = [
 ];
 
 const dummyBarData = [
-  { name: "Jan", entitys: 10 },
-  { name: "Feb", entitys: 15 },
-  { name: "Mar", entitys: 20 },
-  { name: "Apr", entitys: 30 },
-  { name: "May", entitys: 25 },
+  { name: "Jan", entities: 10 },
+  { name: "Feb", entities: 15 },
+  { name: "Mar", entities: 20 },
+  { name: "Apr", entities: 30 },
+  { name: "May", entities: 25 },
 ];
 
 const dummyPieData = [
@@ -98,7 +98,7 @@ function AdminPortalDashboard() {
             </div>
           </div>
 
-          {/* Box 2 - Total entitys Onboarded */}
+          {/* Box 2 - Total entities Onboarded */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaUtensils className="text-5xl text-color" />
             <div className="w-full text-center">
@@ -109,7 +109,7 @@ function AdminPortalDashboard() {
             </div>
           </div>
 
-          {/* Box 3 - Active entitys */}
+          {/* Box 3 - Active entities */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
@@ -120,7 +120,7 @@ function AdminPortalDashboard() {
             </div>
           </div>
 
-          {/* Box 4 - Deactive entitys */}
+          {/* Box 4 - Deactive entities */}
           <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
             <FaClipboardList className="text-5xl text-color" />
             <div className="w-full text-center">
@@ -195,12 +195,12 @@ function AdminPortalDashboard() {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="entitys" fill="#82ca9d" />
+                <Bar dataKey="entities" fill="#82ca9d" />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Pie Chart - Active vs Deactive entitys */}
+          {/* Pie Chart - Active vs Deactive entities */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
               Active vs Deactive Entities

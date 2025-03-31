@@ -10,11 +10,11 @@ import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../services/Entity Manager/Entitys/entitySlice";
+} from "../../../services/Entity Manager/Entity/entitySlice";
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/Entity Manager/Entitys/apiEntity";
+} from "../../../services/Entity Manager/Entity/apiEntity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import Header from "../../../components/Header";
 

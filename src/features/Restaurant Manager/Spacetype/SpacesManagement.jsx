@@ -9,11 +9,11 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import { 
   useGetEntityDetailsQuery, 
   useUpdateEntityDetailsMutation 
-} from '../../../services/Entity Manager/Entitys/apiEntity';
+} from '../../../services/Entity Manager/Entity/apiEntity';
 import {
   addSpace,
   removeSpace,
-} from '../../../services/Entity Manager/Entitys/entitySlice';
+} from '../../../services/Entity Manager/Entity/entitySlice';
 import { 
   useGetSpaceMasterDataQuery 
 } from '../../../services/Entity Manager/spaceTypes/apiSpaceTypes';

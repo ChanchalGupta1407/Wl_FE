@@ -87,7 +87,7 @@ const TermsConditions = () => {
                 <section className="mb-6">
                     <h2 className="text-xl font-semibold mb-2 text-teal-500">3. Services Offered</h2>
                     <p className="text-gray-700">
-                        WorkLeisure connects users with curated workspaces in cafes, entitys, and other venues offering
+                        WorkLeisure connects users with curated workspaces in cafes, entities, and other venues offering
                         high-speed internet and other amenities. Our platform allows:
                     </p>
                     <ul className="list-disc list-inside text-gray-700 mt-2">

@@ -4,6 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLoginMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { motion } from "framer-motion";
+import { SiSimplelogin } from "react-icons/si";
 import {
   loginPending,
   loginFulfilled,
@@ -11,6 +13,7 @@ import {
   resetState as authResetState,
   loadAuthFromStorage,
 } from "../services/Entity Manager/auth/authSlice";
+import AuthLayout from "../components/AuthLayout";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -95,79 +98,100 @@ const SignIn = () => {
   }, []);
 
   return (
-    <div className="relative flex items-center justify-center min-h-screen">
+    // <div className="min-h-screen w-full flex items-center justify-center p-4 bg-img">
+    <AuthLayout
+      title="Sign In"
+      subtitle="Enter your credentials to access your account"
+    >
       {/* Blurred Background Image */}
-      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
+      {/* <div className=" bg-img"> */}
 
       {/* Form Container */}
-      <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
-        <h2 className="text-3xl font-bold text-center mb-6">Sign In</h2>
-        <form onSubmit={onSubmit} className="space-y-6 ">
-          <div>
-            <label htmlFor="email" className="block text-m font-bold">
-              Email
-            </label>
-            <input
-              type="email"
-              placeholder="Email"
-              name="email"
-              value={formData.email}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-m font-bold">
-              Password
-            </label>
-            <input
-              type="password"
-              placeholder="Password"
-              name="password"
-              value={formData.password}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-          </div>
+
+      <form onSubmit={onSubmit} className="space-y-6 ">
+        <motion.div className="animate-fade-in">
+          <label htmlFor="email" className="block text-m font-bold">
+            Email
+          </label>
+          <input
+            type="email"
+            placeholder="Email"
+            name="email"
+            value={formData.email}
+            onChange={onChange}
+            className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            required
+          />
+        </motion.div>
+        <motion.div className="animate-fade-in-delay-1">
+          <label htmlFor="password" className="block text-m font-bold">
+            Password
+          </label>
+          <input
+            type="password"
+            placeholder="Password"
+            name="password"
+            value={formData.password}
+            onChange={onChange}
+            className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            required
+          />
+        </motion.div>
+        <div className="flex justify-end">
           <button
-            type="submit"
-            className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
-            disabled={isLoading} // Disable if loading
+            type="button"
+            className="text-color font-semibold text-end hover:underline"
+            onClick={onHandleClick}
           >
-            {isLoading ? "Signing In.." : "Sign In"}
+            Forgot Password?
           </button>
-          <div className="flex justify-center">
-            <button
-              type="button"
-              className="text-color font-semibold text-center mt-4 hover:underline"
-              onClick={onHandleClick}
-            >
-              Forgot Password?
-            </button>
-          </div>
-        </form>
-        <p className="mt-6 text-center text-m font-semibold">
-          Don't have an account?{" "}
-          <span
-            className="text-color hover:underline cursor-pointer "
-            onClick={() => navigate("/register")}
-          >
-            Sign Up
-          </span>
-        </p>
-        <div className="flex justify-center mt-6">
-          <div
-            className=" text-color text-m font-semibold  hover:underline cursor-pointer "
-            onClick={handleClick}
-          >
-            Go To Home
-          </div>
         </div>
+        <button
+          type="submit"
+          className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+          disabled={isLoading} // Disable if loading
+        >
+          {isLoading ? "Signing In.." : "Sign In"}
+        </button>
+      </form>
+      <p className="mt-6 text-center text-m font-semibold">
+        Don't have an account?{" "}
+        <span
+          className="text-color hover:underline cursor-pointer "
+          onClick={() => navigate("/register")}
+        >
+          Sign Up
+        </span>
+      </p>
+      {/* <div className="flex justify-center mt-6">
+        <div
+          className=" text-color text-m font-semibold  hover:underline cursor-pointer "
+          onClick={handleClick}
+        >
+          Go To Home
+        </div>
+      </div> */}
+      <div className="flex items-center my-8">
+        <div className="flex-grow border-t border-gray-200"></div>
+        <span className="px-4 text-sm text-gray-500">Or continue with</span>
+        <div className="flex-grow border-t border-gray-200"></div>
+      </div>
+      
+      <div className="flex justify-center items-center w-full">
+   
+        <button
+          type="button"
+          className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          onClick={() => navigate("/otp-login")}
+        >
+        <SiSimplelogin className="w-12 h-12"/> <span>OTP LOGIN</span>
+        </button>
+  
       </div>
       <ToastContainer />
-    </div>
+      {/* </div> */}
+    </AuthLayout>
+    // </div>
   );
 };
 

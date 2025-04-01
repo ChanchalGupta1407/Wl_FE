@@ -10,7 +10,7 @@ const EmailPage = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen sidebar-background px-6">
+    <div className="flex flex-col items-center justify-center min-h-screen w-full flex items-center justify-center p-4 bg-auth">
       <div className="bg-white  shadow-lg max-w-sm w-full text-center bg-opacity-90 backdrop-blur-md p-10 rounded-lg   border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
         <div className="flex justify-center mb-6">
           <img src={email} alt="Email Illustration" className="w-32 h-32" />

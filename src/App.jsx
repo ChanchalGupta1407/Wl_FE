@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
+import OtpLogin from "./pages/OtpLogin.jsx";
 import SignIn from "./pages/SignIn";
 import AboutUs from "./pages/AboutUs";
 import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
@@ -70,6 +71,12 @@ const router = createBrowserRouter([
     element: <Register />,
     errorElement: <ErrorPage />,
   },
+  {
+    path: "/otp-login",
+    element: <OtpLogin />,
+    errorElement: <ErrorPage />,
+  },
+
   {
     path: "/forgotPassword",
     element: <ForgotPassword />,

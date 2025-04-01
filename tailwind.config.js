@@ -4,6 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
+        primary: "var(--color-primary)",
+        secondary: "var(--color-secondary)",
+        body: "var(--color-black)",
+        black: "var(--color-body)",
+        primary: "var( --color-white)",
+        secondary: "var(--color-light)",
+        text: "var(--color-text)",
+        tersary: "var( --tersary-color)",
+        "custom-black": "#584DACAB",
         customGray: "#efeff1",
       },
       animation: {

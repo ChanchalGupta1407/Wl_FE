@@ -6,6 +6,7 @@ import { RiHomeSmileLine } from "react-icons/ri";
 import { addRole } from "../services/Entity Manager/Entity/entitySlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { motion } from "framer-motion";
 import {
   registerPending,
   registerFulfilled,
@@ -13,6 +14,7 @@ import {
   resetState as authResetState,
   loadAuthFromStorage,
 } from "../services/Entity Manager/auth/authSlice";
+import AuthLayout from "../components/AuthLayout";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -200,15 +202,13 @@ const Register = () => {
   }, []);
 
   return (
-    <div className="relative flex items-center justify-center   min-h-screen">
-      {/* Blurred Background Image */}
-      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm "></div>
+    <AuthLayout
+    title="Create an Account"
+    subtitle="Sign up to get started with our platform"
+  >
 
       {/* Form Container */}
-      <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl ">
-        <h2 className="text-3xl font-bold text-center mb-4">
-          Create an Account
-        </h2>
+ 
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">
@@ -224,7 +224,8 @@ const Register = () => {
               required
             />
           </div>
-          <div>
+          <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
+          <div className="w-full">
             <label htmlFor="email" className="block text-m font-bold">
               Email
             </label>
@@ -241,6 +242,29 @@ const Register = () => {
             {formData.emailError && (
               <p className="text-red-500 text-sm mt-1">{formData.emailError}</p>
             )}
+          </div>
+          <div className="w-full">
+            <label htmlFor="contactNo" className="block text-m font-bold">
+              Contact No.
+            </label>
+
+            <input
+              type="number" // Changed from 'number' to 'text'
+              placeholder="Contact No"
+              name="contact_no"
+              value={formData.contact_no}
+              onChange={handleContactChange}
+              onBlur={() => validatePhoneNumber(formData.contact_no)}
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              required
+            />
+
+            {formData.contactError && (
+              <p className="text-red-500 text-sm mt-1">
+                {formData.contactError}
+              </p>
+            )}
+          </div>
           </div>
           <div>
             <label htmlFor="password" className="block text-m font-bold">
@@ -298,28 +322,7 @@ const Register = () => {
             </>
           )}
 
-          <div>
-            <label htmlFor="contactNo" className="block text-m font-bold">
-              Contact No.
-            </label>
-
-            <input
-              type="number" // Changed from 'number' to 'text'
-              placeholder="Contact No"
-              name="contact_no"
-              value={formData.contact_no}
-              onChange={handleContactChange}
-              onBlur={() => validatePhoneNumber(formData.contact_no)}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-            />
-
-            {formData.contactError && (
-              <p className="text-red-500 text-sm mt-1">
-                {formData.contactError}
-              </p>
-            )}
-          </div>
+   
 
           <button
             type="submit"
@@ -338,18 +341,18 @@ const Register = () => {
             Sign In
           </span>
         </div>
-        <div className="flex justify-center mt-6">
+        {/* <div className="flex justify-center mt-6">
           <div
             className=" text-color text-m font-semibold  hover:underline cursor-pointer "
             onClick={handleClick}
           >
             Go To Home
           </div>
-        </div>
+        </div> */}
 
-      </div>
+
       <ToastContainer />
-    </div>
+      </AuthLayout>
   );
 };
 

@@ -1,0 +1,77 @@
+import React from "react";
+import { motion } from "framer-motion";
+
+const AuthLayout = ({ 
+  children, 
+  title,
+  subtitle
+}) => {
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-auth">
+      <div className="w-full max-w-6xl flex rounded-2xl overflow-hidden shadow-2xl">
+        {/* Illustration Side */}
+        <div className="hidden lg:flex lg:w-1/2 bg-secondary p-12 relative overflow-hidden">
+          <div className="relative z-10 flex flex-col h-full justify-between">
+            <div>
+              <motion.h2 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="text-4xl font-bold text-white"
+              >
+                Welcome Back
+              </motion.h2>
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-white mt-4 max-w-sm"
+              >
+                Access your account to manage your tasks, view analytics, and stay connected.
+              </motion.p>
+            </div>
+            
+            <motion.div 
+              className="animate-float"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+            >
+              <svg
+                width="300"
+                height="300"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="text-white opacity-20"
+              >
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 5C13.66 5 15 6.34 15 8C15 9.66 13.66 11 12 11C10.34 11 9 9.66 9 8C9 6.34 10.34 5 12 5ZM6 15.98C6.29 13.81 8.4 12.16 11 12.16C13.6 12.16 15.71 13.81 16 15.98C14.86 17.19 13.5 18 12 18C10.5 18 9.14 17.19 6 15.98Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </motion.div>
+          </div>
+
+          {/* Background pattern */}
+          <div className="absolute inset-0 bg-primary"></div>
+        </div>
+
+        {/* Form Side */}
+        <div className="w-full lg:w-1/2 bg-white p-8 md:p-12">
+          <div className="max-w-lg mx-auto">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold mb-2 text-gray-900">{title}</h1>
+              {subtitle && <p className="text-gray-600">{subtitle}</p>}
+            </div>
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AuthLayout;

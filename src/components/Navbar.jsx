@@ -13,7 +13,6 @@ function Navbar({
   showSignIn = true,
   showSignINRP = false,
 }) {
-
   // states====
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -55,23 +54,18 @@ function Navbar({
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 pt-2 sticky top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
+      className={`flex justify-between items-center px-2 md:px-10 py-4 sticky top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
         isScrolled ? "bg-white z-20" : "bg-transparent z-20"
       }`}
     >
-      <img
-        className="
-          w-[20vw] sm:w-[30vw] md:w-[8vw] lg:w-[6vw] xl:w-[6vw] 2xl:w-[10vw]
-          h-auto
-          mt-2
-          cursor-pointer
-          md:ml-0
-          md:scale-150
+      {/* <img
+        className="w-24
         "
         src={Logo}
         onClick={handleClickable}
         alt="Logo"
-      />
+      /> */}
+      <h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1>
       <div className="md:hidden">
         <button onClick={toggleMenu} className="text-3xl">
           ☰ {/* Hamburger icon */}
@@ -86,7 +80,7 @@ function Navbar({
           {showHome && (
             <a
               href="/"
-              className={`font-bold text-lg  p-2 ${
+              className={`font-medium text-base  p-2 ${
                 activeNavItem === "home" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("home")}
@@ -97,7 +91,7 @@ function Navbar({
           {showAboutUs && (
             <a
               href="#about"
-              className={`font-bold text-lg p-2 ${
+              className={`font-medium text-base p-2 ${
                 activeNavItem === "about" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("about")}
@@ -108,7 +102,7 @@ function Navbar({
           {showContactUs && (
             <a
               href="#footer"
-              className={`font-bold text-lg p-2 ${
+              className={`font-medium text-base p-2 ${
                 activeNavItem === "footer" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("footer")}
@@ -119,7 +113,7 @@ function Navbar({
           {showSignIn && (
             <a
               rel="noopener noreferrer"
-              className={`font-bold text-lg p-2 ${
+              className={`font-medium text-base p-2 ${
                 activeNavItem === "signin" ? "text-color" : "text-white"
               }`}
               onClick={() => {
@@ -141,7 +135,7 @@ function Navbar({
           {showSignINRP && (
             <a
               rel="noopener noreferrer"
-              className={`font-bold text-lg p-2 ${
+              className={`font-medium text-base p-2 ${
                 activeNavItem === "signin" ? "text-color" : "text-white"
               }`}
               onClick={() => {
@@ -171,7 +165,7 @@ function Navbar({
               }}
             >
               <a
-                className={` font-bold text-lg  flex items-center ${
+                className={` font-medium text-base  flex items-center ${
                   activeNavItem === "referral" ? "text-color" : "text-white"
                 }`}
                 onClick={() => handleNavItemClick("referral")}
@@ -183,11 +177,11 @@ function Navbar({
           )}
         </nav>
       </div>
-      <div className="hidden md:flex gap-3 md:gap-4">
+      <div className="hidden md:flex gap-3 md:gap-6">
         {showHome && (
           <a
             href="/"
-            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
           >
             HOME
           </a>
@@ -195,7 +189,7 @@ function Navbar({
         {showAboutUs && (
           <a
             href="#about"
-            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
           >
             ABOUT US
           </a>
@@ -203,7 +197,7 @@ function Navbar({
         {showContactUs && (
           <a
             href="#footer"
-            className="font-Montserrat, sans-serif xl:text-lg font-bold flex items-center"
+            className="font-Montserrat, sans-serif text-base font-medium flex items-center"
           >
             CONTACT US
           </a>
@@ -211,7 +205,7 @@ function Navbar({
         {showSignIn && (
           <a
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
               dispatch(addRole("entity_manager"));
               window.localStorage.setItem("role", "entity_manager");
@@ -224,7 +218,7 @@ function Navbar({
         {showSignINRP && (
           <a
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  xl:text-lg font-bold flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
               dispatch(addRole("referral_partner"));
               window.localStorage.setItem("role", "referral_partner");
@@ -244,7 +238,7 @@ function Navbar({
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <button className=" py-2 rounded-md font-Montserrat, sans-serif  xl:text-lg flex items-center text-white sidebar-background p-2">
+            <button className=" py-2 rounded-md font-Montserrat, sans-serif  text-base font-medium flex items-center text-white sidebar-background p-2">
               REFERRAL PARTNER
               <FiExternalLink size="22px" color="white" className="ml-2" />
             </button>

@@ -56,7 +56,7 @@ const Sidebar = ({ open, setOpen }) => {
     {
       title: "Audit",
       icon: <AiOutlineAudit />,
-      path: "/restaurant_manager/Audit",
+      path: "/entity_manager/Audit",
     },
     {
       title: "Bookings",

@@ -4,9 +4,9 @@ import AmenityCard from "../components/AmenityCard";
 import SpaceTypeCard from "../components/SpaceTypeCard";
 import Header from "../components/Header";
 import GSTCard from "../components/GSTCard";
-import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
-import { useGetAmenityMasterDataQuery } from "../services/Restaurant Manager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
+import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entity/apiEntity";
+import { useGetAmenityMasterDataQuery } from "../services/Entity Manager/amenity/apiAmenity";
+import { useGetSpaceMasterDataQuery } from "../services/Entity Manager/spaceTypes/apiSpaceTypes";
 import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
 
 const Audit = () => {
@@ -24,13 +24,14 @@ const Audit = () => {
 
   const [mergedAmenities, setMergedAmenities] = useState([]);
   const [mergedSpaceTypes, setMergedSpaceTypes] = useState([]);
+  const [gstNumber, setGstNumber] = useState("");
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
+  const resId = authObj.user.entity_id;
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetRestaurantDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   const amenities = fetchedResData?.data?.amenities || [];
   const spaceTypes = fetchedResData?.data?.spacetypes || [];
@@ -126,10 +127,11 @@ const Audit = () => {
 
   // Create request body for audit verification
   const createRequestBody = () => {
+    
     return {
       restaurant_id: resId,
       gst_details: {
-        gst_number: "22AAAAA1234A1Z5", // Replace with actual GST number if available
+        gst_number: gstNumber,
         gst_certificate: uploadedGstUrl
       },
       amenity_details: mergedAmenities.map(amenity => ({
@@ -171,6 +173,7 @@ const Audit = () => {
           onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
           infoText="Upload valid images to get each of your selected amenities verified"
         />
+        <div className="flex flex-col justify-center">
         {mergedAmenities && (
           mergedAmenities.map((amenity) => {
             const verificationResult = verificationResponse?.verifiedAmenities?.find(a => a.id === amenity.amenity_id);
@@ -191,6 +194,7 @@ const Audit = () => {
             );
           })
         )}
+        </div>
 
         <SectionHeader
           title="Space Types"
@@ -231,6 +235,7 @@ const Audit = () => {
             gstFileName={gstFileName}
             rejectionReason={verificationResponse?.gst_verification?.statusReason}
             approvalMessage={verificationResponse?.gst_verification?.status === "APPROVED" ? "Successfully approved" : null}
+            setGstNumber={setGstNumber} // Pass the setter function
           />
         )}
         <div className="flex items-center justify-center md:justify-end">

@@ -7,7 +7,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Box } from "@mui/material";
-import { useGetTablesForRestaurantQuery } from "../../../services/Restaurant Manager/Tables/apiTables";
+import { useGetTablesForEntityQuery } from "../../../services/Entity Manager/Tables/apiTables";
 
 // Utility function to create data structure
 function createData(table_no, occupancy, isAvailable) {
@@ -16,7 +16,7 @@ function createData(table_no, occupancy, isAvailable) {
 
 const SittingChart = ({ checked, selectedTable }) => {
   // fetching data using RTX Query
-  const { data: seatMapData } = useGetTablesForRestaurantQuery();
+  const { data: seatMapData } = useGetTablesForEntityQuery();
 
   // extracting table data from API response
   const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];

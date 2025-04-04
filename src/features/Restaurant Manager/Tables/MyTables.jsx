@@ -35,7 +35,7 @@ import {
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
-} from "../../../services/Restaurant Manager/Tables/apiTableManagement";
+} from "../../../services/Entity Manager/Tables/apiTableManagement";
 
 const theme = createTheme();
 
@@ -443,7 +443,7 @@ export function TableDemo() {
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
                   This action cannot be undone. Deleting this table may affect
-                  current or future reservations associated with it.
+                  current or future bookings associated with it.
                 </Typography>
               </DialogContentText>
             </DialogContent>

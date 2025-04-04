@@ -32,11 +32,11 @@ const Offering = () => {
         "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/27/21/dd/last-bite-bar.jpg?w=600&h=400&s=1",
     },
     {
-      title: "Restaurant",
+      title: "Entity",
       description:
-        "Savor delicious meals while you work and unwind in our serene restaurant, where productivity meets relaxation.",
+        "Savor delicious meals while you work and unwind in our serene entity, where productivity meets relaxation.",
       image:
-        "https://img.freepik.com/free-photo/restaurant-interior_1127-3392.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        "https://img.freepik.com/free-photo/entity-interior_1127-3392.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
     },
     {
       title: "Hotel",

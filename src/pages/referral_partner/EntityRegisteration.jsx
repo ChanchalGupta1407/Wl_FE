@@ -9,13 +9,13 @@ import { toast } from 'react-toastify';
 
 import {
   useGetAmenityMasterDataQuery,
-} from '../../services/Restaurant Manager/amenity/apiAmenity';
+} from '../../services/Entity Manager/amenity/apiAmenity';
 import {
   useAddEntityMutation,
-} from '../../services/Restaurant Manager/Restaurants/apiRestaurant';
+} from '../../services/Entity Manager/Entity/apiEntity';
 import {
   useGetSpaceMasterDataQuery,
-} from '../../services/Restaurant Manager/spaceTypes/apiSpaceTypes';
+} from '../../services/Entity Manager/spaceTypes/apiSpaceTypes';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ const EntityRegistration = () => {
 
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
-  const [addRestaurant] = useAddEntityMutation();
+  const [addEntity] = useAddEntityMutation();
 
   const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
@@ -66,7 +66,6 @@ const EntityRegistration = () => {
     });
   };
 
-  console.log("form data", formData);
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
 
@@ -76,7 +75,7 @@ const EntityRegistration = () => {
       // Prepare form data for Cloudinary upload
       const data = new FormData();
       data.append("file", file);
-      data.append("upload_preset", "restaurant-images");
+      data.append("upload_preset", "entity-images");
       data.append("cloud_name", "drwwaz5g9");
 
       try {
@@ -143,7 +142,7 @@ const EntityRegistration = () => {
     if (!validateForm()) {
       return;
     }
-    const response = await addRestaurant(formReqBody);
+    const response = await addEntity(formReqBody);
     if (response?.error?.status >= 400) {
       toast.error("Failed to add product");
       console.log(

@@ -10,20 +10,20 @@ import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../services/Restaurant Manager/Restaurants/restaurantSlice";
+} from "../../../services/Entity Manager/Entity/entitySlice";
 import {
-  useGetRestaurantDetailsQuery,
-  useUpdateRestaurantDetailsMutation,
-} from "../../../services/Restaurant Manager/Restaurants/apiRestaurant";
+  useGetEntityDetailsQuery,
+  useUpdateEntityDetailsMutation,
+} from "../../../services/Entity Manager/Entity/apiEntity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import Header from "../../../components/Header";
 
 const Profile = () => {
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
-  const [restaurantData, setRestaurantData] = useState(restaurantStoreData);
+  const entityStoreData = useSelector((store) => store.entityData.user);
+  const [entityData, setEntityData] = useState(entityStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateRestaurantDetails, { isSuccess, isError }] =
-    useUpdateRestaurantDetailsMutation();
+  const [updateEntityDetails, { isSuccess, isError }] =
+    useUpdateEntityDetailsMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -32,45 +32,45 @@ const Profile = () => {
 
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
+  const resId = authObj.user.entity_id;
 
   const {
     data: fetchedResData,
     isLoading,
     refetch,
-  } = useGetRestaurantDetailsQuery(resId);
+  } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
       dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
-      setRestaurantData(fetchedResData?.data);
+      setEntityData(fetchedResData?.data);
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
     }
   }, [fetchedResData]);
 
   useEffect(() => {
-    if (restaurantStoreData) {
+    if (entityStoreData) {
       window.localStorage.setItem(
         "User_Data",
-        JSON.stringify(restaurantStoreData)
+        JSON.stringify(entityStoreData)
       ); // save in local storage
     }
-  }, [restaurantStoreData]);
+  }, [entityStoreData]);
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
   };
 
   useEffect(() => {
-    dispatch(addUserData(restaurantData)); // updated store as soon as we get data
-  }, [restaurantData]);
+    dispatch(addUserData(entityData)); // updated store as soon as we get data
+  }, [entityData]);
 
   const handleFileUpload = async (event) => {
     try {
@@ -80,7 +80,7 @@ const Profile = () => {
       const data = new FormData();
 
       data.append("file", file);
-      data.append("upload_preset", "restaurant-images");
+      data.append("upload_preset", "entity-images");
       data.append("cloud_name", "drwwaz5g9");
       const response = await fetch(
         "https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
@@ -103,21 +103,21 @@ const Profile = () => {
   };
 
   const handleNameChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       name: e.target.value,
     });
   };
   const handleAddressChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       address: e.target.value,
     });
   };
 
   const handleContactChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       contact_no: e.target.value,
       contactError: "",
     });
@@ -126,8 +126,8 @@ const Profile = () => {
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
     const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(restaurantData.contact_no)) {
-      setRestaurantData((prevData) => ({
+    if (!contactPattern.test(entityData.contact_no)) {
+      setEntityData((prevData) => ({
         ...prevData,
         contactError: "Please enter a valid mobile number",
       }));
@@ -135,8 +135,8 @@ const Profile = () => {
   };
 
   const handleEmailChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       email: e.target.value,
       emailError: "",
     });
@@ -145,8 +145,8 @@ const Profile = () => {
   const validateEmail = () => {
     setErrorVibrate(false);
     const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(restaurantData.email)) {
-      setRestaurantData((prevData) => ({
+    if (!emailRegex.test(entityData.email)) {
+      setEntityData((prevData) => ({
         ...prevData,
         emailError: "Please enter a valid email address",
       }));
@@ -154,45 +154,45 @@ const Profile = () => {
   };
 
   const handleDateChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       date: e.target.value,
     });
   };
   const handleOpenTimeChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       opening_time: e.target.value,
     });
   };
   const handleCloseTimeChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       closing_time: e.target.value,
     });
   };
   const handleStatusChange = (e) => {
-    setRestaurantData({
-      ...restaurantData,
+    setEntityData({
+      ...entityData,
       status: e.target.value,
     });
   };
 
   const handleNextClick = async (e) => {
     e.preventDefault();
-    if (!restaurantData.emailError && !restaurantData.contactError) {
+    if (!entityData.emailError && !entityData.contactError) {
       setErrorVibrate(false);
 
       const body = {
-        name: restaurantStoreData.name,
-        email: restaurantStoreData.email,
-        address: restaurantStoreData.address,
-        opening_time: restaurantStoreData.opening_time,
-        closing_time: restaurantStoreData.closing_time,
-        status: restaurantStoreData.status,
-        date: restaurantStoreData.date,
-        images: restaurantStoreData.images,
-        contact_no: restaurantStoreData.contact_no,
+        name: entityStoreData.name,
+        email: entityStoreData.email,
+        address: entityStoreData.address,
+        opening_time: entityStoreData.opening_time,
+        closing_time: entityStoreData.closing_time,
+        status: entityStoreData.status,
+        date: entityStoreData.date,
+        images: entityStoreData.images,
+        contact_no: entityStoreData.contact_no,
       };
 
 
@@ -201,8 +201,8 @@ const Profile = () => {
           window.localStorage.getItem("User_Data")
         );
 
-        const restaurantID = localStorageData.restaurant_id;
-        await updateRestaurantDetails({ restaurantID, body });
+        const entityID = localStorageData.entity_id;
+        await updateEntityDetails({ entityID, body });
         if (isSuccess) {
           refetch();
           toast.success("Your changes have been updated!", {
@@ -223,8 +223,8 @@ const Profile = () => {
             },
           });
 
-          if (restaurantStoreData?.owner?.isNewUser) {
-            navigate("/restaurant_manager/amenity");
+          if (entityStoreData?.owner?.isNewUser) {
+            navigate("/entity_manager/amenity");
           }
         } else if (isError) {
           toast.error("Failed to update changes. Please try again later.", {
@@ -269,9 +269,9 @@ const Profile = () => {
     return formattedDate;
   };
 
-  let images = restaurantStoreData.images;
+  let images = entityStoreData.images;
 
-  if (isLoading || !restaurantData) {
+  if (isLoading || !entityData) {
     const loading = (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
@@ -306,8 +306,8 @@ const Profile = () => {
                   </label>
                   <input
                     type="text"
-                    name="restaurant_name"
-                    value={restaurantData.name}
+                    name="entity_name"
+                    value={entityData.name}
                     onChange={handleNameChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -321,7 +321,7 @@ const Profile = () => {
                     type="text"
                     name="email"
                     disabled
-                    value={restaurantData.email}
+                    value={entityData.email}
                     onChange={handleEmailChange}
                     onBlur={validateEmail}
                     onFocus={() => {
@@ -330,12 +330,12 @@ const Profile = () => {
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
-                  {restaurantData.emailError && (
+                  {entityData.emailError && (
                     <p
                       className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
                         }`}
                     >
-                      {restaurantData.emailError}
+                      {entityData.emailError}
                     </p>
                   )}
                 </div>
@@ -347,8 +347,8 @@ const Profile = () => {
                     type="date"
                     name="date"
                     value={
-                      restaurantData?.date
-                        ? dateFormatter(restaurantData?.date)
+                      entityData?.date
+                        ? dateFormatter(entityData?.date)
                         : currentDate()
                     }
                     onChange={handleDateChange}
@@ -365,7 +365,7 @@ const Profile = () => {
                   <input
                     type="text"
                     name="address"
-                    value={restaurantData.address}
+                    value={entityData.address}
                     onChange={handleAddressChange}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -378,18 +378,18 @@ const Profile = () => {
                   <input
                     type="number"
                     name="contact"
-                    value={restaurantData.contact_no}
+                    value={entityData.contact_no}
                     onChange={handleContactChange}
                     onBlur={validatePhoneNumber}
                     required
                     className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                   />
-                  {restaurantData.contactError && (
+                  {entityData.contactError && (
                     <p
                       className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
                         }`}
                     >
-                      {restaurantData.contactError}
+                      {entityData.contactError}
                     </p>
                   )}
                 </div>
@@ -402,8 +402,8 @@ const Profile = () => {
                       type="time"
                       name="opening_time"
                       value={
-                        restaurantData?.opening_time
-                          ? restaurantData?.opening_time
+                        entityData?.opening_time
+                          ? entityData?.opening_time
                           : "00:00"
                       }
                       onChange={handleOpenTimeChange}
@@ -419,8 +419,8 @@ const Profile = () => {
                       type="time"
                       name="closing_time"
                       value={
-                        restaurantData?.closing_time
-                          ? restaurantData?.closing_time
+                        entityData?.closing_time
+                          ? entityData?.closing_time
                           : "00:00"
                       }
                       onChange={handleCloseTimeChange}
@@ -436,7 +436,7 @@ const Profile = () => {
                 </label>
                 <select
                   name="status"
-                  value={restaurantData.status}
+                  value={entityData.status}
                   onChange={handleStatusChange}
                   required
                   className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
@@ -447,14 +447,14 @@ const Profile = () => {
               </div>
             </div>
 
-            {restaurantStoreData?.owner?.isNewUser && (
+            {entityStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save and Next"
                 // navigationHandler={""}
                 type="submit"
               />
             )}
-            {!restaurantStoreData?.owner?.isNewUser && (
+            {!entityStoreData?.owner?.isNewUser && (
               <SaveAndNextButton
                 label="Save"
                 //  navigationHandler={""}

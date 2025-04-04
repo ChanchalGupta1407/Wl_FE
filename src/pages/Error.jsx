@@ -9,7 +9,7 @@ const ErrorPage = ({ error, resetErrorBoundary }) => {
     <div className="flex flex-col bg-white h-screen w-screen items-center justify-center mb-4">
       <div>
         <img
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/error404.jpg"
+          src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/error404.jpg"
           className="h-[500px] "
         />
       </div>

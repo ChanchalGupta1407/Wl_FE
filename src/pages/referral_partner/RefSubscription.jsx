@@ -30,7 +30,7 @@ const RefSubscription = () => {
   async function getKey() {
     try {
       const response = await fetch(
-        "https://restaurant-be.workleisure.in/api/getkey"
+        "https://entity-be.workleisure.in/api/getkey"
       );
       const data = await response.json();
       return data.key;
@@ -43,7 +43,7 @@ const RefSubscription = () => {
   async function checkout(amount) {
     try {
       const response = await fetch(
-        "https://restaurant-be.workleisure.in/api/checkout",
+        "https://entity-be.workleisure.in/api/checkout",
         {
           method: "POST",
           headers: {
@@ -68,7 +68,7 @@ const RefSubscription = () => {
   ) => {
     try {
       const response = await fetch(
-        "https://restaurant-be.workleisure.in/api/paymentverification",
+        "https://entity-be.workleisure.in/api/paymentverification",
         {
           method: "POST",
           headers: {
@@ -129,7 +129,7 @@ const RefSubscription = () => {
         image: "https://workleisure.in/assets/Logo-z4eEEvHP.png",
         order_id: order.id,
         callback_url:
-          "https://restaurant-be.workleisure.in/api/paymentverification",
+          "https://entity-be.workleisure.in/api/paymentverification",
         handler: handlerFunc,
         prefill: {
           name: currentUser.name,
@@ -185,7 +185,7 @@ const RefSubscription = () => {
         </div>
         <div className="md:-mt-6 md:mb-8 w-full md:w-auto flex justify-center">
           <img
-            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Sub.jpeg"
+            src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/Sub.jpeg"
             alt="WorkLeisure"
             className="w-full md:w-[800px] h-auto"
           />

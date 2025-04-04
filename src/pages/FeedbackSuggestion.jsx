@@ -7,7 +7,7 @@ import {
   personDropdownOptions,
 } from "../../public/dummydata";
 import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
-import { useGetRestaurantFeedbackQuery } from "../services/Restaurant Manager/Feedbacks/apiFeedback";
+import { useGetEntityFeedbackQuery } from "../services/Entity Manager/Feedbacks/apiFeedback";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -17,19 +17,19 @@ const FeedbackSuggestion = () => {
     data: Feedback,
     error,
     isLoading,
-  } = useGetRestaurantFeedbackQuery("670e0a41d53976dc471fc1f1");
+  } = useGetEntityFeedbackQuery("670e0a41d53976dc471fc1f1");
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
 
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   if (error) {
     return (

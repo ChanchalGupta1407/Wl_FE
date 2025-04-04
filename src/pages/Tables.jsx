@@ -5,14 +5,14 @@ import { useSelector } from "react-redux";
 import Header from "../components/Header";
 
 const Tables = () => {
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">

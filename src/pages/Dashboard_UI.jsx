@@ -20,15 +20,15 @@ import {
   Legend,
   PointElement,
 } from "chart.js";
-// import RestaurantTimings from "../components/RestaurantTimings";
+// import EntityTimings from "../components/EntityTimings";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetRestaurantDetailsQuery } from "../services/Restaurant Manager/Restaurants/apiRestaurant";
+import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entity/apiEntity";
 import {
   addAmenities,
   addUserData,
-} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
-import { useGetDashBoardDataQuery } from "../services/Restaurant Manager/Dashboard/apiRMDashboard";
+} from "../services/Entity Manager/Entity/entitySlice";
+import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
 
 ChartJS.register(
@@ -47,24 +47,24 @@ function Dashboard_UI() {
   const rmDashboardData =
     rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const {
-    total_approved_reservations,
+    total_approved_bookings,
     total_rejected_reseravtions,
-    total_reservations,
+    total_bookings,
   } = rmDashboardData;
 
-  const restaurantStoreData = useSelector((store) => store.restaurantData.user);
+  const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const resId = authObj.user.restaurant_id;
+  const resId = authObj.user.entity_id;
   const { data: fetchedResData, isLoading } =
-    useGetRestaurantDetailsQuery(resId);
+    useGetEntityDetailsQuery(resId);
   useEffect(() => {
-    if (!restaurantStoreData || !window.localStorage.getItem("auth")) {
+    if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
     }
-  }, [restaurantStoreData, navigate]);
+  }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
@@ -74,13 +74,13 @@ function Dashboard_UI() {
   }, [fetchedResData]);
 
   useEffect(() => {
-    if (restaurantStoreData) {
+    if (entityStoreData) {
       window.localStorage.setItem(
         "User_Data",
-        JSON.stringify(restaurantStoreData)
+        JSON.stringify(entityStoreData)
       ); // save in local storage
     }
-  }, [restaurantStoreData]);
+  }, [entityStoreData]);
 
   const lineChartData = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
@@ -169,8 +169,8 @@ function Dashboard_UI() {
                   <FcDatabase size="50px" />
                 </div>
                 <div>
-                  <h3 className="text-gray-600 text-sm">Total Reservations </h3>
-                  <p className="text-2xl font-semibold">{total_reservations}</p>
+                  <h3 className="text-gray-600 text-sm">Total Bookings </h3>
+                  <p className="text-2xl font-semibold">{total_bookings}</p>
                 </div>
               </div>
               <div className="text-3xl ">
@@ -184,10 +184,10 @@ function Dashboard_UI() {
                 </div>
                 <div>
                   <h3 className="text-gray-600 text-sm">
-                    Approved Reservations{" "}
+                    Approved Bookings{" "}
                   </h3>
                   <p className="text-2xl font-semibold">
-                    {total_approved_reservations}
+                    {total_approved_bookings}
                   </p>
                 </div>
               </div>
@@ -201,7 +201,7 @@ function Dashboard_UI() {
                   <FcDeleteDatabase size="50px" />
                 </div>
                 <div>
-                  <h3 className="text-gray-600 text-sm">Rejected Reservations</h3>
+                  <h3 className="text-gray-600 text-sm">Rejected Bookings</h3>
                   <p className="text-2xl font-semibold">
                     {total_rejected_reseravtions}
                   </p>

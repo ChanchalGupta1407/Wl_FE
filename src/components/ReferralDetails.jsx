@@ -1,33 +1,33 @@
 import React, { useState } from "react";
-import { useGetAmenityMasterDataQuery } from "../services/Restaurant Manager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../services/Restaurant Manager/spaceTypes/apiSpaceTypes";
+import { useGetAmenityMasterDataQuery } from "../services/Entity Manager/amenity/apiAmenity";
+import { useGetSpaceMasterDataQuery } from "../services/Entity Manager/spaceTypes/apiSpaceTypes";
 import { FaEdit } from "react-icons/fa";
 import { GiCancel } from "react-icons/gi";
 import { useEditReferralActionsMutation } from "../services/ReferralPartner/Referral Table/apiReferralTable";
 
 const statusOptions = ["Closed", "Open"];
 
-const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
+const ReferralDetails = ({ entity, onClose, onEdit }) => {
   const [editDisable, seteditDisable] = useState(true);
-  const [editedRestaurant, setEditedRestaurant] = useState({
-    ...restaurant,
-    amenities: Array.isArray(restaurant.amenities)
-      ? restaurant.amenities.filter((item) => item !== null)
+  const [editedEntity, setEditedEntity] = useState({
+    ...entity,
+    amenities: Array.isArray(entity.amenities)
+      ? entity.amenities.filter((item) => item !== null)
       : [],
-    spacetypes: Array.isArray(restaurant.spacetypes)
-      ? restaurant.spacetypes.filter((item) => item !== null)
+    spacetypes: Array.isArray(entity.spacetypes)
+      ? entity.spacetypes.filter((item) => item !== null)
       : [],
-    images: Array.isArray(restaurant.images) ? restaurant.images : [],
-    filePreviews: Array.isArray(restaurant.images)
-      ? restaurant.images.map((img) => URL.createObjectURL(img))
+    images: Array.isArray(entity.images) ? entity.images : [],
+    filePreviews: Array.isArray(entity.images)
+      ? entity.images.map((img) => URL.createObjectURL(img))
       : [],
-    restaurant_id: restaurant.restaurant_id || "",
-    address: restaurant.address || "",
-    opening_time: restaurant.opening_time || "",
-    closing_time: restaurant.closing_time || "",
-    email: restaurant.email || "",
-    status: restaurant.status || "",
-    name: restaurant.name || "",
+    entity_id: entity.entity_id || "",
+    address: entity.address || "",
+    opening_time: entity.opening_time || "",
+    closing_time: entity.closing_time || "",
+    email: entity.email || "",
+    status: entity.status || "",
+    name: entity.name || "",
   });
   
   const {data: masterDataAmenities } = useGetAmenityMasterDataQuery();
@@ -45,8 +45,8 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
   const [errors, setErrors] = useState({});
 
   const handleChange = (field, value) => {
-    setEditedRestaurant({
-      ...editedRestaurant,
+    setEditedEntity({
+      ...editedEntity,
       [field]: value,
     });
   };
@@ -54,7 +54,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     const filePreviews = files.map((file) => URL.createObjectURL(file));
-    setEditedRestaurant((prevState) => ({
+    setEditedEntity((prevState) => ({
       ...prevState,
       images: [...prevState.images, ...files],
       filePreviews: [...prevState.filePreviews, ...filePreviews],
@@ -62,28 +62,28 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
   };
 
   const handleCheckboxChange = (field, value) => {
-    const updatedValues = editedRestaurant[field].includes(value)
-      ? editedRestaurant[field].filter((item) => item !== value)
-      : [...editedRestaurant[field], value];
+    const updatedValues = editedEntity[field].includes(value)
+      ? editedEntity[field].filter((item) => item !== value)
+      : [...editedEntity[field], value];
     handleChange(field, updatedValues);
   };
 
   const validateFields = () => {
     const newErrors = {};
 
-    if (!/^\d{10}$/.test(editedRestaurant.contactNumber)) {
+    if (!/^\d{10}$/.test(editedEntity.contactNumber)) {
       newErrors.contactNumber = "Contact number must be 10 digits.";
     }
 
     if (
       !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
-        editedRestaurant.email
+        editedEntity.email
       )
     ) {
       newErrors.email = "Enter a valid email address.";
     }
 
-    if (!editedRestaurant.status) {
+    if (!editedEntity.status) {
       newErrors.status = "Status is required.";
     }
 
@@ -93,11 +93,11 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
 
   const handleSave = async () => {
       try {
-        const response = await editReferralActions(editedRestaurant).unwrap();
-        onEdit(editedRestaurant);
+        const response = await editReferralActions(editedEntity).unwrap();
+        onEdit(editedEntity);
         onClose();
       } catch (error) {
-        console.error("Failed to update restaurant:", error);
+        console.error("Failed to update entity:", error);
       }
   };
   
@@ -130,7 +130,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
             </button>
           </div>
         </div>
-        {editedRestaurant && (
+        {editedEntity && (
           <div className="p-8 ml-2  overflow-y-auto h-full">
             <div className="space-y-5">     
               <div className="flex flex-col text-lg">
@@ -139,10 +139,10 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="text"
-                  value={editedRestaurant.restaurant_id}
+                  value={editedEntity.entity_id}
                   disabled
                   onChange={(e) =>
-                    handleChange("restaurant_id", e.target.value)
+                    handleChange("entity_id", e.target.value)
                   }
                   className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-200"
                   
@@ -154,7 +154,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="text"
-                  value={editedRestaurant.name}
+                  value={editedEntity.name}
                   disabled={editDisable}
                   onChange={(e) =>
                     handleChange("name", e.target.value)
@@ -168,7 +168,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Email:</label>
                 <input
                   type="email"
-                  value={editedRestaurant.email}
+                  value={editedEntity.email}
                   disabled={editDisable}
                   onChange={(e) => handleChange("email", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
@@ -183,7 +183,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Address:</label>
                 <input
                   type="text"
-                  value={editedRestaurant.address}
+                  value={editedEntity.address}
                   disabled={editDisable}
                   onChange={(e) => handleChange("address", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
@@ -197,7 +197,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="time"
-                  value={editedRestaurant.opening_time}
+                  value={editedEntity.opening_time}
                   disabled={editDisable}
                   onChange={(e) => handleChange("opening_time", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
@@ -211,7 +211,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 </label>
                 <input
                   type="time"
-                  value={editedRestaurant.closing_time}
+                  value={editedEntity.closing_time}
                   disabled={editDisable}
                   onChange={(e) => handleChange("closing_time", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
@@ -222,7 +222,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
               <div className="flex flex-col text-lg">
                 <label className="font-semibold text-gray-700">Status:</label>
                 <select
-                  value={editedRestaurant.status}
+                  value={editedEntity.status}
                   disabled={editDisable}
                   onChange={(e) => handleChange("status", e.target.value)}
                   className={`border rounded-lg px-3 py-2 text-gray-600 ${
@@ -253,7 +253,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                 />
 
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                  {editedRestaurant.filePreviews.map((preview, index) => (
+                  {editedEntity.filePreviews.map((preview, index) => (
                     <div key={index} className="relative">
                       <img
                         src={preview}
@@ -262,15 +262,15 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                       />
                       <button
                         onClick={() => {
-                          const updatedFiles = editedRestaurant.images.filter(
+                          const updatedFiles = editedEntity.images.filter(
                             (_, i) => i !== index
                           );
                           const updatedPreviews =
-                            editedRestaurant.filePreviews.filter(
+                            editedEntity.filePreviews.filter(
                               (_, i) => i !== index
                             );
-                          setEditedRestaurant({
-                            ...editedRestaurant,
+                          setEditedEntity({
+                            ...editedEntity,
                             images: updatedFiles,
                             filePreviews: updatedPreviews,
                           });
@@ -294,7 +294,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                       <input
                         type="checkbox"
                         disabled={editDisable}
-                        checked={editedRestaurant.amenities.includes(amenity._id)}
+                        checked={editedEntity.amenities.includes(amenity._id)}
                         onChange={() =>
                           handleCheckboxChange("amenities", amenity._id)
                         }
@@ -316,7 +316,7 @@ const ReferralDetails = ({ restaurant, onClose, onEdit }) => {
                       <input
                         type="checkbox"
                         disabled={editDisable}
-                        checked={editedRestaurant.spacetypes.includes(
+                        checked={editedEntity.spacetypes.includes(
                           spacetype._id
                         )}
                         onChange={() =>

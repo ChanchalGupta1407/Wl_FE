@@ -8,7 +8,7 @@ import Partners from "../components/Partners";
 import {
   addRole,
   removeRole,
-} from "../services/Restaurant Manager/Restaurants/restaurantSlice";
+} from "../services/Entity Manager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 import Process from "../components/Process";
 import Offering from "../components/Offering";
@@ -21,8 +21,8 @@ const Home = () => {
 
 
   const handleClick = () => {
-    dispatch(addRole("restaurant_manager"));
-    window.localStorage.setItem("role", "restaurant_manager");
+    dispatch(addRole("entity_manager"));
+    window.localStorage.setItem("role", "entity_manager");
     navigate("/register");
   };
 
@@ -43,7 +43,7 @@ const Home = () => {
           </div>
           <div>
             <p className="mt-7 text-sm sm:text-base lg:text-lg text-gray-600 font-Montserrat, sans-serif leading-relaxed">
-              Partner with us to turn your cafe or restaurant into a
+              Partner with us to turn your cafe or entity into a
               sought-after workspace for remote professionals. Attract a new
               crowd seeking high-speed internet, comfort, and great dining.
               Connect with freelancers and small businesses through our

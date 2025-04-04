@@ -5,6 +5,7 @@ import { useForgetPasswordMutation } from "../services/Password/apiForgetPassowr
 import EmailPage from "../components/EmailPage";
 import "react-toastify/dist/ReactToastify.css";
 import { useSelector } from "react-redux";
+import AuthLayout from "../components/AuthLayout";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -48,11 +49,10 @@ const ForgotPassword = () => {
     }
   };
 
-
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "restaurant_manager") {
-        navigate("/restaurant_manager");
+      if (role === "entity_manager") {
+        navigate("/entity_manager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {
@@ -64,15 +64,17 @@ const ForgotPassword = () => {
   if (resetLinkSent) {
     return <EmailPage />;
   }
+  const dynamicTitle = isSubmitted ? "Confirm Your Email" : "Reset Password";
 
   return (
-    <div className="relative flex items-center justify-center min-h-screen">
-      <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
-
-      <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
-        <h2 className="text-3xl font-bold text-center mb-6">
+    <AuthLayout
+      title={dynamicTitle}
+      subtitle="Enter your email and we'll send you instructions to reset your password"
+    >
+      <div>
+        {/* <h2 className="text-xl font-bold text-center mb-6">
           {isSubmitted ? "Confirm Your Email" : "Forgot Password"}
-        </h2>
+        </h2> */}
 
         {!isSubmitted ? (
           <form onSubmit={handleEmailSubmit} className="space-y-6">
@@ -93,10 +95,11 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${isValidEmail
-                ? "button cursor-pointer"
-                : "bg-gray-400 cursor-not-allowed"
-                }`}
+              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+                isValidEmail
+                  ? "button cursor-pointer"
+                  : "bg-gray-400 cursor-not-allowed"
+              }`}
             >
               Next
             </button>
@@ -109,10 +112,11 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${!isLoading
-                ? "button cursor-pointer"
-                : "bg-gray-400 cursor-not-allowed"
-                }`}
+              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+                !isLoading
+                  ? "button cursor-pointer"
+                  : "bg-gray-400 cursor-not-allowed"
+              }`}
             >
               {isLoading ? "Sending..." : "Send Reset Link"}
             </button>
@@ -127,7 +131,7 @@ const ForgotPassword = () => {
         </p>
       </div>
       <ToastContainer />
-    </div>
+    </AuthLayout>
   );
 };
 

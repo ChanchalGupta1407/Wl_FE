@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 const ComingSoon = () => {
   const navigate = useNavigate();
-  const role = useSelector((store) => store.restaurantData.role);
+  const role = useSelector((store) => store.entityData.role);
   const handleClick = () => {
     // for testing; later to be modified
     // navigate("/"); 
@@ -20,13 +20,13 @@ const ComingSoon = () => {
 
                 </h1> */}
           <img
-            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/comingSoon-new.png"
+            src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/comingSoon-new.png"
             className="h-[200px]"
           />
         </div>
         <div className="h-[350px] -mt-[100px] flex justify-center z-20">
           <img
-            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/giphy.gif"
+            src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/giphy.gif"
             className="scale-150 h-[350px] object-cover overflow-hidden"
           />
         </div>
@@ -43,7 +43,7 @@ const ComingSoon = () => {
       </div>
       <div className="z-10 hidden md:block">
         <img
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/tree.png"
+          src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/tree.png"
           className=" h-screen object-cover overflow-hidden"
         />
       </div>

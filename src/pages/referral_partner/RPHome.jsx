@@ -67,7 +67,7 @@ const RefHome = () => {
                 Join the WorkLeisure Referral Partner Program and earn rewards
                 by connecting businesses to our innovative workspace booking
                 platform. Help your network streamline their entities (cafes,
-                restaurants, bars, clubs, hotels) needs while enjoying exclusive
+                entities, bars, clubs, hotels) needs while enjoying exclusive
                 benefits!
               </p>
             </div>

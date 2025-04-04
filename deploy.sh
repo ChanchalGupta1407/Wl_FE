@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ## Use default if there is no named profile created
-export AWS_PROFILE=deotech
+export AWS_PROFILE=default
 
 npm run build
 

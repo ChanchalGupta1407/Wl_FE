@@ -23,7 +23,7 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
 
     const data = new FormData();
     data.append("file", file);
-    data.append("upload_preset", "restaurant-images");
+    data.append("upload_preset", "entity-images");
     data.append("cloud_name", "drwwaz5g9");
 
     try {

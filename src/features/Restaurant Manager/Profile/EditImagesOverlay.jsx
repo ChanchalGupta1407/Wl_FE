@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 
 const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages, isOpen }) => {
 
-  const userImages = useSelector(store => store.restaurantData.user.images)
+  const userImages = useSelector(store => store.entityData.user.images)
   const handleClick = () => {
     togglePopup();
     handleNoImages(userImages.length > 0 ? false : true);

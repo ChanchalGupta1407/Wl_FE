@@ -24,7 +24,7 @@ const Partners = () => {
     },
     {
       title: "Wheel Chair Accessibility",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
+      icon: "https://workleisure-erestaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
     },
     {
       title: "Restrooms",

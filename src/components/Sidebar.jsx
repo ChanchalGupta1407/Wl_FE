@@ -13,6 +13,7 @@ import { FaPeopleGroup } from "react-icons/fa6";
 import { FaUserGroup } from "react-icons/fa6";
 import { PiListStarBold } from "react-icons/pi";
 import { BiSolidSelectMultiple } from "react-icons/bi";
+import { AiOutlineAudit } from "react-icons/ai";
 import ConfirmationModal from "./ConfirmationModal";
 import useHandleLogout from "../hooks/useHandleLogout";
 import { useSelector } from "react-redux";
@@ -52,11 +53,11 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <TbSpaces />,
       path: "/entity_manager/space",
     },
-    // {
-    //   title: "Audit",
-    //   icon: <AiOutlineAudit />,
-    //   path: "/entity_manager/Audit",
-    // },
+    {
+      title: "Audit",
+      icon: <AiOutlineAudit />,
+      path: "/entity_manager/Audit",
+    },
     {
       title: "Bookings",
       icon: <IoCalendarSharp />,

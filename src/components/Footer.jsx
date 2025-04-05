@@ -1,0 +1,149 @@
+import React from "react";
+import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from "react-icons/fa";
+import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { Link, useNavigate } from "react-router-dom";
+
+const Footer = () => {
+  const navigate = useNavigate();
+  return (
+    <footer className="bg-teal-800 text-white">
+      <div className="container mx-auto p-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
+          {/* About Section */}
+          <div className="lg:w-1/3">
+            <h3 className="text-xl font-bold mb-4">WorkLeisure</h3>
+            <p className="text-gray-200 mb-4">
+              WorkLeisure combines productivity and relaxation in one seamless
+              experience. Redefine work-life balance with spaces designed for
+              focus and comfort.
+            </p>
+            <div className="flex space-x-4 my-6">
+              <a
+                href="https://whatsapp.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+              >
+                <FaWhatsapp />
+              </a>
+              <a
+                href="https://linkedin.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+              >
+                <FaLinkedin />
+              </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+              >
+                <FaInstagram />
+              </a>
+              <a
+                href="https://youtube.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+              >
+                <FaYoutube />
+              </a>
+            </div>
+          </div>
+
+          {/* Contact Information */}
+          <div className="lg:w-[10%] mx-auto">
+            <h3 className="text-xl font-bold mb-4">Company Link</h3>
+            <ul class="space-y-3">
+              <li>
+                <a
+                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  href="/"
+                >
+                  Home
+                </a>
+              </li>
+              <li>
+                <a
+                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  href="/about"
+                >
+                  About Us
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  href="/contact"
+                >
+                  Contact Us
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Social Media */}
+          <div className="lg:w-1/3">
+            <h3 className="text-xl font-bold mb-4">Contact Us</h3>
+            <div className="space-y-3">
+              <div className="flex items-start">
+                <FiMapPin className="h-5 w-5 text-teal-300 mr-3 mt-1" />
+                <p className="text-gray-200">
+                  Bhamashah Techno Hub, Sansthan Path,
+                  <br />
+                  Jhalana Gram, Malviya Nagar,
+                  <br />
+                  Jaipur, Rajasthan 302017
+                </p>
+              </div>
+
+              <div className="flex items-center">
+                <FiMail className="h-5 w-5 text-teal-300 mr-3" />
+                <a
+                  href="mailto:info@workleisure.in"
+                  className="text-gray-200 hover:text-white"
+                >
+                  info@workleisure.in
+                </a>
+              </div>
+
+              <div className="flex items-center">
+                <FiPhone className="h-5 w-5 text-teal-300 mr-3" />
+                <a
+                  href="tel:+917877537410"
+                  className="text-gray-200 hover:text-white"
+                >
+                  +91 7877537410
+                </a>
+              </div>
+            </div>
+          
+          </div>
+        </div>
+
+        <div className="pt-8 mt-8 border-t border-teal-700 text-center text-gray-300 text-sm">
+          <div className="flex justify-center space-x-6 mb-4">
+            <div
+              className="hover:text-white"
+              onClick={() => navigate("/privacy_policy")}
+            >
+              Privacy Policy
+            </div>
+            <div
+              className="hover:text-white"
+              onClick={() => navigate("/terms_conditions")}
+            >
+              Terms & Conditions
+            </div>
+          </div>
+          <p>© 2025 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

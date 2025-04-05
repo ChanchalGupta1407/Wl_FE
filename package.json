@@ -21,6 +21,7 @@
     "@mui/material": "^6.1.2",
     "@mui/x-date-pickers": "^7.16.0",
     "@reduxjs/toolkit": "^2.2.7",
+    "aos": "^2.3.4",
     "axios": "^1.7.7",
     "chart.js": "^4.4.3",
     "d": "^1.0.2",

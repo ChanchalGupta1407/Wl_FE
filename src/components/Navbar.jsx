@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { FiExternalLink } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Logo from "../assets/logoo.png";
 import { addRole } from "../services/Entity Manager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
@@ -78,40 +78,40 @@ function Navbar({
       >
         <nav className="flex flex-col p-4">
           {showHome && (
-            <a
-              href="/"
+            <Link
+              to="/"
               className={`font-medium text-base  p-2 ${
                 activeNavItem === "home" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("home")}
             >
               Home
-            </a>
+            </Link>
           )}
           {showAboutUs && (
-            <a
-              href="#about"
+            <Link
+              to="#about"
               className={`font-medium text-base p-2 ${
                 activeNavItem === "about" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("about")}
             >
               About Us
-            </a>
+            </Link>
           )}
           {showContactUs && (
-            <a
-              href="#footer"
+            <Link
+              to="/contact"
               className={`font-medium text-base p-2 ${
-                activeNavItem === "footer" ? "text-color" : "text-white"
+                activeNavItem === "contact" ? "text-color" : "text-white"
               }`}
-              onClick={() => handleNavItemClick("footer")}
+              onClick={() => handleNavItemClick("contact")}
             >
               Contact Us
-            </a>
+            </Link>
           )}
           {showSignIn && (
-            <a
+            <Link
               rel="noopener noreferrer"
               className={`font-medium text-base p-2 ${
                 activeNavItem === "signin" ? "text-color" : "text-white"
@@ -130,10 +130,10 @@ function Navbar({
               }}
             >
               Sign In
-            </a>
+            </Link>
           )}
           {showSignINRP && (
-            <a
+            <Link
               rel="noopener noreferrer"
               className={`font-medium text-base p-2 ${
                 activeNavItem === "signin" ? "text-color" : "text-white"
@@ -152,7 +152,7 @@ function Navbar({
               }}
             >
               Sign In
-            </a>
+            </Link>
           )}
 
           {showReferralPartner && (
@@ -164,7 +164,7 @@ function Navbar({
                 window.localStorage.setItem("role", "referral_partner");
               }}
             >
-              <a
+              <Link
                 className={` font-medium text-base  flex items-center ${
                   activeNavItem === "referral" ? "text-color" : "text-white"
                 }`}
@@ -172,38 +172,38 @@ function Navbar({
               >
                 Referral Partner
                 <FiExternalLink size="22px" color="teal" className="ml-2" />
-              </a>
+              </Link>
             </div>
           )}
         </nav>
       </div>
       <div className="hidden md:flex gap-3 md:gap-6">
         {showHome && (
-          <a
-            href="/"
+          <Link
+            to="/"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
           >
             HOME
-          </a>
+          </Link>
         )}
         {showAboutUs && (
-          <a
-            href="#about"
+          <Link
+            to="#about"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
           >
             ABOUT US
-          </a>
+          </Link>
         )}
         {showContactUs && (
-          <a
-            href="#footer"
+          <Link
+            to="/contact"
             className="font-Montserrat, sans-serif text-base font-medium flex items-center"
           >
             CONTACT US
-          </a>
+          </Link>
         )}
         {showSignIn && (
-          <a
+          <Link
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
@@ -213,10 +213,10 @@ function Navbar({
             }}
           >
             SIGN IN
-          </a>
+          </Link>
         )}
         {showSignINRP && (
-          <a
+          <Link
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
@@ -226,7 +226,7 @@ function Navbar({
             }}
           >
             SIGN IN
-          </a>
+          </Link>
         )}
 
         {showReferralPartner && (
@@ -238,7 +238,7 @@ function Navbar({
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <button className=" py-2 rounded-md font-Montserrat, sans-serif  text-base font-medium flex items-center text-white sidebar-background p-2">
+            <button className=" py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base font-medium flex items-center text-white p-2">
               REFERRAL PARTNER
               <FiExternalLink size="22px" color="white" className="ml-2" />
             </button>

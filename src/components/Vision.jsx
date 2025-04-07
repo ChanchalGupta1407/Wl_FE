@@ -6,7 +6,7 @@ import { LuLightbulb } from "react-icons/lu";
 
 const Vision = () => {
   return (
-    <section className="py-20 px-4 bg-gradient-to-b from-white to-teal-50 overflow-hidden">
+    <section className="py-10 px-4 bg-gradient-to-b from-white to-teal-50 overflow-hidden">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-center gap-12">
           <div className="md:w-1/2 relative">

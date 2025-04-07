@@ -173,7 +173,7 @@ const Home = () => {
     {
       icon: <FiCoffee className="h-12 w-12 text-teal-600" />,
       title: "Complimentary Refreshments",
-      description: "Enjoy free coffee, tea, and snacks while you work",
+      description: "Enjoy coffee, tea, and snacks while you work",
     },
     {
       icon: <FiUsers className="h-12 w-12 text-teal-600" />,
@@ -209,7 +209,7 @@ const Home = () => {
         </div>
         <div className="relative z-10">
           <Hero
-            title="Partner With WorkLeisure – Elevate Your Venue"
+            title="WorkLeisure Redefining the remote work experience"                      
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
             imageUrl="https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png"
             ctaText="JOIN NOW"
@@ -241,7 +241,7 @@ const Home = () => {
         </div>
       </section>
       {/* Why Choose Us Section */}
-      <section className="py-20 px-4 bg-white">
+      <section className="py-10 px-4 bg-white">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4 fade-in">
             WHY CHOOSE US
@@ -273,7 +273,7 @@ const Home = () => {
         <AboutUsSection />
       </div>
       {/* Our Process Section */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="py-10 px-4 bg-gray-50">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4 fade-in">
             OUR PROCESS
@@ -307,7 +307,7 @@ const Home = () => {
         <WhatWeDo />
       </div>
       {/* Additional Benefits Section */}
-      <section className="py-20 px-4 bg-gradient-to-b from-teal-50 to-white">
+      <section className="py-10 px-4 bg-gradient-to-b from-teal-50 to-white">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4 fade-in">
             EXCLUSIVE BENEFITS
@@ -335,7 +335,7 @@ const Home = () => {
 
       {/* Workspace Offering Carousel */}
       <section
-        className="py-20 px-4 bg-gray-50"
+        className="py-10 px-4 bg-gray-50"
         data-aos="fade-up"
         data-aos-duration="1000"
         data-aos-easing="ease-in-out"
@@ -382,7 +382,7 @@ const Home = () => {
 
       {/* Featured Workspace */}
       <section
-        className="py-20 px-4"
+        className="py-10 px-4"
         data-aos="fade-up"
         data-aos-duration="1000"
         data-aos-easing="ease-in-out"
@@ -425,7 +425,7 @@ const Home = () => {
       </section>
 
       {/* Branding Partners */}
-      <section className="py-20 px-4">
+      <section className="py-10 px-4">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4 fade-in">
             OUR BRANDING PARTNER

@@ -36,7 +36,7 @@ const WhatWeDo = () => {
   ];
 
   return (
-    <section className="py-20 px-4 bg-gradient-to-r from-teal-50 to-white overflow-hidden">
+    <section className="py-10 px-4 bg-gradient-to-r from-teal-50 to-white overflow-hidden">
       <div className="container mx-auto">
         <div className="text-center mb-16 fade-in">
           <h2 className="text-4xl font-bold mb-4 text-teal-800">What We Do</h2>

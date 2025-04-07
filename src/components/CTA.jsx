@@ -27,7 +27,7 @@ const CTA = () => {
   }, []);
 
   return (
-    <section className="py-20 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white relative overflow-hidden">
+    <section className="py-10 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white relative overflow-hidden">
       {/* Background decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
         <div className="absolute top-10 left-10 w-64 h-64 rounded-full bg-white opacity-10"></div>

@@ -43,7 +43,7 @@ const FAQ = () => {
   ];
 
   return (
-    <section className="py-20 px-4 bg-gradient-to-b from-white to-teal-50">
+    <section className="py-10 px-4 bg-gradient-to-b from-white to-teal-50">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16 fade-in">
           <h2 className="text-4xl font-bold mb-4 text-teal-800">

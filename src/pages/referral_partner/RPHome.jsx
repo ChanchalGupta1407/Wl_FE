@@ -30,7 +30,7 @@ const RefHome = () => {
   ];
 
   return (
-    <div>
+    <div className="bg-white">
       <Navbar
         showAboutUs={false}
         showContactUs={false}

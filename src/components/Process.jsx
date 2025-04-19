@@ -1,6 +1,11 @@
-import React from "react";
+import React, { useEffect } from "react";
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 
 const Process = () => {
+    useEffect(() => {
+        AOS.init();
+      }, [])
   const cards = [
     {
       title: "Working Professional",
@@ -46,20 +51,14 @@ const Process = () => {
 
   return (
     <div className="py-5">
-      <div className="container mx-auto text-center mb-8">
-        <div className="flex items-center justify-center mb-10">
-          <div className="border-t-2 border-teal-700 flex-grow mx-4"></div>
-          <h2 className="text-2xl sm:text-3xl md:text-3xl font-semibold text-teal-700">
-            OUR PROCESS
-          </h2>
-          <div className="border-t-2 border-teal-700 flex-grow mx-4"></div>
-        </div>
 
-        <div className="flex flex-wrap justify-evenly gap-8 cursor-pointer h-auto">
+
+      <div className="grid md:grid-cols-3 gap-8">
           {cards.map((card, index) => (
             <div
             key={index}
-            className="group h-72 w-72 [perspective:1000px] flex flex-col justify-between items-center"
+            className="group h-72 [perspective:1000px] flex flex-col justify-between items-center"
+            data-aos="fade-up" data-aos-duration="1000" data-aos-easing="ease-in-out"
           >
             <div className="relative h-full w-full rounded-xl shadow-lg transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
               <div className="absolute inset-0 bg-white border border-teal-200 rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
@@ -83,7 +82,7 @@ const Process = () => {
           
               <div className="absolute inset-0 text-color bg-white border-4 shadow-2xl border-teal-400 rounded-xl px-4 py-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex justify-center items-center">
                 <div
-                  className="overflow-y-auto flex-grow max-h-full w-full"
+                  className="overflow-y-auto flex-grow max-h-full w-full flex flex-col justify-center items-center"
                   style={{
                     scrollbarWidth: "none",
                     scrollbarColor: "#38b2ac",
@@ -114,7 +113,7 @@ const Process = () => {
           ))}
         </div>
       </div>
-    </div>
+
   );
 };
 

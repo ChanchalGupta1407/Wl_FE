@@ -1,0 +1,18 @@
+import React from "react";
+
+const ProcessCard = ({ icon, title, description }) => {
+  return (
+    <div className="bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 h-full border border-gray-100">
+      <div className="p-8 text-center relative">
+        <div className="absolute top-0 right-0 w-24 h-24 bg-teal-50 rounded-bl-full -z-10"></div>
+        <div className="bg-teal-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+          {icon}
+        </div>
+        <h3 className="text-xl font-bold mb-2 text-teal-800">{title}</h3>
+        <p className="text-gray-600">{description}</p>
+      </div>
+    </div>
+  );
+};
+
+export default ProcessCard;

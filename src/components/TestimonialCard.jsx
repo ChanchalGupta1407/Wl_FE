@@ -1,0 +1,30 @@
+import React from "react";
+import { FaQuoteRight } from "react-icons/fa";
+import { FiMapPin } from "react-icons/fi";
+
+const TestimonialCard = ({ image, name, review, location }) => {
+  return (
+    <div className="bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border border-gray-100 h-full">
+      <div className="relative">
+        <img
+          src={image}
+          alt={name}
+          className="w-full h-48 object-cover"
+        />
+        <div className="absolute top-4 left-4 bg-teal-600 p-2 rounded-full text-white">
+          <FaQuoteRight className="h-6 w-6" />
+        </div>
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-bold mb-3 text-teal-800">{name}</h3>
+        <p className="text-gray-600 mb-4 italic">"{review}"</p>
+        <div className="flex items-center text-teal-600">
+          <FiMapPin className="h-4 w-4 mr-2" />
+          <span className="text-sm">{location}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TestimonialCard;

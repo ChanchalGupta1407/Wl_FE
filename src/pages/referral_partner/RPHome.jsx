@@ -30,7 +30,7 @@ const RefHome = () => {
   ];
 
   return (
-    <div>
+    <div className="bg-white">
       <Navbar
         showAboutUs={false}
         showContactUs={false}
@@ -53,17 +53,20 @@ const RefHome = () => {
 
           <div className="lg:w-1/2  ">
             <div className="text-center lg:text-left  ">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6 ">
+              <h2 className="text-4xl font-bold mb-4 text-teal-800">
+                {" "}
                 Partner With Us And Grow Together
               </h2>
+              <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
             </div>
+            <div className="text-center fade-in"></div>
             <div className="text-center lg:text-left mb-4 ">
-              <p className="text-lg leading-relaxed font-semibold ">
+              <p className="text-lg leading-relaxed font-semibold text-primary">
                 REFER, REWARD, REPEAT
               </p>
             </div>
             <div className="text-center lg:text-left mb-4 ">
-              <p className="text-base md:text-lg leading-relaxed">
+              <p className="text-base md:text-lg leading-relaxed text-secondary">
                 Join the WorkLeisure Referral Partner Program and earn rewards
                 by connecting businesses to our innovative workspace booking
                 platform. Help your network streamline their entities (cafes,
@@ -73,7 +76,7 @@ const RefHome = () => {
             </div>
             <div className="flex space-x-4 justify-center">
               <Link to="/register">
-                <button className=" bg-white text-center lg:text-center text-color px-8 py-2 rounded-md font-semibold hover:bg-teal-400 hover:text-white mt-10">
+                <button className="bg-primary text-center lg:text-center text-color px-8 py-2 rounded-md font-semibold hover:bg-teal-400 hover:text-white mt-10">
                   Register Now
                 </button>
               </Link>

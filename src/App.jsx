@@ -48,6 +48,7 @@ import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
 import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
+import ContactUs from "./pages/ContactUs.jsx";
 
 
 
@@ -55,6 +56,11 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/contact",
+    element: <ContactUs />,
     errorElement: <ErrorPage />,
   },
   {

@@ -95,7 +95,7 @@ const OtpLogin = () => {
 
           <button
             type="submit"
-            className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            className="button w-full text-white py-2 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
             disabled={isLoading}
           >
             {isLoading ? "Sending..." : "Send Verification Code"}
@@ -143,7 +143,7 @@ const OtpLogin = () => {
 
           <button
             type="submit"
-            className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            className="button w-full text-white py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-lg font-semibold transition-transform duration-300 ease-in-out"
             disabled={isLoading}
           >
             {isLoading ? "Verifying..." : "Verify & Login"}

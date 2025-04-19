@@ -148,7 +148,7 @@ const SignIn = () => {
         </div>
         <button
           type="submit"
-          className="button w-full text-white py-2 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+          className="button w-full text-white py-2 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
           disabled={isLoading} // Disable if loading
         >
           {isLoading ? "Signing In.." : "Sign In"}

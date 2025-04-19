@@ -326,7 +326,7 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full button text-white py-2 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
             disabled={!isFormValid || isLoading} // Disable if form is invalid or loading
           >
             {isLoading ? "Registering..." : "Register"}

@@ -13,6 +13,7 @@ import { FaPeopleGroup } from "react-icons/fa6";
 import { FaUserGroup } from "react-icons/fa6";
 import { PiListStarBold } from "react-icons/pi";
 import { BiSolidSelectMultiple } from "react-icons/bi";
+import { AiOutlineAudit } from "react-icons/ai";
 import ConfirmationModal from "./ConfirmationModal";
 import useHandleLogout from "../hooks/useHandleLogout";
 import { useSelector } from "react-redux";
@@ -52,11 +53,11 @@ const Sidebar = ({ open, setOpen }) => {
       icon: <TbSpaces />,
       path: "/entity_manager/space",
     },
-    // {
-    //   title: "Audit",
-    //   icon: <AiOutlineAudit />,
-    //   path: "/entity_manager/Audit",
-    // },
+    {
+      title: "Audit",
+      icon: <AiOutlineAudit />,
+      path: "/entity_manager/Audit",
+    },
     {
       title: "Bookings",
       icon: <IoCalendarSharp />,
@@ -151,7 +152,7 @@ const Sidebar = ({ open, setOpen }) => {
         </div>
 
         <img
-          src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
           className={`w-10 md:w-16 mt-3 xl:mt-4 cursor-pointer mx-auto duration-500 transform rounded-[50%] mb-2 ${open ? "rotate-[360deg] scale-150 rounded-[50%] mb-2" : ""
             } `}
         />

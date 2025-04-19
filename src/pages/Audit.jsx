@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import { FaWifi } from "react-icons/fa";
-import {
-  IoChevronDownCircleOutline,
-  IoChevronUpCircleOutline,
-} from "react-icons/io5";
-import { MdInfoOutline } from "react-icons/md";
-import { AiOutlineCloudUpload } from "react-icons/ai";
-import AcceptedCase from "../features/Restaurant Manager/Audit/AcceptedCase";
-import RejectedCase from "../features/Restaurant Manager/Audit/RejectedCase";
+import React, { useState, useEffect } from "react";
+import SectionHeader from "../components/SectionHeader";
+import AmenityCard from "../components/AmenityCard";
+import SpaceTypeCard from "../components/SpaceTypeCard";
+import Header from "../components/Header";
+import GSTCard from "../components/GSTCard";
+import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entity/apiEntity";
+import { useGetAmenityMasterDataQuery } from "../services/Entity Manager/amenity/apiAmenity";
+import { useGetSpaceMasterDataQuery } from "../services/Entity Manager/spaceTypes/apiSpaceTypes";
+import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
 
 const Audit = () => {
   // State to control collapse/expand
@@ -16,244 +16,233 @@ const Audit = () => {
   const [isGeneralInfoOpen, setIsGeneralInfoOpen] = useState(true);
 
   // State to track file uploads
-  const [amenitiesUploaded, setAmenitiesUploaded] = useState(false);
-  const [spaceTypeUploaded, setSpaceTypeUploaded] = useState(false);
-  const [gstUploaded, setGstUploaded] = useState(false);
+  const [uploadedAmenities, setUploadedAmenities] = useState({});
+  const [uploadedSpaceTypes, setUploadedSpaceTypes] = useState({});
+  const [uploadedGstUrl, setUploadedGstUrl] = useState("");
+  const [gstFileName, setGstFileName] = useState("");
+  const [verificationResponse, setVerificationResponse] = useState(null);
 
-  // Handle file upload for Amenities
-  const handleAmenitiesUpload = (e) => {
-    if (e.target.files.length > 0) {
-      setAmenitiesUploaded(true);
+  const [mergedAmenities, setMergedAmenities] = useState([]);
+  const [mergedSpaceTypes, setMergedSpaceTypes] = useState([]);
+  const [gstNumber, setGstNumber] = useState("");
+
+  const authStr = window?.localStorage?.auth;
+  const authObj = JSON.parse(authStr);
+  const resId = authObj.user.entity_id;
+  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
+  const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+
+  const amenities = fetchedResData?.data?.amenities || [];
+  const spaceTypes = fetchedResData?.data?.spacetypes || [];
+
+  const [getVerified] = useGetVerifiedMutation();
+
+  useEffect(() => {
+    if (amenities.length > 0 && masterDataAmenities) {
+      const merged = amenities.map(item => {
+        const matchingMaster = masterDataAmenities.data.find(master => master._id === item.amenity_id);
+        if (matchingMaster) {
+          return {
+            ...item,
+            title: matchingMaster.title,
+            logo: matchingMaster.logo
+          };
+        }
+        return item;
+      });
+      setMergedAmenities(merged);
+    }
+  }, [amenities, masterDataAmenities]);
+
+  useEffect(() => {
+    if (spaceTypes.length > 0 && masterDataSpace) {
+      const merged = spaceTypes.map(item => {
+        const matchingMaster = masterDataSpace.data.find(master => master._id === item.space_id);
+        if (matchingMaster) {
+          return {
+            ...item,
+            title: matchingMaster.title,
+            logo: matchingMaster.logo
+          };
+        }
+        return item;
+      });
+      setMergedSpaceTypes(merged);
+    }
+  }, [spaceTypes, masterDataSpace]);
+
+  const handleFileUpload = async (file, type, id) => {
+    if (!file) return;
+
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", "restaurant-images");
+    data.append("cloud_name", "drwwaz5g9");
+
+    try {
+      const response = await fetch(
+        "https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
+        {
+          method: "POST",
+          body: data,
+        }
+      );
+      const result = await response.json();
+
+      if (response.ok) {
+        if (type === "amenity") {
+          setUploadedAmenities(prev => ({ ...prev, [id]: { url: result.secure_url, uploaded: true } }));
+        } else if (type === "spaceType") {
+          setUploadedSpaceTypes(prev => ({ ...prev, [id]: { url: result.secure_url, uploaded: true } }));
+        } else if (type === "gst") {
+          setUploadedGstUrl(result.secure_url);
+          setGstFileName(file.name);
+        }
+      } else {
+        console.error("Cloudinary upload failed", result);
+      }
+    } catch (error) {
+      console.error("Error uploading image to Cloudinary:", error);
     }
   };
 
+  // Handle file upload for Amenities
+  const handleAmenitiesUpload = (e, amenityId) => {
+    const file = e.target.files[0];
+    handleFileUpload(file, "amenity", amenityId);
+  };
+
   // Handle file upload for Space Type
-  const handleSpaceTypeUpload = (e) => {
-    if (e.target.files.length > 0) {
-      setSpaceTypeUploaded(true);
-    }
+  const handleSpaceTypeUpload = (e, spaceTypeId) => {
+    const file = e.target.files[0];
+    handleFileUpload(file, "spaceType", spaceTypeId);
   };
 
   // Handle file upload for GST Certificate
   const handleGstUpload = (e) => {
-    if (e.target.files.length > 0) {
-      setGstUploaded(true);
+    const file = e.target.files[0];
+    handleFileUpload(file, "gst");
+  };
+
+  // Create request body for audit verification
+  const createRequestBody = () => {
+    
+    return {
+      restaurant_id: resId,
+      gst_details: {
+        gst_number: gstNumber,
+        gst_certificate: uploadedGstUrl
+      },
+      amenity_details: mergedAmenities.map(amenity => ({
+        name: amenity.title,
+        id: amenity.amenity_id,
+        image_url: uploadedAmenities[amenity.amenity_id]?.url || amenity.logo
+      })),
+      space_details: mergedSpaceTypes.map(spaceType => ({
+        name: spaceType.title,
+        id: spaceType.space_id,
+        image_url: uploadedSpaceTypes[spaceType.space_id]?.url || spaceType.logo
+      }))
+    };
+  };
+
+  // Handle form submission
+  const handleSubmit = async () => {
+    const requestBody = createRequestBody();
+    try {
+      const response = await getVerified(requestBody).unwrap();
+      setVerificationResponse(response);
+      console.log('Verification response:', response);
+    } catch (error) {
+      console.error('Verification error:', error);
     }
   };
 
   return (
     <>
-      <div className="sticky top-0 z-40 bg-white shadow-xl border-b-1s border-t-2 border-r-2 pb-4">
-        <h2 className="text-3xl text-black text-center font-bold pt-3 mb-2">
-          Audit Module
-        </h2>
-      </div>
-
-      {/* Main div */}
-      <div className="mx-20 mr-4 bg-white">
-        {/* Amenities Section */}
-        <div className="flex items-center justify-start space-x-2 mt-4 mb-4 ml-3">
-          <div className="flex justify-between items-center gap-2 mt-4">
-            <div>
-              <h2 className="text-xl font-bold">Amenities</h2>
-            </div>
-            <div
-              className="cursor-pointer"
-              onClick={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
-            >
-              {isAmenitiesOpen ? (
-                <IoChevronUpCircleOutline />
-              ) : (
-                <IoChevronDownCircleOutline />
-              )}
-            </div>
-
-            {/* Info Icon with Tooltip */}
-            <div className="relative group">
-              <MdInfoOutline className="text cursor-pointer" />
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
-                Info about Amenities <br />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {isAmenitiesOpen && (
-          <>
-            <div className="flex justify-start items-center ml-6 mb-4">
-              <div className="ml-4 md:flex md:justify-between items-center gap-x-9">
-                {/* Icons container */}
-                <div className="border-2 border-[#20B08E] md:w-[146px] md:h-[100px] flex flex-col items-center">
-                  <div>
-                    <FaWifi size="50px" color="#20B08E" />
-                  </div>
-                  <div>
-                    <h2 className="text-center font-bold mt-3 text-black">
-                      24/7 Access
-                    </h2>
-                  </div>
-                </div>
-                <div>
-                  <button className="background text-white py-2 px-4 rounded  flex items-center gap-2 cursor-pointer  w-44">
-                    <AiOutlineCloudUpload size="24px" />
-                    Upload File
-                    <input
-                      type="file"
-                      className="opacity-0 cursor-pointer w-5"
-                      onChange={handleAmenitiesUpload}
-                    />
-                  </button>
-                  {amenitiesUploaded && (
-                    <div className="flex justify-center">
-                      <p className="text-sm mt-1 text-green-600 font-bold">
-                        Successfully uploaded
-                      </p>
-                    </div>
-                  )}
-                </div>
-                <AcceptedCase />
-              </div>
-            </div>
-          </>
+      <Header
+        title="Audit"
+        zIndex={40}
+        className="shadow-xl border-b-1s border-t-2 border-r-2"
+      />
+      <div className="m-6 bg-white p-6 rounded-lg shadow-lg">
+        <SectionHeader
+          title="Amenities"
+          isOpen={isAmenitiesOpen}
+          onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
+          infoText="Upload valid images to get each of your selected amenities verified"
+        />
+        <div className="flex flex-col justify-center">
+        {mergedAmenities && (
+          mergedAmenities.map((amenity) => {
+            const verificationResult = verificationResponse?.verifiedAmenities?.find(a => a.id === amenity.amenity_id);
+            const rejectionReason = verificationResult?.status === "REJECTED" ? verificationResult?.description : null;
+            const approvalMessage = verificationResult?.status === "APPROVED" ? "Successfully approved" : null;
+            const uploaded = uploadedAmenities[amenity.amenity_id]?.uploaded;
+            return (
+              <AmenityCard
+                key={amenity.amenity_id} // Assuming each amenity has a unique id
+                title={amenity.title}
+                uploaded={uploaded}
+                onUpload={(e) => handleAmenitiesUpload(e, amenity.amenity_id)}
+                iconSrc={amenity.logo}
+                rejectionReason={rejectionReason}
+                approvalMessage={approvalMessage}
+                amenityId={amenity.amenity_id}
+              />
+            );
+          })
         )}
-
-        {/* Space Type Section */}
-        <div className="flex items-center justify-start mb-4 ml-3 mt-4">
-          <div className="flex justify-between items-center gap-2 mt-4">
-            <div>
-              <h2 className="text-xl font-bold">Space Type</h2>
-            </div>
-            <div
-              className="cursor-pointer"
-              onClick={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
-            >
-              {isSpaceTypeOpen ? (
-                <IoChevronUpCircleOutline />
-              ) : (
-                <IoChevronDownCircleOutline />
-              )}
-            </div>
-
-            {/* Info Icon with Tooltip */}
-            <div className="relative group">
-              <MdInfoOutline className="text cursor-pointer" />
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white text-sm p-2 rounded invisible group-hover:visible inline-block text-nowrap">
-                Info about Space Type
-              </div>
-            </div>
-          </div>
         </div>
 
+        <SectionHeader
+          title="Space Types"
+          isOpen={isSpaceTypeOpen}
+          onToggle={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
+          infoText="Upload valid images to get each of your selected space types verified"
+        />
         {isSpaceTypeOpen && (
-          <>
-            <div className="flex justify-start items-center ml-6 mb-4">
-              <div className="ml-4 md:flex md:justify-between items-center gap-x-9">
-                <div className="border-2 border-[#20B08E] md:w-[146px] md:h-[100px] flex flex-col items-center">
-                  <div>
-                    <FaWifi size="50px" color="#20B08E" />
-                  </div>
-                  <div>
-                    <h2 className="text-center font-bold mt-3 text-black">
-                      24/7 Access
-                    </h2>
-                  </div>
-                </div>
-
-                <div>
-                  <button className="background text-white py-2 px-4 rounded  flex items-center gap-2 w-44">
-                    <AiOutlineCloudUpload size="24px" />
-                    Upload File
-                    <input
-                      type="file"
-                      className="opacity-0 cursor-pointer w-5"
-                      onChange={handleSpaceTypeUpload}
-                    />
-                  </button>
-                  {spaceTypeUploaded && (
-                    <p className="text-sm">Successfully uploaded</p>
-                  )}
-                </div>
-                <RejectedCase reason="This space type was rejected due to poor image quality." />
-              </div>
-            </div>
-          </>
+          mergedSpaceTypes.map((spaceType) => {
+            const verificationResult = verificationResponse?.verifiedSpaceType?.find(s => s.id === spaceType.space_id);
+            const rejectionReason = verificationResult?.status === "REJECTED" ? verificationResult?.description : null;
+            const approvalMessage = verificationResult?.status === "APPROVED" ? "Successfully approved" : null;
+            const uploaded = uploadedSpaceTypes[spaceType.space_id]?.uploaded;
+            return (
+              <SpaceTypeCard
+                key={spaceType.space_id} // Assuming each space type has a unique id
+                title={spaceType.title}
+                uploaded={uploaded}
+                onUpload={(e) => handleSpaceTypeUpload(e, spaceType.space_id)}
+                rejectionReason={rejectionReason}
+                approvalMessage={approvalMessage}
+                iconSrc={spaceType.logo}
+              />
+            );
+          })
         )}
 
-        {/* General Information Section */}
-        <div className="flex items-center justify-start space-x-2 mt-4 mb-4 ml-3">
-          <div className="flex justify-between items-center gap-2 mt-6">
-            <div>
-              <h2 className="text-xl font-bold">General Information</h2>
-            </div>
-            <div
-              className="cursor-pointer"
-              onClick={() => setIsGeneralInfoOpen(!isGeneralInfoOpen)}
-            >
-              {isGeneralInfoOpen ? (
-                <IoChevronUpCircleOutline />
-              ) : (
-                <IoChevronDownCircleOutline />
-              )}
-            </div>
-
-            {/* Info Icon with Tooltip */}
-            <div className="relative group">
-              <MdInfoOutline className="text cursor-pointer" />
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black text-white  p-2 rounded invisible group-hover:visible inline-block text-nowrap text-sm">
-                Info about General Information
-              </div>
-            </div>
-          </div>
-        </div>
-
+        <SectionHeader
+          title="GSTIN"
+          isOpen={isGeneralInfoOpen}
+          onToggle={() => setIsGeneralInfoOpen(!isGeneralInfoOpen)}
+          infoText="Upload your GST certificate to get verified"
+        />
         {isGeneralInfoOpen && (
-          <>
-            <div className="space-x-2 mt-2 mb-4 ml-6">
-              <div className="flex justify-between">
-                <div className="flex justify-center">
-                  <div className="flex flex-col">
-                    <div className="flex ">
-                      <h2 className="text-base ml-5">GSTIN</h2>
-                    </div>
-                    <div className="border-2 shadow-md ml-2 flex justify-center">
-                      <input
-                        type="text"
-                        className="px-2 py-2 text-sm border-none outline-none w-80"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-end ml-12">
-                    <div>
-                      <button className="background text-white py-2 px-4 rounded md:mr-4 flex items-center gap-2">
-                        <AiOutlineCloudUpload size="24px" />
-                        Upload Certificate
-                        <input
-                          type="file"
-                          className="opacity-0 cursor-pointer w-5"
-                          onChange={handleGstUpload}
-                        />
-                      </button>
-                    </div>
-                    {gstUploaded && (
-                      <div>
-                        <span className="text-black ml-2">
-                          Successfully uploaded
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-end mr-24">
-                  <button className="background text-white py-2 px-6 rounded text-lg">
-                    Submit
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>
+          <GSTCard
+            handleGstUpload={handleGstUpload}
+            gstUploaded={!!uploadedGstUrl}
+            gstFileName={gstFileName}
+            rejectionReason={verificationResponse?.gst_verification?.statusReason}
+            approvalMessage={verificationResponse?.gst_verification?.status === "APPROVED" ? "Successfully approved" : null}
+            setGstNumber={setGstNumber} // Pass the setter function
+          />
         )}
+        <div className="flex items-center justify-center md:justify-end">
+          <button className="background text-white py-2 px-6 rounded text-lg mt-4 md:mt-0" onClick={handleSubmit}>
+            Submit
+          </button>
+        </div>
       </div>
     </>
   );

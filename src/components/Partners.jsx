@@ -4,35 +4,35 @@ const Partners = () => {
   const features = [
     {
       title: "Parking",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/parking-area.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/parking-area.png",
     },
     {
       title: "High Speed Wi-Fi",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/wifi.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/wifi.png",
     },
     {
       title: "Charging Plugs",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/power-plug.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/power-plug.png",
     },
     {
       title: "Meeting Rooms",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/meeting.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/meeting.png",
     },
     {
       title: "24/7 Access",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/24-7.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/24-7.png",
     },
     {
       title: "Wheel Chair Accessibility",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/patient.png",
+      icon: "https://workleisure-erestaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
     },
     {
       title: "Restrooms",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/restroom.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/restroom.png",
     },
     {
       title: "Mineral Water",
-      icon: "https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/water.png",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/water.png",
     },
   ];
 

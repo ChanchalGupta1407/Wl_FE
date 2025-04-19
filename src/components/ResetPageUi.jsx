@@ -22,7 +22,7 @@ const ResetPageUi = () => {
 
         <button
           onClick={() => navigate("/signin")}
-          className="button text-white py-2 px-8 rounded-lg text-lg font-semibold  focus:outline-none focus:ring-4 focus:ring-teal-400 focus:ring-opacity-50 transition-all duration-200"
+          className="button text-white py-2 px-8 rounded-lg text-lg font-semibold bg-teal-600 hover:bg-teal-700  focus:outline-none focus:ring-4 focus:ring-teal-400 focus:ring-opacity-50 transition-all duration-200"
         >
           Back to Sign In
         </button>

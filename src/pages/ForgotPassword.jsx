@@ -112,7 +112,7 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+              className={`w-full text-white py-2 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition duration-200 ${
                 !isLoading
                   ? "button cursor-pointer"
                   : "bg-gray-400 cursor-not-allowed"

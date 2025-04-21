@@ -155,11 +155,11 @@ function Dashboard_UI() {
   return (
 
     <>
-      <Header
+      {/* <Header
         title="Welcome to Entity Dashboard"
         sticky={false}
         className="shadow-xl border-b-1s border-t-2 border-r-2"
-      />
+      /> */}
       <div className="flex items-center justify-center min-h-screen p-4">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 m-6">

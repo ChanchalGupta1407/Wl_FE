@@ -161,11 +161,11 @@ const Audit = () => {
 
   return (
     <>
-      <Header
+      {/* <Header
         title="Audit"
         zIndex={40}
         className="shadow-xl border-b-1s border-t-2 border-r-2"
-      />
+      /> */}
       <div className="m-6 bg-white p-6 rounded-lg shadow-lg">
         <SectionHeader
           title="Amenities"

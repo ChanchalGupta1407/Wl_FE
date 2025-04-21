@@ -147,11 +147,11 @@ const AmenitiesManagement = () => {
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
       <div>
-        <Header
+        {/* <Header
           title="Amenity Management"
           zIndex={40}
           className="shadow-xl border-b-1s border-t-2 border-r-2"
-        />
+        /> */}
       </div>
       <div className="my-4 mx-6">
         {entityDetails?.owner?.isNewUser && (

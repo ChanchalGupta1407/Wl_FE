@@ -136,11 +136,11 @@ const SpaceTypeManagement = () => {
 
   return (
     <div className="w-full min-h-screen">
-      <Header
+      {/* <Header
         title="Space Type Management"
         zIndex={20}
         className="shadow-xl border-b-1 border-t-2 border-r-2"
-      />
+      /> */}
       <div className="my-4 mx-6">
         <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
           {updatedSpaceTypes &&

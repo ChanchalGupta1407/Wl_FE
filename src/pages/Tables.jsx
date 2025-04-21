@@ -17,11 +17,11 @@ const Tables = () => {
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
       <div>
-        <Header
+        {/* <Header
           title="Table Management"
           zIndex={20}
           className="shadow-xl border-b-1s border-t-2 border-r-2"
-        />
+        /> */}
       </div>
       <div className="">
         <div className="">

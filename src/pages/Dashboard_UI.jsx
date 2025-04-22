@@ -30,6 +30,7 @@ import {
 } from "../services/Entity Manager/Entity/entitySlice";
 import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
+import StatsCardDashboard from "../components/StatsCardDashboard";
 
 ChartJS.register(
   CategoryScale,
@@ -58,8 +59,7 @@ function Dashboard_UI() {
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entity_id;
-  const { data: fetchedResData, isLoading } =
-    useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, isLoading } = useGetEntityDetailsQuery(resId);
   useEffect(() => {
     if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error"); // Redirect to home page if user is not signed in
@@ -75,10 +75,7 @@ function Dashboard_UI() {
 
   useEffect(() => {
     if (entityStoreData) {
-      window.localStorage.setItem(
-        "User_Data",
-        JSON.stringify(entityStoreData)
-      ); // save in local storage
+      window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData)); // save in local storage
     }
   }, [entityStoreData]);
 
@@ -153,72 +150,145 @@ function Dashboard_UI() {
   ];
 
   return (
-
     <>
       {/* <Header
         title="Welcome to Entity Dashboard"
         sticky={false}
         className="shadow-xl border-b-1s border-t-2 border-r-2"
       /> */}
-      <div className="flex items-center justify-center min-h-screen p-4">
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 m-6">
-            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                  <FcDatabase size="50px" />
-                </div>
-                <div>
-                  <h3 className="text-gray-600 text-sm">Total Bookings </h3>
-                  <p className="text-2xl font-semibold">{total_bookings}</p>
-                </div>
+      <div className="flex flex-col ">
+        {/* <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2"> */}
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                <FcDatabase size="50px" />
               </div>
-              <div className="text-3xl ">
-                <FaLayerGroup />
+              <div>
+                <h3 className="text-gray-600 text-sm">Total Bookings </h3>
+                <p className="text-2xl font-semibold">{total_bookings}</p>
               </div>
             </div>
-            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                  <FcAcceptDatabase size="50px" />
-                </div>
-                <div>
-                  <h3 className="text-gray-600 text-sm">
-                    Approved Bookings{" "}
-                  </h3>
-                  <p className="text-2xl font-semibold">
-                    {total_approved_bookings}
-                  </p>
-                </div>
+            <div className="text-3xl ">
+              <FaLayerGroup />
+            </div>
+          </div>
+          <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                <FcAcceptDatabase size="50px" />
               </div>
-              <div className="text-green-700 text-3xl">
-                <FaArrowUp />
+              <div>
+                <h3 className="text-gray-600 text-sm">Approved Bookings </h3>
+                <p className="text-2xl font-semibold">
+                  {total_approved_bookings}
+                </p>
               </div>
             </div>
-            <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                  <FcDeleteDatabase size="50px" />
-                </div>
-                <div>
-                  <h3 className="text-gray-600 text-sm">Rejected Bookings</h3>
-                  <p className="text-2xl font-semibold">
-                    {total_rejected_reseravtions}
-                  </p>
-                </div>
+            <div className="text-green-700 text-3xl">
+              <FaArrowUp />
+            </div>
+          </div>
+          <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
+                <FcDeleteDatabase size="50px" />
               </div>
-              <div className="text-red-900 text-3xl">
-                <FaArrowDown />
+              <div>
+                <h3 className="text-gray-600 text-sm">Rejected Bookings</h3>
+                <p className="text-2xl font-semibold">
+                  {total_rejected_reseravtions}
+                </p>
               </div>
+            </div>
+            <div className="text-red-900 text-3xl">
+              <FaArrowDown />
             </div>
           </div>
 
+        </div> */}
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <StatsCardDashboard
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-primary"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            }
+            title="Total Bookings"
+            value={total_bookings}
+            iconColor="bg-violet-100 dark:bg-violet-900/30"
+          />
+          <StatsCardDashboard
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-emerald-500"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            }
+            title="Approved Bookings"
+            value={total_approved_bookings}
+            trend="up"
+            iconColor="bg-emerald-100 dark:bg-emerald-900/30"
+          />
+          <StatsCardDashboard
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-rose-500"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            }
+            title="Rejected Bookings"
+            value={total_rejected_reseravtions}
+            trend="down"
+            iconColor="bg-rose-100 dark:bg-rose-900/30"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
           {/* Sales Chart */}
-          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+          <div className="bg-white p-6 rounded-lg shadow-lg my-6">
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Sales Over Time
             </h2>
-            <div className="md:h-72">
+            <div className="md:h-72 h-full">
               <Line data={lineChartData} />
             </div>
           </div>
@@ -228,23 +298,24 @@ function Dashboard_UI() {
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Sales by Category
             </h2>
-            <div className="md:h-72">
+            <div className="md:h-72 h-full">
               <Bar data={barChartData} />
             </div>
           </div>
-
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
           {/* Monthly Revenue */}
           <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Monthly Revenue
             </h2>
-            <div className="md:h-72">
+            <div className="md:h-72 h-full">
               <Line data={monthlyRevenueData} />
             </div>
           </div>
-
-          {/* Trending Orders */}
-          {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
+        </div>
+        {/* Trending Orders */}
+        {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
           <h2 className="text-gray-600 text-lg font-semibold mb-1 mt-3 pb-5 border-b-2">
             Trending Orders
           </h2>
@@ -283,10 +354,9 @@ function Dashboard_UI() {
             ))}
           </div>
         </div> */}
-        </div>
+        {/* </div> */}
       </div>
     </>
-
   );
 }
 

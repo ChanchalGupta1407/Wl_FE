@@ -20,7 +20,7 @@ const GSTCard = ({ handleGstUpload, gstUploaded, gstFileName, rejectionReason, a
                 onChange={handleInputChange}
             />
             <div className="md:flex flex-col justify-center items-center mt-4 md:mt-0 md:ml-8">
-                <label className="background text-white py-2 px-4 rounded flex items-center gap-2 cursor-pointer w-full md:w-auto">
+            <label className="flex items-center gap-2 text-sm text-white bg-primary p-2 rounded-md cursor-pointer">
                     <AiOutlineCloudUpload size="24px" />
                     <span className="text-xs md:text-sm lg:text-base">Upload Certificate</span>
                     <input
@@ -32,7 +32,7 @@ const GSTCard = ({ handleGstUpload, gstUploaded, gstFileName, rejectionReason, a
                 </label>
                 {gstUploaded && (
                     <div className="ml-2 text-center">
-                        <div className="text-xs md:text-sm font-semibold text-gray-600">{gstFileName}</div>
+                        <div className="text-xs md:text-sm font-semibold text-white">{gstFileName}</div>
                         <div className="text-xs md:text-sm text-green-600 font-semibold">
                             Successfully uploaded
                         </div>

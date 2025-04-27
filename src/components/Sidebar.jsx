@@ -89,7 +89,7 @@
 
 
 import React, { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from "react-icons/lia";
 import ConfirmationModal from "./ConfirmationModal";
@@ -131,7 +131,8 @@ import {
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  const role = useSelector((store) => store.auth.user.role);
+  const user = useSelector((store) => store.auth.user);
+  const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleLogout = useHandleLogout();
 
@@ -158,7 +159,7 @@ const Sidebar = () => {
           to={path}
           className={({ isActive }) =>
             `${commonClass} ${isActive ? activeClass : hoverClass} ${
-              collapsed ? "justify-center" : ""
+              collapsed ? "justify-center " : ""
             }`
           }
         >

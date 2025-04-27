@@ -164,7 +164,7 @@ const AmenitiesManagement = () => {
           </button>
         </div>
         )}
-        <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {updatedAmenities.map((amenity) => (
             <AmenityAndSpaceCard
               key={amenity._id}

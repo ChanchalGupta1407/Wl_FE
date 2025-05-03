@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { useGetDashBoardDataQuery } from "../../../services/AdminPortal/Dashboard/apiDashBoard";
 import Loading from "../../../components/Loading";
+import StatCardAdmin from "../../../components/StatCardAdmin";
 
 const dummyLineData = [
   { date: "01/01", visitors: 120 },
@@ -62,7 +63,7 @@ const fetchBookingsByTime = () => {
 const COLORS = ["#00C49F", "#FF8042"];
 
 function AdminPortalDashboard() {
-  const {data: dashboard, isLoading} = useGetDashBoardDataQuery();
+  const { data: dashboard, isLoading } = useGetDashBoardDataQuery();
   const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [bookingData, setBookingData] = useState([]);
   const {
@@ -79,92 +80,75 @@ function AdminPortalDashboard() {
     const data = fetchBookingsByTime();
     setBookingData(data);
   }, []);
-  if(isLoading) return <Loading/>
+  if (isLoading) return <Loading />;
+
+  const stats = [
+    {
+      icon: <FaUsers className="h-5 w-5 text-[#4361ee]" />,
+      value: total_customers_visited,
+      label: "Total Customers Visited",
+      accentColor: "bg-[#4361ee]",
+    },
+    {
+      icon: <FaUtensils className="h-5 w-5 text-[#0ea5e9]" />,
+      value: total_entitys_onboarded,
+      label: "Total Entities Onboarded",
+      accentColor: "bg-[#0ea5e9]",
+    },
+    {
+      icon: <FaClipboardList className="h-5 w-5 text-[#8b5cf6]" />,
+      value: active_entitys,
+      label: "Active Entities",
+      accentColor: "bg-[#8b5cf6]",
+    },
+    {
+      icon: <FaClipboardList className="h-5 w-5 text-[#ec4899]" />,
+      value: deactive_entitys,
+      label: "Deactive Entities",
+      accentColor: "bg-[#ec4899]",
+    },
+    {
+      icon: <FaCalendarAlt className="h-5 w-5 text-[#f97316]" />,
+      value: total_visitors_today,
+      label: "Total Visitors Today",
+      accentColor: "bg-[#f97316]",
+    },
+    {
+      icon: <FaDatabase className="h-5 w-5 text-[#10b981]" />,
+      value: total_bookings,
+      label: "Total Bookings",
+      accentColor: "bg-[#10b981]",
+    },
+  ];
+
   return (
     <>
       <AdminPortalHeader title="Welcome to Admin Portal" />
 
       {/* Informative Stats Boxes */}
-      <div className="flex justify-center">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 p-4 mt-10">
-          {/* Box 1 - Total Customers Visited */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUsers className="text-5xl text-color" />
-            <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{total_customers_visited}</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Total Customers Visited
-              </h3>
-            </div>
-          </div>
 
-          {/* Box 2 - Total entities Onboarded */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaUtensils className="text-5xl text-color" />
-            <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{total_entitys_onboarded}</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Total Entities Onboarded
-              </h3>
-            </div>
-          </div>
-
-          {/* Box 3 - Active entities */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-color" />
-            <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{active_entitys}</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Active Entities
-              </h3>
-            </div>
-          </div>
-
-          {/* Box 4 - Deactive entities */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaClipboardList className="text-5xl text-color" />
-            <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{deactive_entitys}</p>
-              <h3 className="text-sm font-bold text-gray-600">
-                Deactive Entities
-              </h3>
-            </div>
-          </div>
-
-          {/* Box 5 - Total Visitors Today */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <div className="flex flex-row gap-10 items-center mt-3 ">
-            <FaCalendarAlt className="text-5xl text-color " />
-            <p className="text-3xl shadow-md font-bold text-gray-800">{total_visitors_today}</p>
-            </div>
-
-            <div className="w-full text-center">
-              <h3 className="text-md font-bold text-black mt-2">
-                Total Visitors Today
-              </h3>
-            </div>
-          </div>
-
-          {/* Box 6 - Total bookings */}
-          <div className="w-full h-36 bg-white shadow-md rounded-lg flex flex-col items-center justify-between p-4 hover:shadow-xl transition-transform transform hover:scale-105">
-            <FaDatabase className="text-5xl text-color" />
-            <div className="w-full text-center">
-              <p className="text-3xl font-bold text-gray-800">{total_bookings}</p>
-              <h3 className="text-sm font-bold text-gray-600 mt-2">
-                Total Bookings
-              </h3>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+        {stats.map((stat, index) => (
+          <StatCardAdmin
+            key={index}
+            icon={stat.icon}
+            value={stat.value}
+            label={stat.label}
+            accentColor={stat.accentColor}
+            animation={index % 2 === 0 ? "fade" : "pulse"}
+            className="transform transition-all duration-300 hover:-translate-y-1"
+          />
+        ))}
       </div>
 
       {/* Graphs Container */}
       {/* Graphs Container */}
-      <div className="mt-10 p-4 m-14 ml-32">
+      <div className="mt-10">
         <h2 className="text-xl font-semibold text-gray-800 mb-4">
           Statistics Overview
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
           {/* Line Chart - Visitors by Date */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
@@ -223,7 +207,7 @@ function AdminPortalDashboard() {
           {/* Placeholder for another chart */}
           <div className="bg-white shadow-md rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Bookings by Time
+              Bookings by Time
             </h3>
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={bookingData}>

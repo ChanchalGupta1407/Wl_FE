@@ -44,3 +44,6 @@
     outline: none;
   }
   
+.react-datepicker-wrapper{
+  width: 100% !important;
+}

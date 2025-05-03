@@ -12,13 +12,13 @@ const DataTable = ({
 }) => {
   return (
     <>
-    <div className="w-full h-full bg-white items-center rounded-lg shadow-lg">
+    <div className="w-full h-full">
       <div className="justify-between items-center py-3 w-full h-fit">
       <FilterComponent filters={filters} onApply={onApplyFilters} />
       </div>
-      <div className="m-0 p-0 gap-0 ">
-        <table className="min-w-full text-left text-sm">
-          <thead className="background text-white uppercase text-xs">
+      <div className="w-full overflow-auto rounded-lg border animate-fade-in">
+        <table className="min-w-full text-left text-sm bg-[#f5f8fc]"> 
+          <thead className="background text-[#047857] uppercase text-xs border-b">
             <tr>
               {columns.map((col, index) => (
                 <th key={index} className="py-3 px-6">

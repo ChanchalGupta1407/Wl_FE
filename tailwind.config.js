@@ -14,6 +14,14 @@ export default {
         tersary: "var( --tersary-color)",
         "custom-black": "#584DACAB",
         customGray: "#efeff1",
+        dashboard: {
+          'blue': '#4361ee',
+          'teal': '#0ea5e9',
+          'purple': '#8b5cf6',
+          'pink': '#ec4899',
+          'orange': '#f97316',
+          'green': '#10b981'
+        }
       },
       animation: {
         "spin-y": "spinX 2s linear infinite",
@@ -41,6 +49,30 @@ export default {
         // Define a gradient using your custom color
         "custom-gradient": "linear-gradient(to left, #20B08E, #1F3F2D)", // Adjust the second color as needed
       },
+      keyframes: {
+        'accordion-down': {
+          from: { height: '0' },
+          to: { height: 'var(--radix-accordion-content-height)' }
+        },
+        'accordion-up': {
+          from: { height: 'var(--radix-accordion-content-height)' },
+          to: { height: '0' }
+        },
+        'pulse-scale': {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.05)' }
+        },
+        'fade-in-up': {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' }
+        }
+      },
+      animation: {
+        'accordion-down': 'accordion-down 0.2s ease-out',
+        'accordion-up': 'accordion-up 0.2s ease-out',
+        'pulse-scale': 'pulse-scale 2s infinite',
+        'fade-in-up': 'fade-in-up 0.6s ease-out'
+      }
     },
   },
   plugins: [

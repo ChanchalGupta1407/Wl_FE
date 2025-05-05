@@ -1,3 +1,4 @@
+import { Button } from "@mui/material";
 import React from "react";
 
 const ConfirmationModal = ({ isOpen, onClose, onConfirm, text }) => {
@@ -9,19 +10,23 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, text }) => {
         <h2 className="text-lg text-gray-600 font-semibold mb-4 text-center">
           {text}
         </h2>
-        <div className="flex justify-evenly mt-6">
-          <button
+        <div className="flex justify-center gap-4 mt-6">
+          <Button
             onClick={onConfirm}
-            className="button text-white font-semibold px-8 py-2 rounded-md "
+            variant="contained"
+            color="success"
+            // className="button text-white bg-primary font-semibold px-8 py-2 rounded-md "
           >
             Yes
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
-            className="button text-white font-semibold px-8 py-2 rounded-md"
+            // className="button text-white bg-primary font-semibold px-8 py-2 rounded-md"
+            variant="outlined"
+            color="error"
           >
             No
-          </button>
+          </Button>
         </div>
       </div>
     </div>

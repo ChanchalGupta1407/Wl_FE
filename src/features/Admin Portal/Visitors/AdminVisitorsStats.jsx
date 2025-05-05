@@ -99,6 +99,7 @@ function AdminVisitorsStats() {
         <div className="p-1 font-bold font-serif text-2xl">
           VISITOR ANALYTICS
         </div>
+        <div className="flex items-center justify-center gap-4">
           <div className="">
             <label className="font-bold text-gray-600 mx-2">By Country</label>
             <select
@@ -127,10 +128,10 @@ function AdminVisitorsStats() {
               ))}
             </select>
           </div>
-        
+          </div>
       </div>
-      <div className="grid gap-4 bg-gray-200 rounded-md p-1 w-full h-full">
-        <div className="grid grid-cols-1 gap-5 mt-3 p-4 md:grid-cols-3 border">
+      <div className="grid gap-4 w-full h-full">
+        <div className="grid grid-cols-1 gap-5 mt-3 md:grid-cols-3">
           <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
           <div className="text-black font-semibold mt-2 inline-flex">
                 <GoDotFill
@@ -241,7 +242,7 @@ function AdminVisitorsStats() {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-[60%_40%] gap-4 px-4 shadow-xl">
+        <div className="grid grid-cols-1 md:grid-cols-[60%_40%] gap-4">
           <div className="flex flex-col gap-y-6 p-1">
             <div className="bg-white shadow-lg rounded-md h-[60%] p-2 flex flex-col justify-between  border border-gray-300 hover:border-teal-300">
               <div className={title}>

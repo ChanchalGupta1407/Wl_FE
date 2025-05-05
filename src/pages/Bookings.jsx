@@ -65,11 +65,11 @@ const Bookings = () => {
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
       <div>
-        <Header
+        {/* <Header
           title="Booking Management"
           zIndex={40}
           className="shadow-xl border-b-1s border-t-2 border-r-2"
-        />
+        /> */}
       </div>
 
       {/* <div className="flex justify-end">

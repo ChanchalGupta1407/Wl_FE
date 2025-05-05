@@ -20,7 +20,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
   }, [currentuser]);
 
   return (
-    <header>
+    <>
       <div className="bg-white py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
           {showButton && (
@@ -50,7 +50,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
         </div>
       </div>
       <Divider />
-    </header>
+    </>
   );
 }
 

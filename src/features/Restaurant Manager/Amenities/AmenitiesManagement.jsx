@@ -147,11 +147,11 @@ const AmenitiesManagement = () => {
   return (
     <div className="w-full h-full min-h-screen bg-gray-100">
       <div>
-        <Header
+        {/* <Header
           title="Amenity Management"
           zIndex={40}
           className="shadow-xl border-b-1s border-t-2 border-r-2"
-        />
+        /> */}
       </div>
       <div className="my-4 mx-6">
         {entityDetails?.owner?.isNewUser && (
@@ -164,7 +164,7 @@ const AmenitiesManagement = () => {
           </button>
         </div>
         )}
-        <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {updatedAmenities.map((amenity) => (
             <AmenityAndSpaceCard
               key={amenity._id}

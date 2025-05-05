@@ -16,7 +16,7 @@ import AmenitiesManagement from "./features/Restaurant Manager/Amenities/Ameniti
 import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
 import Profile from "./features/Restaurant Manager/Profile/Profile";
-import Reservations from "./pages/Bookings.jsx";
+
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
@@ -49,6 +49,7 @@ import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.j
 import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
+import Bookings from "./pages/Bookings.jsx";
 
 
 
@@ -123,7 +124,7 @@ const router = createBrowserRouter([
     element: <TermsConditions />
   },
   {
-    path: "payment_success",
+    path: "/payment_success",
     element: <PaymentSuccess />
   },
   {
@@ -161,8 +162,8 @@ const router = createBrowserRouter([
         element: <SpacesManagement />,
       },
       {
-        path: "reservations",
-        element: <Reservations />,
+        path: "bookings",
+        element: <Bookings />,
       },
       {
         path: "tableManagement",

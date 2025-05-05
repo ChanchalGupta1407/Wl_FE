@@ -15,7 +15,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const { name } = currentUserDataName;
 
   return (
-    <header>
+  <>
       <div className="bg-white py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
           {showButton && (
@@ -45,7 +45,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </div>
       </div>
       <Divider />
-    </header>
+      </>
   );
 }
 

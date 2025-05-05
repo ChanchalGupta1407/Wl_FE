@@ -285,11 +285,11 @@ const Profile = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-[100vh] transform transition-transform duration-300 overflow-y-auto">
-        <Header
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
+        {/* <Header
           title="Your Profile"
           className="shadow-xl border-b-1s border-t-2 border-r-2"
-        />
+        /> */}
         <div className="p-4 ">
           {noImages && <ProfileImageBg togglePopup={togglePopup} />}
           {!noImages && (
@@ -452,6 +452,7 @@ const Profile = () => {
                 label="Save and Next"
                 // navigationHandler={""}
                 type="submit"
+                
               />
             )}
             {!entityStoreData?.owner?.isNewUser && (
@@ -459,6 +460,7 @@ const Profile = () => {
                 label="Save"
                 //  navigationHandler={""}
                 type={"submit"}
+                
               />
             )}
           </form>

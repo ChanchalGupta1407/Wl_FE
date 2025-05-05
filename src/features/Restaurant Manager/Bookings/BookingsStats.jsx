@@ -88,10 +88,10 @@ const BookingsStats = ({
     setToTime(toHours);
   }, [triggerEffect]);
 
-  if (bookingError || tablesError)
-    return (
-      <div>Error: {bookingError?.message || tablesError?.message}</div>
-    );
+  // if (bookingError || tablesError)
+  //   return (
+  //     <div>Error: {bookingError?.message || tablesError?.message}</div>
+  //   );
 
   if (isLoadingBookings || isLoadingTables) {
     const loading = (

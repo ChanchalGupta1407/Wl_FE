@@ -31,11 +31,11 @@ export default function AdminMasterData() {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Master Data Management" />
 
-      <div className="grid  gap-6 p-6 w-full h-full bg-gray-100">
-        <div className="flex rounded-lg p-4">
+      <div className="grid  gap-6 pt-6 w-full h-full bg-gray-100">
+        <div className="flex rounded-lg">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="text-2xl text-black font-bold mb-4">AMENITY</h2>
-            <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
               {masterDataList &&
                 masterDataList.map((amenity) => (
                   <AmenityAndSpaceCard
@@ -75,7 +75,7 @@ export default function AdminMasterData() {
         <div className="flex  rounded-lg p-4">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="text-2xl text-black font-bold mb-4">Space Type</h2>
-            <div className="flex justify-center flex-wrap md:flex md:flex-wrap md:justify-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
               {spaceDataList &&
                 spaceDataList.map((amenity) => (
                   <AmenityAndSpaceCard

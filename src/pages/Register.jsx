@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useRegisterMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
@@ -15,6 +15,7 @@ import {
   loadAuthFromStorage,
 } from "../services/Entity Manager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
+
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -350,7 +351,7 @@ const Register = () => {
           </div>
         </div> */}
 
-
+ 
       <ToastContainer />
       </AuthLayout>
   );

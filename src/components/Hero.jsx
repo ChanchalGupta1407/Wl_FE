@@ -19,7 +19,7 @@ const Hero = ({ title, description, imageUrl, ctaText, ctaLink }) => {
             <p className="text-gray-700 mb-8 text-lg">
               {description}
             </p>
-            <Link href={ctaLink}>
+            <Link to={ctaLink}>
               <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-md transition-colors font-medium text-lg">
                 {ctaText}
                 <IoArrowForwardSharp className="ml-2 h-5 w-5" />

@@ -1,19 +1,22 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { FaArrowLeft } from "react-icons/fa6";
+import { Link } from "react-router-dom";
 
-const AuthLayout = ({ 
-  children, 
-  title,
-  subtitle
-}) => {
+const AuthLayout = ({ children, title, subtitle }) => {
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 bg-auth">
       <div className="w-full max-w-6xl flex rounded-2xl overflow-hidden shadow-2xl">
         {/* Illustration Side */}
-        <div className="hidden lg:flex lg:w-1/2 bg-secondary p-12 relative overflow-hidden">
+        <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-secondary p-12 relative overflow-hidden gap-4">
+          <Link to="/" className="z-50 text-white">
+            <div className="flex  items-center gap-4">
+              <FaArrowLeft /> Back to Home
+            </div>
+          </Link>
           <div className="relative z-10 flex flex-col h-full justify-between">
             <div>
-              <motion.h2 
+              <motion.h2
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
@@ -21,17 +24,18 @@ const AuthLayout = ({
               >
                 Welcome Back
               </motion.h2>
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
                 className="text-white mt-4 max-w-sm"
               >
-                Access your account to manage your tasks, view analytics, and stay connected.
+                Access your account to manage your tasks, view analytics, and
+                stay connected.
               </motion.p>
             </div>
-            
-            <motion.div 
+
+            <motion.div
               className="animate-float"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

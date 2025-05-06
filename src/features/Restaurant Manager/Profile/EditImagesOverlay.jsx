@@ -13,14 +13,14 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 bg-black bg-opacity-50 z-40"></div>}
+      {isOpen && <div className="fixed inset-0 bg-[#121112e6] bg-opacity-50 z-40"></div>}
       <dialog
         id="custom-backdrop"
         open={isOpen}
-        className="custom-backdrop rounded-2xl p-6 w-[90%] sm:w-[80%] md:w-[70%] lg:w-[60%] xl:w-[50%] max-w-lg mx-auto z-50 max-h-[80vh] overflow-y-auto"
+        className="custom-backdrop rounded-2xl p-6  max-w-md mx-auto z-50 overflow-y-auto top-[50px] bottom-[50px]"
       >
         <div>
-          <div className="flex flex-wrap justify-center sm:justify-start gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             {images.map((image, index) => (
               <ImageCard key={index} imageUrl={image} />
             ))}
@@ -30,7 +30,7 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
             <button onClick={handleClick} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>
-            <button onClick={handleClick} className="button text-white font-bold py-2 px-4 rounded">
+            <button onClick={handleClick} className="button bg-primary text-white font-bold py-2 px-4 rounded">
               Save
             </button>
           </div>

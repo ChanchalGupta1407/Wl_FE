@@ -48,7 +48,7 @@ const OtpLogin = () => {
   };
 
   const handleBackToLogin = () => {
-    navigate("/sign-in");
+    navigate("/signin");
   };
 
   const handleChangeOtp = (index) => (e) => {

@@ -213,7 +213,7 @@ const Home = () => {
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
             imageUrl="https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png"
             ctaText="JOIN NOW"
-            ctaLink="/contact"
+            ctaLink="/signin"
           />
         </div>
       </div>
@@ -411,7 +411,7 @@ const Home = () => {
                   community of professionals.
                 </p>
                 <div className="flex space-x-4">
-                  <Link href="/contact">
+                  <Link to="/signin">
                     <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 rounded-full px-6 py-2 flex items-center">
                       Book Now
                       <IoArrowForwardSharp className="h-5 w-5 ml-2" />

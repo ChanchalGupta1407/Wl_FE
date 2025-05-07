@@ -55,7 +55,7 @@ const Footer = () => {
 
           {/* Contact Information */}
           <div className="lg:w-[10%] mx-auto">
-            <h3 className="text-xl font-bold mb-4">Company Link</h3>
+            <h3 className="text-xl font-bold mb-4">Quick Links</h3>
             <ul class="space-y-3">
               <li>
                 <a
@@ -89,19 +89,16 @@ const Footer = () => {
           <div className="lg:w-1/3">
             <h3 className="text-xl font-bold mb-4">Contact Us</h3>
             <div className="space-y-3">
-              <div className="flex items-start">
-                <FiMapPin className="h-5 w-5 text-teal-300 mr-3 mt-1" />
-                <p className="text-gray-200">
-                  Bhamashah Techno Hub, Sansthan Path,
-                  <br />
-                  Jhalana Gram, Malviya Nagar,
-                  <br />
-                  Jaipur, Rajasthan 302017
+              <div className="flex items-start gap-4">
+                <FiMapPin className="h-6 w-6 text-white " />
+                <p className="text-gray-200 leading-normal">
+                  Bhamashah Techno Hub, Sansthan Path, Jhalana Gram, Malviya
+                  Nagar, Jaipur, Rajasthan 302017
                 </p>
               </div>
 
-              <div className="flex items-center">
-                <FiMail className="h-5 w-5 text-teal-300 mr-3" />
+              <div className="flex items-center gap-4">
+                <FiMail className="h-4 w-4 text-white " />
                 <a
                   href="mailto:info@workleisure.in"
                   className="text-gray-200 hover:text-white"
@@ -110,8 +107,8 @@ const Footer = () => {
                 </a>
               </div>
 
-              <div className="flex items-center">
-                <FiPhone className="h-5 w-5 text-teal-300 mr-3" />
+              <div className="flex items-center gap-4">
+                <FiPhone className="h-4 w-4 text-white " />
                 <a
                   href="tel:+917877537410"
                   className="text-gray-200 hover:text-white"
@@ -120,7 +117,6 @@ const Footer = () => {
                 </a>
               </div>
             </div>
-          
           </div>
         </div>
 

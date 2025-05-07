@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useLoginMutation } from "../services/Entity Manager/auth/authApiSlice";
 import { toast, ToastContainer } from "react-toastify";
@@ -14,6 +14,7 @@ import {
   loadAuthFromStorage,
 } from "../services/Entity Manager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
+import { FaArrowLeft } from "react-icons/fa6";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -176,18 +177,17 @@ const SignIn = () => {
         <span className="px-4 text-sm text-gray-500">Or continue with</span>
         <div className="flex-grow border-t border-gray-200"></div>
       </div>
-      
+
       <div className="flex justify-center items-center w-full">
-   
         <button
           type="button"
           className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
           onClick={() => navigate("/otp-login")}
         >
-        <SiSimplelogin className="w-12 h-12"/> <span>OTP LOGIN</span>
+          <SiSimplelogin className="w-12 h-12" /> <span>OTP LOGIN</span>
         </button>
-  
       </div>
+    
       <ToastContainer />
       {/* </div> */}
     </AuthLayout>

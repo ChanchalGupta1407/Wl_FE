@@ -130,9 +130,9 @@ const Mission = () => {
               To create a network of inspiring workspaces that empower professionals to work efficiently
               while enhancing their wellbeing through thoughtful amenities and community connections.
             </p>
-            <button className="bg-white hover:bg-teal-50 text-teal-700 font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg">
+            {/* <button className="bg-white hover:bg-teal-50 text-teal-700 font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg">
               Learn More
-            </button>
+            </button> */}
           </div>
           
           {/* Right side: Cards */}

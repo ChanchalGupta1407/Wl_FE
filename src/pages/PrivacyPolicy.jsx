@@ -6,39 +6,40 @@ const PrivacyPolicy = () => {
         <div className="font-sans">
             {/* Header Section */}
             <header
-                className="relative w-full h-36 lg:h-48 bg-cover bg-center"
-                style={{
-                    backgroundImage:
-                        'url("https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=2942&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
-                }}
+                className="relative w-full h-fit bg-cover bg-center py-4"
+                // style={{
+                //     backgroundImage:
+                //         'url("https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=2942&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
+                // }}
             >
                 {/* Black Overlay */}
-                <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+                {/* <div className="absolute inset-0 bg-black bg-opacity-50"></div> */}
 
                 {/* Content inside Header */}
                 <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
                     {/* Back Button */}
                     <button
-                        className="absolute top-2 left-2 text-white  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
+                        className=" text-white  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
                         onClick={() => navigate("/")} // Use `useNavigate` if using React Router
                     >
                         ← Back
                     </button>
 
                     {/* Logo */}
-                    <img
+                    {/* <img
                         src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
                         alt="WorkLeisure Logo"
                         className="h-14 lg:h-20 rounded-[50%]"
-                    />
+                    /> */}
 
                     {/* Title */}
-                    <h1 className="text-white text-2xl lg:text-6xl font-bold">Privacy Policy</h1>
+                    <h1 className="text-white text-2xl  font-bold">Privacy Policy</h1>
                 </div>
             </header>
 
-            <div className="p-8">
+            <div className="p-8 bg-white">
                 <section className="mb-6 ">
+                
                     <h2 className="text-xl font-semibold mb-2 text-teal-500">Introduction</h2>
                     <p className="text-gray-700">
                         Welcome to WorkLeisure. Your privacy is critically important to us, and we are committed

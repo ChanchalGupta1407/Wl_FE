@@ -26,7 +26,7 @@ const AboutUsSection = () => {
           </p>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-12 mb-20">
+        <div className="flex flex-col lg:flex-row gap-12">
           <div className="lg:w-1/2">
             <div className="bg-white shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between mb-6">
@@ -46,9 +46,9 @@ const AboutUsSection = () => {
                 Today, we're proud to connect thousands of professionals with perfect workspaces that 
                 enhance their productivity and well-being.
               </p>
-              <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-800 transition-colors">
+              {/* <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-800 transition-colors">
                 Read our full story <LuArrowUpRight className="ml-2 h-4 w-4" />
-              </Link>
+              </Link> */}
             </div>
           </div>
 

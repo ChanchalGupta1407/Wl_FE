@@ -65,7 +65,7 @@ function Navbar({
         onClick={handleClickable}
         alt="Logo"
       /> */}
-      <h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1>
+     <Link to="/"><h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1></Link> 
       <div className="md:hidden">
         <button onClick={toggleMenu} className="text-3xl">
           ☰ {/* Hamburger icon */}

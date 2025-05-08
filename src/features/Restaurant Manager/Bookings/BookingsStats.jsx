@@ -205,8 +205,8 @@ const BookingsStats = ({
               
             </div>
         </div>
-        <div className="sm:flex sm:justify-evenly flex-wrap my-4 mx-10 mb-7">
-          <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 p-4">
+          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105">
             <UsageCard
               title={"Occupied Tables"}
               percentage={(occupiedTables / totalTables) * 100}
@@ -214,7 +214,7 @@ const BookingsStats = ({
               color={"#94a3b8"}
             />
           </div>
-          <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
+          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
             <UsageCard
               title={"Vacant Tables"}
               percentage={(vacantTables / totalTables) * 100}
@@ -223,16 +223,17 @@ const BookingsStats = ({
               className="lg"
             />
           </div>
-          <div className="mx-4 my-4 flex justify-center lg:w-[256px] sm:w-[225px] md:w-[200px] w-[256px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
+          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
             <BasicCard
               title={"Total Customers Visited"}
               count={totalCustomers}
             />
           </div>
-          <div className="mx-4 my-4 flex lg:w-[256px] sm:w-[225px] w-[256px] md:w-[200px] shadow-2xl transition-transform transform hover:scale-105 h-[200px]">
+         
+        </div>
+        <div className="rounded-lg p-6 m-4 border dark:border-white/10 bg-card text-card-foreground shadow-sm ">
             <SeatManagementCard clickHandler={handleDetailsClick} />
           </div>
-        </div>
       </div>
       <div className="">
         {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}

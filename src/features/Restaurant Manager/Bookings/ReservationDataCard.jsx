@@ -7,13 +7,13 @@ const UsageCard = ({ title, percentage, count, color }) => {
   const offset = circumference - (roundedPercentage / 100) * circumference;  // Using rounded percentage
 
   return (
-    <div className="bg-white shadow-md rounded-lg p-4 w-64 ">
-      <h2 className="text-xl font-bold mb-2 text-center">{title}</h2>
-      <div className="relative flex justify-center items-center">
+    <div className="">
+      <h2 className="text-center text-lg font-semibold">{title}</h2>
+      <div className="relative flex justify-center items-center my-3">
         <svg className="w-24 h-24">
           <circle
             className="text-gray-300"
-            strokeWidth="4"
+            strokeWidth="15"
             stroke="currentColor"
             fill="transparent"
             r={radius}
@@ -21,7 +21,8 @@ const UsageCard = ({ title, percentage, count, color }) => {
             cy="50%"
           />
           <circle
-            strokeWidth="6"
+            strokeWidth="15"
+            size={160} 
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             stroke={color}
@@ -34,7 +35,7 @@ const UsageCard = ({ title, percentage, count, color }) => {
         </svg>
         <div className="absolute text-xl font-bold">{percentage}%</div>
       </div>
-      <p className="text-gray-600 mt-2 font-semibold text-center"><span className='text-lg font-bold'>Count:    </span>{count}</p>
+      <p className="mt-6 text-sm text-gray-600 text-center"><span className='font-semibold'>Count:    </span>{count}</p>
     </div>
   );
 };

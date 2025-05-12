@@ -197,7 +197,7 @@ const BookingsStats = ({
           </div>
           <div className="lg:flex lg:justify-evenly ">
                 <button
-                  className="button text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 bg-primary "
+                  className="button text-white font-semibold py-[8px] px-[16px] rounded-md mx-2 bg-primary "
                   onClick={handleButtonClick}
                 >
                   Apply

@@ -11,6 +11,7 @@ import {
 } from "../../../../public/dummydata";
 import BookingCard from "./BookingCard";
 import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
+import { ArrowLeft } from "@material-ui/icons";
 
 const AllBookings = ({ handleSeeBookings }) => {
   const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
@@ -26,11 +27,8 @@ const AllBookings = ({ handleSeeBookings }) => {
   } = useFilterByDateForEntityQuery({ fromDate, toDate, status });
 
   const totalBookings =
-    booking_Data && booking_Data.data
-      ? booking_Data.data.length
-      : 0;
-  const bookings =
-    booking_Data && booking_Data.data ? booking_Data.data : [];
+    booking_Data && booking_Data.data ? booking_Data.data.length : 0;
+  const bookings = booking_Data && booking_Data.data ? booking_Data.data : [];
 
   const totalPages = Math.ceil(totalBookings / bookingsPerPage);
 
@@ -85,30 +83,37 @@ const AllBookings = ({ handleSeeBookings }) => {
   // }
 
   return (
-    <div className="flex justify-center mx-auto mt-10 mb-14 px-4 sm:px-8 lg:px-16">
-      <div className="bg-white rounded-xl w-full max-w-5xl">
-        <div
+    <div className="min-h-screen pb-12">
+      <div className="bg-white p-6 rounded shadow-lg w-full  mt-8 animate-fade-in">
+        {/* <div
           className="flex justify-start m-6 text-md font-semibold hover:underline cursor-pointer text-color"
           onClick={handleSeeBookings}
         >
           &lt; Back
-        </div>
+        </div> */}
+        <button
+          onClick={handleSeeBookings}
+          className="flex items-center text-restaurant-blue hover:text-restaurant-green transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4 mr-1" />
+          <span>Back</span>
+        </button>
 
         {/* Filter Controls */}
-        <div className="flex flex-col md:flex-row md:justify-between mx-10 mb-2">
-          <div className="flex flex-col">
+        <div className="flex justify-between items-center my-8 gap-4 md:flex-row flex-col">
+          <div className="flex flex-col w-full">
             <span className="font-bold text-color">From</span>
-            <div className="lg:mt-1 -mt-7">
+            <div className="">
               <BasicDatePicker date={fromDate} setDate={handleFromDate} />
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full">
             <span className="font-bold text-color">To</span>
-            <div className="lg:mt-1 -mt-7">
+            <div className="">
               <BasicDatePicker date={toDate} setDate={handleToDate} />
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full">
             <span className="font-bold text-color">Status</span>
             <div>
               <Select
@@ -121,7 +126,7 @@ const AllBookings = ({ handleSeeBookings }) => {
         </div>
 
         {/* Bookings List */}
-        <div className="flex flex-wrap justify-center mx-10 my-7 gap-4">
+        <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6 transition-all duration-300 hover:shadow-lg">
           {currentBookings.length > 0 ? (
             currentBookings.map((booking, _id) => (
               <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
@@ -129,12 +134,19 @@ const AllBookings = ({ handleSeeBookings }) => {
               </div>
             ))
           ) : (
-            <p>No bookings available.</p>
+            <div className="flex justify-center items-center h-32 text-gray-500">
+              <div className="text-center">
+                <p>No bookings available.</p>
+                <p className="text-sm mt-1">
+                  Try adjusting your search criteria.
+                </p>
+              </div>
+            </div>
           )}
         </div>
 
         {/* Pagination Controls */}
-        <div className="flex justify-between items-center mx-10 mb-6">
+        <div className="flex justify-between items-center md:flex-row flex-col gap-2  my-6">
           <button
             className={`bg-gray-300 px-4 py-2 rounded ${
               currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""

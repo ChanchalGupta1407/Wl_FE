@@ -95,7 +95,7 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+              className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
                 isValidEmail
                   ? "button cursor-pointer"
                   : "bg-gray-400 cursor-not-allowed"

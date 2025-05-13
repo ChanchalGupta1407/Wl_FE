@@ -37,9 +37,9 @@ const SittingChart = ({ checked, selectedTable }) => {
       <Table sx={{ minWidth: 300, maxWidth: 500 }} aria-label="simple table">
         <TableHead>
           <TableRow>
-            <TableCell align="center">Table</TableCell>
-            <TableCell align="center">Availability</TableCell>
-            <TableCell align="center">Seat Count</TableCell>
+            <TableCell align="left" className="px-4 py-3 text-sm text-left font-semibold">Table</TableCell>
+            <TableCell align="center" className="px-4 py-3 text-sm text-left font-semibold">Availability</TableCell>
+            <TableCell align="right" className="px-4 py-3 text-sm text-right font-semibold">Seat Count</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -48,7 +48,7 @@ const SittingChart = ({ checked, selectedTable }) => {
               key={row.table_no}
               sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
             >
-              <TableCell component="th" scope="row" align="center">
+              <TableCell component="th" scope="row" align="left">
                 {row.table_no}
               </TableCell>
               <TableCell align="center">
@@ -64,7 +64,7 @@ const SittingChart = ({ checked, selectedTable }) => {
                   }}
                 />
               </TableCell>
-              <TableCell align="center">{row.occupancy}</TableCell>
+              <TableCell align="right">{row.occupancy}</TableCell>
             </TableRow>
           ))}
         </TableBody>

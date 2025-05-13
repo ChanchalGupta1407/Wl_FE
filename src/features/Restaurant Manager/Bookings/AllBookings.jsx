@@ -80,9 +80,9 @@ const AllBookings = ({ handleSeeBookings }) => {
     return <h1>Loading...</h1>;
   }
 
-  if (error) {
-    return <h1>Error fetching bookings</h1>;
-  }
+  // if (error) {
+  //   return <h1>Error fetching bookings</h1>;
+  // }
 
   return (
     <div className="flex justify-center mx-auto mt-10 mb-14 px-4 sm:px-8 lg:px-16">

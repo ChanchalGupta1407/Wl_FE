@@ -65,14 +65,14 @@ const Footer = () => {
                   Home
                 </a>
               </li>
-              <li>
+              {/* <li>
                 <a
                   class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
                   href="/about"
                 >
                   About Us
                 </a>
-              </li>
+              </li> */}
 
               <li>
                 <a

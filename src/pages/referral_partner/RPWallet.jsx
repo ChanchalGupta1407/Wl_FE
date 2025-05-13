@@ -4,6 +4,8 @@ import Delete from "../../assets/delete.png";
 import edit from "../../assets/edit.webp";
 import arrow from "../../assets/arrow.svg";
 import down from "../../assets/down.png";
+import { PlusOne } from "@material-ui/icons";
+import { BiPlus } from "react-icons/bi";
 
 const RefWallet = () => {
   const [showBankName, setShowBankName] = useState(false);
@@ -48,7 +50,7 @@ const RefWallet = () => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
         <div className="mb-2">
           <ReferralHeader
-            title="Payment And Wallet Managment System"
+            title="Payment And Wallet Management System"
             showButton={showButton}
           />
         </div>
@@ -60,7 +62,10 @@ const RefWallet = () => {
                 className="flex items-center gap-2 px-4 py-2 rounded-lg shadow-md bg-white text-black hover:bg-gray-50 transition"
                 onClick={() => setShowBankName(!showBankName)}
               >
-                Add ➕
+                <span className="bg-primary/10 rounded-full p-1 group-hover:bg-primary/20 transition-colors">
+                  <BiPlus className="h-5 w-5 text-primary" />
+                </span>
+                <span>Add</span>
               </button>
             </div>
 

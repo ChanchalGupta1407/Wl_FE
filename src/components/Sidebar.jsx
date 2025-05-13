@@ -193,7 +193,7 @@ const Sidebar = () => {
     { title: "Users", icon: <FaUserGroup />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },
     { title: "Visitors", icon: <FaPeopleGroup />, path: "/admin/visitors" },
-    { title: "Bookings", icon: <IoCalendarSharp />, path: "/admin/bookings" },
+    { title: "Bookings", icon: <IoCalendarSharp />, path: "/admin/Reservations" },
   ];
 
   const logoutMenu = [{ title: "Logout", icon: <CiLogout />, action: handleLogoutClick }];

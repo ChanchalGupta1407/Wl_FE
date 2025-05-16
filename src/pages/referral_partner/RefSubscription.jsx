@@ -173,8 +173,8 @@ const RefSubscription = () => {
 
   return (
     <div className="bg-slate-100 min-h-screen m-4 md:mx-6 md:my-8">
-      <div className="flex flex-col md:flex-row md:justify-between">
-        <div className="w-full md:w-[60%] mb-4 md:mb-8 md:mt-28 mt-2">
+      <div className="flex flex-col  md:justify-between">
+        <div className="w-full md:w-[60%] mb-4 md:mb-8">
           <div className="text-teal-700 font-[520px] text-[2rem] md:text-[2.1rem] xl:text-[3.2rem] mb-10 ml-5 ">
             Executive Access Unlock Exclusive WorkLeisure Benefits
           </div>

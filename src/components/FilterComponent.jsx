@@ -4,7 +4,7 @@ const FilterComponent = ({ filters, onApply }) => {
   return (
     <div className="w-full mx-1 flex justify-between items-center bg-white rounded-lg shadow-sm border">
       {/* Filter Inputs */}
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center flex-grow">
+      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center flex-grow ps-2">
        
           {filters.map((filter, index) => (
             <div key={index} className="lg:py-2 w-full">

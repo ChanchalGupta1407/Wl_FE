@@ -364,7 +364,7 @@ const EntityRegistration = () => {
                 multiple
                 onChange={handleImageUpload}
                 ref={fileInputRef}
-                className="block w-full text-xs sm:text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs sm:file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200"
+                className="mt-2 block w-full text-xs sm:text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs sm:file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200"
               />
               <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {imagePreviews.map((image, index) => (
@@ -440,7 +440,7 @@ const EntityRegistration = () => {
           </div>
           <button
             type="submit"
-            className="w-full text-white py-2 rounded button focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
+            className="w-full text-white py-2 bg-primary rounded button focus:ring-4 focus:ring-teal-300 text-sm sm:text-base"
           >
             Register
           </button>

@@ -54,7 +54,7 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   return (
-    <div className="flex justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 h-full">
+    <div className="flex justify-center bg-gradient-to-r from-gray-100 to-gray-200 h-full">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
         <div className="mb-2">
           <ReferralHeader title="Welcome to the Dashboard" showButton={showButton}/>

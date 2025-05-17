@@ -5,6 +5,7 @@ import UserAvatar from "../UserAvatar";
 import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
 import CurrentUserProfile from "../../pages/CurrentUserProfile";
 import Modal from "../../components/Modal";
+import { FaPlus } from "react-icons/fa6";
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -26,9 +27,9 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {showButton && (
             <button
               onClick={onHandleClick}
-              className="border-2 button text-white px-3 py-2 rounded-xl"
+              className="border-2 button text-white px-3 py-2 rounded-xl bg-primary flex items-center gap-2"
             >
-              + Add Entity
+              <FaPlus /> Add Entity
             </button>
           )}
         </div>

@@ -1,11 +1,12 @@
 import { Divider, IconButton } from "@mui/material";
+import { LuBell, LuLogOut } from "react-icons/lu";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import React, { useState } from "react";
+import { FaRegUser } from "react-icons/fa6";
 import UserAvatar from "./UserAvatar";
 import { useGetCurrentUserDetailsQuery } from "../services/Current User/apiCurrentUser";
 import CurrentUserProfile from "../pages/CurrentUserProfile";
 import Modal from "./Modal";
-
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -15,7 +16,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const { name } = currentUserDataName;
 
   return (
-  <>
+    <>
       <div className="bg-white py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
           {showButton && (
@@ -30,22 +31,35 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         <h1 className="text-2xl font-bold text-center flex-grow ml-11">
           {title}
         </h1>
-        <div className="flex gap-1">
-          <div className="cursor-pointer"
-          onClick={()=> setIsOpenModal((show)=> !show)}
-          >
-            <UserAvatar fullName={name} />
+        <div className="flex gap-3">
+          <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+            <div
+            className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
+              onClick={() => setIsOpenModal((show) => !show)}
+            >
+              <FaRegUser fullName={name} />
+            </div>
           </div>
           <div>
-            <IconButton edge="end" sx={{ color: "#20B08E" }}>
+            {/* <IconButton edge="end" sx={{ color: "#20B08E" }}>
               <NotificationsIcon />
-            </IconButton>
+            </IconButton> */}
+            <button
+              className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
+              aria-label="Notifications"
+            >
+              <LuBell size={20} />
+            </button>
           </div>
-          {isOpenModal && <Modal onClose={()=> setIsOpenModal(false)}><CurrentUserProfile onClose={()=> setIsOpenModal(false)}/></Modal>}
+          {isOpenModal && (
+            <Modal onClose={() => setIsOpenModal(false)}>
+              <CurrentUserProfile onClose={() => setIsOpenModal(false)} />
+            </Modal>
+          )}
         </div>
       </div>
       <Divider />
-      </>
+    </>
   );
 }
 

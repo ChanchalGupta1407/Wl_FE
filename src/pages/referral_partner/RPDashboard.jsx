@@ -54,13 +54,14 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   return (
-    <div className="flex justify-center bg-gradient-to-r from-gray-100 to-gray-200 h-full">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="mb-2">
+    <div className="">
+         <div className="mb-2">
           <ReferralHeader title="Welcome to the Dashboard" showButton={showButton}/>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+      <div className="overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto p-6">
+   
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
               <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
                 <FcDatabase size="50px" />
@@ -74,7 +75,7 @@ const RefDashboard = () => {
               <FaLayerGroup />
             </div>
           </div>
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
               <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
                 <FcAcceptDatabase size="50px" />
@@ -90,7 +91,7 @@ const RefDashboard = () => {
               <FaArrowUp />
             </div>
           </div>
-          <div className="bg-white p-2 sm:p-6 w-[90%] rounded-lg shadow-lg flex items-center justify-between">
+          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
               <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
                 <FcDeleteDatabase size="50px" />

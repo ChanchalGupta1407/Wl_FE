@@ -49,15 +49,16 @@ const RefWallet = () => {
   ];
 
   return (
-    <div className="flex justify-center bg-gradient-to-r from-gray-100 to-gray-200 h-full">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2">
-        <div className="mb-2">
+    <div className="">
+      <div className="mb-2">
           <ReferralHeader
             title="Payment And Wallet Management System"
             showButton={showButton}
           />
         </div>
 
+      <div className="overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto p-6">
+      
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="lg:w-2/3 bg-white p-6 shadow-md rounded-lg">
             {/* <div className="flex justify-between items-center mb-6 gap-3"></div> */}
@@ -247,7 +248,7 @@ const RefWallet = () => {
               </span>
               <span>Add</span>
             </button>
-            <div className="p-6 sidebar-background text-primary rounded-lg shadow-md flex flex-col items-center">
+            <div className="p-6 sidebar-background text-primary rounded-lg shadow-md flex flex-col items-center bg-white">
               <h2 className="text-lg md:text-xl font-semibold mb-4 md:mb-6 text-black">
                 WALLET
               </h2>
@@ -259,7 +260,7 @@ const RefWallet = () => {
               </button>
             </div>
 
-            <div className="p-6 sidebar-background text-primary rounded-lg shadow-md flex flex-col items-center">
+            <div className="p-6 sidebar-background text-primary rounded-lg shadow-md flex flex-col items-center bg-white">
               <h2 className="text-lg md:text-xl font-semibold mb-4 text-black">
                 COINS
               </h2>

@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { GoDotFill } from "react-icons/go";
 import { useState } from "react";
+import AdminPortalHeader from "../../../components/AdminPortalHeader";
 
 function AdminVisitorsStats() {
   const [selectedCountry, setSelectedCountry] = useState("India");
@@ -82,23 +83,35 @@ function AdminVisitorsStats() {
     );
   };
   const RADIAN = Math.PI / 180;
-  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
+  const renderCustomizedLabel = ({
+    cx,
+    cy,
+    midAngle,
+    innerRadius,
+    outerRadius,
+    percent,
+    index,
+  }) => {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-  
+
     return (
-      <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
+      <text
+        x={x}
+        y={y}
+        fill="white"
+        textAnchor={x > cx ? "start" : "end"}
+        dominantBaseline="central"
+      >
         {`${(percent * 100).toFixed(0)}%`}
       </text>
     );
   };
   return (
     <div className="w-full h-full min-h-screen">
-      <div className="flex flex-row p-3 justify-between items-center">
-        <div className="p-1 font-bold font-serif text-2xl">
-          VISITOR ANALYTICS
-        </div>
+      <AdminPortalHeader title="Visitor Analytics" />
+      <div className="p-6">
         <div className="flex items-center justify-center gap-4">
           <div className="">
             <label className="font-bold text-gray-600 mx-2">By Country</label>
@@ -128,213 +141,216 @@ function AdminVisitorsStats() {
               ))}
             </select>
           </div>
-          </div>
-      </div>
-      <div className="grid gap-4 w-full h-full">
-        <div className="grid grid-cols-1 gap-5 mt-3 md:grid-cols-3">
-          <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
-          <div className="text-black font-semibold mt-2 inline-flex">
+        </div>
+
+        <div className="grid gap-4 w-full h-full">
+          <div className="grid grid-cols-1 gap-5 mt-3 md:grid-cols-3">
+            <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
+              <div className="text-black font-semibold mt-2 inline-flex">
                 <GoDotFill
                   style={{ color: "#06ce4f", width: "30px", height: "25px" }}
                 />
                 ACTIVE USERS
               </div>
-            <ResponsiveContainer width="100%" height={280}>
-              <RadialBarChart
-                innerRadius="60%"
-                outerRadius="90%"
-                data={activeUsersData}
-                startAngle={180}
-                endAngle={-180}
-              >
-                <RadialBar minAngle={15} dataKey="value" fill="#46c159" />
-                <text
-                  x="50%"
-                  y="50%"
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  style={{
-                    fontSize: "24px",
-                    fontWeight: "bold",
-                    fill: "#000",
-                  }}
+              <ResponsiveContainer width="100%" height={280}>
+                <RadialBarChart
+                  innerRadius="60%"
+                  outerRadius="90%"
+                  data={activeUsersData}
+                  startAngle={180}
+                  endAngle={-180}
                 >
-                  {activeUsersData[0].value}K
-                </text>
-              </RadialBarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="bg-white px-2 shadow-lg rounded-md  border border-gray-300 hover:border-teal-300">
-          <div className="text-black font-semibold mt-2 inline-flex">
+                  <RadialBar minAngle={15} dataKey="value" fill="#46c159" />
+                  <text
+                    x="50%"
+                    y="50%"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      fill: "#000",
+                    }}
+                  >
+                    {activeUsersData[0].value}K
+                  </text>
+                </RadialBarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="bg-white px-2 shadow-lg rounded-md  border border-gray-300 hover:border-teal-300">
+              <div className="text-black font-semibold mt-2 inline-flex">
                 <GoDotFill
                   style={{ color: "#f4e617", width: "30px", height: "25px" }}
                 />
                 TOTAL VISITORS
               </div>
-            <ResponsiveContainer width="100%" height={280}>
-              <RadialBarChart
-                innerRadius="60%"
-                outerRadius="90%"
-                data={totalVisitorsData}
-                startAngle={180}
-                endAngle={-180}
-              >
-                <RadialBar minAngle={15} dataKey="value" fill="#FFBB28" />
-
-                <text
-                  x="50%"
-                  y="50%"
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  style={{
-                    fontSize: "24px",
-                    fontWeight: "bold",
-                    fill: "#000",
-                  }}
+              <ResponsiveContainer width="100%" height={280}>
+                <RadialBarChart
+                  innerRadius="60%"
+                  outerRadius="90%"
+                  data={totalVisitorsData}
+                  startAngle={180}
+                  endAngle={-180}
                 >
-                  {totalVisitorsData[0].value}
-                </text>
-              </RadialBarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="bg-white flex flex-col shadow-lg px-2 rounded-md  border border-gray-300 hover:border-teal-300">
-            <div className="text-black font-semibold mt-2 inline-flex">
-              <GoDotFill
-                style={{ color: "green", width: "30px", height: "25px" }}
-              />
-              BY CATEGORY
-            </div>
-            <div>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={byCategoryData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="70%"
-                    cy="50%"
-                    labelLine={false}
-                    label={renderCustomizedLabel}
-                    innerRadius={50}
-                    outerRadius={125}
-                    fill="#392ff3"
-                    paddingAngle={1}
+                  <RadialBar minAngle={15} dataKey="value" fill="#FFBB28" />
+
+                  <text
+                    x="50%"
+                    y="50%"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      fill: "#000",
+                    }}
                   >
-                    {byCategoryData.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend
-                    layout=""
-                    verticalAlign="bottom"
-                    align="left"
-                    iconType="circle"
-                    formatter={(value) => (
-                      <span className="text-black font-semibold">{value}</span>
-                    )}
+                    {totalVisitorsData[0].value}
+                  </text>
+                </RadialBarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="bg-white flex flex-col shadow-lg px-2 rounded-md  border border-gray-300 hover:border-teal-300">
+              <div className="text-black font-semibold mt-2 inline-flex">
+                <GoDotFill
+                  style={{ color: "green", width: "30px", height: "25px" }}
+                />
+                BY CATEGORY
+              </div>
+              <div>
+                <ResponsiveContainer width="100%" height={250}>
+                  <PieChart>
+                    <Pie
+                      data={byCategoryData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="70%"
+                      cy="50%"
+                      labelLine={false}
+                      label={renderCustomizedLabel}
+                      innerRadius={50}
+                      outerRadius={125}
+                      fill="#392ff3"
+                      paddingAngle={1}
+                    >
+                      {byCategoryData.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={COLORS[index % COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend
+                      layout=""
+                      verticalAlign="bottom"
+                      align="left"
+                      iconType="circle"
+                      formatter={(value) => (
+                        <span className="text-black font-semibold">
+                          {value}
+                        </span>
+                      )}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-[60%_40%] gap-4">
+            <div className="flex flex-col gap-y-6 p-1">
+              <div className="bg-white shadow-lg rounded-md h-[60%] p-2 flex flex-col justify-between  border border-gray-300 hover:border-teal-300">
+                <div className={title}>
+                  <GoDotFill
+                    style={{ color: "#0606CE", width: "30px", height: "25px" }}
                   />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-[60%_40%] gap-4">
-          <div className="flex flex-col gap-y-6 p-1">
-            <div className="bg-white shadow-lg rounded-md h-[60%] p-2 flex flex-col justify-between  border border-gray-300 hover:border-teal-300">
-              <div className={title}>
-                <GoDotFill
-                  style={{ color: "#0606CE", width: "30px", height: "25px" }}
-                />
-                USER ACTIVITY
+                  USER ACTIVITY
+                </div>
+                <div>
+                  <ResponsiveContainer width="95%" height={250}>
+                    <LineChart data={popularActivityData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line type="monotone" dataKey="total" stroke="#ff7300" />
+                      <Line type="monotone" dataKey="extra" stroke="#387908" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
-              <div>
-                <ResponsiveContainer width="95%" height={250}>
-                  <LineChart data={popularActivityData}>
+              <div className="bg-white h-[40%] rounded-md shadow-lg p-2  border border-gray-300 hover:border-teal-300">
+                <div className={title}>
+                  <GoDotFill
+                    style={{ color: "#FF6207", width: "30px", height: "25px" }}
+                  />
+                  REAL TIME OVERVIEW
+                </div>
+                <div className="flex flex-row items-center justify-between p-7">
+                  <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
+                    <div className="font-semibold"> Users in last 30 min</div>
+                    <div className="font-bold"> 10</div>
+                  </div>
+                  <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
+                    <div className="font-semibold"> Users in last 30 min</div>
+                    <div className="font-bold"> N/A</div>
+                  </div>
+                  <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
+                    <div className="font-semibold"> Users per min</div>
+                    <div className="font-bold"> N/A</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-rows-[40%_%] px-4 py-1 gap-y-6">
+              <div className="bg-white rounded-md shadow-lg p-2 flex flex-col gap-4  border border-gray-300 hover:border-teal-300">
+                <div className={title}>
+                  <GoDotFill
+                    style={{ color: "#0AB3DE", width: "30px", height: "25px" }}
+                  />
+                  REAL TIME USERS BY COUNTRY
+                </div>
+                <ResponsiveContainer width="95%" height={180}>
+                  <BarChart data={realTimeUsersData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <XAxis type="number" hide />
+                    <YAxis dataKey="name" type="category" />
                     <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="total" stroke="#ff7300" />
-                    <Line type="monotone" dataKey="extra" stroke="#387908" />
-                  </LineChart>
+                    <Bar dataKey="value" fill="#0AB3DE" />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
-            <div className="bg-white h-[40%] rounded-md shadow-lg p-2  border border-gray-300 hover:border-teal-300">
-              <div className={title}>
-                <GoDotFill
-                  style={{ color: "#FF6207", width: "30px", height: "25px" }}
-                />
-                REAL TIME OVERVIEW
-              </div>
-              <div className="flex flex-row items-center justify-between p-7">
-                <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
-                  <div className="font-semibold"> Users in last 30 min</div>
-                  <div className="font-bold"> 10</div>
+              <div className="bg-white rounded-md shadow-lg p-2 flex flex-col gap-3  border border-gray-300 hover:border-teal-300">
+                <div className={title}>
+                  <GoDotFill
+                    style={{ color: "#FF0FCB", width: "30px", height: "25px" }}
+                  />
+                  TRENDS OF ACTIVE USERS
                 </div>
-                <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
-                  <div className="font-semibold"> Users in last 30 min</div>
-                  <div className="font-bold"> N/A</div>
+                <div>
+                  <ResponsiveContainer width="95%" height={250}>
+                    <LineChart data={trendOfActiveUsers}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line
+                        type="linear"
+                        dataKey="current"
+                        stroke="#ff7300"
+                        name="Current Period"
+                      />
+                      <Line
+                        type="linear"
+                        dataKey="previous"
+                        stroke="#387908"
+                        name="Previous Period"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
                 </div>
-                <div className="h-[89px] lg:w-[218px] flex flex-col p-3 justify-between items-center shadow-lg border border-gray-300 hover:border-teal-300">
-                  <div className="font-semibold"> Users per min</div>
-                  <div className="font-bold"> N/A</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-rows-[40%_%] px-4 py-1 gap-y-6">
-            <div className="bg-white rounded-md shadow-lg p-2 flex flex-col gap-4  border border-gray-300 hover:border-teal-300">
-              <div className={title}>
-                <GoDotFill
-                  style={{ color: "#0AB3DE", width: "30px", height: "25px" }}
-                />
-                REAL TIME USERS BY COUNTRY
-              </div>
-              <ResponsiveContainer width="95%" height={180}>
-                <BarChart data={realTimeUsersData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" hide />
-                  <YAxis dataKey="name" type="category" />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#0AB3DE" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="bg-white rounded-md shadow-lg p-2 flex flex-col gap-3  border border-gray-300 hover:border-teal-300">
-              <div className={title}>
-                <GoDotFill
-                  style={{ color: "#FF0FCB", width: "30px", height: "25px" }}
-                />
-                TRENDS OF ACTIVE USERS
-              </div>
-              <div>
-                <ResponsiveContainer width="95%" height={250}>
-                  <LineChart data={trendOfActiveUsers}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line
-                      type="linear"
-                      dataKey="current"
-                      stroke="#ff7300"
-                      name="Current Period"
-                    />
-                    <Line
-                      type="linear"
-                      dataKey="previous"
-                      stroke="#387908"
-                      name="Previous Period"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
               </div>
             </div>
           </div>

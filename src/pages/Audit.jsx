@@ -147,13 +147,13 @@ const Audit = () => {
       amenity_details: mergedAmenities.map((amenity) => ({
         name: amenity.title,
         id: amenity.amenity_id,
-        image_url: uploadedAmenities[amenity.amenity_id]?.url || amenity.logo,
+        image_url: uploadedAmenities[amenity.amenity_id]?.url,
       })),
       space_details: mergedSpaceTypes.map((spaceType) => ({
         name: spaceType.title,
         id: spaceType.space_id,
         image_url:
-          uploadedSpaceTypes[spaceType.space_id]?.url || spaceType.logo,
+          uploadedSpaceTypes[spaceType.space_id]?.url,
       })),
     };
   };

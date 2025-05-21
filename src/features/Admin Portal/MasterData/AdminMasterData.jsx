@@ -4,7 +4,10 @@ import Modal from "../../../components/Modal";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
 import AddNewMasterData from "./AddNewMasterData";
-import { useGetAdminAmenityMasterDataQuery, useGetAdminSpaceMasterDataQuery } from "../../../services/AdminPortal/MasterData/apiMasterData";
+import {
+  useGetAdminAmenityMasterDataQuery,
+  useGetAdminSpaceMasterDataQuery,
+} from "../../../services/AdminPortal/MasterData/apiMasterData";
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -14,13 +17,13 @@ export default function AdminMasterData() {
     data: masterData,
     error: amenityError,
     isLoading: isAmenityLoading,
-    refetch: refetchAmenity
+    refetch: refetchAmenity,
   } = useGetAdminAmenityMasterDataQuery();
   const {
     data: spaceData,
     error: spaceError,
     isLoading: isSpaceLoading,
-    refetch: refetchSpaceType
+    refetch: refetchSpaceType,
   } = useGetAdminSpaceMasterDataQuery();
   if (isAmenityLoading || isSpaceLoading) return <Loading />;
   const masterDataList = masterData && masterData.data ? masterData.data : [];
@@ -31,7 +34,7 @@ export default function AdminMasterData() {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Master Data Management" />
 
-      <div className="grid  gap-6 pt-6 w-full h-full bg-gray-100">
+      <div className="grid  gap-6 p-6 w-full h-full bg-gray-100">
         <div className="flex rounded-lg">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="text-2xl text-black font-bold mb-4">AMENITY</h2>
@@ -52,21 +55,24 @@ export default function AdminMasterData() {
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
               <button
-                 onClick={() => {
+                onClick={() => {
                   setModalType("amenityType");
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold  mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold text-white bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
               {isOpenModal && (
                 <Modal onClose={() => setIsOpenModal(false)}>
-                <AddNewMasterData
-                  type= {modalType}
-                  onClose={() => setIsOpenModal(false)}
-                  refetchAmenity={modalType === "amenityType" ? refetchAmenity : undefined}              />
-              </Modal>
+                  <AddNewMasterData
+                    type={modalType}
+                    onClose={() => setIsOpenModal(false)}
+                    refetchAmenity={
+                      modalType === "amenityType" ? refetchAmenity : undefined
+                    }
+                  />
+                </Modal>
               )}
             </div>
           </div>
@@ -92,21 +98,21 @@ export default function AdminMasterData() {
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
               <button
-                 onClick={() => {
-                  setModalType("spaceType"); 
+                onClick={() => {
+                  setModalType("spaceType");
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold mt-0.5  py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary  py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
               {isOpenModal && (
                 <Modal onClose={() => setIsOpenModal(false)}>
-                <AddNewMasterData
-                  type= {modalType}
-                  onClose={() => setIsOpenModal(false)}
-                />
-              </Modal>
+                  <AddNewMasterData
+                    type={modalType}
+                    onClose={() => setIsOpenModal(false)}
+                  />
+                </Modal>
               )}
             </div>
           </div>

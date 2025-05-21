@@ -124,104 +124,105 @@ function AdminPortalDashboard() {
   return (
     <>
       <AdminPortalHeader title="Welcome to Admin Portal" />
+      <div className="p-6">
+        {/* Informative Stats Boxes */}
 
-      {/* Informative Stats Boxes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+          {stats.map((stat, index) => (
+            <StatCardAdmin
+              key={index}
+              icon={stat.icon}
+              value={stat.value}
+              label={stat.label}
+              accentColor={stat.accentColor}
+              animation={index % 2 === 0 ? "fade" : "pulse"}
+              className="transform transition-all duration-300 hover:-translate-y-1"
+            />
+          ))}
+        </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
-        {stats.map((stat, index) => (
-          <StatCardAdmin
-            key={index}
-            icon={stat.icon}
-            value={stat.value}
-            label={stat.label}
-            accentColor={stat.accentColor}
-            animation={index % 2 === 0 ? "fade" : "pulse"}
-            className="transform transition-all duration-300 hover:-translate-y-1"
-          />
-        ))}
-      </div>
+        {/* Graphs Container */}
+        {/* Graphs Container */}
+        <div className="mt-10">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">
+            Statistics Overview
+          </h2>
 
-      {/* Graphs Container */}
-      {/* Graphs Container */}
-      <div className="mt-10">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">
-          Statistics Overview
-        </h2>
-        
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
-          {/* Line Chart - Visitors by Date */}
-          <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Visitors by Date
-            </h3>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={dummyLineData}>
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Line
-                  type="monotone"
-                  dataKey="visitors"
-                  stroke="#8884d8"
-                  strokeWidth={2}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
+            {/* Line Chart - Visitors by Date */}
+            <div className="bg-white shadow-md rounded-lg p-4">
+              <h3 className="text-lg font-medium text-gray-800 mb-4">
+                Visitors by Date
+              </h3>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={dummyLineData}>
+                  <XAxis dataKey="date" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line
+                    type="monotone"
+                    dataKey="visitors"
+                    stroke="#8884d8"
+                    strokeWidth={2}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
 
-          {/* Bar Chart - entity Growth */}
-          <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Entity Growth
-            </h3>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={dummyBarData}>
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="entities" fill="#82ca9d" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+            {/* Bar Chart - entity Growth */}
+            <div className="bg-white shadow-md rounded-lg p-4">
+              <h3 className="text-lg font-medium text-gray-800 mb-4">
+                Entity Growth
+              </h3>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={dummyBarData}>
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="entities" fill="#82ca9d" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-          {/* Pie Chart - Active vs Deactive entities */}
-          <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Active vs Deactive Entities
-            </h3>
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={dummyPieData} dataKey="value" outerRadius={80}>
-                  {dummyPieData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+            {/* Pie Chart - Active vs Deactive entities */}
+            <div className="bg-white shadow-md rounded-lg p-4">
+              <h3 className="text-lg font-medium text-gray-800 mb-4">
+                Active vs Deactive Entities
+              </h3>
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={dummyPieData} dataKey="value" outerRadius={80}>
+                    {dummyPieData.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
 
-          {/* Placeholder for another chart */}
-          <div className="bg-white shadow-md rounded-lg p-4">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">
-              Bookings by Time
-            </h3>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={bookingData}>
-                <XAxis dataKey="time" />
-                <YAxis />
-                <Tooltip />
-                <Line
-                  type="monotone"
-                  dataKey="bookings"
-                  stroke="#82ca9d"
-                  strokeWidth={2}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            {/* Placeholder for another chart */}
+            <div className="bg-white shadow-md rounded-lg p-4">
+              <h3 className="text-lg font-medium text-gray-800 mb-4">
+                Bookings by Time
+              </h3>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={bookingData}>
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line
+                    type="monotone"
+                    dataKey="bookings"
+                    stroke="#82ca9d"
+                    strokeWidth={2}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

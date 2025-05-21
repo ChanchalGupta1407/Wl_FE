@@ -1,89 +1,125 @@
 import { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import BasicDatePicker from "../../../components/DatePicker";
-import HourPicker from "../../../components/HourPicker";
-import UsageCard from "../../Restaurant Manager/Bookings/ReservationDataCard";
-import SeatManagementCard from "../../Restaurant Manager/Bookings/SeatManagementCard";
-import BasicCard from "../../../components/BasicDataCard";
 
-function AdminReservations() {
-  const [fromHours, setFromHours] = useState("00:00");
-  const [toHours, setToHours] = useState("00:00");
-  const [visiting_date, setVisiting_date] = useState();
-  const [fromTime, setFromTime] = useState("");
-  const [toTime, setToTime] = useState("");
+import FilterComponent from "../../../components/FilterComponent";
+import TablePagination from "../../../components/Pagination";
+import { IconButton } from "@mui/material";
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import { LuEye } from "react-icons/lu";
+
+const AdminReservations = ({ filters, onApplyFilters }) => {
+  // Dummy data
+  const data = [
+    {
+      id: 1,
+      Username: "Alice",
+      BookingDate: "2023-10-01",
+      BookingType: "Lunch",
+      BookingPeriod: "12:00 - 13:00",
+      TotalSeats: 4,
+      BookingStatus: "Confirmed",
+    },
+    {
+      id: 2,
+      Username: "Bob",
+      BookingDate: "2023-10-02",
+      BookingType: "Dinner",
+      BookingPeriod: "19:00 - 20:30",
+      TotalSeats: 2,
+      BookingStatus: "Pending",
+    },
+    {
+      id: 3,
+      Username: "Charlie",
+      BookingDate: "2023-10-03",
+      BookingType: "Lunch",
+      BookingPeriod: "12:30 - 13:30",
+      TotalSeats: 6,
+      BookingStatus: "Confirmed",
+    },
+    {
+      id: 4,
+      Username: "David",
+      BookingDate: "2023-10-04",
+      BookingType: "Dinner",
+      BookingPeriod: "18:00 - 19:00",
+      TotalSeats: 3,
+      BookingStatus: "Cancelled",
+    },
+  ];
+
+  // Columns definition
+  const columns = [
+    { label: "Username", field: "Username" },
+    { label: "Booking Date", field: "BookingDate" },
+    { label: "Booking Type", field: "BookingType" },
+    { label: "Booking Period", field: "BookingPeriod" },
+    { label: "Total Seats", field: "TotalSeats" },
+    { label: "Booking Status", field: "BookingStatus" },
+  ];
+
+  // Actions definition
+  const actions = [
+    { icon: <MdModeEditOutline /> },
+    { icon: <MdDelete /> },
+    { icon: <LuEye /> },
+  ];
+
   return (
     <>
       <AdminPortalHeader title="Admin Bookings " />
-      <div className="min-h-screen pb-12">
-        <div className="bg-white p-6 rounded shadow-lg w-full  mt-8 animate-fade-in">
-          <div className="float-right p-3 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer">
-            See All Bookings &gt;
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4 w-full">
-            {/* <div className=" flex justify-center mx-2 md:mt-8">
-              <BasicDatePicker date={visiting_date} />
-            </div> */}
-             <div className="rounded-lg border dark:border-white/10 bg-card text-card-foreground shadow-sm p-6 ">
-              <span className="font-medium text-sm text-[#1b2b41b0] ">Date</span>
-              <div className="">
-                <BasicDatePicker date={visiting_date} placeholderText={"Date"} />
-              </div>
-            </div>
-            {/* <div className="lg:flex lg:justify-evenly">
-              <div className="flex justify-center mx-2">
-                <HourPicker label={"From"} currentTime={fromHours} />
-              </div>
-              <div className="flex justify-center mx-2">
-                <HourPicker label={"To"} currentTime={toHours} />
-              </div>
-            </div> */}
-             <div className="rounded-lg border dark:border-white/10 bg-card text-card-foreground shadow-sm p-6 pt-0">
-              {/* <span className="font-bold text-color">From</span> */}
-              <div className="">
-                <HourPicker label={"From"} currentTime={fromHours} />
-              </div>
-            </div>
-             <div className="rounded-lg border dark:border-white/10 bg-card text-card-foreground shadow-sm p-6 pt-0">
-              {/* <span className="font-bold text-color">To</span> */}
-              <div>
-                <HourPicker label={"To"} currentTime={toHours} />
-              </div>
-            </div>
-         
-          </div>
-             <div className="lg:flex lg:justify-evenly ">
-              <div className="mx-2 flex justify-center">
-                <button className="button bg-primary text-white font-semibold py-[6px] px-[16px] rounded-md mx-2 mt-4">
-                  Apply
-                </button>
-              </div>
-            </div>
-
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 p-4">
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105">
-              <UsageCard title={"Occupied Tables"} color={"#94a3b8"} />
-            </div>
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105">
-              <UsageCard
-                title={"Vacant Tables"}
-                color={"#84cc16"}
-                className="lg"
-              />
-            </div>
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105">
-              <BasicCard title={"Total Customers Visited"} count="300" />
-            </div>
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105">
-              <SeatManagementCard />
-            </div>
-          </div>
+      <div className="w-full h-full p-6">
+        <div className="justify-between items-center py-3 w-full h-fit">
+          {/* <FilterComponent filters={filters} onApply={onApplyFilters} /> */}
         </div>
-        {/* <div className="">
-        {showOverlay && <OverlaySeatMap />}
-      </div> */}
+        <div className="w-full overflow-auto rounded-lg border animate-fade-in">
+          <table className="min-w-full text-left text-sm bg-[#f5f8fc]">
+            <thead className="background text-[#047857] uppercase text-xs border-b">
+              <tr>
+                {columns.map((col, index) => (
+                  <th key={index} className="py-3 px-6">
+                    {col.label}
+                  </th>
+                ))}
+                {actions && actions.length > 0 && (
+                  <th className="py-3 px-6">Actions</th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="bg-white">
+              {data.map((row, rowIndex) => (
+                <tr
+                  key={row.id || rowIndex}
+                  className={`hover:bg-gray-100 transition duration-300 ${
+                    rowIndex % 2 === 0 ? "bg-gray-100" : "bg-white"
+                  }`}
+                  onClick={() => console.log("Row clicked", row.id)}
+                >
+                  {columns.map((col, colIndex) => (
+                    <td key={colIndex} className="py-4 px-6">
+                      {row[col.field]}
+                    </td>
+                  ))}
+                  {actions && (
+                    <td className="py-4 px-6">
+                      {actions.map((action, actionIndex) => (
+                        <IconButton key={actionIndex}>
+                          {action.icon}
+                        </IconButton>
+                      ))}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="mt-4">
+        <TablePagination />
       </div>
     </>
   );
-}
+};
+
 export default AdminReservations;

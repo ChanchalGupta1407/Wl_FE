@@ -30,13 +30,13 @@ const OverlaySeatMap = ({ onClose }) => {
               selectedTable={selectedTable}
             />
           </div>
-          <div>
+          <div className="flex items-center gap-1">
             <AvailableCheckbox
               checked={checked}
               checkHandler={handleAvailableCheck}
             />
             {""}
-            See only Available
+          <p className="text-sm">  See only Available</p>
           </div>
         </div>
         <div className="">

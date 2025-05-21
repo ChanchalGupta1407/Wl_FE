@@ -107,7 +107,7 @@ const BookingsStats = ({
 
   return (
     <div className="flex justify-center">
-      <div className="mb-5 mx-5 rounded-lg w-full m-2 bg-white ">
+      <div className="mb-5 mx-0 md:mx-5 rounded-lg w-full bg-white ">
         <div className="flex flex-col items-end w-full p-4">
           <div
             className="float-right p-3 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer"

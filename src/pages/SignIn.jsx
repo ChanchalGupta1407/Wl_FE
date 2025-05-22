@@ -6,6 +6,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 import { SiSimplelogin } from "react-icons/si";
+import { TbDeviceMobileMessage } from "react-icons/tb";
+
 import {
   loginPending,
   loginFulfilled,
@@ -164,14 +166,6 @@ const SignIn = () => {
           Sign Up
         </span>
       </p>
-      {/* <div className="flex justify-center mt-6">
-        <div
-          className=" text-color text-m font-semibold  hover:underline cursor-pointer "
-          onClick={handleClick}
-        >
-          Go To Home
-        </div>
-      </div> */}
       <div className="flex items-center my-8">
         <div className="flex-grow border-t border-gray-200"></div>
         <span className="px-4 text-sm text-gray-500">Or continue with</span>
@@ -184,7 +178,7 @@ const SignIn = () => {
           className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
           onClick={() => navigate("/otp-login")}
         >
-          <SiSimplelogin className="w-12 h-12" /> <span>OTP LOGIN</span>
+          <TbDeviceMobileMessage className="w-12 h-12" /> <span>MOBILE OTP LOGIN</span>
         </button>
       </div>
     

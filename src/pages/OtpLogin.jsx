@@ -1,183 +1,182 @@
-import React, { useState } from "react";
+
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { ArrowLeft } from "@mui/icons-material";
 import AuthLayout from "../components/AuthLayout";
+import { auth, verifyOTP } from "../firebase";
+import { useVerifyAndSignInMutation } from "../services/Auth/otp-signIn";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
+import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
+import { loginFulfilled } from "../services/Entity Manager/auth/authSlice";
+import { useDispatch } from "react-redux";
 
 const OtpLogin = () => {
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [verifyAndSignIn, { isLoading: isVerifyingAndSigningIn }] = useVerifyAndSignInMutation();
 
-  const handleSendOtp = (e) => {
-    e.preventDefault();
+const handleSendOTP = async (phoneNumber) => {
+  const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
+  setLoading(true);
+  try {
+    const recaptcha = new RecaptchaVerifier(auth, "recaptcha", {});
+    const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptcha);
+    window.confirmationResult = confirmationResult;
+    setStep(2);
+    toast.success("OTP sent to your mobile number!");
+  } catch (error) {
+    let message = "Failed to send OTP";
+    if (error.code === "auth/invalid-phone-number") {
+      message = "Invalid phone number format. Please check and try again.";
+    } else if (error.code === "auth/too-many-requests") {
+      message = "Too many requests. Please try again later.";
+    } else if (error.code === "auth/quota-exceeded") {
+      message = "SMS quota exceeded. Please try again later.";
+    } else if (error.code === "auth/user-disabled") {
+      message = "This user is disabled. Please contact support.";
+    } else if (error.message) {
+      message = error.message;
+    }
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
 
-    if (!phoneNumber) {
-      toast.error("Please enter your phone number");
+const handleVerifyOTP = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  try {
+    const response = await verifyOTP(otp);
+    const idToken = response._tokenResponse?.idToken;
+    const contact_number = response.user?.phoneNumber;
+    if (!idToken || !contact_number) {
+      toast.error("Could not extract idToken or contact number from response");
       return;
     }
-
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      setOtpSent(true);
-      toast.success("OTP Sent!");
-    }, 1500);
-  };
-
-  const handleVerifyOtp = (e) => {
-    e.preventDefault();
-    if (!otp.every((digit) => digit) || otp.length !== 6) {
-      toast.error("Please enter a valid 6-digit OTP");
-      return;
+    let backendResponse;
+    try {
+      backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
+    } catch (err) {
+      console.log("Error in backend response:", err);
+      let message = "Login failed. Please try again.";
+      if (err?.data?.message === "Unauthorized") {
+        message = "Session expired or invalid credentials. Please try again.";
+      } else if (err?.data?.message === "User not found") {
+        message = "No user found with this phone number.";
+      } else if (err?.data?.message === "User is not verified. Please verify your email.") {
+        message = "Your account is not verified. Please verify your email.";
+      } else if (err?.data?.message === "User is blocked. Please contact support.") {
+        message = "Your account is blocked. Please contact support.";
+      } else if (err?.data?.message) {
+        message = err.data.message;
+      }
+      toast.error(message, { autoClose: 7000 });
+      setTimeout(() => navigate("/signin"), 3000);
     }
 
-    setIsLoading(true);
+    dispatch(loginFulfilled(backendResponse));
 
-    setTimeout(() => {
-      setIsLoading(false);
-
-      toast.success("You've been successfully logged in.");
-      navigate("/dashboard");
-    }, 1500);
-  };
-
-  const handleBackToLogin = () => {
-    navigate("/signin");
-  };
-
-  const handleChangeOtp = (index) => (e) => {
-    const newOtp = otp.map((digit, i) =>
-      i === index ? e.target.value : digit
+    window.localStorage.setItem(
+      "access_token",
+      backendResponse?.accessToken?.replace('"', "")
     );
-    setOtp(newOtp);
-
-    // Move focus to the next input field if the current one is filled
-    if (e.target.value && index < otp.length - 1) {
-      document.getElementById(`otp-${index + 1}`).focus();
+    window.localStorage.setItem("refresh_token", backendResponse?.refreshToken);
+    toast.success("Logged in successfully!");
+    const user = backendResponse?.user;
+    if (user?.role === "admin") {
+      navigate("/admin");
+    } else if (user?.role === "entity_manager") {
+      if (user?.isNewUser) {
+        navigate("/entity_manager/profile");
+      } else {
+        navigate("/entity_manager");
+      }
+    } else if (user?.role === "referral_partner") {
+      navigate("/referral_partner");
+    } else {
+      toast.error("Invalid role");
     }
-  };
+  } catch (e) {
+    let message = "Invalid OTP or sign-in failed";
+    if (e.code === "auth/invalid-verification-code") {
+      message = "Invalid OTP. Please check and try again.";
+    } else if (e.code === "auth/code-expired") {
+      message = "OTP has expired. Please request a new one.";
+    } else if (e.message) {
+      message = e.message;
+    }
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
-    <AuthLayout
-      title={otpSent ? "Enter Verification Code" : "Login with OTP"}
-      subtitle={
-        otpSent
-          ? `We've sent a code to ${phoneNumber}`
-          : "We'll send you a one-time code to your phone number"
-      }
-    >
-      {!otpSent ? (
-        <motion.form
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          onSubmit={handleSendOtp}
-          className="space-y-6"
-        >
-          <label htmlFor="phoneNumber" className="block text-m font-bold">
+    <AuthLayout title="Sign In using OTP" subtitle="Enter your mobile number to receive an OTP">
+      {/* Google reCAPTCHA widget will be rendered here by Firebase */}
+      {step === 1 && (
+        <div id="recaptcha" className="flex justify-center items-center min-h-[60px]"></div>
+      )}
+      {step === 1 ? (
+        <form className="space-y-6" onSubmit={e => { e.preventDefault(); handleSendOTP(phone); }}>
+          <label htmlFor="phone" className="block text-m font-bold mb-1 mt-3 text-center">
             Phone Number
           </label>
+          <PhoneInput
+            country={"in"}
+            value={phone}
+            onChange={setPhone}
+            inputProps={{ name: "phone", required: true, id: "phone" }}
+            containerClass="w-full"
+            inputClass="form-control !w-full  !py-3 !pl-12 !pr-3 !rounded-md !border !border-gray-300 focus:!ring-2 focus:!ring-teal-500 focus:!border-transparent"
+          />
+          <button
+            type="submit"
+            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
+            disabled={loading || isVerifyingAndSigningIn}
+          >
+            {loading ? "Sending..." : "Send OTP"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyOTP} className="space-y-6">
+          <label htmlFor="otp" className="block text-m font-bold">
+            Enter OTP
+          </label>
           <input
-            type="tel"
-            placeholder="Phone Number"
-            name="phoneNumber"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
-            className="mt-0 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            type="text"
+            placeholder="Enter OTP"
+            name="otp"
+            value={otp}
+            onChange={e => setOtp(e.target.value)}
+            className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
             required
           />
-
           <button
             type="submit"
-            className="button w-full text-white py-2 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
-            disabled={isLoading}
+            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
+            disabled={loading}
           >
-            {isLoading ? "Sending..." : "Send Verification Code"}
+            {(loading || isVerifyingAndSigningIn) ? "Verifying..." : "Verify OTP"}
           </button>
-
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={handleBackToLogin}
-              className="inline-flex items-center text-sm text-primary hover:text-secondary"
-            >
-              <ArrowLeft size={16} className="mr-1" />
-              Back to login
-            </button>
-          </div>
-        </motion.form>
-      ) : (
-        <motion.form
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onSubmit={handleVerifyOtp}
-          className="space-y-6"
-        >
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 text-center">
-              Verification Code
-            </label>
-            <div className="flex justify-center mb-6">
-              <div className="flex gap-2 w-full mx-auto justify-center">
-                {otp.map((digit, index) => (
-                  <input
-                    key={index}
-                    id={`otp-${index}`}
-                    type="text"
-                    maxLength={1}
-                    value={digit}
-                    onChange={handleChangeOtp(index)}
-                    className="w-10 h-10 text-center border border-gray-400 rounded focus:outline-none focus:border-blue-500"
-                    required
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="button w-full text-white py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-lg font-semibold transition-transform duration-300 ease-in-out"
-            disabled={isLoading}
-          >
-            {isLoading ? "Verifying..." : "Verify & Login"}
-          </button>
-
-          <div className="text-center space-y-4">
-            <p className="text-sm text-gray-600">
-              Didn't receive code?{" "}
-              <button
-                type="button"
-                className="font-medium text-primary hover:text-secondary transition-colors"
-                onClick={() => {
-                  toast({
-                    title: "OTP Resent!",
-                    description:
-                      "We've sent a new verification code to your phone number.",
-                  });
-                }}
-              >
-                Resend
-              </button>
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setOtpSent(false)}
-              className="inline-flex items-center text-sm text-primary hover:text-secondary"
-            >
-              <ArrowLeft size={16} className="mr-1" />
-              Change phone number
-            </button>
-          </div>
-        </motion.form>
+        </form>
       )}
+      <div className="mt-6 text-center text-m font-semibold">
+        Back to{" "}
+        <span
+          className="text-color hover:underline cursor-pointer"
+          onClick={() => navigate("/signin")}
+        >
+          Sign In
+        </span>
+      </div>
       <ToastContainer />
     </AuthLayout>
   );

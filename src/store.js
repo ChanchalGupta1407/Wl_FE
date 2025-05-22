@@ -1,3 +1,4 @@
+import { otpSignInApi } from "./services/Auth/otp-signIn";
 import { configureStore } from "@reduxjs/toolkit";
 import entitysReducer from './features/Admin Portal/Audit/EntityAdminSlice';
  
@@ -30,6 +31,7 @@ import { authApiSlice } from './services/Entity Manager/auth/authApiSlice';
 const store = configureStore({
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware()
+            .concat(otpSignInApi.middleware)
             .concat(bookingApi.middleware)
             .concat(feedbackApi.middleware)
             .concat(entityApi.middleware)
@@ -78,6 +80,7 @@ const store = configureStore({
         [forgetPasswordApi.reducerPath]:forgetPasswordApi.reducer,
         [auditApi.reducerPath]:auditApi.reducer,
         [authApiSlice.reducerPath]: authApiSlice.reducer,
+        [otpSignInApi.reducerPath]: otpSignInApi.reducer,
     },
 });
 

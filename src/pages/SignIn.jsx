@@ -52,33 +52,54 @@ const SignIn = () => {
     setIsLoading(true); // Set loading state to true
     dispatch(loginPending());
     try {
-      const loginFormData = await login(formData);
-      const result = loginFormData.data;
-      dispatch(loginFulfilled(result));
-      window.localStorage.setItem(
-        "access_token",
-        result?.accessToken?.replace('"', "")
-      );
-      window.localStorage.setItem("refresh_token", result?.refreshToken);
-      toast.success("Sign in successfully");
+      const responseAction = await login(formData);
 
-      if (result?.user?.role === "admin") {
-        navigate("/admin");
-      } else if (result?.user?.role === "entity_manager") {
-        if (result?.user?.isNewUser) {
-          navigate("/entity_manager/profile");
+      if (responseAction.data) {
+        if (responseAction.data.success === true) {
+          dispatch(loginFulfilled(responseAction.data));
+          window.localStorage.setItem(
+            "access_token",
+            responseAction.data?.accessToken?.replace('"', "")
+          );
+          window.localStorage.setItem("refresh_token", responseAction.data?.refreshToken);
+          toast.success("Sign in successfully");
+
+          if (responseAction.data?.user?.role === "admin") {
+            navigate("/admin");
+          } else if (responseAction.data?.user?.role === "entity_manager") {
+            if (responseAction.data?.user?.isNewUser) {
+              navigate("/entity_manager/profile");
+            } else {
+              navigate("/entity_manager");
+            }
+          } else if (responseAction.data?.user?.role === "referral_partner") {
+            navigate("/referral_partner");
+          } else {
+            toast.error("Login successful, but role is invalid or not recognized.");
+          }
         } else {
-          navigate("/entity_manager");
+          const errorMessage = responseAction.data.message || "Login failed. Please check your credentials.";
+          console.error("Login failed (API success:false):", responseAction.data);
+          dispatch(loginRejected({ data: responseAction.data }));
+          toast.error(errorMessage);
         }
-      } else if (result?.user?.role === "referral_partner") {
-        navigate("/referral_partner");
+      } else if (responseAction.error) {
+        const errorData = responseAction.error.data;
+        const errorMessage = errorData?.message || "Login failed. Please try again.";
+        console.error("Login error (HTTP/Network):", responseAction.error);
+        dispatch(loginRejected(responseAction.error));
+        toast.error(errorMessage);
       } else {
-        toast.error("Invalid role");
+        console.error("Unexpected login response structure:", responseAction);
+        dispatch(loginRejected({ message: "Unexpected response from server." }));
+        toast.error("An unexpected error occurred during login.");
       }
     } catch (err) {
-      console.error("Login error:", err); // Log the error for debugging
-      dispatch(loginRejected(err));
-      toast.error("Login failed");
+      console.error("Critical error during login attempt (outer catch):", err);
+      const errorMessage = err.message || "A critical unexpected error occurred.";
+      const errorToDispatch = err.data ? err : { message: errorMessage, originalError: err };
+      dispatch(loginRejected(errorToDispatch));
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false); // Set loading state to false
     }

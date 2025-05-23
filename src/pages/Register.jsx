@@ -27,6 +27,7 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState("");
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showVerificationMessage, setShowVerificationMessage] = useState(false); // New state
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -113,8 +114,9 @@ const Register = () => {
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
-      toast.success("Registration successful!");
-      navigate("/signin"); // Redirect on success
+      toast.success("Registration successful! Please check your email to verify your account.");
+      setShowVerificationMessage(true); // Show verification message
+      // navigate("/signin"); // Redirect on success - commented out as per new requirement
     } catch (err) {
       setError(err); // Set error state
       dispatch(registerRejected(err));
@@ -204,12 +206,22 @@ const Register = () => {
 
   return (
     <AuthLayout
-    title="Create an Account"
-    subtitle="Sign up to get started with our platform"
+    title={showVerificationMessage ? "Registration Successful" : "Create an Account"}
+    subtitle={showVerificationMessage ? "Please check your email to verify your account." : "Sign up to get started with our platform"}
   >
 
       {/* Form Container */}
  
+      {showVerificationMessage ? (
+        <div className="text-center p-4">
+          <p className="text-lg font-semibold text-gray-700 mb-4">Thank you for registering!</p>
+          <p className="text-md text-gray-600">A verification link has been sent to your email address: <strong>{formData.email}</strong>. Please click on the link to activate your account.</p>
+          <p className="mt-4 text-md text-gray-600">If you don't see the email, please check your spam folder.</p>
+          <Link to="/signin" className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200">
+            Go to Sign In
+          </Link>
+        </div>
+      ) : (
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-m font-bold">
@@ -333,6 +345,7 @@ const Register = () => {
             {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
+      )}
         <div className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
           <span

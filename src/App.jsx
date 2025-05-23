@@ -50,6 +50,7 @@ import AdminReservations from "./features/Admin Portal/Reservations/AdminReserva
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
 import Bookings from "./pages/Bookings.jsx";
+import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
 
 
 
@@ -97,6 +98,11 @@ const router = createBrowserRouter([
   {
     path: "/signin",
     element: <SignIn />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/verify-email/:token", // Add this route
+    element: <EmailVerificationPage />,
     errorElement: <ErrorPage />,
   },
   {

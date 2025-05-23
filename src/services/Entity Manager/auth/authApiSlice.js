@@ -35,7 +35,13 @@ export const authApiSlice = createApi({
         method: 'POST',
       }),
     }),
+    verifyEmail: builder.mutation({
+      query: (token) => ({
+        url: `verify_email/${token}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useLogoutMutation } = authApiSlice;
+export const { useLoginMutation, useRegisterMutation, useLogoutMutation, useVerifyEmailMutation } = authApiSlice;

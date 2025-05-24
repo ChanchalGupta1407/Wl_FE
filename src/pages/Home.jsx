@@ -139,13 +139,13 @@ const Home = () => {
   ];
 
   const workspaceImages = [
-    {
-      image:
-        "https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png",
-      title: "Game Zone",
-      description:
-        "Entertainment space packed with exciting games and immersive experiences",
-    },
+    // {
+    //   image:
+    //     "https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png",
+    //   title: "Game Zone",
+    //   description:
+    //     "Entertainment space packed with exciting games and immersive experiences",
+    // },
     {
       image:
         "https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80",
@@ -160,13 +160,13 @@ const Home = () => {
       description:
         "Enjoy gourmet coffee while you work in a relaxed atmosphere",
     },
-    {
-      image:
-        "https://images.unsplash.com/photo-1577412647305-991150c7d163?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80",
-      title: "Conference Room",
-      description:
-        "Professional meeting spaces equipped with the latest technology",
-    },
+    // {
+    //   image:
+    //     "https://images.unsplash.com/photo-1577412647305-991150c7d163?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80",
+    //   title: "Conference Room",
+    //   description:
+    //     "Professional meeting spaces equipped with the latest technology",
+    // },
   ];
 
   const benefits = [
@@ -351,7 +351,7 @@ const Home = () => {
               {workspaceImages.map((workspace, index) => (
                 <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/1">
                   <div className="p-2">
-                    <div className="overflow-hidden border-none shadow-xl rounded-lg border bg-card text-card-foreground shadow-sm">
+                    <div className="overflow-hidden border-none rounded-lg border bg-card text-card-foreground shadow-sm">
                       <div className="p-0 relative group">
                         <img
                           src={workspace.image}
@@ -428,7 +428,7 @@ const Home = () => {
       <section className="py-10 px-4">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4 fade-in">
-            OUR BRANDING PARTNER
+            Our Venue Partner
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
 

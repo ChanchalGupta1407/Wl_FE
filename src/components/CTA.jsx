@@ -49,11 +49,11 @@ const CTA = () => {
                   Partner With Us <LuArrowRight className="ml-2 h-5 w-5" />
                 </div>
               </Link>
-              <Link to="/contact">
+              {/* <Link to="/contact">
                 <div variant="outline" className="inline-flex items-center justify-center whitespace-nowrap bg-transparent hover:bg-white/10 text-white border-white px-8 py-3 text-lg font-semibold rounded-full transition-all hover:shadow-xl border">
                   Book a Demo
                 </div>
-              </Link>
+              </Link> */}
             </div>
           </div>
           

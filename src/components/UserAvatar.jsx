@@ -4,7 +4,7 @@ const UserAvatar = ({ fullName }) => {
   // const firstName = fullName?.split(" ")[0]; // Extract the first name
 
   return (
-    <div className="flex items-center gap-4 text-gray-600 font-semibold">
+    <div className="flex items-center gap-4 text-gray-600 font-semibold justify-end">
       <span className="text-sm sm:text-base">{fullName}</span>
       <img
         src={User}

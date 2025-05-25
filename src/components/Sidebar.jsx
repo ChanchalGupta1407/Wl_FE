@@ -23,7 +23,7 @@ import { PiListStarBold } from "react-icons/pi";
 import { AiOutlineAudit } from "react-icons/ai";
 
 const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
   const role = user?.role; // Use optional chaining

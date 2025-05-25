@@ -65,7 +65,9 @@ function Navbar({
         onClick={handleClickable}
         alt="Logo"
       /> */}
-     <Link to="/"><h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1></Link> 
+      <Link to="/">
+        <h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1>
+      </Link>
       <div className="md:hidden">
         <button onClick={toggleMenu} className="text-3xl">
           ☰ {/* Hamburger icon */}
@@ -89,15 +91,15 @@ function Navbar({
             </Link>
           )}
           {showAboutUs && (
-            <Link
-              to="#about"
+            <a
+              href="#about"
               className={`font-medium text-base p-2 ${
                 activeNavItem === "about" ? "text-color" : "text-white"
               }`}
               onClick={() => handleNavItemClick("about")}
             >
               About Us
-            </Link>
+            </a>
           )}
           {showContactUs && (
             <Link
@@ -182,22 +184,25 @@ function Navbar({
           <Link
             to="/"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            onClick={() => handleNavItemClick("home")}
           >
             HOME
           </Link>
         )}
         {showAboutUs && (
-          <Link
-            to="#about"
+          <a
+            href="#about"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            onClick={() => handleNavItemClick("about")}
           >
             ABOUT US
-          </Link>
+          </a>
         )}
         {showContactUs && (
           <Link
             to="/contact"
             className="font-Montserrat, sans-serif text-base font-medium flex items-center"
+            onClick={() => handleNavItemClick("contact")}
           >
             CONTACT US
           </Link>

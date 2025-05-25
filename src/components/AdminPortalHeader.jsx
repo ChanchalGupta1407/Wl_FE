@@ -28,7 +28,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
             </button>
           )}
         </div>
-        <h1 className="text-2xl font-bold text-center flex-grow ml-11">
+        <h1 className="text-base md:text-2xl font-bold text-left md:text-center flex-grow ml-0 md:ml-11">
           {title}
         </h1>
         <div className="flex gap-3">
@@ -40,7 +40,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
               <FaRegUser fullName={name} />
             </div>
           </div>
-          <div>
+          <div className="hidden md:block">
             {/* <IconButton edge="end" sx={{ color: "#20B08E" }}>
               <NotificationsIcon />
             </IconButton> */}

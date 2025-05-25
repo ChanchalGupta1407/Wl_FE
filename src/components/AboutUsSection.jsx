@@ -4,25 +4,22 @@ import { Link } from "react-router-dom";
 
 const AboutUsSection = () => {
   const milestones = [
-    { year: "2019", event: "WorkLeisure concept conceived" },
-    { year: "2020", event: "First pilot program launched with 5 cafes" },
-    { year: "2021", event: "Expanded to 25 locations across the city" },
-    { year: "2022", event: "Introduced premium subscription model" },
-    { year: "2023", event: "Reached 10,000 active users milestone" },
-    { year: "2024", event: "Expanding to nationwide presence" },
+    { year: "2023", event: "WorkLeisure concept conceived" },
+    { year: "2024", event: "MVP created and market validation " },
+    { year: "2024", event: "First pilot program launched with 5 cafes" },
+    { year: "2025", event: "Introduced premium subscription model" },
   ];
 
-
-
   return (
-    <section className="py-10 px-4 bg-gray-50 overflow-hidden">
+    <section id="about" className="py-10 px-4 bg-gray-50 overflow-hidden">
       <div className="container mx-auto">
         <div className="text-center mb-16 fade-in">
           <h2 className="text-4xl font-bold mb-4 text-teal-800">About Us</h2>
           <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            WorkLeisure was born from a vision to transform how professionals experience work, 
-            blending productivity with comfort in inspiring environments.
+            WorkLeisure was born from a vision to transform how professionals
+            experience work, blending productivity with comfort in inspiring
+            environments.
           </p>
         </div>
 
@@ -34,17 +31,20 @@ const AboutUsSection = () => {
                 <LuGlobe className="h-8 w-8 text-teal-600" />
               </div>
               <p className="text-gray-700 mb-4">
-                WorkLeisure began when our founder noticed a gap in the market: professionals needed 
-                flexible workspaces that weren't just functional but also enjoyable. Starting with just 
-                five partner cafes, we've grown into a network spanning dozens of locations.
+                WorkLeisure began when our founder noticed a gap in the market:
+                professionals needed flexible workspaces that weren't just
+                functional but also enjoyable. Starting with just five partner
+                cafes, we've grown into a network spanning dozens of locations.
               </p>
               <p className="text-gray-700 mb-4">
-                Our mission is to create perfect work environments for remote professionals while helping 
-                venue owners maximize their space usage and revenue potential.
+                Our mission is to create perfect work environments for remote
+                professionals while helping venue owners maximize their space
+                usage and revenue potential.
               </p>
               <p className="text-gray-700 mb-8">
-                Today, we're proud to connect thousands of professionals with perfect workspaces that 
-                enhance their productivity and well-being.
+                Today, we're proud to connect thousands of professionals with
+                perfect workspaces that enhance their productivity and
+                well-being.
               </p>
               {/* <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-800 transition-colors">
                 Read our full story <LuArrowUpRight className="ml-2 h-4 w-4" />
@@ -60,7 +60,10 @@ const AboutUsSection = () => {
               </div>
               <div className="space-y-6">
                 {milestones.map((milestone, index) => (
-                  <div key={index} className="flex items-start transition-all duration-300 hover:translate-x-2">
+                  <div
+                    key={index}
+                    className="flex items-start transition-all duration-300 hover:translate-x-2"
+                  >
                     <div className="bg-teal-900 text-teal-100 font-bold py-1 px-3 rounded mr-4 text-sm">
                       {milestone.year}
                     </div>

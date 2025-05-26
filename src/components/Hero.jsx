@@ -161,7 +161,7 @@ const Hero = () => {
           <div className="md:w-1/2 relative">
             <div className="relative group">
               {/* Shadow Effect */}
-              <div className="absolute inset-0 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-2xl transform translate-x-6 translate-y-6 opacity-20 transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-2xl transform translate-x-6 translate-y-6 opacity-20 transition-transform"></div>
               
               {/* Main Image Container */}
               <div className="relative z-10 overflow-hidden rounded-2xl shadow-2xl">
@@ -177,7 +177,7 @@ const Hero = () => {
               </div>
 
               {/* Navigation Arrows */}
-              <button
+              {/* <button
                 onClick={prevSlide}
                 className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 hover:bg-white text-teal-600 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 group/arrow"
                 aria-label="Previous slide"
@@ -191,13 +191,13 @@ const Hero = () => {
                 aria-label="Next slide"
               >
                 <FaChevronRight className="h-6 w-6 transition-transform group-hover/arrow:translate-x-0.5" />
-              </button>
+              </button> */}
             </div>
 
             {/* Slide Counter */}
-            <div className="absolute top-4 right-4 z-20 bg-black/50 text-white px-3 py-1 rounded-full text-sm font-medium">
+            {/* <div className="absolute top-4 right-4 z-20 bg-black/50 text-white px-3 py-1 rounded-full text-sm font-medium">
               {currentSlide + 1} / {slides.length}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

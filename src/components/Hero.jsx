@@ -44,37 +44,39 @@
 
 // export default Hero;
 
-
-
 import React, { useState, useEffect } from "react";
 import { FaArrowRight, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-
+import { Link } from "react-router-dom";
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = [
     {
-      title: "WorkLeisure: Redefining the remote work experience",
-      description: "Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly.",
+      title: "Your Work, Anywhere. WorkLeisure.",
+      description:
+        "Ditch the distractions of home and the chaos of cafes. Discover curated work-friendly spots near you—with secure WiFi, comfort, and coffee on tap.",
       imageUrl: " /people-having-fun-their-break-time.webp",
-      ctaText: "JOIN NOW",
-      ctaLink: "/join"
+      ctaText: "Find a Space Near Me",
+      ctaLink: "/register",
     },
     {
-      title: "What is Lorem Ipsum?",
-      description: "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
-      imageUrl: "/group-four-south-asian-men-s-posed-business-meeting-cafe-indians-work-with-laptops-together-using-various-gadgets-having-conversation.webp",
-      ctaText: "GET STARTED",
-      ctaLink: "/start"
+      title: "Smart Workspaces, Without the Lease.",
+      description:
+        "Skip the office overhead. Bring your team together in inspiring venues—book by the hour, day, or week. Perfect for on-demand collaboration.",
+      imageUrl:
+        "/group-four-south-asian-men-s-posed-business-meeting-cafe-indians-work-with-laptops-together-using-various-gadgets-having-conversation.webp",
+      ctaText: " Book a Team Space Today",
+      ctaLink: "/register",
     },
     {
-      title: "Premium Workspaces for Modern Professionals",
-      description: "Join a network of curated spaces designed for productivity. From cozy cafes to dedicated co-working areas, find your perfect work environment. Access high-speed internet, comfortable seating, and a community of like-minded professionals.",
+      title: "Turn Idle Hours Into Income.",
+      description:
+        "Join WorkLeisure to fill your off-peak tables with remote professionals. No setup cost. Just extra revenue, visibility, and repeat customers.",
       imageUrl: "/cheerful-entrepreneur-greeting-new-business-partner.webp",
-      ctaText: "EXPLORE SPACES",
-      ctaLink: "/explore"
-    }
+      ctaText: "Partner With Us",
+      ctaLink: "/register",
+    },
   ];
 
   // Auto-advance slides
@@ -101,42 +103,45 @@ const Hero = () => {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <section className="relative py-16 px-2 md:px-10 md:py-24 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
+    <section className="relative py-16 px-2 md:px-10 md:py-4 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,219,226,0.3)_0%,_transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(16,185,129,0.3)_0%,_transparent_50%)]"></div>
       </div>
 
-      <div className="container mx-auto">
+      <div className="container mx-auto z-50 relative">
         <div className="flex flex-col md:flex-row items-center justify-between min-h-[600px]">
           {/* Content Section */}
           <div className="md:w-1/2 mb-10 md:mb-0 md:pr-12">
             <div className="space-y-6">
-              <h1 
+              <h1
                 key={`title-${currentSlide}`}
                 className="text-3xl md:text-4xl font-bold text-teal-800 mb-6 leading-tight animate-fade-in"
               >
                 {currentSlideData.title}
               </h1>
-              
-              <p 
+
+              <p
                 key={`desc-${currentSlide}`}
                 className="text-gray-700 mb-8 text-lg animate-fade-in"
-                style={{ animationDelay: '0.2s' }}
+                style={{ animationDelay: "0.2s" }}
               >
                 {currentSlideData.description}
               </p>
-              
-              <div 
+
+              <div
                 key={`cta-${currentSlide}`}
                 className="animate-fade-in"
-                style={{ animationDelay: '0.4s' }}
+                style={{ animationDelay: "0.4s" }}
               >
-                <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-md font-medium text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
-                  {currentSlideData.ctaText}
-                  <FaArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </div>
+                <Link to="/register">
+                  {" "}
+                  <div className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-md font-medium text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
+                    {currentSlideData.ctaText}
+                    <FaArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
               </div>
             </div>
 
@@ -147,9 +152,9 @@ const Hero = () => {
                   key={index}
                   onClick={() => goToSlide(index)}
                   className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentSlide 
-                      ? 'bg-teal-600 w-8' 
-                      : 'bg-teal-300 hover:bg-teal-400'
+                    index === currentSlide
+                      ? "bg-teal-600 w-8"
+                      : "bg-teal-300 hover:bg-teal-400"
                   }`}
                   aria-label={`Go to slide ${index + 1}`}
                 />
@@ -162,7 +167,7 @@ const Hero = () => {
             <div className="relative group">
               {/* Shadow Effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-2xl transform translate-x-6 translate-y-6 opacity-20 transition-transform"></div>
-              
+
               {/* Main Image Container */}
               <div className="relative z-10 overflow-hidden rounded-2xl shadow-2xl">
                 <img
@@ -171,7 +176,7 @@ const Hero = () => {
                   alt="WorkLeisure Space"
                   className="w-full h-[400px] md:h-[500px] object-cover transition-all duration-700 ease-in-out hover:scale-105"
                 />
-                
+
                 {/* Image Overlay */}
                 {/* <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div> */}
               </div>
@@ -204,10 +209,10 @@ const Hero = () => {
 
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 w-full h-1 bg-teal-200">
-        <div 
+        <div
           className="h-full bg-teal-600 transition-all duration-300 ease-out"
-          style={{ 
-            width: `${((currentSlide + 1) / slides.length) * 100}%`
+          style={{
+            width: `${((currentSlide + 1) / slides.length) * 100}%`,
           }}
         ></div>
       </div>

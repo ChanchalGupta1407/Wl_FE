@@ -51,7 +51,9 @@ import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
 import Bookings from "./pages/Bookings.jsx";
 import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
-import Subscription from "./pages/Subscription.jsx";
+import SubscriptionDashboard from "./pages/SubscriptionDashboard.jsx";
+import SubscriptionLanding from "./pages/SubscriptionLanding.jsx";
+
 
 
 
@@ -85,7 +87,11 @@ const router = createBrowserRouter([
     element: <OtpLogin />,
     errorElement: <ErrorPage />,
   },
-
+  {
+    path: "/subscription-plans",
+    element: <SubscriptionLanding />,
+    errorElement: <ErrorPage />,
+  },
   {
     path: "/forgotPassword",
     element: <ForgotPassword />,
@@ -174,7 +180,7 @@ const router = createBrowserRouter([
       },
           {
         path: "subscriptions",
-        element: <Subscription />,
+        element: <SubscriptionDashboard />,
       },
       {
         path: "tableManagement",

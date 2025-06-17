@@ -84,23 +84,23 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   return (
     <div className="min-h-screen pb-12">
-      <div className="bg-white p-6 rounded shadow-lg w-full  mt-8 animate-fade-in">
+      <div className="bg-white p-6 rounded shadow-lg w-full animate-fade-in">
         {/* <div
           className="flex justify-start m-6 text-md font-semibold hover:underline cursor-pointer text-color"
           onClick={handleSeeBookings}
         >
           &lt; Back
         </div> */}
-        <button
+        {/* <button
           onClick={handleSeeBookings}
           className="flex items-center text-restaurant-blue hover:text-restaurant-green transition-colors"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           <span>Back</span>
-        </button>
+        </button> */}
 
         {/* Filter Controls */}
-        <div className="flex justify-between items-center my-8 gap-4 md:flex-row flex-col">
+        <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
           <div className="flex flex-col w-full">
             <span className="font-bold text-color">From</span>
             <div className="">

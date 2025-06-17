@@ -88,6 +88,11 @@ const Sidebar = () => {
       icon: <IoCalendarSharp />,
       path: "/entity_manager/bookings",
     },
+    {
+      title: "Subscriptions",
+      icon: <BiSolidSelectMultiple />,
+      path: "/entity_manager/subscriptions",
+    },
   ];
 
   const referralPartnerMenus = [

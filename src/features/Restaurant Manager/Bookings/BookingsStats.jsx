@@ -8,6 +8,7 @@ import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
 import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
 import { useGetTablesForEntityQuery } from "../../../services/Entity Manager/Tables/apiTables";
+import AllBookings from "./AllBookings";
 
 const BookingsStats = ({
   handleSeeBookings,
@@ -106,8 +107,8 @@ const BookingsStats = ({
   }
 
   return (
-    <div className="flex justify-center">
-      <div className="mb-5 mx-0 md:mx-5 rounded-lg w-full bg-white ">
+    <div>
+      {/* <div className="mb-5 mx-0 md:mx-5 rounded-lg w-full bg-white ">
         <div className="flex flex-col items-end w-full p-4">
           <div
             className="float-right p-3 text-md font-[600] text-[#20B08E] hover:underline hover:cursor-pointer"
@@ -115,37 +116,6 @@ const BookingsStats = ({
           >
             See All Bookings &gt;
           </div>
-          {/* <div className="md:flex md:justify-end justify-center md:mx-10 mb-16 align-middle mt-14">
-          <div className=" flex justify-center mx-2 md:mt-8">
-            <BasicDatePicker date={visiting_date} setDate={handleSetDate} />
-          </div>
-          <div className="lg:flex lg:justify-evenly">
-            <div className="flex justify-center mx-2">
-              <HourPicker
-                label={"From"}
-                currentTime={fromHours}
-                timeSetter={handleSetFromTime}
-              />
-            </div>
-            <div className="flex justify-center mx-2">
-              <HourPicker
-                label={"To"}
-                currentTime={toHours}
-                timeSetter={handleSetToTime}
-              />
-            </div>
-          </div>
-          <div className="lg:flex lg:justify-evenly ">
-            <div className="mx-2 flex justify-center">
-              <button
-                className="button text-white font-semibold py-[2px] px-[10px] rounded-md mx-2 mt-[36px]"
-                onClick={handleButtonClick}
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-        </div> */}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4 w-full">
             <div className="">
@@ -166,9 +136,7 @@ const BookingsStats = ({
 
             <div className="">
               <div className="rounded-lg border dark:border-white/10 bg-card text-card-foreground shadow-sm">
-                {/* <div className="pb-2 flex flex-col space-y-1.5 p-6">
-                <di className="text-sm font-medium text-gray-500 leading-none tracking-tight">From</di>
-              </div> */}
+          
                 <div className="p-6 pt-0">
                   <HourPicker
                     label={"From"}
@@ -181,9 +149,7 @@ const BookingsStats = ({
 
             <div className="">
               <div className="rounded-lg border dark:border-white/10 bg-card text-card-foreground shadow-sm">
-                {/* <div className="pb-2 flex flex-col space-y-1.5 p-6">
-                <di className="text-sm font-medium text-gray-500 leading-none tracking-tight">To</di>
-              </div> */}
+            
                 <div className="p-6 pt-0">
                   <HourPicker
                     label={"To"}
@@ -237,7 +203,32 @@ const BookingsStats = ({
       </div>
       <div className="">
         {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
-      </div>
+      </div> */}
+      <AllBookings/>
+                <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
+
+                  <UsageCard
+              title={"Occupied Tables"}
+              percentage={(occupiedTables / totalTables) * 100}
+              count={occupiedTables}
+              color={"#94a3b8"}
+            />
+          </div>
+          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
+            <UsageCard
+              title={"Vacant Tables"}
+              percentage={(vacantTables / totalTables) * 100}
+              count={vacantTables}
+              color={"#84cc16"}
+              className="lg"
+            />
+          </div>
+          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
+            <BasicCard
+              title={"Total Customers Visited"}
+              count={totalCustomers}
+            />
+          </div>
     </div>
   );
 };

@@ -31,6 +31,7 @@ import {
 import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
 import StatsCardDashboard from "../components/StatsCardDashboard";
+import { IoPersonAddOutline } from "react-icons/io5";
 
 ChartJS.register(
   CategoryScale,
@@ -208,7 +209,7 @@ function Dashboard_UI() {
 
         </div> */}
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatsCardDashboard
             icon={
               <svg
@@ -233,7 +234,7 @@ function Dashboard_UI() {
             value={total_bookings}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
           />
-          <StatsCardDashboard
+          {/* <StatsCardDashboard
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -279,6 +280,64 @@ function Dashboard_UI() {
             value={total_rejected_reseravtions}
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
+          /> */}
+
+
+           <StatsCardDashboard
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-emerald-500"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            }
+            title="Occupied Tables"
+            value= "0"
+            trend="up"
+            iconColor="bg-emerald-100 dark:bg-emerald-900/30"
+          />
+          <StatsCardDashboard
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-rose-500"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            }
+            title="Vacant Tables"
+            value="30"
+            trend="down"
+            iconColor="bg-rose-100 dark:bg-rose-900/30"
+          />
+             <StatsCardDashboard
+            icon={
+          <IoPersonAddOutline className="text-yellow-800"/>
+            }
+            title="Total Customers Visited"
+            value="30"
+            trend="down"
+            iconColor="bg-yellow-100 dark:bg-yellow-900/30"
           />
         </div>
 

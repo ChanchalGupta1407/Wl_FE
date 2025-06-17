@@ -51,6 +51,7 @@ import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
 import Bookings from "./pages/Bookings.jsx";
 import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
+import Subscription from "./pages/Subscription.jsx";
 
 
 
@@ -170,6 +171,10 @@ const router = createBrowserRouter([
       {
         path: "bookings",
         element: <Bookings />,
+      },
+          {
+        path: "subscriptions",
+        element: <Subscription />,
       },
       {
         path: "tableManagement",

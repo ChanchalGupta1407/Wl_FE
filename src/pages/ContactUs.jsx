@@ -14,7 +14,7 @@ const ContactUs = () => {
             CONTACT US
           </h1> */}
 
-          <div className="grid md:grid-cols-2 gap-12">
+          <div className="grid md:grid-cols-2 gap-6">
             <div className="bg-white rounded-xl shadow-lg p-8">
               <h2 className="text-2xl font-bold mb-6">Get in Touch</h2>
 

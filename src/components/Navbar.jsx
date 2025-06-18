@@ -56,7 +56,7 @@ function Navbar({
   return (
     <div
       className={`flex justify-between items-center px-2 md:px-10 py-4 sticky top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
-        isScrolled ? "bg-white z-20" : "bg-transparent z-20"
+        isScrolled ? "bg-white z-20" : "bg-white z-20"
       }`}
     >
       {/* <img
@@ -196,7 +196,7 @@ function Navbar({
         {showHome && (
           <Link
             to="/"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif  text-base text-teal-700 font-medium flex items-center"
             onClick={() => handleNavItemClick("home")}
           >
             HOME
@@ -205,7 +205,7 @@ function Navbar({
         {showAboutUs && (
           <a
             href="#about"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif  text-base text-teal-700 font-medium flex items-center"
             onClick={() => handleNavItemClick("about")}
           >
             ABOUT US
@@ -214,7 +214,7 @@ function Navbar({
         {showContactUs && (
           <Link
             to="/contact"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif text-base text-teal-700 font-medium flex items-center"
             onClick={() => handleNavItemClick("contact")}
           >
             CONTACT US
@@ -223,8 +223,8 @@ function Navbar({
         {showPricing && (
           <Link
             to="/subscription-plans"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center uppercase"
-            onClick={() => handleNavItemClick("contact")}
+            className="font-Montserrat, sans-serif text-base text-teal-700 font-medium flex items-center uppercase"
+            onClick={() => handleNavItemClick("subscription-plansy")}
           >
             Subscription Plans
           </Link>
@@ -232,7 +232,7 @@ function Navbar({
         {showSignIn && (
           <Link
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base text-teal-700 font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
               dispatch(addRole("entity_manager"));
               window.localStorage.setItem("role", "entity_manager");
@@ -245,7 +245,7 @@ function Navbar({
         {showSignINRP && (
           <Link
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base text-teal-700 font-medium flex items-center text-color hover:cursor-pointer"
             onClick={() => {
               dispatch(addRole("referral_partner"));
               window.localStorage.setItem("role", "referral_partner");
@@ -256,6 +256,9 @@ function Navbar({
           </Link>
         )}
 
+      </div>
+      <div>
+        
         {showReferralPartner && (
           <div
             className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
@@ -265,7 +268,7 @@ function Navbar({
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <button className=" py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base font-medium flex items-center text-white p-2">
+            <button className=" py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base text-teal-600 font-medium flex items-center text-white p-2">
               REFERRAL PARTNER
               <FiExternalLink size="22px" color="white" className="ml-2" />
             </button>

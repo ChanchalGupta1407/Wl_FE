@@ -114,27 +114,46 @@ const Home = () => {
 
   const testimonials = [
     {
-      image:
-        "https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png",
-      name: "On the Go Joe",
-      review:
-        "It was great working with workleisure, very professional at working.",
-      location: "Mahesh Nagar, Jaipur",
-    },
-    {
-      image:
-        "https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png",
-      name: "Pop-Up Perk",
-      review: "Workleisure helped me attract more customers. Highly recommend!",
-      location: "Gopalpura Road, Jaipur",
-    },
-    {
-      image:
-        "https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png",
-      name: "The Traveling Bean",
-      review:
-        "Great experience! Professional and seamless collaboration. Highly recommend!",
+      image: "/src/assets/Cafe1.webp",
+      name: "Jokers The Club",
+      promocode: "Promo Code : Workleisure10",
       location: "Malviya Nagar, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe2.webp",
+      name: "Douse Cafe",
+      promocode: "Promo Code : Workleisure15",
+      location: "Malviya Nagar, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe3.webp",
+      name: "kehwa restaurant (Bageecha & AC Rooftop)",
+      promocode: "Promo Code : Workleisure10",
+      location: "Bajaj Nagar, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe4.webp",
+      name: "Just chill Cafe",
+      promocode: "Promo Code : Workleisure20",
+      location: "Sunny trade center, Mansarover, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe5.webp",
+      name: "Tamsa Cafe",
+      promocode: "Promo Code : Workleisure10",
+      location: "Rajapark, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe6.webp",
+      name: "Cheer Buddy Bar",
+      promocode: "Promo Code : Workleisure15",
+      location: "Shipra path, Mansarover, Jaipur",
+    },
+    {
+      image: "/src/assets/Cafe7.webp",
+      name: "Cafe Ibiza",
+      promocode: "Promo Code : Workleisure10",
+      location: " Malviya Nagar, Jaipur",
     },
   ];
 
@@ -147,16 +166,56 @@ const Home = () => {
     //     "Entertainment space packed with exciting games and immersive experiences",
     // },
     {
-      image:
-        "https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80",
-      title: "Co-working Space",
+      image: "/src/assets/Coworkingspace.png",
+      title: "Meeting Room",
       description:
         "Collaborative environment designed for productivity and networking",
     },
     {
-      image:
-        "https://images.unsplash.com/photo-1517502884422-41eaead166d4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1925&q=80",
+      image: "/src/assets/new cafe.jpg",
       title: "Cafe Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/Barr.jpg",
+      title: "Bar Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/Live Music.jpg",
+      title: "Live Music Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/live sports bar.jpg",
+      title: "Live Sports Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/natures.jpg",
+      title: "Nature Friendly Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/Pet1.jpg",
+      title: "Pet Friendly Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/restaurant.jpg",
+      title: "Hotel Workspace",
+      description:
+        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+    },
+    {
+      image: "/src/assets/Game-Zone2.jpg",
+      title: "Game Zone Workspace",
       description:
         "Enjoy gourmet coffee while you work in a relaxed atmosphere",
     },
@@ -209,7 +268,7 @@ const Home = () => {
         </div>
         <div className="relative z-10">
           <Hero
-            title="WorkLeisure Redefining the remote work experience"                      
+            title="WorkLeisure Redefining the remote work experience"
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
             imageUrl="https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png"
             ctaText="JOIN NOW"
@@ -445,7 +504,8 @@ const Home = () => {
                 <TestimonialCard
                   image={testimonial.image}
                   name={testimonial.name}
-                  review={testimonial.review}
+                  // review={testimonial.review}
+                  promocode={testimonial.promocode}
                   location={testimonial.location}
                 />
               </div>
@@ -491,7 +551,7 @@ const Home = () => {
             </div>
           </Link>
         </div> */}
-        <CTA/>
+        <CTA />
       </section>
       <div id="footer">
         <Footer />

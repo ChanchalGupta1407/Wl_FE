@@ -56,7 +56,7 @@ const Hero = () => {
       title: "Your Work, Anywhere. WorkLeisure.",
       description:
         "Ditch the distractions of home and the chaos of cafes. Discover curated work-friendly spots near you—with secure WiFi, comfort, and coffee on tap.",
-      imageUrl: " /people-having-fun-their-break-time.webp",
+      imageUrl: " /Heroo3.png",
       ctaText: "Find a Space Near Me",
       ctaLink: "/register",
     },
@@ -64,8 +64,7 @@ const Hero = () => {
       title: "Smart Workspaces, Without the Lease.",
       description:
         "Skip the office overhead. Bring your team together in inspiring venues—book by the hour, day, or week. Perfect for on-demand collaboration.",
-      imageUrl:
-        "/group-four-south-asian-men-s-posed-business-meeting-cafe-indians-work-with-laptops-together-using-various-gadgets-having-conversation.webp",
+      imageUrl: "/Heroo1.png",
       ctaText: " Book a Team Space Today",
       ctaLink: "/register",
     },
@@ -73,7 +72,7 @@ const Hero = () => {
       title: "Turn Idle Hours Into Income.",
       description:
         "Join WorkLeisure to fill your off-peak tables with remote professionals. No setup cost. Just extra revenue, visibility, and repeat customers.",
-      imageUrl: "/cheerful-entrepreneur-greeting-new-business-partner.webp",
+      imageUrl: "/Heroo2.png",
       ctaText: "Partner With Us",
       ctaLink: "/register",
     },

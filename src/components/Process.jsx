@@ -1,17 +1,17 @@
 import React, { useEffect } from "react";
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Process = () => {
-    useEffect(() => {
-        AOS.init();
-      }, [])
+  useEffect(() => {
+    AOS.init();
+  }, []);
   const cards = [
     {
       title: "Working Professional",
       description:
         "Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs",
-      icon: "https://s3-alpha-sig.figma.com/img/444c/f679/8d1afeae26816addbd2db9f7e1fd3001?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=GG3DD-x58qECc6tzpXr9f7egF509YXlSB0P09YbXNUpchQkCbPyPEmEjXsFD9W7qj1t2iM1kilRfQse5h14EJ2nLZt5DSs8OV4sZW2tAfJy1muyVBDzAU2wEek2qFlNt8qdH-jBX37cXBDHIyD5XFBlSCaSVi72hXdVI2NUwiokKDtJH1JYvgjBmjSjs2rN99uDftAFURuJTGIJ4DZVAgd50rts2BccbOhwhBBjVG0~H~V4qByhx9rJM~G5vnbvdvQb8uCD2cslxSuEYlHYkePoWdZG-AuIupglJkn6j0YsrEKfrS91T-M92MuM7wpEvIweUOi2Ld2LcG1D2EFQeIA__",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/crisis-management+(1)+1.png",
       backSteps: [
         "Step 1: Create an Account",
         "Step 2: Select the WorkSpace",
@@ -24,7 +24,7 @@ const Process = () => {
       title: "Entity Owner",
       description:
         "WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.",
-      icon: "https://s3-alpha-sig.figma.com/img/79b1/e9f2/810d1e754ce9a8e3fb9bb26ad444bf35?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=peIpuQn4JTpro1iymLaUc5pQNDtVdPmw7kWj-EyXZLeivGALYq1oHyovnCnuEWbqIKerKA4-bE1QzWf5AV396i0wEn0XkSlBgWwntfcQ4-eXesgDLotmMuE7pTGP-HxOLM9~fAJzflFa6CST9UDHEsoVq4uwQ7ryt6l-uyx7fNFaGmMDvAE6ukDqnxRxvKG~3uYu9aEiKaDIWNdW9CXxLkLtNWIGYQng2ai0lJVANtvagVUpAOsQMAhoxSiftLYKEauHuviKGV~YlFddN3yJVALa5koRhVoPHBLobX5V9e-31nshG60f5doUQiOkXMuWz8h4j9Jx5tO4bWgo8jgZ-w__",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/key-person+1.png",
       backSteps: [
         "Step 1: Create an Account",
         "Step 2: Fill the Profile Details",
@@ -38,7 +38,7 @@ const Process = () => {
       title: "Referral Partner",
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      icon: "https://s3-alpha-sig.figma.com/img/77e2/dfa3/0c72c9f7a87f86e747358a0cfd36b50c?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=hVKbMrFos~~aO6dN4a2CQYZ2anwoGKXSy7WWy2ykf1RIBFYM2JpocWkifUZAlZ1wJmsxlIgTvJOtiCKBnwZu8j8yAgZzMru8Vnbs7mQtJF4aELENTfUu6Ogv3EmkUAWWCxllplthTRX5D0vuL1sZbWWh9PaooWI84Tx70c3W3kEQkLWWIO-rNZUidz~sONKwPBHhmeRB2qh-EG9nJL3xm69ryQgGCJ6B-p4ryedPJRp~mF2JaI9DQhq9nVelCILqDj2vf7ofyAPNnoHfsqOQXfeYD0eJiAkZ9ycFMkXy64b8goqyErN4w9kgXH77tW9IT72pGtHB8T0KiLM9zUlTJw__",
+      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/handshake+1.png",
       backSteps: [
         "Step 1: Create an Account",
         "Step 2: Add Entity",
@@ -51,14 +51,14 @@ const Process = () => {
 
   return (
     <div className="py-5">
-
-
       <div className="grid md:grid-cols-3 gap-8">
-          {cards.map((card, index) => (
-            <div
+        {cards.map((card, index) => (
+          <div
             key={index}
             className="group h-72 [perspective:1000px] flex flex-col justify-between items-center"
-            data-aos="fade-up" data-aos-duration="1000" data-aos-easing="ease-in-out"
+            data-aos="fade-up"
+            data-aos-duration="1000"
+            data-aos-easing="ease-in-out"
           >
             <div className="relative h-full w-full rounded-xl shadow-lg transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
               <div className="absolute inset-0 bg-white border border-teal-200 rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
@@ -69,7 +69,9 @@ const Process = () => {
                     className="w-16 h-16 object-cover"
                   />
                 </div>
-                <h3 className="text-xl font-bold mb-2 text-center">{card.title}</h3>
+                <h3 className="text-xl font-bold mb-2 text-center">
+                  {card.title}
+                </h3>
                 {card.title === "Entity Owner" && (
                   <p className="text-sm text-center">
                     {card.frontDetails.join(", ")}
@@ -79,7 +81,7 @@ const Process = () => {
                   {card.description}
                 </p>
               </div>
-          
+
               <div className="absolute inset-0 text-color bg-white border-4 shadow-2xl border-teal-400 rounded-xl px-4 py-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex justify-center items-center">
                 <div
                   className="overflow-y-auto flex-grow max-h-full w-full flex flex-col justify-center items-center"
@@ -91,8 +93,10 @@ const Process = () => {
                   <h3 className="text-lg font-bold mb-4 text-center text-black">
                     {card.title}
                   </h3>
-                  <div className="flex flex-col space-y-4"
-                   style={{ width: "max-content" }}>
+                  <div
+                    className="flex flex-col space-y-4"
+                    style={{ width: "max-content" }}
+                  >
                     {card.backSteps.map((step, i) => (
                       <div
                         key={i}
@@ -109,11 +113,9 @@ const Process = () => {
               </div>
             </div>
           </div>
-          
-          ))}
-        </div>
+        ))}
       </div>
-
+    </div>
   );
 };
 

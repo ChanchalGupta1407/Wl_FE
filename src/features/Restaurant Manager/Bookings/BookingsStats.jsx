@@ -205,30 +205,7 @@ const BookingsStats = ({
         {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
       </div> */}
       <AllBookings/>
-                <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
-
-                  <UsageCard
-              title={"Occupied Tables"}
-              percentage={(occupiedTables / totalTables) * 100}
-              count={occupiedTables}
-              color={"#94a3b8"}
-            />
-          </div>
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
-            <UsageCard
-              title={"Vacant Tables"}
-              percentage={(vacantTables / totalTables) * 100}
-              count={vacantTables}
-              color={"#84cc16"}
-              className="lg"
-            />
-          </div>
-          <div className="rounded-lg p-6 border dark:border-white/10 bg-card text-card-foreground shadow-sm transition-transform transform hover:scale-105 ">
-            <BasicCard
-              title={"Total Customers Visited"}
-              count={totalCustomers}
-            />
-          </div>
+           
     </div>
   );
 };

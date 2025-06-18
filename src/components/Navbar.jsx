@@ -11,6 +11,7 @@ function Navbar({
   showContactUs = true,
   showReferralPartner = true,
   showSignIn = true,
+  showPricing = true,
   showSignINRP = false,
 }) {
   // states====
@@ -112,6 +113,18 @@ function Navbar({
               Contact Us
             </Link>
           )}
+
+          {showPricing && (
+            <Link
+              to="/contact"
+              className={`font-medium text-base p-2 ${
+                activeNavItem === "contact" ? "text-color" : "text-white"
+              }`}
+              onClick={() => handleNavItemClick("contact")}
+            >
+              Subscription Plans
+            </Link>
+          )}
           {showSignIn && (
             <Link
               rel="noopener noreferrer"
@@ -205,6 +218,15 @@ function Navbar({
             onClick={() => handleNavItemClick("contact")}
           >
             CONTACT US
+          </Link>
+        )}
+        {showPricing && (
+          <Link
+            to="/subscription-plans"
+            className="font-Montserrat, sans-serif text-base font-medium flex items-center uppercase"
+            onClick={() => handleNavItemClick("contact")}
+          >
+            Subscription Plans
           </Link>
         )}
         {showSignIn && (

@@ -10,6 +10,7 @@ import {
   FiX,
   FiArrowLeft,
 } from "react-icons/fi";
+import { Link } from "react-router-dom";
 
 export default function Subscription() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -86,7 +87,7 @@ export default function Subscription() {
       {/* Main Subscription Page */}
       <div className="">
         {/* Header */}
-        <div className="flex justify-end mb-8">
+        {/* <div className="flex justify-end mb-8">
           <button
             onClick={() => setShowUpgradeModal(true)}
             className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
@@ -94,7 +95,7 @@ export default function Subscription() {
             Upgrade Now
             <span>→</span>
           </button>
-        </div>
+        </div> */}
 
         {/* Mobile Plan Selection */}
         <div className="lg:hidden space-y-4 mb-6">
@@ -167,7 +168,7 @@ export default function Subscription() {
                               </span>
                             )}
                           </div>
-                          <feature.icon className="w-4 h-4 text-gray-600" />
+                          <feature.icon className="w-4 h-4 text-teal-600" />
                           <span
                             className={`text-sm ${
                               hasFeature ? "text-gray-900" : "text-gray-400"
@@ -213,16 +214,28 @@ export default function Subscription() {
             </div>
             <div className="p-4 text-center border-l border-r">
               <h3 className="font-semibold text-lg mb-1">Standard</h3>
-              <p className="text-gray-600">₹ 1050</p>
+              {/* <p className="text-gray-600">₹ 1050</p> */}
+              <span className="text-4xl font-bold text-gray-900">₹ 1050</span>
+              <span className="text-gray-500">/month</span>
             </div>
             <div className="p-4 text-center border-r bg-teal-50">
-              <h3 className="font-semibold text-lg mb-1">Economic</h3>
-              <p className="text-xs text-teal-600 mb-1">(Recommended)</p>
-              <p className="text-gray-600">₹ 1450</p>
+              <div>
+                <h3 className="font-semibold text-lg mb-1">Economic</h3>
+                {/* <p className="text-xs text-teal-600 mb-1">(Recommended)</p> */}
+
+                <span className=" bg-teal-500 text-white px-4 py-1 rounded-full text-xs font-semibold">
+                  Recommended
+                </span>
+              </div>
+              {/* <p className="text-gray-600">₹ 1450</p> */}
+              <span className="text-4xl font-bold text-gray-900">₹ 1450</span>
+              <span className="text-gray-500">/month</span>
             </div>
             <div className="p-4 text-center">
               <h3 className="font-semibold text-lg mb-1">Advance</h3>
-              <p className="text-gray-600">₹ 1850</p>
+              {/* <p className="text-gray-600">₹ 1850</p> */}
+              <span className="text-4xl font-bold text-gray-900">₹ 1850</span>
+              <span className="text-gray-500">/month</span>
             </div>
           </div>
 
@@ -233,7 +246,7 @@ export default function Subscription() {
               className="grid grid-cols-4 border-b last:border-b-0"
             >
               <div className="p-4 flex items-center gap-3 bg-gray-50">
-                <feature.icon className="w-5 h-5 text-gray-600" />
+                <feature.icon className="w-5 h-5 text-teal-600" />
                 <span className="font-medium">{feature.text}</span>
               </div>
               <div className="p-4 text-center border-l border-r flex items-center justify-center">
@@ -264,22 +277,28 @@ export default function Subscription() {
           <div className="grid grid-cols-4">
             <div className="p-4 bg-gray-50"></div>
             <div className="p-4 text-center border-l border-r">
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
+              <Link to="/register">
+                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                  Join Now
+                  <span>→</span>
+                </button>
+              </Link>
             </div>
             <div className="p-4 text-center border-r bg-teal-50">
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
+              <Link to="/register">
+                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                  Join Now
+                  <span>→</span>
+                </button>
+              </Link>
             </div>
             <div className="p-4 text-center">
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
+              <Link to="/register">
+                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                  Join Now
+                  <span>→</span>
+                </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -311,7 +330,7 @@ export default function Subscription() {
               {features.map((feature, index) => (
                 <div key={index} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <feature.icon className="w-4 h-4 text-gray-600" />
+                    <feature.icon className="w-4 h-4 text-teal-600" />
                     <span className="text-sm">{feature.text}</span>
                   </div>
                   <FiCheck className="w-4 h-4 text-teal-600" />

@@ -114,43 +114,43 @@ const Home = () => {
 
   const testimonials = [
     {
-      image: "/src/assets/Cafe1.webp",
+      image: "/public/Cafe1.webp",
       name: "Jokers The Club",
       promocode: "Promo Code : Workleisure10",
       location: "Malviya Nagar, Jaipur",
     },
     {
-      image: "/src/assets/Cafe2.webp",
+      image: "/public/Cafe2.webp",
       name: "Douse Cafe",
       promocode: "Promo Code : Workleisure15",
       location: "Malviya Nagar, Jaipur",
     },
     {
-      image: "/src/assets/Cafe3.webp",
+      image: "/public/Cafe3.webp",
       name: "kehwa restaurant (Bageecha & AC Rooftop)",
       promocode: "Promo Code : Workleisure10",
       location: "Bajaj Nagar, Jaipur",
     },
     {
-      image: "/src/assets/Cafe4.webp",
+      image: "/public/Cafe4.webp",
       name: "Just chill Cafe",
       promocode: "Promo Code : Workleisure20",
       location: "Sunny trade center, Mansarover, Jaipur",
     },
     {
-      image: "/src/assets/Cafe5.webp",
+      image: "/public/Cafe5.webp",
       name: "Tamsa Cafe",
       promocode: "Promo Code : Workleisure10",
       location: "Rajapark, Jaipur",
     },
     {
-      image: "/src/assets/Cafe6.webp",
+      image: "/public/Cafe6.webp",
       name: "Cheer Buddy Bar",
       promocode: "Promo Code : Workleisure15",
       location: "Shipra path, Mansarover, Jaipur",
     },
     {
-      image: "/src/assets/Cafe7.webp",
+      image: "/public/Cafe7.webp",
       name: "Cafe Ibiza",
       promocode: "Promo Code : Workleisure10",
       location: " Malviya Nagar, Jaipur",
@@ -166,58 +166,56 @@ const Home = () => {
     //     "Entertainment space packed with exciting games and immersive experiences",
     // },
     {
-      image: "/src/assets/Coworkingspace.png",
+      image: "/public/Coworkingspace.png",
       title: "Meeting Room",
       description:
         "Collaborative environment designed for productivity and networking",
     },
     {
-      image: "/src/assets/new cafe.jpg",
+      image: "/public/new cafe.jpg",
       title: "Cafe Workspace",
       description:
         "Enjoy gourmet coffee while you work in a relaxed atmosphere",
     },
     {
-      image: "/src/assets/Barr.jpg",
+      image: "/public/Barr.jpg",
       title: "Bar Workspace",
       description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+        "A creative corner for solo tasks, casual meetings, and downtime drinks",
     },
     {
-      image: "/src/assets/Live Music.jpg",
+      image: "/public/Live Music.jpg",
       title: "Live Music Workspace",
       description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+        "Energize your workflow with live tunes and a vibrant atmosphere",
     },
     {
-      image: "/src/assets/live sports bar.jpg",
+      image: "/public/live sports bar.jpg",
       title: "Live Sports Workspace",
       description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+        "A high-energy space where work and matchday excitement collide",
     },
     {
-      image: "/src/assets/natures.jpg",
+      image: "/public/Nature.png",
       title: "Nature Friendly Workspace",
-      description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+      description: "Work surrounded by greenery, fresh air, and calm energy",
     },
     {
-      image: "/src/assets/Pet1.jpg",
+      image: "/public/Pet1.png",
       title: "Pet Friendly Workspace",
       description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+        "No need to leave your buddy behind—work together, stay together",
     },
     {
-      image: "/src/assets/restaurant.jpg",
+      image: "/public/Hotel.jpg",
       title: "Hotel Workspace",
       description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+        "A private, focused space designed for deep work and comfort",
     },
     {
-      image: "/src/assets/Game-Zone2.jpg",
+      image: "/public/Game-Zone2.jpg",
       title: "Game Zone Workspace",
-      description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+      description: "Balance productivity and play in one vibrant space.",
     },
     // {
     //   image:

@@ -209,7 +209,7 @@ const Home = () => {
     },
     {
       image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/natures.jpg",
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Nature.png",
       title: "Nature Friendly Workspace",
       description: "Work surrounded by greenery, fresh air, and calm energy",
     },

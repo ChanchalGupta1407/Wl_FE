@@ -196,7 +196,7 @@ function Navbar({
         {showHome && (
           <Link
             to="/"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("home")}
           >
             HOME
@@ -205,7 +205,7 @@ function Navbar({
         {showAboutUs && (
           <a
             href="#about"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("about")}
           >
             ABOUT US
@@ -214,7 +214,7 @@ function Navbar({
         {showContactUs && (
           <Link
             to="/contact"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center"
+            className="font-Montserrat, sans-serif text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("contact")}
           >
             CONTACT US
@@ -223,7 +223,7 @@ function Navbar({
         {showPricing && (
           <Link
             to="/subscription-plans"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center uppercase"
+            className="font-Montserrat, sans-serif text-base font-medium flex items-center uppercase hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("contact")}
           >
             Subscription Plans
@@ -232,7 +232,7 @@ function Navbar({
         {showSignIn && (
           <Link
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole("entity_manager"));
               window.localStorage.setItem("role", "entity_manager");
@@ -245,7 +245,7 @@ function Navbar({
         {showSignINRP && (
           <Link
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole("referral_partner"));
               window.localStorage.setItem("role", "referral_partner");

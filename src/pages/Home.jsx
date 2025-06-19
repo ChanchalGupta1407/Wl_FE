@@ -196,18 +196,18 @@ const Home = () => {
         "A high-energy space where work and matchday excitement collide",
     },
     {
-      image: "/public/natures.jpg",
+      image: "/public/Nature.png",
       title: "Nature Friendly Workspace",
       description: "Work surrounded by greenery, fresh air, and calm energy",
     },
     {
-      image: "/public/Pet1.jpg",
+      image: "/public/Pet1.png",
       title: "Pet Friendly Workspace",
       description:
         "No need to leave your buddy behind—work together, stay together",
     },
     {
-      image: "/public/restaurant.jpg",
+      image: "/public/Hotel.jpg",
       title: "Hotel Workspace",
       description:
         "A private, focused space designed for deep work and comfort",

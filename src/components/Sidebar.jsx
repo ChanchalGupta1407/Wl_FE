@@ -89,7 +89,7 @@ const Sidebar = () => {
       path: "/entity_manager/bookings",
     },
     {
-      title: "Subscriptions",
+      title: "My Subscription",
       icon: <BiSolidSelectMultiple />,
       path: "/entity_manager/subscriptions",
     },
@@ -103,7 +103,7 @@ const Sidebar = () => {
       path: "/referral_partner/referrals",
     },
     {
-      title: "Subscriptions",
+      title: "My Subscription",
       icon: <BiSolidSelectMultiple />,
       path: "/referral_partner/subscriptions",
     },
@@ -133,7 +133,7 @@ const Sidebar = () => {
   ];
 
   const logoutMenu = [
-    { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
+    // { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
   ];
 
   return (

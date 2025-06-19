@@ -114,43 +114,50 @@ const Home = () => {
 
   const testimonials = [
     {
-      image: "/public/Cafe1.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp",
       name: "Jokers The Club",
       promocode: "Promo Code : Workleisure10",
       location: "Malviya Nagar, Jaipur",
     },
     {
-      image: "/public/Cafe2.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp",
       name: "Douse Cafe",
       promocode: "Promo Code : Workleisure15",
       location: "Malviya Nagar, Jaipur",
     },
     {
-      image: "/public/Cafe3.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp",
       name: "kehwa restaurant (Bageecha & AC Rooftop)",
       promocode: "Promo Code : Workleisure10",
       location: "Bajaj Nagar, Jaipur",
     },
     {
-      image: "/public/Cafe4.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp",
       name: "Just chill Cafe",
       promocode: "Promo Code : Workleisure20",
       location: "Sunny trade center, Mansarover, Jaipur",
     },
     {
-      image: "/public/Cafe5.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp",
       name: "Tamsa Cafe",
       promocode: "Promo Code : Workleisure10",
       location: "Rajapark, Jaipur",
     },
     {
-      image: "/public/Cafe6.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe6.webp",
       name: "Cheer Buddy Bar",
       promocode: "Promo Code : Workleisure15",
       location: "Shipra path, Mansarover, Jaipur",
     },
     {
-      image: "/public/Cafe7.webp",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe7.webp",
       name: "Cafe Ibiza",
       promocode: "Promo Code : Workleisure10",
       location: " Malviya Nagar, Jaipur",
@@ -166,54 +173,63 @@ const Home = () => {
     //     "Entertainment space packed with exciting games and immersive experiences",
     // },
     {
-      image: "/public/Coworkingspace.png",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Coworkingspace.png",
       title: "Meeting Room",
       description:
         "Collaborative environment designed for productivity and networking",
     },
     {
-      image: "/public/new cafe.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/new+cafe.jpg",
       title: "Cafe Workspace",
       description:
         "Enjoy gourmet coffee while you work in a relaxed atmosphere",
     },
     {
-      image: "/public/Barr.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Barr.jpg",
       title: "Bar Workspace",
       description:
         "A creative corner for solo tasks, casual meetings, and downtime drinks",
     },
     {
-      image: "/public/Live Music.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Live+Music.jpg",
       title: "Live Music Workspace",
       description:
         "Energize your workflow with live tunes and a vibrant atmosphere",
     },
     {
-      image: "/public/live sports bar.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/live+sports+bar.jpg",
       title: "Live Sports Workspace",
       description:
         "A high-energy space where work and matchday excitement collide",
     },
     {
-      image: "/public/Nature.png",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/natures.jpg",
       title: "Nature Friendly Workspace",
       description: "Work surrounded by greenery, fresh air, and calm energy",
     },
     {
-      image: "/public/Pet1.png",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Pet1.png",
       title: "Pet Friendly Workspace",
       description:
         "No need to leave your buddy behind—work together, stay together",
     },
     {
-      image: "/public/Hotel.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Hotel.jpg",
       title: "Hotel Workspace",
       description:
         "A private, focused space designed for deep work and comfort",
     },
     {
-      image: "/public/Game-Zone2.jpg",
+      image:
+        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Game-Zone2.jpg",
       title: "Game Zone Workspace",
       description: "Balance productivity and play in one vibrant space.",
     },

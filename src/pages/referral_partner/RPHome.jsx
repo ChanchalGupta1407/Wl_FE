@@ -40,7 +40,7 @@ const RefHome = () => {
         showSignINRP={true}
       />
 
-      <div className="sidebar-background text-white py-8 px-4 md:px-8">
+      <div className="sidebar-background text-white py-8 px-4 md:px-8 md:py-24">
         <div className="container mx-auto flex flex-col lg:flex-row items-center lg:space-x-10">
           <div className="lg:w-1/2 mt-10 lg:mt-0 flex justify-center">
             <div className="relative top-4">

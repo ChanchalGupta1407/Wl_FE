@@ -48,3 +48,6 @@
   width: 100% !important;
 }
 
+input[type=checkbox] {
+  accent-color: #0d9488;
+}

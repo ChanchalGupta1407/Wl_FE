@@ -32,6 +32,7 @@ import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/a
 import Header from "../components/Header";
 import StatsCardDashboard from "../components/StatsCardDashboard";
 import { IoPersonAddOutline } from "react-icons/io5";
+import DashboardHeader from "../components/DashboardHeader";
 
 ChartJS.register(
   CategoryScale,
@@ -152,12 +153,9 @@ function Dashboard_UI() {
 
   return (
     <>
-      {/* <Header
-        title="Welcome to Entity Dashboard"
-        sticky={false}
-        className="shadow-xl border-b-1s border-t-2 border-r-2"
-      /> */}
-      <div className="flex flex-col ">
+      <DashboardHeader  title="Welcome to Entity Dashboard" />
+    
+      <div className="flex flex-col p-4 md:p-6">
         {/* <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2"> */}
         {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">

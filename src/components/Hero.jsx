@@ -102,7 +102,7 @@ const Hero = () => {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <section className="relative py-16 px-2 md:px-10 md:py-4 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
+    <section className="relative py-16 px-2 md:px-10 md:py-24 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,219,226,0.3)_0%,_transparent_50%)]"></div>

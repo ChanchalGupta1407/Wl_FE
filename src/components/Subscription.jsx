@@ -86,16 +86,7 @@ export default function Subscription() {
     <div className="">
       {/* Main Subscription Page */}
       <div className="">
-        {/* Header */}
-        {/* <div className="flex justify-end mb-8">
-          <button
-            onClick={() => setShowUpgradeModal(true)}
-            className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
-          >
-            Upgrade Now
-            <span>→</span>
-          </button>
-        </div> */}
+  
 
         {/* Mobile Plan Selection */}
         <div className="lg:hidden space-y-4 mb-6">
@@ -277,28 +268,28 @@ export default function Subscription() {
           <div className="grid grid-cols-4">
             <div className="p-4 bg-gray-50"></div>
             <div className="p-4 text-center border-l border-r">
-              <Link to="/register">
+              {/* <Link to="/register"> */}
                 <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
                   Join Now
                   <span>→</span>
                 </button>
-              </Link>
+              {/* </Link> */}
             </div>
             <div className="p-4 text-center border-r bg-teal-50">
-              <Link to="/register">
+              {/* <Link to="/register"> */}
                 <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
                   Join Now
                   <span>→</span>
                 </button>
-              </Link>
+              {/* </Link> */}
             </div>
             <div className="p-4 text-center">
-              <Link to="/register">
+              {/* <Link to="/register"> */}
                 <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
                   Join Now
                   <span>→</span>
                 </button>
-              </Link>
+              {/* </Link> */}
             </div>
           </div>
         </div>

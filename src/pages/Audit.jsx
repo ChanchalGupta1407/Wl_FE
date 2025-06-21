@@ -9,6 +9,7 @@ import { useGetAmenityMasterDataQuery } from "../services/Entity Manager/amenity
 import { useGetSpaceMasterDataQuery } from "../services/Entity Manager/spaceTypes/apiSpaceTypes";
 import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
 import { Button } from "@mui/material";
+import DashboardHeader from "../components/DashboardHeader";
 
 const Audit = () => {
   // State to control collapse/expand
@@ -172,12 +173,9 @@ const Audit = () => {
 
   return (
     <>
-      {/* <Header
-        title="Audit"
-        zIndex={40}
-        className="shadow-xl border-b-1s border-t-2 border-r-2"
-      /> */}
-      <div className="m-0 md:m-6 bg-white p-4 md:p-6 rounded-lg shadow-lg">
+                  <DashboardHeader title="Audit" />
+
+      <div className="p-4 md:p-6">
         <SectionHeader
           title="Amenities"
           isOpen={isAmenitiesOpen}

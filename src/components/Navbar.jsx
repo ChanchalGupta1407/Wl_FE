@@ -55,7 +55,7 @@ function Navbar({
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 py-4 sticky top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
+      className={`flex justify-between items-center px-2 md:px-10 py-4 fixed w-full top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
         isScrolled ? "bg-white z-20" : "bg-white z-20"
       }`}
     >

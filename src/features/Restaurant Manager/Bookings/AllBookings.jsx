@@ -12,6 +12,7 @@ import {
 import BookingCard from "./BookingCard";
 import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
 import { ArrowLeft } from "@material-ui/icons";
+import DashboardHeader from "../../../components/DashboardHeader";
 
 const AllBookings = ({ handleSeeBookings }) => {
   const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
@@ -83,21 +84,12 @@ const AllBookings = ({ handleSeeBookings }) => {
   // }
 
   return (
-    <div className="min-h-screen pb-12">
-      <div className="bg-white p-6 rounded shadow-lg w-full animate-fade-in">
-        {/* <div
-          className="flex justify-start m-6 text-md font-semibold hover:underline cursor-pointer text-color"
-          onClick={handleSeeBookings}
-        >
-          &lt; Back
-        </div> */}
-        {/* <button
-          onClick={handleSeeBookings}
-          className="flex items-center text-restaurant-blue hover:text-restaurant-green transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4 mr-1" />
-          <span>Back</span>
-        </button> */}
+    <>
+              <DashboardHeader title="All Bookings" />
+    
+    <div className="min-h-screen">
+      <div className="bg-white  p-4 md:p-6 rounded shadow-lg w-full animate-fade-in">
+    
 
         {/* Filter Controls */}
         <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
@@ -171,6 +163,7 @@ const AllBookings = ({ handleSeeBookings }) => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

@@ -18,6 +18,7 @@ import {
   useGetSpaceMasterDataQuery 
 } from '../../../services/Entity Manager/spaceTypes/apiSpaceTypes';
 import ConfirmationModal from '../../../components/ConfirmationModal';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
@@ -135,13 +136,12 @@ const SpaceTypeManagement = () => {
   }
 
   return (
-    <div className="w-full min-h-screen">
-      {/* <Header
-        title="Space Type Management"
-        zIndex={20}
-        className="shadow-xl border-b-1 border-t-2 border-r-2"
-      /> */}
-      <div className="my-4 mx-6">
+    <>
+              <DashboardHeader title="Space Types" />
+    
+    <div className="w-full min-h-screen p-4 md:p-6">
+  
+      <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {updatedSpaceTypes &&
             updatedSpaceTypes.map((spaceType) => (
@@ -171,6 +171,7 @@ const SpaceTypeManagement = () => {
       <ToastContainer />
       
     </div>
+    </>
   );
 };
 

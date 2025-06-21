@@ -30,6 +30,7 @@ const DashboardHeader = ({ title }) => {
   };
   return (
     <div className="border-b bg-white py-4 px-6 flex justify-between items-center shadow-sm">
+    <div></div>
       <h1 className="text-2xl font-bold text-gray-800"> {title}</h1>
 
       <div className="flex items-center space-x-4">

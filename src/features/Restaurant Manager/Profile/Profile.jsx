@@ -17,6 +17,7 @@ import {
 } from "../../../services/Entity Manager/Entity/apiEntity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import Header from "../../../components/Header";
+import DashboardHeader from "../../../components/DashboardHeader";
 
 const Profile = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
@@ -284,7 +285,10 @@ const Profile = () => {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 ">
+    <>
+          <DashboardHeader  title="Profile" />
+    
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 p-4 md:p-6">
       <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
         {/* <Header
           title="Your Profile"
@@ -477,6 +481,7 @@ const Profile = () => {
 
       <ToastContainer />
     </div>
+    </>
   );
 };
 

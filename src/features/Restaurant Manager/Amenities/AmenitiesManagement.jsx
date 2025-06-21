@@ -18,6 +18,7 @@ import {
   addAmenity,
   removeAmenity,
 } from "../../../services/Entity Manager/Entity/entitySlice";
+import DashboardHeader from "../../../components/DashboardHeader";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -145,7 +146,10 @@ const AmenitiesManagement = () => {
   }
 
   return (
-    <div className="w-full h-full min-h-screen bg-gray-100">
+    <>
+          <DashboardHeader title="Amenities" />
+    
+    <div className="w-full h-full min-h-screen bg-gray-100 p-4 md:p-6">
       <div>
         {/* <Header
           title="Amenity Management"
@@ -153,7 +157,7 @@ const AmenitiesManagement = () => {
           className="shadow-xl border-b-1s border-t-2 border-r-2"
         /> */}
       </div>
-      <div className="my-4 mx-6">
+      <div>
         {entityDetails?.owner?.isNewUser && (
           <div>
           <button
@@ -200,6 +204,7 @@ const AmenitiesManagement = () => {
       </div>
       <ToastContainer />
     </div>
+    </>
   );
 };
 

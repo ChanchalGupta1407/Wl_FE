@@ -75,7 +75,7 @@ function EntityAudits() {
 
   return (
     <div className="w-full h-full min-h-screen">
-    <AdminPortalHeader title="Entity Management" />
+    <AdminPortalHeader title="Audit Management" />
     <div className="grid gap-6 p-6 ">
       <DataTable
         columns={columns}

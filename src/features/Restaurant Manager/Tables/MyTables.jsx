@@ -275,7 +275,7 @@ export function TableDemo() {
   return (
     <>
       <DashboardHeader title="My Tables" />
-      <div className="p-4 md:p-6">
+      <div className="p-6">
         {isLoading ? (
           <div className="h-screen w-full flex justify-center items-center">
             <img

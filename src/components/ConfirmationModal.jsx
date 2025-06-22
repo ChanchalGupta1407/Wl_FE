@@ -15,13 +15,11 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, text }) => {
             onClick={onConfirm}
             variant="contained"
             color="success"
-            // className="button text-white bg-primary font-semibold px-8 py-2 rounded-md "
           >
             Yes
           </Button>
           <Button
             onClick={onClose}
-            // className="button text-white bg-primary font-semibold px-8 py-2 rounded-md"
             variant="outlined"
             color="error"
           >

@@ -155,7 +155,7 @@ function Dashboard_UI() {
     <>
       <DashboardHeader  title="Welcome to Entity Dashboard" />
     
-      <div className="flex flex-col p-4 md:p-6">
+      <div className="flex flex-col p-6">
         {/* <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2"> */}
         {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">

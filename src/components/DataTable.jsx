@@ -13,7 +13,7 @@ const DataTable = ({
   return (
     <>
     <div className="w-full h-full">
-      <div className="justify-between items-center py-3 w-full h-fit">
+      <div className="justify-between items-center pb-3 w-full h-fit">
       <FilterComponent filters={filters} onApply={onApplyFilters} />
       </div>
       <div className="w-full overflow-auto rounded-lg border animate-fade-in">

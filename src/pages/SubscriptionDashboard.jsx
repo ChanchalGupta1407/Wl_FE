@@ -66,7 +66,7 @@ function SubscriptionDashboard() {
   return (
     <div>
           <DashboardHeader title="My Subscription" />
-<div className='p-4 md:p-6'>
+<div className='p-6'>
       <div className="flex justify-end mb-4 ">
         <button
           onClick={() => setShowUpgradeModal(true)}

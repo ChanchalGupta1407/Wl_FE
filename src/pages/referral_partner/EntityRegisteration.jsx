@@ -228,9 +228,6 @@ const EntityRegistration = () => {
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
-      <h2 className="text-2xl sm:text-3xl bg-white md:text-4xl font-semibold text-black text-center py-5 md:py-7 shadow-md w-full mb-6 rounded-md ">
-        Register Entity
-      </h2>
       <div className="w-full ">
         <button
           onClick={handleBack}

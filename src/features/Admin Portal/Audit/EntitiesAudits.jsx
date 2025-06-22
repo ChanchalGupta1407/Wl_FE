@@ -65,7 +65,8 @@ function EntityAudits() {
   const actions = [
     {
       icon: <VisibilityIcon />,
-      onClick: (row) => navigate(`/admin/entityAudits/${row.id}`),
+      // onClick: (row) => navigate(`/admin/entityAudits/${row.id}`),
+      onclick: (row) => navigate(`/admin/AuditDetail`),
     },
   ];
 

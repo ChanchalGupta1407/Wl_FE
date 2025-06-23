@@ -56,7 +56,6 @@ import SubscriptionLanding from "./pages/SubscriptionLanding.jsx";
 import AdminReferralManageData from "./features/Admin Portal/ReferralManage/AdminReferralManageData.jsx";
 import ReferralEntityDetail from "./features/Admin Portal/ReferralManage/ReferralEntityDetail.jsx";
 import AuditDetail from "./features/Admin Portal/Audit/AuditDetail.jsx";
-import BookingOverview from "./features/Admin Portal/Reservations/BookingOverview.jsx";
 
 const router = createBrowserRouter([
   {
@@ -214,7 +213,6 @@ const router = createBrowserRouter([
       { path: "referralManagement", element: <AdminReferralManageData /> },
       { path: "referralManagementDetail", element: <ReferralEntityDetail /> },
       { path: "AuditDetail", element: <AuditDetail /> },
-      { path: "BookingsOverview", element: <BookingOverview /> },
     ],
   },
   {

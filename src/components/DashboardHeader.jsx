@@ -58,12 +58,12 @@ const DashboardHeader = ({ title }) => {
                 >
                   <RiLockPasswordLine /> Change Password
                 </li>
-                <li
+                {/* <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => logoutClick()}
                 >
                   <LuLogOut /> Logout
-                </li>
+                </li> */}
               </ul>
             </div>
           )} </div>

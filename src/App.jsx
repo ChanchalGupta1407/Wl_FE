@@ -42,7 +42,7 @@ import ChangeProfilePassword from "./pages/ChangeProfilePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
-import RefHome from "./pages/referral_partner/RPHome"
+import RefHome from "./pages/referral_partner/RPHome";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
@@ -53,9 +53,10 @@ import Bookings from "./pages/Bookings.jsx";
 import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
 import SubscriptionDashboard from "./pages/SubscriptionDashboard.jsx";
 import SubscriptionLanding from "./pages/SubscriptionLanding.jsx";
-
-
-
+import AdminReferralManageData from "./features/Admin Portal/ReferralManage/AdminReferralManageData.jsx";
+import ReferralEntityDetail from "./features/Admin Portal/ReferralManage/ReferralEntityDetail.jsx";
+import AuditDetail from "./features/Admin Portal/Audit/AuditDetail.jsx";
+import BookingOverview from "./features/Admin Portal/Reservations/BookingOverview.jsx";
 
 const router = createBrowserRouter([
   {
@@ -130,15 +131,15 @@ const router = createBrowserRouter([
   },
   {
     path: "/privacy_policy",
-    element: <PrivacyPolicy />
+    element: <PrivacyPolicy />,
   },
   {
     path: "/terms_conditions",
-    element: <TermsConditions />
+    element: <TermsConditions />,
   },
   {
     path: "/payment_success",
-    element: <PaymentSuccess />
+    element: <PaymentSuccess />,
   },
   {
     path: "/entity_manager",
@@ -178,7 +179,7 @@ const router = createBrowserRouter([
         path: "bookings",
         element: <Bookings />,
       },
-          {
+      {
         path: "subscriptions",
         element: <SubscriptionDashboard />,
       },
@@ -194,7 +195,6 @@ const router = createBrowserRouter([
         path: "Audit",
         element: <Audit />,
       },
-
     ],
   },
 
@@ -210,7 +210,11 @@ const router = createBrowserRouter([
       { path: "entities", element: <AdminPortalEntity /> },
       { path: "masterData", element: <AdminMasterData /> },
       { path: "visitors", element: <AdminVisitors /> },
-      { path: "reservations", element: <AdminReservations /> }
+      { path: "reservations", element: <AdminReservations /> },
+      { path: "referralManagement", element: <AdminReferralManageData /> },
+      { path: "referralManagementDetail", element: <ReferralEntityDetail /> },
+      { path: "AuditDetail", element: <AuditDetail /> },
+      { path: "BookingsOverview", element: <BookingOverview /> },
     ],
   },
   {
@@ -226,7 +230,7 @@ const router = createBrowserRouter([
       { path: "subscriptions", element: <RefSubscription /> },
       { path: "wallet", element: <RefWallet /> },
     ],
-  }
+  },
 ]);
 
 export default function App() {

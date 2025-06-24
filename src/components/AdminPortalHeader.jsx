@@ -19,14 +19,13 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const { name } = currentUserDataName;
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const handleLogout = useHandleLogout();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const handleLogout = useHandleLogout();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
   };
 
-  
   const logoutClick = () => {
     setIsModalOpen(true);
   };
@@ -53,37 +52,35 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </h1>
         <div className="flex gap-3">
           <div className="relative">
-            
-             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
-          <div
-            className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
-            onClick={handleSettingsClick}
-          >
-            <FaRegUser size={20} />
-          </div>
-          </div>
+            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+              <div
+                className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
+                onClick={handleSettingsClick}
+              >
+                <FaRegUser size={20} />
+              </div>
+            </div>
             {dropdownOpen && (
               <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
                 <ul>
                   <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-4 py-2 hover:bg-gray-100 rounded-xl cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
-                <RiLockPasswordLine />    Profile
+                    <RiLockPasswordLine /> Profile
                   </li>
-                  <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                  {/* <li
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => logoutClick()}
                   >
-                   <LuLogOut />  Logout
-                  </li>
+                    <LuLogOut /> Logout
+                  </li> */}
                 </ul>
               </div>
             )}
           </div>
-          
+
           <div className="hidden md:block">
-           
             <button
               className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
               aria-label="Notifications"
@@ -99,13 +96,13 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </div>
       </div>
       <Divider />
-      
-            <ConfirmationModal
-              text={"Are you sure you want to log out?"}
-              isOpen={isModalOpen}
-              onClose={handleLogoutClose}
-              onConfirm={handleLogout}
-            />
+
+      <ConfirmationModal
+        text={"Are you sure you want to log out?"}
+        isOpen={isModalOpen}
+        onClose={handleLogoutClose}
+        onConfirm={handleLogout}
+      />
     </>
   );
 }

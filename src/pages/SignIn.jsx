@@ -7,7 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 import { SiSimplelogin } from "react-icons/si";
 import { TbDeviceMobileMessage } from "react-icons/tb";
-
+import { HiOutlineMail } from "react-icons/hi";
 import {
   loginPending,
   loginFulfilled,
@@ -17,6 +17,7 @@ import {
 } from "../services/Entity Manager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
 import { FaArrowLeft } from "react-icons/fa6";
+import { RiLockPasswordLine } from "react-icons/ri";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -134,8 +135,8 @@ const SignIn = () => {
 
       <form onSubmit={onSubmit} className="space-y-6 ">
         <motion.div className="animate-fade-in">
-          <label htmlFor="email" className="block text-m font-bold">
-            Email
+          <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
+          <HiOutlineMail />  Email
           </label>
           <input
             type="email"
@@ -148,8 +149,8 @@ const SignIn = () => {
           />
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
-          <label htmlFor="password" className="block text-m font-bold">
-            Password
+          <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
+           <RiLockPasswordLine /> Password
           </label>
           <input
             type="password"

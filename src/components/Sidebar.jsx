@@ -126,6 +126,12 @@ const Sidebar = () => {
     { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },
     { title: "Visitors", icon: <FaPeopleGroup />, path: "/admin/visitors" },
     {
+      title: "Referrals",
+      icon: <PiListStarBold />,
+      path: "/admin/referralManagement",
+    },
+
+    {
       title: "Bookings",
       icon: <IoCalendarSharp />,
       path: "/admin/Reservations",
@@ -133,12 +139,12 @@ const Sidebar = () => {
   ];
 
   const logoutMenu = [
-    // { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
+    { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
   ];
 
   return (
     <div
-      className={`bg-gradient-to-b from-emerald-600 to-emerald-700 text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`z-20 bg-gradient-to-b from-emerald-600 to-emerald-700 text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? "w-16" : "w-64"
       }`}
     >
@@ -169,7 +175,7 @@ const Sidebar = () => {
         </nav>
       </div>
 
-      <div className="p-4">
+      <div className="py-4">
         <ul>
           {logoutMenu.map((item, index) => (
             <li key={index}>
@@ -189,6 +195,7 @@ const Sidebar = () => {
 
       {isModalOpen && (
         <ConfirmationModal
+          text={"Are you sure you want to log out?"}
           isOpen={isModalOpen}
           onClose={handleLogoutClose}
           onConfirm={handleLogout}

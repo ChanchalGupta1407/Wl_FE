@@ -11,6 +11,7 @@ import "react-phone-input-2/lib/style.css";
 import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
 import { loginFulfilled } from "../services/Entity Manager/auth/authSlice";
 import { useDispatch } from "react-redux";
+import { FaPhoneSquareAlt } from "react-icons/fa";
 
 const OtpLogin = () => {
   const [phone, setPhone] = useState("");
@@ -126,8 +127,8 @@ const handleVerifyOTP = async (e) => {
       )}
       {step === 1 ? (
         <form className="space-y-6" onSubmit={e => { e.preventDefault(); handleSendOTP(phone); }}>
-          <label htmlFor="phone" className="block text-m font-bold mb-1 mt-3 text-center">
-            Phone Number
+          <label htmlFor="phone" className="flex items-center gap-1 text-m font-bold mb-1 mt-3 text-center">
+          <FaPhoneSquareAlt />  Phone Number
           </label>
           <PhoneInput
             country={"in"}

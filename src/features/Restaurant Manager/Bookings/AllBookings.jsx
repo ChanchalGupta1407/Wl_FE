@@ -88,7 +88,7 @@ const AllBookings = ({ handleSeeBookings }) => {
               <DashboardHeader title="All Bookings" />
     
     <div className="min-h-screen">
-      <div className="bg-white  p-4 md:p-6 rounded shadow-lg w-full animate-fade-in">
+      <div className="p-6 w-full animate-fade-in">
     
 
         {/* Filter Controls */}

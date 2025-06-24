@@ -6,6 +6,7 @@ import EmailPage from "../components/EmailPage";
 import "react-toastify/dist/ReactToastify.css";
 import { useSelector } from "react-redux";
 import AuthLayout from "../components/AuthLayout";
+import { HiOutlineMail } from "react-icons/hi";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -79,8 +80,8 @@ const ForgotPassword = () => {
         {!isSubmitted ? (
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
-              <label htmlFor="email" className="block text-m font-bold">
-                Email
+              <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
+              <HiOutlineMail />  Email
               </label>
               <input
                 type="email"

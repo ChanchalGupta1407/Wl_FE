@@ -6,6 +6,7 @@ import TablePagination from "../../../components/Pagination";
 import { IconButton } from "@mui/material";
 import { MdDelete, MdModeEditOutline } from "react-icons/md";
 import { LuEye } from "react-icons/lu";
+import { Link } from "react-router-dom";
 
 const AdminReservations = ({ filters, onApplyFilters }) => {
   // Dummy data
@@ -69,7 +70,7 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
     <>
       <AdminPortalHeader title="Admin Bookings " />
       <div className="w-full h-full p-6">
-        <div className="justify-between items-center py-3 w-full h-fit">
+        <div className="justify-between items-center pb-3 w-full h-fit">
           {/* <FilterComponent filters={filters} onApply={onApplyFilters} /> */}
         </div>
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
@@ -103,9 +104,12 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
                   {actions && (
                     <td className="py-4 px-6">
                       {actions.map((action, actionIndex) => (
-                        <IconButton key={actionIndex}>
-                          {action.icon}
-                        </IconButton>
+                        <Link to="/admin/BookingsOverview">
+                          {" "}
+                          <IconButton key={actionIndex}>
+                            {action.icon}
+                          </IconButton>
+                        </Link>
                       ))}
                     </td>
                   )}

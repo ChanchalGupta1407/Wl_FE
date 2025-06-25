@@ -1,13 +1,11 @@
-import { Divider, IconButton } from "@mui/material";
-import { LuBell, LuLogOut } from "react-icons/lu";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import React, { useState } from "react";
+import { Divider } from "@mui/material";
+import { LuBell } from "react-icons/lu";
+import  { useState } from "react";
 import { FaRegUser } from "react-icons/fa6";
-import UserAvatar from "./UserAvatar";
 import { useGetCurrentUserDetailsQuery } from "../services/Current User/apiCurrentUser";
 import CurrentUserProfile from "../pages/CurrentUserProfile";
 import Modal from "./Modal";
-import { RiLockPasswordLine, RiUserSettingsLine } from "react-icons/ri";
+import { RiLockPasswordLine } from "react-icons/ri";
 import useHandleLogout from "../hooks/useHandleLogout";
 import ConfirmationModal from "./ConfirmationModal";
 

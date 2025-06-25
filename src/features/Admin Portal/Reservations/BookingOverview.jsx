@@ -76,9 +76,10 @@ function BookingOverview() {
               primaryPercentage={65}
               secondaryLabel="Investments"
               secondaryPercentage={35}
-              primaryColor="#059669"
-              secondaryColor="#dcfce7"
+              primaryColor="#04865F"
+              secondaryColor="#DCFCE7"
               icon={<span>₹</span>}
+              
             />
             <DonutChart
               title="Cancel Booking"
@@ -87,8 +88,8 @@ function BookingOverview() {
               primaryPercentage={65}
               secondaryLabel="Cancel"
               secondaryPercentage={35}
-              primaryColor="#059669"
-              secondaryColor="#fce7f3"
+              primaryColor="#04865F"
+              secondaryColor="#E88686"
               icon={
           <FcCancel />
               }
@@ -129,9 +130,9 @@ function BookingOverview() {
               primaryLabel="Total Hours"
               primaryPercentage={100}
               secondaryLabel=""
-              secondaryPercentage={0}
+              secondaryPercentage={65}
               primaryColor="#059669"
-              secondaryColor="#dbeafe"
+              secondaryColor="#8884D8"
               icon={
               <FcCancel />
               }

@@ -1,10 +1,11 @@
-import { LuBell, LuLogOut } from "react-icons/lu";
+import { LuLogOut } from "react-icons/lu";
 import { RiLockPasswordLine } from "react-icons/ri";
 import { FaRegUser } from "react-icons/fa6";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "./ConfirmationModal";
 import useHandleLogout from "../hooks/useHandleLogout";
+import Notification from "./Notifications"
 
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ const DashboardHeader = ({ title }) => {
           className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
         >
-          <LuBell size={20} />
+          <Notification />
         </button>
         <div className= "relative">
         <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">

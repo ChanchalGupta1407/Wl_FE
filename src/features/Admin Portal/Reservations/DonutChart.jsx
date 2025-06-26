@@ -1,12 +1,12 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
-const DonutChart = ({ 
-  title, 
-  value, 
-  currency, 
-  primaryLabel, 
-  primaryPercentage, 
-  secondaryLabel, 
+const DonutChart = ({
+  title,
+  value,
+  currency,
+  primaryLabel,
+  primaryPercentage,
+  secondaryLabel,
   secondaryPercentage,
   primaryColor = '#059669',
   secondaryColor = '#dcfce7',
@@ -24,7 +24,7 @@ const DonutChart = ({
         <h3 className="text-lg font-semibold text-gray-700">{title}</h3>
         {icon && <div className="text-gray-400">{icon}</div>}
       </div>
-      
+
       <div className="relative h-48 flex items-center justify-center">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -32,9 +32,10 @@ const DonutChart = ({
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={60}
+              innerRadius={65}
               outerRadius={80}
               paddingAngle={0}
+              cornerRadius={50}
               dataKey="value"
               startAngle={90}
               endAngle={450}
@@ -45,7 +46,7 @@ const DonutChart = ({
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        
+
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="text-center">
             <div className="text-xs text-gray-500 mb-1">{title}</div>
@@ -62,7 +63,7 @@ const DonutChart = ({
           </div>
         </div>
       </div>
-      
+
       <div className="flex items-center justify-center space-x-6 mt-4">
         <div className="flex items-center">
           <div className={`w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: primaryColor }}></div>

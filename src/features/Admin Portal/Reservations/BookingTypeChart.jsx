@@ -2,8 +2,8 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const data = [
   { name: 'Startups', value: 40, color: '#059669' },
-  { name: 'Individual', value: 20, color: '#0ea5e9' },
-  { name: 'Teams', value: 40, color: '#eab308' }
+  { name: 'Individual', value: 20, color: '#7AC7FF' },
+  { name: 'Teams', value: 40, color: '#FEF9C3' }
 ];
 
 const RADIAN = Math.PI / 180;
@@ -11,27 +11,28 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, val
   const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
   const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  const textColor = name === 'Teams' ? 'black' : 'white';
 
   return (
     <g>
-      <text 
-        x={x} 
-        y={y} 
-        fill="white" 
-        textAnchor="middle" 
+      <text
+        x={x}
+        y={y}
+        fill={textColor}
+        textAnchor="middle"
         dominantBaseline="central"
-        fontSize="14"
+        fontSize="11"
         fontWeight="600"
       >
         {name}
       </text>
-      <text 
-        x={x} 
-        y={y + 16} 
-        fill="white" 
-        textAnchor="middle" 
+      <text
+        x={x}
+        y={y + 16}
+        fill={textColor}
+        textAnchor="middle"
         dominantBaseline="central"
-        fontSize="12"
+        fontSize="11"
         fontWeight="500"
       >
         {value}
@@ -49,8 +50,8 @@ const BookingTypeChart = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>
-      
-      <div className="h-64">
+
+      <div className="h-[13rem]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -59,7 +60,7 @@ const BookingTypeChart = () => {
               cy="50%"
               labelLine={false}
               label={renderCustomizedLabel}
-              outerRadius={80}
+              outerRadius={100}
               fill="#8884d8"
               dataKey="value"
             >

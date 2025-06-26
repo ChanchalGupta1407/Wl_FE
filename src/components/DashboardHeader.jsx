@@ -6,7 +6,11 @@ import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "./ConfirmationModal";
 import useHandleLogout from "../hooks/useHandleLogout";
 import Notification from "./Notifications"
+<<<<<<< HEAD
  
+=======
+
+>>>>>>> 2708e7ad34349a741c27e46b8c509f7f69525e3c
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -38,12 +42,21 @@ const DashboardHeader = ({ title }) => {
 <button
           className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
+<<<<<<< HEAD
 >
 <Notification />
 </button>
 <div className= "relative">
 <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
 <div
+=======
+        >
+          <Notification />
+        </button>
+        <div className= "relative">
+        <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+          <div
+>>>>>>> 2708e7ad34349a741c27e46b8c509f7f69525e3c
             className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
             onClick={handleSettingsClick}
 >

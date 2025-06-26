@@ -57,7 +57,10 @@
     "react-use": "^17.6.0",
     "recharts": "^2.13.0",
     "slick-carousel": "^1.8.1",
+<<<<<<< HEAD
     "socket.io": "^4.8.1",
+=======
+>>>>>>> 2708e7ad34349a741c27e46b8c509f7f69525e3c
     "socket.io-client": "^4.8.1",
     "styled-components": "^6.1.13",
     "toastify": "^2.0.1"
@@ -74,6 +77,6 @@
     "postcss": "^8.4.47",
     "sass": "^1.80.6",
     "tailwindcss": "^3.4.13",
-    "vite": "^5.3.4"
+    "vite": "^5.4.19"
   }
 }

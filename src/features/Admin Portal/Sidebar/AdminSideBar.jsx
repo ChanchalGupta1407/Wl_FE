@@ -52,7 +52,7 @@ const AdminSidebar = ({ open, setOpen }) => {
     },
     { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
     { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
-    { title: "Visitors", icon: <TbSpaces />, path: "/admin/visitors" },
+    { title: "Visitors", icon: <TbSpaces />, path: "/admin/referralManagement" },
     {
       title: "Bookings",
       icon: <IoCalendarSharp />,

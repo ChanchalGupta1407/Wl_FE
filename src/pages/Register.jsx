@@ -15,7 +15,12 @@ import {
   loadAuthFromStorage,
 } from "../services/Entity Manager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
-
+import { PiAddressBook } from "react-icons/pi";
+import { RiLockPasswordLine } from "react-icons/ri";
+import { HiOutlineMail } from "react-icons/hi";
+import { LuContact } from "react-icons/lu";
+import { FiUser } from "react-icons/fi";
+import { MdOutlinePermIdentity } from "react-icons/md";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -217,15 +222,15 @@ const Register = () => {
           <p className="text-lg font-semibold text-gray-700 mb-4">Thank you for registering!</p>
           <p className="text-md text-gray-600">A verification link has been sent to your email address: <strong>{formData.email}</strong>. Please click on the link to activate your account.</p>
           <p className="mt-4 text-md text-gray-600">If you don't see the email, please check your spam folder.</p>
-          <Link to="/signin" className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200">
+          <Link to="/signin" className="mt-6  button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200">
             Go to Sign In
           </Link>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-m font-bold">
-              User Name
+            <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
+             <FiUser /> User Name
             </label>
             <input
               type="text"
@@ -239,8 +244,8 @@ const Register = () => {
           </div>
           <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
           <div className="w-full">
-            <label htmlFor="email" className="block text-m font-bold">
-              Email
+            <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
+               <HiOutlineMail />  Email
             </label>
             <input
               type="email"
@@ -257,8 +262,8 @@ const Register = () => {
             )}
           </div>
           <div className="w-full">
-            <label htmlFor="contactNo" className="block text-m font-bold">
-              Contact No.
+            <label htmlFor="contactNo" className="flex items-center gap-1 text-m font-bold">
+           <LuContact />  Contact No.
             </label>
 
             <input
@@ -280,8 +285,8 @@ const Register = () => {
           </div>
           </div>
           <div>
-            <label htmlFor="password" className="block text-m font-bold">
-              Password
+            <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
+             <RiLockPasswordLine /> Password
             </label>
             <input
               type="password"
@@ -304,9 +309,9 @@ const Register = () => {
               <div>
                 <label
                   htmlFor="entity_name"
-                  className="block text-m font-bold"
+                  className="flex items-center gap-1 text-m font-bold"
                 >
-                  Entity Name
+                <MdOutlinePermIdentity />  Entity Name
                 </label>
                 <input
                   type="text"
@@ -319,8 +324,8 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="address" className="block text-m font-bold">
-                  Address
+                <label htmlFor="address" className="flex items-center gap-1 text-m font-bold">
+                <PiAddressBook />  Address
                 </label>
                 <input
                   type="text"

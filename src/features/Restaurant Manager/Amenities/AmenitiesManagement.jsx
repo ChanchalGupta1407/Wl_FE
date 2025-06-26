@@ -149,7 +149,7 @@ const AmenitiesManagement = () => {
     <>
           <DashboardHeader title="Amenities" />
     
-    <div className="w-full h-full min-h-screen bg-gray-100 p-4 md:p-6">
+    <div className="w-full h-full min-h-screen bg-gray-100 p-6">
       <div>
         {/* <Header
           title="Amenity Management"

@@ -82,12 +82,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
                   >
                     <RiLockPasswordLine /> Profile
                   </li>
-                  <li
+                  {/* <li
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => logoutClick()}
                   >
                     <LuLogOut /> Logout
-                  </li>
+                  </li> */}
                 </ul>
               </div>
             )}
@@ -106,12 +106,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
         </div>
       </div>
       <Divider />
-          <ConfirmationModal
-                    text={"Are you sure you want to log out?"}
-                    isOpen={isModalOpen}
-                    onClose={handleLogoutClose}
-                    onConfirm={handleLogout}
-                  />
+      <ConfirmationModal
+        text={"Are you sure you want to log out?"}
+        isOpen={isModalOpen}
+        onClose={handleLogoutClose}
+        onConfirm={handleLogout}
+      />
     </>
   );
 }

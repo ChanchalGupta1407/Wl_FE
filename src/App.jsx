@@ -57,6 +57,7 @@ import AdminReferralManageData from "./features/Admin Portal/ReferralManage/Admi
 import ReferralEntityDetail from "./features/Admin Portal/ReferralManage/ReferralEntityDetail.jsx";
 import AuditDetail from "./features/Admin Portal/Audit/AuditDetail.jsx";
 import BookingOverview from "./features/Admin Portal/Reservations/BookingOverview.jsx";
+import Feedback from "./pages/Feedback.jsx";
 
 const router = createBrowserRouter([
   {
@@ -194,6 +195,10 @@ const router = createBrowserRouter([
       {
         path: "Audit",
         element: <Audit />,
+      },
+      {
+        path: "feedbacks",
+        element: <Feedback />,
       },
     ],
   },

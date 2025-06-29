@@ -2,21 +2,33 @@ import React from "react";
 import Navbar from "../components/Navbar";
 import { LuMail, LuMapPin, LuPhone } from "react-icons/lu";
 import Footer from "../components/Footer";
+import { FaMapPin, FaPhone } from "react-icons/fa6";
+import { FiMail } from "react-icons/fi";
 
 const ContactUs = () => {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-30">
       <Navbar />
-
-      <section className="py-16 px-4 md:py-24">
+      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white pb-8 pt-24 md:pt-20 mt-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-3xl md:text-4xl font-bold mb-2">Get in Touch</h1>
+            <p className="text-md md:text-xl text-emerald-100">
+              We'd love to hear from you. Send us a message and we'll respond as
+              soon as possible.
+            </p>
+          </div>
+        </div>
+      </div>
+      <section className="py-10 px-4">
         <div className="container mx-auto max-w-6xl">
           {/* <h1 className="text-4xl md:text-5xl font-bold text-teal-600 text-center mb-16">
             CONTACT US
           </h1> */}
 
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold mb-6">Get in Touch</h2>
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-emerald-100">
+              <h2 className="text-2xl font-bold mb-6">Send us a Message</h2>
 
               <form className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
@@ -97,41 +109,67 @@ const ContactUs = () => {
             </div>
 
             <div className="flex flex-col justify-between gap-8">
-              <div className="bg-white rounded-xl shadow-lg p-8">
-                <h2 className="text-2xl font-bold mb-6">Contact Information</h2>
+              <div className="bg-white rounded-xl shadow-lg p-6 border border-emerald-100">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                  Contact Information
+                </h2>
 
-                <div className="space-y-4">
-                  <div className="flex items-start">
-                    <LuMapPin className="h-6 w-6 text-teal-600 mr-4 mt-1" />
-                    <p className="text-gray-700">
-                      Bhamashah Techno Hub, Sansthan Path,
-                      <br />
-                      Jhalana Gram, Malviya Nagar,
-                      <br />
-                      Jaipur, Rajasthan 302017
-                    </p>
+                <div className="space-y-6">
+                  {/* Address */}
+                  <div className="flex items-start gap-4">
+                    <div className="bg-emerald-100 p-3 rounded-lg">
+                      <FaMapPin className="text-emerald-600" size={24} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800 mb-1">
+                        Address
+                      </h3>
+                      <p className="text-gray-600 leading-relaxed">
+                        Bhamashah Techno Hub, Sansthan Path,
+                        <br />
+                        Jhalana Gram, Malviya Nagar,
+                        <br />
+                        Jaipur, Rajasthan 302017
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center">
-                    <LuPhone className="h-6 w-6 text-teal-600 mr-4" />
-                    <a href="tel:+917877537410" className="text-gray-700">+91 7877537410</a>
+                  {/* Phone */}
+                  <div className="flex items-start gap-4">
+                    <div className="bg-emerald-100 p-3 rounded-lg">
+                      <FaPhone className="text-emerald-600" size={24} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800 mb-1">
+                        Phone
+                      </h3>
+                      <p className="text-gray-600">+91 7877537410</p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center">
-                    <LuMail className="h-6 w-6 text-teal-600 mr-4" />
-                    <a href="mailto:info@workleisure.in" className="text-gray-700">info@workleisure.in</a>
+                  {/* Email */}
+                  <div className="flex items-start gap-4">
+                    <div className="bg-emerald-100 p-3 rounded-lg">
+                      <FiMail className="text-emerald-600" size={24} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800 mb-1">
+                        Email
+                      </h3>
+                      <p className="text-gray-600">info@workleisure.in</p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-lg p-4 flex-grow">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.122731571858!2d75.81574347548037!3d26.867841476673956!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db7b51669dee9%3A0x3708a6ae96453829!2sBhamashah%20Techno%20Hub!5e0!3m2!1sen!2sin!4v1743888858130!5m2!1sen!2sin"
+              <div className="bg-white rounded-xl shadow-lg p-4 flex-grow border border-emerald-100">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.122731571858!2d75.81574347548037!3d26.867841476673956!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db7b51669dee9%3A0x3708a6ae96453829!2sBhamashah%20Techno%20Hub!5e0!3m2!1sen!2sin!4v1743888858130!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                  ></iframe>
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
               </div>
             </div>
           </div>

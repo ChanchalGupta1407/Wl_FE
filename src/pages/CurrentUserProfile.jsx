@@ -7,6 +7,9 @@ import {
   useUpdateCurrentUserDetailsMutation,
 } from "../services/Current User/apiCurrentUser";
 import { addCurrentUser } from "../services/Current User/currentUserSlice";
+import { FaPhone, FaUser } from "react-icons/fa6";
+import { LuMail } from "react-icons/lu";
+
 
 const CurrentUserProfile = () => {
   const userStoreData = useSelector(
@@ -19,7 +22,11 @@ const CurrentUserProfile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
+  const {
+    data: fetchedUserData,
+    isLoading,
+    refetch,
+  } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
     if (!userStoreData || !window.localStorage.getItem("auth")) {
@@ -138,25 +145,25 @@ const CurrentUserProfile = () => {
 
   return (
     <>
-      <div className="w-full max-w-6xl flex md:flex-row">
-        {/* Left Side: Image */}
-        <div className="w-full md:w-1/3 p-4 flex justify-center items-center">
-          <img
-            src="./../../../public/profile.jpg" // replace with your image URL
-            alt="Profile"
-            className="w-full h-auto object-cover rounded-lg max-h-96"
-          />
-        </div>
-
+      <div className="w-full flex md:flex-row">
         {/* Right Side: Form */}
-        <div className="w-full md:w-2/3 p-6 md:p-8">
-          <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
-            Your Profile
-          </h2>
+        <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden">
+          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-4 text-white">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                <FaUser size={24} />
+              </div>
+              <h2 className="text-2xl font-bold mb-1">Your Profile</h2>
+              <p className="text-emerald-100 text-sm">
+                Manage your account information
+              </p>
+            </div>
+          </div>
 
-          <form onSubmit={handleNextClick} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-600">
+          <form onSubmit={handleNextClick} className="px-6 py-8 space-y-6">
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <FaUser size={16} className="text-emerald-600" />
                 Name
               </label>
               <input
@@ -165,11 +172,12 @@ const CurrentUserProfile = () => {
                 value={userData.name}
                 onChange={handleNameChange}
                 required
-                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+                className="w-full px-4 py-3 bg-[#f9fafb] border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-50 disabled:text-gray-600 text-gray-800 placeholder-gray-400"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-600">
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <LuMail size={16} className="text-emerald-600" />
                 Email
               </label>
               <input
@@ -179,19 +187,21 @@ const CurrentUserProfile = () => {
                 onChange={handleEmailChange}
                 onBlur={validateEmail}
                 required
-                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+                className="w-full px-4 py-3 bg-[#f9fafb] border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-50 disabled:text-gray-600 text-gray-800 placeholder-gray-400"
               />
               {userData.emailError && (
                 <p
-                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                    }`}
+                  className={`text-red-500 text-sm font-semibold mt-1 ${
+                    errorVibrate ? "animate-vibrate" : ""
+                  }`}
                 >
                   {userData.emailError}
                 </p>
               )}
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-600">
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <FaPhone size={16} className="text-emerald-600" />
                 Contact No.
               </label>
               <input
@@ -201,23 +211,24 @@ const CurrentUserProfile = () => {
                 onChange={handleContactChange}
                 onBlur={validatePhoneNumber}
                 required
-                className="mt-2 block w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+                placeholder="Enter 10 digit mobile number"
+                className="w-full px-4 py-3 bg-[#f9fafb] border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-50 disabled:text-gray-600 text-gray-800 placeholder-gray-400"
               />
               {userData.contactError && (
                 <p
-                  className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                    }`}
+                  className={`text-red-500 text-sm font-semibold mt-1 ${
+                    errorVibrate ? "animate-vibrate" : ""
+                  }`}
                 >
                   {userData.contactError}
                 </p>
               )}
             </div>
-            <div className="flex md:justify-end justify-center ">
+            <div className="w-full">
               <SaveAndNextButton
                 label="Save"
                 navigationHandler={""}
                 type="submit"
-                className="w-full sm:w-auto bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
               />
             </div>
           </form>
@@ -227,6 +238,10 @@ const CurrentUserProfile = () => {
               Your changes have been updated!
             </div>
           )}
+             {/* Decorative Elements */}
+        <div className="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-16 -translate-y-16" />
+        <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-12 translate-y-12" />
+     
         </div>
       </div>
     </>

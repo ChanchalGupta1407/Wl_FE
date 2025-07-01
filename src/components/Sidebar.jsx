@@ -21,6 +21,7 @@ import { GrDocumentVerified } from "react-icons/gr";
 import { SiTablecheck } from "react-icons/si";
 import { PiListStarBold } from "react-icons/pi";
 import { AiOutlineAudit } from "react-icons/ai";
+import { VscFeedback } from "react-icons/vsc";
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
@@ -92,6 +93,11 @@ const Sidebar = () => {
       title: "My Subscription",
       icon: <BiSolidSelectMultiple />,
       path: "/entity_manager/subscriptions",
+    },
+    {
+      title: "Feedbacks",
+      icon: <VscFeedback />,
+      path: "/entity_manager/feedbacks",
     },
   ];
 

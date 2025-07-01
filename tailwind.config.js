@@ -26,6 +26,9 @@ export default {
       animation: {
         "spin-y": "spinX 2s linear infinite",
         vibrate: "vibrate 0.3s ease-in-out 2",
+        'fade-in': 'fadeIn 0.3s ease-out',
+        'scale-in': 'scaleIn 0.3s ease-out',
+        'fade-in-up': 'fadeInUp 0.4s ease-out',
       },
       keyframes: {
         spinX: {
@@ -37,19 +40,18 @@ export default {
           "25%": { transform: "translateX(-10px)" },
           "75%": { transform: "translateX(10px)" },
         },
-      },
-      boxShadow: {
-        "neon-blue":
-          "0 0 10px #20d2f4, 0 0 20px #20d2f4, 0 0 30px #20d2f4, 0 0 40px #20d2f4",
-      },
-      zIndex: {
-        "-1": "-1",
-      },
-      backgroundImage: {
-        // Define a gradient using your custom color
-        "custom-gradient": "linear-gradient(to left, #20B08E, #1F3F2D)", // Adjust the second color as needed
-      },
-      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' }
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.95)' },
+          '100%': { opacity: '1', transform: 'scale(1)' }
+        },
+        fadeInUp: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' }
+        },
         'accordion-down': {
           from: { height: '0' },
           to: { height: 'var(--radix-accordion-content-height)' }
@@ -72,7 +74,18 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'pulse-scale': 'pulse-scale 2s infinite',
         'fade-in-up': 'fade-in-up 0.6s ease-out'
-      }
+      },
+      boxShadow: {
+        "neon-blue":
+          "0 0 10px #20d2f4, 0 0 20px #20d2f4, 0 0 30px #20d2f4, 0 0 40px #20d2f4",
+      },
+      zIndex: {
+        "-1": "-1",
+      },
+      backgroundImage: {
+        // Define a gradient using your custom color
+        "custom-gradient": "linear-gradient(to left, #20B08E, #1F3F2D)", // Adjust the second color as needed
+      },
     },
   },
   plugins: [

@@ -49,6 +49,7 @@ import WhatWeDo from "../components/WhatWeDo";
 import AboutUsSection from "../components/AboutUsSection";
 import FAQ from "../components/FAQ";
 import CTA from "../components/CTA";
+import { AnimatedTestimonials } from "../components/animated-testimonials";
 
 const Home = () => {
   const dispatch = useDispatch();
@@ -162,6 +163,40 @@ const Home = () => {
       promocode: "Promo Code : Workleisure10",
       location: " Malviya Nagar, Jaipur",
     },
+  ];
+
+  // Animated testimonials data with quotes and designations
+  const animatedTestimonials = [
+    {
+      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp",
+      name: "Jokers The Club",
+      designation: "Malviya Nagar, Jaipur",
+      quote: "WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them."
+    },
+    {
+      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp",
+      name: "Douse Cafe",
+      designation: "Malviya Nagar, Jaipur",
+      quote: "The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours."
+    },
+    {
+      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp",
+      name: "Kehwa Restaurant",
+      designation: "Bajaj Nagar, Jaipur",
+      quote: "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management."
+    },
+    {
+      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp",
+      name: "Just Chill Cafe",
+      designation: "Sunny Trade Center, Mansarover",
+      quote: "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us."
+    },
+    {
+      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp",
+      name: "Tamsa Cafe",
+      designation: "Rajapark, Jaipur",
+      quote: "The integration was seamless and the support team is always there to help. Highly recommended for any venue owner."
+    }
   ];
 
   const workspaceImages = [
@@ -527,27 +562,24 @@ const Home = () => {
           </div>
         </div>
       </section>
+        {/* Animated Testimonials Section */}
+      <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
+        <div className="container mx-auto">
+          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+            What Our Partners Say
+          </h2>
+          <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
+          <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
+        </div>
+      </section>
       {/* ==FAQ======== */}
 
       <div>
         <FAQ />
       </div>
 
-      {/* <div id="about" className="mt-2">
-        <AboutUs />
-      </div>
-      <div id="Offering" className="mt-2">
-        <Process />
-      </div>
-      <div id="Partners" className="mt-2">
-        <Partners />
-      </div>
-      <div id="Partners" className="mt-2">
-        <Offering />
-      </div>
-      <div id="Partners" className="mt-2">
-        <BrandPartner />
-      </div> */}
+    
+
       {/* Call To Action */}
       <section className="py-16 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white">
         {/* <div className="container mx-auto text-center fade-in">

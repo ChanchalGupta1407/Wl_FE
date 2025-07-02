@@ -21,6 +21,7 @@ import { HiOutlineMail } from "react-icons/hi";
 import { LuContact } from "react-icons/lu";
 import { FiUser } from "react-icons/fi";
 import { MdOutlinePermIdentity } from "react-icons/md";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -33,6 +34,7 @@ const Register = () => {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showVerificationMessage, setShowVerificationMessage] = useState(false); // New state
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -288,18 +290,29 @@ const Register = () => {
             <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
              <RiLockPasswordLine /> Password
             </label>
-            <input
-              type="password"
-              placeholder="Password"
-              name="password"
-              value={formData.password}
-              onChange={handlePasswordChange}
-              className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                : "border-gray-300 focus:ring-2 focus:ring-teal-500"
-                }`}
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                name="password"
+                value={formData.password}
+                onChange={handlePasswordChange}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                  ? "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                  : "border-gray-300 focus:ring-2 focus:ring-teal-500"
+                  } pr-10`}
+                required
+              />
+              <span
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
+                onClick={() => setShowPassword((prev) => !prev)}
+                tabIndex={0}
+                role="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+              </span>
+            </div>
             {passwordError && (
               <p className="text-red-500 text-sm mt-2">{passwordError}</p>
             )}
@@ -344,7 +357,7 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button text-white bg-primary hover:bg-teal-600 py-2 rounded-lg text-lg font-semibold transition duration-200"
             disabled={!isFormValid || isLoading} // Disable if form is invalid or loading
           >
             {isLoading ? "Registering..." : "Register"}
@@ -354,7 +367,7 @@ const Register = () => {
         <div className="mt-6 text-center text-m font-semibold">
           Already have an account?{" "}
           <span
-            className="text-color hover:underline cursor-pointer "
+            className="text-primary hover:underline cursor-pointer "
             onClick={() => navigate("/signin")}
           >
             Sign In

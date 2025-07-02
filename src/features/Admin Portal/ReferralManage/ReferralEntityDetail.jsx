@@ -15,6 +15,8 @@ import AdminPortalHeader from "../../../components/AdminPortalHeader";
 const ReferralEntityDetail = () => {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedSpaces, setSelectedSpaces] = useState([]);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   const toggleAmenity = (amenity) => {
     setSelectedAmenities((prev) =>
@@ -28,6 +30,22 @@ const ReferralEntityDetail = () => {
     setSelectedSpaces((prev) =>
       prev.includes(space) ? prev.filter((s) => s !== space) : [...prev, space]
     );
+  };
+
+  const handleReject = () => {
+    setShowRejectModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowRejectModal(false);
+    setRejectReason("");
+  };
+
+  const handleSubmitReject = (e) => {
+    e.preventDefault();
+    // Handle the reject reason here (e.g., send to API)
+    setShowRejectModal(false);
+    setRejectReason("");
   };
 
   return (
@@ -181,13 +199,45 @@ const ReferralEntityDetail = () => {
 
         {/* Action Buttons */}
         <div className="flex gap-4 justify-end items-center mt-8">
-          <button className="px-4 py-2 font-semibold text-[#EA0E42] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]">
+          <button
+            className="px-4 py-2 font-semibold text-[#EA0E42] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]"
+            onClick={handleReject}
+          >
             Reject
           </button>
           <button className="px-4 py-2 font-semibold text-[#047857] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]">
             Approved
           </button>
         </div>
+        {/* Reject Reason Modal */}
+        {showRejectModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
+            <div
+              className="absolute inset-0 bg-[#1211126e]"
+              onClick={handleCloseModal}
+            />
+            <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
+              <form onSubmit={handleSubmitReject}>
+                <label className="block text-gray-600 mb-2">Reason / Comment</label>
+                <textarea
+                  className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  placeholder="write your reason/comment here"
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  required
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                  >
+                    Submit
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

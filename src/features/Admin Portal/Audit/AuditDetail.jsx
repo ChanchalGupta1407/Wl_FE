@@ -18,6 +18,8 @@ import { CiMail } from "react-icons/ci";
 
 function AuditDetail() {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   const toggleAmenity = (amenity) => {
     setSelectedAmenities((prev) =>
@@ -25,6 +27,22 @@ function AuditDetail() {
         ? prev.filter((a) => a !== amenity)
         : [...prev, amenity]
     );
+  };
+
+  const handleReject = () => {
+    setShowRejectModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowRejectModal(false);
+    setRejectReason("");
+  };
+
+  const handleSubmitReject = (e) => {
+    e.preventDefault();
+    // Handle the reject reason here (e.g., send to API)
+    setShowRejectModal(false);
+    setRejectReason("");
   };
 
   const amenities = [
@@ -154,7 +172,7 @@ function AuditDetail() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-6">
                   Amenities
                 </h2>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {amenities.map((amenity) => {
                     const IconComponent = amenity.icon;
                     const isSelected = selectedAmenities.includes(amenity.name);
@@ -165,7 +183,7 @@ function AuditDetail() {
                         onClick={() => toggleAmenity(amenity.name)}
                         className={`group cursor-pointer rounded-xl border-2 transition-all duration-200 ${
                           isSelected
-                            ? "border-blue-500 bg-blue-50"
+                            ? "border-teal-500 bg-teal-50"
                             : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-md"
                         }`}
                       >
@@ -178,7 +196,7 @@ function AuditDetail() {
                             />
                             <div
                               className={`absolute top-3 left-3 p-2 rounded-lg ${
-                                isSelected ? "bg-blue-600" : "bg-white"
+                                isSelected ? "bg-teal-600" : "bg-white"
                               }`}
                             >
                               <IconComponent
@@ -190,14 +208,14 @@ function AuditDetail() {
                           </div>
                           <h3
                             className={`font-semibold mb-1 ${
-                              isSelected ? "text-blue-900" : "text-gray-900"
+                              isSelected ? "text-teal-900" : "text-gray-900"
                             }`}
                           >
                             {amenity.name}
                           </h3>
                           <p
                             className={`text-sm ${
-                              isSelected ? "text-blue-700" : "text-gray-600"
+                              isSelected ? "text-teal-700" : "text-gray-600"
                             }`}
                           >
                             {amenity.description}
@@ -214,7 +232,7 @@ function AuditDetail() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-6">
                   Space Types
                 </h2>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {spaceTypes.map((space) => {
                     const IconComponent = space.icon;
 
@@ -248,16 +266,50 @@ function AuditDetail() {
               </div>
 
               {/* Action Buttons */}
-                <div className="flex gap-4 justify-end items-center">
-                  <button className="px-4 py-2 font-semibold text-[#EA0E42] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]">
-                    Reject
-                  </button>
-                  <button className="px-4 py-2 font-semibold text-[#047857] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]">
-                    Approved
-                  </button>
-                </div>
-               
+              <div className="flex gap-4 justify-end items-center">
+                <button
+                  className="px-4 py-2 font-semibold text-[#EA0E42] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]"
+                  onClick={handleReject}
+                >
+                  Reject
+                </button>
+                <button className="px-4 py-2 font-semibold text-[#047857] border-2 border-gray-200 bg-white hover:border-gray-300 rounded-[5px]">
+                  Approved
+                </button>
+              </div>
+
             </div>
+            
+              {/* Reject Reason Modal */}
+              {showRejectModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
+                  <div
+                    className="absolute inset-0 bg-[#1211126e]"
+                    onClick={handleCloseModal}
+                  />
+                  <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
+                    <form onSubmit={handleSubmitReject}>
+                      <label className="block text-gray-600 mb-2">Reason / Comment</label>
+                      <textarea
+                        className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        placeholder="write your reason/comment here"
+                        value={rejectReason}
+                        onChange={(e) => setRejectReason(e.target.value)}
+                        required
+                      />
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                        >
+                          Submit
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
+
           </div>
         </div>
       </div>

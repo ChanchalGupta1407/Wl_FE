@@ -1,40 +1,20 @@
 import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import DataTable from "../../../components/DataTable";
+import { adminReferralData } from "../../../../public/dummydata";
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
 
-  // Dummy data for testing
-  const userManagementData = [
-    {
-      id: 1,
-      name: "John Doe",
-      location: "Jaipur",
-      emailname: "Amit@123gmail",
-      referredbyname: "referral_partner",
-      status: "active",
-    },
-    {
-      id: 2,
-      name: "Priya Mehta",
-      location: "Pune",
-      emailname: "Ravi@123gmail",
-      referredbyname: "entity_manager",
-      status: "reject",
-    },
-    {
-      id: 3,
-      name: "Rohan Kumar",
-      location: "Delhi",
-      emailname: "rohan@abc.com",
-      referredbyname: "referral_partner",
-      status: "pending",
-    },
-  ];
+  const paginatedData = adminReferralData.slice(
+    (page - 1) * itemsPerPage,
+    page * itemsPerPage
+  );
 
   // Table columns
   const columns = [
@@ -118,8 +98,9 @@ function AdminReferralManageData() {
   ];
 
   const statusOptions = [
-    { value: "Blocked", label: "Blocked" },
-    { value: "Unblock", label: "Unblock" },
+    { value: "active", label: "Active" },
+    { value: "pending", label: "Pending" },
+    { value: "reject", label: "Rejected" },
   ];
 
   const filters = [
@@ -160,10 +141,14 @@ function AdminReferralManageData() {
       <div className="grid gap-6 p-6 w-full h-full">
         <DataTable
           columns={columns}
-          data={userManagementData}
+          data={paginatedData}
           keyField="id"
           filters={filters}
           onApplyFilters={handleApply}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={adminReferralData.length}
+          onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
     </div>

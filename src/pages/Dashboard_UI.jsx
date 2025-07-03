@@ -153,8 +153,8 @@ function Dashboard_UI() {
 
   return (
     <>
-      <DashboardHeader  title="Welcome to Entity Dashboard" />
-    
+      <DashboardHeader title="Welcome to Entity Dashboard" />
+
       <div className="flex flex-col p-6">
         {/* <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2"> */}
         {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -280,8 +280,7 @@ function Dashboard_UI() {
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           /> */}
 
-
-           <StatsCardDashboard
+          <StatsCardDashboard
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -300,7 +299,7 @@ function Dashboard_UI() {
               </svg>
             }
             title="Occupied Tables"
-            value= "0"
+            value="0"
             trend="up"
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
           />
@@ -328,10 +327,8 @@ function Dashboard_UI() {
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           />
-             <StatsCardDashboard
-            icon={
-          <IoPersonAddOutline className="text-yellow-800"/>
-            }
+          <StatsCardDashboard
+            icon={<IoPersonAddOutline className="text-yellow-800" />}
             title="Total Customers Visited"
             value="30"
             trend="down"

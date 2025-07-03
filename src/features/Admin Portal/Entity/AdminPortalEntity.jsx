@@ -3,6 +3,7 @@ import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useGetEntityQuery } from "../../../services/AdminPortal/Entity/apiAdminEntity";
 import DataTable from "../../../components/DataTable";
 import Loading from "../../../components/Loading";
+import { mockEntityStatusData } from "../../../../public/dummydata";
 
 function AdminPortalEntity() {
   const [fromDate, setFromDate] = useState(null);
@@ -10,21 +11,44 @@ function AdminPortalEntity() {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
   const { data: entityData, isLoading } = useGetEntityQuery();
-  const entityStatusData = entityData && entityData.data ? entityData.data : [];
-  if(isLoading) return <Loading/>
+  const entityStatusData =
+    entityData && entityData.data && entityData.data.length > 0
+      ? entityData.data
+      : mockEntityStatusData;
+
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const paginatedData = entityStatusData.slice(
+    (page - 1) * itemsPerPage,
+    page * itemsPerPage
+  );
+
+  if (isLoading) return <Loading />;
   const columns = [
     { label: "Name", field: "name" },
     { label: "Email", field: "email" },
     { label: "Contact NO.", field: "contact_no" },
     { label: "Location", field: "address" },
-    { label: "Submitted At", field: "Submitted_at",
-      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
-     },
+    {
+      label: "Submitted At",
+      field: "Submitted_at",
+      render: (value) =>
+        new Intl.DateTimeFormat("en-US", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        }).format(new Date(value)),
+    },
     {
       label: "Status",
       field: "status",
       render: (status) => (
-        <span className={`font-bold ${status === "Accepted" ?  "text-green-600" : "text-red-600"}`}>
+        <span
+          className={`font-bold ${
+            status === "Accepted" ? "text-green-600" : "text-red-600"
+          }`}
+        >
           {status}
         </span>
       ),
@@ -69,16 +93,20 @@ function AdminPortalEntity() {
 
   return (
     <div className="w-full h-full min-h-screen">
-    <AdminPortalHeader title="Entity Management" />
-    <div className="grid gap-6 p-6">
-      <DataTable
-        columns={columns}
-        data={entityStatusData}
-        keyField="id"
-        filters={filters}
-        onApplyFilters={handleApply}
-      />
-    </div>
+      <AdminPortalHeader title="Entity Management" />
+      <div className="grid gap-6 p-6">
+        <DataTable
+          columns={columns}
+          data={paginatedData}
+          keyField="id"
+          filters={filters}
+          onApplyFilters={handleApply}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={entityStatusData.length}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
+      </div>
     </div>
   );
 }

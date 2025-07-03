@@ -344,7 +344,7 @@ export const notifications = [
 ];
 
 //  export const Feedback = [
- 
+
 //     {
 //       photo: "https://randomuser.meportraits/men/1.jpg",
 //       name: "John Doe",
@@ -475,7 +475,6 @@ export const notifications = [
 //     },
 //   ];
 
-
 export const ratingDropdownOptions = [
   { value: 1, label: "1 Star" },
   { value: 2, label: "2 Stars" },
@@ -491,4 +490,146 @@ export const personDropdownOptions = [
   { value: "john_doe", label: "John Doe" },
   { value: "jane_smith", label: "Jane Smith" },
   { value: "mike_jones", label: "Mike Jones" },
+];
+export const mockReferralData = [
+  {
+    entity_id: 1,
+    serialNo: 1,
+    name: "John Doe Pvt Ltd",
+    referredOn: "2024-06-10",
+    audit_status: "Accepted",
+  },
+  {
+    entity_id: 2,
+    serialNo: 2,
+    name: "Acme Corp",
+    referredOn: "2024-06-15",
+    audit_status: "Pending",
+  },
+  {
+    entity_id: 3,
+    serialNo: 3,
+    name: "Tech Solutions",
+    referredOn: "2024-06-20",
+    audit_status: "Rejected",
+  },
+];
+export const mockEntityAuditData = [
+  {
+    id: 1,
+    name: "Acme Corp",
+    email: "contact@acme.com",
+    contact_no: "9876543210",
+    address: "New York, USA",
+    Submitted_at: "2024-06-15",
+  },
+  {
+    id: 2,
+    name: "Globex Inc",
+    email: "info@globex.com",
+    contact_no: "9123456780",
+    address: "London, UK",
+    Submitted_at: "2024-06-18",
+  },
+  {
+    id: 3,
+    name: "Stark Enterprises",
+    email: "tony@stark.com",
+    contact_no: "9000000001",
+    address: "Los Angeles, USA",
+    Submitted_at: "2024-06-20",
+  },
+];
+export const mockEntityStatusData = [
+  {
+    id: 1,
+    name: "Future Tech Pvt Ltd",
+    email: "info@futuretech.com",
+    contact_no: "9876543210",
+    address: "Hyderabad, India",
+    Submitted_at: "2024-06-12",
+    status: "Accepted",
+  },
+  {
+    id: 2,
+    name: "Bright Minds Co.",
+    email: "contact@brightminds.co",
+    contact_no: "9123456789",
+    address: "Pune, India",
+    Submitted_at: "2024-06-15",
+    status: "Rejected",
+  },
+  {
+    id: 3,
+    name: "Green Innovations",
+    email: "green@innovate.com",
+    contact_no: "9988776655",
+    address: "Bangalore, India",
+    Submitted_at: "2024-06-20",
+    status: "Accepted",
+  },
+];
+export const adminReferralData = [
+  {
+    id: 1,
+    name: "John Doe",
+    location: "Jaipur",
+    emailname: "Amit@123gmail",
+    referredbyname: "referral_partner",
+    status: "active",
+  },
+  {
+    id: 2,
+    name: "Priya Mehta",
+    location: "Pune",
+    emailname: "Ravi@123gmail",
+    referredbyname: "entity_manager",
+    status: "reject",
+  },
+  {
+    id: 3,
+    name: "Rohan Kumar",
+    location: "Delhi",
+    emailname: "rohan@abc.com",
+    referredbyname: "referral_partner",
+    status: "pending",
+  },
+];
+export const adminReservation = [
+  {
+    id: 1,
+    Username: "Alice",
+    BookingDate: "2023-10-01",
+    BookingType: "Lunch",
+    BookingPeriod: "12:00 - 13:00",
+    TotalSeats: 4,
+    BookingStatus: "Confirmed",
+  },
+  {
+    id: 2,
+    Username: "Bob",
+    BookingDate: "2023-10-02",
+    BookingType: "Dinner",
+    BookingPeriod: "19:00 - 20:30",
+    TotalSeats: 2,
+    BookingStatus: "Pending",
+  },
+  {
+    id: 3,
+    Username: "Charlie",
+    BookingDate: "2023-10-03",
+    BookingType: "Lunch",
+    BookingPeriod: "12:30 - 13:30",
+    TotalSeats: 6,
+    BookingStatus: "Confirmed",
+  },
+  {
+    id: 4,
+    Username: "David",
+    BookingDate: "2023-10-04",
+    BookingType: "Dinner",
+    BookingPeriod: "18:00 - 19:00",
+    TotalSeats: 3,
+    BookingStatus: "Cancelled",
+  },
 ];

@@ -153,8 +153,7 @@ const Audit = () => {
       space_details: mergedSpaceTypes.map((spaceType) => ({
         name: spaceType.title,
         id: spaceType.space_id,
-        image_url:
-          uploadedSpaceTypes[spaceType.space_id]?.url,
+        image_url: uploadedSpaceTypes[spaceType.space_id]?.url,
       })),
     };
   };
@@ -173,7 +172,7 @@ const Audit = () => {
 
   return (
     <>
-                  <DashboardHeader title="Audit" />
+      <DashboardHeader title="Audit" />
 
       <div className="p-6">
         <SectionHeader
@@ -271,7 +270,11 @@ const Audit = () => {
           />
         )}
         <div className="flex items-center justify-center md:justify-end">
-          <Button onClick={handleSubmit} variant="contained" sx={{bgcolor: "#20b08e"}}>
+          <Button
+            onClick={handleSubmit}
+            variant="contained"
+            sx={{ bgcolor: "#20b08e" }}
+          >
             Submit
           </Button>
         </div>

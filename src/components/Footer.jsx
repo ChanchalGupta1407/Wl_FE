@@ -56,10 +56,10 @@ const Footer = () => {
           {/* Contact Information */}
           <div className="lg:w-[10%] mx-auto">
             <h3 className="text-xl font-bold mb-4">Quick Links</h3>
-            <ul class="space-y-3">
+            <ul className="space-y-3">
               <li>
                 <a
-                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
                   href="/"
                 >
                   Home
@@ -67,7 +67,7 @@ const Footer = () => {
               </li>
               {/* <li>
                 <a
-                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
                   href="/about"
                 >
                   About Us
@@ -76,7 +76,7 @@ const Footer = () => {
 
               <li>
                 <a
-                  class="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
                   href="/contact"
                 >
                   Contact Us

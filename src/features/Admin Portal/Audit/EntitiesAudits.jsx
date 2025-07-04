@@ -87,7 +87,6 @@ function EntityAudits() {
   ];
 
   const handleApply = () => {
-    d;
     // Add logic to fetch or filter data based on applied filters.
   };
 

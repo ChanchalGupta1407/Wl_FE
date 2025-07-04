@@ -61,7 +61,7 @@ const Notifications = () => {
     const handleClickOutside = (event) =>{
       if(
         dropdownRef.current &&
-        !dropdownRef.current.contains(event.taget)
+        !dropdownRef.current.contains(event.target)
       ){
         setIsOpen(false)
       }

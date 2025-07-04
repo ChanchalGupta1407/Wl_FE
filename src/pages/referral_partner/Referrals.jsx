@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
 import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
+import { mockReferralData } from "../../../public/dummydata";
 
 const Referrals = () => {
   const [selectedEntity, setSelectedEntity] = useState(null);
@@ -16,15 +17,32 @@ const Referrals = () => {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
   const { data: referralData } = useGetReferralTableDataQuery();
-  const referralEntityData = referralData && referralData.data ? referralData.data : [];
+  const referralEntityData =
+    referralData && referralData.data && referralData.data.length > 0
+      ? referralData.data
+      : mockReferralData;
   const showButton = true;
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const paginatedData = referralEntityData.slice(
+    (page - 1) * itemsPerPage,
+    page * itemsPerPage
+  );
 
   const columns = [
     { label: "Serial No", field: "serialNo" },
     { label: "Entity Name", field: "name" },
-    { label: "Referred On", field: "referredOn",
-      render: (value) => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(value)),
-     },
+    {
+      label: "Referred On",
+      field: "referredOn",
+      render: (value) =>
+        new Intl.DateTimeFormat("en-US", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        }).format(new Date(value)),
+    },
     {
       label: "Status",
       field: "audit_status",
@@ -111,15 +129,23 @@ const Referrals = () => {
 
   return (
     <>
-      <ReferralHeader title="My Referrals" onHandleClick={handleclick} showButton={showButton}/>
+      <ReferralHeader
+        title="My Referrals"
+        onHandleClick={handleclick}
+        showButton={showButton}
+      />
       <div className="grid p-6  w-full h-full gap-6">
         <DataTable
           columns={columns}
-          data={referralEntityData}
+          data={paginatedData}
           keyField="entity_id"
           actions={actions}
           filters={filters}
           onApplyFilters={handleApply}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={referralEntityData.length}
+          onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
       {isSidebarOpen && (

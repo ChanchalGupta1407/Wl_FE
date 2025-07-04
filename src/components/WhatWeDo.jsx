@@ -1,5 +1,5 @@
 import React from "react";
-import { LuBadgeDollarSign, LuBuilding, LuCheckCircle2, LuCoffee, LuNetwork } from "react-icons/lu";
+import { LuBadgeDollarSign, LuBuilding, LuCheck, LuCoffee, LuNetwork } from "react-icons/lu";
 
 const WhatWeDo = () => {
   const services = [
@@ -78,7 +78,7 @@ const WhatWeDo = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {benefits.map((benefit, index) => (
                 <div key={index} className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-600 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-600 mt-1 mr-3 flex-shrink-0" />
                   <p className="text-gray-700">{benefit}</p>
                 </div>
               ))}

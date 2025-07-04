@@ -85,84 +85,84 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   return (
     <>
-              <DashboardHeader title="All Bookings" />
-    
-    <div className="min-h-screen">
-      <div className="p-6 w-full animate-fade-in">
-    
+      <DashboardHeader title="All Bookings" />
 
-        {/* Filter Controls */}
-        <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
-          <div className="flex flex-col w-full">
-            <span className="font-bold text-color">From</span>
-            <div className="">
-              <BasicDatePicker date={fromDate} setDate={handleFromDate} />
-            </div>
-          </div>
-          <div className="flex flex-col w-full">
-            <span className="font-bold text-color">To</span>
-            <div className="">
-              <BasicDatePicker date={toDate} setDate={handleToDate} />
-            </div>
-          </div>
-          <div className="flex flex-col w-full">
-            <span className="font-bold text-color">Status</span>
-            <div>
-              <Select
-                options={resevationsDropdownOptions}
-                styles={customStyles}
-                onChange={handleStatusChange}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Bookings List */}
-        <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6 transition-all duration-300 hover:shadow-lg">
-          {currentBookings.length > 0 ? (
-            currentBookings.map((booking, _id) => (
-              <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
-                <BookingCard booking={booking} />
-              </div>
-            ))
-          ) : (
-            <div className="flex justify-center items-center h-32 text-gray-500">
-              <div className="text-center">
-                <p>No bookings available.</p>
-                <p className="text-sm mt-1">
-                  Try adjusting your search criteria.
-                </p>
+      <div className="min-h-screen">
+        <div className="p-6 w-full animate-fade-in">
+          {/* Filter Controls */}
+          <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
+            <div className="flex flex-col w-full">
+              <span className="font-bold text-color">From</span>
+              <div className="">
+                <BasicDatePicker date={fromDate} setDate={handleFromDate} />
               </div>
             </div>
-          )}
-        </div>
+            <div className="flex flex-col w-full">
+              <span className="font-bold text-color">To</span>
+              <div className="">
+                <BasicDatePicker date={toDate} setDate={handleToDate} />
+              </div>
+            </div>
+            <div className="flex flex-col w-full">
+              <span className="font-bold text-color">Status</span>
+              <div>
+                <Select
+                  options={resevationsDropdownOptions}
+                  styles={customStyles}
+                  onChange={handleStatusChange}
+                />
+              </div>
+            </div>
+          </div>
 
-        {/* Pagination Controls */}
-        <div className="flex justify-between items-center md:flex-row flex-col gap-2  my-6">
-          <button
-            className={`bg-gray-300 px-4 py-2 rounded ${
-              currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-            onClick={handlePreviousPage}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-          <span className="text-lg">
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            className={`bg-gray-300 px-4 py-2 rounded ${
-              currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
+          {/* Bookings List */}
+          <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6 transition-all duration-300 hover:shadow-lg">
+            {currentBookings.length > 0 ? (
+              currentBookings.map((booking, _id) => (
+                <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
+                  <BookingCard booking={booking} />
+                </div>
+              ))
+            ) : (
+              <div className="flex justify-center items-center h-32 text-gray-500">
+                <div className="text-center">
+                  <p>No bookings available.</p>
+                  <p className="text-sm mt-1">
+                    Try adjusting your search criteria.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Pagination Controls */}
+          <div className="flex justify-between items-center md:flex-row flex-col gap-2  my-6">
+            <button
+              className={`bg-gray-300 px-4 py-2 rounded ${
+                currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              onClick={handlePreviousPage}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+            <span className="text-lg">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              className={`bg-gray-300 px-4 py-2 rounded ${
+                currentPage === totalPages
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
+              }`}
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 };

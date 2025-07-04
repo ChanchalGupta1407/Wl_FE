@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { LuArrowRight, LuCheckCircle2 } from "react-icons/lu";
+import { LuArrowRight, LuCheck } from "react-icons/lu";
 import { Link } from "react-router-dom";
 // import { Button } from "@/components/ui/button";
 // import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -62,23 +62,23 @@ const CTA = () => {
               <h3 className="text-2xl font-bold mb-6">For Venue Owners</h3>
               <ul className="space-y-4">
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Increase revenue during off-peak hours</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Attract a steady stream of professionals</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Enhance your brand reputation</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Access our growing network of professionals</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Marketing support and visibility</span>
                 </li>
               </ul>
@@ -88,23 +88,23 @@ const CTA = () => {
               <h3 className="text-2xl font-bold mb-6">For Professionals</h3>
               <ul className="space-y-4">
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Access to comfortable, productive spaces</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>High-speed internet and essential amenities</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Flexible working options and locations</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Networking opportunities with other professionals</span>
                 </li>
                 <li className="flex items-start">
-                  <LuCheckCircle2 className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
+                  <LuCheck className="h-5 w-5 text-teal-300 mt-1 mr-3 flex-shrink-0" />
                   <span>Work in inspiring environments</span>
                 </li>
               </ul>

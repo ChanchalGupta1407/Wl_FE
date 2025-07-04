@@ -9,19 +9,23 @@ function AdminUserManagement() {
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
-  const {data: userManagement, isLoading } = useGetUserManagementQuery();
-  const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-  if(isLoading) return <Loading/>
+  const { data: userManagement, isLoading } = useGetUserManagementQuery();
+  const userManagementData =
+    userManagement && userManagement.data ? userManagement.data : [];
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const paginatedData = userManagementData.slice(
+    (page - 1) * itemsPerPage,
+    page * itemsPerPage
+  );
+  if (isLoading) return <Loading />;
   const columns = [
     {
       label: "Name",
       field: "name",
       render: (value) => (
-        <span
-          className={`${
-            value ? "text-gray-800" : "text-gray-500 italic"
-          }`}
-        >
+        <span className={`${value ? "text-gray-800" : "text-gray-500 italic"}`}>
           {value || "Not Provided"}
         </span>
       ),
@@ -30,11 +34,7 @@ function AdminUserManagement() {
       label: "Location",
       field: "location",
       render: (value) => (
-        <span
-          className={`${
-            value ? "text-gray-800" : "text-gray-500 italic"
-          }`}
-        >
+        <span className={`${value ? "text-gray-800" : "text-gray-500 italic"}`}>
           {value || "Not Provided"}
         </span>
       ),
@@ -55,7 +55,7 @@ function AdminUserManagement() {
           .replace(/_/g, " ")
           .toLowerCase()
           .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase());
-  
+
         const badgeStyles =
           value === "entity_manager"
             ? "bg-orange-100 text-orange-600"
@@ -86,8 +86,7 @@ function AdminUserManagement() {
         }).format(new Date(value)),
     },
   ];
-  
-  
+
   const statusOptions = [
     { value: "Blocked", label: "Blocked" },
     { value: "Unblock", label: "Unblock" },
@@ -127,16 +126,20 @@ function AdminUserManagement() {
 
   return (
     <div className="w-full h-full min-h-screen">
-    <AdminPortalHeader title="User Management" />
-    <div className="grid gap-6 p-6 w-full h-full">
-      <DataTable
-        columns={columns}
-        data={userManagementData}
-        keyField="id"
-        filters={filters}
-        onApplyFilters={handleApply}
-      />
-    </div>
+      <AdminPortalHeader title="User Management" />
+      <div className="grid gap-6 p-6 w-full h-full">
+        <DataTable
+          columns={columns}
+          data={paginatedData}
+          keyField="id"
+          filters={filters}
+          onApplyFilters={handleApply}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={userManagementData.length}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
+      </div>
     </div>
   );
 }

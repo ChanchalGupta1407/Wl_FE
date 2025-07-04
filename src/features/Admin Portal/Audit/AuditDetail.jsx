@@ -10,7 +10,7 @@ import {
   FiZap,
 } from "react-icons/fi";
 import { FaHome, FaMapPin } from "react-icons/fa";
-import { LuDroplets, LuUserSquare } from "react-icons/lu";
+import { LuDroplets, LuUser } from "react-icons/lu";
 import { IoAccessibility } from "react-icons/io5";
 import { BiCoffee } from "react-icons/bi";
 import { Link } from "react-router-dom";
@@ -107,7 +107,7 @@ function AuditDetail() {
   const spaceTypes = [
     {
       name: "Meeting Room",
-      icon: LuUserSquare,
+      icon: LuUser,
       image:
         "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=200&h=120&fit=crop",
       description: "Professional meeting spaces",
@@ -277,39 +277,39 @@ function AuditDetail() {
                   Approved
                 </button>
               </div>
-
             </div>
-            
-              {/* Reject Reason Modal */}
-              {showRejectModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
-                  <div
-                    className="absolute inset-0 bg-[#1211126e]"
-                    onClick={handleCloseModal}
-                  />
-                  <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
-                    <form onSubmit={handleSubmitReject}>
-                      <label className="block text-gray-600 mb-2">Reason / Comment</label>
-                      <textarea
-                        className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                        placeholder="write your reason/comment here"
-                        value={rejectReason}
-                        onChange={(e) => setRejectReason(e.target.value)}
-                        required
-                      />
-                      <div className="flex justify-end">
-                        <button
-                          type="submit"
-                          className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
-                        >
-                          Submit
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              )}
 
+            {/* Reject Reason Modal */}
+            {showRejectModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
+                <div
+                  className="absolute inset-0 bg-[#1211126e]"
+                  onClick={handleCloseModal}
+                />
+                <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
+                  <form onSubmit={handleSubmitReject}>
+                    <label className="block text-gray-600 mb-2">
+                      Reason / Comment
+                    </label>
+                    <textarea
+                      className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      placeholder="write your reason/comment here"
+                      value={rejectReason}
+                      onChange={(e) => setRejectReason(e.target.value)}
+                      required
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

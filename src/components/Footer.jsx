@@ -2,10 +2,14 @@ import React from "react";
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
+import Chatbot from "./Chatbot";
 
 const Footer = () => {
   const navigate = useNavigate();
   return (
+    <div>
+        <Chatbot />
+   
     <footer className="bg-teal-800 text-white">
       <div className="container mx-auto p-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
@@ -139,6 +143,7 @@ const Footer = () => {
         </div>
       </div>
     </footer>
+    </div>
   );
 };
 

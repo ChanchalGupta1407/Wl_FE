@@ -29,7 +29,7 @@ function EntityAudits() {
   if (isLoading) return <Loading />;
 
   const columns = [
-    { label: "Name", field: "name" },
+    { label: "Entity Name", field: "name" },
     { label: "Email", field: "email" },
     { label: "Contact NO.", field: "contact_no" },
     { label: "Location", field: "address" },
@@ -80,7 +80,7 @@ function EntityAudits() {
 
   const actions = [
     {
-      icon: <VisibilityIcon />,
+      icon: <VisibilityIcon className="text-teal-600 hover:text-teal-800" />,
       // onClick: (row) => navigate(`/admin/entityAudits/${row.id}`),
       onClick: (row) => navigate(`/admin/AuditDetail`),
     },

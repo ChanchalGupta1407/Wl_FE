@@ -5,11 +5,20 @@ import CreditScoreChart from "./CreditScoreChart";
 import BookingStatusChart from "./BookingStatusChart";
 import BookingTypeChart from "./BookingTypeChart";
 import { FcCancel } from "react-icons/fc";
+import { Link } from "react-router-dom";
+import { FiArrowLeft } from "react-icons/fi";
 
 function BookingOverview() {
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Audit Detail" />
+      <AdminPortalHeader title="Entity Booking Overview" />
+      <Link
+        to="/admin/Reservations"
+        className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
+      >
+        <FiArrowLeft className="text-lg" />
+        <span>Back</span>
+      </Link>
       <div className=" bg-gray-50 p-6">
         <div className="">
           <div className="space-y-8">
@@ -58,8 +67,6 @@ function BookingOverview() {
 
       <div className="min-h-screen bg-gray-50 px-6">
         <div className="max-w-7xl mx-auto">
-        
-
           {/* First Row - Pie Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <BookingStatusChart />
@@ -79,7 +86,6 @@ function BookingOverview() {
               primaryColor="#04865F"
               secondaryColor="#DCFCE7"
               icon={<span>₹</span>}
-              
             />
             <DonutChart
               title="Cancel Booking"
@@ -90,9 +96,7 @@ function BookingOverview() {
               secondaryPercentage={35}
               primaryColor="#04865F"
               secondaryColor="#E88686"
-              icon={
-          <FcCancel />
-              }
+              icon={<FcCancel />}
             />
           </div>
 
@@ -133,9 +137,7 @@ function BookingOverview() {
               secondaryPercentage={65}
               primaryColor="#059669"
               secondaryColor="#8884D8"
-              icon={
-              <FcCancel />
-              }
+              icon={<FcCancel />}
             />
           </div>
 

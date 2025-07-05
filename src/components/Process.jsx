@@ -51,7 +51,7 @@ const Process = () => {
 
   return (
     <div className="py-5">
-      <div className="grid md:grid-cols-3 gap-8">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {cards.map((card, index) => (
           <div
             key={index}
@@ -66,10 +66,10 @@ const Process = () => {
                   <img
                     src={card.icon}
                     alt={card.title}
-                    className="w-16 h-16 object-cover"
+                    className="w-12 h-12 lg:w-16 lg:h-16 object-cover"
                   />
                 </div>
-                <h3 className="text-xl font-bold mb-2 text-center">
+                <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">
                   {card.title}
                 </h3>
                 {card.title === "Entity Owner" && (
@@ -77,7 +77,7 @@ const Process = () => {
                     {card.frontDetails.join(", ")}
                   </p>
                 )}
-                <p className="text-sm text-center font-medium leading-6 p-2">
+                <p className="text-sm text-center lg:font-medium leading-6 p-2">
                   {card.description}
                 </p>
               </div>

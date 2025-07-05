@@ -36,18 +36,18 @@ const DashboardHeader = ({ title }) => {
  
       <div className="flex items-center space-x-4">
         <button
-          className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
+          className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
         >
           <Notification />
         </button>
         <div className= "relative">
-        <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+        <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">
           <div
             className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
             onClick={handleSettingsClick}
           >
-            <FaRegUser size={20} />
+            <FaRegUser size={18} />
           </div>
           </div>
           {dropdownOpen && (

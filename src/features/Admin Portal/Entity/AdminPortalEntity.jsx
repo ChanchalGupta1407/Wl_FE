@@ -4,6 +4,8 @@ import { useGetEntityQuery } from "../../../services/AdminPortal/Entity/apiAdmin
 import DataTable from "../../../components/DataTable";
 import Loading from "../../../components/Loading";
 import { mockEntityStatusData } from "../../../../public/dummydata";
+import { IconButton } from "@mui/material";
+import { LuEye } from "react-icons/lu";
 
 function AdminPortalEntity() {
   const [fromDate, setFromDate] = useState(null);
@@ -26,20 +28,11 @@ function AdminPortalEntity() {
 
   if (isLoading) return <Loading />;
   const columns = [
-    { label: "Name", field: "name" },
+    { label: "Entity Name", field: "name" },
     { label: "Email", field: "email" },
     { label: "Contact NO.", field: "contact_no" },
     { label: "Location", field: "address" },
-    {
-      label: "Submitted At",
-      field: "Submitted_at",
-      render: (value) =>
-        new Intl.DateTimeFormat("en-US", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        }).format(new Date(value)),
-    },
+
     {
       label: "Status",
       field: "status",
@@ -51,6 +44,20 @@ function AdminPortalEntity() {
         >
           {status}
         </span>
+      ),
+    },
+    {
+      label: "Actions",
+      field: "action",
+      render: (value, row) => (
+        <IconButton
+          onClick={(e) => {
+            e.stopPropagation();
+            // navigate("/admin/referralManagementDetail");
+          }}a
+        >
+          <LuEye className="text-teal-600 hover:text-teal-800" />
+        </IconButton>
       ),
     },
   ];

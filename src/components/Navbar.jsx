@@ -66,21 +66,22 @@ function Navbar({
         onClick={handleClickable}
         alt="Logo"
       /> */}
-      <Link to="/">
+      <Link to="/" className="hidden lg:block">
         <h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1>
       </Link>
+
       <div className="md:hidden">
         <button onClick={toggleMenu} className="text-3xl">
           ☰ {/* Hamburger icon */}
         </button>
       </div>
       <div
-        className={`fixed top-0 left-0 h-full w-64 bg-black opacity-85 transition-transform transform ${
+        className={`fixed top-0 left-0 h-full w-60 bg-black opacity-85 transition-transform transform ${
           isMenuOpen ? "translate-x-0" : "-translate-x-full"
         } md:hidden`}
       >
-        <nav className="flex flex-col p-4">
-          {showHome && (
+        <nav className="flex flex-col h-full p-4 text-white space-y-0">
+          <div className="flex justify-between items-center">
             <Link
               to="/"
               className={`font-medium text-base  p-2 ${
@@ -90,7 +91,12 @@ function Navbar({
             >
               Home
             </Link>
-          )}
+            <button onClick={toggleMenu} className="text-2xl mb-1">
+              ×
+            </button>
+          </div>
+
+          {/* No gap here — starts immediately after Home */}
           {showAboutUs && (
             <a
               href="#about"
@@ -102,6 +108,7 @@ function Navbar({
               About Us
             </a>
           )}
+
           {showContactUs && (
             <Link
               to="/contact"
@@ -125,6 +132,7 @@ function Navbar({
               Subscription Plans
             </Link>
           )}
+
           {showSignIn && (
             <Link
               rel="noopener noreferrer"
@@ -192,11 +200,12 @@ function Navbar({
           )}
         </nav>
       </div>
-      <div className="hidden md:flex gap-3 md:gap-6">
+
+      <div className="hidden md:flex gap-3 md:gap-6 lg:gap-6">
         {showHome && (
           <Link
             to="/"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
+            className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("home")}
           >
             HOME
@@ -205,7 +214,7 @@ function Navbar({
         {showAboutUs && (
           <a
             href="#about"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
+            className="font-Montserrat, sans-serif text-base md:text-sm lg:text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("about")}
           >
             ABOUT US
@@ -214,7 +223,7 @@ function Navbar({
         {showContactUs && (
           <Link
             to="/contact"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
+            className="font-Montserrat, sans-serif text-base md:text-sm lg:text-base font-medium flex items-center hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("contact")}
           >
             CONTACT US
@@ -223,7 +232,7 @@ function Navbar({
         {showPricing && (
           <Link
             to="/subscription-plans"
-            className="font-Montserrat, sans-serif text-base font-medium flex items-center uppercase hover:text-primary hover:scale-110 transition-transform duration-200"
+            className="font-Montserrat, sans-serif text-base md:text-sm lg:text-base font-medium flex items-center uppercase hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => handleNavItemClick("contact")}
           >
             Subscription Plans
@@ -232,7 +241,7 @@ function Navbar({
         {showSignIn && (
           <Link
             rel="noopener noreferrer"
-            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
+            className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole("entity_manager"));
               window.localStorage.setItem("role", "entity_manager");
@@ -266,7 +275,7 @@ function Navbar({
               window.localStorage.setItem("role", "referral_partner");
             }}
           >
-            <button className=" py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base text-teal-600 font-medium flex items-center text-white p-2">
+            <button className="py-1 xl:py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base  font-medium flex items-center text-white p-1.5">
               REFERRAL PARTNER
               <FiExternalLink size="22px" color="white" className="ml-2" />
             </button>

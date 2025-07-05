@@ -54,7 +54,7 @@ const Footer = () => {
           </div>
 
           {/* Contact Information */}
-          <div className="lg:w-[10%] mx-auto">
+          <div className="w-[90%]  lg:w-1/6 ">
             <h3 className="text-xl font-bold mb-4">Quick Links</h3>
             <ul className="space-y-3">
               <li>
@@ -90,7 +90,7 @@ const Footer = () => {
             <h3 className="text-xl font-bold mb-4">Contact Us</h3>
             <div className="space-y-3">
               <div className="flex items-start gap-4">
-                <FiMapPin className="h-6 w-6 text-white " />
+                <FiMapPin className="h-6 w-12 md:w-4 lg:w-9 xl:w-7 text-white " />
                 <p className="text-gray-200 leading-normal">
                   Bhamashah Techno Hub, Sansthan Path, Jhalana Gram, Malviya
                   Nagar, Jaipur, Rajasthan 302017

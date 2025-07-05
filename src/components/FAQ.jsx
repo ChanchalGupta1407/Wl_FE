@@ -46,11 +46,11 @@ const FAQ = () => {
     <section className="py-10 px-4 bg-gradient-to-b from-white to-teal-50">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16 fade-in">
-          <h2 className="text-4xl font-bold mb-4 text-teal-800">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-teal-800">
             Frequently Asked Questions
           </h2>
           <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="lg:text-xl text-gray-600 max-w-3xl mx-auto">
             Find answers to common questions about WorkLeisure's services and
             partnerships.
           </p>
@@ -71,7 +71,7 @@ const FAQ = () => {
                     className="flex items-center justify-between w-full p-6 text-left focus:outline-none"
                     onClick={() => toggleFAQ(index)}
                   >
-                    <span className="text-lg font-semibold text-teal-800 hover:text-teal-600 transition-colors">
+                    <span className="text-base lg:text-lg font-semibold text-teal-800 hover:text-teal-600 transition-colors">
                       {faq.question}
                     </span>
                     <div className="transition-all">
@@ -97,7 +97,7 @@ const FAQ = () => {
           <p className="text-gray-600 mb-4">Still have questions?</p>
           <a
             href="/contact"
-            className="inline-flex items-center justify-center bg-teal-600 hover:bg-teal-700 text-white py-3 px-6 rounded-lg font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-teal-600 hover:bg-teal-700 text-white py-1.5 px-4 lg:py-3 lg:px-6 rounded-lg font-medium transition-colors"
           >
             Contact Us
           </a>

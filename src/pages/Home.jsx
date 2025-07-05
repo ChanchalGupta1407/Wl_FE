@@ -171,32 +171,37 @@ const Home = () => {
       src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp",
       name: "Jokers The Club",
       designation: "Malviya Nagar, Jaipur",
-      quote: "WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them."
+      quote:
+        "WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them.",
     },
     {
       src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp",
       name: "Douse Cafe",
       designation: "Malviya Nagar, Jaipur",
-      quote: "The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours."
+      quote:
+        "The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours.",
     },
     {
       src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp",
       name: "Kehwa Restaurant",
       designation: "Bajaj Nagar, Jaipur",
-      quote: "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management."
+      quote:
+        "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management.",
     },
     {
       src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp",
       name: "Just Chill Cafe",
       designation: "Sunny Trade Center, Mansarover",
-      quote: "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us."
+      quote:
+        "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us.",
     },
     {
       src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp",
       name: "Tamsa Cafe",
       designation: "Rajapark, Jaipur",
-      quote: "The integration was seamless and the support team is always there to help. Highly recommended for any venue owner."
-    }
+      quote:
+        "The integration was seamless and the support team is always there to help. Highly recommended for any venue owner.",
+    },
   ];
 
   const workspaceImages = [
@@ -330,19 +335,27 @@ const Home = () => {
         <div className="container mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-4xl font-bold mb-2">500+</h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
+                500+
+              </h3>
               <p className="text-teal-100">Happy Clients</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-4xl font-bold mb-2">50+</h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
+                50+
+              </h3>
               <p className="text-teal-100">Partner Venues</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-4xl font-bold mb-2">10K+</h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
+                10K+
+              </h3>
               <p className="text-teal-100">Work Hours</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-4xl font-bold mb-2">4.9/5</h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
+                4.9/5
+              </h3>
               <p className="text-teal-100">Client Rating</p>
             </div>
           </div>
@@ -351,12 +364,12 @@ const Home = () => {
       {/* Why Choose Us Section */}
       <section className="py-10 px-4 bg-white">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             WHY CHOOSE US
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <div
                 key={index}
@@ -383,7 +396,7 @@ const Home = () => {
       {/* Our Process Section */}
       <section className="py-10 px-4 bg-gray-50">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             OUR PROCESS
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
@@ -417,11 +430,11 @@ const Home = () => {
       {/* Additional Benefits Section */}
       <section className="py-10 px-4 bg-gradient-to-b from-teal-50 to-white">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             EXCLUSIVE BENEFITS
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {benefits.map((benefit, index) => (
               <div
                 key={index}
@@ -449,7 +462,7 @@ const Home = () => {
         data-aos-easing="ease-in-out"
       >
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             OUR WORKPLACE OFFERING
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
@@ -467,10 +480,10 @@ const Home = () => {
                           className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-teal-900/80 to-transparent flex flex-col justify-end p-6 text-white">
-                          <h3 className="text-2xl font-bold mb-2">
+                          <h3 className="text-lg xl:text-2xl font-bold mb-2">
                             {workspace.title}
                           </h3>
-                          <p className="text-white/90">
+                          <p className="text-white/90 text-sm lg:text-base">
                             {workspace.description}
                           </p>
                         </div>
@@ -504,12 +517,12 @@ const Home = () => {
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                 />
-                <div className="absolute top-4 left-4 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-bold">
+                <div className="absolute top-4 left-4 bg-teal-600 text-white px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold">
                   FEATURED
                 </div>
               </div>
               <div className="md:w-1/2 p-8 text-white flex flex-col justify-center">
-                <h3 className="text-2xl font-bold mb-4">
+                <h3 className="text-lg md:text-xl lg:text-2xl font-bold mb-4">
                   Premium Workspace Experience
                 </h3>
                 <p className="mb-6 text-teal-100">
@@ -520,7 +533,7 @@ const Home = () => {
                 </p>
                 <div className="flex space-x-4">
                   <Link to="/signin">
-                    <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 rounded-full px-6 py-2 flex items-center">
+                    <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 rounded-full px-6 py-2 flex ">
                       Book Now
                       <IoArrowForwardSharp className="h-5 w-5 ml-2" />
                     </div>
@@ -535,12 +548,12 @@ const Home = () => {
       {/* Branding Partners */}
       <section className="py-10 px-4">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             Our Venue Partner
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
               <div
                 key={index}
@@ -562,14 +575,17 @@ const Home = () => {
           </div>
         </div>
       </section>
-        {/* Animated Testimonials Section */}
+      {/* Animated Testimonials Section */}
       <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-4 fade-in">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             What Our Partners Say
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
-          <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
+          <AnimatedTestimonials
+            testimonials={animatedTestimonials}
+            autoplay={true}
+          />
         </div>
       </section>
       {/* ==FAQ======== */}
@@ -577,8 +593,6 @@ const Home = () => {
       <div>
         <FAQ />
       </div>
-
-    
 
       {/* Call To Action */}
       <section className="py-16 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white">

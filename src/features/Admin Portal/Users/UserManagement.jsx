@@ -3,12 +3,16 @@ import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import { useGetUserManagementQuery } from "../../../services/AdminPortal/UserManagement/apiUserManagement";
 import DataTable from "../../../components/DataTable";
 import Loading from "../../../components/Loading";
+import { IconButton } from "@mui/material";
+import { LuEye } from "react-icons/lu";
+// import { useNavigate } from "react-router-dom";
 
 function AdminUserManagement() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState("");
+  // const navigate = useNavigate();
   const { data: userManagement, isLoading } = useGetUserManagementQuery();
   const userManagementData =
     userManagement && userManagement.data ? userManagement.data : [];
@@ -22,7 +26,7 @@ function AdminUserManagement() {
   if (isLoading) return <Loading />;
   const columns = [
     {
-      label: "Name",
+      label: "Entity Name",
       field: "name",
       render: (value) => (
         <span className={`${value ? "text-gray-800" : "text-gray-500 italic"}`}>
@@ -31,8 +35,8 @@ function AdminUserManagement() {
       ),
     },
     {
-      label: "Location",
-      field: "location",
+      label: "Email",
+      field: "email",
       render: (value) => (
         <span className={`${value ? "text-gray-800" : "text-gray-500 italic"}`}>
           {value || "Not Provided"}
@@ -76,14 +80,18 @@ function AdminUserManagement() {
       field: "contact_no",
     },
     {
-      label: "Submission Date",
-      field: "submission_date",
-      render: (value) =>
-        new Intl.DateTimeFormat("en-US", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        }).format(new Date(value)),
+      label: "Actions",
+      field: "action",
+      render: (value, row) => (
+        <IconButton
+          onClick={(e) => {
+            e.stopPropagation();
+            // navigate("");
+          }}
+        >
+          <LuEye className="text-teal-600 hover:text-teal-800" />
+        </IconButton>
+      ),
     },
   ];
 

@@ -121,12 +121,14 @@ const Mission = () => {
         <div className="flex flex-col lg:flex-row lg:items-center">
           {/* Left side: Mission text */}
           <div className="lg:w-1/2 mb-10 lg:mb-0 mission-fade pr-0 lg:pr-12">
-            <div className="inline-block p-4 bg-white rounded-full mb-6">
-              <LuTarget className="h-12 w-12 text-teal-600" />
+            <div className="inline-block p-2 lg:p-4 bg-white rounded-full mb-6">
+              <LuTarget className="h-8 w-8 xl:h-12 xl:w-12 text-teal-600" />
             </div>
-            <h2 className="text-4xl font-bold mb-6 text-white">Our Mission</h2>
+            <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-6 text-white">
+              Our Mission
+            </h2>
             <div className="w-24 h-1 bg-teal-400 mb-8"></div>
-            <p className="text-xl text-teal-100 mb-8">
+            <p className="text-base md:text-lg lg:text-xl text-teal-100 mb-8">
               To create a network of inspiring workspaces that empower
               professionals to work efficiently while enhancing their wellbeing
               through thoughtful amenities and community connections.
@@ -139,7 +141,7 @@ const Mission = () => {
           {/* Right side: Cards */}
           <div className="lg:w-1/2 grid md:grid-cols-1 lg:grid-cols-1 gap-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade">
-              <h3 className="text-2xl font-bold mb-4 flex items-center">
+              <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
                 <AiFillCheckCircle className="mr-2 text-teal-300" />
                 Empowerment
               </h3>
@@ -154,7 +156,7 @@ const Mission = () => {
               className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade"
               style={{ transitionDelay: "100ms" }}
             >
-              <h3 className="text-2xl font-bold mb-4 flex items-center">
+              <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
                 <AiFillCheckCircle className="mr-2 text-teal-300" /> Connection
               </h3>
               <p className="text-teal-100">
@@ -168,7 +170,7 @@ const Mission = () => {
               className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade"
               style={{ transitionDelay: "200ms" }}
             >
-              <h3 className="text-2xl font-bold mb-4 flex items-center">
+              <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
                 <AiFillCheckCircle className="mr-2 text-teal-300" /> Innovation
               </h3>
               <p className="text-teal-100">

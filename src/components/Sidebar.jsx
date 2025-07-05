@@ -181,7 +181,7 @@ const Sidebar = () => {
         </nav>
       </div>
 
-      <div className="py-1">
+      <div className="py-0">
         <ul>
           {logoutMenu.map((item, index) => (
             <li key={index}>

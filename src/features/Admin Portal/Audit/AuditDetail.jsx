@@ -124,6 +124,13 @@ function AuditDetail() {
     <div>
       <div className="w-full h-full min-h-screen">
         <AdminPortalHeader title="Audit Detail" />
+        <Link
+          to="/admin/entityAudits"
+          className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
+        >
+          <FiArrowLeft className="text-lg" />
+          <span>Back</span>
+        </Link>
         <div className="min-h-screen bg-gray-50 p-6">
           <div className="">
             <div className="space-y-8">

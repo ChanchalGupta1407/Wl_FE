@@ -14,9 +14,11 @@ const AboutUsSection = () => {
     <section id="about" className="py-10 px-4 bg-gray-50 overflow-hidden">
       <div className="container mx-auto">
         <div className="text-center mb-16 fade-in">
-          <h2 className="text-4xl font-bold mb-4 text-teal-800">About Us</h2>
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-teal-800">
+            About Us
+          </h2>
           <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto">
             WorkLeisure was born from a vision to transform how professionals
             experience work, blending productivity with comfort in inspiring
             environments.
@@ -27,8 +29,10 @@ const AboutUsSection = () => {
           <div className="lg:w-1/2">
             <div className="bg-white shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-2xl font-bold text-teal-800">Our Story</h3>
-                <LuGlobe className="h-8 w-8 text-teal-600" />
+                <h3 className="text-xl lg:text-2xl font-bold text-teal-800">
+                  Our Story
+                </h3>
+                <LuGlobe className="h-6 w-6 lg:h-8 lg:w-8 text-teal-600" />
               </div>
               <p className="text-gray-700 mb-4">
                 WorkLeisure began when our founder noticed a gap in the market:
@@ -55,16 +59,18 @@ const AboutUsSection = () => {
           <div className="lg:w-1/2">
             <div className="bg-teal-700 shadow-xl rounded-xl p-8 text-white h-full">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-2xl font-bold">Our Growth Journey</h3>
-                <LuZap className="h-8 w-8 text-teal-300" />
+                <h3 className="text-xl lg:text-2xl font-bold">
+                  Our Growth Journey
+                </h3>
+                <LuZap className="h-6 w-6 lg:h-8 lg:w-8 text-teal-300" />
               </div>
               <div className="space-y-6">
                 {milestones.map((milestone, index) => (
                   <div
                     key={index}
-                    className="flex items-start transition-all duration-300 hover:translate-x-2"
+                    className="flex md:items-start items-center transition-all duration-300 hover:translate-x-2"
                   >
-                    <div className="bg-teal-900 text-teal-100 font-bold py-1 px-3 rounded mr-4 text-sm">
+                    <div className="bg-teal-900 text-teal-100 font-medium lg:font-bold py-1 px-3 rounded mr-4 text-sm">
                       {milestone.year}
                     </div>
                     <div className="text-teal-50">{milestone.event}</div>

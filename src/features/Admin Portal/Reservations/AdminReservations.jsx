@@ -3,7 +3,6 @@ import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import FilterComponent from "../../../components/FilterComponent";
 import TablePagination from "../../../components/Pagination";
 import { IconButton } from "@mui/material";
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
 import { LuEye } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { adminReservation } from "../../../../public/dummydata";
@@ -23,11 +22,7 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
   ];
 
   // Actions definition
-  const actions = [
-    { icon: <MdModeEditOutline /> },
-    { icon: <MdDelete /> },
-    { icon: <LuEye /> },
-  ];
+  const actions = [{ icon: <LuEye className="text-teal-600 hover:text-teal-800" /> }];
 
   const paginatedData = adminReservation.slice(
     (page - 1) * itemsPerPage,
@@ -77,7 +72,7 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
                       </td>
                     ))}
                     {actions && (
-                      <td className="py-4 px-4">
+                      <td className="py-4 pl-16">
                         {actions.map((action, actionIndex) => (
                           <Link key={actionIndex} to="/admin/BookingsOverview">
                             <IconButton>{action.icon}</IconButton>

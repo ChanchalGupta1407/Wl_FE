@@ -102,7 +102,7 @@ const Hero = () => {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <section className="relative py-16 px-2 md:px-10 md:py-24 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
+    <section className="relative py-28 px-2 md:px-10 md:py-2 lg:py-12 xl:py-24 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,219,226,0.3)_0%,_transparent_50%)]"></div>
@@ -112,11 +112,11 @@ const Hero = () => {
       <div className="container mx-auto z-50 relative">
         <div className="flex flex-col md:flex-row items-center justify-between min-h-[600px]">
           {/* Content Section */}
-          <div className="md:w-1/2 mb-10 md:mb-0 md:pr-12">
+          <div className="md:w-1/2 mb-10 md:mb-0 md:pr-12 text-center md:text-start">
             <div className="space-y-6">
               <h1
                 key={`title-${currentSlide}`}
-                className="text-3xl md:text-4xl font-bold text-teal-800 mb-6 leading-tight animate-fade-in"
+                className="text-xl md:text-3xl xl:text-4xl font-bold text-teal-800 mb-6 leading-tight animate-fade-in"
               >
                 {currentSlideData.title}
               </h1>
@@ -136,16 +136,16 @@ const Hero = () => {
               >
                 <Link to="/register">
                   {" "}
-                  <div className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-md font-medium text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
+                  <div className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white lg: px-4 xl:px-8 py-2 xl:py-3 rounded-md font-medium text-base xl:text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
                     {currentSlideData.ctaText}
-                    <FaArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    <FaArrowRight className="ml-2 lg:h-5 lg:w-5 transition-transform group-hover:translate-x-1" />
                   </div>
                 </Link>
               </div>
             </div>
 
             {/* Navigation Dots */}
-            <div className="flex space-x-3 mt-12">
+            <div className="flex space-x-3 mt-12 md:mt-2 lg:mt-12 justify-center md:justify-start md:pl-2">
               {slides.map((_, index) => (
                 <button
                   key={index}
@@ -173,7 +173,7 @@ const Hero = () => {
                   key={`image-${currentSlide}`}
                   src={currentSlideData.imageUrl}
                   alt="WorkLeisure Space"
-                  className="w-full h-[400px] md:h-[500px] object-cover transition-all duration-700 ease-in-out hover:scale-105"
+                  className="w-full h-[210px] md:h-[350px] lg:h-[400px] xl:h-[500px] object-cover transition-all duration-700 ease-in-out hover:scale-105"
                 />
 
                 {/* Image Overlay */}

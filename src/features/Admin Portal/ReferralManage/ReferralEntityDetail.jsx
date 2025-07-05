@@ -51,6 +51,13 @@ const ReferralEntityDetail = () => {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Referral Entity Detail" />
+      <Link
+        to="/admin/referralManagement"
+        className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
+      >
+        <FiArrowLeft className="text-lg" />
+        <span>Back</span>
+      </Link>
 
       <div className="bg-white  p-6">
         <div className="border-[0.5px] rounded-[20px] border-gray-200 p-5">
@@ -218,7 +225,9 @@ const ReferralEntityDetail = () => {
             />
             <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
               <form onSubmit={handleSubmitReject}>
-                <label className="block text-gray-600 mb-2">Reason / Comment</label>
+                <label className="block text-gray-600 mb-2">
+                  Reason / Comment
+                </label>
                 <textarea
                   className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   placeholder="write your reason/comment here"

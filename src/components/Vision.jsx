@@ -26,14 +26,18 @@ const Vision = () => {
               </p>
               <div className="flex items-center text-teal-600 font-medium">
                 <FiTarget className="h-5 w-5 mr-4" />
-                <span className="text-sm lg:text-base">Setting new standards for the future of work</span>
+                <span className="text-sm lg:text-base">
+                  Setting new standards for the future of work
+                </span>
               </div>
             </div>
           </div>
           <div className="md:w-1/2">
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-gradient-to-br from-teal-500 to-teal-700 text-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105">
-                <h3 className="text-base xl:text-xl font-bold mb-3">Innovation</h3>
+                <h3 className="text-base xl:text-xl font-bold mb-3">
+                  Innovation
+                </h3>
                 <p className="text-teal-50">
                   Pioneering new work-leisure integration solutions
                 </p>
@@ -55,7 +59,9 @@ const Vision = () => {
                 </p>
               </div>
               <div className="bg-gradient-to-br from-teal-500 to-teal-700 text-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105">
-                <h3 className="text-base xl:text-xl font-bold mb-3">Sustainability</h3>
+                <h3 className="text-base xl:text-xl font-bold mb-3">
+                  Sustainability
+                </h3>
                 <p className="text-teal-50">
                   Creating long-term value for all stakeholders
                 </p>

@@ -31,7 +31,7 @@ const DataTable = ({
                   </th>
                 ))}
                 {actions && actions.length > 0 && (
-                  <th className="py-3 px-6">Actions</th>
+                  <th className="py-3 px-4">Actions</th>
                 )}
               </tr>
             </thead>

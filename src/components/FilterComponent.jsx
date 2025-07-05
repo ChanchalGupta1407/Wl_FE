@@ -2,12 +2,12 @@ import Select from "react-select";
 import BasicDatePicker from "./DatePicker";
 const FilterComponent = ({ filters, onApply }) => {
   return (
-    <div className="w-full mx-1 flex justify-between items-center bg-white rounded-lg shadow-sm border">
+    <div className="w-full px-2 md:px-0 py-2 md:flex justify-between  items-center bg-white rounded-lg shadow-sm border">
       {/* Filter Inputs */}
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center flex-grow ps-2">
+      <div className="flex flex-col md:flex-row gap-2 md:gap-2 lg:gap-4 items-start md:items-center flex-grow ps-2">
        
           {filters.map((filter, index) => (
-            <div key={index} className="lg:py-2 w-full">
+            <div key={index} className="lg:py-2 w-full text-base md:text-[12px] lg:text-base">
               {filter.type === "date" && (
                 <BasicDatePicker
                   date={filter.value}
@@ -23,11 +23,11 @@ const FilterComponent = ({ filters, onApply }) => {
                     placeholder={filter.placeholder}
                     value={filter.value}
                     onChange={(e) => filter.onChange(e.target.value)}
-                    className="w-full h-9  bg-white rounded-md shadow-sm border border-gray-300 p-2"
+                    className="w-full h-9  bg-white rounded-md shadow-sm border border-gray-300 p-2 text-base md:text-[12px] lg:text-base"
                   />
                 )}
               </div>
-              <div className="w-full">
+              <div className="w-full text-nowrap text-base md:text-[12px] lg:text-base">
                 {filter.type === "select" && (
                   <Select
                     options={filter.options}
@@ -48,7 +48,7 @@ const FilterComponent = ({ filters, onApply }) => {
                       placeholder: (base) => ({
                         ...base,
                         color: "#9ca3af",
-                        fontSize: "14px",
+                        // fontSize: "12px",
                       }),
                       menu: (base) => ({
                         ...base,
@@ -74,9 +74,9 @@ const FilterComponent = ({ filters, onApply }) => {
   
       </div>
       {/* Apply Button */}
-      <div className="mx-1 px-2 py-6 lg:py-1">
+      <div className="mx-1 px-2 flex justify-center md:justify-between py-3 lg:py-1">
         {onApply && (
-          <button className="modern-btn bg-primary w-24 h-10 font-bold mt-0.5 py-1 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
+          <button className="modern-btn bg-primary text-sm lg:text-base h-9 w-20 lg:w-24 lg:h-10 lg:font-bold mt-0.5 py-1 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
             Apply
           </button>
         )}

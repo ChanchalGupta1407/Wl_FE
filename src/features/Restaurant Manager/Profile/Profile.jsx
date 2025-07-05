@@ -58,10 +58,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (entityStoreData) {
-      window.localStorage.setItem(
-        "User_Data",
-        JSON.stringify(entityStoreData)
-      ); // save in local storage
+      window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData)); // save in local storage
     }
   }, [entityStoreData]);
 
@@ -196,7 +193,6 @@ const Profile = () => {
         contact_no: entityStoreData.contact_no,
       };
 
-
       try {
         const localStorageData = JSON.parse(
           window.localStorage.getItem("User_Data")
@@ -286,201 +282,201 @@ const Profile = () => {
 
   return (
     <>
-          <DashboardHeader  title="Profile" />
-    
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 p-6">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-        {/* <Header
+      <DashboardHeader title="Profile" />
+
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 p-6">
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
+          {/* <Header
           title="Your Profile"
           className="shadow-xl border-b-1s border-t-2 border-r-2"
         /> */}
-        <div className="p-4 ">
-          {noImages && <ProfileImageBg togglePopup={togglePopup} />}
-          {!noImages && (
-            <div className="h-[306px]">
-              <ProfileImageSlider images={images} togglePopup={togglePopup} />
-            </div>
-          )}
-          <form onSubmit={handleNextClick}>
-            <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
-              <div className="space-y-5">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Entity Name
-                  </label>
-                  <input
-                    type="text"
-                    name="entity_name"
-                    value={entityData.name}
-                    onChange={handleNameChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Email
-                  </label>
-                  <input
-                    type="text"
-                    name="email"
-                    disabled
-                    value={entityData.email}
-                    onChange={handleEmailChange}
-                    onBlur={validateEmail}
-                    onFocus={() => {
-                      "email";
-                    }}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                  {entityData.emailError && (
-                    <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
-                    >
-                      {entityData.emailError}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Date
-                  </label>
-                  <input
-                    type="date"
-                    name="date"
-                    value={
-                      entityData?.date
-                        ? dateFormatter(entityData?.date)
-                        : currentDate()
-                    }
-                    onChange={handleDateChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                </div>
+          <div className="p-4 ">
+            {noImages && <ProfileImageBg togglePopup={togglePopup} />}
+            {!noImages && (
+              <div className="h-[306px]">
+                <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
-              <div className="space-y-5">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Address
-                  </label>
-                  <input
-                    type="text"
-                    name="address"
-                    value={entityData.address}
-                    onChange={handleAddressChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Contact No.
-                  </label>
-                  <input
-                    type="number"
-                    name="contact"
-                    value={entityData.contact_no}
-                    onChange={handleContactChange}
-                    onBlur={validatePhoneNumber}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                  />
-                  {entityData.contactError && (
-                    <p
-                      className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? "animate-vibrate" : ""
-                        }`}
-                    >
-                      {entityData.contactError}
-                    </p>
-                  )}
-                </div>
-                <div className="md:flex md:space-x-4 space-y-5 md:space-y-0">
+            )}
+            <form onSubmit={handleNextClick}>
+              <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
+                <div className="space-y-5">
                   <div>
                     <label className="text-sm font-medium text-gray-600">
-                      Opening Time
+                      Entity Name
                     </label>
                     <input
-                      type="time"
-                      name="opening_time"
-                      value={
-                        entityData?.opening_time
-                          ? entityData?.opening_time
-                          : "00:00"
-                      }
-                      onChange={handleOpenTimeChange}
+                      type="text"
+                      name="entity_name"
+                      value={entityData.name}
+                      onChange={handleNameChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                     />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">
-                      Closing Time
+                      Email
                     </label>
                     <input
-                      type="time"
-                      name="closing_time"
+                      type="text"
+                      name="email"
+                      disabled
+                      value={entityData.email}
+                      onChange={handleEmailChange}
+                      onBlur={validateEmail}
+                      onFocus={() => {
+                        "email";
+                      }}
+                      required
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                    />
+                    {entityData.emailError && (
+                      <p
+                        className={`text-red-500 text-sm font-semibold mt-1 ${
+                          errorVibrate ? "animate-vibrate" : ""
+                        }`}
+                      >
+                        {entityData.emailError}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      name="date"
                       value={
-                        entityData?.closing_time
-                          ? entityData?.closing_time
-                          : "00:00"
+                        entityData?.date
+                          ? dateFormatter(entityData?.date)
+                          : currentDate()
                       }
-                      onChange={handleCloseTimeChange}
+                      onChange={handleDateChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
                     />
                   </div>
                 </div>
+                <div className="space-y-5">
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Address
+                    </label>
+                    <input
+                      type="text"
+                      name="address"
+                      value={entityData.address}
+                      onChange={handleAddressChange}
+                      required
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Contact No.
+                    </label>
+                    <input
+                      type="number"
+                      name="contact"
+                      value={entityData.contact_no}
+                      onChange={handleContactChange}
+                      onBlur={validatePhoneNumber}
+                      required
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                    />
+                    {entityData.contactError && (
+                      <p
+                        className={`text-red-500 text-sm font-semibold mt-1 ${
+                          errorVibrate ? "animate-vibrate" : ""
+                        }`}
+                      >
+                        {entityData.contactError}
+                      </p>
+                    )}
+                  </div>
+                  <div className="md:flex md:space-x-4 space-y-5 md:space-y-0">
+                    <div>
+                      <label className="text-sm font-medium text-gray-600">
+                        Opening Time
+                      </label>
+                      <input
+                        type="time"
+                        name="opening_time"
+                        value={
+                          entityData?.opening_time
+                            ? entityData?.opening_time
+                            : "00:00"
+                        }
+                        onChange={handleOpenTimeChange}
+                        required
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-600">
+                        Closing Time
+                      </label>
+                      <input
+                        type="time"
+                        name="closing_time"
+                        value={
+                          entityData?.closing_time
+                            ? entityData?.closing_time
+                            : "00:00"
+                        }
+                        onChange={handleCloseTimeChange}
+                        required
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="md:col-span-full">
+                  <label className="text-sm font-medium text-gray-600">
+                    Status
+                  </label>
+                  <select
+                    name="status"
+                    value={entityData.status}
+                    onChange={handleStatusChange}
+                    required
+                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                  >
+                    <option value="Open">Open</option>
+                    <option value="Closed">Closed</option>
+                  </select>
+                </div>
               </div>
-              <div className="md:col-span-full">
-                <label className="text-sm font-medium text-gray-600">
-                  Status
-                </label>
-                <select
-                  name="status"
-                  value={entityData.status}
-                  onChange={handleStatusChange}
-                  required
-                  className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Closed">Closed</option>
-                </select>
-              </div>
-            </div>
 
-            {entityStoreData?.owner?.isNewUser && (
-              <SaveAndNextButton
-                label="Save and Next"
-                // navigationHandler={""}
-                type="submit"
-                
-              />
-            )}
-            {!entityStoreData?.owner?.isNewUser && (
-              <SaveAndNextButton
-                label="Save"
-                //  navigationHandler={""}
-                type={"submit"}
-                
-              />
-            )}
-          </form>
+              {entityStoreData?.owner?.isNewUser && (
+                <SaveAndNextButton
+                  label="Save and Next"
+                  // navigationHandler={""}
+                  type="submit"
+                />
+              )}
+              {!entityStoreData?.owner?.isNewUser && (
+                <SaveAndNextButton
+                  label="Save"
+                  //  navigationHandler={""}
+                  type={"submit"}
+                />
+              )}
+            </form>
+          </div>
         </div>
-      </div>
-      <EditImagesOverlay
-        isOpen={isPopupVisible}
-        images={images}
-        togglePopup={togglePopup}
-        handleFileUpload={handleFileUpload}
-        fileName={fileName}
-        handleNoImages={handleNoImages}
-      />
+        <EditImagesOverlay
+          isOpen={isPopupVisible}
+          images={images}
+          togglePopup={togglePopup}
+          handleFileUpload={handleFileUpload}
+          fileName={fileName}
+          handleNoImages={handleNoImages}
+        />
 
-      <ToastContainer />
-    </div>
+        <ToastContainer />
+      </div>
     </>
   );
 };

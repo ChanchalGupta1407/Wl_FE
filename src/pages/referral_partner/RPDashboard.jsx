@@ -23,11 +23,8 @@ const RefDashboard = () => {
   const { data: referralDashboard } = useGetDashBoardDataQuery();
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
-  const {
-    total_approved_entitys,
-    total_rejected_entitys,
-    total_entitys,
-  } = referralDashboardData;
+  const { total_approved_entitys, total_rejected_entitys, total_entitys } =
+    referralDashboardData;
   const showButton = false;
 
   // const { data: fetchedResData, isLoading } = useGetentityDetailsQuery(resId);
@@ -55,30 +52,32 @@ const RefDashboard = () => {
 
   return (
     <div className="">
-         <div className="mb-2">
-          <ReferralHeader title="Welcome to the Dashboard" showButton={showButton}/>
-        </div>
+      <div className="mb-2">
+        <ReferralHeader
+          title="Welcome to the Dashboard"
+          showButton={showButton}
+        />
+      </div>
       <div className="overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto p-6">
-   
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <div className="bg-white p-1 md:p-4  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcDatabase size="50px" />
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+                <FcDatabase className="text-5xl md:text-5xl" />
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Total Referrals </h3>
                 <p className="text-2xl font-semibold">{total_entitys}</p>
               </div>
             </div>
-            <div className="text-3xl ">
+            <div className="text-3xl lg:text-3xl ">
               <FaLayerGroup />
             </div>
           </div>
-          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
+          <div className="bg-white p-1 md:p-6  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcAcceptDatabase size="50px" />
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+                <FcAcceptDatabase className="text-5xl md:text-5xl" />
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Approved Referrals </h3>
@@ -87,14 +86,14 @@ const RefDashboard = () => {
                 </p>
               </div>
             </div>
-            <div className="text-green-700 text-3xl">
+            <div className="text-green-700 text-3xl lg:text-3xl">
               <FaArrowUp />
             </div>
           </div>
-          <div className="bg-white p-2 sm:p-6  rounded-lg shadow-lg flex items-center justify-between">
+          <div className="bg-white p-1 md:p-6  rounded-lg shadow-lg flex items-center justify-between">
             <div className="flex items-center">
-              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4">
-                <FcDeleteDatabase size="50px" />
+              <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+                <FcDeleteDatabase className="text-5xl md:text-5xl" />
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Rejected Referrals</h3>
@@ -103,7 +102,7 @@ const RefDashboard = () => {
                 </p>
               </div>
             </div>
-            <div className="text-red-900 text-3xl">
+            <div className="text-red-900 text-3xl lg:text-3xl">
               <FaArrowDown />
             </div>
           </div>

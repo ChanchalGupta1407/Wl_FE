@@ -124,7 +124,7 @@ const Referrals = () => {
     },
   ];
   const handleApply = () => {
-    // Add logic to fetch or filter data based on applied filters.
+    // Logic for filter application
   };
 
   return (
@@ -134,7 +134,7 @@ const Referrals = () => {
         onHandleClick={handleclick}
         showButton={showButton}
       />
-      <div className="grid p-6  w-full h-full gap-6">
+      <div className="p-2 md:p-6 w-full h-full space-y-6 overflow-x-auto text-nowrap">
         <DataTable
           columns={columns}
           data={paginatedData}

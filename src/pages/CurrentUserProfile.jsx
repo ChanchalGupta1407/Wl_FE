@@ -10,7 +10,6 @@ import { addCurrentUser } from "../services/Current User/currentUserSlice";
 import { FaPhone, FaUser } from "react-icons/fa6";
 import { LuMail } from "react-icons/lu";
 
-
 const CurrentUserProfile = () => {
   const userStoreData = useSelector(
     (store) => store?.currentUserData?.currentUser
@@ -148,21 +147,24 @@ const CurrentUserProfile = () => {
       <div className="w-full flex md:flex-row">
         {/* Right Side: Form */}
         <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden">
-          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-4 text-white">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                <FaUser size={24} />
+          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 text-white">
+            <div className="text-center ">
+              <div className="h-14 w-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                <FaUser className="text-lg lg:text-2xl" />
               </div>
-              <h2 className="text-2xl font-bold mb-1">Your Profile</h2>
+              <h2 className="lg:text-2xl font-bold mb-1">Your Profile</h2>
               <p className="text-emerald-100 text-sm">
                 Manage your account information
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleNextClick} className="px-6 py-8 space-y-6">
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+          <form
+            onSubmit={handleNextClick}
+            className="px-6 py-0 space-y-3 lg:space-y-2"
+          >
+            <div className="space-y-3 lg:space-y-2 ">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-5 pl-4">
                 <FaUser size={16} className="text-emerald-600" />
                 Name
               </label>
@@ -176,7 +178,7 @@ const CurrentUserProfile = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-0 pl-4">
                 <LuMail size={16} className="text-emerald-600" />
                 Email
               </label>
@@ -200,7 +202,7 @@ const CurrentUserProfile = () => {
               )}
             </div>
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-0 pl-4">
                 <FaPhone size={16} className="text-emerald-600" />
                 Contact No.
               </label>
@@ -238,10 +240,9 @@ const CurrentUserProfile = () => {
               Your changes have been updated!
             </div>
           )}
-             {/* Decorative Elements */}
-        <div className="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-16 -translate-y-16" />
-        <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-12 translate-y-12" />
-     
+          {/* Decorative Elements */}
+          <div className="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-16 -translate-y-16" />
+          <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-12 translate-y-12" />
         </div>
       </div>
     </>

@@ -29,8 +29,8 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
     status: entity.status || "",
     name: entity.name || "",
   });
-  
-  const {data: masterDataAmenities } = useGetAmenityMasterDataQuery();
+
+  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [editReferralActions] = useEditReferralActionsMutation();
 
@@ -92,17 +92,17 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   };
 
   const handleSave = async () => {
-      try {
-        const response = await editReferralActions(editedEntity).unwrap();
-        onEdit(editedEntity);
-        onClose();
-      } catch (error) {
-        console.error("Failed to update entity:", error);
-      }
+    try {
+      const response = await editReferralActions(editedEntity).unwrap();
+      onEdit(editedEntity);
+      onClose();
+    } catch (error) {
+      console.error("Failed to update entity:", error);
+    }
   };
-  
+
   const handleEditClick = () => {
-    seteditDisable((prev) => !prev); 
+    seteditDisable((prev) => !prev);
   };
 
   return (
@@ -124,7 +124,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
           <div>
             <button
               onClick={handleEditClick}
-              className="absolute top-2  border-colo mx-3 text-color text-2xl "
+              className="absolute top-2  border-color mx-3 text-color text-2xl "
             >
               <FaEdit />
             </button>
@@ -132,8 +132,8 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
         </div>
         {editedEntity && (
           <div className="p-8 ml-2  overflow-y-auto h-full">
-            <div className="space-y-5">     
-              <div className="flex flex-col text-lg">
+            <div className="space-y-5">
+              <div className="flex flex-col text-base  xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Entity ID:
                 </label>
@@ -141,14 +141,11 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   type="text"
                   value={editedEntity.entity_id}
                   disabled
-                  onChange={(e) =>
-                    handleChange("entity_id", e.target.value)
-                  }
-                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-200"
-                  
+                  onChange={(e) => handleChange("entity_id", e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-gray-600 bg-gray-200 text-sm lg:text-base"
                 />
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Entity Name:
                 </label>
@@ -156,22 +153,20 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   type="text"
                   value={editedEntity.name}
                   disabled={editDisable}
-                  onChange={(e) =>
-                    handleChange("name", e.target.value)
-                  }
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  onChange={(e) => handleChange("name", e.target.value)}
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Email:</label>
                 <input
                   type="email"
                   value={editedEntity.email}
                   disabled={editDisable}
                   onChange={(e) => handleChange("email", e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
@@ -179,19 +174,19 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   <span className="text-red-600 text-sm">{errors.email}</span>
                 )}
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Address:</label>
                 <input
                   type="text"
                   value={editedEntity.address}
                   disabled={editDisable}
                   onChange={(e) => handleChange("address", e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Opening Time:
                 </label>
@@ -200,12 +195,12 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   value={editedEntity.opening_time}
                   disabled={editDisable}
                   onChange={(e) => handleChange("opening_time", e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Closing Time:
                 </label>
@@ -214,18 +209,18 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   value={editedEntity.closing_time}
                   disabled={editDisable}
                   onChange={(e) => handleChange("closing_time", e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Status:</label>
                 <select
                   value={editedEntity.status}
                   disabled={editDisable}
                   onChange={(e) => handleChange("status", e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 >
@@ -239,7 +234,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   <span className="text-red-600 text-sm">{errors.status}</span>
                 )}
               </div>
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Images:</label>
                 <input
                   type="file"
@@ -247,7 +242,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                   multiple
                   disabled={editDisable}
                   onChange={handleImageChange}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 ${
+                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
                     editDisable ? "bg-gray-200" : "bg-white"
                   }`}
                 />
@@ -284,7 +279,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 </div>
               </div>
 
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Amenities:
                 </label>
@@ -298,15 +293,17 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         onChange={() =>
                           handleCheckboxChange("amenities", amenity._id)
                         }
-                        className="mr-2 accent-teal-600"
+                        className="mr-2 accent-teal-600 "
                       />
-                      <span>{amenity.title}</span>
+                      <span className="text-sm lg:text-base">
+                        {amenity.title}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex flex-col text-lg">
+              <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">
                   Space Types:
                 </label>
@@ -324,7 +321,9 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      <span>{spacetype.title}</span>
+                      <span className="text-sm lg:text-base">
+                        {spacetype.title}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -335,7 +334,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
               <button
                 onClick={handleSave}
                 disabled={editDisable}
-                className={` text-white px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
+                className={` text-teal-800 bg-teal-100 px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
                   editDisable ? "bg-gray-200 hover:bg-slate-200" : "button"
                 }`}
               >

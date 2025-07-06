@@ -86,8 +86,6 @@ export default function Subscription() {
     <div className="">
       {/* Main Subscription Page */}
       <div className="">
-  
-
         {/* Mobile Plan Selection */}
         <div className="lg:hidden space-y-4 mb-6">
           <div className="bg-white rounded-lg p-4 shadow-sm border">
@@ -124,7 +122,7 @@ export default function Subscription() {
               >
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h3 className="font-semibold text-lg">{plan.name}</h3>
+                    <h3 className="font-semibold lg:text-lg">{plan.name}</h3>
                     {plan.recommended && (
                       <p className="text-xs text-teal-600">(Recommended)</p>
                     )}
@@ -177,10 +175,12 @@ export default function Subscription() {
           </div>
 
           {/* Mobile Join Button */}
-          <button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors">
-            Join Now
-            <span>→</span>
-          </button>
+          <div className="flex justify-center">
+            <button className="w-[60%] md:w-[20%] lg:w-full bg-teal-600 hover:bg-teal-700 text-white py-1.5 lg:py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors">
+              Join Now
+              <span>→</span>
+            </button>
+          </div>
         </div>
 
         {/* Plan Selection */}
@@ -269,26 +269,26 @@ export default function Subscription() {
             <div className="p-4 bg-gray-50"></div>
             <div className="p-4 text-center border-l border-r">
               {/* <Link to="/register"> */}
-                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                  Join Now
-                  <span>→</span>
-                </button>
+              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                Join Now
+                <span>→</span>
+              </button>
               {/* </Link> */}
             </div>
             <div className="p-4 text-center border-r bg-teal-50">
               {/* <Link to="/register"> */}
-                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                  Join Now
-                  <span>→</span>
-                </button>
+              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                Join Now
+                <span>→</span>
+              </button>
               {/* </Link> */}
             </div>
             <div className="p-4 text-center">
               {/* <Link to="/register"> */}
-                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                  Join Now
-                  <span>→</span>
-                </button>
+              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
+                Join Now
+                <span>→</span>
+              </button>
               {/* </Link> */}
             </div>
           </div>

@@ -275,7 +275,7 @@ export function TableDemo() {
   return (
     <>
       <DashboardHeader title="My Tables" />
-      <div className="p-6">
+      <div className="p-2 xl:p-4 ">
         {isLoading ? (
           <div className="h-screen w-full flex justify-center items-center">
             <img
@@ -285,150 +285,153 @@ export function TableDemo() {
           </div>
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
-            <div className="flex flex-row items-center justify-between border-b p-4 bg-gray-50">
-              <div className="flex items-center gap-4">
-                <Button onClick={handleAdd} variant="contained" color="success">
-                  <FiPlus size={18} />
-                  Add Table
-                </Button>
-              </div>
-              <div className="flex items-center gap-4">
+            <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
+              <Button onClick={handleAdd} variant="contained" color="success">
+                <FiPlus size={18} className="mr-2" /> Add Table
+              </Button>
+              <div className="flex flex-wrap items-center gap-2">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    variant="outline"
                     className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
                       disable ? "text-gray-400" : "text-green-500"
                     }`}
                   >
                     <FiSave
-                      className={disable ? "text-gray-400" : "text-green-500"}
+                      className={
+                        disable ? "text-gray-400 mr-1" : "text-green-500"
+                      }
                     />
                     <span>Save</span>
                   </Button>
                 )}
-
                 <Button
                   onClick={handleEdit}
                   variant="outline"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
-                  <LuPencil className="text-color" />
+                  <LuPencil className="text-color  mr-1" />
                   <span>Edit</span>
                 </Button>
               </div>
             </div>
-            <div className="p-0">
-              <div className="overflow-x-auto">
-                <Table className="w-full bg-gray-100 rounded-lg shadow-md overflow-hidden">
-                  <TableHead>
-                    <TableRow className="background text-white">
-                      <TableCell
-                        align="center"
-                        className="text-white font-semibold p-4"
-                      >
-                        Table Number
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        className="text-white font-semibold p-4"
-                      >
-                        Seat Count
-                      </TableCell>
-                      {showActions && (
+
+            <div className="overflow-x-auto bg-gray-50  ">
+              <div className="min-w-full inline-block align-middle">
+                <div className="overflow-hidden border rounded-lg">
+                  <Table className="min-w-full divide-y divide-gray-200 ">
+                    <TableHead className="bg-gray-100 text-nowrap">
+                      <TableRow className="background text-white">
                         <TableCell
                           align="center"
-                          className="text-white font-semibold p-4"
+                          className="text-white font-semibold"
                         >
-                          Actions
+                          Table Number
                         </TableCell>
-                      )}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {rows.map((row, index) => (
-                      <TableRow
-                        key={row._id}
-                        className="hover:bg-gray-50 transition duration-200 border-b border-gray-200"
-                      >
-                        <TableCell className="p-4 text-center" align="center">
-                          {editableRowIndex === index ? (
-                            <input
-                              value={row.table_no}
-                              name="table_no"
-                              onChange={(e) => handleInputChange(e, index)}
-                              className="w-full border border-gray-300 rounded p-2 text-transform: uppercase"
-                              disabled={editableRowIndex !== index}
-                              required
-                            />
-                          ) : (
-                            row.table_no
-                          )}
-                        </TableCell>
-                        <TableCell className="p-4 text-center" align="center">
-                          {editableRowIndex === index ? (
-                            <div className="flex items-center space-x-2">
-                              <input
-                                value={row.occupancy}
-                                name="occupancy"
-                                onChange={(e) => handleInputChange(e, index)}
-                                className="w-full border border-gray-300 rounded p-2"
-                                disabled={editableRowIndex !== index}
-                                type="number"
-                                min="2"
-                                required
-                              />
-                              <Tooltip
-                                title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
-                                arrow
-                              >
-                                <LuInfo style={{ color: "#757575" }} />
-                              </Tooltip>
-                            </div>
-                          ) : (
-                            row.occupancy
-                          )}
+                        <TableCell
+                          align="center"
+                          className="text-white font-semibold"
+                        >
+                          Seat Count
                         </TableCell>
                         {showActions && (
-                          <TableCell className="p-4 text-center" align="center">
-                            <Button
-                              onClick={() => handleConfirm(index)}
-                              className="h-8 w-8 hover:bg-red-50"
-                              disabled={
-                                editableRowIndex !== null &&
-                                editableRowIndex !== index
-                              }
-                            >
-                              <LuTrash2 className="text-red-500 hover:text-red-600" />
-                            </Button>
-                            {editableRowIndex === index ? (
-                              <Button
-                                onClick={() => handleSaveRow(index)}
-                                className="h-8 w-8  hover:bg-green-50"
-                              >
-                                <LuCheck className="text-green-500 hover:text-green-600" />
-                              </Button>
-                            ) : (
-                              <Button
-                                onClick={() => handleEditRow(index)}
-                                className="h-8 w-8  hover:bg-blue-50"
-                                disabled={
-                                  editableRowIndex !== null &&
-                                  editableRowIndex !== index
-                                }
-                              >
-                                <LuPencil className="text-blue-500 hover:text-blue-600" />
-                              </Button>
-                            )}
+                          <TableCell
+                            align="center"
+                            className="text-white font-semibold "
+                          >
+                            Actions
                           </TableCell>
                         )}
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHead>
+                    <TableBody>
+                      {rows.map((row, index) => (
+                        <TableRow
+                          key={row._id}
+                          className="bg-gray-100 hover:bg-white"
+                        >
+                          <TableCell align="center">
+                            {editableRowIndex === index ? (
+                              <input
+                                value={row.table_no}
+                                name="table_no"
+                                onChange={(e) => handleInputChange(e, index)}
+                                className="w-full border border-gray-300 rounded p-2 text-transform: uppercase"
+                                disabled={editableRowIndex !== index}
+                                required
+                              />
+                            ) : (
+                              row.table_no
+                            )}
+                          </TableCell>
+                          <TableCell align="center">
+                            {editableRowIndex === index ? (
+                              <div className="flex items-center justify-center gap-2">
+                                <input
+                                  value={row.occupancy}
+                                  name="occupancy"
+                                  onChange={(e) => handleInputChange(e, index)}
+                                  disabled={editableRowIndex !== index}
+                                  type="number"
+                                  min="2"
+                                  required
+                                />
+                                <Tooltip
+                                  title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
+                                  arrow
+                                >
+                                  <LuInfo style={{ color: "#757575" }} />
+                                </Tooltip>
+                              </div>
+                            ) : (
+                              row.occupancy
+                            )}
+                          </TableCell>
+                          {showActions && (
+                            <TableCell align="center">
+                              <div className="flex justify-center items-center gap-2 ">
+                                <Button
+                                  onClick={() => handleConfirm(index)}
+                                  className="h-8 w-8 hover:bg-red-50"
+                                  disabled={
+                                    editableRowIndex !== null &&
+                                    editableRowIndex !== index
+                                  }
+                                >
+                                  <LuTrash2 className="text-red-500 hover:text-red-600" />
+                                </Button>
+                                {editableRowIndex === index ? (
+                                  <Button
+                                    onClick={() => handleSaveRow(index)}
+                                    className="h-8 w-8  hover:bg-green-50"
+                                  >
+                                    <LuCheck className="text-green-500 hover:text-green-600" />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    onClick={() => handleEditRow(index)}
+                                    className="h-8 w-8  hover:bg-blue-50"
+                                    disabled={
+                                      editableRowIndex !== null &&
+                                      editableRowIndex !== index
+                                    }
+                                  >
+                                    <LuPencil className="text-blue-500 hover:text-blue-600" />
+                                  </Button>
+                                )}
+                              </div>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </div>
             </div>
+
+            {/* Confirmation Dialog */}
             <Dialog
               open={showConfirm}
               onClose={handleNo}

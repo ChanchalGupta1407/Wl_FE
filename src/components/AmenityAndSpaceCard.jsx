@@ -57,10 +57,6 @@
 
 // export default AmenityAndSpaceCard;
 
-
-
-
-
 import { useSelector } from "react-redux";
 import Switch from "./Switch";
 
@@ -90,46 +86,51 @@ const AmenityAndSpaceCard = ({
 
   // Converting the image to an icon component structure
   const amenityIcon = (
-    <img src={img} className="h-6 w-6" alt={title} />
+    <img src={img} className="h-3 w-5 md:h-6 md:w-6" alt={title} />
   );
 
   // Create a simple description based on status
-  const description = isNew 
-    ? "Newly added" 
-    : status 
-      ? `Status: ${status}` 
-      : "Available option";
+  const description = isNew
+    ? "Newly added"
+    : status
+    ? `Status: ${status}`
+    : "Available option";
 
   return (
-    <div 
+    <div
       className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
-        selected ? "border-primary shadow-lg" : "hover:border-primary hover:shadow-md border-gray-200"
+        selected
+          ? "border-primary shadow-lg"
+          : "hover:border-primary hover:shadow-md border-gray-200"
       }`}
       onClick={handleClick}
     >
-      <div className="p-6">
+      <div className="p-6 xl:p-4 ">
         <div className="flex items-start justify-between">
           <div className="flex items-start space-x-4">
             <div
               className={`p-3 rounded-lg ${
-                selected ? "bg-primary text-white" : "bg-primary/10 text-primary"
+                selected
+                  ? "bg-primary text-white"
+                  : "bg-primary/10 text-primary"
               } transition-colors duration-300`}
             >
               {amenityIcon}
             </div>
             <div>
-              <h3 className="font-semibold text-lg text-gray-900 mb-1">{title}</h3>
-              <p className="text-sm text-gray-600">{description}</p>
+              <h3 className="font-semibold md:text-lg text-gray-900 mb-1">
+                {title}
+              </h3>
+              <p className="text-sm  text-gray-600">{description}</p>
             </div>
           </div>
-      
+
           <Switch
             checked={selected}
             onChange={handleClick}
             size="medium"
-            className="mr-1"
+            className="ml-1 md:mr-1"
           />
-          
         </div>
       </div>
     </div>

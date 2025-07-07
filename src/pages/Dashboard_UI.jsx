@@ -154,8 +154,7 @@ function Dashboard_UI() {
   return (
     <>
       <DashboardHeader title="Welcome to Entity Dashboard" />
-
-      <div className="flex flex-col p-6">
+      <div className="flex flex-col px-2 md:px-4 py-4 lg:p-6">
         {/* <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto px-2"> */}
         {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="bg-white p-2  rounded-lg shadow-lg flex items-center justify-between">
@@ -204,7 +203,6 @@ function Dashboard_UI() {
               <FaArrowDown />
             </div>
           </div>
-
         </div> */}
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -336,38 +334,49 @@ function Dashboard_UI() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
           {/* Sales Chart */}
-          <div className="bg-white p-6 rounded-lg shadow-lg my-6">
+          <div className="bg-white p-4 rounded-lg shadow-md my-6">
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Sales Over Time
             </h2>
-            <div className="md:h-72 h-full">
-              <Line data={lineChartData} />
+            <div className="relative w-full h-72 min-h-[300px]">
+              <Line
+                data={lineChartData}
+                options={{ responsive: true, maintainAspectRatio: false }}
+              />
             </div>
           </div>
 
           {/* Sales by Category */}
-          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+          <div className="bg-white p-4 rounded-lg shadow-md lg:my-6">
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Sales by Category
             </h2>
-            <div className="md:h-72 h-full">
-              <Bar data={barChartData} />
+            <div className="relative w-full h-72 min-h-[300px]">
+              <Bar
+                data={barChartData}
+                options={{ responsive: true, maintainAspectRatio: false }}
+              />
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start mt-4 lg:mt-0">
           {/* Monthly Revenue */}
-          <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+          <div className="bg-white p-4 rounded-lg shadow-md my-2">
             <h2 className="text-gray-600 text-lg font-semibold mb-4">
               Monthly Revenue
             </h2>
-            <div className="md:h-72 h-full">
-              <Line data={monthlyRevenueData} />
+            <div className="relative w-full h-72 min-h-[300px]">
+              <Line
+                data={monthlyRevenueData}
+                options={{ responsive: true, maintainAspectRatio: false }}
+              />
             </div>
           </div>
         </div>
+
         {/* Trending Orders */}
         {/* <div className="bg-white h-[45vh] px-8 rounded-lg shadow-lg  flex flex-col gap-5">
           <h2 className="text-gray-600 text-lg font-semibold mb-1 mt-3 pb-5 border-b-2">

@@ -284,13 +284,13 @@ const Profile = () => {
     <>
       <DashboardHeader title="Profile" />
 
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 p-6">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 xl:p-6 px-2 py-2">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
           {/* <Header
           title="Your Profile"
           className="shadow-xl border-b-1s border-t-2 border-r-2"
         /> */}
-          <div className="p-4 ">
+          <div className="p-2 xl:p-4 ">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
               <div className="h-[306px]">

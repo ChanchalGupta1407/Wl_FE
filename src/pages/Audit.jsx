@@ -269,7 +269,7 @@ const Audit = () => {
             setGstNumber={setGstNumber} // Pass the setter function
           />
         )}
-        <div className="flex items-center justify-center md:justify-end">
+        <div className="flex items-center justify-center mt-2 md:mt-0 md:justify-end">
           <Button
             onClick={handleSubmit}
             variant="contained"

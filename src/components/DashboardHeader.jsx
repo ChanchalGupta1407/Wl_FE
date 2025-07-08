@@ -5,35 +5,38 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "./ConfirmationModal";
 import useHandleLogout from "../hooks/useHandleLogout";
-import Notification from "./Notifications"
- 
+import Notification from "./Notifications";
+
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleLogout = useHandleLogout();
- 
+
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
   };
- 
+
   const logoutClick = () => {
     setIsModalOpen(true);
   };
- 
+
   const handleChangePassword = () => {
     navigate("/change-profile-password");
   };
- 
+
   const handleLogoutClose = () => {
     setIsModalOpen(false);
     setDropdownOpen(false);
   };
   return (
     <div className="border-b bg-white py-4 px-6 flex justify-between items-center shadow-sm">
-    <div></div>
-      <h1 className="text-2xl font-bold text-gray-800"> {title}</h1>
- 
+      <div></div>
+      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
+        {" "}
+        {title}
+      </h1>
+
       <div className="flex items-center space-x-4">
         <button
           className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
@@ -41,14 +44,14 @@ const DashboardHeader = ({ title }) => {
         >
           <Notification />
         </button>
-        <div className= "relative">
-        <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">
-          <div
-            className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
-            onClick={handleSettingsClick}
-          >
-            <FaRegUser size={18} />
-          </div>
+        <div className="relative">
+          <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">
+            <div
+              className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
+              onClick={handleSettingsClick}
+            >
+              <FaRegUser size={18} />
+            </div>
           </div>
           {dropdownOpen && (
             <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
@@ -67,8 +70,8 @@ const DashboardHeader = ({ title }) => {
                 </li>
               </ul>
             </div>
-          )} </div>
-       
+          )}{" "}
+        </div>
       </div>
       <ConfirmationModal
         text={"Are you sure you want to log out?"}
@@ -79,5 +82,5 @@ const DashboardHeader = ({ title }) => {
     </div>
   );
 };
- 
+
 export default DashboardHeader;

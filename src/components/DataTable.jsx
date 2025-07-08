@@ -23,7 +23,7 @@ const DataTable = ({
         </div>
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
           <table className="min-w-full text-left text-sm bg-[#f5f8fc]">
-            <thead className="background text-[#047857] uppercase text-xs border-b">
+            <thead className="background text-[#047857] uppercase text-xs border-b text-nowrap">
               <tr>
                 {columns.map((col, index) => (
                   <th key={index} className="py-3 px-6">

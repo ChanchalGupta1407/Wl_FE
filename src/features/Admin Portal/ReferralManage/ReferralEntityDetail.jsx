@@ -59,7 +59,7 @@ const ReferralEntityDetail = () => {
         <span>Back</span>
       </Link>
 
-      <div className="bg-white  p-6">
+      <div className="bg-white px-2 py-4 md:p-6">
         <div className="border-[0.5px] rounded-[20px] border-gray-200 p-5">
           {/* Contact Information */}
           <div className="mb-8">

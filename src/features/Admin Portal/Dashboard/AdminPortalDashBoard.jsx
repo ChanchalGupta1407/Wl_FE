@@ -124,10 +124,10 @@ function AdminPortalDashboard() {
   return (
     <>
       <AdminPortalHeader title="Welcome to Admin Portal" />
-      <div className="p-6">
+      <div className="px-2 py-4 lg:p-6">
         {/* Informative Stats Boxes */}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
@@ -144,14 +144,14 @@ function AdminPortalDashboard() {
         {/* Graphs Container */}
         {/* Graphs Container */}
         <div className="mt-10">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">
+          <h2 className="md:text-xl text-center md:text-left font-semibold text-gray-800 mb-4">
             Statistics Overview
           </h2>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
             {/* Line Chart - Visitors by Date */}
             <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="text-lg font-medium text-gray-800 mb-4">
+              <h3 className="md:text-lg font-medium text-gray-800 mb-4">
                 Visitors by Date
               </h3>
               <ResponsiveContainer width="100%" height={200}>
@@ -171,7 +171,7 @@ function AdminPortalDashboard() {
 
             {/* Bar Chart - entity Growth */}
             <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="text-lg font-medium text-gray-800 mb-4">
+              <h3 className="md:text-lg font-medium text-gray-800 mb-4">
                 Entity Growth
               </h3>
               <ResponsiveContainer width="100%" height={200}>
@@ -186,7 +186,7 @@ function AdminPortalDashboard() {
 
             {/* Pie Chart - Active vs Deactive entities */}
             <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="text-lg font-medium text-gray-800 mb-4">
+              <h3 className="md:text-lg font-medium text-gray-800 mb-4">
                 Active vs Deactive Entities
               </h3>
               <ResponsiveContainer width="100%" height={200}>
@@ -206,7 +206,7 @@ function AdminPortalDashboard() {
 
             {/* Placeholder for another chart */}
             <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="text-lg font-medium text-gray-800 mb-4">
+              <h3 className="md:text-lg font-medium text-gray-800 mb-4">
                 Bookings by Time
               </h3>
               <ResponsiveContainer width="100%" height={200}>

@@ -68,7 +68,7 @@ function AdminUserManagement() {
             : "bg-gray-100 text-gray-600";
         return (
           <span
-            className={`px-3 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}
+            className={`px-0 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}
           >
             {formattedRole}
           </span>
@@ -135,7 +135,7 @@ function AdminUserManagement() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="User Management" />
-      <div className="grid gap-6 p-6 w-full h-full">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <DataTable
           columns={columns}
           data={paginatedData}

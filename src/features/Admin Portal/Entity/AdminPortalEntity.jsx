@@ -54,7 +54,8 @@ function AdminPortalEntity() {
           onClick={(e) => {
             e.stopPropagation();
             // navigate("/admin/referralManagementDetail");
-          }}a
+          }}
+          a
         >
           <LuEye className="text-teal-600 hover:text-teal-800" />
         </IconButton>
@@ -101,7 +102,7 @@ function AdminPortalEntity() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Entity Management" />
-      <div className="grid gap-6 p-6">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
         <DataTable
           columns={columns}
           data={paginatedData}

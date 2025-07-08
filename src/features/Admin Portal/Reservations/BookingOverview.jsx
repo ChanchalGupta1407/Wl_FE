@@ -19,7 +19,7 @@ function BookingOverview() {
         <FiArrowLeft className="text-lg" />
         <span>Back</span>
       </Link>
-      <div className=" bg-gray-50 p-6">
+      <div className=" bg-gray-50 px-2 py-4 md:p-6">
         <div className="">
           <div className="space-y-8">
             {/* Contact Information Card */}

@@ -125,7 +125,7 @@ function AdminReferralManageData() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Referred Entity Partner" />
-      <div className="grid gap-6 p-6 w-full h-full">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <DataTable
           columns={columns}
           data={paginatedData}

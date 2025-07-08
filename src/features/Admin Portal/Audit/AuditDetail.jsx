@@ -131,7 +131,7 @@ function AuditDetail() {
           <FiArrowLeft className="text-lg" />
           <span>Back</span>
         </Link>
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="min-h-screen bg-gray-50 px-2 py-4 md:p-6">
           <div className="">
             <div className="space-y-8">
               {/* Contact Information Card */}
@@ -176,7 +176,7 @@ function AuditDetail() {
 
               {/* Amenities Section */}
               <div className="bg-white border border-gray-200 rounded-[20px] p-5">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                <h2 className="md:text-lg lg:text-2xl text-center md:text-left md:pl-2 font-semibold text-gray-900 mb-6">
                   Amenities
                 </h2>
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -214,14 +214,14 @@ function AuditDetail() {
                             </div>
                           </div>
                           <h3
-                            className={`font-semibold mb-1 ${
+                            className={`text-center md:text-left font-semibold mb-1 ${
                               isSelected ? "text-teal-900" : "text-gray-900"
                             }`}
                           >
                             {amenity.name}
                           </h3>
                           <p
-                            className={`text-sm ${
+                            className={`text-center md:text-left text-sm ${
                               isSelected ? "text-teal-700" : "text-gray-600"
                             }`}
                           >
@@ -236,7 +236,7 @@ function AuditDetail() {
 
               {/* Space Types Section */}
               <div className="bg-white border border-gray-200 rounded-[20px] p-5">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                <h2 className="md:text-lg lg:text-2xl text-center md:text-left md:pl-2 font-semibold  text-gray-900 mb-6">
                   Space Types
                 </h2>
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -293,7 +293,7 @@ function AuditDetail() {
                   className="absolute inset-0 bg-[#1211126e]"
                   onClick={handleCloseModal}
                 />
-                <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
+                <div className="relative bg-white rounded-xl shadow-xl p-4 w-[80%] md:w-full max-w-md mx-auto">
                   <form onSubmit={handleSubmitReject}>
                     <label className="block text-gray-600 mb-2">
                       Reason / Comment
@@ -308,7 +308,7 @@ function AuditDetail() {
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                        className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 md:font-semibold"
                       >
                         Submit
                       </button>

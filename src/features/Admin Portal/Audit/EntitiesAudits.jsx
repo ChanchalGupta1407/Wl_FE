@@ -93,7 +93,7 @@ function EntityAudits() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Audit Management" />
-      <div className="grid gap-6 p-6 ">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
         <DataTable
           columns={columns}
           data={paginatedData}

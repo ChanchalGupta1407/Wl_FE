@@ -114,10 +114,10 @@ function AdminVisitorsStats() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Visitor Analytics" />
-      <div className="p-6">
-        <div className="flex items-center justify-end gap-4 pb-4">
+      <div className="px-2 py-4 md:p-6">
+        <div className="flex items-center justify-center md:justify-end gap-4 pb-4">
           <div className="">
-            <label className="font-bold text-gray-600 mx-2">By Country</label>
+            <label className="md:font-bold text-gray-600 mx-2">By Country</label>
             <select
               value={selectedCountry}
               onChange={handleCountryChange}
@@ -131,7 +131,7 @@ function AdminVisitorsStats() {
             </select>
           </div>
           <div className="">
-            <label className="font-bold text-gray-600 mx-2">By Days</label>
+            <label className="md:font-bold text-gray-600 mx-2">By Days</label>
             <select
               value={selectedDays}
               onChange={handleDaysChange}
@@ -146,8 +146,8 @@ function AdminVisitorsStats() {
           </div>
         </div>
 
-        <div className="grid gap-4 w-full h-full">
-          <div className="flex gap-4">
+        <div className="grid flex-col gap-4 w-full h-full">
+          <div className="md:flex md:gap-4 ">
             {/* <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
               <div className="text-black font-semibold mt-2 inline-flex">
                 <GoDotFill
@@ -407,7 +407,7 @@ function AdminVisitorsStats() {
                   REAL TIME OVERVIEW
                 </h3>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="bg-white p-6 rounded-md shadow-lg border border-slate-100 h-full">
                   <div className="flex flex-col items-center justify-center text-center">
                     <h3 className="text-sm text-slate-500 mb-2">

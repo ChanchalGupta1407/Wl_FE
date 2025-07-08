@@ -32,21 +32,21 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
   return (
     <>
       <AdminPortalHeader title="Admin Bookings " />
-      <div className="w-full h-full p-6">
+      <div className="w-full h-full px-2 py-4 md:p-6">
         <div className="justify-between items-center pb-3 w-full h-fit">
           {/* <FilterComponent filters={filters} onApply={onApplyFilters} /> */}
         </div>
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
           <table className="min-w-full text-left text-sm bg-[#f5f8fc]">
-            <thead className="background text-[#047857] uppercase text-xs border-b ">
+            <thead className="background text-[#047857] uppercase text-xs border-b text-nowrap text-center ">
               <tr>
                 {columns.map((col, index) => (
-                  <th key={index} className="py-3 px-4">
+                  <th key={index} className="py-3 pr-3 md:pr-0 lg:pr-4 xl:pl-6 ">
                     {col.label}
                   </th>
                 ))}
                 {actions && actions.length > 0 && (
-                  <th className="py-3 xl:px-14">Actions</th>
+                  <th className="py-3 xl:px-12">Actions</th>
                 )}
               </tr>
             </thead>
@@ -67,12 +67,12 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
                     onClick={() => console.log("Row clicked", row.id)}
                   >
                     {columns.map((col, colIndex) => (
-                      <td key={colIndex} className="xl:py-4 xl:px-8">
+                      <td key={colIndex} className="px-8 xl:py-4 xl:pl-16 text-nowrap">
                         {row[col.field]}
                       </td>
                     ))}
                     {actions && (
-                      <td className="py-4 pl-16">
+                      <td className="py-4 md:px-2 xl:pl-16">
                         {actions.map((action, actionIndex) => (
                           <Link key={actionIndex} to="/admin/BookingsOverview">
                             <IconButton>{action.icon}</IconButton>

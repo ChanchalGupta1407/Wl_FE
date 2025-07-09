@@ -79,6 +79,17 @@ const AmenityAndSpaceCard = ({
     setTempChecked(selected);
   }, [selected]);
 
+  let fetchedAmenitiesOrSpaces = [];
+  if (isAmenitiesOrSpace === "amenities") {
+    fetchedAmenitiesOrSpaces = useSelector(
+      (store) => store.entityData.user.amenities
+    );
+  } else if (isAmenitiesOrSpace === "spaces") {
+    fetchedAmenitiesOrSpaces = useSelector(
+      (store) => store.entityData.user.spaceTypes
+    );
+  }
+
   const handleToggle = () => {
     setPendingChecked(!selected);
     setShowConfirm(true);
@@ -117,6 +128,7 @@ const AmenityAndSpaceCard = ({
             ? "border-primary shadow-lg"
             : "hover:border-primary hover:shadow-md border-gray-200"
         }`}
+        onClick={handleClickAmenityOrSpace}
       >
         <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
@@ -138,15 +150,17 @@ const AmenityAndSpaceCard = ({
               </div>
             </div>
 
-            <Switch
-              checked={tempChecked}
-              onChange={handleToggle}
-              disabled={showConfirm}
-              size="medium"
-              className={`ml-1 md:mr-1 transition-transform duration-200 ${
-                showConfirm ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-            />
+            <div onClick={(e) => e.stopPropagation()}>
+              <Switch
+                checked={tempChecked}
+                onChange={handleToggle}
+                disabled={showConfirm}
+                size="medium"
+                className={`ml-1 md:mr-1 transition-transform duration-200 ${
+                  showConfirm ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+              />
+            </div>
           </div>
         </div>
       </div>

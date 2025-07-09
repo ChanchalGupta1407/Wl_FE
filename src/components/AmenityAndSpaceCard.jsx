@@ -81,7 +81,7 @@ const AmenityAndSpaceCard = ({
   }
 
   const handleClick = () => {
-    handleClickAmenityOrSpace(title);
+    handleClickAmenityOrSpace();
   };
 
   // Converting the image to an icon component structure
@@ -125,12 +125,12 @@ const AmenityAndSpaceCard = ({
             </div>
           </div>
 
-          <Switch
-            checked={selected}
-            onChange={handleClick}
-            size="medium"
-            className="ml-1 md:mr-1"
-          />
+            <Switch
+              checked={selected}
+              onChange={handleClick}
+              size="medium"
+              className="ml-1 md:mr-1"
+            />
         </div>
       </div>
     </div>

@@ -12,6 +12,8 @@ import {
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [modalType, setModalType] = useState(null);
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [selectedSpaces, setSelectedSpaces] = useState([]);
 
   const {
     data: masterData,
@@ -28,7 +30,23 @@ export default function AdminMasterData() {
   if (isAmenityLoading || isSpaceLoading) return <Loading />;
   const masterDataList = masterData && masterData.data ? masterData.data : [];
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
-  const handleClickAmenity = () => {};
+
+  const handleClickAmenity = (amenity) => {
+  const isSelected = selectedAmenities.includes(amenity._id);
+  const updated = isSelected
+    ? selectedAmenities.filter((item) => item !== amenity._id)
+    : [...selectedAmenities, amenity._id];
+  setSelectedAmenities(updated);
+};
+
+
+ const handleClickSpace = (space) => {
+  const isSelected = selectedSpaces.includes(space._id);
+  const updated = isSelected
+    ? selectedSpaces.filter((item) => item !== space._id)
+    : [...selectedSpaces, space._id];
+  setSelectedSpaces(updated);
+};
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -37,19 +55,21 @@ export default function AdminMasterData() {
       <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray-100">
         <div className="flex rounded-lg">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">AMENITY</h2>
+            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+              AMENITY
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
               {masterDataList &&
                 masterDataList.map((amenity) => (
                   <AmenityAndSpaceCard
-                    key={amenity.title}
+                    key={amenity._id}
                     isAmenitiesOrSpace="amenities"
                     img={amenity.logo}
                     title={amenity.title}
                     handleClickAmenityOrSpace={() =>
                       handleClickAmenity(amenity)
                     }
-                    selected={amenity.selected || false}
+                    selected={selectedAmenities.includes(amenity._id)}
                   />
                 ))}
             </div>
@@ -80,19 +100,19 @@ export default function AdminMasterData() {
 
         <div className="flex  rounded-lg p-4">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">Space Type</h2>
+            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+              Space Type
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
               {spaceDataList &&
-                spaceDataList.map((amenity) => (
+                spaceDataList.map((space) => (
                   <AmenityAndSpaceCard
-                    key={amenity.title}
-                    isAmenitiesOrSpace="amenities"
-                    img={amenity.logo}
-                    title={amenity.title}
-                    handleClickAmenityOrSpace={() =>
-                      handleClickAmenity(amenity)
-                    }
-                    selected={amenity.selected || false}
+                    key={space._id}
+                    isAmenitiesOrSpace="spaces"
+                    img={space.logo}
+                    title={space.title}
+                    handleClickAmenityOrSpace={() => handleClickSpace(space)}
+                    selected={selectedSpaces.includes(space._id)}
                   />
                 ))}
             </div>

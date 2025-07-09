@@ -15,6 +15,7 @@ import {
   BarChart,
   Bar,
 } from "recharts";
+import { FaChevronDown } from "react-icons/fa";
 
 import { GoDotFill } from "react-icons/go";
 import { useState } from "react";
@@ -115,34 +116,42 @@ function AdminVisitorsStats() {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Visitor Analytics" />
       <div className="px-2 py-4 md:p-6">
-        <div className="flex items-center justify-center md:justify-end gap-4 pb-4">
-          <div className="">
-            <label className="md:font-bold text-gray-600 mx-2">By Country</label>
-            <select
-              value={selectedCountry}
-              onChange={handleCountryChange}
-              className="border border-gray-300 px-6 py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300"
-            >
-              {CountryOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+        <div className="flex items-center justify-center md:justify-end gap-4 pb-4 pr-3">
+          <div className="relative inline-block md:flex md:justify-center md:items-center md:gap-2">
+            <label className="md:font-bold text-gray-600 mx-0 ml-2">
+              By Country
+            </label>
+            <div className="flex items-center pr-2 md:pr-4">
+              <select
+                value={selectedCountry}
+                onChange={handleCountryChange}
+                className="border border-gray-300 px-6 py-1 lg:py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300 appearance-none pr-9"
+              >
+                {CountryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <FaChevronDown className="-ml-6 pointer-events-none text-gray-500 text-xs" />
+            </div>
           </div>
-          <div className="">
+          <div className="relative inline-block md:flex md:justify-center md:items-center md:gap-2">
             <label className="md:font-bold text-gray-600 mx-2">By Days</label>
-            <select
-              value={selectedDays}
-              onChange={handleDaysChange}
-              className="border border-gray-300 px-4 py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300"
-            >
-              {DaysOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center">
+              <select
+                value={selectedDays}
+                onChange={handleDaysChange}
+                className="border border-gray-300 px-4 py-1 lg:py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300 appearance-none pr-8"
+              >
+                {DaysOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <FaChevronDown className="-ml-6 pointer-events-none text-gray-500 text-xs" />
+            </div>
           </div>
         </div>
 

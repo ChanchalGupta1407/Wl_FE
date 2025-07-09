@@ -101,7 +101,7 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
 
   return (
     <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-6  h-full w-full ">
-      <form className="md:text-lg " onSubmit={handleSubmit}>
+      <form className=" " onSubmit={handleSubmit}>
         <h2 className="text-lg lg:text-xl text-center font-bold">
           Add New {type}
         </h2>

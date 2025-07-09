@@ -7,6 +7,7 @@ import { useUpdateCurrentUserPasswordMutation } from "../services/Password/apiPa
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [updatePassword, { isLoading }] =
     useUpdateCurrentUserPasswordMutation();
   const navigate = useNavigate();
@@ -14,7 +15,11 @@ const ChangeProfilePassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (currentPassword === "" || newPassword === "") {
+    if (
+      currentPassword === "" ||
+      newPassword === "" ||
+      confirmPassword === ""
+    ) {
       toast.error("Please fill out all fields.");
       return;
     }
@@ -23,12 +28,17 @@ const ChangeProfilePassword = () => {
       toast.error("New password must be at least 8 characters long.");
       return;
     }
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
 
     try {
       const response = await updatePassword(newPassword).unwrap();
       toast.success(response.message || "Password updated successfully!");
       setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
     } catch (err) {
       console.error("Failed to update password:", err);
       toast.error(err?.data?.message || "Error updating password.");
@@ -70,6 +80,22 @@ const ChangeProfilePassword = () => {
               id="newPassword"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+              required
+            />
+          </div>
+          <div className="mb-4">
+            <label
+              htmlFor="confirmPassword"
+              className="block text-sm font-medium text-gray-600"
+            >
+              Confirm New Password
+            </label>
+            <input
+              type="password"
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
               required
             />

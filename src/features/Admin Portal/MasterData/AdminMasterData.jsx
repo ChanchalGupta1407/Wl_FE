@@ -32,21 +32,20 @@ export default function AdminMasterData() {
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
 
   const handleClickAmenity = (amenity) => {
-  const isSelected = selectedAmenities.includes(amenity._id);
-  const updated = isSelected
-    ? selectedAmenities.filter((item) => item !== amenity._id)
-    : [...selectedAmenities, amenity._id];
-  setSelectedAmenities(updated);
-};
+    const isSelected = selectedAmenities.includes(amenity._id);
+    const updated = isSelected
+      ? selectedAmenities.filter((item) => item !== amenity._id)
+      : [...selectedAmenities, amenity._id];
+    setSelectedAmenities(updated);
+  };
 
-
- const handleClickSpace = (space) => {
-  const isSelected = selectedSpaces.includes(space._id);
-  const updated = isSelected
-    ? selectedSpaces.filter((item) => item !== space._id)
-    : [...selectedSpaces, space._id];
-  setSelectedSpaces(updated);
-};
+  const handleClickSpace = (space) => {
+    const isSelected = selectedSpaces.includes(space._id);
+    const updated = isSelected
+      ? selectedSpaces.filter((item) => item !== space._id)
+      : [...selectedSpaces, space._id];
+    setSelectedSpaces(updated);
+  };
 
   return (
     <div className="w-full h-full min-h-screen">

@@ -6,8 +6,10 @@ import Loading from "../../../components/Loading";
 import { mockEntityStatusData } from "../../../../public/dummydata";
 import { IconButton } from "@mui/material";
 import { LuEye } from "react-icons/lu";
+import { useNavigate } from "react-router-dom";
 
 function AdminPortalEntity() {
+  const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
@@ -53,9 +55,9 @@ function AdminPortalEntity() {
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            // navigate("/admin/referralManagementDetail");
+            navigate("/admin/BookingsOverview");
           }}
-          a
+          
         >
           <LuEye className="text-teal-600 hover:text-teal-800" />
         </IconButton>

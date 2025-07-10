@@ -57,8 +57,10 @@
 
 // export default AmenityAndSpaceCard;
 
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import Switch from "./Switch";
+import ConfirmModal from "./ConfirmModal";
 
 const AmenityAndSpaceCard = ({
   isAmenitiesOrSpace,
@@ -69,6 +71,14 @@ const AmenityAndSpaceCard = ({
   status,
   isNew,
 }) => {
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [pendingChecked, setPendingChecked] = useState(null);
+  const [tempChecked, setTempChecked] = useState(selected);
+
+  useEffect(() => {
+    setTempChecked(selected);
+  }, [selected]);
+
   let fetchedAmenitiesOrSpaces = [];
   if (isAmenitiesOrSpace === "amenities") {
     fetchedAmenitiesOrSpaces = useSelector(
@@ -80,16 +90,30 @@ const AmenityAndSpaceCard = ({
     );
   }
 
-  const handleClick = () => {
-    handleClickAmenityOrSpace(title);
+  const handleToggle = () => {
+    setPendingChecked(!selected);
+    setShowConfirm(true);
   };
 
-  // Converting the image to an icon component structure
+  const handleConfirm = () => {
+    handleClickAmenityOrSpace();
+    setTempChecked(pendingChecked);
+    setShowConfirm(false);
+  };
+
+  const handleCancel = () => {
+    setPendingChecked(null);
+    setShowConfirm(false);
+  };
+
+  const confirmationMessage = pendingChecked
+    ? "Are you sure you want to activate this?"
+    : "Are you sure you want to deactivate this?";
+
   const amenityIcon = (
     <img src={img} className="h-3 w-5 md:h-6 md:w-6" alt={title} />
   );
 
-  // Create a simple description based on status
   const description = isNew
     ? "Newly added"
     : status
@@ -97,43 +121,58 @@ const AmenityAndSpaceCard = ({
     : "Available option";
 
   return (
-    <div
-      className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
-        selected
-          ? "border-primary shadow-lg"
-          : "hover:border-primary hover:shadow-md border-gray-200"
-      }`}
-      onClick={handleClick}
-    >
-      <div className="p-6 xl:p-4 ">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div
-              className={`p-3 rounded-lg ${
-                selected
-                  ? "bg-primary text-white"
-                  : "bg-primary/10 text-primary"
-              } transition-colors duration-300`}
-            >
-              {amenityIcon}
+    <>
+      <div
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
+          selected
+            ? "border-primary shadow-lg"
+            : "hover:border-primary hover:shadow-md border-gray-200"
+        }`}
+        onClick={handleClickAmenityOrSpace}
+      >
+        <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start space-x-4">
+              <div
+                className={`p-3 rounded-lg ${
+                  selected
+                    ? "bg-primary text-white"
+                    : "bg-primary/10 text-primary"
+                } transition-colors duration-300`}
+              >
+                {amenityIcon}
+              </div>
+              <div>
+                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">
+                  {title}
+                </h3>
+                <p className="text-sm text-gray-600">{description}</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-semibold md:text-lg text-gray-900 mb-1">
-                {title}
-              </h3>
-              <p className="text-sm  text-gray-600">{description}</p>
+
+            <div onClick={(e) => e.stopPropagation()}>
+              <Switch
+                checked={tempChecked}
+                onChange={handleToggle}
+                disabled={showConfirm}
+                size="medium"
+                className={`ml-1 md:mr-1 transition-transform duration-200 ${
+                  showConfirm ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+              />
             </div>
           </div>
-
-          <Switch
-            checked={selected}
-            onChange={handleClick}
-            size="medium"
-            className="ml-1 md:mr-1"
-          />
         </div>
       </div>
-    </div>
+
+      {showConfirm && (
+        <ConfirmModal
+          message={confirmationMessage}
+          onConfirm={handleConfirm}
+          onCancel={handleCancel}
+        />
+      )}
+    </>
   );
 };
 

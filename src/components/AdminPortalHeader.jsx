@@ -1,6 +1,6 @@
 import { Divider } from "@mui/material";
 import { LuBell } from "react-icons/lu";
-import  { useState } from "react";
+import { useState } from "react";
 import { FaRegUser } from "react-icons/fa6";
 import { useGetCurrentUserDetailsQuery } from "../services/Current User/apiCurrentUser";
 import CurrentUserProfile from "../pages/CurrentUserProfile";
@@ -8,8 +8,11 @@ import Modal from "./Modal";
 import { RiLockPasswordLine } from "react-icons/ri";
 import useHandleLogout from "../hooks/useHandleLogout";
 import ConfirmationModal from "./ConfirmationModal";
+import { useNavigate } from "react-router-dom";
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
+  const navigate = useNavigate();
+
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
   const currentUserDataName =
@@ -26,6 +29,9 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
 
   const logoutClick = () => {
     setIsModalOpen(true);
+  };
+  const handleChangePassword = () => {
+    navigate("/change-profile-password");
   };
 
   const handleLogoutClose = () => {
@@ -45,7 +51,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
             </button>
           )}
         </div>
-        <h1 className="text-base md:text-2xl font-bold text-center md:text-center flex-grow ml-0 md:ml-11">
+        <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-center md:text-center flex-grow ml-0 md:ml-11">
           {title}
         </h1>
         <div className="flex gap-3">
@@ -66,6 +72,12 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
                     <RiLockPasswordLine /> Profile
+                  </li>
+                  <li
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    onClick={handleChangePassword}
+                  >
+                    <RiLockPasswordLine /> Change Password
                   </li>
                   {/* <li
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"

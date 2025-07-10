@@ -55,9 +55,9 @@ function AdminPortalEntity() {
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            navigate("/admin/referralManagementDetail");
+            navigate("/admin/BookingsOverview");
           }}
-          a
+          
         >
           <LuEye className="text-teal-600 hover:text-teal-800" />
         </IconButton>

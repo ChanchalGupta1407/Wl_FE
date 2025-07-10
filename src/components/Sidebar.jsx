@@ -137,11 +137,11 @@ const Sidebar = () => {
       path: "/admin/referralManagement",
     },
 
-    {
-      title: "Bookings",
-      icon: <IoCalendarSharp />,
-      path: "/admin/Reservations",
-    },
+    // {
+    //   title: "Bookings",
+    //   icon: <IoCalendarSharp />,
+    //   path: "/admin/Reservations",
+    // },
   ];
 
   const logoutMenu = [

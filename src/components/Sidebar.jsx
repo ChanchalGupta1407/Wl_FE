@@ -27,7 +27,9 @@ const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
-  const role = user?.role; // Use optional chaining
+//  Detect role from user, or fallback to "startup" if visiting /startup
+const role = user?.role || (location.pathname.startsWith("/startup") ? "startup" : null);
+  // const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleLogout = useHandleLogout();
 
@@ -144,6 +146,25 @@ const Sidebar = () => {
     // },
   ];
 
+  const startUpMenus = [
+    { title: "Dashboard", icon: <IoHome />, path: "/startup/dashboard" },
+    {
+      title: "Profile",
+      icon: <FaCircleUser />,
+      path: "/startup/profile",
+    },
+    {
+      title: "Employee Management",
+      icon: <FaUserGroup />,
+      path: "/startup/employee",
+    },
+    {
+      title: "Subscription",
+      icon: <BiSolidSelectMultiple />,
+      path: "/startup/subscription",
+    },
+  ];
+
   const logoutMenu = [
     { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
   ];
@@ -177,6 +198,7 @@ const Sidebar = () => {
             {role === "entity_manager" && renderMenu(entityManagerMenus)}
             {role === "referral_partner" && renderMenu(referralPartnerMenus)}
             {role === "admin" && renderMenu(adminMenus)}
+            {role === "startup" && renderMenu(startUpMenus)}
           </ul>
         </nav>
       </div>

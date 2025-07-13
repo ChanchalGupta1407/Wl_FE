@@ -16,7 +16,6 @@ import AmenitiesManagement from "./features/Restaurant Manager/Amenities/Ameniti
 import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
 import Profile from "./features/Restaurant Manager/Profile/Profile";
-
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
@@ -58,6 +57,11 @@ import ReferralEntityDetail from "./features/Admin Portal/ReferralManage/Referra
 import AuditDetail from "./features/Admin Portal/Audit/AuditDetail.jsx";
 import BookingOverview from "./features/Admin Portal/Reservations/BookingOverview.jsx";
 import Feedback from "./pages/Feedback.jsx";
+import StartUpLayout from "./pages/StartUpLayout.jsx";
+import StartUpDashboard from "./features/StartUp/Dashboard/StartUpDashboard.jsx";
+import StartUpProfile from "./features/StartUp/Profile/StartUpProfile.jsx";
+import StartupEmployee from "./features/StartUp/Employee Management/StartupEmployee.jsx";
+import StartUpSubscription from "./features/StartUp/Subscription/StartUpSubscription.jsx";
 
 const router = createBrowserRouter([
   {
@@ -234,6 +238,18 @@ const router = createBrowserRouter([
       { path: "addEntity", element: <EntityRegistration /> },
       { path: "subscriptions", element: <RefSubscription /> },
       { path: "wallet", element: <RefWallet /> },
+    ],
+  },
+  {
+    path: "/startup",
+    element: <StartUpLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      { path: "", element: <Navigate to="/startup/dashboard" /> },
+      { path: "dashboard", element: <StartUpDashboard /> },
+      { path: "profile", element: <StartUpProfile /> },
+      { path: "employee", element: <StartupEmployee /> },
+      { path: "subscription", element: <StartUpSubscription /> },
     ],
   },
 ]);

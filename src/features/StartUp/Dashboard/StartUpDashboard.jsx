@@ -1,8 +1,7 @@
 import React from "react";
 import { FaUsers } from "react-icons/fa";
 import { BsJournalBookmarkFill } from "react-icons/bs";
-import { MdAccessTime } from "react-icons/md";
-import { MdDateRange } from "react-icons/md";
+import { MdAccessTime, MdDateRange } from "react-icons/md";
 import { PiChartLine } from "react-icons/pi";
 import { RiDashboard3Line } from "react-icons/ri";
 import { FaCreditCard } from "react-icons/fa6";
@@ -10,40 +9,24 @@ import { Doughnut, Line } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import StartUpHeader from "../../../components/StartUpHeader";
 import annotationPlugin from "chartjs-plugin-annotation";
-ChartJS.register(annotationPlugin);
 
+ChartJS.register(annotationPlugin);
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const StartUpDashboard = () => {
   const stats = [
-    {
-      label: "Total Employees",
-      value: 50,
-      icon: <FaUsers size={28} />,
-    },
+    { label: "Total Employees", value: 50, icon: <FaUsers size={28} /> },
     {
       label: "Total Booking",
       value: 500,
       icon: <BsJournalBookmarkFill size={28} />,
     },
-    {
-      label: "Total Time",
-      value: "6 Hrs",
-      icon: <MdAccessTime size={28} />,
-    },
-    {
-      label: "Daily Booking",
-      value: 100,
-      icon: <MdDateRange size={28} />,
-    },
+    { label: "Total Time", value: "6 Hrs", icon: <MdAccessTime size={28} /> },
+    { label: "Daily Booking", value: 100, icon: <MdDateRange size={28} /> },
   ];
 
   const infoCards = [
-    {
-      label: "Daily Booking",
-      value: 100,
-      icon: <MdDateRange size={28} />,
-    },
+    { label: "Daily Booking", value: 100, icon: <MdDateRange size={28} /> },
     {
       label: "Live Booking Tracker",
       value: "Booking Status",
@@ -81,6 +64,7 @@ const StartUpDashboard = () => {
       },
     ],
   };
+
   const lineData = {
     labels: [
       "10am",
@@ -130,30 +114,17 @@ const StartUpDashboard = () => {
   const lineOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    layout: {
-      padding: {
-        left: 0,
-        right: 0,
-      },
-    },
+    layout: { padding: { left: 0, right: 0 } },
     elements: {
-      line: {
-        borderJoinStyle: "round",
-      },
-      point: {
-        radius: 5,
-        hoverRadius: 7,
-        hitRadius: 10,
-      },
+      line: { borderJoinStyle: "round" },
+      point: { radius: 5, hoverRadius: 7, hitRadius: 10 },
     },
     plugins: {
       legend: { display: false },
       tooltip: {
         intersect: false,
         mode: "index",
-        callbacks: {
-          label: (ctx) => `Seat ${ctx.raw.toLocaleString()}`,
-        },
+        callbacks: { label: (ctx) => `Seat ${ctx.raw.toLocaleString()}` },
         backgroundColor: "#1E1B4B",
         titleColor: "#fff",
         bodyColor: "#fff",
@@ -176,22 +147,12 @@ const StartUpDashboard = () => {
       y: {
         beginAtZero: true,
         max: 100,
-        ticks: {
-          stepSize: 20,
-          color: "#999",
-          padding: 10,
-        },
-        grid: {
-          color: "#f3f4f6",
-          drawTicks: false,
-        },
+        ticks: { stepSize: 20, color: "#999", padding: 10 },
+        grid: { color: "#f3f4f6", drawTicks: false },
       },
       x: {
         grid: { display: false },
-        ticks: {
-          color: "#999",
-          padding: 13,
-        },
+        ticks: { color: "#999", padding: 13 },
         offset: true,
       },
     },
@@ -201,48 +162,49 @@ const StartUpDashboard = () => {
     <div className="">
       <StartUpHeader title="Dashboard" />
       <div className="pb-8">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 mx-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 mx-4">
           {stats.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white shadow-md rounded-lg p-5 flex  justify-between  border border-gray-300"
+              className="bg-white shadow-md rounded-lg p-5 flex justify-between border border-gray-300"
             >
               <div className="text-center">
-                <p className="text-base  ml-10 font-medium">{item.label}</p>
-                <h2 className="text-lg  mt-1 ml-10">{item.value}</h2>
+                <p className="text-base xl:ml-10 font-medium ">{item.label}</p>
+                <h2 className="text-lg mt-1 xl:ml-10">{item.value}</h2>
               </div>
               <div className="text-emerald-600">{item.icon}</div>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 mx-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6 mx-4">
           {infoCards.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white shadow-md rounded-lg p-5  flex  justify-between gap-3 border border-gray-300"
+              className="bg-white shadow-md rounded-lg p-5 xl:p-3 flex justify-between gap-3 border border-gray-300"
             >
-              <div className="text-center">
-                <p className="text-base  ml-10 font-medium ">{item.label}</p>
-                <h3 className="text-base  mt-1 ml-10">{item.value}</h3>
+              <div className="text-center xl:mt-4">
+                <p className="text-base font-medium xl:ml-20">{item.label}</p>
+                <h3 className="text-base mt-1 xl:ml-20">{item.value}</h3>
               </div>
               <div className="text-emerald-600 mt-1">{item.icon}</div>
             </div>
           ))}
         </div>
-        <div className="w-full overflow-x-auto mt-6 px-3 ">
-          <div className=" flex gap-4 w-full flex-wrap md:flex-nowrap">
-            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 min-w-[62%] ">
-              <h4 className="text-black opacity-95 font-semibold mb-2 ml-4 text-lg">
+
+        <div className="w-full overflow-x-auto mt-6 px-3">
+          <div className="flex flex-col xl:flex-row gap-4 w-full">
+            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[62%]">
+              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">
                 Daily Reports
               </h4>
-              <div className="h-[250px] mt-10">
+              <div className="h-[250px] mt-4">
                 <Line data={lineData} options={lineOptions} />
               </div>
             </div>
 
-            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 min-w-[30%] ">
-              <h4 className="text-black opacity-95 font-semibold mb-2 ml-4 text-lg">
+            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[30%]">
+              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">
                 Analytics
               </h4>
               <div className="h-[250px] flex items-center justify-center relative">
@@ -250,43 +212,38 @@ const StartUpDashboard = () => {
                   data={doughnutData}
                   options={{
                     cutout: "70%",
-                    plugins: {
-                      legend: {
-                        display: false,
-                      },
-                    },
+                    plugins: { legend: { display: false } },
                   }}
                 />
-
                 <div className="absolute text-center">
-                  <p className="text-3xl font-bold ">100%</p>
+                  <p className="text-3xl font-bold">100%</p>
                   <p className="text-base font-medium mt-[-4px]">Visitors</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-sm px-1 font-semibold mt-6 ml-2">
+              <div className="grid grid-cols-2 gap-3 text-sm px-1 font-semibold mt-6">
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#047E5B] "></span>
-                  Total Booking
+                  <span className="w-4 h-4 rounded-sm bg-[#047E5B]" /> Total
+                  Booking
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#FEF9C3]"></span>{" "}
-                  Total Employees
+                  <span className="w-4 h-4 rounded-sm bg-[#FEF9C3]" /> Total
+                  Employees
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]"></span>{" "}
-                  Total Time
+                  <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]" /> Total
+                  Time
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]"></span>{" "}
-                  Daily Booking
+                  <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]" /> Daily
+                  Booking
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]"></span> Live
+                  <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]" /> Live
                   Booking tracker
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#8884D8]"></span>{" "}
-                  Credit Usage Overview
+                  <span className="w-4 h-4 rounded-sm bg-[#8884D8]" /> Credit
+                  Usage Overview
                 </div>
               </div>
             </div>

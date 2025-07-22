@@ -184,8 +184,8 @@ const StartUpDashboard = () => {
               className="bg-white shadow-md rounded-lg p-5 xl:p-3 flex justify-between gap-3 border border-gray-300"
             >
               <div className="text-center xl:mt-4">
-                <p className="text-base font-medium xl:ml-20">{item.label}</p>
-                <h3 className="text-base mt-1 xl:ml-20">{item.value}</h3>
+                <p className="text-base font-medium xl:ml-12">{item.label}</p>
+                <h3 className="text-base mt-1 xl:ml-12">{item.value}</h3>
               </div>
               <div className="text-emerald-600 mt-1">{item.icon}</div>
             </div>

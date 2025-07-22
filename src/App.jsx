@@ -60,8 +60,8 @@ import Feedback from "./pages/Feedback.jsx";
 import StartUpLayout from "./pages/StartUpLayout.jsx";
 import StartUpDashboard from "./features/StartUp/Dashboard/StartUpDashboard.jsx";
 import StartUpProfile from "./features/StartUp/Profile/StartUpProfile.jsx";
-import StartupEmployee from "./features/StartUp/Employee Management/StartupEmployee.jsx";
 import StartUpSubscription from "./features/StartUp/Subscription/StartUpSubscription.jsx";
+import StartupEmployee from "./features/StartUp/EmployeeManagement/StartUpEmployee.jsx";
 
 const router = createBrowserRouter([
   {

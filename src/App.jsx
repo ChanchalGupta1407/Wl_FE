@@ -62,6 +62,7 @@ import StartUpDashboard from "./features/StartUp/Dashboard/StartUpDashboard.jsx"
 import StartUpProfile from "./features/StartUp/Profile/StartUpProfile.jsx";
 import StartUpSubscription from "./features/StartUp/Subscription/StartUpSubscription.jsx";
 import StartupEmployee from "./features/StartUp/EmployeeManagement/StartUpEmployee.jsx";
+import EmployeeDetails from "./features/StartUp/EmployeeManagement/EmployeeDetails.jsx";
 
 const router = createBrowserRouter([
   {
@@ -249,6 +250,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <StartUpDashboard /> },
       { path: "profile", element: <StartUpProfile /> },
       { path: "employee", element: <StartupEmployee /> },
+      { path: "/startup/employee/Details", element: <EmployeeDetails /> },
       { path: "subscription", element: <StartUpSubscription /> },
     ],
   },

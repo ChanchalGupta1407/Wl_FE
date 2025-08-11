@@ -114,9 +114,9 @@ const Register = () => {
     dispatch(registerPending());
     try {
       const result = await register(formReqBody).unwrap();
-      setShowVerificationMessage(true); // Show verification message
       dispatch(registerFulfilled(result));
       toast.success("Registration successful! Please check your email to verify your account.");
+      setShowVerificationMessage(true); // Show verification message
       
       // navigate("/signin"); // Redirect on success - commented out as per new requirement
     } catch (err) {

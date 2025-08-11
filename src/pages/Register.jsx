@@ -48,21 +48,6 @@ const Register = () => {
     contact_no: "",
   });
 
-  let formReqBody = {};
-
-  useEffect(() => {
-    formReqBody = {
-      name: formData.name,
-      email: formData.email,
-      password: formData.password,
-      entity_name: formData.entity_name,
-      address: formData.address,
-      status: formData.status,
-      role: formData.role,
-      contact_no: formData.contact_no,
-    };
-  }, [formData]);
-
   const handleClick = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
@@ -113,14 +98,26 @@ const Register = () => {
       toast.error("Please fix the errors before submitting.");
       return;
     }
+    const formReqBody = {
+    name: formData.name,
+    email: formData.email,
+    password: formData.password,
+    entity_name: formData.entity_name,
+    address: formData.address,
+    status: formData.status,
+    role: formData.role,
+    contact_no: formData.contact_no,
+  };
+
 
     setIsLoading(true); // Set loading state to true
     dispatch(registerPending());
     try {
       const result = await register(formReqBody).unwrap();
+      setShowVerificationMessage(true); // Show verification message
       dispatch(registerFulfilled(result));
       toast.success("Registration successful! Please check your email to verify your account.");
-      setShowVerificationMessage(true); // Show verification message
+      
       // navigate("/signin"); // Redirect on success - commented out as per new requirement
     } catch (err) {
       setError(err); // Set error state

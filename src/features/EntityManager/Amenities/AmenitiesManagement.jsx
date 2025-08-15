@@ -93,7 +93,7 @@ const AmenitiesManagement = () => {
     }
     refetch();
     if (entityDetails?.owner?.isNewUser) {
-      navigate("/EntityManager/space");
+      navigate("/entity_manager/space");
     }
   };
 

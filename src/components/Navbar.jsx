@@ -141,13 +141,13 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick("signin");
-                dispatch(addRole("EntityManager"));
+                dispatch(addRole("entity_manage"));
                 if (
                   window.localStorage.getItem("role") === "referral_partner"
                 ) {
                   window.localStorage.setItem("role", "referral_partner");
                 } else {
-                  window.localStorage.setItem("role", "EntityManager");
+                  window.localStorage.setItem("role", "entity_manage");
                 }
                 navigate("/signin");
               }}
@@ -243,8 +243,8 @@ function Navbar({
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
-              dispatch(addRole("EntityManager"));
-              window.localStorage.setItem("role", "EntityManager");
+              dispatch(addRole("entity_manager"));
+              window.localStorage.setItem("role", "entity_manager");
               navigate("/signin");
             }}
           >

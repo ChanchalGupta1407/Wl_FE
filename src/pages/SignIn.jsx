@@ -36,7 +36,7 @@ const SignIn = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "EntityManager") {
+    } else if (role === "entity_manager") {
       navigate("/");
     } else {
       navigate("/");
@@ -69,11 +69,11 @@ const SignIn = () => {
 
           if (responseAction.data?.user?.role === "admin") {
             navigate("/admin");
-          } else if (responseAction.data?.user?.role === "EntityManager") {
+          } else if (responseAction.data?.user?.role === "entity_manager") {
             if (responseAction.data?.user?.isNewUser) {
-              navigate("/EntityManager/profile");
+              navigate("/entity_manager/profile");
             } else {
-              navigate("/EntityManager");
+              navigate("/entity_manager");
             }
           } else if (responseAction.data?.user?.role === "referral_partner") {
             navigate("/referral_partner");
@@ -114,8 +114,8 @@ const SignIn = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "EntityManager") {
-        navigate("/EntityManager");
+      if (role === "entity_manager") {
+        navigate("/entity_manager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {

@@ -68,38 +68,38 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
     ));
 
   const entityManagerMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/EntityManager" },
+    { title: "Dashboard", icon: <IoHome />, path: "/entity_manager" },
     {
       title: "Profile",
       icon: <FaCircleUser />,
-      path: "/EntityManager/profile",
+      path: "/entity_manager/profile",
     },
     {
       title: "Tables",
       icon: <SiTablecheck />,
-      path: "/EntityManager/tableManagement",
+      path: "/entity_manager/tableManagement",
     },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
-      path: "/EntityManager/amenity",
+      path: "/entity_manager/amenity",
     },
-    { title: "Space Type", icon: <TbSpaces />, path: "/EntityManager/space" },
-    { title: "Audit", icon: <AiOutlineAudit />, path: "/EntityManager/Audit" },
+    { title: "Space Type", icon: <TbSpaces />, path: "/entity_manager/space" },
+    { title: "Audit", icon: <AiOutlineAudit />, path: "/entity_manager/Audit" },
     {
       title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/EntityManager/bookings",
+      path: "/entity_manager/bookings",
     },
     {
       title: "My Subscription",
       icon: <BiSolidSelectMultiple />,
-      path: "/EntityManager/subscriptions",
+      path: "/entity_manager/subscriptions",
     },
     {
       title: "Feedbacks",
       icon: <VscFeedback />,
-      path: "/EntityManager/feedbacks",
+      path: "/entity_manager/feedbacks",
     },
   ];
 
@@ -195,7 +195,7 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
 
         <nav className="mt-6">
           <ul className="space-y-1">
-            {role === "EntityManager" && renderMenu(entityManagerMenus)}
+            {role === "entity_manager" && renderMenu(entityManagerMenus)}
             {role === "referral_partner" && renderMenu(referralPartnerMenus)}
             {role === "admin" && renderMenu(adminMenus)}
             {role === "startup" && renderMenu(startUpMenus)}

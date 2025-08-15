@@ -56,8 +56,8 @@ const Home = () => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    dispatch(addRole("EntityManager"));
-    window.localStorage.setItem("role", "EntityManager");
+    dispatch(addRole("entity_manager"));
+    window.localStorage.setItem("role", "entity_manager");
     navigate("/register");
   };
 

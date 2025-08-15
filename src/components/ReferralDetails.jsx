@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useGetAmenityMasterDataQuery } from "../services/Entity Manager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../services/Entity Manager/spaceTypes/apiSpaceTypes";
+import { useGetAmenityMasterDataQuery } from "../services/EntityManager/amenity/apiAmenity";
+import { useGetSpaceMasterDataQuery } from "../services/EntityManager/spaceTypes/apiSpaceTypes";
 import { FaEdit } from "react-icons/fa";
 import { GiCancel } from "react-icons/gi";
 import { useEditReferralActionsMutation } from "../services/ReferralPartner/Referral Table/apiReferralTable";

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useLoginMutation } from "../services/Entity Manager/auth/authApiSlice";
+import { useLoginMutation } from "../services/EntityManager/auth/authApiSlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
@@ -17,7 +17,7 @@ import {
   loginRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/Entity Manager/auth/authSlice";
+} from "../services/EntityManager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
 
 const SignIn = () => {
@@ -36,7 +36,7 @@ const SignIn = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "entity_manager") {
+    } else if (role === "EntityManager") {
       navigate("/");
     } else {
       navigate("/");
@@ -69,11 +69,11 @@ const SignIn = () => {
 
           if (responseAction.data?.user?.role === "admin") {
             navigate("/admin");
-          } else if (responseAction.data?.user?.role === "entity_manager") {
+          } else if (responseAction.data?.user?.role === "EntityManager") {
             if (responseAction.data?.user?.isNewUser) {
-              navigate("/entity_manager/profile");
+              navigate("/EntityManager/profile");
             } else {
-              navigate("/entity_manager");
+              navigate("/EntityManager");
             }
           } else if (responseAction.data?.user?.role === "referral_partner") {
             navigate("/referral_partner");
@@ -114,8 +114,8 @@ const SignIn = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "entity_manager") {
-        navigate("/entity_manager");
+      if (role === "EntityManager") {
+        navigate("/EntityManager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {

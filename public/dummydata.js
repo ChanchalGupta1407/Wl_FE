@@ -583,7 +583,7 @@ export const adminReferralData = [
     name: "Priya Mehta",
     location: "Pune",
     emailname: "Ravi@123gmail",
-    referredbyname: "entity_manager",
+    referredbyname: "EntityManager",
     status: "reject",
   },
   {

@@ -26,47 +26,47 @@ const Sidebar = ({ open, setOpen }) => {
   const handleLogout = useHandleLogout();
 
   const entityManagerMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/entity_manager" },
+    { title: "Dashboard", icon: <IoHome />, path: "/EntityManager" },
     {
       title: "Profile",
       icon: <FaCircleUser />,
       gap: true,
-      path: "/entity_manager/profile",
+      path: "/EntityManager/profile",
     },
     {
       title: "Tables",
       icon: <SiTablecheck />,
-      path: "/entity_manager/tableManagement",
+      path: "/EntityManager/tableManagement",
     },
     // {
     //   title: "Menu",
     //   icon: <BiSolidFoodMenu />,
-    //   path: "/entity_manager/menu",
+    //   path: "/EntityManager/menu",
     // },
     {
       title: "Amenities",
       icon: <BiSolidCool />,
-      path: "/entity_manager/amenity",
+      path: "/EntityManager/amenity",
     },
     {
       title: "Space Type",
       icon: <TbSpaces />,
-      path: "/entity_manager/space",
+      path: "/EntityManager/space",
     },
     {
       title: "Audit",
       icon: <AiOutlineAudit />,
-      path: "/entity_manager/Audit",
+      path: "/EntityManager/Audit",
     },
     {
       title: "Bookings",
       icon: <IoCalendarSharp />,
-      path: "/entity_manager/bookings",
+      path: "/EntityManager/bookings",
     },
     // {
     //   title: "Feedbacks",
     //   icon: <MdReviews />,
-    //   path: "/entity_manager/FeedbackSuggestion",
+    //   path: "/EntityManager/FeedbackSuggestion",
     // },
   ];
 
@@ -165,7 +165,7 @@ const Sidebar = ({ open, setOpen }) => {
         </h1>
 
         <ul className="pt-3 xl:pt-6 flex flex-col justify-center">
-          {role === "entity_manager" &&
+          {role === "EntityManager" &&
             entityManagerMenus.map((Menu, index) => (
               <NavLink
                 to={Menu.path}

@@ -10,7 +10,7 @@ import {
   resevationsDropdownOptions,
 } from "../../../../public/dummydata";
 import BookingCard from "./BookingCard";
-import { useFilterByDateForEntityQuery } from "../../../services/Entity Manager/Bookings/apiBooking";
+import { useFilterByDateForEntityQuery } from "../../../services/EntityManager/Bookings/apiBooking";
 import { ArrowLeft } from "@material-ui/icons";
 import DashboardHeader from "../../../components/DashboardHeader";
 

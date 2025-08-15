@@ -6,8 +6,8 @@ import {
   ratingDropdownOptions,
   personDropdownOptions,
 } from "../../public/dummydata";
-import Feedbackcard from "../features/Restaurant Manager/Feedback/Feedbackcard";
-import { useGetEntityFeedbackQuery } from "../services/Entity Manager/Feedbacks/apiFeedback";
+import Feedbackcard from "../features/EntityManager/Feedback/Feedbackcard";
+import { useGetEntityFeedbackQuery } from "../services/EntityManager/Feedbacks/apiFeedback";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 

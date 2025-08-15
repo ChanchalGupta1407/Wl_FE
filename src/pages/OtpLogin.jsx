@@ -9,7 +9,7 @@ import { useVerifyAndSignInMutation } from "../services/Auth/otp-signIn";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
-import { loginFulfilled } from "../services/Entity Manager/auth/authSlice";
+import { loginFulfilled } from "../services/EntityManager/auth/authSlice";
 import { useDispatch } from "react-redux";
 import { FaPhoneSquareAlt } from "react-icons/fa";
 
@@ -93,11 +93,11 @@ const handleVerifyOTP = async (e) => {
     const user = backendResponse?.user;
     if (user?.role === "admin") {
       navigate("/admin");
-    } else if (user?.role === "entity_manager") {
+    } else if (user?.role === "EntityManager") {
       if (user?.isNewUser) {
-        navigate("/entity_manager/profile");
+        navigate("/EntityManager/profile");
       } else {
-        navigate("/entity_manager");
+        navigate("/EntityManager");
       }
     } else if (user?.role === "referral_partner") {
       navigate("/referral_partner");

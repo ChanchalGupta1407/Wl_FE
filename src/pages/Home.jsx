@@ -8,7 +8,7 @@ import Partners from "../components/Partners";
 import {
   addRole,
   removeRole,
-} from "../services/Entity Manager/Entity/entitySlice";
+} from "../services/EntityManager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 import Process from "../components/Process";
 import Offering from "../components/Offering";
@@ -56,8 +56,8 @@ const Home = () => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    dispatch(addRole("entity_manager"));
-    window.localStorage.setItem("role", "entity_manager");
+    dispatch(addRole("EntityManager"));
+    window.localStorage.setItem("role", "EntityManager");
     navigate("/register");
   };
 

@@ -38,7 +38,7 @@ import {
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
-} from "../../../services/Entity Manager/Tables/apiTableManagement";
+} from "../../../services/EntityManager/Tables/apiTableManagement";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const theme = createTheme();

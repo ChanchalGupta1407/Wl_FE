@@ -61,7 +61,7 @@ function AdminUserManagement() {
           .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase());
 
         const badgeStyles =
-          value === "entity_manager"
+          value === "EntityManager"
             ? "bg-orange-100 text-orange-600"
             : value === "referral_partner"
             ? "bg-green-100 text-green-600"

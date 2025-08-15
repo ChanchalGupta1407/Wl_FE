@@ -7,15 +7,15 @@ import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
 import ConfirmationModal from "../../../components/ConfirmationModal";
 import Header from "../../../components/Header";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import { useGetAmenityMasterDataQuery } from "../../../services/Entity Manager/amenity/apiAmenity";
+import { useGetAmenityMasterDataQuery } from "../../../services/EntityManager/amenity/apiAmenity";
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/Entity Manager/Entity/apiEntity";
+} from "../../../services/EntityManager/Entity/apiEntity";
 import {
   addAmenity,
   removeAmenity,
-} from "../../../services/Entity Manager/Entity/entitySlice";
+} from "../../../services/EntityManager/Entity/entitySlice";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const AmenitiesManagement = () => {
@@ -93,7 +93,7 @@ const AmenitiesManagement = () => {
     }
     refetch();
     if (entityDetails?.owner?.isNewUser) {
-      navigate("/entity_manager/space");
+      navigate("/EntityManager/space");
     }
   };
 

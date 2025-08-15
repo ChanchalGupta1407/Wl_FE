@@ -23,12 +23,12 @@ import {
 // import EntityTimings from "../components/EntityTimings";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetEntityDetailsQuery } from "../services/Entity Manager/Entity/apiEntity";
+import { useGetEntityDetailsQuery } from "../services/EntityManager/Entity/apiEntity";
 import {
   addAmenities,
   addUserData,
-} from "../services/Entity Manager/Entity/entitySlice";
-import { useGetDashBoardDataQuery } from "../services/Entity Manager/Dashboard/apiRMDashboard";
+} from "../services/EntityManager/Entity/entitySlice";
+import { useGetDashBoardDataQuery } from "../services/EntityManager/Dashboard/apiRMDashboard";
 import Header from "../components/Header";
 import StatsCardDashboard from "../components/StatsCardDashboard";
 import { IoPersonAddOutline } from "react-icons/io5";

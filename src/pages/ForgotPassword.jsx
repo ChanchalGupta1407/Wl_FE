@@ -52,8 +52,8 @@ const ForgotPassword = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "entity_manager") {
-        navigate("/entity_manager");
+      if (role === "EntityManager") {
+        navigate("/EntityManager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useRegisterMutation } from "../services/Entity Manager/auth/authApiSlice";
+import { useRegisterMutation } from "../services/EntityManager/auth/authApiSlice";
 import { RiHomeSmileLine } from "react-icons/ri";
-import { addRole } from "../services/Entity Manager/Entity/entitySlice";
+import { addRole } from "../services/EntityManager/Entity/entitySlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
@@ -13,7 +13,7 @@ import {
   registerRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/Entity Manager/auth/authSlice";
+} from "../services/EntityManager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
 import { PiAddressBook } from "react-icons/pi";
 import { RiLockPasswordLine } from "react-icons/ri";
@@ -54,7 +54,7 @@ const Register = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "entity_manager") {
+    } else if (role === "EntityManager") {
       navigate("/");
     } else {
       navigate("/");
@@ -80,8 +80,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      if (roleFromAuth === "entity_manager") {
-        navigate("/entity_manager");
+      if (roleFromAuth === "EntityManager") {
+        navigate("/EntityManager");
       } else if (roleFromAuth === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (roleFromAuth === "admin") {
@@ -198,8 +198,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "entity_manager") {
-        navigate("/entity_manager");
+      if (role === "EntityManager") {
+        navigate("/EntityManager");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {
@@ -314,7 +314,7 @@ const Register = () => {
               <p className="text-red-500 text-sm mt-2">{passwordError}</p>
             )}
           </div>
-          {rolefromRedux === "entity_manager" && (
+          {rolefromRedux === "EntityManager" && (
             <>
               <div>
                 <label

@@ -7,7 +7,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Box } from "@mui/material";
-import { useGetTablesForEntityQuery } from "../../../services/Entity Manager/Tables/apiTables";
+import { useGetTablesForEntityQuery } from "../../../services/EntityManager/Tables/apiTables";
 
 // Utility function to create data structure
 function createData(table_no, occupancy, isAvailable) {

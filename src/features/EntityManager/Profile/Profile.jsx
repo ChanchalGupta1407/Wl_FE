@@ -10,11 +10,11 @@ import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../services/Entity Manager/Entity/entitySlice";
+} from "../../../services/EntityManager/Entity/entitySlice";
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/Entity Manager/Entity/apiEntity";
+} from "../../../services/EntityManager/Entity/apiEntity";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import Header from "../../../components/Header";
 import DashboardHeader from "../../../components/DashboardHeader";
@@ -221,7 +221,7 @@ const Profile = () => {
           });
 
           if (entityStoreData?.owner?.isNewUser) {
-            navigate("/entity_manager/amenity");
+            navigate("/EntityManager/amenity");
           }
         } else if (isError) {
           toast.error("Failed to update changes. Please try again later.", {

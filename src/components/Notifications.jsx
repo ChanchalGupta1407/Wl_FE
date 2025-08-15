@@ -13,7 +13,7 @@ const Notifications = () => {
 
   useEffect(() => {
     // Initial fetch of bookings
-    fetch("http://localhost:3000/api/bookings", {
+    fetch("https://restaurant-be.workleisure.in/api", {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },

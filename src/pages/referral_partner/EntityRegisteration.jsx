@@ -9,13 +9,13 @@ import { toast } from 'react-toastify';
 
 import {
   useGetAmenityMasterDataQuery,
-} from '../../services/Entity Manager/amenity/apiAmenity';
+} from '../../services/EntityManager/amenity/apiAmenity';
 import {
   useAddEntityMutation,
-} from '../../services/Entity Manager/Entity/apiEntity';
+} from '../../services/EntityManager/Entity/apiEntity';
 import {
   useGetSpaceMasterDataQuery,
-} from '../../services/Entity Manager/spaceTypes/apiSpaceTypes';
+} from '../../services/EntityManager/spaceTypes/apiSpaceTypes';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();

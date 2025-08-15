@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "../assets/logoo.png";
-import { addRole } from "../services/Entity Manager/Entity/entitySlice";
+import { addRole } from "../services/EntityManager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 
 function Navbar({
@@ -141,13 +141,13 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick("signin");
-                dispatch(addRole("entity_manager"));
+                dispatch(addRole("EntityManager"));
                 if (
                   window.localStorage.getItem("role") === "referral_partner"
                 ) {
                   window.localStorage.setItem("role", "referral_partner");
                 } else {
-                  window.localStorage.setItem("role", "entity_manager");
+                  window.localStorage.setItem("role", "EntityManager");
                 }
                 navigate("/signin");
               }}
@@ -243,8 +243,8 @@ function Navbar({
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
-              dispatch(addRole("entity_manager"));
-              window.localStorage.setItem("role", "entity_manager");
+              dispatch(addRole("EntityManager"));
+              window.localStorage.setItem("role", "EntityManager");
               navigate("/signin");
             }}
           >

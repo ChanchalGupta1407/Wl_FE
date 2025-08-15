@@ -8,8 +8,8 @@ import { FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 // import { addAmenities, addUserData } from "../../entitySlice";
-import { useGetEntityDetailsQuery } from "../../services/Entity Manager/Entity/apiEntity";
-import { addUserData } from "../../services/Entity Manager/Entity/entitySlice";
+import { useGetEntityDetailsQuery } from "../../services/EntityManager/Entity/apiEntity";
+import { addUserData } from "../../services/EntityManager/Entity/entitySlice";
 import { useGetDashBoardDataQuery } from "../../services/ReferralPartner/Dashboard/apiReferraldashboard";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useVerifyEmailMutation } from '../services/Entity Manager/auth/authApiSlice';
+import { useVerifyEmailMutation } from '../services/EntityManager/auth/authApiSlice';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthLayout from '../components/AuthLayout'; // Assuming you have a layout

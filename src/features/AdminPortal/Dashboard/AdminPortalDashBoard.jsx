@@ -123,7 +123,7 @@ function AdminPortalDashboard() {
 
   return (
     <>
-      <AdminPortalHeader title="Welcome to Admin Portal" />
+      <AdminPortalHeader title="Welcome to AdminPortal" />
       <div className="px-2 py-4 lg:p-6">
         {/* Informative Stats Boxes */}
 

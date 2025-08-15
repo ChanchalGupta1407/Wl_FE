@@ -9,14 +9,14 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import { 
   useGetEntityDetailsQuery, 
   useUpdateEntityDetailsMutation 
-} from '../../../services/Entity Manager/Entity/apiEntity';
+} from '../../../services/EntityManager/Entity/apiEntity';
 import {
   addSpace,
   removeSpace,
-} from '../../../services/Entity Manager/Entity/entitySlice';
+} from '../../../services/EntityManager/Entity/entitySlice';
 import { 
   useGetSpaceMasterDataQuery 
-} from '../../../services/Entity Manager/spaceTypes/apiSpaceTypes';
+} from '../../../services/EntityManager/spaceTypes/apiSpaceTypes';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 

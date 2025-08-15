@@ -9,21 +9,21 @@ import Register from "./pages/Register";
 import OtpLogin from "./pages/OtpLogin.jsx";
 import SignIn from "./pages/SignIn";
 import AboutUs from "./pages/AboutUs";
-import CreateMenuItem from "./features/Restaurant Manager/Menu/CreateMenuItem";
-import MenuItemsDetails from "./features/Restaurant Manager/Menu/MenuItemsDetails";
-import MenuManagement from "./features/Restaurant Manager/Menu/MenuManagement";
-import AmenitiesManagement from "./features/Restaurant Manager/Amenities/AmenitiesManagement";
-import SpacesManagement from "./features/Restaurant Manager/Spacetype/SpacesManagement";
+import CreateMenuItem from "./features/EntityManager/Menu/CreateMenuItem";
+import MenuItemsDetails from "./features/EntityManager/Menu/MenuItemsDetails";
+import MenuManagement from "./features/EntityManager/Menu/MenuManagement";
+import AmenitiesManagement from "./features/EntityManager/Amenities/AmenitiesManagement";
+import SpacesManagement from "./features/EntityManager/Spacetype/SpacesManagement";
 import Dashboard_UI from "./pages/Dashboard_UI";
-import Profile from "./features/Restaurant Manager/Profile/Profile";
+import Profile from "./features/EntityManager/Profile/Profile";
 import Tables from "./pages/Tables";
 import FeedbackSuggestion from "./pages/FeedbackSuggestion";
 import Audit from "./pages/Audit";
-import AdminPortalDashboard from "./features/Admin Portal/Dashboard/AdminPortalDashBoard";
+import AdminPortalDashboard from "./features/AdminPortal/Dashboard/AdminPortalDashBoard";
 import AdminPortalLayout from "./pages/AdminPortalAppLayout";
-import EntityAudits from "./features/Admin Portal/Audit/EntitiesAudits.jsx";
-import UserManagement from "./features/Admin Portal/Users/UserManagement";
-import AdminPortalEntity from "./features/Admin Portal/Entity/AdminPortalEntity.jsx";
+import EntityAudits from "./features/AdminPortal/Audit/EntitiesAudits.jsx";
+import UserManagement from "./features/AdminPortal/Users/UserManagement";
+import AdminPortalEntity from "./features/AdminPortal/Entity/AdminPortalEntity.jsx";
 import ErrorPage from "./pages/Error";
 import ComingSoon from "./pages/ComingSoon";
 import "./styles/_main.scss";
@@ -36,7 +36,7 @@ import EntityManagerLayout from "./pages/EntityManagerLayout.jsx";
 import RefWallet from "./pages/referral_partner/RPWallet";
 import EntityRegistration from "./pages/referral_partner/EntityRegisteration.jsx";
 import RefSubscription from "./pages/referral_partner/RefSubscription";
-import AdminMasterData from "./features/Admin Portal/MasterData/AdminMasterData";
+import AdminMasterData from "./features/AdminPortal/MasterData/AdminMasterData";
 import ChangeProfilePassword from "./pages/ChangeProfilePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -44,18 +44,18 @@ import ResetPassword from "./pages/ResetPassword";
 import RefHome from "./pages/referral_partner/RPHome";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
-import AdminVisitors from "./features/Admin Portal/Visitors/AdminVisitorsStats.jsx";
-import AdminReservations from "./features/Admin Portal/Reservations/AdminReservations.jsx";
+import AdminVisitors from "./features/AdminPortal/Visitors/AdminVisitorsStats.jsx";
+import AdminReservations from "./features/AdminPortal/Reservations/AdminReservations.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
 import Bookings from "./pages/Bookings.jsx";
 import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
 import SubscriptionDashboard from "./pages/SubscriptionDashboard.jsx";
 import SubscriptionLanding from "./pages/SubscriptionLanding.jsx";
-import AdminReferralManageData from "./features/Admin Portal/ReferralManage/AdminReferralManageData.jsx";
-import ReferralEntityDetail from "./features/Admin Portal/ReferralManage/ReferralEntityDetail.jsx";
-import AuditDetail from "./features/Admin Portal/Audit/AuditDetail.jsx";
-import BookingOverview from "./features/Admin Portal/Reservations/BookingOverview.jsx";
+import AdminReferralManageData from "./features/AdminPortal/ReferralManage/AdminReferralManageData.jsx";
+import ReferralEntityDetail from "./features/AdminPortal/ReferralManage/ReferralEntityDetail.jsx";
+import AuditDetail from "./features/AdminPortal/Audit/AuditDetail.jsx";
+import BookingOverview from "./features/AdminPortal/Reservations/BookingOverview.jsx";
 import Feedback from "./pages/Feedback.jsx";
 import StartUpLayout from "./pages/StartUpLayout.jsx";
 import StartUpDashboard from "./features/StartUp/Dashboard/StartUpDashboard.jsx";
@@ -148,7 +148,7 @@ const router = createBrowserRouter([
     element: <PaymentSuccess />,
   },
   {
-    path: "/entity_manager",
+    path: "/EntityManager",
     element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [

@@ -148,7 +148,7 @@ const router = createBrowserRouter([
     element: <PaymentSuccess />,
   },
   {
-    path: "/EntityManager",
+    path: "/entity_manager",
     element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [

@@ -93,11 +93,11 @@ const handleVerifyOTP = async (e) => {
     const user = backendResponse?.user;
     if (user?.role === "admin") {
       navigate("/admin");
-    } else if (user?.role === "EntityManager") {
+    } else if (user?.role === "entity_manager") {
       if (user?.isNewUser) {
-        navigate("/EntityManager/profile");
+        navigate("/entity_manager/profile");
       } else {
-        navigate("/EntityManager");
+        navigate("/entity_manager");
       }
     } else if (user?.role === "referral_partner") {
       navigate("/referral_partner");

@@ -54,7 +54,7 @@ const Register = () => {
     const role = window.localStorage.getItem("role") || "";
     if (role === "referral_partner") {
       navigate("/referralPartnerHome");
-    } else if (role === "EntityManager") {
+    } else if (role === "entity_manage") {
       navigate("/");
     } else {
       navigate("/");
@@ -80,8 +80,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("isSignedIn")) {
-      if (roleFromAuth === "EntityManager") {
-        navigate("/EntityManager");
+      if (roleFromAuth === "entity_manage") {
+        navigate("/entity_manage");
       } else if (roleFromAuth === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (roleFromAuth === "admin") {
@@ -198,8 +198,8 @@ const Register = () => {
 
   useEffect(() => {
     if (window.localStorage.getItem("auth")) {
-      if (role === "EntityManager") {
-        navigate("/EntityManager");
+      if (role === "entity_manage") {
+        navigate("/entity_manage");
       } else if (role === "referral_partner") {
         navigate("/referral_partner/dashboard");
       } else if (role === "admin") {
@@ -314,7 +314,7 @@ const Register = () => {
               <p className="text-red-500 text-sm mt-2">{passwordError}</p>
             )}
           </div>
-          {rolefromRedux === "EntityManager" && (
+          {rolefromRedux === "entity_manage" && (
             <>
               <div>
                 <label

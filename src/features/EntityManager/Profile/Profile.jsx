@@ -221,7 +221,7 @@ const Profile = () => {
           });
 
           if (entityStoreData?.owner?.isNewUser) {
-            navigate("/EntityManager/amenity");
+            navigate("/entity_manager/amenity");
           }
         } else if (isError) {
           toast.error("Failed to update changes. Please try again later.", {

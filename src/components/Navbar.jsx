@@ -141,13 +141,13 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick("signin");
-                dispatch(addRole("entity_manage"));
+                dispatch(addRole("entity_manager"));
                 if (
                   window.localStorage.getItem("role") === "referral_partner"
                 ) {
                   window.localStorage.setItem("role", "referral_partner");
                 } else {
-                  window.localStorage.setItem("role", "entity_manage");
+                  window.localStorage.setItem("role", "entity_manager");
                 }
                 navigate("/signin");
               }}

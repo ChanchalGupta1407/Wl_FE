@@ -15,6 +15,7 @@ import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
 } from "../../../services/EntityManager/Entity/apiEntity";
+import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload"; 
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import Header from "../../../components/Header";
 import DashboardHeader from "../../../components/DashboardHeader";
@@ -25,6 +26,7 @@ const Profile = () => {
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails, { isSuccess, isError }] =
     useUpdateEntityDetailsMutation();
+  const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation(); 
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -43,13 +45,13 @@ const Profile = () => {
 
   useEffect(() => {
     if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+      navigate("/error");
     }
   }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
-      dispatch(addUserData(fetchedResData?.data)); // updated store as soon as we get data
+      dispatch(addUserData(fetchedResData?.data));
       setEntityData(fetchedResData?.data);
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
@@ -58,7 +60,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (entityStoreData) {
-      window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData)); // save in local storage
+      window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData));
     }
   }, [entityStoreData]);
 
@@ -67,32 +69,54 @@ const Profile = () => {
   };
 
   useEffect(() => {
-    dispatch(addUserData(entityData)); // updated store as soon as we get data
+    dispatch(addUserData(entityData));
   }, [entityData]);
 
+  // Updated handleFileUpload function using RTK Query
   const handleFileUpload = async (event) => {
     try {
       const file = event.target.files[0];
       if (!file) return;
+
       setFileName(file.name);
-      const data = new FormData();
 
-      data.append("file", file);
-      data.append("upload_preset", "entity-images");
-      data.append("cloud_name", "drwwaz5g9");
-      const response = await fetch(
-        "https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
-        {
-          method: "POST",
-          body: data,
-        }
-      );
-      const uploadedImageURL = await response.json();
+      // Show loading toast
+      toast.info("Uploading image...", {
+        position: "top-right",
+        autoClose: false,
+        closeOnClick: false,
+        pauseOnHover: false,
+        draggable: false,
+      });
 
-      dispatch(addUserImages(uploadedImageURL.secure_url));
+      // Use RTK Query mutation for file upload
+      const result = await uploadFile(file).unwrap();
+      
+      // Add the uploaded image URL to Redux store
+      dispatch(addUserImages(result.url));
+      
+      // Clear filename and show success message
       setFileName("");
+      toast.dismiss(); // Dismiss loading toast
+      toast.success("Image uploaded successfully!", {
+        position: "top-right",
+        autoClose: 3000,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+
     } catch (error) {
-      console.log(error);
+      console.error("Upload error:", error);
+      setFileName("");
+      toast.dismiss(); // Dismiss loading toast
+      toast.error("Failed to upload image. Please try again.", {
+        position: "top-right",
+        autoClose: 5000,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
     }
   };
 
@@ -106,6 +130,7 @@ const Profile = () => {
       name: e.target.value,
     });
   };
+  
   const handleAddressChange = (e) => {
     setEntityData({
       ...entityData,
@@ -157,18 +182,21 @@ const Profile = () => {
       date: e.target.value,
     });
   };
+  
   const handleOpenTimeChange = (e) => {
     setEntityData({
       ...entityData,
       opening_time: e.target.value,
     });
   };
+  
   const handleCloseTimeChange = (e) => {
     setEntityData({
       ...entityData,
       closing_time: e.target.value,
     });
   };
+  
   const handleStatusChange = (e) => {
     setEntityData({
       ...entityData,
@@ -200,6 +228,7 @@ const Profile = () => {
 
         const entityID = localStorageData.entity_id;
         await updateEntityDetails({ entityID, body });
+        
         if (isSuccess) {
           refetch();
           toast.success("Your changes have been updated!", {
@@ -253,16 +282,9 @@ const Profile = () => {
 
   const currentDate = () => {
     let timestamp = Date.now();
-
-    // Create a new Date object
     let date = new Date(timestamp);
-
-    // Format the date as yyyy-mm-ddThh:mm:ss.sssZ
     let isoString = date.toISOString();
-
-    // Split the string by 'T' and return the first part
     let formattedDate = isoString.split("T")[0];
-
     return formattedDate;
   };
 
@@ -452,15 +474,15 @@ const Profile = () => {
               {entityStoreData?.owner?.isNewUser && (
                 <SaveAndNextButton
                   label="Save and Next"
-                  // navigationHandler={""}
                   type="submit"
+                  disabled={isUploading}
                 />
               )}
               {!entityStoreData?.owner?.isNewUser && (
                 <SaveAndNextButton
                   label="Save"
-                  //  navigationHandler={""}
-                  type={"submit"}
+                  type="submit"
+                  disabled={isUploading}
                 />
               )}
             </form>

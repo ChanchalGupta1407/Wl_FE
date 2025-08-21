@@ -25,6 +25,8 @@ import { userApi } from "./services/Password/apiPassword";
 import { subscriptionApi } from "./services/ReferralPartner/Subscriptions/apiSubscription";
 import { forgetPasswordApi } from "./services/Password/apiForgetPassowrd";
 import { auditApi } from "./services/Audit/apiAudit";
+import { uploadApi } from "./services/EntityManager/Upload/apiUpload";
+import { uploadDocApi } from "./services/EntityManager/Audit/apiDoucumentUpload";
 
 import { authApiSlice } from './services/EntityManager/auth/authApiSlice';
 
@@ -52,7 +54,9 @@ const store = configureStore({
             .concat(subscriptionApi.middleware)
             .concat(forgetPasswordApi.middleware)
             .concat(auditApi.middleware)
-            .concat(authApiSlice.middleware),
+            .concat(authApiSlice.middleware)
+            .concat(uploadApi.middleware)
+            .concat(uploadDocApi.middleware),
 
     reducer: {
         entities: entitysReducer,
@@ -81,6 +85,8 @@ const store = configureStore({
         [auditApi.reducerPath]:auditApi.reducer,
         [authApiSlice.reducerPath]: authApiSlice.reducer,
         [otpSignInApi.reducerPath]: otpSignInApi.reducer,
+        [uploadApi.reducerPath]: uploadApi.reducer,
+        [uploadDocApi.reducerPath]: uploadDocApi.reducer,
     },
 });
 

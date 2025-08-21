@@ -1,36 +1,23 @@
-
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth"; // your custom base query
 
 export const uploadApi = createApi({
-  reducerPath: 'uploadApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://restaurant-be.workleisure.in/api', 
-    prepareHeaders: (headers, { getState }) => {
-      const authStr = window?.localStorage?.auth;
-      if (authStr) {
-        const authObj = JSON.parse(authStr);
-        const token = authObj?.token; 
-        if (token) {
-          headers.set('authorization', `Bearer ${token}`);
-        }
-      }
-      return headers;
-    },
-  }),
-  tagTypes: ['Upload'],
+  reducerPath: "uploadApi",
+  baseQuery: baseQueryWithAuth,
+  tagTypes: ["Upload"],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
       query: (file) => {
         const formData = new FormData();
-        formData.append('file', file);
-        
+        formData.append("file", file);
+
         return {
-          url: '/upload',
-          method: 'POST',
+          url: "/upload",
+          method: "POST",
           body: formData,
         };
       },
-      invalidatesTags: ['Upload'],
+      invalidatesTags: ["Upload"],
     }),
   }),
 });

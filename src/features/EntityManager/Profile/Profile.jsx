@@ -72,32 +72,28 @@ const Profile = () => {
     dispatch(addUserData(entityData));
   }, [entityData]);
 
-  // Updated handleFileUpload function using RTK Query
-  const handleFileUpload = async (event) => {
-    try {
-      const file = event.target.files[0];
-      if (!file) return;
+ const handleFileUpload = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
 
-      setFileName(file.name);
+  setFileName(file.name);
 
-      // Show loading toast
-      toast.info("Uploading image...", {
-        position: "top-right",
-        autoClose: false,
-        closeOnClick: false,
-        pauseOnHover: false,
-        draggable: false,
-      });
+  const toastId = toast.info("Uploading image...", {
+    position: "top-right",
+    autoClose: false,
+    closeOnClick: false,
+    pauseOnHover: true,
+    draggable: false,
+  });
 
-      // Use RTK Query mutation for file upload
-      const result = await uploadFile(file).unwrap();
-      
-      // Add the uploaded image URL to Redux store
+  try {
+    const result = await uploadFile(file).unwrap();
+    if (result && result.url) {
       dispatch(addUserImages(result.url));
-      
-      // Clear filename and show success message
+
       setFileName("");
-      toast.dismiss(); // Dismiss loading toast
+      toast.dismiss(toastId); 
+
       toast.success("Image uploaded successfully!", {
         position: "top-right",
         autoClose: 3000,
@@ -105,20 +101,23 @@ const Profile = () => {
         pauseOnHover: true,
         draggable: true,
       });
-
-    } catch (error) {
-      console.error("Upload error:", error);
-      setFileName("");
-      toast.dismiss(); // Dismiss loading toast
-      toast.error("Failed to upload image. Please try again.", {
-        position: "top-right",
-        autoClose: 5000,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
+    } else {
+      throw new Error("No URL returned from upload API");
     }
-  };
+  } catch (error) {
+    console.error("Upload error:", error);
+    setFileName("");
+    toast.dismiss(toastId); 
+    toast.error("Failed to upload image. Please try again.", {
+      position: "top-right",
+      autoClose: 5000,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
+  }
+};
+;
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);

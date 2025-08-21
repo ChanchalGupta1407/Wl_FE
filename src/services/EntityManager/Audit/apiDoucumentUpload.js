@@ -3,7 +3,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 export const uploadDocApi = createApi({
   reducerPath: "uploadDocApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: 'http://localhost:3000/api', 
+    baseUrl: 'https://restaurant-be.workleisure.in/api', 
      prepareHeaders: (headers) => {
     const token = localStorage.getItem('access_token');
     if (token) {
@@ -26,7 +26,7 @@ export const uploadDocApi = createApi({
           body: formData,
         };
       },
-      transformResponse: (response) => response.fileUrl, // return only fileUrl
+      transformResponse: (response) => response.fileUrl, 
     }),
   }),
 });

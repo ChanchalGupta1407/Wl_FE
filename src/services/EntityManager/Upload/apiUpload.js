@@ -15,8 +15,6 @@ export const uploadApi = createApi({
           url: "/upload",
           method: "POST",
           body: formData,
-          headers: {
-          },
         };
       },
       invalidatesTags: ["Upload"],

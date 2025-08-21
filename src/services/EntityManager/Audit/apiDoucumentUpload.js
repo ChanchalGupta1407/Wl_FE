@@ -15,9 +15,6 @@ export const uploadDocApi = createApi({
           url: "/upload-document",
           method: "POST",
           body: formData,
-          headers: {
-            
-          },
         };
       },
       transformResponse: (response) => response.fileUrl, 

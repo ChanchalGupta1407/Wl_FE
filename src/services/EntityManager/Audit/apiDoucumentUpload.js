@@ -1,32 +1,27 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth"; 
 export const uploadDocApi = createApi({
   reducerPath: "uploadDocApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://restaurant-be.workleisure.in/api', 
-     prepareHeaders: (headers) => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },
-}),
-
+  baseQuery: baseQueryWithAuth,
+  tagTypes: ["UploadDoc"],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
-      query: (fileData) => {
+      query: ({ file, amenityId }) => {
         const formData = new FormData();
-        formData.append("file", fileData.file);
-        formData.append("amenityId", fileData.amenityId); 
+        formData.append("file", file);
+        formData.append("amenityId", amenityId);
 
         return {
           url: "/upload-document",
           method: "POST",
           body: formData,
+          headers: {
+            
+          },
         };
       },
       transformResponse: (response) => response.fileUrl, 
+      invalidatesTags: ["UploadDoc"],
     }),
   }),
 });

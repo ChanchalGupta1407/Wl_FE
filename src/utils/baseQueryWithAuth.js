@@ -10,13 +10,15 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       const accessToken = localStorage.getItem("access_token");
       const refreshToken = localStorage.getItem("refresh_token");
 
-      if (accessToken) {
-        headers.set("Authorization", `Bearer ${accessToken}`);
-        headers.set("refresh-token", refreshToken);
-      }
+      if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+      if (refreshToken) headers.set("refresh-token", refreshToken);
+
       return headers;
     },
   });
+  if (args.body instanceof FormData && args.headers) {
+    delete args.headers["Content-Type"];
+  }
 
   let result;
   try {
@@ -25,26 +27,23 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     console.error("Fetch error:", error);
     return { error: { status: "FETCH_ERROR", error: error.message } };
   }
-
-  // Check for expired token error
-  if (result.error?.data?.msg === "Token is not valid" && result.error?.data?.error === "jwt expired") {
-    // Call refresh token API
+  if (
+    result.error?.data?.msg === "Token is not valid" &&
+    result.error?.data?.error === "jwt expired"
+  ) {
     const refreshResult = await baseQuery(
-      { url: "refresh_token", method: "GET" }, 
+      { url: "refresh_token", method: "GET" },
       api,
       extraOptions
     );
 
     if (refreshResult.data) {
       const newToken = refreshResult.data.accessToken;
-      localStorage.setItem("access_token", newToken); 
-
-      // Retry the original query with the new token
+      localStorage.setItem("access_token", newToken);
       result = await baseQuery(args, api, extraOptions);
-    } else if (refreshResult.error) {
-      // Handle refresh token failure
+    } else {
       handleTimeOut();
-      console.log("NO access token given");
+      console.log("No access token available");
     }
   }
 

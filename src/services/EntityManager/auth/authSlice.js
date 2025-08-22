@@ -32,7 +32,7 @@ const authSlice = createSlice({
     loginFulfilled: (state, action) => {
       state.loading = false;
       state.user = action.payload.user;
-      state.token = action.payload.token;
+      state.token = action.payload.accessToken || action.payload.token || null;
       state.isAuthenticated = true;
       saveAuthToLocalStorage({
         user: state.user,

@@ -5,12 +5,10 @@ import { useNavigate } from "react-router-dom";
 
 import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
 import ConfirmationModal from "../../../components/ConfirmationModal";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import DashboardHeader from "../../../components/DashboardHeader";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
-import {
-  useGetAmenityMasterDataQuery,
-} from "../../../services/EntityManager/amenity/apiAmenity";
+import { useGetAmenityMasterDataQuery } from "../../../services/EntityManager/amenity/apiAmenity";
 
 import {
   useGetEntityDetailsQuery,
@@ -22,7 +20,7 @@ import {
   removeAmenity,
 } from "../../../services/EntityManager/Entity/entitySlice";
 
-import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload";
+import { useUploadFileMutation } from "../../../services/EntityManager/Audit/apiDoucumentUpload";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -35,25 +33,25 @@ const AmenitiesManagement = () => {
   });
 
   const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const authObj = authStr ? JSON.parse(authStr) : null;
+  const resId = authObj?.user?.entity_id;
 
   const entityDetails = useSelector((store) => store.entityData.user);
+  const amenitiesInStore =
+    useSelector((store) => store.entityData.user.amenities) || [];
 
-  const { data: masterData, isLoading: masterLoading } = useGetAmenityMasterDataQuery();
+
+  const { data: masterData, isLoading: masterLoading } =
+    useGetAmenityMasterDataQuery();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
-
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
 
-  const amenitiesInStore = useSelector((store) => store.entityData.user.amenities) || [];
-
   useEffect(() => {
-    if (!entityDetails || !window.localStorage.getItem("auth")) {
+    if (!entityDetails || !authObj) {
       navigate("/error");
     }
-  }, [entityDetails, navigate]);
-
+  }, [entityDetails, authObj, navigate]);
   useEffect(() => {
     const requiredAmenitiesData = fetchedResData?.data?.amenities || [];
     const statusMap = new Map(
@@ -96,7 +94,6 @@ const AmenitiesManagement = () => {
       });
       return;
     }
-
     toggleAmenitySelection(amenity);
   };
 
@@ -110,13 +107,10 @@ const AmenitiesManagement = () => {
   const handleCloseModal = () => {
     setConfirmationModal({ isOpen: false, amenity: null });
   };
-
   const handleNextClick = async () => {
     const amenitiesToSave = updatedAmenities
       .filter((amenity) => amenity.selected)
-      .map((amenity) => ({
-        amenity_id: amenity._id,
-      }));
+      .map((amenity) => ({ amenity_id: amenity._id }));
 
     const body = { amenities: amenitiesToSave };
 
@@ -131,26 +125,31 @@ const AmenitiesManagement = () => {
       toast.error("Failed to update changes. Please try again later.");
     }
   };
-
   const handleFileUpload = async (file, amenity) => {
     try {
-      const response = await uploadFile(file).unwrap();
+      const fileUrl = await uploadFile({
+        file,
+        amenityId: amenity._id,
+      }).unwrap();
       toast.success("File uploaded successfully!");
 
       const updatedData = updatedAmenities.map((item) =>
-        item._id === amenity._id ? { ...item, logo: response.url } : item
+        item._id === amenity._id ? { ...item, logo: fileUrl } : item
       );
       setUpdatedAmenities(updatedData);
     } catch (error) {
       console.error("Upload failed:", error);
-      toast.error("File upload failed. Please try again.");
+      toast.error("Image upload failed. Please try again.");
     }
   };
 
   if (masterLoading || !entityDetails) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
-        <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" alt="loading" />
+        <img
+          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loading_eiuxlx.gif"
+          alt="loading"
+        />
       </div>
     );
   }
@@ -158,17 +157,14 @@ const AmenitiesManagement = () => {
   return (
     <>
       <DashboardHeader title="Amenities" />
-
       <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6">
         {entityDetails?.owner?.isNewUser && (
-          <div>
-            <button
-              className="text-lg text hover:underline font-semibold mb-4"
-              onClick={() => navigate(-1)}
-            >
-              {"< "} Back
-            </button>
-          </div>
+          <button
+            className="text-lg text hover:underline font-semibold mb-4"
+            onClick={() => navigate(-1)}
+          >
+            {"< "} Back
+          </button>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
@@ -185,13 +181,16 @@ const AmenitiesManagement = () => {
               <input
                 type="file"
                 accept="image/*"
+                disabled={isUploading}
                 onChange={(e) => {
                   if (e.target.files[0]) {
                     handleFileUpload(e.target.files[0], amenity);
                   }
                 }}
               />
-              {isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
+              {isUploading && (
+                <p className="text-sm text-gray-500">Uploading...</p>
+              )}
             </AmenityAndSpaceCard>
           ))}
         </div>
@@ -204,7 +203,10 @@ const AmenitiesManagement = () => {
         />
 
         {entityDetails?.owner?.isNewUser ? (
-          <SaveAndNextButton label="Save and Next" navigationHandler={handleNextClick} />
+          <SaveAndNextButton
+            label="Save and Next"
+            navigationHandler={handleNextClick}
+          />
         ) : (
           <SaveAndNextButton label="Save" navigationHandler={handleNextClick} />
         )}

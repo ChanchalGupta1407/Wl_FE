@@ -110,11 +110,11 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
       icon: <PiListStarBold />,
       path: "/referral_partner/referrals",
     },
-    {
-      title: "My Subscription",
-      icon: <BiSolidSelectMultiple />,
-      path: "/referral_partner/subscriptions",
-    },
+    // {
+    //   title: "My Subscription",
+    //   icon: <BiSolidSelectMultiple />,
+    //   path: "/referral_partner/subscriptions",
+    // },
     {
       title: "Wallet",
       icon: <IoWalletOutline />,

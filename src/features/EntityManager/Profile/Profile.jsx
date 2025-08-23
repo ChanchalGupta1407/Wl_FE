@@ -108,7 +108,7 @@ const Profile = () => {
     console.error("Upload error:", error);
     setFileName("");
     toast.dismiss(toastId); 
-    toast.error("Failed to upload image. Please try again.", {
+    toast.error("File size exceeds 2MB limit. Please select a smaller file", {
       position: "top-right",
       autoClose: 5000,
       closeOnClick: true,

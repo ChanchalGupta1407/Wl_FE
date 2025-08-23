@@ -515,7 +515,7 @@ const RefWallet = () => {
                       <ArrowUpDown className="h-5 w-5 text-green-600" />
                     </span>
                     <h2 className="lg:text-lg font-semibold">
-                      Payment History
+                      Transaction History
                     </h2>
                   </div>
 

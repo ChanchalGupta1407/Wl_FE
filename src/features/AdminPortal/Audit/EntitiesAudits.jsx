@@ -14,6 +14,8 @@ function EntityAudits() {
       ? entityData.data
       : mockEntityAuditData;
 
+    
+
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
@@ -43,6 +45,22 @@ function EntityAudits() {
           year: "numeric",
         }).format(new Date(value)),
     },
+    {
+    label: "AI Audit Report Status",  
+    render: (value) => (
+      <span
+        className={`px-2 py-1 rounded-full text-sm font-semibold ${
+          value === "Accepted"
+            ? "bg-green-100 text-green-800"
+            : value === "Rejected"
+            ? "bg-red-100 text-red-800"
+            : "bg-gray-100 text-gray-800"
+        }`}
+      >
+        {value || "Pending"} 
+      </span>
+    ),
+  },
   ];
 
   const statusOptions = [

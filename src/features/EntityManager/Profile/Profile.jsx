@@ -71,7 +71,7 @@ const Profile = () => {
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
 
-      // ✅ Prefill weekly availability if exists
+      // Prefill weekly availability if exists
       if (fetchedResData?.data?.weeklyAvailability) {
         setWeeklyAvailability(fetchedResData.data.weeklyAvailability);
       }
@@ -187,7 +187,7 @@ const Profile = () => {
     }
   };
 
-  // ✅ Weekly Availability Handler
+  // Weekly Availability Handler
   const handleAvailabilityChange = (day, field, value) => {
     setWeeklyAvailability((prev) => ({
       ...prev,
@@ -206,7 +206,7 @@ const Profile = () => {
         address: entityStoreData.address,
         contact_no: entityStoreData.contact_no,
         images: entityStoreData.images,
-        weeklyAvailability, // ✅ send full schedule
+        weeklyAvailability, 
       };
 
       try {
@@ -349,7 +349,7 @@ const Profile = () => {
                 </div>
               </div>
 
-              {/* ✅ Weekly Availability */}
+              {/* Weekly Availability */}
               <div className="md:col-span-full mb-10">
                 <label className="text-sm font-medium text-gray-600">
                   Weekly Availability
@@ -403,7 +403,7 @@ const Profile = () => {
           </div>
         </div>
 
-       {/* ✅ Availability Modal */}
+       {/*  Availability Modal */}
 {isAvailabilityModalOpen && (
   <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
     <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">

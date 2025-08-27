@@ -15,9 +15,8 @@ import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
 } from "../../../services/EntityManager/Entity/apiEntity";
-import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload"; 
+import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import Header from "../../../components/Header";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const Profile = () => {
@@ -26,10 +25,11 @@ const Profile = () => {
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails, { isSuccess, isError }] =
     useUpdateEntityDetailsMutation();
-  const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation(); 
+  const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -43,6 +43,21 @@ const Profile = () => {
     refetch,
   } = useGetEntityDetailsQuery(resId);
 
+  // ✅ Default Weekly Availability
+  const defaultWeeklyAvailability = {
+    Monday: { open: "09:00", close: "18:00", status: "Open" },
+    Tuesday: { open: "09:00", close: "18:00", status: "Open" },
+    Wednesday: { open: "09:00", close: "18:00", status: "Open" },
+    Thursday: { open: "09:00", close: "18:00", status: "Open" },
+    Friday: { open: "09:00", close: "18:00", status: "Open" },
+    Saturday: { open: "09:00", close: "18:00", status: "Closed" },
+    Sunday: { open: "09:00", close: "18:00", status: "Closed" },
+  };
+
+  const [weeklyAvailability, setWeeklyAvailability] = useState(
+    defaultWeeklyAvailability
+  );
+
   useEffect(() => {
     if (!entityStoreData || !window.localStorage.getItem("auth")) {
       navigate("/error");
@@ -55,6 +70,11 @@ const Profile = () => {
       setEntityData(fetchedResData?.data);
       dispatch(addAmenities(fetchedResData?.data?.amenities));
       setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
+
+      // ✅ Prefill weekly availability if exists
+      if (fetchedResData?.data?.weeklyAvailability) {
+        setWeeklyAvailability(fetchedResData.data.weeklyAvailability);
+      }
     }
   }, [fetchedResData]);
 
@@ -72,52 +92,44 @@ const Profile = () => {
     dispatch(addUserData(entityData));
   }, [entityData]);
 
- const handleFileUpload = async (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
 
-  setFileName(file.name);
+    setFileName(file.name);
 
-  const toastId = toast.info("Uploading image...", {
-    position: "top-right",
-    autoClose: false,
-    closeOnClick: false,
-    pauseOnHover: true,
-    draggable: false,
-  });
-
-  try {
-    const result = await uploadFile(file).unwrap();
-    if (result && result.url) {
-      dispatch(addUserImages(result.url));
-
-      setFileName("");
-      toast.dismiss(toastId); 
-
-      toast.success("Image uploaded successfully!", {
-        position: "top-right",
-        autoClose: 3000,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-    } else {
-      throw new Error("No URL returned from upload API");
-    }
-  } catch (error) {
-    console.error("Upload error:", error);
-    setFileName("");
-    toast.dismiss(toastId); 
-    toast.error("File size exceeds 2MB limit. Please select a smaller file", {
+    const toastId = toast.info("Uploading image...", {
       position: "top-right",
-      autoClose: 5000,
-      closeOnClick: true,
+      autoClose: false,
+      closeOnClick: false,
       pauseOnHover: true,
-      draggable: true,
+      draggable: false,
     });
-  }
-};
-;
+
+    try {
+      const result = await uploadFile(file).unwrap();
+      if (result && result.url) {
+        dispatch(addUserImages(result.url));
+        setFileName("");
+        toast.dismiss(toastId);
+
+        toast.success("Image uploaded successfully!", {
+          position: "top-right",
+          autoClose: 3000,
+        });
+      } else {
+        throw new Error("No URL returned from upload API");
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      setFileName("");
+      toast.dismiss(toastId);
+      toast.error("File size exceeds 2MB limit. Please select a smaller file", {
+        position: "top-right",
+        autoClose: 5000,
+      });
+    }
+  };
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
@@ -129,7 +141,7 @@ const Profile = () => {
       name: e.target.value,
     });
   };
-  
+
   const handleAddressChange = (e) => {
     setEntityData({
       ...entityData,
@@ -175,32 +187,12 @@ const Profile = () => {
     }
   };
 
-  const handleDateChange = (e) => {
-    setEntityData({
-      ...entityData,
-      date: e.target.value,
-    });
-  };
-  
-  const handleOpenTimeChange = (e) => {
-    setEntityData({
-      ...entityData,
-      opening_time: e.target.value,
-    });
-  };
-  
-  const handleCloseTimeChange = (e) => {
-    setEntityData({
-      ...entityData,
-      closing_time: e.target.value,
-    });
-  };
-  
-  const handleStatusChange = (e) => {
-    setEntityData({
-      ...entityData,
-      status: e.target.value,
-    });
+  // ✅ Weekly Availability Handler
+  const handleAvailabilityChange = (day, field, value) => {
+    setWeeklyAvailability((prev) => ({
+      ...prev,
+      [day]: { ...prev[day], [field]: value },
+    }));
   };
 
   const handleNextClick = async (e) => {
@@ -212,40 +204,23 @@ const Profile = () => {
         name: entityStoreData.name,
         email: entityStoreData.email,
         address: entityStoreData.address,
-        opening_time: entityStoreData.opening_time,
-        closing_time: entityStoreData.closing_time,
-        status: entityStoreData.status,
-        date: entityStoreData.date,
-        images: entityStoreData.images,
         contact_no: entityStoreData.contact_no,
+        images: entityStoreData.images,
+        weeklyAvailability, // ✅ send full schedule
       };
 
       try {
         const localStorageData = JSON.parse(
           window.localStorage.getItem("User_Data")
         );
-
         const entityID = localStorageData.entity_id;
         await updateEntityDetails({ entityID, body });
-        
+
         if (isSuccess) {
           refetch();
-          toast.success("Your changes have been updated!", {
+          toast.success("Weekly availability updated!", {
             position: "top-right",
             autoClose: 5000,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            style: {
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "0 5px",
-            },
           });
 
           if (entityStoreData?.owner?.isNewUser) {
@@ -255,18 +230,12 @@ const Profile = () => {
           toast.error("Failed to update changes. Please try again later.", {
             position: "top-right",
             autoClose: 5000,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
           });
         }
       } catch (error) {
         toast.error("An unexpected error occurred. Please try again.", {
           position: "top-right",
           autoClose: 5000,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
         });
       }
     } else {
@@ -274,44 +243,25 @@ const Profile = () => {
     }
   };
 
-  const dateFormatter = (dateString) => {
-    const formattedDate = dateString.split("T")[0];
-    return formattedDate;
-  };
-
-  const currentDate = () => {
-    let timestamp = Date.now();
-    let date = new Date(timestamp);
-    let isoString = date.toISOString();
-    let formattedDate = isoString.split("T")[0];
-    return formattedDate;
-  };
-
   let images = entityStoreData.images;
 
   if (isLoading || !entityData) {
-    const loading = (
+    return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
           <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
         </div>
       </div>
     );
-
-    return loading;
   }
 
   return (
     <>
       <DashboardHeader title="Profile" />
 
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r  from-gray-100 to-gray-200 xl:p-6 px-2 py-2">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 xl:p-6 px-2 py-2">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-          {/* <Header
-          title="Your Profile"
-          className="shadow-xl border-b-1s border-t-2 border-r-2"
-        /> */}
-          <div className="p-2 xl:p-4 ">
+          <div className="p-2 xl:p-4">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
               <div className="h-[306px]">
@@ -331,7 +281,7 @@ const Profile = () => {
                       value={entityData.name}
                       onChange={handleNameChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                   </div>
                   <div>
@@ -345,11 +295,8 @@ const Profile = () => {
                       value={entityData.email}
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
-                      onFocus={() => {
-                        "email";
-                      }}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                     {entityData.emailError && (
                       <p
@@ -360,23 +307,6 @@ const Profile = () => {
                         {entityData.emailError}
                       </p>
                     )}
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Date
-                    </label>
-                    <input
-                      type="date"
-                      name="date"
-                      value={
-                        entityData?.date
-                          ? dateFormatter(entityData?.date)
-                          : currentDate()
-                      }
-                      onChange={handleDateChange}
-                      required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                    />
                   </div>
                 </div>
                 <div className="space-y-5">
@@ -390,7 +320,7 @@ const Profile = () => {
                       value={entityData.address}
                       onChange={handleAddressChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                   </div>
                   <div>
@@ -404,7 +334,7 @@ const Profile = () => {
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                     {entityData.contactError && (
                       <p
@@ -416,57 +346,42 @@ const Profile = () => {
                       </p>
                     )}
                   </div>
-                  <div className="md:flex md:space-x-4 space-y-5 md:space-y-0">
-                    <div>
-                      <label className="text-sm font-medium text-gray-600">
-                        Opening Time
-                      </label>
-                      <input
-                        type="time"
-                        name="opening_time"
-                        value={
-                          entityData?.opening_time
-                            ? entityData?.opening_time
-                            : "00:00"
-                        }
-                        onChange={handleOpenTimeChange}
-                        required
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-600">
-                        Closing Time
-                      </label>
-                      <input
-                        type="time"
-                        name="closing_time"
-                        value={
-                          entityData?.closing_time
-                            ? entityData?.closing_time
-                            : "00:00"
-                        }
-                        onChange={handleCloseTimeChange}
-                        required
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
-                      />
-                    </div>
-                  </div>
                 </div>
-                <div className="md:col-span-full">
-                  <label className="text-sm font-medium text-gray-600">
-                    Status
-                  </label>
-                  <select
-                    name="status"
-                    value={entityData.status}
-                    onChange={handleStatusChange}
-                    required
-                    className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E] transition-transform duration-300"
+              </div>
+
+              {/* ✅ Weekly Availability */}
+              <div className="md:col-span-full mb-10">
+                <label className="text-sm font-medium text-gray-600">
+                  Weekly Availability
+                </label>
+
+                {/* Button to open modal */}
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsAvailabilityModalOpen(true)}
+                    className="bg-green-600 text-white px-5 py-2 rounded-lg shadow hover:bg-green-700 transition"
                   >
-                    <option value="Open">Open</option>
-                    <option value="Closed">Closed</option>
-                  </select>
+                    Set Weekly Availability
+                  </button>
+                </div>
+
+                {/* Summary preview */}
+                <div className="mt-4 bg-gray-50 p-4 rounded-lg shadow-inner">
+                  {Object.keys(weeklyAvailability).map((day) => (
+                    <div key={day} className="flex items-center space-x-3 mb-2">
+                      <span className="font-medium w-28">{day}:</span>
+                      {weeklyAvailability[day].status === "Closed" ? (
+                        <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
+                          Closed
+                        </span>
+                      ) : (
+                        <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                          {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
+                        </span>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -487,6 +402,93 @@ const Profile = () => {
             </form>
           </div>
         </div>
+
+       {/* ✅ Availability Modal */}
+{isAvailabilityModalOpen && (
+  <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
+    <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
+      {/* Close button */}
+      <button
+        onClick={() => setIsAvailabilityModalOpen(false)}
+        className="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl"
+      >
+        ✕
+      </button>
+
+      {/* Title */}
+      <h2 className="text-2xl font-bold mb-6 text-green-700 text-center">
+        Set Weekly Availability
+      </h2>
+
+      {/* Day Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {Object.keys(weeklyAvailability).map((day) => (
+          <div
+            key={day}
+            className="bg-gray-50 border border-gray-200 p-5 rounded-lg shadow-sm hover:shadow-md transition"
+          >
+            <h3 className="font-semibold mb-3 text-green-700">{day}</h3>
+            <div className="flex space-x-4 mb-3">
+              <div>
+                <label className="text-sm text-gray-600">Opening</label>
+                <input
+                  type="time"
+                  value={weeklyAvailability[day].open}
+                  onChange={(e) =>
+                    handleAvailabilityChange(day, "open", e.target.value)
+                  }
+                  className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <div>
+                <label className="text-sm text-gray-600">Closing</label>
+                <input
+                  type="time"
+                  value={weeklyAvailability[day].close}
+                  onChange={(e) =>
+                    handleAvailabilityChange(day, "close", e.target.value)
+                  }
+                  className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-sm text-gray-600">Status</label>
+              <select
+                value={weeklyAvailability[day].status}
+                onChange={(e) =>
+                  handleAvailabilityChange(day, "status", e.target.value)
+                }
+                className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer Buttons */}
+      <div className="flex justify-end mt-8 space-x-4">
+        <button
+          onClick={() => setIsAvailabilityModalOpen(false)}
+          className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => setIsAvailabilityModalOpen(false)}
+          className="px-6 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+
         <EditImagesOverlay
           isOpen={isPopupVisible}
           images={images}

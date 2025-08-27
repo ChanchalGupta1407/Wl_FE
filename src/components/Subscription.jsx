@@ -1,364 +1,517 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  FiCheck,
-  FiWifi,
-  FiCoffee,
-  FiDroplet,
-  FiTag,
-  FiZap,
-  FiMonitor,
-  FiX,
-  FiArrowLeft,
-} from "react-icons/fi";
-import { Link } from "react-router-dom";
+  Check,
+  Tag,
+  Zap,
+  Monitor,
+  ArrowLeft,
+  Star,
+  Shield,
+  CreditCard,
+  Lock,
+  TrendingUp,
+  Users,
+  Gift,
+  X
+} from "lucide-react";
 
 export default function Subscription() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState(null); // Initialize selectedPlan with null or a default plan ID
+  const [selectedPlan, setSelectedPlan] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [hoveredPlan, setHoveredPlan] = useState(null);
+  const [currentSubscription, setCurrentSubscription] = useState({
+    planId: "economic", 
+    expiryDate: "2026-12-15",
+    isActive: true
+  });
 
+  // Features with enhanced descriptions
   const features = [
     {
-      icon: FiWifi,
-      text: "Free Wi-Fi",
-      standard: true,
-      economic: true,
-      advance: true,
-    },
-    {
-      icon: FiDroplet,
-      text: "200ml Mineral Water Bottle",
-      standard: true,
-      economic: true,
-      advance: true,
-    },
-    {
-      icon: FiTag,
-      text: "10% discount on additional days",
+      icon: Tag,
+      text: "In App Promotion",
+      desc: "Boost visibility with targeted campaigns",
       standard: false,
-      economic: true,
-      advance: false,
-    },
-    {
-      icon: FiCoffee,
-      text: "Free Hot Coffee",
-      standard: false,
-      economic: true,
-      advance: false,
-    },
-    {
-      icon: FiMonitor,
-      text: "Free AC",
-      standard: true,
-      economic: true,
+      economic: false,
       advance: true,
     },
     {
-      icon: FiZap,
-      text: "Charging Plug",
-      standard: true,
+      icon: Monitor,
+      text: "Digital Marketing",
+      desc: "Multi-channel marketing automation",
+      standard: false,
+      economic: false,
+      advance: true,
+    },
+    {
+      icon: Zap,
+      text: "AI Analytics & Reporting",
+      desc: "Smart insights and predictive analysis",
+      standard: false,
+      economic: false,
+      advance: true,
+    },
+    {
+      icon: Check,
+      text: "GST Invoicing",
+      desc: "Automated tax-compliant billing",
+      standard: false,
       economic: true,
       advance: true,
     },
   ];
 
+  // Enhanced plans with more details
   const plans = [
-    {
-      id: "standard",
-      name: "Standard",
-      price: "₹ 1050",
-      recommended: false,
-    },
-    {
-      id: "economic",
-      name: "Economic",
-      price: "₹ 1450",
-      recommended: true,
-    },
-    {
-      id: "advance",
-      name: "Advance",
-      price: "₹ 1850",
-      recommended: false,
-    },
-  ];
+  {
+    id: "standard",
+    name: "Standard",
+    price: "₹1,050",
+    originalPrice: "₹1,200",
+    period: "/month",
+    desc: "Perfect for getting started",
+    recommended: false,
+    popular: false,
+    color: "from-green-300 to-green-400",
+    savings: "Save ₹150",
+    features: ["Basic Analytics", "Email Support", "5 Team Members", "GST Invoicing"]
+  },
+  {
+    id: "economic",
+    name: "Economic",
+    price: "₹1,450",
+    originalPrice: "₹1,900",
+    period: "/month",
+    desc: "Most popular for growing businesses",
+    recommended: true,
+    popular: true,
+    color: "from-emerald-500 to-teal-600",
+    savings: "Save ₹450",
+    badge: "BEST VALUE",
+    features: [
+      "Advanced Analytics",
+      "Priority Support",
+      "GST Invoicing"  
+    ]
+  },
+  {
+    id: "advance",
+    name: "Advance",
+    price: "₹1,850",
+    originalPrice: "₹2,300",
+    period: "/month",
+    desc: "Enterprise-grade tools for scaling",
+    recommended: false,
+    popular: false,
+    color: "from-green-700 to-green-800",
+    savings: "Save ₹450",
+    features: [
+      "Full Analytics Suite",
+      "Dedicated Manager",
+      "In App Promotion",
+      "Digital Marketing",
+      "GST Invoicing"
+    ]
+  },
+];
+
+  const resetModal = () => {
+    setShowUpgradeModal(false);
+    setCurrentStep(1);
+    setSelectedPlan(null);
+    setIsProcessing(false);
+  };
+
+  // Get current plan details
+  const getCurrentPlan = () => {
+    return plans.find(plan => plan.id === currentSubscription.planId) || plans[1];
+  };
+
+  // Check if expiry is near (within 7 days)
+  const isExpiryNear = () => {
+    const expiryDate = new Date(currentSubscription.expiryDate);
+    const today = new Date();
+    const diffTime = expiryDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 7;
+  };
+
+  // Get days until expiry
+  const getDaysUntilExpiry = () => {
+    const expiryDate = new Date(currentSubscription.expiryDate);
+    const today = new Date();
+    const diffTime = expiryDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
 
   return (
-    <div className="">
-      {/* Main Subscription Page */}
-      <div className="">
-        {/* Mobile Plan Selection */}
-        <div className="lg:hidden space-y-4 mb-6">
-          <div className="bg-white rounded-lg p-4 shadow-sm border">
-            <div className="flex flex-col gap-3">
-              <h3 className="font-semibold text-lg mb-2">Select Plan Type</h3>
-              <div className="flex flex-wrap gap-3">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" defaultChecked className="rounded" />
-                  <span className="font-medium text-sm">Startups</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span className="font-medium text-sm">Individual</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span className="font-medium text-sm">Teams</span>
-                </label>
-              </div>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
+      {/* Hero Section */}
+      <div className="text-center mb-12">
+        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4">
+          <Star className="w-4 h-4 text-yellow-500" />
+          Trusted by 10,000+ businesses
+        </div>
+        <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent mb-4">
+          Choose Your Perfect Plan
+        </h1>
+        <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          Scale your business with our powerful tools and dedicated support
+        </p>
+      </div>
 
-          {/* Mobile Plan Cards */}
-          <div className="space-y-3">
-            {plans.map((plan) => (
-              <div
-                key={plan.id}
-                className={`bg-white rounded-lg border-2 p-4 cursor-pointer transition-all ${
-                  selectedPlan === plan.id
-                    ? "border-teal-500 bg-teal-50"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
-                onClick={() => setSelectedPlan(plan.id)}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold lg:text-lg">{plan.name}</h3>
-                    {plan.recommended && (
-                      <p className="text-xs text-teal-600">(Recommended)</p>
-                    )}
-                    <p className="text-gray-600">{plan.price}</p>
+      {/* Current Subscription Card */}
+      {currentSubscription.isActive && (
+        <div className="max-w-4xl mx-auto mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Your Current Subscription</h2>
+          <div className="relative">
+            {/* Current Plan Card */}
+            <div className={`bg-white rounded-3xl p-8 shadow-xl border-2 ${
+              isExpiryNear() ? 'border-amber-200 shadow-amber-100' : 'border-green-200 shadow-green-100'
+            }`}>
+              
+              {/* Active Badge */}
+              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <div className={`bg-gradient-to-r ${getCurrentPlan().color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}>
+                  <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                  ACTIVE PLAN
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8 mt-4">
+                {/* Plan Details */}
+                <div>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">{getCurrentPlan().name}</h3>
+                  <p className="text-gray-600 mb-4">{getCurrentPlan().desc}</p>
+                  
+                  {/* Pricing */}
+                  <div className="flex items-center gap-2 mb-6">
+                    <span className="text-4xl font-bold text-gray-900">{getCurrentPlan().price}</span>
+                    <span className="text-gray-600">{getCurrentPlan().period}</span>
                   </div>
-                  <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      selectedPlan === plan.id
-                        ? "border-teal-500 bg-teal-500"
-                        : "border-gray-300"
-                    }`}
-                  >
-                    {selectedPlan === plan.id && (
-                      <FiCheck className="w-3 h-3 text-white" />
-                    )}
+
+                  {/* Expiry Info */}
+                  <div className={`p-4 rounded-xl ${
+                    isExpiryNear() 
+                      ? 'bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200' 
+                      : 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200'
+                  }`}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className={`w-3 h-3 rounded-full ${
+                        isExpiryNear() ? 'bg-amber-400' : 'bg-green-500'
+                      }`}></div>
+                      <span className="font-medium text-gray-900">
+                        {isExpiryNear() ? 'Renewal Required' : 'Active'}
+                      </span>
+                    </div>
+                    <p className={`text-sm ${
+                      isExpiryNear() ? 'text-amber-700' : 'text-green-700'
+                    }`}>
+                      {isExpiryNear() 
+                        ? `Expires in ${getDaysUntilExpiry()} day${getDaysUntilExpiry() !== 1 ? 's' : ''}`
+                        : `Valid until ${new Date(currentSubscription.expiryDate).toLocaleDateString()}`
+                      }
+                    </p>
                   </div>
                 </div>
 
-                {/* Features for selected plan */}
-                {selectedPlan === plan.id && (
-                  <div className="border-t pt-3 space-y-2">
-                    {features.map((feature, index) => {
-                      const hasFeature = feature[plan.id];
-                      return (
-                        <div key={index} className="flex items-center gap-3">
-                          <div className="flex items-center justify-center w-5 h-5">
-                            {hasFeature ? (
-                              <FiCheck className="w-4 h-4 text-teal-600" />
-                            ) : (
-                              <span className="text-gray-400 text-xs">
-                                ••••
-                              </span>
-                            )}
-                          </div>
-                          <feature.icon className="w-4 h-4 text-teal-600" />
-                          <span
-                            className={`text-sm ${
-                              hasFeature ? "text-gray-900" : "text-gray-400"
-                            }`}
-                          >
-                            {feature.text}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                {/* Actions */}
+                <div>
+                  <div className="space-y-4">
+                    {/* Renew Button */}
+                    <button
+                      onClick={() => {
+                        setSelectedPlan(getCurrentPlan());
+                        setShowUpgradeModal(true);
+                      }}
+                      className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
+                        isExpiryNear()
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-lg hover:shadow-xl'
+                          : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl'
+                      }`}
+                    >
+                      {isExpiryNear() ? '🔄 Renew Now' : '🔄 Renew Plan'}
+                    </button>
 
-          {/* Mobile Join Button */}
-          <div className="flex justify-center">
-            <button className="w-[60%] md:w-[20%] lg:w-full bg-teal-600 hover:bg-teal-700 text-white py-1.5 lg:py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors">
-              Join Now
-              <span>→</span>
-            </button>
+                    {/* Upgrade Options */}
+                    <div className="space-y-2">
+                      {plans.filter(plan => {
+                        const currentIndex = plans.findIndex(p => p.id === currentSubscription.planId);
+                        const planIndex = plans.findIndex(p => p.id === plan.id);
+                        return planIndex > currentIndex;
+                      }).map(upgradePlan => (
+                        <button
+                          key={upgradePlan.id}
+                          onClick={() => {
+                            setSelectedPlan(upgradePlan);
+                            setShowUpgradeModal(true);
+                          }}
+                          className="w-full py-3 border-2 border-green-200 text-green-700 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all duration-300 font-medium"
+                        >
+                          ⬆️ Upgrade to {upgradePlan.name}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Current Features */}
+                    <div className="mt-6">
+                      <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
+                      <div className="grid gap-2">
+                        {getCurrentPlan().features.slice(0, 3).map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <div className={`w-4 h-4 rounded-full bg-gradient-to-r ${getCurrentPlan().color} flex items-center justify-center`}>
+                              <Check className="w-2.5 h-2.5 text-white" />
+                            </div>
+                            <span className="text-sm text-gray-700">{feature}</span>
+                          </div>
+                        ))}
+                        {getCurrentPlan().features.length > 3 && (
+                          <div className="text-xs text-gray-500 ml-6">
+                            +{getCurrentPlan().features.length - 3} more features
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Plan Selection */}
-        <div className="hidden lg:block bg-white rounded-lg shadow-sm border overflow-hidden">
-          {/* Plan Types Header */}
-          <div className="grid grid-cols-4 border-b">
-            <div className="p-4 bg-gray-50">
-              <div className="flex gap-4 flex-wrap">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked className="rounded" />
-                  <span className="font-medium">Startups</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span className="font-medium">Individual</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span className="font-medium">Teams</span>
-                </label>
-              </div>
-            </div>
-            <div className="p-4 text-center border-l border-r">
-              <h3 className="font-semibold text-lg mb-1">Standard</h3>
-              {/* <p className="text-gray-600">₹ 1050</p> */}
-              <span className="text-4xl font-bold text-gray-900">₹ 1050</span>
-              <span className="text-gray-500">/month</span>
-            </div>
-            <div className="p-4 text-center border-r bg-teal-50">
-              <div>
-                <h3 className="font-semibold text-lg mb-1">Economic</h3>
-                {/* <p className="text-xs text-teal-600 mb-1">(Recommended)</p> */}
+      {/* Pricing Cards */}
+      <div className="max-w-6xl mx-auto mb-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">All Available Plans</h2>
+        <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
+        {plans.map((plan, index) => (
+          <div
+            key={plan.id}
+            className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
+              hoveredPlan === plan.id ? 'z-10' : ''
+            }`}
+            onMouseEnter={() => setHoveredPlan(plan.id)}
+            onMouseLeave={() => setHoveredPlan(null)}
+          >
+            {/* Glowing background effect */}
+            <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${plan.color} opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-xl`}></div>
+            
+            <div className={`relative bg-white rounded-3xl p-8 shadow-xl border-2 transition-all duration-500 ${
+              plan.recommended 
+                ? 'border-emerald-200 shadow-emerald-100' 
+                : 'border-gray-100 group-hover:border-gray-200'
+            }`}>
+              
+              {/* Badge */}
+              {plan.badge && (
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <div className={`bg-gradient-to-r ${plan.color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}>
+                    {plan.badge}
+                  </div>
+                </div>
+              )}
 
-                <span className=" bg-teal-500 text-white px-4 py-1 rounded-full text-xs font-semibold">
-                  Recommended
-                </span>
+              {/* Popular indicator */}
+              {plan.popular && (
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                  <span className="text-emerald-600 font-medium text-sm flex items-center gap-1">
+                    <Users className="w-4 h-4" />
+                    Most Popular
+                  </span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                </div>
+              )}
+
+              {/* Plan name and description */}
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+                <p className="text-gray-600">{plan.desc}</p>
               </div>
-              {/* <p className="text-gray-600">₹ 1450</p> */}
-              <span className="text-4xl font-bold text-gray-900">₹ 1450</span>
-              <span className="text-gray-500">/month</span>
-            </div>
-            <div className="p-4 text-center">
-              <h3 className="font-semibold text-lg mb-1">Advance</h3>
-              {/* <p className="text-gray-600">₹ 1850</p> */}
-              <span className="text-4xl font-bold text-gray-900">₹ 1850</span>
-              <span className="text-gray-500">/month</span>
+
+              {/* Savings badge */}
+              <div className="flex justify-center mb-4">
+                <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
+                  🎉 {plan.savings}
+                </div>
+              </div>
+
+              {/* Pricing */}
+              <div className="text-center mb-8">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
+                  <span className="text-gray-600">{plan.period}</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
+                </div>
+              </div>
+
+              {/* Key features */}
+              <div className="space-y-3 mb-8">
+                {plan.features.map((feature, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <div className={`w-5 h-5 rounded-full bg-gradient-to-r ${plan.color} flex items-center justify-center`}>
+                      <Check className="w-3 h-3 text-white" />
+                    </div>
+                    <span className="text-gray-700">{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA Button */}
+              <button
+                onClick={() => {
+                  setSelectedPlan(plan);
+                  setShowUpgradeModal(true);
+                }}
+                className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+                  plan.recommended
+                    ? `bg-gradient-to-r ${plan.color} text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                    : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+                }`}
+              >
+                {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+              </button>
             </div>
           </div>
-
-          {/* Features List */}
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              className="grid grid-cols-4 border-b last:border-b-0"
-            >
-              <div className="p-4 flex items-center gap-3 bg-gray-50">
-                <feature.icon className="w-5 h-5 text-teal-600" />
-                <span className="font-medium">{feature.text}</span>
-              </div>
-              <div className="p-4 text-center border-l border-r flex items-center justify-center">
-                {feature.standard ? (
-                  <FiCheck className="w-5 h-5 text-teal-600" />
-                ) : (
-                  <span className="text-gray-400">••••</span>
-                )}
-              </div>
-              <div className="p-4 text-center border-r flex items-center justify-center bg-teal-50">
-                {feature.economic ? (
-                  <FiCheck className="w-5 h-5 text-teal-600" />
-                ) : (
-                  <span className="text-gray-400">••••</span>
-                )}
-              </div>
-              <div className="p-4 text-center flex items-center justify-center">
-                {feature.advance ? (
-                  <FiCheck className="w-5 h-5 text-teal-600" />
-                ) : (
-                  <span className="text-gray-400">••••</span>
-                )}
-              </div>
-            </div>
-          ))}
-
-          {/* Action Buttons */}
-          <div className="grid grid-cols-4">
-            <div className="p-4 bg-gray-50"></div>
-            <div className="p-4 text-center border-l border-r">
-              {/* <Link to="/register"> */}
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
-              {/* </Link> */}
-            </div>
-            <div className="p-4 text-center border-r bg-teal-50">
-              {/* <Link to="/register"> */}
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
-              {/* </Link> */}
-            </div>
-            <div className="p-4 text-center">
-              {/* <Link to="/register"> */}
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto transition-colors">
-                Join Now
-                <span>→</span>
-              </button>
-              {/* </Link> */}
-            </div>
-          </div>
+        ))}
         </div>
       </div>
 
       {/* Upgrade Modal */}
-      {showUpgradeModal && (
-        <div className="fixed inset-0 bg-[#121112c9] flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-xl w-full p-6 relative">
-            {/* Modal Header */}
-            <div className="flex items-center gap-3 mb-6">
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
-              >
-                <FiArrowLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
-            </div>
-
-            <h2 className="text-xl font-semibold text-center mb-6">
-              Upgrade to get more out of
-              <br />
-              your subscription
-            </h2>
-
-            {/* Features in Modal */}
-            <div className="space-y-3 mb-6 bg-gray-50 rounded-lg p-4">
-              {features.map((feature, index) => (
-                <div key={index} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <feature.icon className="w-4 h-4 text-teal-600" />
-                    <span className="text-sm">{feature.text}</span>
-                  </div>
-                  <FiCheck className="w-4 h-4 text-teal-600" />
+      {showUpgradeModal && selectedPlan && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-slideUp">
+            
+            {/* Step 1: Plan Confirmation */}
+            {currentStep === 1 && (
+              <div className="p-8">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-8">
+                  <button
+                    onClick={resetModal}
+                    className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+                  >
+                    <ArrowLeft className="w-5 h-5" /> Back
+                  </button>
+                  <button
+                    onClick={resetModal}
+                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-              ))}
-            </div>
 
-            {/* Current Plan and Upgrade Options */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              <div className="border rounded-lg p-3">
-                <p className="text-xs text-gray-500 mb-1">CURRENT PLAN</p>
-                <p className="font-semibold">Standard</p>
-                <p className="text-sm text-gray-600">₹ 1050/Month</p>
+                {/* Plan Summary */}
+                <div className="text-center mb-8">
+                  <div className={`w-20 h-20 rounded-full bg-gradient-to-r ${selectedPlan.color} mx-auto mb-4 flex items-center justify-center`}>
+                    <Gift className="w-8 h-8 text-white" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                    Upgrade to {selectedPlan.name}
+                  </h2>
+                  <p className="text-gray-600">You're about to unlock amazing features!</p>
+                </div>
+
+                {/* Pricing Summary */}
+                <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-8">
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-gray-700">{selectedPlan.name} Plan</span>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-gray-900">{selectedPlan.price}{selectedPlan.period}</div>
+                      <div className="text-gray-400 line-through">{selectedPlan.originalPrice}</div>
+                    </div>
+                  </div>
+                  <div className="border-t border-gray-200 pt-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-lg font-semibold text-gray-900">Total Today</span>
+                      <span className="text-2xl font-bold text-green-600">{selectedPlan.price}</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mt-2">✨ {selectedPlan.savings} limited time offer</p>
+                  </div>
+                </div>
+
+                {/* Features included */}
+              <div className="mb-8">
+  <h3 className="text-lg font-semibold text-gray-900 mb-4">What's included:</h3>
+  <div className="grid gap-3">
+    {features
+      .filter((feature) => feature[selectedPlan.id]) // Only features included in the selected plan
+      .map((feature, index) => (
+        <div
+          key={index}
+          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+        >
+          <div className={`w-10 h-10 rounded-xl bg-gradient-to-r ${selectedPlan.color} flex items-center justify-center`}>
+            <feature.icon className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <div className="font-medium text-gray-900">{feature.text}</div>
+            <div className="text-sm text-gray-600">{feature.desc}</div>
+          </div>
+          <Check className="w-5 h-5 text-green-500 ml-auto" />
+        </div>
+      ))}
+  </div>
+</div>
+
+                <button
+                  onClick={resetModal}
+                  className={`w-full py-4 rounded-2xl font-semibold text-lg bg-gradient-to-r ${selectedPlan.color} text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
+                >
+                  Upgrade Now ✨
+                </button>
               </div>
-              <div className="border-2 border-teal-500 rounded-lg p-3">
-                <p className="text-xs text-gray-500 mb-1">UPGRADE TO</p>
-                <p className="font-semibold">Economic Plan</p>
-                <p className="text-sm text-gray-600">₹ 1450/Month</p>
-              </div>
-            </div>
-
-            {/* Payment Summary */}
-            <div className="text-center mb-6">
-              <p className="text-lg font-semibold">Your pay</p>
-              <p className="text-xl font-bold">
-                ₹ 450 <span className="text-gray-400 line-through">₹ 1450</span>
-              </p>
-            </div>
-
-            {/* Action Button */}
-            <button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors">
-              Button text
-              <span>→</span>
-            </button>
+            )}
           </div>
         </div>
       )}
+
+      {/* Trust indicators */}
+      <div className="text-center text-gray-500 text-sm">
+        <div className="flex justify-center items-center gap-8 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4" />
+            <span>30-day money back guarantee</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4" />
+            <span>SSL secured payments</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4" />
+            <span>Join 10,000+ happy customers</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Custom animations */}
+      <style jsx>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes slideUp {
+          from { 
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to { 
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.3s ease-out;
+        }
+        .animate-slideUp {
+          animation: slideUp 0.4s ease-out;
+        }
+      `}</style>
     </div>
   );
 }

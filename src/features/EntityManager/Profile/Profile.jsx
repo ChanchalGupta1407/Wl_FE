@@ -19,6 +19,18 @@ import { useUploadFileMutation } from "../../../services/EntityManager/Upload/ap
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import DashboardHeader from "../../../components/DashboardHeader";
 
+  //Default Weekly Availability
+  const defaultWeeklyAvailability = {
+    Monday: { open: "09:00", close: "18:00", status: "Open" },
+    Tuesday: { open: "09:00", close: "18:00", status: "Open" },
+    Wednesday: { open: "09:00", close: "18:00", status: "Open" },
+    Thursday: { open: "09:00", close: "18:00", status: "Open" },
+    Friday: { open: "09:00", close: "18:00", status: "Open" },
+    Saturday: { open: "09:00", close: "18:00", status: "Closed" },
+    Sunday: { open: "09:00", close: "18:00", status: "Closed" },
+  };
+
+
 const Profile = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
   const [entityData, setEntityData] = useState(entityStoreData);
@@ -42,17 +54,6 @@ const Profile = () => {
     isLoading,
     refetch,
   } = useGetEntityDetailsQuery(resId);
-
-  // ✅ Default Weekly Availability
-  const defaultWeeklyAvailability = {
-    Monday: { open: "09:00", close: "18:00", status: "Open" },
-    Tuesday: { open: "09:00", close: "18:00", status: "Open" },
-    Wednesday: { open: "09:00", close: "18:00", status: "Open" },
-    Thursday: { open: "09:00", close: "18:00", status: "Open" },
-    Friday: { open: "09:00", close: "18:00", status: "Open" },
-    Saturday: { open: "09:00", close: "18:00", status: "Closed" },
-    Sunday: { open: "09:00", close: "18:00", status: "Closed" },
-  };
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(
     defaultWeeklyAvailability

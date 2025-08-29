@@ -20,7 +20,7 @@ import {
   removeAmenity,
 } from "../../../services/EntityManager/Entity/entitySlice";
 
-import { useUploadFileMutation } from "../../../services/EntityManager/Audit/apiDoucumentUpload";
+import { useUploadDocumentMutation } from "../../../services/EntityManager/Audit/apiDoucumentUpload";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ const AmenitiesManagement = () => {
     useGetAmenityMasterDataQuery();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
-  const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
+  const [uploadFile, { isLoading: isUploading }] = useUploadDocumentMutation();
 
   useEffect(() => {
     if (!entityDetails || !authObj) {

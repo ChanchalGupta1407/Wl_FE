@@ -1,33 +1,11 @@
 import React, { useEffect, useState } from "react";
-import NotificationIcon from "../components/NotificationIcon";
-import UsageCard from "../features/EntityManager/Bookings/ReservationDataCard";
-import HourPicker from "../components/HourPicker";
-import BasicDatePicker from "../components/DatePicker";
-import OverlaySeatMap from "../features/EntityManager/Bookings/OverlaySeatMap";
-import BasicCard from "../components/BasicDataCard";
-import SeatManagementCard from "../features/EntityManager/Bookings/SeatManagementCard";
-import Notifications from "../components/Notifications";
-import BookingsStats from "../features/EntityManager/Bookings/BookingsStats";
-import AllBookings from "../features/EntityManager/Bookings/AllBookings";
-import { allBookings, notifications } from "../../public/dummydata";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Header";
-
-// const [allBookings, setAllBookings] = useState([]);
-
-// const fetchEntityData = async () => {
-//   try {
-//       const response = await axios.get('bookings');
-//       setAllBookings(response.data);
-//   } catch (err) {
-//       console.log(err.message);
-//   }
-// };
-
-// useEffect(() => {
-//   fetchEntityData();
-// },[])
+import AllBookings from "../features/EntityManager/Bookings/AllBookings";
+import BookingsStats from "../features/EntityManager/Bookings/BookingsStats";
+import {
+  useGetBookingsQuery,
+} from "../services/EntityManager/Bookings/apiBooking";
 
 const Bookings = () => {
   const notiCount = 4;
@@ -35,23 +13,22 @@ const Bookings = () => {
   const [showOverlay, setShowOverlay] = useState(false);
   const [seeBooking, setSeeBooking] = useState(false);
 
-  const [showNotifications, setShowNotifications] = useState(false);
-
   const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
+  // Fetch bookings from API
+  const { data: allBookingsData, isLoading, isError } = useGetBookingsQuery({
+    limit: 50, // You can adjust limit/page as needed
+  });
+
   useEffect(() => {
     if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+      navigate("/error"); // Redirect to error page if user is not signed in
     }
   }, [entityStoreData, navigate]);
 
   const handleDetailsClick = () => {
     setShowOverlay(true);
-  };
-
-  const handleNotificationClick = () => {
-    setShowNotifications(!showNotifications);
   };
 
   const handleCloseOverlay = () => {
@@ -64,32 +41,22 @@ const Bookings = () => {
 
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
-      <div>
-        {/* <Header
-          title="Booking Management"
-          zIndex={40}
-          className="shadow-xl border-b-1s border-t-2 border-r-2"
-        /> */}
-      </div>
-
-      {/* <div className="flex justify-end">
-        <button onClick={handleNotificationClick} className="float-right">
-          <NotificationIcon notificationCount={notiCount} />
-        </button>
-        {showNotifications && (
-          <Notifications
-          notificationList={notifications}
-          />
-        )}
-      </div> */}
       {seeBooking ? (
-        <AllBookings handleSeeBookings={handleSeeBookings} />
+        <AllBookings
+          handleSeeBookings={handleSeeBookings}
+          allBookings={allBookingsData || []} // Pass API data to AllBookings
+          isLoading={isLoading}
+          isError={isError}
+        />
       ) : (
         <BookingsStats
           handleSeeBookings={handleSeeBookings}
           handleDetailsClick={handleDetailsClick}
           showOverlay={showOverlay}
           handleCloseOverlay={handleCloseOverlay}
+          allBookings={allBookingsData || []} // Pass API data to BookingsStats
+          isLoading={isLoading}
+          isError={isError}
         />
       )}
     </div>

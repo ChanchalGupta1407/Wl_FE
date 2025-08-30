@@ -46,7 +46,7 @@ const SpaceTypeCard = ({
               </span>
               <input
                 type="file"
-                accept="image/*"
+                 accept="image/jpeg,image/png,image/jpg"
                 className="hidden"
                 onChange={handleFileChange}
                 disabled={isUploading}
@@ -89,3 +89,4 @@ const SpaceTypeCard = ({
 };
 
 export default SpaceTypeCard;
+

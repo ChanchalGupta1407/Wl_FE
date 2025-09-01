@@ -11,11 +11,16 @@ export const uploadDocApi = createApi({
       query: ({ file, entityId, entityType, documentType }) => {
         const formData = new FormData();
         formData.append("file", file);
-        
+
+
+
+
         if (entityType === 'amenity') {
-          formData.append("amenityId", entityId);
+          formData.append("amenityId", entityId); 
         } else if (entityType === 'spaceType') {
           formData.append("spaceTypeId", entityId);
+        } else if (entityType === 'gst') {
+          formData.append("id", entityId); 
         } else {
           formData.append("id", entityId);
         }
@@ -60,7 +65,9 @@ export const uploadDocApi = createApi({
       },
     }),
 
-    // Legacy convenience wrappers
+
+
+
     uploadAmenityFile: builder.mutation({
       query: ({ file, amenityId }) => {
         const formData = new FormData();
@@ -89,7 +96,7 @@ export const uploadDocApi = createApi({
       query: ({ file, spaceTypeId }) => {
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("spaceTypeId", spaceTypeId);
+        formData.append("spaceTypeId", spaceTypeId); 
         return {
           url: "/upload-document",
           method: "POST",
@@ -114,7 +121,7 @@ export const uploadDocApi = createApi({
       query: ({ file, entityId }) => {
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("id", entityId);
+        formData.append("id", entityId); 
         formData.append("type", "gst_certificate");
         return {
           url: "/upload-document",

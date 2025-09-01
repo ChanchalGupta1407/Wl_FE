@@ -5,12 +5,11 @@ import SpaceTypeCard from "../components/SpaceTypeCard";
 import DashboardHeader from "../components/DashboardHeader";
 import GSTCard from "../components/GSTCard";
 import { Button } from "@mui/material";
-
 import { useGetEntityDetailsQuery } from "../services/EntityManager/Entity/apiEntity";
 import { useGetAmenityMasterDataQuery } from "../services/EntityManager/amenity/apiAmenity";
 import { useGetSpaceMasterDataQuery } from "../services/EntityManager/spaceTypes/apiSpaceTypes";
 import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
-import { useUploadDocumentMutation  } from "../services/EntityManager/Audit/apiDoucumentUpload";
+import { useUploadDocumentMutation } from "../services/EntityManager/Audit/apiDoucumentUpload";
 
 const Audit = () => {
   // Collapse/Expand states
@@ -19,18 +18,16 @@ const Audit = () => {
   const [isGSTOpen, setIsGSTOpen] = useState(true);
 
   // Uploaded states
-  const [uploadFile, { isLoading, isError, error }] = useUploadDocumentMutation();
   const [uploadedAmenities, setUploadedAmenities] = useState({});
   const [uploadedSpaceTypes, setUploadedSpaceTypes] = useState({});
   const [uploadedGST, setUploadedGST] = useState(false);
   const [gstFileName, setGstFileName] = useState("");
   const [uploadedGstUrl, setUploadedGstUrl] = useState("");
-
   const [verificationResponse, setVerificationResponse] = useState(null);
 
   // Data states
-  const [mergedAmenities, setMergedAmenities] = useState([]);
-  const [mergedSpaceTypes, setMergedSpaceTypes] = useState([]);
+  const [displayAmenities, setDisplayAmenities] = useState([]);
+  const [displaySpaceTypes, setDisplaySpaceTypes] = useState([]);
   const [gstNumber, setGstNumber] = useState("");
 
   // Auth
@@ -38,79 +35,133 @@ const Audit = () => {
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entity_id;
 
-  // API Hooks - Single upload mutation for all document types
+  // API Hooks
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
   const [getVerified] = useGetVerifiedMutation();
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
 
-  // Data
-  const amenities = fetchedResData?.data?.amenities || [];
-  const spaceTypes = fetchedResData?.data?.spacetypes || [];
+  // Data from entity
+  const selectedAmenities = fetchedResData?.data?.amenities || [];
+  const selectedSpaceTypes = fetchedResData?.data?.spacetypes || [];
 
   // Load existing GST data on component mount
   useEffect(() => {
-  if (fetchedResData?.data?.gst_number) {
-    setGstNumber(fetchedResData.data.gst_number);
-  }
-  if (fetchedResData?.data?.gst_certificate_url) {
-    setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
-    setUploadedGST(true);
-  }
-}, [fetchedResData]);
-
-  // Effects for merging data
- useEffect(() => {
-  if (amenities && amenities.length > 0 && masterDataAmenities && masterDataAmenities.data) {
-    const merged = amenities.map((item) => {
-      const matchingMaster = masterDataAmenities.data.find(
-        (master) => master._id === item.amenity_id
-      );
-      if (matchingMaster) {
-        return {
-          ...item,
-          title: matchingMaster.title,
-          logo: matchingMaster.logo,
-        };
-      }
-      return item;
-    });
-    setMergedAmenities(merged);
-  }
-}, [amenities, masterDataAmenities]);
-  useEffect(() => {
-    if (spaceTypes.length > 0 && masterDataSpace) {
-      const merged = spaceTypes.map((item) => {
-        const matchingMaster = masterDataSpace.data.find(
-          (master) => master._id === item.space_id
-        );
-        if (matchingMaster) {
-          return {
-            ...item,
-            title: matchingMaster.title,
-            logo: matchingMaster.logo,
-          };
-        }
-        return item;
-      });
-      setMergedSpaceTypes(merged);
+    if (fetchedResData?.data?.gst_number) {
+      setGstNumber(fetchedResData.data.gst_number);
     }
-  }, [spaceTypes, masterDataSpace]);
+    if (fetchedResData?.data?.gst_certificate_url) {
+      setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
+      setUploadedGST(true);
+    }
+  }, [fetchedResData]);
+
+
+  useEffect(() => {
+    if (selectedAmenities?.length > 0 && masterDataAmenities?.data) {
+      const displayData = selectedAmenities.map((selectedAmenity) => {
+        if (selectedAmenity.title && selectedAmenity.description) {
+
+          return {
+            id: selectedAmenity._id, 
+            title: selectedAmenity.title,
+            logo: selectedAmenity.logo || null,
+            status: selectedAmenity.status,
+            imageUrl: selectedAmenity.imageUrl || null,
+          };
+        } else {
+          const lookupId = selectedAmenity.amenity_id || selectedAmenity._id;
+
+
+          const masterData = masterDataAmenities.data.find(
+            (master) => master._id === lookupId
+          );
+
+          if (masterData) {
+            return {
+              id: lookupId, 
+              title: masterData.title,
+              logo: masterData.logo,
+              status: selectedAmenity.status,
+              imageUrl: selectedAmenity.imageUrl || null,
+            };
+          } else {
+            console.log("No master data found for ID:", lookupId);
+            return {
+              id: lookupId,
+              title: "Unknown Amenity",
+              logo: null,
+              status: selectedAmenity.status,
+              imageUrl: selectedAmenity.imageUrl || null,
+            };
+          }
+        }
+      });
+
+
+      setDisplayAmenities(displayData);
+    }
+  }, [selectedAmenities, masterDataAmenities]);
+
+
+  useEffect(() => {
+    if (selectedSpaceTypes?.length > 0 && masterDataSpace?.data) {
+
+
+      const displayData = selectedSpaceTypes.map((selectedSpaceType) => {  
+        if (selectedSpaceType.title && selectedSpaceType.description) {
+          return {
+            id: selectedSpaceType._id, 
+            title: selectedSpaceType.title,
+            logo: selectedSpaceType.logo || null,
+            status: selectedSpaceType.status,
+            imageUrl: selectedSpaceType.imageUrl || null,
+          };
+        } else {
+
+          const lookupId = selectedSpaceType.space_id || selectedSpaceType._id;
+
+          const masterData = masterDataSpace.data.find(
+            (master) => master._id === lookupId
+          );
+
+          if (masterData) {
+            return {
+              id: lookupId, 
+              title: masterData.title,
+              logo: masterData.logo,
+              status: selectedSpaceType.status,
+              imageUrl: selectedSpaceType.imageUrl || null,
+            };
+          } else {
+            return {
+              id: lookupId,
+              title: "Unknown Space Type",
+              logo: null,
+              status: selectedSpaceType.status,
+              imageUrl: selectedSpaceType.imageUrl || null,
+            };
+          }
+        }
+      });
+      setDisplaySpaceTypes(displayData);
+    }
+  }, [selectedSpaceTypes, masterDataSpace]);
 
   // Generic upload handler
   const handleDocumentUpload = async (file, entityId, entityType, documentType = null) => {
     if (!file) return null;
 
+
     try {
       const response = await uploadDocument({
         file,
-        entityId,
+        entityId,     
         entityType,
-        documentType
+        documentType,
       }).unwrap();
-      
-      refetch(); 
+      refetch();
       return response;
     } catch (err) {
       console.error(`${entityType} upload failed:`, err);
@@ -118,44 +169,43 @@ const Audit = () => {
     }
   };
 
-  // Specific upload handlers using the generic function
+
   const handleAmenitiesUpload = async (e, amenityId) => {
     const file = e.target.files[0];
     if (!file) return;
 
     try {
-      const response = await handleDocumentUpload(file, amenityId, 'amenity');
-      
+      const response = await handleDocumentUpload(file, amenityId, "amenity");
+
       setUploadedAmenities((prev) => ({
         ...prev,
-        [amenityId]: { 
-          url: response.imageUrl || response.fileUrl, 
+        [amenityId]: {
+          url: response.imageUrl || response.fileUrl,
           uploaded: true,
-          fileName: file.name 
+          fileName: file.name,
         },
       }));
     } catch (err) {
-      // Error already logged in handleDocumentUpload
     }
   };
 
-  const handleSpaceTypeUpload = async (e, spaceTypeId) => {
+  const handleSpaceTypesUpload = async (e, spaceTypeId) => {
     const file = e.target.files[0];
     if (!file) return;
 
     try {
-      const response = await handleDocumentUpload(file, spaceTypeId, 'spaceType');
-      
+      const response = await handleDocumentUpload(file, spaceTypeId, "spaceType");
+
       setUploadedSpaceTypes((prev) => ({
         ...prev,
-        [spaceTypeId]: { 
-          url: response.imageUrl || response.fileUrl, 
+        [spaceTypeId]: {
+          url: response.imageUrl || response.fileUrl,
           uploaded: true,
-          fileName: file.name 
+          fileName: file.name,
         },
       }));
     } catch (err) {
-      // Error already logged in handleDocumentUpload
+      console.error("Space Type upload error:", err);
     }
   };
 
@@ -163,36 +213,35 @@ const Audit = () => {
   const handleGSTUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     try {
-      const response = await handleDocumentUpload(file, resId, 'gst', 'gst_certificate');
-      
+      const response = await handleDocumentUpload(file, resId, "gst", "gst_certificate");
+
       setUploadedGST(true);
       setGstFileName(response.fileName || file.name);
       setUploadedGstUrl(response.fileUrl);
     } catch (err) {
-      // Error already logged in handleDocumentUpload
-      // You can add toast notification here
+      console.error("GST upload error:", err);
     }
   };
 
   // Create request body for audit verification
   const createRequestBody = () => {
-    return {
+    const requestBody = {
       restaurant_id: resId,
-      amenity_details: mergedAmenities.map((amenity) => ({
+      amenity_details: displayAmenities.map((amenity) => ({
         name: amenity.title,
-        id: amenity.amenity_id,
-        image_url: uploadedAmenities[amenity.amenity_id]?.url || amenity.imageUrl,
+        id: amenity.id, 
+        image_url: uploadedAmenities[amenity.id]?.url || amenity.imageUrl,
       })),
-      space_details: mergedSpaceTypes.map((spaceType) => ({
+      space_details: displaySpaceTypes.map((spaceType) => ({
         name: spaceType.title,
-        id: spaceType.space_id,
-        image_url: uploadedSpaceTypes[spaceType.space_id]?.url || spaceType.imageUrl,
+        id: spaceType.id, 
+        image_url: uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl,
       })),
       gst_number: gstNumber,
       gst_certificate_url: uploadedGstUrl,
     };
+    return requestBody;
   };
 
   // Submit for verification
@@ -201,16 +250,13 @@ const Audit = () => {
     try {
       const response = await getVerified(requestBody).unwrap();
       setVerificationResponse(response);
-      console.log("Verification response:", response);
     } catch (error) {
       console.error("Verification error:", error);
     }
   };
-
   return (
     <>
       <DashboardHeader title="Audit" />
-
       <div className="p-6">
         {/* Amenities */}
         <SectionHeader
@@ -221,29 +267,32 @@ const Audit = () => {
         />
         {isAmenitiesOpen && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {mergedAmenities.map((amenity) => {
+            {displayAmenities.map((amenity) => {
               const verificationResult = verificationResponse?.verifiedAmenities?.find(
-                (a) => a.id === amenity.amenity_id
+                (a) => a.id === amenity.id
               );
-              const rejectionReason = verificationResult?.status === "REJECTED"
-                ? verificationResult?.description : null;
-              const approvalMessage = verificationResult?.status === "APPROVED"
-                ? "Successfully approved" : null;
-              const uploaded = uploadedAmenities[amenity.amenity_id]?.uploaded || !!amenity.imageUrl;
-              const fileName = uploadedAmenities[amenity.amenity_id]?.fileName;
-              
+              const rejectionReason =
+                verificationResult?.status === "REJECTED"
+                  ? verificationResult?.description
+                  : null;
+              const approvalMessage =
+                verificationResult?.status === "APPROVED"
+                  ? "Successfully approved"
+                  : null;
+              const uploaded =
+                uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
+              const fileName = uploadedAmenities[amenity.id]?.fileName;
+
               return (
                 <AmenityCard
-                  key={amenity.amenity_id}
+                  key={`amenity-${amenity.id}`}
                   title={amenity.title}
                   uploaded={uploaded}
+                  logo={amenity.logo}
                   fileName={fileName}
-                  onUpload={(e) => handleAmenitiesUpload(e, amenity.amenity_id)}
-                  iconSrc={amenity.logo}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  isUploading={isUploading}
-                  amenityId={amenity.amenity_id}
+                  onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
                 />
               );
             })}
@@ -259,24 +308,29 @@ const Audit = () => {
         />
         {isSpaceTypeOpen && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {mergedSpaceTypes.map((spaceType) => {
+            {displaySpaceTypes.map((spaceType) => {
               const verificationResult = verificationResponse?.verifiedSpaceType?.find(
-                (s) => s.id === spaceType.space_id
+                (s) => s.id === spaceType.id
               );
-              const rejectionReason = verificationResult?.status === "REJECTED"
-                ? verificationResult?.description : null;
-              const approvalMessage = verificationResult?.status === "APPROVED"
-                ? "Successfully approved" : null;
-              const uploaded = uploadedSpaceTypes[spaceType.space_id]?.uploaded || !!spaceType.imageUrl;
-              const fileName = uploadedSpaceTypes[spaceType.space_id]?.fileName;
-              
+              const rejectionReason =
+                verificationResult?.status === "REJECTED"
+                  ? verificationResult?.description
+                  : null;
+              const approvalMessage =
+                verificationResult?.status === "APPROVED"
+                  ? "Successfully approved"
+                  : null;
+              const uploaded =
+                uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
+              const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
+
               return (
                 <SpaceTypeCard
-                  key={spaceType.space_id}
+                  key={`spacetype-${spaceType.id}`}
                   title={spaceType.title}
                   uploaded={uploaded}
                   fileName={fileName}
-                  onUpload={(e) => handleSpaceTypeUpload(e, spaceType.space_id)}
+                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
                   iconSrc={spaceType.logo}
@@ -286,7 +340,6 @@ const Audit = () => {
             })}
           </div>
         )}
-
         {/* GST Section */}
         <SectionHeader
           title="GST Certificate"
@@ -316,7 +369,6 @@ const Audit = () => {
             />
           </div>
         )}
-
         <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
           <Button
             onClick={handleSubmit}
@@ -331,5 +383,4 @@ const Audit = () => {
     </>
   );
 };
-
 export default Audit;

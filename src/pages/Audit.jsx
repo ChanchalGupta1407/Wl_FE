@@ -221,6 +221,7 @@ const Audit = () => {
       setUploadedGstUrl(response.fileUrl);
     } catch (err) {
       console.error("GST upload error:", err);
+      // Error already logged in handleDocumentUpload
     }
   };
 
@@ -266,37 +267,32 @@ const Audit = () => {
           infoText="Upload valid images to get each of your selected amenities verified"
         />
         {isAmenitiesOpen && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {displayAmenities.map((amenity) => {
-              const verificationResult = verificationResponse?.verifiedAmenities?.find(
-                (a) => a.id === amenity.id
-              );
-              const rejectionReason =
-                verificationResult?.status === "REJECTED"
-                  ? verificationResult?.description
-                  : null;
-              const approvalMessage =
-                verificationResult?.status === "APPROVED"
-                  ? "Successfully approved"
-                  : null;
-              const uploaded =
-                uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
-              const fileName = uploadedAmenities[amenity.id]?.fileName;
-
-              return (
-                <AmenityCard
-                  key={`amenity-${amenity.id}`}
-                  title={amenity.title}
-                  uploaded={uploaded}
-                  logo={amenity.logo}
-                  fileName={fileName}
-                  rejectionReason={rejectionReason}
-                  approvalMessage={approvalMessage}
-                  onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
-                />
-              );
-            })}
-          </div>
+         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+  {mergedAmenities.map((amenity) => {
+    const verificationResult = verificationResponse?.verifiedAmenities?.find(
+      (a) => a.id === amenity.amenity_id
+    );
+    const rejectionReason = verificationResult?.status === "REJECTED"
+      ? verificationResult?.description : null;
+    const approvalMessage = verificationResult?.status === "APPROVED"
+      ? "Successfully approved" : null;
+    const uploaded = uploadedAmenities[amenity.amenity_id]?.uploaded || !!amenity.imageUrl;
+    const fileName = uploadedAmenities[amenity.amenity_id]?.fileName;
+    
+    return (
+      <AmenityCard
+        key={amenity.amenity_id}
+        title={amenity.title}
+        uploaded={uploaded}
+        logo={amenity.logo}
+        fileName={fileName}
+        rejectionReason={rejectionReason}
+        approvalMessage={approvalMessage}
+       onUpload={(e) => handleAmenitiesUpload(e, amenity.amenity_id)}
+    />
+    );
+  })}
+</div>
         )}
 
         {/* Space Types */}
@@ -330,7 +326,7 @@ const Audit = () => {
                   title={spaceType.title}
                   uploaded={uploaded}
                   fileName={fileName}
-                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
+                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.space_id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
                   iconSrc={spaceType.logo}

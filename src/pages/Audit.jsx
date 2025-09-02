@@ -173,6 +173,12 @@ const Audit = () => {
   const handleAmenitiesUpload = async (e, amenityId) => {
     const file = e.target.files[0];
     if (!file) return;
+     const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      
+       if (!validImageTypes.includes(file.type)) {
+    alert('Please upload only JPEG, JPG, or PNG images');
+    return;
+  }
 
     try {
       const response = await handleDocumentUpload(file, amenityId, "amenity");
@@ -192,6 +198,12 @@ const Audit = () => {
   const handleSpaceTypesUpload = async (e, spaceTypeId) => {
     const file = e.target.files[0];
     if (!file) return;
+     const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      
+       if (!validImageTypes.includes(file.type)) {
+    alert('Please upload only JPEG, JPG, or PNG images');
+    return;
+  }
 
     try {
       const response = await handleDocumentUpload(file, spaceTypeId, "spaceType");
@@ -213,17 +225,23 @@ const Audit = () => {
   const handleGSTUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    try {
-      const response = await handleDocumentUpload(file, resId, "gst", "gst_certificate");
+  const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+  const validDocumentTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  
+  if (![...validImageTypes, ...validDocumentTypes].includes(file.type)) {
+    alert('Invalid file format. Please upload JPEG, JPG, PNG images or PDF/DOC/DOCX documents');
+    return;
+  }
 
-      setUploadedGST(true);
-      setGstFileName(response.fileName || file.name);
-      setUploadedGstUrl(response.fileUrl);
-    } catch (err) {
-      console.error("GST upload error:", err);
-      // Error already logged in handleDocumentUpload
-    }
-  };
+  try {
+    const response = await handleDocumentUpload(file, resId, "gst", "gst_certificate");
+    setUploadedGST(true);
+    setGstFileName(response.fileName || file.name);
+    setUploadedGstUrl(response.fileUrl);
+  } catch (err) {
+    console.error("GST upload error:", err);
+  }
+};
 
   // Create request body for audit verification
   const createRequestBody = () => {
@@ -268,27 +286,27 @@ const Audit = () => {
         />
         {isAmenitiesOpen && (
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-  {mergedAmenities.map((amenity) => {
+  {displayAmenities.map((amenity) => {
     const verificationResult = verificationResponse?.verifiedAmenities?.find(
-      (a) => a.id === amenity.amenity_id
+      (a) => a.id === amenity.id
     );
     const rejectionReason = verificationResult?.status === "REJECTED"
       ? verificationResult?.description : null;
     const approvalMessage = verificationResult?.status === "APPROVED"
       ? "Successfully approved" : null;
-    const uploaded = uploadedAmenities[amenity.amenity_id]?.uploaded || !!amenity.imageUrl;
-    const fileName = uploadedAmenities[amenity.amenity_id]?.fileName;
+    const uploaded = uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
+    const fileName = uploadedAmenities[amenity.id]?.fileName;
     
     return (
       <AmenityCard
-        key={amenity.amenity_id}
+        key={amenity.id}
         title={amenity.title}
         uploaded={uploaded}
         logo={amenity.logo}
         fileName={fileName}
         rejectionReason={rejectionReason}
         approvalMessage={approvalMessage}
-       onUpload={(e) => handleAmenitiesUpload(e, amenity.amenity_id)}
+       onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
     />
     );
   })}
@@ -326,7 +344,7 @@ const Audit = () => {
                   title={spaceType.title}
                   uploaded={uploaded}
                   fileName={fileName}
-                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.space_id)}
+                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
                   iconSrc={spaceType.logo}

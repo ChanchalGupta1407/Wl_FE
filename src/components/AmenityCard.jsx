@@ -46,12 +46,12 @@ const AmenityCard = ({
                 {isUploading ? "Uploading..." : "Upload File"}
               </span>
               <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileChange}
-                disabled={isUploading}
-              />
+  type="file"
+  accept="image/jpeg,image/png,image/jpg"
+  className="hidden"
+  onChange={handleFileChange}
+  disabled={isUploading}
+/>
             </label>
             
             <div className="flex flex-col items-end">

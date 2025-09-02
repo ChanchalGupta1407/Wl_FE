@@ -46,7 +46,7 @@ const SpaceTypeCard = ({
               </span>
               <input
   type="file"
-  accept="image/jpeg,image/png,image/jpg,.pdf,.doc,.docx"
+  accept="image/jpeg,image/png,image/jpg"
   className="hidden"
   onChange={handleFileChange}
   disabled={isUploading}

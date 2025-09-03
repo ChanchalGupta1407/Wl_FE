@@ -21,11 +21,35 @@ export const bookingApi = createApi({
       ],
     }),
 
-    filterByDateForEntity: builder.query({
-      query: ({ visiting_date, fromTime, toTime, status, fromDate, toDate }) => ({
-        url: `/filter`,
-        params: { ...(visiting_date && { visiting_date }), ...(fromTime && { fromTime }), ...(toTime && { toTime }), ...(status && { status }), ...(fromDate && { fromDate }), ...(toDate && { toDate }) },
-      }),
+ filterByDateForEntity: builder.query({
+      query: ({ booking_start_date, booking_end_date, fromTime, toTime, status }) => {
+        const params = {};
+        if (booking_start_date) {
+          const dateOnly = booking_start_date.split('T')[0];
+          params.booking_start_date = dateOnly;
+        }
+        if (booking_end_date) {
+          const dateOnly = booking_end_date.split('T')[0];
+          params.booking_end_date = dateOnly;
+        }
+        
+        if (fromTime) {
+          params.fromTime = fromTime;
+        }
+        
+        if (toTime) {
+          params.toTime = toTime;
+        }
+        
+        if (status) {
+          params.status = status;
+        }
+
+        return {
+          url: `/filter`,
+          params,
+        };
+      },
       providesTags: ["Booking"],
     }),
 

@@ -18,16 +18,24 @@ const BookingsStats = ({
 }) => {
   const [fromHours, setFromHours] = useState("00:00");
   const [toHours, setToHours] = useState("00:00");
-  const [visiting_date, setVisiting_date] = useState(getCurrentDate());
+  const [booking_start_date, setBookingStartDate] = useState(getCurrentDate());
+  const [booking_end_date, setBookingEndDate] = useState(getCurrentDate());
   const [fromTime, setFromTime] = useState("");
   const [toTime, setToTime] = useState("");
   const [triggerEffect, setTriggerEffect] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('');
 
   const {
     data: booking_data,
     error: bookingError,
     isLoading: isLoadingBookings,
-  } = useFilterByDateForEntityQuery({ visiting_date, fromTime, toTime });
+  } = useFilterByDateForEntityQuery({ 
+    booking_start_date, 
+    booking_end_date,
+    fromTime, 
+    toTime, 
+    status: statusFilter 
+  });
 
   const {
     data: seatMapData,
@@ -55,7 +63,7 @@ const BookingsStats = ({
       occupiedTables: occupied,
       vacantTables: Math.max(vacant, 0), // Ensure we don't return negative values
     };
-  }, [allBookings, totalTables, visiting_date]);
+  }, [allBookings, totalTables]);
 
   const totalCustomers = useMemo(() => {
     return allBookings.reduce((acc, booking) => {
@@ -75,13 +83,22 @@ const BookingsStats = ({
     setTriggerEffect((prev) => !prev); // Toggle the state to trigger useEffect
   };
 
-  const handleSetDate = (date) => {
+   const handleSetStartDate = (date) => {
     const dateObj = new Date(date);
     const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0"); // Months are zero-based
+    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
     const day = String(dateObj.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
-    setVisiting_date(formattedDate);
+    setBookingStartDate(formattedDate);
+  };
+
+  const handleSetEndDate = (date) => {
+    const dateObj = new Date(date);
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const day = String(dateObj.getDate()).padStart(2, "0");
+    const formattedDate = `${year}-${month}-${day}`;
+    setBookingEndDate(formattedDate);
   };
 
   useEffect(() => {

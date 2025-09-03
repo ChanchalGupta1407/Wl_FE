@@ -5,83 +5,128 @@ import {
 } from "../../../utils/helperFunctions";
 import BasicDatePicker from "../../../components/DatePicker";
 import Select from "react-select";
-import {
-  notifications,
-  resevationsDropdownOptions,
-} from "../../../../public/dummydata";
+import { resevationsDropdownOptions } from "../../../../public/dummydata";
 import BookingCard from "./BookingCard";
 import { useFilterByDateForEntityQuery } from "../../../services/EntityManager/Bookings/apiBooking";
-import { ArrowLeft } from "@material-ui/icons";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const AllBookings = ({ handleSeeBookings }) => {
-  const [fromDate, setFromDate] = useState(getOneWeekAgoDate());
-  const [toDate, setToDate] = useState(getCurrentDate());
+ const [booking_start_date, setBookingStartDate] = useState("");
+const [booking_end_date, setBookingEndDate] = useState("");
   const [status, setStatus] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const bookingsPerPage = 10;
+  const bookingsPerPage = 9;
 
-  const {
-    data: booking_Data,
-    error,
-    isLoading,
-  } = useFilterByDateForEntityQuery({ fromDate, toDate, status });
+  // ✅ FIX: Use correct parameter names that match backend expectations
+const {
+  data: booking_Data,
+  error,
+  isLoading,
+} = useFilterByDateForEntityQuery({ 
+  booking_start_date: booking_start_date || undefined,
+  booking_end_date: booking_end_date || undefined,
+  status: status || undefined
+});
 
-  const totalBookings =
-    booking_Data && booking_Data.data ? booking_Data.data.length : 0;
-  const bookings = booking_Data && booking_Data.data ? booking_Data.data : [];
+  // Calculate duration for each booking
+  const processedBookings = booking_Data?.data
+    ? booking_Data.data.map((booking) => {
+        const [startH, startM] = booking.booking_start_time.split(":").map(Number);
+        const [endH, endM] = booking.booking_end_time.split(":").map(Number);
 
+        const startMinutes = startH * 60 + startM;
+        const endMinutes = endH * 60 + endM;
+        let diffMinutes = endMinutes - startMinutes;
+
+        if (diffMinutes < 0) diffMinutes += 24 * 60;
+
+        const duration = (diffMinutes / 60).toFixed(1);
+
+        return {
+          ...booking,
+          duration,
+          customer: booking.user_id || { name: "Unknown Customer" },
+          table: {
+            table_no: Array.isArray(booking.table_no)
+              ? booking.table_no.join(", ")
+              : booking.table_no,
+          },
+          seats_requested: booking.no_of_guests,
+        };
+      })
+    : [];
+
+  const totalBookings = processedBookings.length;
+  const bookings = processedBookings;
   const totalPages = Math.ceil(totalBookings / bookingsPerPage);
 
+  // Handlers
   const handleFromDate = (date) => {
-    setFromDate(date.toISOString());
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}`;
+    
+    setBookingStartDate(formattedDate);
+    setCurrentPage(1);
   };
 
   const handleToDate = (date) => {
-    setToDate(date.toISOString());
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}`;
+    
+    setBookingEndDate(formattedDate);
+    setCurrentPage(1);
   };
 
   const handleStatusChange = (selectedOption) => {
     setStatus(selectedOption.value);
+    setCurrentPage(1);
   };
 
-  const customStyles = {
-    control: (provided) => ({
-      ...provided,
-      height: "34px",
-      minHeight: "34px",
-      marginTop: "5px",
-    }),
-  };
-
-  // Get current bookings for the page
+  // Pagination
   const indexOfLastBooking = currentPage * bookingsPerPage;
   const indexOfFirstBooking = indexOfLastBooking - bookingsPerPage;
-  const currentBookings = bookings.slice(
-    indexOfFirstBooking,
-    indexOfLastBooking
-  );
+  const currentBookings = bookings.slice(indexOfFirstBooking, indexOfLastBooking);
 
-  // Pagination controls
   const handleNextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage((prev) => prev + 1);
+      window.scrollTo(0, 0);
     }
   };
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {
       setCurrentPage((prev) => prev - 1);
+      window.scrollTo(0, 0);
     }
   };
 
+  const handlePageClick = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    window.scrollTo(0, 0);
+  };
+
   if (isLoading) {
-    return <h1>Loading...</h1>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xl">Loading bookings...</div>
+      </div>
+    );
   }
 
-  // if (error) {
-  //   return <h1>Error fetching bookings</h1>;
-  // }
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xl text-red-500">
+          Error fetching bookings: {error.message}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -93,74 +138,94 @@ const AllBookings = ({ handleSeeBookings }) => {
           <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">From</span>
-              <div className="">
-                <BasicDatePicker date={fromDate} setDate={handleFromDate} />
-              </div>
+              <BasicDatePicker date={booking_start_date} setDate={handleFromDate} />
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">To</span>
-              <div className="">
-                <BasicDatePicker date={toDate} setDate={handleToDate} />
-              </div>
+              <BasicDatePicker date={booking_end_date} setDate={handleToDate} />
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">Status</span>
-              <div>
-                <Select
-                  options={resevationsDropdownOptions}
-                  styles={customStyles}
-                  onChange={handleStatusChange}
-                />
-              </div>
+              <Select
+                options={resevationsDropdownOptions}
+                onChange={handleStatusChange}
+                placeholder="Select status"
+              />
             </div>
           </div>
 
-          {/* Bookings List */}
-          <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6 transition-all duration-300 hover:shadow-lg">
+          {/* Results Count */}
+          <div className="mb-4">
+            <p className="text-gray-600">
+              Showing {currentBookings.length} of {totalBookings} bookings
+            </p>
+          </div>
+
+          {/* Bookings Grid */}
+          <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6">
             {currentBookings.length > 0 ? (
-              currentBookings.map((booking, _id) => (
-                <div key={_id} className="w-full md:w-1/2 lg:w-1/3">
-                  <BookingCard booking={booking} />
-                </div>
-              ))
+              <div className="flex flex-wrap -mx-2">
+                {currentBookings.map((booking) => (
+                  <div
+                    key={booking._id}
+                    className="w-full md:w-1/2 lg:w-1/3 px-2 mb-4"
+                  >
+                    <BookingCard booking={booking} />
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="flex justify-center items-center h-32 text-gray-500">
                 <div className="text-center">
-                  <p>No bookings available.</p>
+                  <p className="text-lg font-semibold">No bookings found</p>
                   <p className="text-sm mt-1">
-                    Try adjusting your search criteria.
+                    Try adjusting your search criteria or date range.
                   </p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Pagination Controls */}
-          <div className="flex justify-between items-center md:flex-row flex-col gap-2  my-6">
-            <button
-              className={`bg-gray-300 px-4 py-2 rounded ${
-                currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              onClick={handlePreviousPage}
-              disabled={currentPage === 1}
-            >
-              Previous
-            </button>
-            <span className="text-lg">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              className={`bg-gray-300 px-4 py-2 rounded ${
-                currentPage === totalPages
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-              }`}
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-            >
-              Next
-            </button>
-          </div>
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex justify-between items-center md:flex-row flex-col gap-2 my-6">
+              <button
+                className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
+                  currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                onClick={handlePreviousPage}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </button>
+
+              <div className="flex space-x-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageClick(page)}
+                    className={`w-8 h-8 rounded ${
+                      currentPage === page
+                        ? "bg-blue-500 text-white"
+                        : "bg-gray-200 hover:bg-gray-300"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
+                  currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </>

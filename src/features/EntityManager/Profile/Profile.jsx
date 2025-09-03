@@ -279,7 +279,7 @@ const Profile = () => {
                     <input
                       type="text"
                       name="entity_name"
-                      value={entityData.name}
+                      value={entityData.name || ""}
                       onChange={handleNameChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
@@ -293,7 +293,7 @@ const Profile = () => {
                       type="text"
                       name="email"
                       disabled
-                      value={entityData.email}
+                      value={entityData.email || ""}
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
@@ -318,7 +318,7 @@ const Profile = () => {
                     <input
                       type="text"
                       name="address"
-                      value={entityData.address}
+                      value={entityData.address || ""}
                       onChange={handleAddressChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
@@ -331,7 +331,7 @@ const Profile = () => {
                     <input
                       type="number"
                       name="contact"
-                      value={entityData.contact_no}
+                      value={entityData.contact_no || ""}
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required

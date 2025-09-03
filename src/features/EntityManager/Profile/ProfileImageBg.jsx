@@ -7,7 +7,6 @@ const ProfileImageBg = ({ togglePopup }) => {
       <div
         className="rounded-[50%] h-[100px] w-[100px] xl:h-[170px] xl:w-[170px] bg-gray-100 items-center xl:text-[20px] flex justify-center font-semibold hover:cursor-pointer"
         style={{ color: "#808080" }}
-        on
         onClick={togglePopup}
       >
         <div className="flex flex-col items-center justify-center h-full w-full relative">

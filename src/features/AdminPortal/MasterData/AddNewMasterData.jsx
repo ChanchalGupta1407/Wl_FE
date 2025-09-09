@@ -4,15 +4,40 @@ import Select from "react-select";
 import {
   useAddAmenityDataMutation,
   useAddSpaceDataMutation,
+  useAddAdminHighlightMutation,
 } from "../../../services/AdminPortal/MasterData/apiMasterData";
 
-export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
+// Icon options for key highlights
+const iconOptions = [
+  { value: "Wifi", label: "WiFi" },
+  { value: "Car", label: "Parking" },
+  { value: "Coffee", label: "Coffee" },
+  { value: "Utensils", label: "Food" },
+  { value: "Users", label: "Family" },
+  { value: "Music", label: "Music" },
+  { value: "Camera", label: "Photography" },
+  { value: "Shield", label: "Security" },
+  { value: "Heart", label: "Service" },
+  { value: "Clock", label: "Time" },
+  { value: "Award", label: "Award" },
+  { value: "Star", label: "Premium" },
+];
+
+export default function AddNewMasterData({ 
+  type, 
+  onClose, 
+  refetchAmenity, 
+  refetchSpaceType, 
+  refetchHighlights 
+}) {
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState(null);
+  const [selectedIcon, setSelectedIcon] = useState(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState(null);
   const [addSpaceData] = useAddSpaceDataMutation();
   const [addAmenity] = useAddAmenityDataMutation();
+  const [addAdminHighlight] = useAddAdminHighlightMutation();
 
   const handleBrowseFileClick = () => {
     fileInputRef.current.click();
@@ -52,23 +77,43 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const formData = new FormData(event.target);
-
-    if (uploadedImageUrl) {
-      formData.append("logo", uploadedImageUrl);
-    } else {
-      console.error("Image not uploaded. Please try again.");
-      return;
-    }
+    const authStr = window?.localStorage?.auth;
+    const authObj = JSON.parse(authStr);
+    const adminId = authObj.user._id; 
 
     const formValues = Object.fromEntries(formData.entries());
 
     try {
       if (type === "amenityType") {
+        if (uploadedImageUrl) {
+          formData.append("logo", uploadedImageUrl);
+        } else {
+          console.error("Image not uploaded. Please try again.");
+          return;
+        }
         await addAmenity(formValues);
         refetchAmenity();
+        
       } else if (type === "spaceType") {
+        if (uploadedImageUrl) {
+          formData.append("logo", uploadedImageUrl);
+        } else {
+          console.error("Image not uploaded. Please try again.");
+          return;
+        }
         await addSpaceData(formValues);
+        refetchSpaceType();
+        
+      } else if (type === "highlightType") {
+        const highlightData = {
+          name: formValues.title, 
+          icon: selectedIcon?.value || "Star", 
+          createdBy: adminId,
+        };
+        await addAdminHighlight(highlightData);
+        refetchHighlights();
       }
+      
       console.log(`${type} added successfully!`);
     } catch (error) {
       console.error(`Error adding ${type}:`, error);
@@ -85,7 +130,7 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
   const customStyles = {
     option: (provided, state) => ({
       ...provided,
-      color: state.data.color,
+      color: state.data.color || "#374151",
       backgroundColor: state.isFocused ? "#E5E7EB" : "#FFFFFF",
     }),
     control: (provided) => ({
@@ -95,57 +140,81 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
     }),
     singleValue: (provided, state) => ({
       ...provided,
-      color: state.data.color,
+      color: state.data.color || "#374151",
     }),
   };
 
+  const isHighlightType = type === "highlightType";
+
   return (
-    <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-6  h-full w-full ">
-      <form className=" " onSubmit={handleSubmit}>
+    <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-6 h-full w-full">
+      <form className="" onSubmit={handleSubmit}>
         <h2 className="text-lg lg:text-xl text-center font-bold">
-          Add New {type}
+          Add New {type === "highlightType" ? "Key Highlight" : type}
         </h2>
 
         <div className="flex flex-col">
           <label htmlFor="title" className="md:font-semibold">
-            TITLE
+            {isHighlightType ? "HIGHLIGHT NAME" : "TITLE"}
           </label>
           <input
             id="title"
             type="text"
             name="title"
-            placeholder={`e.g. ${type} Title`}
+            placeholder={`e.g. ${isHighlightType ? "Free WiFi" : `${type} Title`}`}
             className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+            required
           />
         </div>
 
-        <div className="flex flex-col">
-          <label htmlFor="description" className="md:font-semibold">
-            DESCRIPTION
-          </label>
-          <input
-            id="description"
-            type="text"
-            name="description"
-            placeholder={`e.g. ${type} Description`}
-            className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
-          />
-        </div>
+        {!isHighlightType && (
+          <div className="flex flex-col">
+            <label htmlFor="description" className="md:font-semibold">
+              DESCRIPTION
+            </label>
+            <input
+              id="description"
+              type="text"
+              name="description"
+              placeholder={`e.g. ${type} Description`}
+              className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+            />
+          </div>
+        )}
 
-        <div className="flex flex-col">
-          <label htmlFor="status" className="md:font-semibold">
-            STATUS
-          </label>
-          <Select
-            id="status"
-            name="status"
-            options={statusOptions}
-            styles={customStyles}
-            placeholder="Choose Status"
-            onChange={(selectedOption) => setStatus(selectedOption?.value)}
-          />
-        </div>
+        {!isHighlightType && (
+          <div className="flex flex-col">
+            <label htmlFor="status" className="md:font-semibold">
+              STATUS
+            </label>
+            <Select
+              id="status"
+              name="status"
+              options={statusOptions}
+              styles={customStyles}
+              placeholder="Choose Status"
+              onChange={(selectedOption) => setStatus(selectedOption?.value)}
+            />
+          </div>
+        )}
 
+        {isHighlightType ? (
+          <div className="flex flex-col">
+            <label htmlFor="icon" className="md:font-semibold">
+              SELECT ICON
+            </label>
+            <Select
+              id="icon"
+              name="icon"
+              options={iconOptions}
+              styles={customStyles}
+              placeholder="Choose Icon"
+              value={selectedIcon}
+              onChange={setSelectedIcon}
+              required
+            />
+          </div>
+        ) : (
         <div className="flex flex-col">
           <label htmlFor="logo" className="md:font-semibold">
             ADD IMAGE
@@ -185,6 +254,7 @@ export default function AddNewMasterData({ type, onClose, refetchAmenity }) {
             </button>
           </div>
         </div>
+        )}
 
         <div className="flex justify-center gap-4 mt-4">
           <button

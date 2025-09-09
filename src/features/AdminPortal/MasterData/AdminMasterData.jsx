@@ -7,6 +7,7 @@ import AddNewMasterData from "./AddNewMasterData";
 import {
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
+  useGetAdminHighlightsQuery,
 } from "../../../services/AdminPortal/MasterData/apiMasterData";
 
 export default function AdminMasterData() {
@@ -14,6 +15,10 @@ export default function AdminMasterData() {
   const [modalType, setModalType] = useState(null);
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedSpaces, setSelectedSpaces] = useState([]);
+  const [selectedHighlights, setSelectedHighlights] = useState([]);
+  const authStr = window?.localStorage?.auth;
+  const authObj = JSON.parse(authStr);
+  const adminId = authObj.user._id; 
 
   const {
     data: masterData,
@@ -27,9 +32,19 @@ export default function AdminMasterData() {
     isLoading: isSpaceLoading,
     refetch: refetchSpaceType,
   } = useGetAdminSpaceMasterDataQuery();
-  if (isAmenityLoading || isSpaceLoading) return <Loading />;
+
+  const {
+    data: highlightData,
+    error: highlightError,
+    isLoading: isHighlightLoading,
+    refetch: refetchHighlights,
+  } = useGetAdminHighlightsQuery(adminId);
+
+  if (isAmenityLoading || isSpaceLoading || isHighlightLoading) return <Loading />;
+  
   const masterDataList = masterData && masterData.data ? masterData.data : [];
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
+  const highlightDataList = highlightData && highlightData.data ? highlightData.data : [];
 
   const handleClickAmenity = (amenity) => {
     const isSelected = selectedAmenities.includes(amenity._id);
@@ -45,6 +60,14 @@ export default function AdminMasterData() {
       ? selectedSpaces.filter((item) => item !== space._id)
       : [...selectedSpaces, space._id];
     setSelectedSpaces(updated);
+  };
+
+  const handleClickHighlight = (highlight) => {
+    const isSelected = selectedHighlights.includes(highlight._id);
+    const updated = isSelected
+      ? selectedHighlights.filter((item) => item !== highlight._id)
+      : [...selectedHighlights, highlight._id];
+    setSelectedHighlights(updated);
   };
 
   return (
@@ -65,9 +88,7 @@ export default function AdminMasterData() {
                     isAmenitiesOrSpace="amenities"
                     img={amenity.logo}
                     title={amenity.title}
-                    handleClickAmenityOrSpace={() =>
-                      handleClickAmenity(amenity)
-                    }
+                    handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
                     selected={selectedAmenities.includes(amenity._id)}
                   />
                 ))}
@@ -82,22 +103,10 @@ export default function AdminMasterData() {
               >
                 Add
               </button>
-              {isOpenModal && (
-                <Modal onClose={() => setIsOpenModal(false)}>
-                  <AddNewMasterData
-                    type={modalType}
-                    onClose={() => setIsOpenModal(false)}
-                    refetchAmenity={
-                      modalType === "amenityType" ? refetchAmenity : undefined
-                    }
-                  />
-                </Modal>
-              )}
             </div>
           </div>
         </div>
-
-        <div className="flex  rounded-lg p-4">
+                <div className="flex rounded-lg p-4">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Space Type
@@ -121,21 +130,56 @@ export default function AdminMasterData() {
                   setModalType("spaceType");
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary  py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
-              {isOpenModal && (
-                <Modal onClose={() => setIsOpenModal(false)}>
-                  <AddNewMasterData
-                    type={modalType}
-                    onClose={() => setIsOpenModal(false)}
-                  />
-                </Modal>
-              )}
             </div>
           </div>
         </div>
+
+        <div className="flex rounded-lg p-4">
+          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
+            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+              Key Highlights
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+              {highlightDataList &&
+                highlightDataList.map((highlight) => (
+                  <AmenityAndSpaceCard
+                    key={highlight._id}
+                    isAmenitiesOrSpace="highlights"
+                    img={highlight.icon} // Assuming icon is a URL or icon name
+                    title={highlight.name}
+                    handleClickAmenityOrSpace={() => handleClickHighlight(highlight)}
+                    selected={selectedHighlights.includes(highlight._id)}
+                  />
+                ))}
+            </div>
+            <div className="flex justify-center mx-10 md:justify-end">
+              <button
+                onClick={() => {
+                  setModalType("highlightType");
+                  setIsOpenModal(true);
+                }}
+                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+        {isOpenModal && (
+          <Modal onClose={() => setIsOpenModal(false)}>
+            <AddNewMasterData
+              type={modalType}
+              onClose={() => setIsOpenModal(false)}
+              refetchAmenity={modalType === "amenityType" ? refetchAmenity : undefined}
+              refetchSpaceType={modalType === "spaceType" ? refetchSpaceType : undefined}
+              refetchHighlights={modalType === "highlightType" ? refetchHighlights : undefined}
+            />
+          </Modal>
+        )}
       </div>
     </div>
   );

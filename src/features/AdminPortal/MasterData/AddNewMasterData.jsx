@@ -127,8 +127,6 @@ export default function AddNewMasterData({
       await addAdminHighlight(highlightData).unwrap();
       refetchHighlights();
     }
-    
-    console.log(`${type} added successfully!`);
     onClose();
   } catch (error) {
     console.error(`Error adding ${type}:`, error);

@@ -119,21 +119,21 @@ export default function AddNewMasterData({
         refetchSpaceType();
         
       } else if (type === "highlightType") {
-        const highlightData = {
-          name: formValues.title, 
-          icon: selectedIcon?.value || "Star", 
-          createdBy: adminId,
-        };
-        await addAdminHighlight(highlightData);
-        refetchHighlights();
-      }
-      
-      console.log(`${type} added successfully!`);
+      const highlightData = {
+        name: formValues.title, 
+        icon: selectedIcon?.value || "Star", 
+        createdBy: adminId, 
+      };
+      await addAdminHighlight(highlightData).unwrap();
+      refetchHighlights();
+    }
+    
+    console.log(`${type} added successfully!`);
     onClose();
   } catch (error) {
     console.error(`Error adding ${type}:`, error);
   }
-};  
+};
 
   const statusOptions = [
     { value: "PENDING", label: "PENDING", color: "#FBBF24" },

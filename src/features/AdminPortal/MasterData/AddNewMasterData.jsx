@@ -35,10 +35,12 @@ export default function AddNewMasterData({
   const [status, setStatus] = useState(null);
   const [selectedIcon, setSelectedIcon] = useState(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState(null);
+  const [adminId, setAdminId] = useState(null);
   const [addSpaceData] = useAddSpaceDataMutation();
   const [addAmenity] = useAddAmenityDataMutation();
   const [addAdminHighlight] = useAddAdminHighlightMutation();
 
+ 
   const handleBrowseFileClick = () => {
     fileInputRef.current.click();
   };
@@ -74,12 +76,43 @@ export default function AddNewMasterData({
     }
   };
 
+  useEffect(() => {
+  try {
+    const authStr = window?.localStorage?.auth;
+    if (authStr) {
+      const authObj = JSON.parse(authStr);
+      setAdminId(authObj.user._id);
+    }
+  } catch (error) {
+    console.error('Error getting admin ID:', error);
+  }
+}, []);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.target);
+    
+  if (type === "highlightType" && !adminId) {
+    console.error('Admin ID is required for highlights');
+    return;
+  }
+  const formData = new FormData(event.target);
+
+  let adminId;
+  try {
     const authStr = window?.localStorage?.auth;
-    const authObj = JSON.parse(authStr);
-    const adminId = authObj.user._id; 
+    if (authStr) {
+      const authObj = JSON.parse(authStr);
+      adminId = authObj.user._id;
+    }
+  } catch (error) {
+    console.error('Error parsing auth data:', error);
+    return;
+  }
+
+  if (!adminId) {
+    console.error('Admin ID not found');
+    return;
+  }
 
     const formValues = Object.fromEntries(formData.entries());
 

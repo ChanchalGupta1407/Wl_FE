@@ -95,28 +95,6 @@ export default function AddNewMasterData({
       return;
     }
   const formData = new FormData(event.target);
-
-  let adminId;
-  try {
-      if (type === "highlightType") {
-        const highlightData = {
-          name: formValues.title, 
-          icon: selectedIcon?.value || "Star", 
-          createdBy: adminId, 
-        };
-        await addAdminHighlight(highlightData).unwrap(); 
-        refetchHighlights();
-      }
-  } catch (error) {
-    console.error('Error parsing auth data:', error);
-    return;
-  }
-
-  if (!adminId) {
-    console.error('Admin ID not found');
-    return;
-  }
-
     const formValues = Object.fromEntries(formData.entries());
 
     try {
@@ -151,11 +129,11 @@ export default function AddNewMasterData({
       }
       
       console.log(`${type} added successfully!`);
-    } catch (error) {
-      console.error(`Error adding ${type}:`, error);
-    }
     onClose();
-  };
+  } catch (error) {
+    console.error(`Error adding ${type}:`, error);
+  }
+};  
 
   const statusOptions = [
     { value: "PENDING", label: "PENDING", color: "#FBBF24" },

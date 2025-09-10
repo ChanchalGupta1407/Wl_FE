@@ -30,17 +30,16 @@ export default function AddNewMasterData({
   refetchSpaceType, 
   refetchHighlights 
 }) {
+  const [adminId, setAdminId] = useState(null)
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState(null);
   const [selectedIcon, setSelectedIcon] = useState(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState(null);
-  const [adminId, setAdminId] = useState(null);
   const [addSpaceData] = useAddSpaceDataMutation();
   const [addAmenity] = useAddAmenityDataMutation();
   const [addAdminHighlight] = useAddAdminHighlightMutation();
 
- 
   const handleBrowseFileClick = () => {
     fileInputRef.current.click();
   };
@@ -91,19 +90,23 @@ export default function AddNewMasterData({
   const handleSubmit = async (event) => {
     event.preventDefault();
     
-  if (type === "highlightType" && !adminId) {
-    console.error('Admin ID is required for highlights');
-    return;
-  }
+   if (type === "highlightType" && !adminId) {
+      console.error('Admin ID is required for highlights');
+      return;
+    }
   const formData = new FormData(event.target);
 
   let adminId;
   try {
-    const authStr = window?.localStorage?.auth;
-    if (authStr) {
-      const authObj = JSON.parse(authStr);
-      adminId = authObj.user._id;
-    }
+      if (type === "highlightType") {
+        const highlightData = {
+          name: formValues.title, 
+          icon: selectedIcon?.value || "Star", 
+          createdBy: adminId, 
+        };
+        await addAdminHighlight(highlightData).unwrap(); 
+        refetchHighlights();
+      }
   } catch (error) {
     console.error('Error parsing auth data:', error);
     return;

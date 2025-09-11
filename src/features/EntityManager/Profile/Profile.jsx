@@ -85,13 +85,6 @@ const Profile = () => {
 
       setNoImages(data?.images?.length > 0 ? false : true);
       
-      setEntityData({
-        ...data,
-        keyHighlights: keyHighlights,
-      });
-
-      setNoImages(data?.images?.length > 0 ? false : true);
-
       // Prefill weekly availability if exists
       if (fetchedResData?.data?.weeklyAvailability) {
         setWeeklyAvailability(fetchedResData.data.weeklyAvailability);
@@ -130,7 +123,21 @@ const Profile = () => {
     try {
       const result = await uploadFile(file).unwrap();
       if (result && result.url) {
+        // Update both Redux state and backend immediately
+        const updatedImages = [...(entityData.images || []), result.url];
+        
         dispatch(addUserImages(result.url));
+        setEntityData(prev => ({
+          ...prev,
+          images: updatedImages
+        }));
+        
+        // Immediately update backend with new images array
+        await updateEntityDetails({ 
+          entityID: resId, 
+          body: { images: updatedImages } 
+        }).unwrap();
+        
         setFileName("");
         toast.dismiss(toastId);
 
@@ -138,6 +145,9 @@ const Profile = () => {
           position: "top-right",
           autoClose: 3000,
         });
+        
+        // Refetch data to ensure consistency
+        refetch();
       } else {
         throw new Error("No URL returned from upload API");
       }
@@ -215,12 +225,14 @@ const Profile = () => {
       [day]: { ...prev[day], [field]: value },
     }));
   };
+  
   const handleUpdateKeyHighlights = (newHighlights) => {
     setEntityData((prev) => ({
       ...prev,
       keyHighlights: newHighlights,
     }));
   };
+  
   const handleNextClick = async (e) => {
     if (e) {
       e.preventDefault();
@@ -264,7 +276,7 @@ const Profile = () => {
     toast.success("Availability settings saved successfully");
   };
 
-  let images = entityStoreData.images;
+  let images = entityStoreData.images || [];
 
   if (isLoading || !entityData) {
     return (

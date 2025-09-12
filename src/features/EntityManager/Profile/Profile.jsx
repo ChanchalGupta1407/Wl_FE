@@ -66,32 +66,34 @@ const Profile = () => {
   }, [entityStoreData, navigate]);
 
   useEffect(() => {
-    if (fetchedResData) {
-      dispatch(addUserData(fetchedResData?.data));
-      setEntityData(fetchedResData?.data);
-      dispatch(addAmenities(fetchedResData?.data?.amenities));
-      setNoImages(fetchedResData?.data?.images?.length > 0 ? false : true);
-      const data = fetchedResData.data;
-      dispatch(addUserData(data));
-      dispatch(addAmenities(data.amenities));
-      
-      // Use keyHighlight from backend response if available
-      const keyHighlights = data.keyHighlight || data.keyHighlights || [];
-      
-      setEntityData({
-        ...data,
-        keyHighlights: keyHighlights,
-      });
+  if (fetchedResData) {
+    const data = fetchedResData.data;
+    dispatch(addUserData(data));
+    dispatch(addAmenities(data.amenities));
+    
+    // Process highlights with consistent structure
+    const unifiedHighlights = (data.keyHighlights || []).map(highlight => ({
+      _id: highlight._id,
+      id: highlight._id,
+      name: highlight.name || highlight.label,
+      label: highlight.label || highlight.name,
+      icon: highlight.icon,
+      color: highlight.color,
+      isCustom: highlight.isCustom || false
+    }));
+    
+    setEntityData({
+      ...data,
+      keyHighlights: unifiedHighlights,
+    });
 
-      setNoImages(data?.images?.length > 0 ? false : true);
-      
-      // Prefill weekly availability if exists
-      if (fetchedResData?.data?.weeklyAvailability) {
-        setWeeklyAvailability(fetchedResData.data.weeklyAvailability);
-      }
+    setNoImages(data?.images?.length > 0 ? false : true);
+    
+    if (data.weeklyAvailability) {
+      setWeeklyAvailability(data.weeklyAvailability);
     }
-  }, [fetchedResData]);
-
+  }
+}, [fetchedResData]);
   useEffect(() => {
     if (entityStoreData) {
       window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData));
@@ -131,8 +133,6 @@ const Profile = () => {
           ...prev,
           images: updatedImages
         }));
-        
-        // Immediately update backend with new images array
         await updateEntityDetails({ 
           entityID: resId, 
           body: { images: updatedImages } 
@@ -145,8 +145,6 @@ const Profile = () => {
           position: "top-right",
           autoClose: 3000,
         });
-        
-        // Refetch data to ensure consistency
         refetch();
       } else {
         throw new Error("No URL returned from upload API");
@@ -225,51 +223,90 @@ const Profile = () => {
       [day]: { ...prev[day], [field]: value },
     }));
   };
-  
-  const handleUpdateKeyHighlights = (newHighlights) => {
-    setEntityData((prev) => ({
+ 
+  const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
+    // Update local state
+    setEntityData(prev => ({
       ...prev,
-      keyHighlights: newHighlights,
+      keyHighlights: newHighlights
     }));
+
+    // If immediateSync is true, save to backend immediately
+    if (immediateSync) {
+      try {
+        // Prepare highlights in backend-expected format
+        const keyHighlights = newHighlights.map(h => ({
+          // For admin highlights
+          ...(h.isCustom ? {} : {
+            id: h.id,
+            label: h.label,
+            color: h.color
+          }),
+          // For custom highlights
+          ...(h.isCustom ? {
+            _id: h._id,
+            name: h.name
+          } : {}),
+          // Common fields
+          icon: h.icon,
+          isCustom: h.isCustom
+        }));
+
+        const body = {
+          keyHighlights: keyHighlights
+        };
+
+        await updateEntityDetails({ entityID: resId, body }).unwrap();
+        
+        // Refetch to ensure UI is in sync with backend
+        await refetch();
+        
+        toast.success("Highlights saved successfully");
+      } catch (error) {
+        toast.error("Error saving highlights");
+        console.error("Error saving highlights:", error);
+        throw error; // Re-throw to handle in KeyHighlights component
+      }
+    }
   };
+
+const handleNextClick = async (e) => {
+  if (e) e.preventDefault();
   
-  const handleNextClick = async (e) => {
-    if (e) {
-      e.preventDefault();
-    }
-    
-    if (!entityData) {
-      toast.error("Entity data not available");
-      return;
-    }
+  if (!entityData) {
+    toast.error("Entity data not available");
+    return;
+  }
 
-    try {
-      // Extract only the IDs from keyHighlights objects
-      const keyHighlightIds = entityData.keyHighlights 
-        ? entityData.keyHighlights.map(item => item.id || item._id) 
-        : [];
+  try {
+    // Prepare highlights in consistent format
+    const keyHighlights = entityData.keyHighlights.map(h => ({
+      _id: h._id,
+      name: h.name,
+      label: h.label,
+      icon: h.icon,
+      color: h.color,
+      isCustom: h.isCustom
+    }));
 
-      const body = {
-        name: entityData.name,
-        email: entityData.email,
-        address: entityData.address,
-        contact_no: entityData.contact_no,
-        images: entityData.images,
-        weeklyAvailability,
-        keyhiglights: keyHighlightIds,
-      };
+    const body = {
+      name: entityData.name,
+      description: entityData.description,
+      address: entityData.address,
+      contact_no: entityData.contact_no,
+      images: entityData.images,
+      weeklyAvailability,
+      keyHighlights: keyHighlights
+    };
 
-      await updateEntityDetails({ entityID: resId, body }).unwrap();
-      toast.success("Profile updated successfully");
-      
-      // Refetch data to get updated entity
-      refetch();
-    } catch (error) {
-      toast.error("Error updating profile");
-      console.error("Error updating profile:", error);
-    }
-  };
-
+    await updateEntityDetails({ entityID: resId, body }).unwrap();
+    toast.success("Profile updated successfully");
+    refetch();
+  } catch (error) {
+    toast.error("Error updating profile");
+    console.error("Error updating profile:", error);
+  }
+};
   // Handle saving availability changes
   const handleSaveAvailability = () => {
     setIsAvailabilityModalOpen(false);

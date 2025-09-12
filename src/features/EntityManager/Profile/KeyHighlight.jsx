@@ -1,114 +1,170 @@
 import React, { useState, useEffect } from "react";
 import { X, Star } from "lucide-react";
+import { toast } from "react-toastify";
 import {
   useGetAvailableAdminHighlightsQuery,
   useSelectAdminHighlightMutation,
   useUnselectAdminHighlightMutation,
   useAddCustomHighlightMutation,
+  useDeleteHighlightMutation
 } from "../../../services/AdminPortal/MasterData/apiMasterData";
 
 // Map icons if needed
 import * as Icons from "lucide-react";
 
-const KeyHighlights = ({ entityId, onUpdate }) => {
+const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const [highlights, setHighlights] = useState([]);
   const [customHighlight, setCustomHighlight] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Fetch admin highlights available for selection
- const { data } = useGetAvailableAdminHighlightsQuery(entityId);
-const availableAdminHighlights = Array.isArray(data) ? data : [];
+  const { data: availableAdminData, refetch: refetchAdminHighlights } =
+    useGetAvailableAdminHighlightsQuery(entityId);
+
+  const availableAdminHighlights = Array.isArray(availableAdminData)
+    ? availableAdminData
+    : [];
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
   const [unselectAdminHighlight] = useUnselectAdminHighlightMutation();
   const [addCustomHighlight] = useAddCustomHighlightMutation();
+  const [deleteHighlight] = useDeleteHighlightMutation();
 
-  // Initialize highlights state with selected admin highlights
- useEffect(() => {
-  if (!availableAdminHighlights.length) return;
+  useEffect(() => {
+    if (keyHighlights && Array.isArray(keyHighlights)) {
+      setHighlights(keyHighlights);
+    }
+  }, [keyHighlights]);
 
-  // Get selected admin highlights
-  const selectedAdmin = availableAdminHighlights.filter(h => h.isSelected);
+  const getIconComponent = (iconName) => Icons[iconName] || Star;
 
-  // Only set highlights if they are not already set
-  setHighlights((prevHighlights) => {
-    // Merge existing custom highlights with selected admin highlights
-    const customHighlights = prevHighlights.filter(h => h.isCustom);
-    return [...customHighlights, ...selectedAdmin];
-  });
-}, [availableAdminHighlights]);
-
-  // Helper to get icon component
-  const getIconComponent = (iconName) => {
-    return Icons[iconName] || Star;
+  const isSelected = (highlight) => {
+    return highlights.some(
+      (h) =>
+        (h._id && (h._id === highlight._id || h._id === highlight.id)) ||
+        (h.id && (h.id === highlight._id || h.id === highlight.id))
+    );
   };
 
+  // Add custom highlight
+  const handleAddCustomHighlight = async () => {
+  if (!customHighlight.trim()) {
+    toast.error("Please enter a name for your custom highlight");
+    return;
+  }
+
+  try {
+    const payload = {
+      entityId,
+      name: customHighlight.trim(),
+      icon: "Star",
+      color: "#000000",
+    };
+
+    const result = await addCustomHighlight(payload).unwrap();
+
+    const newCustomHighlight = {
+      _id: result._id,
+      name: result.name || customHighlight.trim(), // fallback
+      label: result.name || customHighlight.trim(),
+      icon: result.icon || "Star",
+      color: result.color || "#000000",
+      isCustom: true,
+    };
+
+    const newHighlights = [...highlights, newCustomHighlight];
+    setHighlights(newHighlights);
+    if (onUpdate) onUpdate(newHighlights);
+
+    setCustomHighlight("");
+    toast.success("Custom highlight added successfully!");
+    refetchAdminHighlights();
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to add custom highlight");
+  }
+};
+
+  // Select admin highlight
   const handleSelectAdmin = async (highlight) => {
     try {
-      await selectAdminHighlight({ entityId, highlightId: highlight.id }).unwrap();
-      const newHighlights = [...highlights, highlight];
-      setHighlights(newHighlights);
-      onUpdate?.(newHighlights);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleUnselectAdmin = async (highlight) => {
-    try {
-      await unselectAdminHighlight({ entityId, highlightId: highlight.id }).unwrap();
-      const newHighlights = highlights.filter(h => h.id !== highlight.id);
-      setHighlights(newHighlights);
-      onUpdate?.(newHighlights);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleAddCustomHighlight = async () => {
-    if (!customHighlight.trim()) return;
-    try {
-      const result = await addCustomHighlight({
-        name: customHighlight.trim(),
-        icon: "Star",
+      const payload = {
         entityId,
-        createdBy: entityId,
-      }).unwrap();
+        adminHighlightId: highlight._id || highlight.id,
+        userId: entityId,
+      };
+
+      await selectAdminHighlight(payload).unwrap();
 
       const newHighlight = {
-        id: result.data._id || result.data.id,
-        label: customHighlight.trim(),
-        icon: "Star",
-        color: "blue",
-        isCustom: true,
+        _id: highlight._id || highlight.id,
+        name: highlight.label || highlight.name,
+        label: highlight.label || highlight.name,
+        icon: highlight.icon,
+        color: highlight.color,
+        isCustom: false,
       };
 
       const newHighlights = [...highlights, newHighlight];
       setHighlights(newHighlights);
-      onUpdate?.(newHighlights);
-      setCustomHighlight("");
+
+      if (onUpdate) onUpdate(newHighlights);
+
+      refetchAdminHighlights();
     } catch (err) {
-      console.error(err);
+      console.error("Failed to select admin highlight:", err);
+      toast.error("Failed to select admin highlight");
     }
   };
 
-  const handleRemoveHighlight = (highlight) => {
-    if (highlight.isCustom) {
-      // Remove custom highlight locally
-      const newHighlights = highlights.filter(h => h.id !== highlight.id);
+  // Remove highlight
+  const handleRemoveHighlight = async (highlight) => {
+    try {
+      const newHighlights = highlights.filter(
+        (h) => h._id !== highlight._id && h.id !== highlight.id
+      );
       setHighlights(newHighlights);
-      onUpdate?.(newHighlights);
-    } else {
-      // Remove admin highlight via API
-      handleUnselectAdmin(highlight);
+
+      if (onUpdate) onUpdate(newHighlights);
+
+      if (!highlight.isCustom) {
+        await unselectAdminHighlight({
+          entityId,
+          adminHighlightId: highlight._id || highlight.id,
+          userId: entityId,
+        }).unwrap();
+      } else {
+        await deleteHighlight({
+          entityId,
+          highlightId: highlight._id,
+        }).unwrap();
+      }
+
+      refetchAdminHighlights();
+      toast.success("Highlight removed successfully");
+    } catch (err) {
+      console.error("Failed to remove highlight:", err);
+      toast.error("Failed to remove highlight");
     }
   };
 
-  const isSelected = (highlight) => highlights.some(h => h.id === highlight.id);
+  const handleDoneClick = async () => {
+    if (onUpdate) {
+      try {
+        await onUpdate(highlights, true); // immediate sync to backend
+        setIsModalOpen(false);
+      } catch (err) {
+        toast.error("Failed to save highlights");
+      }
+    } else {
+      setIsModalOpen(false);
+    }
+  };
 
   return (
     <div className="mb-10">
-      <label className="text-sm font-medium text-gray-600 mb-4 block">Key Highlights</label>
+      <label className="text-sm font-medium text-gray-600 mb-4 block">
+        Key Highlights
+      </label>
 
       {/* Display Current Highlights */}
       <div className="mb-4 flex flex-wrap gap-3">
@@ -117,11 +173,13 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
             const Icon = getIconComponent(highlight.icon);
             return (
               <div
-                key={highlight.id}
+                key={highlight._id || highlight.id}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
               >
                 <Icon size={16} />
-                <span className="text-sm font-medium">{highlight.label}</span>
+                <span className="text-sm font-medium">
+                  {highlight.label || highlight.name}
+                </span>
                 <button
                   onClick={() => handleRemoveHighlight(highlight)}
                   className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
@@ -161,7 +219,9 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
 
             {/* Custom Highlight Input */}
             <div className="mb-8 bg-gray-50 p-4 rounded-lg">
-              <h3 className="text-lg font-semibold mb-3 text-gray-700">Create Custom Highlight</h3>
+              <h3 className="text-lg font-semibold mb-3 text-gray-700">
+                Create Custom Highlight
+              </h3>
               <div className="flex gap-3">
                 <input
                   type="text"
@@ -169,7 +229,9 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
                   onChange={(e) => setCustomHighlight(e.target.value)}
                   placeholder="Enter your custom highlight..."
                   className="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  onKeyDown={(e) => e.key === "Enter" && handleAddCustomHighlight()}
+                  onKeyDown={(e) =>
+                    e.key === "Enter" && handleAddCustomHighlight()
+                  }
                 />
                 <button
                   type="button"
@@ -184,7 +246,9 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
 
             {/* Admin Highlights */}
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-gray-700">Select from Admin Highlights</h3>
+              <h3 className="text-lg font-semibold mb-4 text-gray-700">
+                Select from Admin Highlights
+              </h3>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {availableAdminHighlights.map((highlight) => {
                   const Icon = getIconComponent(highlight.icon);
@@ -192,7 +256,7 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
 
                   return (
                     <button
-                      key={highlight.id}
+                      key={highlight.id || highlight._id}
                       type="button"
                       onClick={() => !selected && handleSelectAdmin(highlight)}
                       disabled={selected}
@@ -205,10 +269,16 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
                         <Icon size={24} />
                       </div>
-                      <p className={`text-sm font-medium ${selected ? "text-gray-500" : "text-gray-700"}`}>
-                        {highlight.label}
+                      <p
+                        className={`text-sm font-medium ${
+                          selected ? "text-gray-500" : "text-gray-700"
+                        }`}
+                      >
+                        {highlight.label || highlight.name}
                       </p>
-                      {selected && <p className="text-xs text-gray-400 mt-1">Already added</p>}
+                      {selected && (
+                        <p className="text-xs text-gray-400 mt-1">Already added</p>
+                      )}
                     </button>
                   );
                 })}
@@ -218,7 +288,7 @@ const availableAdminHighlights = Array.isArray(data) ? data : [];
             <div className="flex justify-end mt-8">
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={handleDoneClick}
                 className="px-6 py-3 rounded-lg bg-green-600 text-white font-semibold shadow-md hover:bg-green-700 transition-all duration-200"
               >
                 Done

@@ -88,13 +88,11 @@ export const masterDataApi = createApi({
   invalidatesTags: ['KeyHighlights'],
 }),
     deleteHighlight: builder.mutation({
-      query: ({ id, userId }) => ({
-        url: `highlights/${id}`,
-        method: 'DELETE',
-        body: { userId },
-      }),
-      invalidatesTags: ['KeyHighlights'],
-    }),
+  query: ({ entityId, highlightId }) => ({
+    url: `highlights/${entityId}/${highlightId}`,
+    method: "DELETE",
+  }),
+}),
   })
 });
 
@@ -111,6 +109,6 @@ export const {
   useSelectAdminHighlightMutation,
   useUnselectAdminHighlightMutation,
   useUpdateHighlightMutation,
-  useDeleteHighlightMutation,
   useAddCustomHighlightMutation,
+  useDeleteHighlightMutation
 } = masterDataApi;

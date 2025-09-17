@@ -108,23 +108,20 @@ const AmenitiesManagement = () => {
     setConfirmationModal({ isOpen: false, amenity: null });
   };
   const handleNextClick = async () => {
-    const amenitiesToSave = updatedAmenities
-      .filter((amenity) => amenity.selected)
-      .map((amenity) => ({ amenity_id: amenity._id }));
+  const amenitiesToSave = updatedAmenities
+    .filter((amenity) => amenity.selected)
+    .map((amenity) => ({ amenity_id: amenity._id }));
 
-    const body = { amenities: amenitiesToSave };
+  const body = { amenities: amenitiesToSave };
 
-    try {
-      await updateEntityDetails({ entityID: resId, body }).unwrap();
-      toast.success("Your changes have been updated!");
-      refetch();
-      if (entityDetails?.owner?.isNewUser) {
-        navigate("/entity_manager/space");
-      }
-    } catch (error) {
-      toast.error("Failed to update changes. Please try again later.");
-    }
-  };
+  try {
+    await updateEntityDetails({ entityID: resId, body }).unwrap();
+    toast.success("Amenities have been saved!");
+    refetch();
+  } catch (error) {
+    toast.error("Failed to save amenities. Please try again later.");
+  }
+};
   const handleFileUpload = async (file, amenity) => {
     try {
       const fileUrl = await uploadFile({
@@ -202,14 +199,8 @@ const AmenitiesManagement = () => {
           text={`Are you sure you want to remove this Amenity Type (${confirmationModal.amenity?.title})?`}
         />
 
-        {entityDetails?.owner?.isNewUser ? (
-          <SaveAndNextButton
-            label="Save and Next"
-            navigationHandler={handleNextClick}
-          />
-        ) : (
+        
           <SaveAndNextButton label="Save" navigationHandler={handleNextClick} />
-        )}
 
         <ToastContainer />
       </div>

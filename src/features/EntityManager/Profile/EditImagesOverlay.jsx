@@ -1,14 +1,41 @@
-import React, { useState } from 'react';
+import { useDispatch } from "react-redux";
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
-import { useSelector } from 'react-redux';
+import { removeUserImage } from "../../../services/EntityManager/Entity/entitySlice";
+import { useUpdateEntityDetailsMutation } from "../../../services/EntityManager/Entity/apiEntity";
+import { toast } from "react-toastify";
 
-const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, handleNoImages, isOpen }) => {
+const EditImagesOverlay = ({
+  images,
+  togglePopup,
+  handleFileUpload,
+  fileName,
+  handleNoImages,
+  isOpen,
+  entityId,
+  entityData,
+  setEntityData,
+}) => {
+  const dispatch = useDispatch();
+  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
 
-  const userImages = useSelector(store => store.entityData.user.images)
+const handleRemoveImage = async (imageUrl) => {
+  try {
+    dispatch(removeUserImage(imageUrl));
+    const updatedImages = images.filter((img) => img !== imageUrl);
+    setEntityData((prev) => ({ ...prev, images: updatedImages }));
+    await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();
+    toast.success("Image removed successfully!");
+    handleNoImages(updatedImages.length === 0);
+  } catch (error) {
+    console.error("Error removing image:", error);
+    toast.error("Failed to remove image");
+  }
+};
+
   const handleClick = () => {
     togglePopup();
-    handleNoImages(userImages.length > 0 ? false : true);
+    handleNoImages(entityData.images.length > 0);
   };
 
   return (
@@ -22,7 +49,11 @@ const EditImagesOverlay = ({ images, togglePopup, handleFileUpload, fileName, ha
         <div>
           <div className="flex flex-wrap justify-center gap-4">
             {images.map((image, index) => (
-              <ImageCard key={index} imageUrl={image} />
+              <ImageCard
+                key={index}
+                imageUrl={image}
+                onRemove={handleRemoveImage} 
+              />
             ))}
             <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
           </div>

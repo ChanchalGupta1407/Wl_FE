@@ -162,11 +162,7 @@ const SpaceTypeManagement = () => {
         onConfirm={handleConfirmRemove}
         text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
       />
-        <SaveAndNextButton
-          label={entityDetails?.owner?.isNewUser ? "Save and Next" : "Save"}
-          navigationHandler={handleFinishClick}
-          type=""
-        />
+        <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />        
       </div>
       <ToastContainer />
       

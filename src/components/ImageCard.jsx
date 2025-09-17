@@ -1,8 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
 import { IoMdClose } from "react-icons/io";
-import { useDispatch, useSelector } from 'react-redux';
-import { removeUserImage } from '../services/EntityManager/Entity/entitySlice';
 
 const Card = styled.div`
   position: relative;
@@ -22,10 +20,10 @@ const Image = styled.img`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 0px;
-  right: 0px;
-  background: rgba(180, 180, 180, 0.8);
-  color: black;
+  top: 6px;
+  right: 6px;
+  background: rgba(239, 68, 68, 0.9); /* Tailwind red-500 */
+  color: white;
   border: none;
   border-radius: 50%;
   width: 24px;
@@ -34,22 +32,24 @@ const CloseButton = styled.button`
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-weight: 700;
-  text: large;
+  transition: background 0.2s ease-in-out;
+
+  &:hover {
+    background: rgba(220, 38, 38, 1); /* Tailwind red-600 */
+  }
 `;
 
-const ImageCard = ({ imageUrl }) => {
-  const dispatch = useDispatch();
-
-  const onClose = (imageUrl) => {
-    dispatch(removeUserImage(imageUrl))
-  };
-
+const ImageCard = ({ imageUrl, onRemove }) => {
   return (
-  <Card>
-    <Image src={imageUrl} alt="Card Image" />
-    <CloseButton onClick={() => onClose(imageUrl)}><IoMdClose /></CloseButton>
-  </Card>
-);}
+    <Card>
+      <Image src={imageUrl} alt="Card Image" />
+      {onRemove && (
+        <CloseButton onClick={() => onRemove(imageUrl)}>
+          <IoMdClose size={14} />
+        </CloseButton>
+      )}
+    </Card>
+  );
+};
 
 export default ImageCard;

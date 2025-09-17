@@ -16,7 +16,7 @@ export const entityApi = createApi({
     updateEntityDetails: builder.mutation({
       query: ( {entityID, body} ) => {
         return {
-          url: `entity/${entityID}`,
+          url: `profile/${entityID}`,
           method: "PUT",
           body
         };

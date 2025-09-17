@@ -103,7 +103,6 @@ const Profile = () => {
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
   };
-
   useEffect(() => {
     dispatch(addUserData(entityData));
   }, [entityData]);
@@ -561,14 +560,17 @@ const handleNextClick = async (e) => {
           </div>
         )}
 
-        <EditImagesOverlay
-          isOpen={isPopupVisible}
-          images={images}
-          togglePopup={togglePopup}
-          handleFileUpload={handleFileUpload}
-          fileName={fileName}
-          handleNoImages={handleNoImages}
-        />
+       <EditImagesOverlay
+  isOpen={isPopupVisible}
+  images={images}
+  togglePopup={togglePopup}
+  handleFileUpload={handleFileUpload}
+  fileName={fileName}
+  handleNoImages={handleNoImages}
+  entityId={resId}              
+  entityData={entityData}      
+  setEntityData={setEntityData} 
+/>
 
         <ToastContainer />
       </div>

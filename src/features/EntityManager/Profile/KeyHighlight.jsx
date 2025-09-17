@@ -148,18 +148,23 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   };
 
   const handleDoneClick = async () => {
-    if (onUpdate) {
-      try {
-        await onUpdate(highlights, true); // immediate sync to backend
-        setIsModalOpen(false);
-      } catch (err) {
-        toast.error("Failed to save highlights");
-      }
-    } else {
-      setIsModalOpen(false);
-    }
-  };
+  if (!userId) {
+    toast.error("User not logged in");
+    return;
+  }
 
+  if (onUpdate) {
+    try {
+      // Pass userId along with highlights
+      await onUpdate({ highlights, userId }, true);
+      setIsModalOpen(false);
+    } catch (err) {
+      toast.error("Failed to save highlights");
+    }
+  } else {
+    setIsModalOpen(false);
+  }
+};
   return (
     <div className="mb-10">
       <label className="text-sm font-medium text-gray-600 mb-4 block">

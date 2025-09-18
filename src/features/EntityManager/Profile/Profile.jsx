@@ -220,7 +220,7 @@ const Profile = () => {
 
   // Weekly Availability Handler
   const handleAvailabilityChange = (day, field, value) => {
-    setWeeklyAvailability(prev => ({
+    setWeeklyAvailability((prev) => ({
       ...prev,
       [day]: { ...prev[day], [field]: value },
     }));
@@ -228,7 +228,7 @@ const Profile = () => {
  
   const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
     // Update local state
-    setEntityData((prev) => ({
+    setEntityData(prev => ({
       ...prev,
       keyHighlights: newHighlights
     }));

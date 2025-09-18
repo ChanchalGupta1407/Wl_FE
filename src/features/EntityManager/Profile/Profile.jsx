@@ -228,7 +228,7 @@ const Profile = () => {
  
   const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
     // Update local state
-    setEntityData(prev => ({
+    setEntityData((prev) => ({
       ...prev,
       keyHighlights: newHighlights
     }));

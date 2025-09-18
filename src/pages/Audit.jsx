@@ -10,6 +10,7 @@ import { useGetAmenityMasterDataQuery } from "../services/EntityManager/amenity/
 import { useGetSpaceMasterDataQuery } from "../services/EntityManager/spaceTypes/apiSpaceTypes";
 import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
 import { useUploadDocumentMutation } from "../services/EntityManager/Audit/apiDoucumentUpload";
+import { toast } from "react-toastify";
 
 const Audit = () => {
   // Collapse/Expand states
@@ -176,7 +177,7 @@ const Audit = () => {
      const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
       
        if (!validImageTypes.includes(file.type)) {
-    alert('Please upload only JPEG, JPG, or PNG images');
+    toast.error('Please upload only JPEG, JPG, or PNG images');
     return;
   }
 
@@ -191,7 +192,10 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
+      toast.success("Amenity image uploaded successfully!");
     } catch (err) {
+      console.error("Amenity upload error:", err);
+      toast.error("Failed to upload amenity image. Please try again.");
     }
   };
 
@@ -201,6 +205,7 @@ const Audit = () => {
      const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
       
        if (!validImageTypes.includes(file.type)) {
+        toast.error('Please upload only JPEG, JPG, or PNG images');
     alert('Please upload only JPEG, JPG, or PNG images');
     return;
   }
@@ -216,8 +221,10 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
+      toast.success("SpaceType image uploaded successfully!");
     } catch (err) {
       console.error("Space Type upload error:", err);
+      toast.error("Failed to upload space type image. Please try again.");
     }
   };
 
@@ -229,7 +236,7 @@ const Audit = () => {
   const validDocumentTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
   
   if (![...validImageTypes, ...validDocumentTypes].includes(file.type)) {
-    alert('Invalid file format. Please upload JPEG, JPG, PNG images or PDF/DOC/DOCX documents');
+    toast.error('Invalid file format. Please upload JPEG, JPG, PNG images or PDF/DOC/DOCX documents');
     return;
   }
 
@@ -238,8 +245,10 @@ const Audit = () => {
     setUploadedGST(true);
     setGstFileName(response.fileName || file.name);
     setUploadedGstUrl(response.fileUrl);
+    toast.success("GST certificate uploaded successfully!");
   } catch (err) {
     console.error("GST upload error:", err);
+    toast.error("Failed to upload GST certificate. Please try again.");
   }
 };
 
@@ -265,12 +274,23 @@ const Audit = () => {
 
   // Submit for verification
   const handleSubmit = async () => {
+    if (!uploadedGST || !uploadedGstUrl) {
+      toast.error("GST certificate is required. Please upload your GST certificate before submitting.");
+      return;
+    }
+    if (!gstNumber || gstNumber.trim() === "") {
+      toast.error("GST number is required. Please enter your GST number before submitting.");
+      return;
+    }
+
     const requestBody = createRequestBody();
     try {
       const response = await getVerified(requestBody).unwrap();
       setVerificationResponse(response);
+      toast.success("Verification request submitted successfully!");
     } catch (error) {
       console.error("Verification error:", error);
+      toast.error("Failed to submit verification request. Please try again.");
     }
   };
   return (

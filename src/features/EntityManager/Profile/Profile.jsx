@@ -71,6 +71,9 @@ const Profile = () => {
     dispatch(addUserData(data));
     dispatch(addAmenities(data.amenities));
     
+      const savedAvailability = fetchedResData.data.weeklyAvailability || {};
+      const mergedAvailability = { ...defaultWeeklyAvailability, ...savedAvailability };
+      setWeeklyAvailability(mergedAvailability);
     // Process highlights with consistent structure
     const unifiedHighlights = (data.keyHighlights || []).map(highlight => ({
       _id: highlight._id,

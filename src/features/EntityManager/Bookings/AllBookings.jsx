@@ -68,6 +68,10 @@ const {
     const formattedDate = `${year}-${month}-${day}`;
     
     setBookingStartDate(formattedDate);
+    if (booking_end_date && new Date(booking_end_date) < date) {
+      setBookingEndDate("");
+    }
+    
     setCurrentPage(1);
   };
 
@@ -138,11 +142,20 @@ const {
           <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">From</span>
-              <BasicDatePicker date={booking_start_date} setDate={handleFromDate} />
+              <BasicDatePicker 
+                date={booking_start_date ? new Date(booking_start_date) : null} 
+                setDate={handleFromDate} 
+                placeholderText="Select start date"
+              />
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">To</span>
-              <BasicDatePicker date={booking_end_date} setDate={handleToDate} />
+              <BasicDatePicker 
+                date={booking_end_date ? new Date(booking_end_date) : null} 
+                setDate={handleToDate} 
+                placeholderText="Select end date"
+                minDate={booking_start_date ? new Date(booking_start_date) : null}
+              />
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">Status</span>

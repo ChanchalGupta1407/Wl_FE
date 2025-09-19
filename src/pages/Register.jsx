@@ -21,7 +21,7 @@ import { HiOutlineMail } from "react-icons/hi";
 import { LuContact } from "react-icons/lu";
 import { FiUser } from "react-icons/fi";
 import { MdOutlinePermIdentity } from "react-icons/md";
-import { FaEye, FaEyeSlash, FaMapMarkerAlt } from "react-icons/fa";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -36,8 +36,6 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [location, setLocation] = useState(null);
-  const [locationError, setLocationError] = useState("");
-  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -116,7 +114,7 @@ const Register = () => {
       status: formData.status,
       role: formData.role,
       contact_no: formData.contact_no,
-      location: location 
+      location: location || null 
     };
 
 
@@ -218,41 +216,19 @@ const Register = () => {
   }, []);
 
 
-const requestLocation = () => {
-  setIsRequestingLocation(true);
-  setLocationError("");
 
-
+const requestLocationSilently = () => {
   if (!navigator.geolocation) {
-    setLocationError("Geolocation is not supported by this browser.");
-    setIsRequestingLocation(false);
-    return;
+    return; // Silently fail if geolocation not supported
   }
+  
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const { latitude, longitude } = position.coords;
       setLocation({ lat: latitude, lng: longitude });
-      setIsRequestingLocation(false);
     },
     (error) => {
-      let errorMessage = "Unable to retrieve your location.";
-      switch (error.code) {
-        case error.PERMISSION_DENIED:
-          errorMessage =
-            "Location permission denied. Please enable location access in your browser settings.";
-          break;
-        case error.POSITION_UNAVAILABLE:
-          errorMessage = "Location information is unavailable.";
-          break;
-        case error.TIMEOUT:
-          errorMessage = "Location request timed out.";
-          break;
-        default:
-          errorMessage = "An unknown error occurred.";
-          break;
-      }
-      setLocationError(errorMessage);
-      setIsRequestingLocation(false);
+     console.error("Error getting location:", error)
     },
     {
       enableHighAccuracy: true,
@@ -262,10 +238,12 @@ const requestLocation = () => {
   );
 };
 
-
-   useEffect(() => {
-  requestLocation();
+useEffect(() => {
+  requestLocationSilently();
 }, []);
+
+
+
   return (
     <AuthLayout
       title={showVerificationMessage ? "Registration Successful" : "Create an Account"}
@@ -411,7 +389,7 @@ const requestLocation = () => {
 <button
   type="submit"
   className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
-  disabled={!isFormValid || isLoading || !location}
+  disabled={!isFormValid || isLoading}
 >
   {isLoading ? "Registering..." : "Register"}
 </button>

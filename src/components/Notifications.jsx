@@ -1,46 +1,33 @@
 import {useRef,  useEffect, useState } from "react";
-import { io } from "socket.io-client";
 import NotificationIcon from "./NotificationIcon";
 import NotificationItem from "./NotificationItem";
-
-// Connect socket
-const socket = io("http://localhost:3000");
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null) 
 
-  useEffect(() => {
-    // Initial fetch of bookings
-    fetch("https://restaurant-be.workleisure.in/api", {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    })
-      .then(res => res.json())
-      .then(data => setNotifications(data.data || []));
- 
+  // Fetch notifications from API
+  // const fetchNotifications = async () => {
+  //   try {
+  //     const response = await fetch("https://restaurant-be.workleisure.in/api", {
+  //       headers: {
+  //         Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //       },
+  //     });
+  //     const data = await response.json();
+  //     setNotifications(data.data || []);
+  //   } catch (error) {
+  //     console.error("Error fetching notifications:", error);
+  //   }
+  // };
 
-      // console.log("Initial bookings", data.data);
-
-    // Listen for new booking created
-    socket.on("new-booking", ({ booking }) => {
-      console.log("Received new booking via socket:", booking);
-      setNotifications(prev => [booking, ...prev]);
-    });
-    // Listen for status changes
-    socket.on("booking-status-changed", ({ booking }) => {
-      setNotifications(prev =>
-        prev.map(n => n._id === booking._id ? booking : n)
-      );
-    });
-    // Cleanup listeners on unmount
-    return () => {
-      socket.off("new-booking");
-      socket.off("booking-status-changed");
-    };
-  }, []);
+  // useEffect(() => {
+  //   fetchNotifications();
+  //   const interval = setInterval(fetchNotifications, 30000);
+    
+  //   return () => clearInterval(interval);
+  // }, []);
 
 
   const toggleDropdown = () => setIsOpen(!isOpen);
@@ -54,8 +41,12 @@ const Notifications = () => {
       body: JSON.stringify({ status })
     })
       .then(res => res.json())
-      .then(data => console.log("Booking status updated:", data))
-      .catch(err => console.error("Error updating booking status:", err));
+      .then(data => {
+        // Status updated successfully
+      })
+      .catch(err => {
+       console.error("Error updating booking status:", err);
+      });
   };
   useEffect(()=>{
     const handleClickOutside = (event) =>{

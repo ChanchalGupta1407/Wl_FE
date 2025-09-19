@@ -55,6 +55,13 @@ const Audit = () => {
     if (fetchedResData?.data?.gst_certificate_url) {
       setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
       setUploadedGST(true);
+      if (fetchedResData.data.gst_certificate_filename) {
+        setGstFileName(fetchedResData.data.gst_certificate_filename);
+      } else {
+        const urlParts = fetchedResData.data.gst_certificate_url.split('/');
+        const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
+        setGstFileName(filename);
+      }
     }
   }, [fetchedResData]);
 
@@ -88,7 +95,6 @@ const Audit = () => {
               imageUrl: selectedAmenity.imageUrl || null,
             };
           } else {
-            console.log("No master data found for ID:", lookupId);
             return {
               id: lookupId,
               title: "Unknown Amenity",
@@ -100,8 +106,31 @@ const Audit = () => {
         }
       });
 
-
       setDisplayAmenities(displayData);
+      const existingUploads = {};
+      selectedAmenities.forEach((selectedAmenity) => {
+        const amenityId = selectedAmenity.amenity_id || selectedAmenity._id;
+        
+        if (selectedAmenity.imageUrl) {
+          existingUploads[amenityId] = {
+            url: selectedAmenity.imageUrl,
+            uploaded: true,
+            fileName: `amenity_${amenityId}.jpg`
+          };
+        } else {
+          const masterAmenity = masterDataAmenities?.data?.find(
+            (master) => master._id === amenityId
+          );
+          if (masterAmenity?.imageUrl) {
+            existingUploads[amenityId] = {
+              url: masterAmenity.imageUrl,
+              uploaded: true,
+              fileName: `amenity_${amenityId}.jpg`
+            };
+          }
+        }
+      });
+      setUploadedAmenities(existingUploads);
     }
   }, [selectedAmenities, masterDataAmenities]);
 
@@ -147,6 +176,31 @@ const Audit = () => {
         }
       });
       setDisplaySpaceTypes(displayData);
+      
+      const existingUploads = {};
+      selectedSpaceTypes.forEach((selectedSpaceType) => {
+        const spaceTypeId = selectedSpaceType.space_id || selectedSpaceType._id;
+        
+        if (selectedSpaceType.imageUrl) {
+          existingUploads[spaceTypeId] = {
+            url: selectedSpaceType.imageUrl,
+            uploaded: true,
+            fileName: `spacetype_${spaceTypeId}.jpg`
+          };
+        } else {
+          const masterSpaceType = masterDataSpace?.data?.find(
+            (master) => master._id === spaceTypeId
+          );
+          if (masterSpaceType?.imageUrl) {
+            existingUploads[spaceTypeId] = {
+              url: masterSpaceType.imageUrl,
+              uploaded: true,
+              fileName: `spacetype_${spaceTypeId}.jpg`
+            };
+          }
+        }
+      });
+      setUploadedSpaceTypes(existingUploads);
     }
   }, [selectedSpaceTypes, masterDataSpace]);
 
@@ -180,6 +234,7 @@ const Audit = () => {
     toast.error('Please upload only JPEG, JPG, or PNG images');
     return;
   }
+    const toastId = toast.loading("Uploading amenity image...");
 
     try {
       const response = await handleDocumentUpload(file, amenityId, "amenity");
@@ -192,10 +247,20 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
-      toast.success("Amenity image uploaded successfully!");
+      toast.update(toastId, {
+        render: "Amenity image uploaded successfully!",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000
+      });
     } catch (err) {
       console.error("Amenity upload error:", err);
-      toast.error("Failed to upload amenity image. Please try again.");
+      toast.update(toastId, {
+        render: "Failed to upload amenity image. Please try again.",
+        type: "error",
+        isLoading: false,
+        autoClose: 5000
+      });
     }
   };
 
@@ -206,9 +271,9 @@ const Audit = () => {
       
        if (!validImageTypes.includes(file.type)) {
         toast.error('Please upload only JPEG, JPG, or PNG images');
-    alert('Please upload only JPEG, JPG, or PNG images');
     return;
   }
+    const toastId = toast.loading("Uploading space type image...");
 
     try {
       const response = await handleDocumentUpload(file, spaceTypeId, "spaceType");
@@ -221,10 +286,20 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
-      toast.success("SpaceType image uploaded successfully!");
+      toast.update(toastId, {
+        render: "Space type image uploaded successfully!",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000
+      });
     } catch (err) {
       console.error("Space Type upload error:", err);
-      toast.error("Failed to upload space type image. Please try again.");
+      toast.update(toastId, {
+        render: "Failed to upload space type image. Please try again.",
+        type: "error",
+        isLoading: false,
+        autoClose: 5000
+      });
     }
   };
 
@@ -239,16 +314,27 @@ const Audit = () => {
     toast.error('Invalid file format. Please upload JPEG, JPG, PNG images or PDF/DOC/DOCX documents');
     return;
   }
+  const toastId = toast.loading("Uploading GST certificate...");
 
   try {
     const response = await handleDocumentUpload(file, resId, "gst", "gst_certificate");
     setUploadedGST(true);
     setGstFileName(response.fileName || file.name);
     setUploadedGstUrl(response.fileUrl);
-    toast.success("GST certificate uploaded successfully!");
+    toast.update(toastId, {
+      render: "GST certificate uploaded successfully!",
+      type: "success",
+      isLoading: false,
+      autoClose: 3000
+    });
   } catch (err) {
     console.error("GST upload error:", err);
-    toast.error("Failed to upload GST certificate. Please try again.");
+    toast.update(toastId, {
+      render: "Failed to upload GST certificate. Please try again.",
+      type: "error",
+      isLoading: false,
+      autoClose: 5000
+    });
   }
 };
 
@@ -259,30 +345,23 @@ const Audit = () => {
       amenity_details: displayAmenities.map((amenity) => ({
         name: amenity.title,
         id: amenity.id, 
-        image_url: uploadedAmenities[amenity.id]?.url || amenity.imageUrl,
+        image_url: uploadedAmenities[amenity.id]?.url || amenity.imageUrl || "", 
       })),
       space_details: displaySpaceTypes.map((spaceType) => ({
         name: spaceType.title,
         id: spaceType.id, 
-        image_url: uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl,
+        image_url: uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl || "", 
       })),
-      gst_number: gstNumber,
-      gst_certificate_url: uploadedGstUrl,
+      gst_details: {
+        gst_number: gstNumber || "",
+        gst_certificate: uploadedGstUrl || "", 
+      },
     };
     return requestBody;
   };
 
   // Submit for verification
   const handleSubmit = async () => {
-    if (!uploadedGST || !uploadedGstUrl) {
-      toast.error("GST certificate is required. Please upload your GST certificate before submitting.");
-      return;
-    }
-    if (!gstNumber || gstNumber.trim() === "") {
-      toast.error("GST number is required. Please enter your GST number before submitting.");
-      return;
-    }
-
     const requestBody = createRequestBody();
     try {
       const response = await getVerified(requestBody).unwrap();

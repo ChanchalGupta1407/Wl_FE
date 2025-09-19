@@ -228,7 +228,7 @@ const requestLocationSilently = () => {
       setLocation({ lat: latitude, lng: longitude });
     },
     (error) => {
-      console.log("Location access denied or failed:", error.message);
+     console.error("Error getting location:", error)
     },
     {
       enableHighAccuracy: true,

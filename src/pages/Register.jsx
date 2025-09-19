@@ -116,7 +116,7 @@ const Register = () => {
       status: formData.status,
       role: formData.role,
       contact_no: formData.contact_no,
-      location: location 
+      location: location || null 
     };
 
 
@@ -263,9 +263,7 @@ const requestLocation = () => {
 };
 
 
-   useEffect(() => {
-  requestLocation();
-}, []);
+
   return (
     <AuthLayout
       title={showVerificationMessage ? "Registration Successful" : "Create an Account"}
@@ -406,12 +404,46 @@ const requestLocation = () => {
                   autoComplete="off"
                 />
               </div>
+              {/* Location Access Section */}
+              <div className="bg-gray-50 p-4 rounded-lg border">
+                <div className="flex items-center justify-between mb-3">
+                  <label className="flex items-center gap-2 text-m font-bold">
+                    <FaMapMarkerAlt className="text-teal-600" /> Location Access
+                  </label>
+                  <span className="text-sm text-gray-600">(Optional)</span>
+                </div>
+                
+                {location ? (
+                  <div className="flex items-center gap-2 text-green-600">
+                    <FaMapMarkerAlt />
+                    <span className="text-sm">Location access granted</span>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-sm text-gray-600">
+                      Providing location access helps customers find your restaurant more easily.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={requestLocation}
+                      disabled={isRequestingLocation}
+                      className="flex items-center gap-2 px-4 py-2 bg-teal-100 text-teal-700 rounded-md hover:bg-teal-200 transition-colors disabled:opacity-50"
+                    >
+                      <FaMapMarkerAlt />
+                      {isRequestingLocation ? "Requesting..." : "Enable Location Access"}
+                    </button>
+                    {locationError && (
+                      <p className="text-red-500 text-sm">{locationError}</p>
+                    )}
+                  </div>
+                )}
+              </div>
             </>
           )}
 <button
   type="submit"
   className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
-  disabled={!isFormValid || isLoading || !location}
+  disabled={!isFormValid || isLoading}
 >
   {isLoading ? "Registering..." : "Register"}
 </button>

@@ -17,7 +17,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     >
       <Provider store={store}>
         <App />
-        <ToastContainer />
+        <ToastContainer/>
       </Provider>
     </ErrorBoundary>
   </React.StrictMode>

@@ -17,21 +17,21 @@ export const authApiSlice = createApi({
   endpoints: (builder) => ({
     login: builder.mutation({
       query: (credentials) => ({
-        url: 'auth/login',
+        url: 'login',
         method: 'POST',
         body: credentials,
       }),
     }),
     register: builder.mutation({
       query: (registrationData) => ({
-        url: 'auth/register',
+        url: 'register',
         method: 'POST',
         body: registrationData,
       }),
     }),
     logout: builder.mutation({
       query: () => ({
-        url: 'auth/logout',
+        url: 'logout',
         method: 'POST',
       }),
     }),

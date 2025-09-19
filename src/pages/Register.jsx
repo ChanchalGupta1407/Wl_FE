@@ -21,7 +21,7 @@ import { HiOutlineMail } from "react-icons/hi";
 import { LuContact } from "react-icons/lu";
 import { FiUser } from "react-icons/fi";
 import { MdOutlinePermIdentity } from "react-icons/md";
-import { FaEye, FaEyeSlash, FaMapMarkerAlt } from "react-icons/fa";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -36,8 +36,6 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [location, setLocation] = useState(null);
-  const [locationError, setLocationError] = useState("");
-  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -218,41 +216,19 @@ const Register = () => {
   }, []);
 
 
-const requestLocation = () => {
-  setIsRequestingLocation(true);
-  setLocationError("");
 
-
+const requestLocationSilently = () => {
   if (!navigator.geolocation) {
-    setLocationError("Geolocation is not supported by this browser.");
-    setIsRequestingLocation(false);
-    return;
+    return; // Silently fail if geolocation not supported
   }
+  
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const { latitude, longitude } = position.coords;
       setLocation({ lat: latitude, lng: longitude });
-      setIsRequestingLocation(false);
     },
     (error) => {
-      let errorMessage = "Unable to retrieve your location.";
-      switch (error.code) {
-        case error.PERMISSION_DENIED:
-          errorMessage =
-            "Location permission denied. Please enable location access in your browser settings.";
-          break;
-        case error.POSITION_UNAVAILABLE:
-          errorMessage = "Location information is unavailable.";
-          break;
-        case error.TIMEOUT:
-          errorMessage = "Location request timed out.";
-          break;
-        default:
-          errorMessage = "An unknown error occurred.";
-          break;
-      }
-      setLocationError(errorMessage);
-      setIsRequestingLocation(false);
+      console.log("Location access denied or failed:", error.message);
     },
     {
       enableHighAccuracy: true,
@@ -261,6 +237,10 @@ const requestLocation = () => {
     }
   );
 };
+
+useEffect(() => {
+  requestLocationSilently();
+}, []);
 
 
 
@@ -403,40 +383,6 @@ const requestLocation = () => {
                   required
                   autoComplete="off"
                 />
-              </div>
-              {/* Location Access Section */}
-              <div className="bg-gray-50 p-4 rounded-lg border">
-                <div className="flex items-center justify-between mb-3">
-                  <label className="flex items-center gap-2 text-m font-bold">
-                    <FaMapMarkerAlt className="text-teal-600" /> Location Access
-                  </label>
-                  <span className="text-sm text-gray-600">(Optional)</span>
-                </div>
-                
-                {location ? (
-                  <div className="flex items-center gap-2 text-green-600">
-                    <FaMapMarkerAlt />
-                    <span className="text-sm">Location access granted</span>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <p className="text-sm text-gray-600">
-                      Providing location access helps customers find your restaurant more easily.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={requestLocation}
-                      disabled={isRequestingLocation}
-                      className="flex items-center gap-2 px-4 py-2 bg-teal-100 text-teal-700 rounded-md hover:bg-teal-200 transition-colors disabled:opacity-50"
-                    >
-                      <FaMapMarkerAlt />
-                      {isRequestingLocation ? "Requesting..." : "Enable Location Access"}
-                    </button>
-                    {locationError && (
-                      <p className="text-red-500 text-sm">{locationError}</p>
-                    )}
-                  </div>
-                )}
               </div>
             </>
           )}

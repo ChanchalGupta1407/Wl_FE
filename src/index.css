@@ -49,3 +49,7 @@ body {
     transform: translateY(0px);
   }
 }
+
+.react-datepicker-popper {
+  z-index: 9999 !important;
+}

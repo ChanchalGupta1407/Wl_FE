@@ -11,8 +11,7 @@ const DataTable = ({
   filters,
   onApplyFilters,
   page = 1,
-  itemsPerPage = 10,
-  totalCount = 0,
+  totalPages = 1,
   onPageChange,
 }) => {
   return (
@@ -56,13 +55,17 @@ const DataTable = ({
                     }`}
                     onClick={() => onRowClick && onRowClick(row[keyField])}
                   >
-                    {columns.map((col, colIndex) => (
-                      <td key={colIndex} className="py-4 px-6">
-                        {col.render
-                          ? col.render(row[col.field], row)
-                          : row[col.field]}
-                      </td>
-                    ))}
+                    {columns.map((col, colIndex) => {
+                      const columnKey = col.key || col.field;
+                      return (
+                        <td key={colIndex} className="py-4 px-6">
+                          {col.render
+                            ? col.render(row[columnKey], row)
+                            : row[columnKey]}
+                        </td>
+                      );
+                    })}
+
                     {actions && (
                       <td className="py-4 px-6">
                         {actions.map((action, actionIndex) => (
@@ -89,8 +92,7 @@ const DataTable = ({
         {/* <TablePagination /> */}
         <TablePagination
           page={page}
-          totalCount={totalCount}
-          itemsPerPage={itemsPerPage}
+          totalPages={totalPages}
           onChange={onPageChange}
         />
       </div>

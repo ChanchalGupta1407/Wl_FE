@@ -55,7 +55,7 @@ const AmenitiesManagement = () => {
   useEffect(() => {
     const requiredAmenitiesData = fetchedResData?.data?.amenities || [];
     const statusMap = new Map(
-      requiredAmenitiesData.map((item) => [item.amenity_id, item.status])
+      requiredAmenitiesData.map((item) => [item.amenity, item.status])
     );
 
     const updatedData = masterData?.data?.map((amenity) => ({
@@ -110,7 +110,7 @@ const AmenitiesManagement = () => {
   const handleNextClick = async () => {
   const amenitiesToSave = updatedAmenities
     .filter((amenity) => amenity.selected)
-    .map((amenity) => ({ amenity_id: amenity._id }));
+    .map((amenity) => ({ amenity: amenity._id }));
 
   const body = { amenities: amenitiesToSave };
 

@@ -52,7 +52,7 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, item) => {
-    const key = name === "amenities" ? "amenity_id" : "space_id";
+    const key = name === "amenities" ? "amenity" : "spacetype";
 
     const exists = formData[name].some((el) => el[key] === item[key]);
 
@@ -394,11 +394,11 @@ const EntityRegistration = () => {
                       id={amenity._id}
                       value={amenity.title}
                       checked={formData.amenities.some(
-                        (el) => el.amenity_id === amenity._id
+                        (el) => el.amenity === amenity._id
                       )}
                       onChange={() =>
                         handleMultiSelectChange("amenities", {
-                          amenity_id: amenity._id,
+                          amenity: amenity._id,
                         })
                       }
                       className="mr-2 accent-teal-600"
@@ -420,11 +420,11 @@ const EntityRegistration = () => {
                       id={spacetype.title}
                       value={spacetype.title}
                       checked={formData.spacetypes.some(
-                        (el) => el.space_id === spacetype._id
+                        (el) => el.spacetype === spacetype._id
                       )}
                       onChange={() =>
                         handleMultiSelectChange("spacetypes", {
-                          space_id: spacetype._id,
+                          spacetype: spacetype._id,
                         })
                       }
                       className="mr-2 accent-teal-600"

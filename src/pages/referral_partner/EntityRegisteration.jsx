@@ -16,6 +16,7 @@ import {
 import {
   useGetSpaceMasterDataQuery,
 } from '../../services/EntityManager/spaceTypes/apiSpaceTypes';
+import { useUploadFileMutation } from '../../services/EntityManager/Upload/apiUpload';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ const EntityRegistration = () => {
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [addEntity] = useAddEntityMutation();
-
+  const [uploadFile] = useUploadFileMutation();
   const amenities = masterDataAmenities ? masterDataAmenities.data : [];
   const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
 
@@ -52,13 +53,17 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, item) => {
-    const key = name === "amenities" ? "amenity_id" : "space_id";
+    // For amenities, the ID field should be 'amenity' instead of 'amenity_id'
+    // For spacetypes, the ID field should be 'spacetype' instead of 'space_id'
+    const key = name === "amenities" ? "amenity" : "spacetype";
 
     const exists = formData[name].some((el) => el[key] === item[key]);
 
     const updatedValues = exists
       ? formData[name].filter((el) => el[key] !== item[key])
-      : [...formData[name], item];
+      : [
+          ...formData[name],item
+      ]
 
     setFormData({
       ...formData,
@@ -72,41 +77,27 @@ const EntityRegistration = () => {
     for (const file of files) {
       const previewUrl = URL.createObjectURL(file);
 
-      // Prepare form data for Cloudinary upload
-      const data = new FormData();
-      data.append("file", file);
-      data.append("upload_preset", "entity-images");
-      data.append("cloud_name", "drwwaz5g9");
-
       try {
-        // Upload file to Cloudinary
-        const response = await fetch(
-          "https://api.cloudinary.com/v1_1/drwwaz5g9/image/upload",
-          {
-            method: "POST",
-            body: data,
-          }
-        );
-        const result = await response.json();
-
-        if (response.ok) {
-          const cloudinaryUrl = result.secure_url;
-
+        const result = await uploadFile(file).unwrap();
+        
+        if (result && result.url) {
           // Update both previews and form data
-          setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl }]);
+          setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl: result.url }]);
           setFormData((prevData) => ({
             ...prevData,
-            Images: [...prevData.images, cloudinaryUrl],
+            images: [...(prevData.images || []), result.url],
           }));
         } else {
-          console.error("Cloudinary upload failed", result);
+          console.error("File upload failed");
+          toast.error("Failed to upload image. Please try again.");
         }
 
         if (fileInputRef.current) {
           fileInputRef.current.value = null; // Clear the file input field
         }
       } catch (error) {
-        console.error("Error uploading image to Cloudinary:", error);
+        console.error("Error uploading image:", error);
+        toast.error(error?.data?.message || "Error uploading image. Please try again.");
       }
     }
   };
@@ -144,11 +135,7 @@ const EntityRegistration = () => {
     }
     const response = await addEntity(formReqBody);
     if (response?.error?.status >= 400) {
-      toast.error("Failed to add product");
-      console.log(
-        "Some error occurred. Response from server: ",
-        JSON.stringify(response)
-      );
+      toast.error("Failed to add entity");
     } else {
       toast.success("Entity is successfully registered", {
         position: "bottom-center",
@@ -394,11 +381,12 @@ const EntityRegistration = () => {
                       id={amenity._id}
                       value={amenity.title}
                       checked={formData.amenities.some(
-                        (el) => el.amenity_id === amenity._id
+                        (el) => el.amenity === amenity._id
                       )}
                       onChange={() =>
                         handleMultiSelectChange("amenities", {
-                          amenity_id: amenity._id,
+                          amenity: amenity._id,
+                          title: amenity.title
                         })
                       }
                       className="mr-2 accent-teal-600"
@@ -420,11 +408,12 @@ const EntityRegistration = () => {
                       id={spacetype.title}
                       value={spacetype.title}
                       checked={formData.spacetypes.some(
-                        (el) => el.space_id === spacetype._id
+                        (el) => el.spacetype === spacetype._id
                       )}
                       onChange={() =>
                         handleMultiSelectChange("spacetypes", {
-                          space_id: spacetype._id,
+                          spacetype: spacetype._id,
+                          title: spacetype.title
                         })
                       }
                       className="mr-2 accent-teal-600"

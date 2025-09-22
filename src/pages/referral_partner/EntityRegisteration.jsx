@@ -53,8 +53,6 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, item) => {
-    // For amenities, the ID field should be 'amenity' instead of 'amenity_id'
-    // For spacetypes, the ID field should be 'spacetype' instead of 'space_id'
     const key = name === "amenities" ? "amenity" : "spacetype";
 
     const exists = formData[name].some((el) => el[key] === item[key]);
@@ -79,7 +77,6 @@ const EntityRegistration = () => {
 
       try {
         const result = await uploadFile(file).unwrap();
-        
         if (result && result.url) {
           // Update both previews and form data
           setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl: result.url }]);

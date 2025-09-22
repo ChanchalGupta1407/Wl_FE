@@ -5,67 +5,75 @@ import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useEntityGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiEntityAudit";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
-import { mockEntityAuditData } from "../../../../public/dummydata";
 
 function EntityAudits() {
-  const { data: entityData, isLoading } = useEntityGetAuditsQuery();
-  const entityAuditData =
-    entityData && entityData.data && entityData.data.length > 0
-      ? entityData.data
-      : mockEntityAuditData;
+  const [page, setPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [status, setStatus] = useState("");
+  const [search, setSearchValue] = useState("");
 
-    
+  const { data: entityData, isLoading } = useEntityGetAuditsQuery({
+    page,
+    limit: itemsPerPage,
+    fromDate,
+    toDate,
+    entity_name: search,
+    audit_status: status,
+  });
+
+  const entityAuditData = entityData?.data || [];
+  const totalCount = entityData?.pagination?.total || 0;
 
   const navigate = useNavigate();
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
-  const [status, setStatus] = useState(null);
-  const [search, setSearchValue] = useState("");
-  const [page, setPage] = useState(1);
-  const itemsPerPage = 10;
-
-  const paginatedData = entityAuditData.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
-  );
-  if (isLoading) return <Loading />;
 
   const columns = [
-    { label: "Entity Name", field: "name" },
-    { label: "Email", field: "email" },
-    { label: "Contact NO.", field: "contact_no" },
-    { label: "Location", field: "address" },
+    { label: "Entity Name", key: "name" },
+    { label: "Email", key: "email" },
+    { label: "Contact NO.", key: "contact_no" },
+    { label: "Location", key: "address" },
     {
       label: "Submission Date",
-      field: "Submitted_at",
+      key: "createdAt",
       render: (value) =>
-        new Intl.DateTimeFormat("en-US", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        }).format(new Date(value)),
+        value
+          ? new Intl.DateTimeFormat("en-US", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            }).format(new Date(value))
+          : "-",
     },
     {
-    label: "AI Audit Report Status",  
-    render: (value) => (
-      <span
-        className={`px-2 py-1 rounded-full text-sm font-semibold ${
-          value === "Accepted"
-            ? "bg-green-100 text-green-800"
-            : value === "Rejected"
-            ? "bg-red-100 text-red-800"
-            : "bg-gray-100 text-gray-800"
-        }`}
-      >
-        {value || "Pending"} 
-      </span>
-    ),
-  },
+      label: "AI Audit Report Status",
+      key: "audit_status",
+      render: (value) => {
+        let classes = "bg-gray-100 text-gray-800";
+
+        if (value === "Approved") {
+          classes = "bg-green-100 text-green-800";
+        } else if (value === "Rejected") {
+          classes = "bg-red-100 text-red-800";
+        } else if (value === "Pending") {
+          classes = "bg-yellow-100 text-yellow-800";
+        }
+
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-sm font-semibold ${classes}`}
+          >
+            {value || "Pending"}
+          </span>
+        );
+      },
+    },
   ];
 
   const statusOptions = [
-    { value: "Accepted", label: "Accepted" },
+    { value: "Approved", label: "Approved" },
     { value: "Rejected", label: "Rejected" },
+    { value: "Pending", label: "Pending" },
   ];
 
   const filters = [
@@ -99,32 +107,32 @@ function EntityAudits() {
   const actions = [
     {
       icon: <VisibilityIcon className="text-teal-600 hover:text-teal-800" />,
-      // onClick: (row) => navigate(`/admin/entityAudits/${row.id}`),
+      // onClick: (row) => navigate(`/admin/AuditDetail/${row._id}`),
       onClick: (row) => navigate(`/admin/AuditDetail`),
     },
   ];
 
-  const handleApply = () => {
-    // Add logic to fetch or filter data based on applied filters.
-  };
-
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Audit Management" />
-      <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
-        <DataTable
-          columns={columns}
-          data={paginatedData}
-          keyField="id"
-          actions={actions}
-          filters={filters}
-          onApplyFilters={handleApply}
-          page={page}
-          itemsPerPage={itemsPerPage}
-          totalCount={entityAuditData.length}
-          onPageChange={(newPage) => setPage(newPage)}
-        />
-      </div>
+
+      {isLoading ? (
+        <Loading />
+      ) : (
+        <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+          <DataTable
+            columns={columns}
+            data={entityAuditData}
+            keyField="_id"
+            actions={actions}
+            filters={filters}
+            page={page}
+            itemsPerPage={itemsPerPage}
+            totalCount={totalCount}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
     </div>
   );
 }

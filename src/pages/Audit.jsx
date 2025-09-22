@@ -79,7 +79,7 @@ const Audit = () => {
             imageUrl: selectedAmenity.imageUrl || null,
           };
         } else {
-          const lookupId = selectedAmenity.amenity_id || selectedAmenity._id;
+          const lookupId = selectedAmenity.amenity || selectedAmenity._id;
 
 
           const masterData = masterDataAmenities.data.find(
@@ -109,7 +109,7 @@ const Audit = () => {
       setDisplayAmenities(displayData);
       const existingUploads = {};
       selectedAmenities.forEach((selectedAmenity) => {
-        const amenityId = selectedAmenity.amenity_id || selectedAmenity._id;
+        const amenityId = selectedAmenity.amenity || selectedAmenity._id;
         
         if (selectedAmenity.imageUrl) {
           existingUploads[amenityId] = {
@@ -150,7 +150,7 @@ const Audit = () => {
           };
         } else {
 
-          const lookupId = selectedSpaceType.space_id || selectedSpaceType._id;
+          const lookupId = selectedSpaceType.spacetype || selectedSpaceType._id;
 
           const masterData = masterDataSpace.data.find(
             (master) => master._id === lookupId
@@ -179,7 +179,7 @@ const Audit = () => {
       
       const existingUploads = {};
       selectedSpaceTypes.forEach((selectedSpaceType) => {
-        const spaceTypeId = selectedSpaceType.space_id || selectedSpaceType._id;
+        const spaceTypeId = selectedSpaceType.spacetype || selectedSpaceType._id;
         
         if (selectedSpaceType.imageUrl) {
           existingUploads[spaceTypeId] = {

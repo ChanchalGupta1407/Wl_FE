@@ -1,22 +1,12 @@
-import React, {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useRef, useState } from "react";
 
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
-import {
-  useGetAmenityMasterDataQuery,
-} from '../../services/EntityManager/amenity/apiAmenity';
-import {
-  useAddEntityMutation,
-} from '../../services/EntityManager/Entity/apiEntity';
-import {
-  useGetSpaceMasterDataQuery,
-} from '../../services/EntityManager/spaceTypes/apiSpaceTypes';
-import { useUploadFileMutation } from '../../services/EntityManager/Upload/apiUpload';
+import { useGetAmenityMasterDataQuery } from "../../services/EntityManager/amenity/apiAmenity";
+import { useAddEntityMutation } from "../../services/EntityManager/Entity/apiEntity";
+import { useGetSpaceMasterDataQuery } from "../../services/EntityManager/spaceTypes/apiSpaceTypes";
+import { useUploadFileMutation } from "../../services/EntityManager/Upload/apiUpload";
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -59,9 +49,7 @@ const EntityRegistration = () => {
 
     const updatedValues = exists
       ? formData[name].filter((el) => el[key] !== item[key])
-      : [
-          ...formData[name],item
-      ]
+      : [...formData[name], item];
 
     setFormData({
       ...formData,
@@ -79,7 +67,10 @@ const EntityRegistration = () => {
         const result = await uploadFile(file).unwrap();
         if (result && result.url) {
           // Update both previews and form data
-          setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl: result.url }]);
+          setImagePreviews((prev) => [
+            ...prev,
+            { previewUrl, cloudinaryUrl: result.url },
+          ]);
           setFormData((prevData) => ({
             ...prevData,
             images: [...(prevData.images || []), result.url],
@@ -94,7 +85,9 @@ const EntityRegistration = () => {
         }
       } catch (error) {
         console.error("Error uploading image:", error);
-        toast.error(error?.data?.message || "Error uploading image. Please try again.");
+        toast.error(
+          error?.data?.message || "Error uploading image. Please try again."
+        );
       }
     }
   };
@@ -383,7 +376,7 @@ const EntityRegistration = () => {
                       onChange={() =>
                         handleMultiSelectChange("amenities", {
                           amenity: amenity._id,
-                          title: amenity.title
+                          title: amenity.title,
                         })
                       }
                       className="mr-2 accent-teal-600"
@@ -410,7 +403,7 @@ const EntityRegistration = () => {
                       onChange={() =>
                         handleMultiSelectChange("spacetypes", {
                           spacetype: spacetype._id,
-                          title: spacetype.title
+                          title: spacetype.title,
                         })
                       }
                       className="mr-2 accent-teal-600"

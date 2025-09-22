@@ -46,7 +46,7 @@ const SpaceTypeManagement = () => {
   useEffect(() => {
     const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
     const statusMap = new Map(
-      requiredSpaceTypesData.map((item) => [item.space_id, item.status])
+      requiredSpaceTypesData.map((item) => [item.spacetype, item.status])
     );
 
     const updatedData = masterData?.data?.map((spaceType) => ({
@@ -76,7 +76,7 @@ const SpaceTypeManagement = () => {
     const spaceTypesToSave = updatedSpaceTypes
       .filter((spaceType) => spaceType.selected)
       .map((spaceType) => ({
-        space_id: spaceType._id,
+        spacetype: spaceType._id,
       }));
 
     const body = { spacetypes: spaceTypesToSave };

@@ -67,11 +67,11 @@ function AdminPortalDashboard() {
   const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [bookingData, setBookingData] = useState([]);
   const {
-    active_entitys,
-    deactive_entitys,
+    active_entity,
+    deactive_entity,
     total_customers_visited,
     total_bookings,
-    total_entitys_onboarded,
+    total_entity_onboarded,
     total_visitors_today,
   } = dashboardData;
 
@@ -91,19 +91,19 @@ function AdminPortalDashboard() {
     },
     {
       icon: <FaUtensils className="h-5 w-5 text-[#0ea5e9]" />,
-      value: total_entitys_onboarded,
+      value: total_entity_onboarded,
       label: "Total Entities Onboarded",
       accentColor: "bg-[#0ea5e9]",
     },
     {
       icon: <FaClipboardList className="h-5 w-5 text-[#8b5cf6]" />,
-      value: active_entitys,
+      value: active_entity,
       label: "Active Entities",
       accentColor: "bg-[#8b5cf6]",
     },
     {
       icon: <FaClipboardList className="h-5 w-5 text-[#ec4899]" />,
-      value: deactive_entitys,
+      value: deactive_entity,
       label: "Deactive Entities",
       accentColor: "bg-[#ec4899]",
     },

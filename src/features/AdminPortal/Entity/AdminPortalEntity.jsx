@@ -38,11 +38,11 @@ function AdminPortalEntity() {
     { label: "Location", field: "address" },
     {
       label: "Status",
-      field: "status",
+      field: "audit_status",
       render: (status) => (
         <span
           className={`font-bold ${
-            status === "Open" ? "text-green-600" : "text-red-600"
+            status === "Approved" ? "text-green-600" : "text-red-600"
           }`}
         >
           {status}
@@ -66,8 +66,10 @@ function AdminPortalEntity() {
   ];
 
   const statusOptions = [
-    { value: "Open", label: "Open" },
-    { value: "Closed", label: "Closed" },
+    { value: "Approved", label: "Approved" },
+    { value: "Rejected", label: "Rejected" },
+    { value: "Pending", label: "Pending" },
+
   ];
 
   const filters = [

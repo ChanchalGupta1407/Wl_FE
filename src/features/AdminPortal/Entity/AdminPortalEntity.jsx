@@ -29,7 +29,6 @@ function AdminPortalEntity() {
   const entityStatusData = entityData?.data || [];
   const totalCount = entityData?.pagination?.total || 0;
 
-
   if (isLoading) return <Loading />;
 
   const columns = [
@@ -99,10 +98,6 @@ function AdminPortalEntity() {
     },
   ];
 
-  const handleApply = () => {
-    setPage(1);
-  };
-
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Entity Management" />
@@ -112,7 +107,6 @@ function AdminPortalEntity() {
           data={entityStatusData}
           keyField="id"
           filters={filters}
-          onApplyFilters={handleApply}
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={totalCount}

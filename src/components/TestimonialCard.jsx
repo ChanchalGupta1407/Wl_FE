@@ -1,6 +1,6 @@
-import React from "react";
-import { FaQuoteRight } from "react-icons/fa";
-import { FiMapPin } from "react-icons/fi";
+import React from 'react';
+import { FaQuoteRight } from 'react-icons/fa';
+import { FiMapPin } from 'react-icons/fi';
 
 const TestimonialCard = ({ image, name, promocode, location }) => {
   return (
@@ -12,9 +12,7 @@ const TestimonialCard = ({ image, name, promocode, location }) => {
         </div>
       </div>
       <div className="p-6">
-        <h3 className="text-base md:text-lg font-bold mb-3 text-teal-800 xl:text-nowrap">
-          {name}
-        </h3>
+        <h3 className="text-base md:text-lg font-bold mb-3 text-teal-800 xl:text-nowrap">{name}</h3>
         {/* <p className="text-gray-600 mb-4 italic">"{review}"</p> */}
         <p className=" text-teal-800 mb-4 shadow-sm text-base">{promocode}</p>
 

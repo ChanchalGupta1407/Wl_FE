@@ -1,14 +1,13 @@
-import { useState } from "react";
-import { Dropdown } from "primereact/dropdown";
-import { tableBookings } from "../../../../public/dummydata";
-import "primereact/resources/themes/saga-blue/theme.css"; // or any other theme
-import "primereact/resources/primereact.min.css";
-import { useGetTablesForEntityQuery } from "../../../services/EntityManager/Tables/apiTables";
+import { useState } from 'react';
+import { Dropdown } from 'primereact/dropdown';
+import { tableBookings } from '../../../../public/dummydata';
+import 'primereact/resources/themes/saga-blue/theme.css'; // or any other theme
+import 'primereact/resources/primereact.min.css';
+import { useGetTablesForEntityQuery } from '@/services/entityManagerApi';
 
 const TableDropDown = ({ selectedTable, handleSelectedTable }) => {
   const { data: seatMapData } = useGetTablesForEntityQuery();
   const totalTables = seatMapData && seatMapData.data ? seatMapData.data : [];
-
 
   // totalTables.push({table_no: });
 

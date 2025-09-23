@@ -81,9 +81,9 @@
 
 // export default Mission;
 
-import React, { useEffect } from "react";
-import { AiFillCheckCircle } from "react-icons/ai";
-import { LuTarget } from "react-icons/lu";
+import React, { useEffect } from 'react';
+import { AiFillCheckCircle } from 'react-icons/ai';
+import { LuTarget } from 'react-icons/lu';
 
 const Mission = () => {
   useEffect(() => {
@@ -91,15 +91,15 @@ const Mission = () => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("animate-fade-in");
+            entry.target.classList.add('animate-fade-in');
             entry.target.style.opacity = 1;
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
-    const hiddenElements = document.querySelectorAll(".mission-fade");
+    const hiddenElements = document.querySelectorAll('.mission-fade');
     hiddenElements.forEach((el) => {
       el.style.opacity = 0;
       observer.observe(el);
@@ -129,9 +129,9 @@ const Mission = () => {
             </h2>
             <div className="w-24 h-1 bg-teal-400 mb-8"></div>
             <p className="text-base md:text-lg lg:text-xl text-teal-100 mb-8">
-              To create a network of inspiring workspaces that empower
-              professionals to work efficiently while enhancing their wellbeing
-              through thoughtful amenities and community connections.
+              To create a network of inspiring workspaces that empower professionals to work
+              efficiently while enhancing their wellbeing through thoughtful amenities and community
+              connections.
             </p>
             {/* <button className="bg-white hover:bg-teal-50 text-teal-700 font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg">
               Learn More
@@ -146,37 +146,35 @@ const Mission = () => {
                 Empowerment
               </h3>
               <p className="text-teal-100">
-                We empower businesses and professionals by providing inspiring
-                spaces that foster creativity, productivity and connection,
-                helping them achieve their goals.
+                We empower businesses and professionals by providing inspiring spaces that foster
+                creativity, productivity and connection, helping them achieve their goals.
               </p>
             </div>
 
             <div
               className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade"
-              style={{ transitionDelay: "100ms" }}
+              style={{ transitionDelay: '100ms' }}
             >
               <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
                 <AiFillCheckCircle className="mr-2 text-teal-300" /> Connection
               </h3>
               <p className="text-teal-100">
-                We build meaningful relationships between venues, professionals,
-                and communities, creating an ecosystem where everyone benefits
-                from shared resources and knowledge.
+                We build meaningful relationships between venues, professionals, and communities,
+                creating an ecosystem where everyone benefits from shared resources and knowledge.
               </p>
             </div>
 
             <div
               className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade"
-              style={{ transitionDelay: "200ms" }}
+              style={{ transitionDelay: '200ms' }}
             >
               <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
                 <AiFillCheckCircle className="mr-2 text-teal-300" /> Innovation
               </h3>
               <p className="text-teal-100">
-                We continuously innovate to provide cutting-edge solutions that
-                meet the evolving needs of remote workers and venue owners,
-                staying ahead in the dynamic workspace industry.
+                We continuously innovate to provide cutting-edge solutions that meet the evolving
+                needs of remote workers and venue owners, staying ahead in the dynamic workspace
+                industry.
               </p>
             </div>
           </div>

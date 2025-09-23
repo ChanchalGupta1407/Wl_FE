@@ -11,11 +11,11 @@ const DonutChart = ({
   primaryColor = '#059669',
   secondaryColor = '#dcfce7',
   icon,
-  valueUnit = ''
+  valueUnit = '',
 }) => {
   const data = [
     { name: primaryLabel, value: primaryPercentage, color: primaryColor },
-    { name: secondaryLabel, value: secondaryPercentage, color: secondaryColor }
+    { name: secondaryLabel, value: secondaryPercentage, color: secondaryColor },
   ];
 
   return (
@@ -55,23 +55,40 @@ const DonutChart = ({
               {value}
               {valueUnit}
             </div>
-            {currency && <div className="text-xs text-gray-500 mt-1 flex items-center">
-              <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>}
+            {currency && (
+              <div className="text-xs text-gray-500 mt-1 flex items-center">
+                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       <div className="flex items-center justify-center space-x-6 mt-4">
         <div className="flex items-center">
-          <div className={`w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: primaryColor }}></div>
-          <span className="text-sm text-gray-600">{primaryLabel} {primaryPercentage}%</span>
+          <div
+            className={`w-3 h-3 rounded-full mr-2`}
+            style={{ backgroundColor: primaryColor }}
+          ></div>
+          <span className="text-sm text-gray-600">
+            {primaryLabel} {primaryPercentage}%
+          </span>
         </div>
         <div className="flex items-center">
-          <div className={`w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: secondaryColor }}></div>
-          <span className="text-sm text-gray-600">{secondaryLabel} {secondaryPercentage}%</span>
+          <div
+            className={`w-3 h-3 rounded-full mr-2`}
+            style={{ backgroundColor: secondaryColor }}
+          ></div>
+          <span className="text-sm text-gray-600">
+            {secondaryLabel} {secondaryPercentage}%
+          </span>
         </div>
       </div>
     </div>

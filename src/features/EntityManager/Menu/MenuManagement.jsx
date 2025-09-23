@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
-import axios from "../../../axiosConfig";
-import { IoEyeOutline } from "react-icons/io5";
+import React, { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import axios from '../../../axiosConfig';
+import { IoEyeOutline } from 'react-icons/io5';
 
 const MenuManagement = () => {
   const [items, setItems] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const { open } = useOutletContext();
 
   const getItems = () => {
     axios
-      .get("entity/getMenuItem")
+      .get('entity/getMenuItem')
       .then((response) => {
         setItems(response.data.data);
       })
@@ -28,24 +28,22 @@ const MenuManagement = () => {
   };
 
   const filteredItems = items.filter((item) =>
-    item.itemTitle.toLowerCase().includes(searchQuery.toLowerCase())
+    item.itemTitle.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
     <div className="w-full min-h-screen">
       <div className="sticky top-0 z-20 bg-white shadow-xl  border-b-2 border-t-2 border-r-2 border-gray-400">
-        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">
-          Menu Management
-        </h2>
+        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">Menu Management</h2>
         <div
           className={`flex justify-end item-center  ${
-            open ? "px-[4.1vw]" : "pl-[1.2vw] pr-[2.3vw]"
+            open ? 'px-[4.1vw]' : 'pl-[1.2vw] pr-[2.3vw]'
           } `}
         ></div>
       </div>
       <div
         className={`w-full h-auto  flex flex-wrap  transition-all duration-300 ease-in-out ${
-          open ? "gap-7 px-[3.7vw]" : "gap-[0.9vw] px-[1.1vw]"
+          open ? 'gap-7 px-[3.7vw]' : 'gap-[0.9vw] px-[1.1vw]'
         } pt-7 pb-4 bg-white border-r-2 border-gray-400`}
       >
         {filteredItems.map((p, index) => (
@@ -66,9 +64,7 @@ const MenuManagement = () => {
                   {p.itemTitle}
                 </h1>
                 <h1 className="font-bold tracking-tight leading-5 text-green-700 mb-2">
-                  <span className="font-semibold tracking-tight leading-5 text-black">
-                    Price:
-                  </span>{" "}
+                  <span className="font-semibold tracking-tight leading-5 text-black">Price:</span>{' '}
                   ${p.price}
                 </h1>
               </div>

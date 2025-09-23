@@ -1,6 +1,6 @@
-import { Typography } from "@mui/material";
-import React from "react";
-import StarRating from "../Feedback/StarRating"; // Import the StarRating component
+import { Typography } from '@mui/material';
+import React from 'react';
+import StarRating from '../Feedback/StarRating'; // Import the StarRating component
 
 const Feedbackcard = ({ photo, name, rating, bookingId, suggestions }) => {
   return (
@@ -16,9 +16,7 @@ const Feedbackcard = ({ photo, name, rating, bookingId, suggestions }) => {
       </div>
 
       <div className="background text-base border-t-2 rounded-t-2xl p-1 border-gray-300 text-white  h-auto mt-3">
-        <Typography sx={{ padding: "3px", marginLeft: "10px" }}>
-          Booking Id: {bookingId}
-        </Typography>
+        <Typography sx={{ padding: '3px', marginLeft: '10px' }}>Booking Id: {bookingId}</Typography>
       </div>
     </div>
   );

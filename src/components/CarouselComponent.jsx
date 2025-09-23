@@ -1,138 +1,140 @@
-import React, { useState, useCallback, useEffect, useContext, forwardRef, createContext } from "react"
-import useEmblaCarousel from "embla-carousel-react"
-import { IoArrowBackOutline } from "react-icons/io5";
-import { IoArrowForward } from "react-icons/io5";
-import { cn } from "@/lib/utils"
+import React, {
+  useState,
+  useCallback,
+  useEffect,
+  useContext,
+  forwardRef,
+  createContext,
+} from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
+import { IoArrowBackOutline } from 'react-icons/io5';
+import { IoArrowForward } from 'react-icons/io5';
+import { cn } from '@/lib/utils';
 
-const CarouselContext = createContext(null)
+const CarouselContext = createContext(null);
 
 function useCarousel() {
-  const context = useContext(CarouselContext)
+  const context = useContext(CarouselContext);
 
   if (!context) {
-    throw new Error("useCarousel must be used within a <Carousel />")
+    throw new Error('useCarousel must be used within a <Carousel />');
   }
 
-  return context
+  return context;
 }
 
-const Carousel = forwardRef(({
-  orientation = "horizontal",
-  opts,
-  setApi,
-  plugins,
-  className,
-  children,
-  ...props
-}, ref) => {
-  const [carouselRef, api] = useEmblaCarousel(
-    {
-      ...opts,
-      axis: orientation === "horizontal" ? "x" : "y",
-    },
-    plugins
-  )
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(false)
+const Carousel = forwardRef(
+  ({ orientation = 'horizontal', opts, setApi, plugins, className, children, ...props }, ref) => {
+    const [carouselRef, api] = useEmblaCarousel(
+      {
+        ...opts,
+        axis: orientation === 'horizontal' ? 'x' : 'y',
+      },
+      plugins,
+    );
+    const [canScrollPrev, setCanScrollPrev] = useState(false);
+    const [canScrollNext, setCanScrollNext] = useState(false);
 
-  const onSelect = useCallback((api) => {
-    if (!api) {
-      return
-    }
+    const onSelect = useCallback((api) => {
+      if (!api) {
+        return;
+      }
 
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-  }, [])
+      setCanScrollPrev(api.canScrollPrev());
+      setCanScrollNext(api.canScrollNext());
+    }, []);
 
-  const scrollPrev = useCallback(() => {
-    api?.scrollPrev()
-  }, [api])
+    const scrollPrev = useCallback(() => {
+      api?.scrollPrev();
+    }, [api]);
 
-  const scrollNext = useCallback(() => {
-    api?.scrollNext()
-  }, [api])
+    const scrollNext = useCallback(() => {
+      api?.scrollNext();
+    }, [api]);
 
-  const handleKeyDown = useCallback((event) => {
-    if (event.key === "IoArrowBackOutline") {
-      event.preventDefault()
-      scrollPrev()
-    } else if (event.key === "IoArrowForward") {
-      event.preventDefault()
-      scrollNext()
-    }
-  }, [scrollPrev, scrollNext])
+    const handleKeyDown = useCallback(
+      (event) => {
+        if (event.key === 'IoArrowBackOutline') {
+          event.preventDefault();
+          scrollPrev();
+        } else if (event.key === 'IoArrowForward') {
+          event.preventDefault();
+          scrollNext();
+        }
+      },
+      [scrollPrev, scrollNext],
+    );
 
-  useEffect(() => {
-    if (!api || !setApi) {
-      return
-    }
+    useEffect(() => {
+      if (!api || !setApi) {
+        return;
+      }
 
-    setApi(api)
-  }, [api, setApi])
+      setApi(api);
+    }, [api, setApi]);
 
-  useEffect(() => {
-    if (!api) {
-      return
-    }
+    useEffect(() => {
+      if (!api) {
+        return;
+      }
 
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
+      onSelect(api);
+      api.on('reInit', onSelect);
+      api.on('select', onSelect);
 
-    return () => {
-      api?.off("select", onSelect)
-    }
-  }, [api, onSelect])
+      return () => {
+        api?.off('select', onSelect);
+      };
+    }, [api, onSelect]);
 
-  return (
-    <CarouselContext.Provider value={{
-      carouselRef,
-      api,
-      opts,
-      orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
-      scrollPrev,
-      scrollNext,
-      canScrollPrev,
-      canScrollNext,
-    }}>
-      <div
-        ref={ref}
-        onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
-        role="region"
-        aria-roledescription="carousel"
-        {...props}
+    return (
+      <CarouselContext.Provider
+        value={{
+          carouselRef,
+          api,
+          opts,
+          orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
+          scrollPrev,
+          scrollNext,
+          canScrollPrev,
+          canScrollNext,
+        }}
       >
-        {children}
-      </div>
-    </CarouselContext.Provider>
-  )
-})
+        <div
+          ref={ref}
+          onKeyDownCapture={handleKeyDown}
+          className={cn('relative', className)}
+          role="region"
+          aria-roledescription="carousel"
+          {...props}
+        >
+          {children}
+        </div>
+      </CarouselContext.Provider>
+    );
+  },
+);
 
-Carousel.displayName = "Carousel"
+Carousel.displayName = 'Carousel';
 
 const CarouselContent = forwardRef(({ className, ...props }, ref) => {
-  const { carouselRef, orientation } = useCarousel()
+  const { carouselRef, orientation } = useCarousel();
 
   return (
     <div ref={carouselRef} className="overflow-hidden">
       <div
         ref={ref}
-        className={cn(
-          "flex",
-          orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          className
-        )}
+        className={cn('flex', orientation === 'horizontal' ? '-ml-4' : '-mt-4 flex-col', className)}
         {...props}
       />
     </div>
-  )
-})
+  );
+});
 
-CarouselContent.displayName = "CarouselContent"
+CarouselContent.displayName = 'CarouselContent';
 
 const CarouselItem = forwardRef(({ className, ...props }, ref) => {
-  const { orientation } = useCarousel()
+  const { orientation } = useCarousel();
 
   return (
     <div
@@ -140,71 +142,73 @@ const CarouselItem = forwardRef(({ className, ...props }, ref) => {
       role="group"
       aria-roledescription="slide"
       className={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
-        className
+        'min-w-0 shrink-0 grow-0 basis-full',
+        orientation === 'horizontal' ? 'pl-4' : 'pt-4',
+        className,
       )}
       {...props}
     />
-  )
-})
+  );
+});
 
-CarouselItem.displayName = "CarouselItem"
+CarouselItem.displayName = 'CarouselItem';
 
-const CarouselPrevious = forwardRef(({ className, variant = "outline", size = "icon", ...props }, ref) => {
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+const CarouselPrevious = forwardRef(
+  ({ className, variant = 'outline', size = 'icon', ...props }, ref) => {
+    const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
-  return (
-    <div
-      ref={ref}
-      variant={variant}
-      size={size}
-      className={cn(
-        "absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap",
-        orientation === "horizontal" ? "-left-12 top-1/2 -translate-y-1/2" : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
-      )}
-      disabled={!canScrollPrev}
-      onClick={scrollPrev}
-      {...props}
-    >
-      <IoArrowBackOutline className="h-4 w-4" />
-      <span className="sr-only">Previous slide</span>
-    </div>
-  )
-})
+    return (
+      <div
+        ref={ref}
+        variant={variant}
+        size={size}
+        className={cn(
+          'absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap',
+          orientation === 'horizontal'
+            ? '-left-12 top-1/2 -translate-y-1/2'
+            : '-top-12 left-1/2 -translate-x-1/2 rotate-90',
+          className,
+        )}
+        disabled={!canScrollPrev}
+        onClick={scrollPrev}
+        {...props}
+      >
+        <IoArrowBackOutline className="h-4 w-4" />
+        <span className="sr-only">Previous slide</span>
+      </div>
+    );
+  },
+);
 
-CarouselPrevious.displayName = "CarouselPrevious"
+CarouselPrevious.displayName = 'CarouselPrevious';
 
-const CarouselNext = forwardRef(({ className, variant = "outline", size = "icon", ...props }, ref) => {
-  const { orientation, scrollNext, canScrollNext } = useCarousel()
+const CarouselNext = forwardRef(
+  ({ className, variant = 'outline', size = 'icon', ...props }, ref) => {
+    const { orientation, scrollNext, canScrollNext } = useCarousel();
 
-  return (
-    <div
-      ref={ref}
-      variant={variant}
-      size={size}
-      className={cn(
-        "absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap",
-        orientation === "horizontal" ? "-right-12 top-1/2 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
-      )}
-      disabled={!canScrollNext}
-      onClick={scrollNext}
-      {...props}
-    >
-      <IoArrowForward className="h-4 w-4" />
-      <span className="sr-only">Next slide</span>
-    </div>
-  )
-})
+    return (
+      <div
+        ref={ref}
+        variant={variant}
+        size={size}
+        className={cn(
+          'absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap',
+          orientation === 'horizontal'
+            ? '-right-12 top-1/2 -translate-y-1/2'
+            : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',
+          className,
+        )}
+        disabled={!canScrollNext}
+        onClick={scrollNext}
+        {...props}
+      >
+        <IoArrowForward className="h-4 w-4" />
+        <span className="sr-only">Next slide</span>
+      </div>
+    );
+  },
+);
 
-CarouselNext.displayName = "CarouselNext"
+CarouselNext.displayName = 'CarouselNext';
 
-export {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext
-}
+export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext };

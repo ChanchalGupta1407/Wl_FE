@@ -1,12 +1,12 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createSlice } from '@reduxjs/toolkit';
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 const initialState = {
   users: [],
-  searchValue: "",
+  searchValue: '',
 };
 const userSlice = createSlice({
-  name: "user",
+  name: 'user',
   initialState,
   reducers: {},
 });
@@ -14,8 +14,8 @@ const userSlice = createSlice({
 export default userSlice.reducer;
 
 export const usersApi = createApi({
-  reducerPath: "users",
-  baseQuery: fetchBaseQuery({ baseUrl: "https://dummyjson.com" }),
+  reducerPath: 'users',
+  baseQuery: fetchBaseQuery({ baseUrl: 'https://dummyjson.com' }),
   endpoints: (builder) => ({
     getUsers: builder.query({
       query: ({ limit = 10, skip = 0 }) => `users?limit=${limit}&skip=${skip}`,

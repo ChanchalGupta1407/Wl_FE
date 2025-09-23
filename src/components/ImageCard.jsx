@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { IoMdClose } from "react-icons/io";
+import { IoMdClose } from 'react-icons/io';
 
 const Card = styled.div`
   position: relative;

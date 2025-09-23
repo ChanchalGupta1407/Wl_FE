@@ -1,38 +1,38 @@
-import React from "react";
+import React from 'react';
 
 const Partners = () => {
   const features = [
     {
-      title: "Parking",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/parking-area.png",
+      title: 'Parking',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/parking-area.png',
     },
     {
-      title: "High Speed Wi-Fi",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/wifi.png",
+      title: 'High Speed Wi-Fi',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/wifi.png',
     },
     {
-      title: "Charging Plugs",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/power-plug.png",
+      title: 'Charging Plugs',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/power-plug.png',
     },
     {
-      title: "Meeting Rooms",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/meeting.png",
+      title: 'Meeting Rooms',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/meeting.png',
     },
     {
-      title: "24/7 Access",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/24-7.png",
+      title: '24/7 Access',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/24-7.png',
     },
     {
-      title: "Wheel Chair Accessibility",
-      icon: "https://workleisure-erestaurant-fe.s3.ap-south-1.amazonaws.com/patient.png",
+      title: 'Wheel Chair Accessibility',
+      icon: 'https://workleisure-erestaurant-fe.s3.ap-south-1.amazonaws.com/patient.png',
     },
     {
-      title: "Restrooms",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/restroom.png",
+      title: 'Restrooms',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/restroom.png',
     },
     {
-      title: "Mineral Water",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/water.png",
+      title: 'Mineral Water',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/water.png',
     },
   ];
 
@@ -53,14 +53,8 @@ const Partners = () => {
               key={index}
               className="flex flex-col items-center justify-center p-6 m-2 border border-gray-200 hover:shadow-lg transition-all duration-300"
             >
-              <img
-                src={feature.icon}
-                alt={feature.title}
-                className="w-12 h-12 mb-4"
-              />
-              <p className="text-sm md:text-base font-semibold text-gray-700">
-                {feature.title}
-              </p>
+              <img src={feature.icon} alt={feature.title} className="w-12 h-12 mb-4" />
+              <p className="text-sm md:text-base font-semibold text-gray-700">{feature.title}</p>
             </div>
           ))}
         </div>

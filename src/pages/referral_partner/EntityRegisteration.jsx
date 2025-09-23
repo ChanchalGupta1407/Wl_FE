@@ -1,29 +1,28 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from 'react';
 
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
-import { useGetAmenityMasterDataQuery } from "../../services/EntityManager/amenity/apiAmenity";
-import { useAddEntityMutation } from "../../services/EntityManager/Entity/apiEntity";
-import { useGetSpaceMasterDataQuery } from "../../services/EntityManager/spaceTypes/apiSpaceTypes";
-import { useUploadFileMutation } from "../../services/EntityManager/Upload/apiUpload";
+import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
+import { useAddEntityMutation } from '../../services/entityManagerApi';
+import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: "",
-    name: "",
-    address: "",
+    email: '',
+    name: '',
+    address: '',
     images: [],
-    opening_time: "",
-    closing_time: "",
-    status: "Closed",
+    opening_time: '',
+    closing_time: '',
+    status: 'Closed',
     amenities: [],
     spacetypes: [],
-    emailError: "",
+    emailError: '',
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
-  const [formError, setFormError] = useState(""); // Validation error
+  const [formError, setFormError] = useState(''); // Validation error
 
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
@@ -43,7 +42,7 @@ const EntityRegistration = () => {
   };
 
   const handleMultiSelectChange = (name, item) => {
-    const key = name === "amenities" ? "amenity" : "spacetype";
+    const key = name === 'amenities' ? 'amenity' : 'spacetype';
 
     const exists = formData[name].some((el) => el[key] === item[key]);
 
@@ -67,27 +66,22 @@ const EntityRegistration = () => {
         const result = await uploadFile(file).unwrap();
         if (result && result.url) {
           // Update both previews and form data
-          setImagePreviews((prev) => [
-            ...prev,
-            { previewUrl, cloudinaryUrl: result.url },
-          ]);
+          setImagePreviews((prev) => [...prev, { previewUrl, cloudinaryUrl: result.url }]);
           setFormData((prevData) => ({
             ...prevData,
             images: [...(prevData.images || []), result.url],
           }));
         } else {
-          console.error("File upload failed");
-          toast.error("Failed to upload image. Please try again.");
+          console.error('File upload failed');
+          toast.error('Failed to upload image. Please try again.');
         }
 
         if (fileInputRef.current) {
           fileInputRef.current.value = null; // Clear the file input field
         }
       } catch (error) {
-        console.error("Error uploading image:", error);
-        toast.error(
-          error?.data?.message || "Error uploading image. Please try again."
-        );
+        console.error('Error uploading image:', error);
+        toast.error(error?.data?.message || 'Error uploading image. Please try again.');
       }
     }
   };
@@ -100,9 +94,7 @@ const EntityRegistration = () => {
     }));
 
     // Remove the corresponding preview from image previews
-    setImagePreviews((prev) =>
-      prev.filter((item) => item.cloudinaryUrl !== cloudinaryUrl)
-    );
+    setImagePreviews((prev) => prev.filter((item) => item.cloudinaryUrl !== cloudinaryUrl));
 
     if (fileInputRef.current) {
       fileInputRef.current.value = null; // Clear the file input field
@@ -111,10 +103,10 @@ const EntityRegistration = () => {
 
   const validateForm = () => {
     if (!formData.email || !formData.name || !formData.address) {
-      setFormError("All fields marked * are required");
+      setFormError('All fields marked * are required');
       return false;
     }
-    setFormError("");
+    setFormError('');
     return true;
   };
 
@@ -127,9 +119,12 @@ const EntityRegistration = () => {
     const toastId = toast.loading('Registering entity...');
     try {
       const response = await addEntity(formReqBody);
-      
+
       if (response?.error) {
-        if (response.error.status === 400 && response.error.data?.message?.includes('already exists')) {
+        if (
+          response.error.status === 400 &&
+          response.error.data?.message?.includes('already exists')
+        ) {
           toast.update(toastId, {
             render: 'This email is already registered. Please use a different email.',
             type: 'error',
@@ -158,18 +153,17 @@ const EntityRegistration = () => {
       });
 
       setFormData({
-        email: "",
-        name: "",
-        address: "",
+        email: '',
+        name: '',
+        address: '',
         images: [],
-        opening_time: "",
-        closing_time: "",
-        status: "Closed",
+        opening_time: '',
+        closing_time: '',
+        status: 'Closed',
         amenities: [],
         spacetypes: [],
-        emailError: "",
+        emailError: '',
       });
-      
     } catch (error) {
       console.error('Error submitting form:', error);
       toast.update(toastId, {
@@ -183,8 +177,8 @@ const EntityRegistration = () => {
   };
 
   useEffect(() => {
-    if (!window.localStorage.getItem("auth")) {
-      navigate("/error");
+    if (!window.localStorage.getItem('auth')) {
+      navigate('/error');
     }
   }, [navigate]);
 
@@ -192,7 +186,7 @@ const EntityRegistration = () => {
     setFormData({
       ...formData,
       email: e.target.value,
-      emailError: "",
+      emailError: '',
     });
   };
 
@@ -201,12 +195,12 @@ const EntityRegistration = () => {
     if (!emailRegex.test(formData.email)) {
       setFormData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email address",
+        emailError: 'Please enter a valid email address',
       }));
     } else {
       setFormData((prevData) => ({
         ...prevData,
-        emailError: "",
+        emailError: '',
       }));
     }
   };
@@ -238,14 +232,9 @@ const EntityRegistration = () => {
         >
           &larr; Back
         </button>
-        <form
-          onSubmit={handleSubmit}
-          className=" bg-white rounded-lg shadow-lg p-8 space-y-6"
-        >
+        <form onSubmit={handleSubmit} className=" bg-white rounded-lg shadow-lg p-8 space-y-6">
           {formError && (
-            <p className="text-red-500 text-center text-sm sm:text-base">
-              {formError}
-            </p>
+            <p className="text-red-500 text-center text-sm sm:text-base">{formError}</p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             <div>
@@ -260,7 +249,7 @@ const EntityRegistration = () => {
                 id="name"
                 name="name"
                 value={formData.name}
-                onChange={(e) => handleChange("name", e.target.value)}
+                onChange={(e) => handleChange('name', e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter entity name"
               />
@@ -283,9 +272,7 @@ const EntityRegistration = () => {
                 placeholder="Enter email"
               />
               {formData.emailError && (
-                <p className="text-red-500 text-xs sm:text-sm mt-1">
-                  {formData.emailError}
-                </p>
+                <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.emailError}</p>
               )}
             </div>
             <div className="col-span-1 sm:col-span-2">
@@ -300,7 +287,7 @@ const EntityRegistration = () => {
                 id="address"
                 name="address"
                 value={formData.address}
-                onChange={(e) => handleChange("address", e.target.value)}
+                onChange={(e) => handleChange('address', e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                 placeholder="Enter address"
               />
@@ -396,11 +383,9 @@ const EntityRegistration = () => {
                       type="checkbox"
                       id={amenity._id}
                       value={amenity.title}
-                      checked={formData.amenities.some(
-                        (el) => el.amenity === amenity._id
-                      )}
+                      checked={formData.amenities.some((el) => el.amenity === amenity._id)}
                       onChange={() =>
-                        handleMultiSelectChange("amenities", {
+                        handleMultiSelectChange('amenities', {
                           amenity: amenity._id,
                           title: amenity.title,
                         })
@@ -423,11 +408,9 @@ const EntityRegistration = () => {
                       type="checkbox"
                       id={spacetype.title}
                       value={spacetype.title}
-                      checked={formData.spacetypes.some(
-                        (el) => el.spacetype === spacetype._id
-                      )}
+                      checked={formData.spacetypes.some((el) => el.spacetype === spacetype._id)}
                       onChange={() =>
-                        handleMultiSelectChange("spacetypes", {
+                        handleMultiSelectChange('spacetypes', {
                           spacetype: spacetype._id,
                           title: spacetype.title,
                         })

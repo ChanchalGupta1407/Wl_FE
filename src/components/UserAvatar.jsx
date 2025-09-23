@@ -1,4 +1,4 @@
-import User from "../assets/default-user.jpg";
+import User from '../assets/default-user.jpg';
 
 const UserAvatar = ({ fullName }) => {
   // const firstName = fullName?.split(" ")[0]; // Extract the first name

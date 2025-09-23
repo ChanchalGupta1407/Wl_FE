@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
-import { LuArrowRight, LuCheck } from "react-icons/lu";
-import { Link } from "react-router-dom";
+import React, { useEffect } from 'react';
+import { LuArrowRight, LuCheck } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
 // import { Button } from "@/components/ui/button";
 // import { ArrowRight, CheckCircle2 } from "lucide-react";
 
@@ -10,15 +10,15 @@ const CTA = () => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("animate-fade-in");
+            entry.target.classList.add('animate-fade-in');
             entry.target.style.opacity = 1;
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
-    const hiddenElements = document.querySelectorAll(".cta-animate");
+    const hiddenElements = document.querySelectorAll('.cta-animate');
     hiddenElements.forEach((el) => {
       el.style.opacity = 0;
       observer.observe(el);
@@ -45,15 +45,14 @@ const CTA = () => {
               Ready to Transform Your Space?
             </h2>
             <p className="text-base lg:text-lg xl:text-xl text-teal-100 mb-8">
-              Join WorkLeisure today and become part of the revolution changing
-              how professionals work and how venues thrive.
+              Join WorkLeisure today and become part of the revolution changing how professionals
+              work and how venues thrive.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
               <Link to="/contact">
                 <div className="inline-flex items-center justify-center whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 py-1.5 px-4 lg:py-3 lg:px-6 lg:text-lg font-semibold rounded-full transition-all hover:shadow-xl hover:scale-105">
-                  Partner With Us{" "}
-                  <LuArrowRight className="ml-2 lg:h-5 lg:w-5" />
+                  Partner With Us <LuArrowRight className="ml-2 lg:h-5 lg:w-5" />
                 </div>
               </Link>
               {/* <Link to="/contact">

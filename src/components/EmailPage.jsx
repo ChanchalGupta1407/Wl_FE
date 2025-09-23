@@ -1,12 +1,12 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import email from "../assets/Email.png";
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import email from '../assets/Email.png';
 
 const EmailPage = () => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate("/signin");
+    navigate('/signin');
   };
 
   return (
@@ -18,8 +18,8 @@ const EmailPage = () => {
 
         <h1 className="text-2xl font-bold  mb-4">Check your mail</h1>
         <p className=" mb-6">
-          Please check your email. We have sent you an email that contains a
-          link to reset your password.
+          Please check your email. We have sent you an email that contains a link to reset your
+          password.
         </p>
 
         <button
@@ -30,10 +30,10 @@ const EmailPage = () => {
         </button>
 
         <p className="mt-6 text-gray-500 text-sm">
-          Did not receive the email?{" "}
+          Did not receive the email?{' '}
           <span className="text-color font-medium hover:underline cursor-pointer">
             Check your spam filter
-          </span>{" "}
+          </span>{' '}
           or try another email address.
         </p>
       </div>

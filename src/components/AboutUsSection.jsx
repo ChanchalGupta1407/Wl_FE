@@ -1,13 +1,13 @@
-import React from "react";
-import { LuArrowUpRight, LuGlobe, LuZap } from "react-icons/lu";
-import { Link } from "react-router-dom";
+import React from 'react';
+import { LuArrowUpRight, LuGlobe, LuZap } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
 
 const AboutUsSection = () => {
   const milestones = [
-    { year: "2023", event: "WorkLeisure concept conceived" },
-    { year: "2024", event: "MVP created and market validation " },
-    { year: "2024", event: "First pilot program launched with 5 cafes" },
-    { year: "2025", event: "Introduced premium subscription model" },
+    { year: '2023', event: 'WorkLeisure concept conceived' },
+    { year: '2024', event: 'MVP created and market validation ' },
+    { year: '2024', event: 'First pilot program launched with 5 cafes' },
+    { year: '2025', event: 'Introduced premium subscription model' },
   ];
 
   return (
@@ -19,9 +19,8 @@ const AboutUsSection = () => {
           </h2>
           <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
           <p className="text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto">
-            WorkLeisure was born from a vision to transform how professionals
-            experience work, blending productivity with comfort in inspiring
-            environments.
+            WorkLeisure was born from a vision to transform how professionals experience work,
+            blending productivity with comfort in inspiring environments.
           </p>
         </div>
 
@@ -29,26 +28,21 @@ const AboutUsSection = () => {
           <div className="lg:w-1/2">
             <div className="bg-white shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl lg:text-2xl font-bold text-teal-800">
-                  Our Story
-                </h3>
+                <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
                 <LuGlobe className="h-6 w-6 lg:h-8 lg:w-8 text-teal-600" />
               </div>
               <p className="text-gray-700 mb-4">
-                WorkLeisure began when our founder noticed a gap in the market:
-                professionals needed flexible workspaces that weren't just
-                functional but also enjoyable. Starting with just five partner
-                cafes, we've grown into a network spanning dozens of locations.
+                WorkLeisure began when our founder noticed a gap in the market: professionals needed
+                flexible workspaces that weren't just functional but also enjoyable. Starting with
+                just five partner cafes, we've grown into a network spanning dozens of locations.
               </p>
               <p className="text-gray-700 mb-4">
-                Our mission is to create perfect work environments for remote
-                professionals while helping venue owners maximize their space
-                usage and revenue potential.
+                Our mission is to create perfect work environments for remote professionals while
+                helping venue owners maximize their space usage and revenue potential.
               </p>
               <p className="text-gray-700 mb-8">
-                Today, we're proud to connect thousands of professionals with
-                perfect workspaces that enhance their productivity and
-                well-being.
+                Today, we're proud to connect thousands of professionals with perfect workspaces
+                that enhance their productivity and well-being.
               </p>
               {/* <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-800 transition-colors">
                 Read our full story <LuArrowUpRight className="ml-2 h-4 w-4" />
@@ -59,9 +53,7 @@ const AboutUsSection = () => {
           <div className="lg:w-1/2">
             <div className="bg-teal-700 shadow-xl rounded-xl p-8 text-white h-full">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl lg:text-2xl font-bold">
-                  Our Growth Journey
-                </h3>
+                <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
                 <LuZap className="h-6 w-6 lg:h-8 lg:w-8 text-teal-300" />
               </div>
               <div className="space-y-6">

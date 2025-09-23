@@ -11,98 +11,98 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
       id: '1',
       user: {
         name: 'Jonathon Smith',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#254845',
       timestamp: '9 hours ago',
       isUnread: true,
-      type: 'order'
+      type: 'order',
     },
     {
       id: '2',
       user: {
         name: 'Jonathon Smith',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#478541',
       timestamp: '9 hours ago',
       isUnread: false,
-      type: 'order'
+      type: 'order',
     },
     {
       id: '3',
       user: {
         name: 'Jonathon Smith',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#26448',
       timestamp: '9 hours ago',
       isUnread: true,
-      type: 'order'
+      type: 'order',
     },
     {
       id: '4',
       user: {
         name: 'Jonathon Smith',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Cancel an order',
       orderNumber: '#365481',
       timestamp: '9 hours ago',
       isUnread: false,
-      type: 'cancel'
+      type: 'cancel',
     },
     {
       id: '5',
       user: {
         name: 'Sarah Johnson',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#789456',
       timestamp: '1 day ago',
       isUnread: true,
-      type: 'order'
+      type: 'order',
     },
     {
       id: '6',
       user: {
         name: 'Mike Wilson',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Cancel an order',
       orderNumber: '#123789',
       timestamp: '2 days ago',
       isUnread: false,
-      type: 'cancel'
+      type: 'cancel',
     },
     {
       id: '7',
       user: {
         name: 'Emily Davis',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#456123',
       timestamp: '3 days ago',
       isUnread: false,
-      type: 'order'
+      type: 'order',
     },
     {
       id: '8',
       user: {
         name: 'David Brown',
-        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png'
+        avatar: '/lovable-uploads/aed834ec-c5e6-46b3-9fcc-a59e17343117.png',
       },
       action: 'Place an order',
       orderNumber: '#987654',
       timestamp: '4 days ago',
       isUnread: true,
-      type: 'order'
-    }
+      type: 'order',
+    },
   ];
 
   const recentNotifications = allNotifications.slice(0, 4);
@@ -113,11 +113,8 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
   return (
     <>
       {/* Backdrop */}
-      <div 
-        className="fixed inset-0 z-40 bg-black bg-opacity-20" 
-        onClick={onClose}
-      />
-      
+      <div className="fixed inset-0 z-40 bg-black bg-opacity-20" onClick={onClose} />
+
       {/* Dropdown */}
       <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden">
         {/* Header */}
@@ -135,7 +132,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
         </div>
 
         {/* Notifications List */}
-        <ScrollArea className={showAll ? "h-96" : "max-h-96"}>
+        <ScrollArea className={showAll ? 'h-96' : 'max-h-96'}>
           {displayNotifications.map((notification) => (
             <div
               key={notification.id}
@@ -159,7 +156,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                     }}
                   />
                   <div className="hidden w-full h-full bg-blue-500 text-white text-sm font-medium items-center justify-center">
-                    {notification.user.name.split(' ').map(n => n[0]).join('')}
+                    {notification.user.name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')}
                   </div>
                 </div>
                 {notification.isUnread && (
@@ -172,15 +172,15 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 <div className="text-sm">
                   <span className="font-semibold text-gray-900">{notification.user.name}</span>
                   <span className="text-gray-600 ml-1">{notification.action}</span>
-                  <span className={`ml-1 font-medium ${
-                    notification.type === 'order' ? 'text-blue-600' : 'text-gray-600'
-                  }`}>
+                  <span
+                    className={`ml-1 font-medium ${
+                      notification.type === 'order' ? 'text-blue-600' : 'text-gray-600'
+                    }`}
+                  >
                     {notification.orderNumber}
                   </span>
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
-                  {notification.timestamp}
-                </div>
+                <div className="text-xs text-gray-500 mt-1">{notification.timestamp}</div>
               </div>
 
               {/* Unread indicator */}
@@ -193,7 +193,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div className="p-4 border-t border-gray-100 bg-gray-50">
-          <button 
+          <button
             onClick={() => setShowAll(!showAll)}
             className="w-full text-center text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
           >

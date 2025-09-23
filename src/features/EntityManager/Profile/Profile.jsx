@@ -1,46 +1,45 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import ProfileImageSlider from "./ProfileImageSlider";
-import EditImagesOverlay from "./EditImagesOverlay";
-import ProfileImageBg from "./ProfileImageBg";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import ProfileImageSlider from './ProfileImageSlider';
+import EditImagesOverlay from './EditImagesOverlay';
+import ProfileImageBg from './ProfileImageBg';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../services/EntityManager/Entity/entitySlice";
+} from '@/services/EntityManager/Entity/entitySlice';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/EntityManager/Entity/apiEntity";
-import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
-import DashboardHeader from "../../../components/DashboardHeader";
-import KeyHighlights from "../../EntityManager/Profile/KeyHighlight";
+} from '@/services/entityManagerApi';
+import { useUploadFileMutation } from '@/services/api';
+import SaveAndNextButton from '../../../components/SaveAndNextButton';
+import DashboardHeader from '../../../components/DashboardHeader';
+import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
-  Monday: { open: "09:00", close: "18:00", status: "Open" },
-  Tuesday: { open: "09:00", close: "18:00", status: "Open" },
-  Wednesday: { open: "09:00", close: "18:00", status: "Open" },
-  Thursday: { open: "09:00", close: "18:00", status: "Open" },
-  Friday: { open: "09:00", close: "18:00", status: "Open" },
-  Saturday: { open: "09:00", close: "18:00", status: "Closed" },
-  Sunday: { open: "09:00", close: "18:00", status: "Closed" },
+  Monday: { open: '09:00', close: '18:00', status: 'Open' },
+  Tuesday: { open: '09:00', close: '18:00', status: 'Open' },
+  Wednesday: { open: '09:00', close: '18:00', status: 'Open' },
+  Thursday: { open: '09:00', close: '18:00', status: 'Open' },
+  Friday: { open: '09:00', close: '18:00', status: 'Open' },
+  Saturday: { open: '09:00', close: '18:00', status: 'Closed' },
+  Sunday: { open: '09:00', close: '18:00', status: 'Closed' },
 };
 
 const Profile = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
   const [entityData, setEntityData] = useState(entityStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateEntityDetails, { isSuccess, isError }] =
-    useUpdateEntityDetailsMutation();
+  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
-  const [fileName, setFileName] = useState("");
+  const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -49,57 +48,51 @@ const Profile = () => {
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entity_id;
 
-  const {
-    data: fetchedResData,
-    isLoading,
-    refetch,
-  } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery(resId);
 
-  const [weeklyAvailability, setWeeklyAvailability] = useState(
-    defaultWeeklyAvailability
-  );
+  const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error");
+    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error');
     }
   }, [entityStoreData, navigate]);
 
   useEffect(() => {
-  if (fetchedResData) {
-    const data = fetchedResData.data;
-    dispatch(addUserData(data));
-    dispatch(addAmenities(data.amenities));
-    
+    if (fetchedResData) {
+      const data = fetchedResData.data;
+      dispatch(addUserData(data));
+      dispatch(addAmenities(data.amenities));
+
       const savedAvailability = fetchedResData.data.weeklyAvailability || {};
       const mergedAvailability = { ...defaultWeeklyAvailability, ...savedAvailability };
       setWeeklyAvailability(mergedAvailability);
-    // Process highlights with consistent structure
-    const unifiedHighlights = (data.keyHighlights || []).map(highlight => ({
-      _id: highlight._id,
-      id: highlight._id,
-      name: highlight.name || highlight.label,
-      label: highlight.label || highlight.name,
-      icon: highlight.icon,
-      color: highlight.color,
-      isCustom: highlight.isCustom || false
-    }));
-    
-    setEntityData({
-      ...data,
-      keyHighlights: unifiedHighlights,
-    });
+      // Process highlights with consistent structure
+      const unifiedHighlights = (data.keyHighlights || []).map((highlight) => ({
+        _id: highlight._id,
+        id: highlight._id,
+        name: highlight.name || highlight.label,
+        label: highlight.label || highlight.name,
+        icon: highlight.icon,
+        color: highlight.color,
+        isCustom: highlight.isCustom || false,
+      }));
 
-    setNoImages(data?.images?.length > 0 ? false : true);
-    
-    if (data.weeklyAvailability) {
-      setWeeklyAvailability(data.weeklyAvailability);
+      setEntityData({
+        ...data,
+        keyHighlights: unifiedHighlights,
+      });
+
+      setNoImages(data?.images?.length > 0 ? false : true);
+
+      if (data.weeklyAvailability) {
+        setWeeklyAvailability(data.weeklyAvailability);
+      }
     }
-  }
-}, [fetchedResData]);
+  }, [fetchedResData]);
   useEffect(() => {
     if (entityStoreData) {
-      window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData));
+      window.localStorage.setItem('User_Data', JSON.stringify(entityStoreData));
     }
   }, [entityStoreData]);
 
@@ -116,8 +109,8 @@ const Profile = () => {
 
     setFileName(file.name);
 
-    const toastId = toast.info("Uploading image...", {
-      position: "top-right",
+    const toastId = toast.info('Uploading image...', {
+      position: 'top-right',
       autoClose: false,
       closeOnClick: false,
       pauseOnHover: true,
@@ -129,34 +122,34 @@ const Profile = () => {
       if (result && result.url) {
         // Update both Redux state and backend immediately
         const updatedImages = [...(entityData.images || []), result.url];
-        
+
         dispatch(addUserImages(result.url));
-        setEntityData(prev => ({
+        setEntityData((prev) => ({
           ...prev,
-          images: updatedImages
+          images: updatedImages,
         }));
-        await updateEntityDetails({ 
-          entityID: resId, 
-          body: { images: updatedImages } 
+        await updateEntityDetails({
+          entityID: resId,
+          body: { images: updatedImages },
         }).unwrap();
-        
-        setFileName("");
+
+        setFileName('');
         toast.dismiss(toastId);
 
-        toast.success("Image uploaded successfully!", {
-          position: "top-right",
+        toast.success('Image uploaded successfully!', {
+          position: 'top-right',
           autoClose: 3000,
         });
         refetch();
       } else {
-        throw new Error("No URL returned from upload API");
+        throw new Error('No URL returned from upload API');
       }
     } catch (error) {
-      console.error("Upload error:", error);
-      setFileName("");
+      console.error('Upload error:', error);
+      setFileName('');
       toast.dismiss(toastId);
-      toast.error("File size exceeds 2MB limit. Please select a smaller file", {
-        position: "top-right",
+      toast.error('File size exceeds 2MB limit. Please select a smaller file', {
+        position: 'top-right',
         autoClose: 5000,
       });
     }
@@ -184,7 +177,7 @@ const Profile = () => {
     setEntityData({
       ...entityData,
       contact_no: e.target.value,
-      contactError: "",
+      contactError: '',
     });
   };
 
@@ -194,7 +187,7 @@ const Profile = () => {
     if (!contactPattern.test(entityData.contact_no)) {
       setEntityData((prevData) => ({
         ...prevData,
-        contactError: "Please enter a valid mobile number",
+        contactError: 'Please enter a valid mobile number',
       }));
     }
   };
@@ -203,7 +196,7 @@ const Profile = () => {
     setEntityData({
       ...entityData,
       email: e.target.value,
-      emailError: "",
+      emailError: '',
     });
   };
 
@@ -213,7 +206,7 @@ const Profile = () => {
     if (!emailRegex.test(entityData.email)) {
       setEntityData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email address",
+        emailError: 'Please enter a valid email address',
       }));
     }
   };
@@ -225,94 +218,98 @@ const Profile = () => {
       [day]: { ...prev[day], [field]: value },
     }));
   };
- 
+
   const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
     // Update local state
-    setEntityData(prev => ({
+    setEntityData((prev) => ({
       ...prev,
-      keyHighlights: newHighlights
+      keyHighlights: newHighlights,
     }));
 
     // If immediateSync is true, save to backend immediately
     if (immediateSync) {
       try {
         // Prepare highlights in backend-expected format
-        const keyHighlights = newHighlights.map(h => ({
+        const keyHighlights = newHighlights.map((h) => ({
           // For admin highlights
-          ...(h.isCustom ? {} : {
-            id: h.id,
-            label: h.label,
-            color: h.color
-          }),
+          ...(h.isCustom
+            ? {}
+            : {
+                id: h.id,
+                label: h.label,
+                color: h.color,
+              }),
           // For custom highlights
-          ...(h.isCustom ? {
-            _id: h._id,
-            name: h.name
-          } : {}),
+          ...(h.isCustom
+            ? {
+                _id: h._id,
+                name: h.name,
+              }
+            : {}),
           // Common fields
           icon: h.icon,
-          isCustom: h.isCustom
+          isCustom: h.isCustom,
         }));
 
         const body = {
-          keyHighlights: keyHighlights
+          keyHighlights: keyHighlights,
         };
 
         await updateEntityDetails({ entityID: resId, body }).unwrap();
-        
+
         // Refetch to ensure UI is in sync with backend
         await refetch();
-        
-        toast.success("Highlights saved successfully");
+
+        toast.success('Highlights saved successfully');
       } catch (error) {
-        toast.error("Error saving highlights");
-        console.error("Error saving highlights:", error);
+        toast.error('Error saving highlights');
+        console.error('Error saving highlights:', error);
         throw error; // Re-throw to handle in KeyHighlights component
       }
     }
   };
 
-const handleNextClick = async (e) => {
-  if (e) e.preventDefault();
-  
-  if (!entityData) {
-    toast.error("Entity data not available");
-    return;
-  }
+  const handleNextClick = async (e) => {
+    if (e) e.preventDefault();
 
-  try {
-    // Prepare highlights in consistent format
-    const keyHighlights = entityData.keyHighlights.map(h => ({
-      _id: h._id,
-      name: h.name,
-      label: h.label,
-      icon: h.icon,
-      color: h.color,
-      isCustom: h.isCustom
-    }));
+    if (!entityData) {
+      toast.error('Entity data not available');
+      return;
+    }
 
-    const body = {
-      name: entityData.name,
-      description: entityData.description,
-      address: entityData.address,
-      contact_no: entityData.contact_no,
-      images: entityData.images,
-      weeklyAvailability,
-      keyHighlights: keyHighlights
-    };
+    try {
+      // Prepare highlights in consistent format
+      const keyHighlights = entityData.keyHighlights.map((h) => ({
+        _id: h._id,
+        name: h.name,
+        label: h.label,
+        icon: h.icon,
+        color: h.color,
+        isCustom: h.isCustom,
+      }));
 
-    await updateEntityDetails({ entityID: resId, body }).unwrap();
-    toast.success("Profile updated successfully");
-    refetch();
-  } catch (error) {
-    toast.error("Error updating profile");
-    console.error("Error updating profile:", error);
-  }
-};
+      const body = {
+        name: entityData.name,
+        description: entityData.description,
+        address: entityData.address,
+        contact_no: entityData.contact_no,
+        images: entityData.images,
+        weeklyAvailability,
+        keyHighlights: keyHighlights,
+      };
+
+      await updateEntityDetails({ entityID: resId, body }).unwrap();
+      toast.success('Profile updated successfully');
+      refetch();
+    } catch (error) {
+      toast.error('Error updating profile');
+      console.error('Error updating profile:', error);
+    }
+  };
   // Handle saving availability changes
   const handleSaveAvailability = () => {
     setIsAvailabilityModalOpen(false);
-    toast.success("Availability settings saved successfully");
+    toast.success('Availability settings saved successfully');
   };
 
   let images = entityStoreData.images || [];
@@ -321,7 +318,10 @@ const handleNextClick = async (e) => {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
-          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" alt="Loading" />
+          <img
+            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
+            alt="Loading"
+          />
         </div>
       </div>
     );
@@ -344,27 +344,23 @@ const handleNextClick = async (e) => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Entity Name
-                    </label>
+                    <label className="text-sm font-medium text-gray-600">Entity Name</label>
                     <input
                       type="text"
                       name="entity_name"
-                      value={entityData.name || ""}
+                      value={entityData.name || ''}
                       onChange={handleNameChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Email
-                    </label>
+                    <label className="text-sm font-medium text-gray-600">Email</label>
                     <input
                       type="text"
                       name="email"
                       disabled
-                      value={entityData.email || ""}
+                      value={entityData.email || ''}
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
@@ -373,7 +369,7 @@ const handleNextClick = async (e) => {
                     {entityData.emailError && (
                       <p
                         className={`text-red-500 text-sm font-semibold mt-1 ${
-                          errorVibrate ? "animate-vibrate" : ""
+                          errorVibrate ? 'animate-vibrate' : ''
                         }`}
                       >
                         {entityData.emailError}
@@ -383,26 +379,22 @@ const handleNextClick = async (e) => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Address
-                    </label>
+                    <label className="text-sm font-medium text-gray-600">Address</label>
                     <input
                       type="text"
                       name="address"
-                      value={entityData.address || ""}
+                      value={entityData.address || ''}
                       onChange={handleAddressChange}
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Contact No.
-                    </label>
+                    <label className="text-sm font-medium text-gray-600">Contact No.</label>
                     <input
                       type="number"
                       name="contact"
-                      value={entityData.contact_no || ""}
+                      value={entityData.contact_no || ''}
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required
@@ -411,7 +403,7 @@ const handleNextClick = async (e) => {
                     {entityData.contactError && (
                       <p
                         className={`text-red-500 text-sm font-semibold mt-1 ${
-                          errorVibrate ? "animate-vibrate" : ""
+                          errorVibrate ? 'animate-vibrate' : ''
                         }`}
                       >
                         {entityData.contactError}
@@ -423,7 +415,7 @@ const handleNextClick = async (e) => {
 
               {/* Key Highlights Section */}
               <div className="mb-10">
-                <KeyHighlights 
+                <KeyHighlights
                   keyHighlights={entityData.keyHighlights || []}
                   onUpdate={handleUpdateKeyHighlights}
                   entityId={resId}
@@ -432,9 +424,7 @@ const handleNextClick = async (e) => {
 
               {/* Weekly Availability */}
               <div className="md:col-span-full mb-10">
-                <label className="text-sm font-medium text-gray-600">
-                  Weekly Availability
-                </label>
+                <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
 
                 <div className="mt-3">
                   <button
@@ -450,7 +440,7 @@ const handleNextClick = async (e) => {
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>
-                      {weeklyAvailability[day].status === "Closed" ? (
+                      {weeklyAvailability[day].status === 'Closed' ? (
                         <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
                           Closed
                         </span>
@@ -465,18 +455,10 @@ const handleNextClick = async (e) => {
               </div>
 
               {entityStoreData?.owner?.isNewUser && (
-                <SaveAndNextButton
-                  label="Save and Next"
-                  type="submit"
-                  disabled={isUploading}
-                />
+                <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
               )}
               {!entityStoreData?.owner?.isNewUser && (
-                <SaveAndNextButton
-                  label="Save"
-                  type="submit"
-                  disabled={isUploading}
-                />
+                <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
               )}
             </form>
           </div>
@@ -510,9 +492,7 @@ const handleNextClick = async (e) => {
                         <input
                           type="time"
                           value={weeklyAvailability[day].open}
-                          onChange={(e) =>
-                            handleAvailabilityChange(day, "open", e.target.value)
-                          }
+                          onChange={(e) => handleAvailabilityChange(day, 'open', e.target.value)}
                           className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
                       </div>
@@ -521,9 +501,7 @@ const handleNextClick = async (e) => {
                         <input
                           type="time"
                           value={weeklyAvailability[day].close}
-                          onChange={(e) =>
-                            handleAvailabilityChange(day, "close", e.target.value)
-                          }
+                          onChange={(e) => handleAvailabilityChange(day, 'close', e.target.value)}
                           className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
                       </div>
@@ -532,9 +510,7 @@ const handleNextClick = async (e) => {
                       <label className="text-sm text-gray-600">Status</label>
                       <select
                         value={weeklyAvailability[day].status}
-                        onChange={(e) =>
-                          handleAvailabilityChange(day, "status", e.target.value)
-                        }
+                        onChange={(e) => handleAvailabilityChange(day, 'status', e.target.value)}
                         className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                       >
                         <option value="Open">Open</option>
@@ -563,17 +539,17 @@ const handleNextClick = async (e) => {
           </div>
         )}
 
-       <EditImagesOverlay
-  isOpen={isPopupVisible}
-  images={images}
-  togglePopup={togglePopup}
-  handleFileUpload={handleFileUpload}
-  fileName={fileName}
-  handleNoImages={handleNoImages}
-  entityId={resId}              
-  entityData={entityData}      
-  setEntityData={setEntityData} 
-/>
+        <EditImagesOverlay
+          isOpen={isPopupVisible}
+          images={images}
+          togglePopup={togglePopup}
+          handleFileUpload={handleFileUpload}
+          fileName={fileName}
+          handleNoImages={handleNoImages}
+          entityId={resId}
+          entityData={entityData}
+          setEntityData={setEntityData}
+        />
 
         <ToastContainer />
       </div>

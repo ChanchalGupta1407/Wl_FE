@@ -1,8 +1,8 @@
-import React from "react";
-import Slider from "react-slick";
-import { FaEdit } from "react-icons/fa";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import React from 'react';
+import Slider from 'react-slick';
+import { FaEdit } from 'react-icons/fa';
+import 'slick-carousel/slick/slick.css';
+import 'slick-carousel/slick/slick-theme.css';
 
 const ProfileImageSlider = ({ images, togglePopup }) => {
   const settings = {
@@ -12,16 +12,14 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplaySpeed: 3000,
-    cssEase: "linear",
+    cssEase: 'linear',
     arrows: false,
     autoplay: true,
-    appendDots: (dots) => (
-      <ul style={{ margin: "0px" }}> {dots.slice(0, 3)} </ul>
-    ),
+    appendDots: (dots) => <ul style={{ margin: '0px' }}> {dots.slice(0, 3)} </ul>,
   };
 
   return (
-    <div className="absolute " style={{ width: "calc(100% - 35px)" }}>
+    <div className="absolute " style={{ width: 'calc(100% - 35px)' }}>
       <Slider {...settings}>
         {images.map((image, index) => (
           <div key={index} className="h-[306px] w-[100px]">

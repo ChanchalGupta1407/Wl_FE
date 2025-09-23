@@ -1,27 +1,27 @@
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const getCurrentDate = () => {
   const date = new Date();
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
 
 export const getOneWeekAgoDate = () => {
   const date = new Date();
   date.setDate(date.getDate() - 7);
-  return date.toISOString().split("T")[0];
+  return date.toISOString().split('T')[0];
 };
 
 export const handleLogout = () => {
-  if (window.confirm("Are you sure you want to logout?")) {
-    localStorage.removeItem("User_Data");
-    localStorage.removeItem("auth");
-    localStorage.removeItem("role");
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+  if (window.confirm('Are you sure you want to logout?')) {
+    localStorage.removeItem('User_Data');
+    localStorage.removeItem('auth');
+    localStorage.removeItem('role');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
 
     return true;
   }
@@ -29,8 +29,8 @@ export const handleLogout = () => {
 };
 
 export const handleTimeOut = () => {
-  toast.error("Your session has timed out. Please login again.", {
-    position: "top-center",
+  toast.error('Your session has timed out. Please login again.', {
+    position: 'top-center',
     autoClose: 5000,
     // hideProgressBar: true,
     closeOnClick: true,
@@ -38,9 +38,9 @@ export const handleTimeOut = () => {
     draggable: true,
   });
 
-  localStorage.removeItem("User_Data");
-  localStorage.removeItem("auth");
-  localStorage.removeItem("role");
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
+  localStorage.removeItem('User_Data');
+  localStorage.removeItem('auth');
+  localStorage.removeItem('role');
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
 };

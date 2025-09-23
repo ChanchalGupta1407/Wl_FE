@@ -1,12 +1,12 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 const StatsCardDashboard = ({
   icon,
   title,
   value,
-  trend = "neutral",
+  trend = 'neutral',
   className,
-  iconColor = "bg-primary/10",
+  iconColor = 'bg-primary/10',
 }) => {
   return (
     <div>
@@ -14,15 +14,13 @@ const StatsCardDashboard = ({
         <div className="flex flex-col space-y-1.5 p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-muted-foreground mb-1">
-                {title}
-              </p>
+              <p className="text-sm font-medium text-muted-foreground mb-1">{title}</p>
               <h3 className="text-3xl font-bold tracking-tight">{value}</h3>
             </div>
             <div
               className={cn(
-                "rounded-full p-3 transition-transform duration-300 hover:scale-110",
-                iconColor
+                'rounded-full p-3 transition-transform duration-300 hover:scale-110',
+                iconColor,
               )}
             >
               {icon}
@@ -32,12 +30,12 @@ const StatsCardDashboard = ({
             <div className="mt-4">
               <div
                 className={cn(
-                  "flex items-center text-xs font-medium",
-                  trend === "up" && "text-emerald-500",
-                  trend === "down" && "text-rose-500"
+                  'flex items-center text-xs font-medium',
+                  trend === 'up' && 'text-emerald-500',
+                  trend === 'down' && 'text-rose-500',
                 )}
               >
-                {trend === "up" && (
+                {trend === 'up' && (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
@@ -51,7 +49,7 @@ const StatsCardDashboard = ({
                     />
                   </svg>
                 )}
-                {trend === "down" && (
+                {trend === 'down' && (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
@@ -67,9 +65,9 @@ const StatsCardDashboard = ({
                 )}
 
                 <span>
-                  {trend === "up" && "Increasing"}
-                  {trend === "down" && "Decreasing"}
-                  {trend === "neutral" && "Unchanged"}
+                  {trend === 'up' && 'Increasing'}
+                  {trend === 'down' && 'Decreasing'}
+                  {trend === 'neutral' && 'Unchanged'}
                 </span>
               </div>
             </div>

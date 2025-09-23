@@ -1,25 +1,28 @@
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { useLogoutMutation } from "../services/EntityManager/auth/authApiSlice";
-import { resetState as resetEntityData } from "../services/EntityManager/Entity/entitySlice";
-import { resetState as resetCurrentUserData } from "../services/Current User/currentUserSlice";
-import { resetState as resetAuthSlice, clearAuthDataFromStorage } from "../services/EntityManager/auth/authSlice";
+import { useLogoutMutation } from '@/services/authApi';
+import { resetState as resetEntityData } from '@/services/EntityManager/Entity/entitySlice';
+import { resetState as resetCurrentUserData } from '@/services/Current User/currentUserSlice';
+import {
+  resetState as resetAuthSlice,
+  clearAuthDataFromStorage,
+} from '@/services/EntityManager/auth/authSlice';
 import {
   clearAllAmenities,
   clearAllSpaceTypes,
   clearUserData,
-} from "../services/EntityManager/Entity/entitySlice";
-import { currentUserApi } from '../services/Current User/apiCurrentUser';
-import { bookingApi } from '../services/EntityManager/Bookings/apiBooking';
-import { tableApi } from '../services/EntityManager/Tables/apiTables';
-import { amenityApi } from '../services/EntityManager/amenity/apiAmenity';
-import { spaceTypeApi } from '../services/EntityManager/spaceTypes/apiSpaceTypes';
-import { feedbackApi } from '../services/EntityManager/Feedbacks/apiFeedback';
-import { entityApi } from '../services/EntityManager/Entity/apiEntity';
-import { tableManagementApi } from '../services/EntityManager/Tables/apiTableManagement';
-import { entityAuditApi } from '../services/AdminPortal/Audit/apiEntityAudit';
-import { adminEntityApi } from '../services/AdminPortal/Entity/apiAdminEntity';
-import { userManagementApi } from '../services/AdminPortal/UserManagement/apiUserManagement';
+} from '@/services/EntityManager/Entity/entitySlice';
+import { userApi as currentUserApi } from '@/services/userApi';
+import { entityManagerApi as bookingApi } from '@/services/entityManagerApi';
+import { entityManagerApi as tableApi } from '@/services/entityManagerApi';
+import { entityManagerApi as amenityApi } from '@/services/entityManagerApi';
+import { entityManagerApi as spaceTypeApi } from '@/services/entityManagerApi';
+import { entityManagerApi as feedbackApi } from '@/services/entityManagerApi';
+import { entityManagerApi as entityApi } from '@/services/entityManagerApi';
+import { entityManagerApi as tableManagementApi } from '@/services/entityManagerApi';
+import { adminApi as entityAuditApi } from '@/services/adminApi';
+import { adminApi as adminEntityApi } from '@/services/adminApi';
+import { adminApi as userManagementApi } from '@/services/adminApi';
 
 const useHandleLogout = () => {
   const dispatch = useDispatch();
@@ -35,9 +38,9 @@ const useHandleLogout = () => {
       clearUserDataFromRedux();
 
       // Remove user data from local storage
-      localStorage.removeItem("User_Data");
-      localStorage.removeItem("auth");
-      localStorage.removeItem("role");
+      localStorage.removeItem('User_Data');
+      localStorage.removeItem('auth');
+      localStorage.removeItem('role');
 
       // Reset API states
       dispatch(currentUserApi.util.resetApiState());
@@ -58,9 +61,9 @@ const useHandleLogout = () => {
       dispatch(resetAuthSlice());
 
       // Redirect to home page
-      navigate("/");
+      navigate('/');
     } catch (error) {
-      console.error("Error during logout:", error);
+      console.error('Error during logout:', error);
     }
   };
 

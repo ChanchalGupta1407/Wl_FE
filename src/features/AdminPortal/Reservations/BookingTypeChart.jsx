@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 const data = [
   { name: 'Startups', value: 40, color: '#059669' },
   { name: 'Individual', value: 20, color: '#7AC7FF' },
-  { name: 'Teams', value: 40, color: '#FEF9C3' }
+  { name: 'Teams', value: 40, color: '#FEF9C3' },
 ];
 
 const RADIAN = Math.PI / 180;
@@ -46,7 +46,12 @@ const BookingTypeChart = () => {
     <div className="bg-white border-[0.5px] rounded-[20px] border-gray-200 p-5">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold text-gray-700">Booking Type</h3>
-        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="w-5 h-5 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>

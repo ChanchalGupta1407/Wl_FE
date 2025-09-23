@@ -1,65 +1,62 @@
-import React, { useState } from "react";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import DataTable from "../../../components/DataTable";
-import { adminReferralData } from "../../../../public/dummydata";
-import { IconButton } from "@mui/material";
-import { LuEye } from "react-icons/lu";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import DataTable from '../../../components/DataTable';
+import { adminReferralData } from '../../../../public/dummydata';
+import { IconButton } from '@mui/material';
+import { LuEye } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const navigate = useNavigate();
-  const [search, setSearchValue] = useState("");
+  const [search, setSearchValue] = useState('');
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
 
-  const paginatedData = adminReferralData.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
-  );
+  const paginatedData = adminReferralData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   // Table columns
   const columns = [
     {
-      label: "Entity Name",
-      field: "name",
+      label: 'Entity Name',
+      field: 'name',
       render: (value) => (
-        <span className={value ? "text-gray-800" : "text-gray-500 italic"}>
-          {value || "Not Provided"}
+        <span className={value ? 'text-gray-800' : 'text-gray-500 italic'}>
+          {value || 'Not Provided'}
         </span>
       ),
     },
     {
-      label: "Location",
-      field: "location",
+      label: 'Location',
+      field: 'location',
       render: (value) => (
-        <span className={value ? "text-gray-800" : "text-gray-500 italic"}>
-          {value || "Not Provided"}
+        <span className={value ? 'text-gray-800' : 'text-gray-500 italic'}>
+          {value || 'Not Provided'}
         </span>
       ),
     },
     {
-      label: "Email",
-      field: "emailname",
+      label: 'Email',
+      field: 'emailname',
     },
     {
-      label: "Referred By",
-      field: "referredbyname",
+      label: 'Referred By',
+      field: 'referredbyname',
     },
     {
-      label: "Status",
-      field: "status",
+      label: 'Status',
+      field: 'status',
       render: (value) => {
         const statusColor =
-          value === "active"
-            ? "text-[#047857]"
-            : value === "pending"
-            ? "text-[#FF6700]"
-            : value === "reject"
-            ? "text-[#FF0505]"
-            : "text-gray-700";
+          value === 'active'
+            ? 'text-[#047857]'
+            : value === 'pending'
+              ? 'text-[#FF6700]'
+              : value === 'reject'
+                ? 'text-[#FF0505]'
+                : 'text-gray-700';
 
         return (
           <span className={`rounded-full text-sm font-medium ${statusColor}`}>
@@ -69,13 +66,13 @@ function AdminReferralManageData() {
       },
     },
     {
-      label: "Actions",
-      field: "action",
+      label: 'Actions',
+      field: 'action',
       render: (value, row) => (
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            navigate("/admin/referralManagementDetail");
+            navigate('/admin/referralManagementDetail');
           }}
         >
           <LuEye className="text-teal-600 hover:text-teal-800" />
@@ -85,41 +82,41 @@ function AdminReferralManageData() {
   ];
 
   const statusOptions = [
-    { value: "active", label: "Active" },
-    { value: "pending", label: "Pending" },
-    { value: "reject", label: "Rejected" },
+    { value: 'active', label: 'Active' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'reject', label: 'Rejected' },
   ];
 
   const filters = [
     {
-      type: "date",
+      type: 'date',
       value: fromDate,
       onChange: setFromDate,
-      placeholder: "From",
+      placeholder: 'From',
     },
     {
-      type: "date",
+      type: 'date',
       value: toDate,
       onChange: setToDate,
-      placeholder: "To",
+      placeholder: 'To',
     },
     {
-      type: "text",
+      type: 'text',
       value: search,
       onChange: setSearchValue,
-      placeholder: "Search Name",
+      placeholder: 'Search Name',
     },
     {
-      type: "select",
+      type: 'select',
       value: status,
       onChange: setStatus,
-      placeholder: "Filter By Status",
+      placeholder: 'Filter By Status',
       options: statusOptions,
     },
   ];
 
   const handleApply = () => {
-    console.log("Filters applied:", { fromDate, toDate, status, search });
+    console.log('Filters applied:', { fromDate, toDate, status, search });
   };
 
   return (

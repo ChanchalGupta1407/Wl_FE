@@ -1,23 +1,19 @@
-import React, { useEffect, useState } from "react";
-import { getCurrentDate } from "../utils/helperFunctions";
-import BasicDatePicker from "../components/DatePicker";
-import Select from "react-select";
-import {
-  ratingDropdownOptions,
-  personDropdownOptions,
-} from "../../public/dummydata";
-import Feedbackcard from "../features/EntityManager/Feedback/Feedbackcard";
-import { useGetEntityFeedbackQuery } from "../services/EntityManager/Feedbacks/apiFeedback";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-
+import React, { useEffect, useState } from 'react';
+import { getCurrentDate } from '../utils/helperFunctions';
+import BasicDatePicker from '../components/DatePicker';
+import Select from 'react-select';
+import { ratingDropdownOptions, personDropdownOptions } from '../../public/dummydata';
+import Feedbackcard from '../features/EntityManager/Feedback/Feedbackcard';
+import { useGetEntityFeedbackQuery } from '@/services/entityManagerApi';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 const FeedbackSuggestion = () => {
   const {
     data: Feedback,
     error,
     isLoading,
-  } = useGetEntityFeedbackQuery("670e0a41d53976dc471fc1f1");
+  } = useGetEntityFeedbackQuery('670e0a41d53976dc471fc1f1');
 
   const [fromDate, setFromDate] = useState(getCurrentDate());
   const [toDate, setToDate] = useState(getCurrentDate());
@@ -26,17 +22,13 @@ const FeedbackSuggestion = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to home page if user is not signed in
     }
   }, [entityStoreData, navigate]);
 
   if (error) {
-    return (
-      <h1 className="text-center background text-base">
-        Error fetching feedback
-      </h1>
-    );
+    return <h1 className="text-center background text-base">Error fetching feedback</h1>;
   }
 
   const feedbackArray = Feedback && Feedback.data ? Feedback.data : [];
@@ -47,9 +39,9 @@ const FeedbackSuggestion = () => {
   const customStyles = {
     control: (provided) => ({
       ...provided,
-      height: "34px",
-      minHeight: "34px",
-      marginTop: "5px",
+      height: '34px',
+      minHeight: '34px',
+      marginTop: '5px',
     }),
   };
 
@@ -111,7 +103,7 @@ const FeedbackSuggestion = () => {
                 key={index}
                 photo={
                   feedback.photo ||
-                  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1Gu7C3R_fPf1CRmF64GxHMeGq_S8h-5z1uUpvMzVWYDmlzm0Xpuuvltjjk2znYOHYVkM&usqp=CAU"
+                  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1Gu7C3R_fPf1CRmF64GxHMeGq_S8h-5z1uUpvMzVWYDmlzm0Xpuuvltjjk2znYOHYVkM&usqp=CAU'
                 }
                 name={feedback.userId.name} // Assuming userId as a placeholder for name
                 rating={feedback.rating}

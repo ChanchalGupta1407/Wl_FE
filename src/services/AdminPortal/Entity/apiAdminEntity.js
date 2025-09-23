@@ -1,8 +1,8 @@
-import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithAuth } from "../../../utils/baseQueryWithAuth";
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQueryWithAuth } from '../../../utils/baseQueryWithAuth';
 
 export const adminEntityApi = createApi({
-  reducerPath: "adminApi",
+  reducerPath: 'adminApi',
   baseQuery: baseQueryWithAuth,
 
   endpoints: (builder) => ({
@@ -22,12 +22,12 @@ export const adminEntityApi = createApi({
           limit,
         });
 
-        if (fromDate) params.append("fromDate", fromDate);
-        if (toDate) params.append("toDate", toDate);
-        if (entity_name) params.append("entity_name", entity_name);
-        if (status) params.append("status", status);
-        if (activity_status) params.append("activity_status", activity_status);
-        if (audit_status) params.append("audit_status", audit_status);
+        if (fromDate) params.append('fromDate', fromDate);
+        if (toDate) params.append('toDate', toDate);
+        if (entity_name) params.append('entity_name', entity_name);
+        if (status) params.append('status', status);
+        if (activity_status) params.append('activity_status', activity_status);
+        if (audit_status) params.append('audit_status', audit_status);
 
         return `/admin/entities?${params.toString()}`;
       },

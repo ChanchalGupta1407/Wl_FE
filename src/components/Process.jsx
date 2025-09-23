@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import React, { useEffect } from 'react';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 
 const Process = () => {
   useEffect(() => {
@@ -8,43 +8,43 @@ const Process = () => {
   }, []);
   const cards = [
     {
-      title: "Working Professional",
+      title: 'Working Professional',
       description:
-        "Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/crisis-management+(1)+1.png",
+        'Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/crisis-management+(1)+1.png',
       backSteps: [
-        "Step 1: Create an Account",
-        "Step 2: Select the WorkSpace",
-        "Step 3: Select the TimeSlot",
-        "Step 4: Select the No.of Person",
-        "Step 5: Click on Book Now",
+        'Step 1: Create an Account',
+        'Step 2: Select the WorkSpace',
+        'Step 3: Select the TimeSlot',
+        'Step 4: Select the No.of Person',
+        'Step 5: Click on Book Now',
       ],
     },
     {
-      title: "Entity Owner",
+      title: 'Entity Owner',
       description:
-        "WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/key-person+1.png",
+        'WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.',
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/key-person+1.png',
       backSteps: [
-        "Step 1: Create an Account",
-        "Step 2: Fill the Profile Details",
-        "Step 3: Add Amenity / Space",
-        "Step 4: Get Verified",
-        "Step 5: Manage Booking/Booking",
+        'Step 1: Create an Account',
+        'Step 2: Fill the Profile Details',
+        'Step 3: Add Amenity / Space',
+        'Step 4: Get Verified',
+        'Step 5: Manage Booking/Booking',
       ],
-      frontDetails: ["(Cafe", "Entity", "Hotel)"],
+      frontDetails: ['(Cafe', 'Entity', 'Hotel)'],
     },
     {
-      title: "Referral Partner",
+      title: 'Referral Partner',
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      icon: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/handshake+1.png",
+      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/handshake+1.png',
       backSteps: [
-        "Step 1: Create an Account",
-        "Step 2: Add Entity",
-        "Step 3: See all Referred Entity",
-        "Step 4: Earn Rewards ",
-        "Step 5: Withdrawal of Money",
+        'Step 1: Create an Account',
+        'Step 2: Add Entity',
+        'Step 3: See all Referred Entity',
+        'Step 4: Earn Rewards ',
+        'Step 5: Withdrawal of Money',
       ],
     },
   ];
@@ -72,10 +72,8 @@ const Process = () => {
                 <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">
                   {card.title}
                 </h3>
-                {card.title === "Entity Owner" && (
-                  <p className="text-sm text-center">
-                    {card.frontDetails.join(", ")}
-                  </p>
+                {card.title === 'Entity Owner' && (
+                  <p className="text-sm text-center">{card.frontDetails.join(', ')}</p>
                 )}
                 <p className="text-sm text-center lg:font-medium leading-6 p-2">
                   {card.description}
@@ -86,22 +84,14 @@ const Process = () => {
                 <div
                   className="overflow-y-auto flex-grow max-h-full w-full flex flex-col justify-center items-center"
                   style={{
-                    scrollbarWidth: "none",
-                    scrollbarColor: "#38b2ac",
+                    scrollbarWidth: 'none',
+                    scrollbarColor: '#38b2ac',
                   }}
                 >
-                  <h3 className="text-lg font-bold mb-4 text-center text-black">
-                    {card.title}
-                  </h3>
-                  <div
-                    className="flex flex-col space-y-4"
-                    style={{ width: "max-content" }}
-                  >
+                  <h3 className="text-lg font-bold mb-4 text-center text-black">{card.title}</h3>
+                  <div className="flex flex-col space-y-4" style={{ width: 'max-content' }}>
                     {card.backSteps.map((step, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center text-sm font-medium gap-3"
-                      >
+                      <div key={i} className="flex items-center text-sm font-medium gap-3">
                         <span className="text-lg w-6 h-6">➦</span>
                         <span className="border-b-2 leading-5 font-bold border-teal-300">
                           {step}

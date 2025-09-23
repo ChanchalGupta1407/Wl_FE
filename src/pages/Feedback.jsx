@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   FaSearch,
   FaFilter,
@@ -10,18 +10,18 @@ import {
   FaThumbsDown,
   FaEye,
   FaDownload,
-} from "react-icons/fa";
-import { IoClose } from "react-icons/io5";
-import { motion, AnimatePresence } from "framer-motion";
-import DashboardHeader from "../components/DashboardHeader";
+} from 'react-icons/fa';
+import { IoClose } from 'react-icons/io5';
+import { motion, AnimatePresence } from 'framer-motion';
+import DashboardHeader from '../components/DashboardHeader';
 
 const Feedback = () => {
   const [feedbacks, setFeedbacks] = useState([]);
   const [filteredFeedbacks, setFilteredFeedbacks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState("all");
-  const [dateRange, setDateRange] = useState({ start: "", end: "" });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [showFilters, setShowFilters] = useState(false);
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -31,77 +31,75 @@ const Feedback = () => {
     const mockFeedbacks = [
       {
         id: 1,
-        userName: "John Smith",
-        userType: "customer",
+        userName: 'John Smith',
+        userType: 'customer',
         rating: 5,
         feedback:
-          "Excellent workspace! The atmosphere is perfect for productivity. The staff is very helpful and the amenities are top-notch. Highly recommend this venue for anyone looking for a professional workspace.",
-        date: "2024-01-15",
-        time: "14:30",
-        venue: "Jokers The Club",
-        category: "positive",
-        response:
-          "Thank you for your wonderful feedback! We're glad you enjoyed your experience.",
-        status: "responded",
+          'Excellent workspace! The atmosphere is perfect for productivity. The staff is very helpful and the amenities are top-notch. Highly recommend this venue for anyone looking for a professional workspace.',
+        date: '2024-01-15',
+        time: '14:30',
+        venue: 'Jokers The Club',
+        category: 'positive',
+        response: "Thank you for your wonderful feedback! We're glad you enjoyed your experience.",
+        status: 'responded',
       },
       {
         id: 2,
-        userName: "Sarah Johnson",
-        userType: "referral_partner",
+        userName: 'Sarah Johnson',
+        userType: 'referral_partner',
         rating: 4,
         feedback:
-          "Great partnership experience. The platform is easy to use and the commission structure is fair. Would love to see more venues in our area.",
-        date: "2024-01-14",
-        time: "11:20",
-        venue: "Douse Cafe",
-        category: "positive",
-        response: "",
-        status: "pending",
+          'Great partnership experience. The platform is easy to use and the commission structure is fair. Would love to see more venues in our area.',
+        date: '2024-01-14',
+        time: '11:20',
+        venue: 'Douse Cafe',
+        category: 'positive',
+        response: '',
+        status: 'pending',
       },
       {
         id: 3,
-        userName: "Mike Wilson",
-        userType: "customer",
+        userName: 'Mike Wilson',
+        userType: 'customer',
         rating: 3,
         feedback:
-          "The workspace is good but could use more power outlets. The WiFi speed is decent but sometimes drops during peak hours.",
-        date: "2024-01-13",
-        time: "16:45",
-        venue: "Kehwa Restaurant",
-        category: "neutral",
+          'The workspace is good but could use more power outlets. The WiFi speed is decent but sometimes drops during peak hours.',
+        date: '2024-01-13',
+        time: '16:45',
+        venue: 'Kehwa Restaurant',
+        category: 'neutral',
         response:
           "We appreciate your feedback. We're working on adding more power outlets and improving WiFi stability.",
-        status: "responded",
+        status: 'responded',
       },
       {
         id: 4,
-        userName: "Emily Davis",
-        userType: "customer",
+        userName: 'Emily Davis',
+        userType: 'customer',
         rating: 2,
         feedback:
-          "The booking process was confusing and the venue was not as described. The space was too noisy for focused work.",
-        date: "2024-01-12",
-        time: "09:15",
-        venue: "Just Chill Cafe",
-        category: "negative",
+          'The booking process was confusing and the venue was not as described. The space was too noisy for focused work.',
+        date: '2024-01-12',
+        time: '09:15',
+        venue: 'Just Chill Cafe',
+        category: 'negative',
         response:
           "We apologize for the inconvenience. We're reviewing our booking process and venue descriptions.",
-        status: "responded",
+        status: 'responded',
       },
       {
         id: 5,
-        userName: "David Brown",
-        userType: "referral_partner",
+        userName: 'David Brown',
+        userType: 'referral_partner',
         rating: 5,
         feedback:
-          "Outstanding platform! The analytics dashboard is comprehensive and the support team is very responsive. Our venue bookings have increased significantly.",
-        date: "2024-01-11",
-        time: "13:00",
-        venue: "Tamsa Cafe",
-        category: "positive",
-        response:
-          "Thank you for being such a great partner! We're thrilled to see your success.",
-        status: "responded",
+          'Outstanding platform! The analytics dashboard is comprehensive and the support team is very responsive. Our venue bookings have increased significantly.',
+        date: '2024-01-11',
+        time: '13:00',
+        venue: 'Tamsa Cafe',
+        category: 'positive',
+        response: "Thank you for being such a great partner! We're thrilled to see your success.",
+        status: 'responded',
       },
     ];
 
@@ -119,15 +117,13 @@ const Feedback = () => {
       filtered = filtered.filter(
         (feedback) =>
           feedback.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          feedback.venue.toLowerCase().includes(searchTerm.toLowerCase())
+          feedback.venue.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
     // Filter by category
-    if (selectedFilter !== "all") {
-      filtered = filtered.filter(
-        (feedback) => feedback.category === selectedFilter
-      );
+    if (selectedFilter !== 'all') {
+      filtered = filtered.filter((feedback) => feedback.category === selectedFilter);
     }
 
     // Filter by date range
@@ -144,9 +140,9 @@ const Feedback = () => {
   }, [feedbacks, searchTerm, selectedFilter, dateRange]);
 
   const handleFilterReset = () => {
-    setSearchTerm("");
-    setSelectedFilter("all");
-    setDateRange({ start: "", end: "" });
+    setSearchTerm('');
+    setSelectedFilter('all');
+    setDateRange({ start: '', end: '' });
     setShowFilters(false);
   };
 
@@ -154,18 +150,16 @@ const Feedback = () => {
     return Array.from({ length: 5 }, (_, index) => (
       <FaStar
         key={index}
-        className={`w-4 h-4 ${
-          index < rating ? "text-yellow-400" : "text-gray-300"
-        }`}
+        className={`w-4 h-4 ${index < rating ? 'text-yellow-400' : 'text-gray-300'}`}
       />
     ));
   };
 
   const getCategoryIcon = (category) => {
     switch (category) {
-      case "positive":
+      case 'positive':
         return <FaThumbsUp className="text-green-500" />;
-      case "negative":
+      case 'negative':
         return <FaThumbsDown className="text-red-500" />;
       default:
         return <FaComments className="text-blue-500" />;
@@ -174,12 +168,12 @@ const Feedback = () => {
 
   const getCategoryColor = (category) => {
     switch (category) {
-      case "positive":
-        return "bg-green-100 text-green-800 border-green-200";
-      case "negative":
-        return "bg-red-100 text-red-800 border-red-200";
+      case 'positive':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'negative':
+        return 'bg-red-100 text-red-800 border-red-200';
       default:
-        return "bg-blue-100 text-blue-800 border-blue-200";
+        return 'bg-blue-100 text-blue-800 border-blue-200';
     }
   };
 
@@ -250,7 +244,7 @@ const Feedback = () => {
               {showFilters && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
+                  animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-4 pt-4 border-t border-gray-200"
                 >
@@ -280,9 +274,7 @@ const Feedback = () => {
                       <input
                         type="date"
                         value={dateRange.start}
-                        onChange={(e) =>
-                          setDateRange({ ...dateRange, start: e.target.value })
-                        }
+                        onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                       />
                     </div>
@@ -294,9 +286,7 @@ const Feedback = () => {
                       <input
                         type="date"
                         value={dateRange.end}
-                        onChange={(e) =>
-                          setDateRange({ ...dateRange, end: e.target.value })
-                        }
+                        onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                       />
                     </div>
@@ -332,19 +322,13 @@ const Feedback = () => {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="md:font-semibold text-gray-900">
-                          {feedback.userName}
-                        </h3>
+                        <h3 className="md:font-semibold text-gray-900">{feedback.userName}</h3>
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium border ${getCategoryColor(
-                            feedback.userType === "customer"
-                              ? "positive"
-                              : "neutral"
+                            feedback.userType === 'customer' ? 'positive' : 'neutral',
                           )}`}
                         >
-                          {feedback.userType === "customer"
-                            ? "Customer"
-                            : "Partner"}
+                          {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
                         </span>
                         {getCategoryIcon(feedback.category)}
                       </div>
@@ -358,13 +342,9 @@ const Feedback = () => {
                       </div>
                       <div className="flex items-center gap-2 mb-3">
                         {getRatingStars(feedback.rating)}
-                        <span className="text-sm text-gray-600">
-                          ({feedback.rating}/5)
-                        </span>
+                        <span className="text-sm text-gray-600">({feedback.rating}/5)</span>
                       </div>
-                      <p className="text-gray-700 leading-relaxed">
-                        {feedback.feedback}
-                      </p>
+                      <p className="text-gray-700 leading-relaxed">{feedback.feedback}</p>
                     </div>
                   </div>
 
@@ -377,7 +357,7 @@ const Feedback = () => {
                       <FaEye />
                       View Details
                     </button>
-                    {feedback.status === "pending" && (
+                    {feedback.status === 'pending' && (
                       <button className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
                         <FaComments />
                         Respond
@@ -393,12 +373,8 @@ const Feedback = () => {
           {filteredFeedbacks.length === 0 && (
             <div className="text-center py-12">
               <FaComments className="mx-auto text-gray-400 text-6xl mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                No feedback found
-              </h3>
-              <p className="text-gray-600">
-                Try adjusting your search or filter criteria
-              </p>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">No feedback found</h3>
+              <p className="text-gray-600">Try adjusting your search or filter criteria</p>
             </div>
           )}
         </div>
@@ -419,9 +395,7 @@ const Feedback = () => {
               >
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">
-                      Feedback Details
-                    </h2>
+                    <h2 className="text-2xl font-bold text-gray-900">Feedback Details</h2>
                     <button
                       onClick={() => setShowModal(false)}
                       className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -440,9 +414,7 @@ const Feedback = () => {
                         <h3 className="text-xl font-semibold text-gray-900">
                           {selectedFeedback.userName}
                         </h3>
-                        <p className="text-gray-600">
-                          {selectedFeedback.venue}
-                        </p>
+                        <p className="text-gray-600">{selectedFeedback.venue}</p>
                         <div className="flex items-center gap-2 mt-1">
                           {getRatingStars(selectedFeedback.rating)}
                           <span className="text-sm text-gray-600">
@@ -454,9 +426,7 @@ const Feedback = () => {
 
                     {/* Feedback Content */}
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">
-                        Feedback
-                      </h4>
+                      <h4 className="font-semibold text-gray-900 mb-2">Feedback</h4>
                       <p className="text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-lg">
                         {selectedFeedback.feedback}
                       </p>
@@ -465,9 +435,7 @@ const Feedback = () => {
                     {/* Response */}
                     {selectedFeedback.response && (
                       <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">
-                          Your Response
-                        </h4>
+                        <h4 className="font-semibold text-gray-900 mb-2">Your Response</h4>
                         <p className="text-gray-700 leading-relaxed bg-teal-50 p-4 rounded-lg border-l-4 border-teal-500">
                           {selectedFeedback.response}
                         </p>
@@ -487,22 +455,18 @@ const Feedback = () => {
                         <p className="text-gray-600">{selectedFeedback.time}</p>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">
-                          User Type:
-                        </span>
+                        <span className="font-medium text-gray-700">User Type:</span>
                         <p className="text-gray-600 capitalize">
-                          {selectedFeedback.userType.replace("_", " ")}
+                          {selectedFeedback.userType.replace('_', ' ')}
                         </p>
                       </div>
                       <div>
-                        <span className="font-medium text-gray-700">
-                          Status:
-                        </span>
+                        <span className="font-medium text-gray-700">Status:</span>
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            selectedFeedback.status === "responded"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-orange-100 text-orange-800"
+                            selectedFeedback.status === 'responded'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-orange-100 text-orange-800'
                           }`}
                         >
                           {selectedFeedback.status}

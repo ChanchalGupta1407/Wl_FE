@@ -123,22 +123,38 @@ const EntityRegistration = () => {
     if (!validateForm()) {
       return;
     }
-    const response = await addEntity(formReqBody);
-    if (response?.error?.status >= 400) {
-      toast.error("Failed to add entity");
-    } else {
-      toast.success("Entity is successfully registered", {
-        position: "bottom-center",
+
+    const toastId = toast.loading('Registering entity...');
+    try {
+      const response = await addEntity(formReqBody);
+      
+      if (response?.error) {
+        if (response.error.status === 400 && response.error.data?.message?.includes('already exists')) {
+          toast.update(toastId, {
+            render: 'This email is already registered. Please use a different email.',
+            type: 'error',
+            isLoading: false,
+            autoClose: 5000,
+            closeOnClick: true,
+          });
+          return;
+        }
+        const errorMessage = response.error.data?.message || 'Failed to add entity';
+        toast.update(toastId, {
+          render: errorMessage,
+          type: 'error',
+          isLoading: false,
+          autoClose: 5000,
+          closeOnClick: true,
+        });
+        return;
+      }
+      toast.update(toastId, {
+        render: 'Entity successfully registered!',
+        type: 'success',
+        isLoading: false,
         autoClose: 5000,
         closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          width: "100%",
-        },
       });
 
       setFormData({
@@ -152,6 +168,16 @@ const EntityRegistration = () => {
         amenities: [],
         spacetypes: [],
         emailError: "",
+      });
+      
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      toast.update(toastId, {
+        render: 'An unexpected error occurred. Please try again.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 5000,
+        closeOnClick: true,
       });
     }
   };

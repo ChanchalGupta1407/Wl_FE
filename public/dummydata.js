@@ -236,10 +236,11 @@ export const allBookings = [
 ];
 
 export const resevationsDropdownOptions = [
-  { value: "ACCEPTED", label: "Accepted" },
-  { value: "REJECTED", label: "Rejected" },
   { value: "PENDING", label: "Pending" },
+  { value: "ACCEPTED", label: "Accepted" },
+  { value: "CANCELLED", label: "Cancelled" },
 ];
+
 
 export const notifications = [
   {

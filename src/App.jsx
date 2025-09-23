@@ -63,7 +63,8 @@ import StartUpProfile from "./features/StartUp/Profile/StartUpProfile.jsx";
 import StartUpSubscription from "./features/StartUp/Subscription/StartUpSubscription.jsx";
 import StartupEmployee from "./features/StartUp/EmployeeManagement/StartUpEmployee.jsx";
 import EmployeeDetails from "./features/StartUp/EmployeeManagement/EmployeeDetails.jsx";
-
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -257,5 +258,19 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
+    </>
+  );
 }

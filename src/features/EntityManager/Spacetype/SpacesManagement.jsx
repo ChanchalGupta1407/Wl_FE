@@ -1,40 +1,40 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
-import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
-import Header from '../../../components/Header';
-import SaveAndNextButton from '../../../components/SaveAndNextButton';
-import { 
-  useGetEntityDetailsQuery, 
-  useUpdateEntityDetailsMutation 
-} from '../../../services/EntityManager/Entity/apiEntity';
+import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
+import Header from "../../../components/Header";
+import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import {
+  useGetEntityDetailsQuery,
+  useUpdateEntityDetailsMutation,
+} from "../../../services/EntityManager/Entity/apiEntity";
 import {
   addSpace,
   removeSpace,
-} from '../../../services/EntityManager/Entity/entitySlice';
-import { 
-  useGetSpaceMasterDataQuery 
-} from '../../../services/EntityManager/spaceTypes/apiSpaceTypes';
-import ConfirmationModal from '../../../components/ConfirmationModal';
-import DashboardHeader from '../../../components/DashboardHeader';
+} from "../../../services/EntityManager/Entity/entitySlice";
+import { useGetSpaceMasterDataQuery } from "../../../services/EntityManager/spaceTypes/apiSpaceTypes";
+import ConfirmationModal from "../../../components/ConfirmationModal";
+import DashboardHeader from "../../../components/DashboardHeader";
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spaceTypesInStore = useSelector((store) => store.entityData.user.spaceTypes) || [];
+  const spaceTypesInStore =
+    useSelector((store) => store.entityData.user.spaceTypes) || [];
   const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
   const [confirmationModal, setConfirmationModal] = useState({
     isOpen: false,
     spaceType: null,
-  }); 
+  });
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entity_id;
-  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
+  const [updateEntityDetails, { isSuccess, isError }] =
+    useUpdateEntityDetailsMutation();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
@@ -44,23 +44,37 @@ const SpaceTypeManagement = () => {
   }, [entityDetails, navigate]);
 
   useEffect(() => {
+    if (!masterData?.data || !fetchedResData?.data) return;
+
     const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
+
     const statusMap = new Map(
-      requiredSpaceTypesData.map((item) => [item.spacetype, item.status])
+      requiredSpaceTypesData.map((item) => {
+        const spaceTypeId =
+          (typeof item === "string" && item) || item?.spacetype || item?._id;
+        const status = item?.status ?? "Pending";
+        return [String(spaceTypeId), status];
+      })
     );
 
-    const updatedData = masterData?.data?.map((spaceType) => ({
+    const computed = masterData.data.map((spaceType) => ({
       ...spaceType,
-      selected: !!statusMap.has(spaceType._id),
-      status: statusMap.get(spaceType._id) || "New",
+      selected: statusMap.has(String(spaceType._id)),
+      status: statusMap.get(String(spaceType._id)) ?? "New",
     }));
 
-    setUpdatedSpaceTypes(updatedData || []);
+    setUpdatedSpaceTypes((prev) => {
+      if (!prev || prev.length === 0) return computed;
+
+      return computed.map((item) => {
+        const prevItem = prev.find((p) => String(p._id) === String(item._id));
+        return prevItem ? { ...item, selected: !!prevItem.selected } : item;
+      });
+    });
   }, [masterData, fetchedResData]);
 
   const handleClickSpaceType = (spaceType) => {
     if (spaceType.status === "Approved" || spaceType.status === "Pending") {
-
       setConfirmationModal({
         isOpen: true,
         spaceType,
@@ -68,29 +82,34 @@ const SpaceTypeManagement = () => {
       return;
     }
 
-   
     toggleSpaceType(spaceType);
   };
 
   const handleFinishClick = async () => {
     const spaceTypesToSave = updatedSpaceTypes
       .filter((spaceType) => spaceType.selected)
-      .map((spaceType) => ({
-        spacetype: spaceType._id,
-      }));
+      .map((spaceType) => ({ spacetype: spaceType._id }));
 
     const body = { spacetypes: spaceTypesToSave };
 
     try {
-      await updateEntityDetails({
+      const response = await updateEntityDetails({
         entityID: resId,
         body,
       }).unwrap();
-      toast.success("Your changes have been updated!");
+
+      if (response?.data) {
+        dispatch({
+          type: "entityData/setEntityDetails",
+          payload: response.data,
+        });
+
+        // toast.success("Space Types have been saved!");
+        navigate("/entity_manager/Audit", { state: { fromSave: true } });
+      }
     } catch (error) {
-      toast.error("Failed to update changes. Please try again later.");
+      toast.error("Failed to save space types. Please try again later.");
     }
-    refetch();
   };
 
   const toggleSpaceType = (spaceType) => {
@@ -104,12 +123,11 @@ const SpaceTypeManagement = () => {
         : item
     );
     setUpdatedSpaceTypes(updatedData);
-
     // Dispatch based on the new selection state
     if (spaceType.selected) {
-      dispatch(removeSpace(spaceType));
+      dispatch(removeSpace(spaceType._id));
     } else {
-      dispatch(addSpace(spaceType));
+      dispatch(addSpace({ spacetype: spaceType._id }));
     }
   };
 
@@ -137,36 +155,38 @@ const SpaceTypeManagement = () => {
 
   return (
     <>
-              <DashboardHeader title="Space Types" />
-    
-    <div className="w-full min-h-screen p-6">
-  
-      <div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {updatedSpaceTypes &&
-            updatedSpaceTypes.map((spaceType) => (
-              <AmenityAndSpaceCard
-                key={spaceType.title}
-                isAmenitiesOrSpace="spaceTypes"
-                img={spaceType.logo}
-                title={spaceType.title}
-                handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
-                selected={spaceType.selected}
-                status={spaceType.status}
-              />
-            ))}
+      <DashboardHeader title="Space Types" />
+
+      <div className="w-full min-h-screen p-6">
+        <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {updatedSpaceTypes &&
+              updatedSpaceTypes.map((spaceType, index) => (
+                <AmenityAndSpaceCard
+                  key={spaceType._id || `${spaceType.title}-${index}`}
+                  isAmenitiesOrSpace="spaceTypes"
+                  img={spaceType.logo}
+                  title={spaceType.title}
+                  handleClickAmenityOrSpace={() =>
+                    handleClickSpaceType(spaceType)
+                  }
+                  selected={spaceType.selected}
+                  status={spaceType.status}
+                />
+              ))}
+          </div>
+          <ConfirmationModal
+            isOpen={confirmationModal.isOpen}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmRemove}
+            text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
+          />
+          <SaveAndNextButton
+            label="Save"
+            navigationHandler={handleFinishClick}
+          />
         </div>
-        <ConfirmationModal
-        isOpen={confirmationModal.isOpen}
-        onClose={handleCloseModal}
-        onConfirm={handleConfirmRemove}
-        text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
-      />
-        <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />        
       </div>
-      <ToastContainer />
-      
-    </div>
     </>
   );
 };

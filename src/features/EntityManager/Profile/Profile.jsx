@@ -66,37 +66,40 @@ const Profile = () => {
   }, [entityStoreData, navigate]);
 
   useEffect(() => {
-  if (fetchedResData) {
-    const data = fetchedResData.data;
-    dispatch(addUserData(data));
-    dispatch(addAmenities(data.amenities));
-    
-      const savedAvailability = fetchedResData.data.weeklyAvailability || {};
-      const mergedAvailability = { ...defaultWeeklyAvailability, ...savedAvailability };
-      setWeeklyAvailability(mergedAvailability);
-    // Process highlights with consistent structure
-    const unifiedHighlights = (data.keyHighlights || []).map(highlight => ({
-      _id: highlight._id,
-      id: highlight._id,
-      name: highlight.name || highlight.label,
-      label: highlight.label || highlight.name,
-      icon: highlight.icon,
-      color: highlight.color,
-      isCustom: highlight.isCustom || false
-    }));
-    
-    setEntityData({
-      ...data,
-      keyHighlights: unifiedHighlights,
-    });
+    if (fetchedResData) {
+      const data = fetchedResData.data;
+      dispatch(addUserData(data));
+      dispatch(addAmenities(data.amenities));
 
-    setNoImages(data?.images?.length > 0 ? false : true);
-    
-    if (data.weeklyAvailability) {
-      setWeeklyAvailability(data.weeklyAvailability);
+      const savedAvailability = fetchedResData.data.weeklyAvailability || {};
+      const mergedAvailability = {
+        ...defaultWeeklyAvailability,
+        ...savedAvailability,
+      };
+      setWeeklyAvailability(mergedAvailability);
+      // Process highlights with consistent structure
+      const unifiedHighlights = (data.keyHighlights || []).map((highlight) => ({
+        _id: highlight._id,
+        id: highlight._id,
+        name: highlight.name || highlight.label,
+        label: highlight.label || highlight.name,
+        icon: highlight.icon,
+        color: highlight.color,
+        isCustom: highlight.isCustom || false,
+      }));
+
+      setEntityData({
+        ...data,
+        keyHighlights: unifiedHighlights,
+      });
+
+      setNoImages(data?.images?.length > 0 ? false : true);
+
+      if (data.weeklyAvailability) {
+        setWeeklyAvailability(data.weeklyAvailability);
+      }
     }
-  }
-}, [fetchedResData]);
+  }, [fetchedResData]);
   useEffect(() => {
     if (entityStoreData) {
       window.localStorage.setItem("User_Data", JSON.stringify(entityStoreData));
@@ -129,17 +132,17 @@ const Profile = () => {
       if (result && result.url) {
         // Update both Redux state and backend immediately
         const updatedImages = [...(entityData.images || []), result.url];
-        
+
         dispatch(addUserImages(result.url));
-        setEntityData(prev => ({
+        setEntityData((prev) => ({
           ...prev,
-          images: updatedImages
+          images: updatedImages,
         }));
-        await updateEntityDetails({ 
-          entityID: resId, 
-          body: { images: updatedImages } 
+        await updateEntityDetails({
+          entityID: resId,
+          body: { images: updatedImages },
         }).unwrap();
-        
+
         setFileName("");
         toast.dismiss(toastId);
 
@@ -225,44 +228,51 @@ const Profile = () => {
       [day]: { ...prev[day], [field]: value },
     }));
   };
- 
-  const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
+
+  const handleUpdateKeyHighlights = async (
+    newHighlights,
+    immediateSync = false
+  ) => {
     // Update local state
-    setEntityData(prev => ({
+    setEntityData((prev) => ({
       ...prev,
-      keyHighlights: newHighlights
+      keyHighlights: newHighlights,
     }));
 
     // If immediateSync is true, save to backend immediately
     if (immediateSync) {
       try {
         // Prepare highlights in backend-expected format
-        const keyHighlights = newHighlights.map(h => ({
+        const keyHighlights = newHighlights.map((h) => ({
           // For admin highlights
-          ...(h.isCustom ? {} : {
-            id: h.id,
-            label: h.label,
-            color: h.color
-          }),
+          ...(h.isCustom
+            ? {}
+            : {
+                id: h.id,
+                label: h.label,
+                color: h.color,
+              }),
           // For custom highlights
-          ...(h.isCustom ? {
-            _id: h._id,
-            name: h.name
-          } : {}),
+          ...(h.isCustom
+            ? {
+                _id: h._id,
+                name: h.name,
+              }
+            : {}),
           // Common fields
           icon: h.icon,
-          isCustom: h.isCustom
+          isCustom: h.isCustom,
         }));
 
         const body = {
-          keyHighlights: keyHighlights
+          keyHighlights: keyHighlights,
         };
 
         await updateEntityDetails({ entityID: resId, body }).unwrap();
-        
+
         // Refetch to ensure UI is in sync with backend
         await refetch();
-        
+
         toast.success("Highlights saved successfully");
       } catch (error) {
         toast.error("Error saving highlights");
@@ -272,43 +282,53 @@ const Profile = () => {
     }
   };
 
-const handleNextClick = async (e) => {
-  if (e) e.preventDefault();
-  
-  if (!entityData) {
-    toast.error("Entity data not available");
-    return;
-  }
+  const handleNextClick = async (e) => {
+    if (e) e.preventDefault();
 
-  try {
-    // Prepare highlights in consistent format
-    const keyHighlights = entityData.keyHighlights.map(h => ({
-      _id: h._id,
-      name: h.name,
-      label: h.label,
-      icon: h.icon,
-      color: h.color,
-      isCustom: h.isCustom
-    }));
+    if (!entityData) {
+      toast.error("Entity data not available");
+      return;
+    }
 
-    const body = {
-      name: entityData.name,
-      description: entityData.description,
-      address: entityData.address,
-      contact_no: entityData.contact_no,
-      images: entityData.images,
-      weeklyAvailability,
-      keyHighlights: keyHighlights
-    };
+    const contactPattern = /^\d{10}$/;
+    if (!contactPattern.test(entityData.contact_no)) {
+      setEntityData((prevData) => ({
+        ...prevData,
+        contactError: "Please enter a valid mobile number",
+      }));
+      toast.error("Invalid contact number. Please enter 10 digits.");
+      return;
+    }
 
-    await updateEntityDetails({ entityID: resId, body }).unwrap();
-    toast.success("Profile updated successfully");
-    refetch();
-  } catch (error) {
-    toast.error("Error updating profile");
-    console.error("Error updating profile:", error);
-  }
-};
+    try {
+      // Prepare highlights in consistent format
+      const keyHighlights = entityData.keyHighlights.map((h) => ({
+        _id: h._id,
+        name: h.name,
+        label: h.label,
+        icon: h.icon,
+        color: h.color,
+        isCustom: h.isCustom,
+      }));
+
+      const body = {
+        name: entityData.name,
+        description: entityData.description,
+        address: entityData.address,
+        contact_no: entityData.contact_no,
+        images: entityData.images,
+        weeklyAvailability,
+        keyHighlights: keyHighlights,
+      };
+
+      await updateEntityDetails({ entityID: resId, body }).unwrap();
+      toast.success("Profile updated successfully");
+      refetch();
+    } catch (error) {
+      toast.error("Error updating profile");
+      console.error("Error updating profile:", error);
+    }
+  };
   // Handle saving availability changes
   const handleSaveAvailability = () => {
     setIsAvailabilityModalOpen(false);
@@ -321,7 +341,10 @@ const handleNextClick = async (e) => {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
-          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" alt="Loading" />
+          <img
+            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
+            alt="Loading"
+          />
         </div>
       </div>
     );
@@ -423,7 +446,7 @@ const handleNextClick = async (e) => {
 
               {/* Key Highlights Section */}
               <div className="mb-10">
-                <KeyHighlights 
+                <KeyHighlights
                   keyHighlights={entityData.keyHighlights || []}
                   onUpdate={handleUpdateKeyHighlights}
                   entityId={resId}
@@ -456,7 +479,8 @@ const handleNextClick = async (e) => {
                         </span>
                       ) : (
                         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-                          {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
+                          {weeklyAvailability[day].open} -{" "}
+                          {weeklyAvailability[day].close}
                         </span>
                       )}
                     </div>
@@ -511,7 +535,11 @@ const handleNextClick = async (e) => {
                           type="time"
                           value={weeklyAvailability[day].open}
                           onChange={(e) =>
-                            handleAvailabilityChange(day, "open", e.target.value)
+                            handleAvailabilityChange(
+                              day,
+                              "open",
+                              e.target.value
+                            )
                           }
                           className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
@@ -522,7 +550,11 @@ const handleNextClick = async (e) => {
                           type="time"
                           value={weeklyAvailability[day].close}
                           onChange={(e) =>
-                            handleAvailabilityChange(day, "close", e.target.value)
+                            handleAvailabilityChange(
+                              day,
+                              "close",
+                              e.target.value
+                            )
                           }
                           className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
@@ -533,7 +565,11 @@ const handleNextClick = async (e) => {
                       <select
                         value={weeklyAvailability[day].status}
                         onChange={(e) =>
-                          handleAvailabilityChange(day, "status", e.target.value)
+                          handleAvailabilityChange(
+                            day,
+                            "status",
+                            e.target.value
+                          )
                         }
                         className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
                       >
@@ -563,17 +599,17 @@ const handleNextClick = async (e) => {
           </div>
         )}
 
-       <EditImagesOverlay
-  isOpen={isPopupVisible}
-  images={images}
-  togglePopup={togglePopup}
-  handleFileUpload={handleFileUpload}
-  fileName={fileName}
-  handleNoImages={handleNoImages}
-  entityId={resId}              
-  entityData={entityData}      
-  setEntityData={setEntityData} 
-/>
+        <EditImagesOverlay
+          isOpen={isPopupVisible}
+          images={images}
+          togglePopup={togglePopup}
+          handleFileUpload={handleFileUpload}
+          fileName={fileName}
+          handleNoImages={handleNoImages}
+          entityId={resId}
+          entityData={entityData}
+          setEntityData={setEntityData}
+        />
 
         <ToastContainer />
       </div>

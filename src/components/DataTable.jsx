@@ -97,7 +97,7 @@ const DataTable = ({
           page={Number(page) || 1}
           totalCount={totalCountNum}
           itemsPerPage={itemsPerPageNum}
-          onChange={onPageChange}
+          onPageChange={onPageChange}
         />
       </div>
     </>

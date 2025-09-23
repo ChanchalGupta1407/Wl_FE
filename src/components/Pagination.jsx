@@ -24,7 +24,7 @@ export default function TablePagination({
   page = 1,
   totalCount = 0,
   itemsPerPage = 10,
-  onChange = () => {},
+  onPageChange = () => {},
 }) {
   const safePage = Math.max(1, Number(page) || 1);
   const safeItemsPerPage = Math.max(1, Number(itemsPerPage) || 10);
@@ -46,9 +46,7 @@ export default function TablePagination({
       <CustomPagination
         count={totalPages}
         page={currentPage}
-        onChange={(_, newPage) => {
-          onChange(newPage);
-        }}
+        onChange={(_, newPage) => onPageChange(newPage)}
         variant="outlined"
         shape="rounded"
       />

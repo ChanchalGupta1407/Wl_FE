@@ -19,7 +19,11 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
       : [],
     images: Array.isArray(entity.images) ? entity.images : [],
     filePreviews: Array.isArray(entity.images)
-      ? entity.images.map((img) => URL.createObjectURL(img))
+      ? entity.images.map((img) => 
+        img instanceof File || img instanceof Blob
+      ? URL.createObjectURL(img)
+      : img
+        )
       : [],
     entity_id: entity.entity_id || "",
     address: entity.address || "",

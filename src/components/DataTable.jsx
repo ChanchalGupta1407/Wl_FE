@@ -1,19 +1,23 @@
 import { IconButton } from "@mui/material";
 import FilterComponent from "./FilterComponent";
 import TablePagination from "./Pagination";
-
 const DataTable = ({
   columns,
-  data,
+  data = [],
   onRowClick,
-  actions,
+  actions = [],
   keyField = "id",
-  filters,
+  filters = [],
   onApplyFilters,
   page = 1,
-  totalPages = 1,
+  itemsPerPage = 10,
+  totalCount = 0,  
   onPageChange,
 }) => {
+
+  const totalCountNum = Number(totalCount) || 0;
+  const itemsPerPageNum = Number(itemsPerPage) || 10;
+
   return (
     <>
       <div className="w-full h-full">
@@ -89,11 +93,11 @@ const DataTable = ({
         </div>
       </div>
       <div className="mt-4">
-        {/* <TablePagination /> */}
         <TablePagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
+          page={Number(page) || 1}
+          totalCount={totalCountNum}
+          itemsPerPage={itemsPerPageNum}
+          onPageChange={onPageChange}
         />
       </div>
     </>

@@ -1,34 +1,37 @@
 import React, { useState } from "react";
+import { format } from 'date-fns';
 import DataTable from "../../components/DataTable";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
 import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
-import { mockReferralData } from "../../../public/dummydata";
 
 const Referrals = () => {
   const [selectedEntity, setSelectedEntity] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [referrals, setReferrals] = useState([]);
-  const navigate = useNavigate();
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
-  const [status, setStatus] = useState(null);
-  const [search, setSearchValue] = useState("");
-  const { data: referralData } = useGetReferralTableDataQuery();
-  const referralEntityData =
-    referralData && referralData.data && referralData.data.length > 0
-      ? referralData.data
-      : mockReferralData;
-  const showButton = true;
   const [page, setPage] = useState(1);
-  const itemsPerPage = 10;
-
-  const paginatedData = referralEntityData.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
-  );
+  const [itemsPerPage] = useState(10);
+  const [filters, setFilters] = useState({
+    fromDate: null,
+    toDate: null,
+    search: "",
+    status: null,
+  });
+  const navigate = useNavigate();
+  const { 
+    data: referralData, 
+    isLoading, 
+    isError,
+    refetch 
+  } = useGetReferralTableDataQuery({
+    page,
+    limit: itemsPerPage,
+    fromDate: filters.fromDate ? filters.fromDate.toISOString() : null,
+    toDate: filters.toDate ? filters.toDate.toISOString() : null,
+    search: filters.search,
+    status: filters.status,
+  });
 
   const columns = [
     { label: "Serial No", field: "serialNo" },
@@ -36,12 +39,7 @@ const Referrals = () => {
     {
       label: "Referred On",
       field: "referredOn",
-      render: (value) =>
-        new Intl.DateTimeFormat("en-US", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        }).format(new Date(value)),
+      render: (value) => format(new Date(value), "dd MMMM yyyy"),
     },
     {
       label: "Status",
@@ -49,7 +47,7 @@ const Referrals = () => {
       render: (status) => (
         <span
           className={`font-bold ${
-            status === "Accepted"
+            status === "Approved"
               ? "text-green-600"
               : status === "Pending"
               ? "text-yellow-600"
@@ -61,35 +59,35 @@ const Referrals = () => {
       ),
     },
   ];
-
   const statusOptions = [
-    { value: "accepted", label: "Accepted" },
-    { value: "pending", label: "Pending" },
-    { value: "rejected", label: "Rejected" },
+    { value: "Approved", label: "Approved" },
+    { value: "Pending", label: "Pending" },
+    { value: "Rejected", label: "Rejected" },
   ];
-  const filters = [
+
+  const filterConfig = [
     {
       type: "date",
-      value: fromDate,
-      onChange: setFromDate,
+      value: filters.fromDate,
+      onChange: (value) => setFilters({ ...filters, fromDate: value }),
       placeholder: "From",
     },
     {
       type: "date",
-      value: toDate,
-      onChange: setToDate,
+      value: filters.toDate,
+      onChange: (value) => setFilters({ ...filters, toDate: value }),
       placeholder: "To",
     },
     {
       type: "text",
-      value: search,
-      onChange: setSearchValue,
-      placeholder: "Search Name",
+      value: filters.search,
+      onChange: (e) => setFilters({ ...filters, search: typeof e === 'string' ? e : e.target.value }),
+      placeholder: "Search by name",
     },
     {
       type: "select",
-      value: status,
-      onChange: setStatus,
+      value: filters.status,
+      onChange: (value) => setFilters({ ...filters, status: value }),
       placeholder: "Filter By Status",
       options: statusOptions,
     },
@@ -104,7 +102,6 @@ const Referrals = () => {
     setSelectedEntity(null);
     setIsSidebarOpen(false);
   };
-
   const handleEdit = (updatedEntity) => {
     setReferrals((prevReferrals) =>
       prevReferrals.map((entity) =>
@@ -113,7 +110,16 @@ const Referrals = () => {
     );
   };
 
-  const handleclick = () => {
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+  };
+
+  const handleApplyFilters = () => {
+    setPage(1); 
+    refetch();
+  };
+
+  const handleAddEntity = () => {
     navigate("/referral_partner/addEntity");
   };
 
@@ -123,32 +129,34 @@ const Referrals = () => {
       onClick: handleOpenSidebar,
     },
   ];
-  const handleApply = () => {
-    // Logic for filter application
-  };
+
+  // Handle error state
+  if (isError) {
+    return <div>Error loading referral data. Please try again later.</div>;
+  }
 
   return (
     <>
       <ReferralHeader
         title="My Referrals"
-        onHandleClick={handleclick}
-        showButton={showButton}
+        onHandleClick={handleAddEntity}
+        showButton={true}
       />
       <div className="p-2 md:p-6 w-full h-full space-y-6 overflow-x-auto text-nowrap">
-        <DataTable
+      <DataTable
           columns={columns}
-          data={paginatedData}
-          keyField="entity_id"
+          data={referralData?.data || []}
+          keyField="_id"
           actions={actions}
-          filters={filters}
-          onApplyFilters={handleApply}
+          filters={filterConfig}
+          onApplyFilters={handleApplyFilters}
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={referralEntityData.length}
-          onPageChange={(newPage) => setPage(newPage)}
+          totalCount={referralData?.totalDocuments || 0}
+          onPageChange={handlePageChange}
         />
       </div>
-      {isSidebarOpen && (
+      {isSidebarOpen && selectedEntity && (
         <ReferralDetails
           entity={selectedEntity}
           onClose={handleCloseSidebar}

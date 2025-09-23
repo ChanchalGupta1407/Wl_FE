@@ -1,19 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaComments, FaTimes, FaPaperPlane, FaMinus } from 'react-icons/fa';
 
-const BOT_GREETING = "Hi! How can I help you today?";
+const BOT_GREETING = 'Hi! How can I help you today?';
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const [messages, setMessages] = useState([
-    { from: 'bot', text: BOT_GREETING }
-  ]);
+  const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
   const [suggestedOptions, setSuggestedOptions] = useState([
-    "Tell me about your services",
-    "Show me your portfolio",
-    "I want to see the projects"
+    'Tell me about your services',
+    'Show me your portfolio',
+    'I want to see the projects',
   ]);
   const messagesEndRef = useRef(null);
 
@@ -28,7 +26,7 @@ const Chatbot = () => {
     if (!messageToSend.trim()) return;
     setMessages([...messages, { from: 'user', text: messageToSend }]);
     setTimeout(() => {
-      setMessages(msgs => [...msgs, { from: 'bot', text: "I'm just a demo bot!" }]);
+      setMessages((msgs) => [...msgs, { from: 'bot', text: "I'm just a demo bot!" }]);
     }, 600);
     setInput('');
     setSuggestedOptions([]);
@@ -44,7 +42,10 @@ const Chatbot = () => {
       {!open && (
         <button
           className="fixed bottom-6 right-6 z-50 bg-teal-700 hover:bg-teal-600 text-white rounded-full shadow-lg w-16 h-16 flex items-center justify-center text-3xl transition-colors"
-          onClick={() => { setOpen(true); setMinimized(false); }}
+          onClick={() => {
+            setOpen(true);
+            setMinimized(false);
+          }}
           aria-label="Open chatbot"
         >
           <FaComments />
@@ -80,7 +81,10 @@ const Chatbot = () => {
             </div>
           </div>
           {/*====================== Messages ======================*/}
-          <div className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray-50" style={{ minHeight: '320px' }}>
+          <div
+            className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray-50"
+            style={{ minHeight: '320px' }}
+          >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -120,7 +124,7 @@ const Chatbot = () => {
               type="text"
               placeholder="Type your message..."
               value={input}
-              onChange={e => setInput(e.target.value)}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
             />
             <button
@@ -137,4 +141,4 @@ const Chatbot = () => {
   );
 };
 
-export default Chatbot; 
+export default Chatbot;

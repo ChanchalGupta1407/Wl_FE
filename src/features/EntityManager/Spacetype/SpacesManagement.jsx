@@ -3,20 +3,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import Header from "../../../components/Header";
-import SaveAndNextButton from "../../../components/SaveAndNextButton";
+import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
+import Header from '../../../components/Header';
+import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/EntityManager/Entity/apiEntity";
-import {
-  addSpace,
-  removeSpace,
-} from "../../../services/EntityManager/Entity/entitySlice";
-import { useGetSpaceMasterDataQuery } from "../../../services/EntityManager/spaceTypes/apiSpaceTypes";
-import ConfirmationModal from "../../../components/ConfirmationModal";
-import DashboardHeader from "../../../components/DashboardHeader";
+} from '../../../services/entityManagerApi';
+import { addSpace, removeSpace } from '@/services/EntityManager/Entity/entitySlice';
+import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+import ConfirmationModal from '../../../components/ConfirmationModal';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
@@ -38,8 +35,8 @@ const SpaceTypeManagement = () => {
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!entityDetails || !window.localStorage.getItem("auth")) {
-      navigate("/error");
+    if (!entityDetails || !window.localStorage.getItem('auth')) {
+      navigate('/error');
     }
   }, [entityDetails, navigate]);
 
@@ -74,7 +71,7 @@ const SpaceTypeManagement = () => {
   }, [masterData, fetchedResData]);
 
   const handleClickSpaceType = (spaceType) => {
-    if (spaceType.status === "Approved" || spaceType.status === "Pending") {
+    if (spaceType.status === 'Approved' || spaceType.status === 'Pending') {
       setConfirmationModal({
         isOpen: true,
         spaceType,
@@ -118,9 +115,9 @@ const SpaceTypeManagement = () => {
         ? {
             ...item,
             selected: !item.selected,
-            status: item.selected ? "New" : item.status,
+            status: item.selected ? 'New' : item.status,
           }
-        : item
+        : item,
     );
     setUpdatedSpaceTypes(updatedData);
     // Dispatch based on the new selection state

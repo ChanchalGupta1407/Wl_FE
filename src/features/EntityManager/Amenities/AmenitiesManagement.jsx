@@ -8,19 +8,19 @@ import ConfirmationModal from "../../../components/ConfirmationModal";
 import DashboardHeader from "../../../components/DashboardHeader";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 
-import { useGetAmenityMasterDataQuery } from "../../../services/EntityManager/amenity/apiAmenity";
+import { useGetAmenityMasterDataQuery } from "@/services/entityManagerApi";
 
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/EntityManager/Entity/apiEntity";
+} from "../../../services/entityManagerApi";
 
 import {
   addAmenity,
   removeAmenity,
-} from "../../../services/EntityManager/Entity/entitySlice";
+} from "@/services/EntityManager/Entity/entitySlice";
 
-import { useUploadDocumentMutation } from "../../../services/EntityManager/Audit/apiDoucumentUpload";
+import { useUploadDocumentMutation } from "@/services/entityManagerApi";
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();

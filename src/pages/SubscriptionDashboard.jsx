@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import Subscription from "../components/Subscription";
+import React, { useState } from 'react';
+import Subscription from '../components/Subscription';
 import {
   FiCheck,
   FiWifi,
@@ -9,19 +9,19 @@ import {
   FiZap,
   FiMonitor,
   FiArrowLeft,
-} from "react-icons/fi";
-import DashboardHeader from "../components/DashboardHeader";
+} from 'react-icons/fi';
+import DashboardHeader from '../components/DashboardHeader';
 
 function SubscriptionDashboard() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   const features = [
-    { icon: FiWifi, text: "Free Wi-Fi" },
-    { icon: FiDroplet, text: "200ml Mineral Water Bottle" },
-    { icon: FiTag, text: "10% discount on additional days" },
-    { icon: FiCoffee, text: "Free Hot Coffee" },
-    { icon: FiMonitor, text: "Free AC" },
-    { icon: FiZap, text: "Charging Plug" },
+    { icon: FiWifi, text: 'Free Wi-Fi' },
+    { icon: FiDroplet, text: '200ml Mineral Water Bottle' },
+    { icon: FiTag, text: '10% discount on additional days' },
+    { icon: FiCoffee, text: 'Free Hot Coffee' },
+    { icon: FiMonitor, text: 'Free AC' },
+    { icon: FiZap, text: 'Charging Plug' },
   ];
 
   return (
@@ -33,7 +33,6 @@ function SubscriptionDashboard() {
         {showUpgradeModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
             <div className="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl max-w-3xl w-full p-10 relative transform animate-scaleIn border border-white/20">
-              
               {/* Modal Header */}
               <div className="flex items-center justify-between mb-8">
                 <button
@@ -58,9 +57,7 @@ function SubscriptionDashboard() {
                     <div className="p-2 bg-green-100 rounded-full">
                       <feature.icon className="w-5 h-5 text-green-600" />
                     </div>
-                    <span className="text-sm font-medium text-gray-700">
-                      {feature.text}
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">{feature.text}</span>
                     <FiCheck className="w-4 h-4 text-green-500 ml-auto" />
                   </div>
                 ))}
@@ -89,14 +86,9 @@ function SubscriptionDashboard() {
               <div className="text-center mb-10">
                 <p className="text-lg font-medium text-gray-700">You Pay Only</p>
                 <p className="text-4xl font-extrabold text-green-600 mt-1">
-                  ₹ 450{" "}
-                  <span className="text-gray-400 line-through text-xl ml-2">
-                    ₹ 1450
-                  </span>
+                  ₹ 450 <span className="text-gray-400 line-through text-xl ml-2">₹ 1450</span>
                 </p>
-                <p className="text-sm text-gray-500 mt-2">
-                  *Limited time upgrade discount applied
-                </p>
+                <p className="text-sm text-gray-500 mt-2">*Limited time upgrade discount applied</p>
               </div>
 
               {/* CTA */}

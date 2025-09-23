@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import { useUpdatePasswordOfUserMutation } from "../services/Password/apiPassword";
-import ExpiredToken from "../components/ExpiredToken";
-import { decode } from "jwt-js-decode";
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import { useUpdatePasswordOfUserMutation } from '@/services/userApi';
+import ExpiredToken from '../components/ExpiredToken';
+import { decode } from 'jwt-js-decode';
 
 const ResetPassword = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
   const queryParams = new URLSearchParams(location.search);
-  const token = queryParams.get("token");
+  const token = queryParams.get('token');
 
   const [formData, setFormData] = useState({
-    newPassword: "",
-    confirmNewPassword: "",
+    newPassword: '',
+    confirmNewPassword: '',
   });
 
   const [state, setState] = useState({
@@ -34,24 +34,22 @@ const ResetPassword = () => {
           setState({ isTokenExpired: false, decodedTokenObj: decodedToken });
         }
       } else {
-        console.error("Invalid token.");
+        console.error('Invalid token.');
       }
     }
   }, [token]);
 
   const { newPassword, confirmNewPassword } = formData;
 
-  const [updatePasswordOfUser, { isLoading: isUpdating }] =
-    useUpdatePasswordOfUserMutation();
+  const [updatePasswordOfUser, { isLoading: isUpdating }] = useUpdatePasswordOfUserMutation();
 
-  const onChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const onSubmit = async (e) => {
     e.preventDefault();
 
     if (newPassword !== confirmNewPassword) {
-      toast.error("Passwords do not match.");
+      toast.error('Passwords do not match.');
       return;
     }
 
@@ -64,14 +62,14 @@ const ResetPassword = () => {
         }).unwrap();
 
         if (response?.success) {
-          toast.success("Password reset successfully.");
-          navigate("/signin");
+          toast.success('Password reset successfully.');
+          navigate('/signin');
         } else {
-          toast.error(response?.message || "Failed to reset password.");
+          toast.error(response?.message || 'Failed to reset password.');
         }
       } catch (err) {
         console.error(err);
-        toast.error(err?.data?.message || "Failed to reset password.");
+        toast.error(err?.data?.message || 'Failed to reset password.');
       }
     }
   };
@@ -83,9 +81,7 @@ const ResetPassword = () => {
       <div className="relative flex items-center justify-center min-h-screen">
         <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
         <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
-          <h2 className="text-3xl font-bold text-center mb-6">
-            Reset Password
-          </h2>
+          <h2 className="text-3xl font-bold text-center mb-6">Reset Password</h2>
           <form onSubmit={onSubmit} className="space-y-6">
             <div>
               <label htmlFor="newPassword" className="block text-m font-bold">
@@ -102,10 +98,7 @@ const ResetPassword = () => {
               />
             </div>
             <div>
-              <label
-                htmlFor="confirmNewPassword"
-                className="block text-m font-bold"
-              >
+              <label htmlFor="confirmNewPassword" className="block text-m font-bold">
                 Confirm New Password
               </label>
               <input
@@ -122,12 +115,10 @@ const ResetPassword = () => {
               type="submit"
               disabled={isUpdating}
               className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
-                isUpdating
-                  ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-teal-600 hover:bg-teal-700"
+                isUpdating ? 'bg-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700'
               }`}
             >
-              {isUpdating ? "Updating..." : "Reset Password"}
+              {isUpdating ? 'Updating...' : 'Reset Password'}
             </button>
           </form>
         </div>

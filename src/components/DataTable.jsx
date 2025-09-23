@@ -1,19 +1,24 @@
-import { IconButton } from "@mui/material";
-import FilterComponent from "./FilterComponent";
-import TablePagination from "./Pagination";
+import { IconButton } from '@mui/material';
+import FilterComponent from './FilterComponent';
+import TablePagination from './Pagination';
 
 const DataTable = ({
   columns,
-  data,
+  data = [],
   onRowClick,
-  actions,
+  actions = [],
   keyField = "id",
-  filters,
+  filters = [],
   onApplyFilters,
   page = 1,
-  totalPages = 1,
+  itemsPerPage = 10,
+  totalCount = 0,  
   onPageChange,
 }) => {
+
+  const totalCountNum = Number(totalCount) || 0;
+  const itemsPerPageNum = Number(itemsPerPage) || 10;
+
   return (
     <>
       <div className="w-full h-full">
@@ -29,18 +34,14 @@ const DataTable = ({
                     {col.label}
                   </th>
                 ))}
-                {actions && actions.length > 0 && (
-                  <th className="py-3 px-4">Actions</th>
-                )}
+                {actions && actions.length > 0 && <th className="py-3 px-4">Actions</th>}
               </tr>
             </thead>
             <tbody className="bg-white">
               {data.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={
-                      columns.length + (actions && actions.length > 0 ? 1 : 0)
-                    }
+                    colSpan={columns.length + (actions && actions.length > 0 ? 1 : 0)}
                     className="text-center py-4 text-gray-500"
                   >
                     No records found.
@@ -51,7 +52,7 @@ const DataTable = ({
                   <tr
                     key={row[keyField] || rowIndex}
                     className={`hover:bg-gray-100 transition duration-300 ${
-                      rowIndex % 2 === 0 ? "bg-gray-100" : "bg-white"
+                      rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
                     }`}
                     onClick={() => onRowClick && onRowClick(row[keyField])}
                   >
@@ -59,9 +60,7 @@ const DataTable = ({
                       const columnKey = col.key || col.field;
                       return (
                         <td key={colIndex} className="py-4 px-6">
-                          {col.render
-                            ? col.render(row[columnKey], row)
-                            : row[columnKey]}
+                          {col.render ? col.render(row[columnKey], row) : row[columnKey]}
                         </td>
                       );
                     })}
@@ -89,11 +88,11 @@ const DataTable = ({
         </div>
       </div>
       <div className="mt-4">
-        {/* <TablePagination /> */}
         <TablePagination
-          page={page}
-          totalPages={totalPages}
-          onChange={onPageChange}
+          page={Number(page) || 1}
+          totalCount={totalCountNum}
+          itemsPerPage={itemsPerPageNum}
+          onPageChange={onPageChange}
         />
       </div>
     </>

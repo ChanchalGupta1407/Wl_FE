@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
-import React from "react";
+import { cn } from '@/lib/utils';
+import React from 'react';
 
 const StatCardAdmin = ({
   icon,
@@ -7,15 +7,15 @@ const StatCardAdmin = ({
   label,
   accentColor = 'bg-[#4361ee]',
   className,
-  animation = "fade",
+  animation = 'fade',
 }) => {
   return (
     <div
       className={cn(
-        "bg-white text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl border border-border/40 relative overflow-hidden p-6 min-h-[140px] flex flex-col",
-        animation === "pulse" && "hover:animate-pulse-scale",
-        animation === "fade" && "animate-fade-in-up",
-        className
+        'bg-white text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl border border-border/40 relative overflow-hidden p-6 min-h-[140px] flex flex-col',
+        animation === 'pulse' && 'hover:animate-pulse-scale',
+        animation === 'fade' && 'animate-fade-in-up',
+        className,
       )}
     >
       <div className={`absolute top-0 left-0 h-1 w-full ${accentColor}`} />

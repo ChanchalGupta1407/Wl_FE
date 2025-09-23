@@ -1,9 +1,9 @@
-import { useState } from "react";
-import SittingChart from "../Tables/Table";
-import TableDropDown from "../Tables/TableDropdown";
-import "primereact/resources/primereact.min.css";
-import AvailableCheckbox from "../Tables/AvailableTableCheckbox";
-import { FaMap } from "react-icons/fa6";
+import { useState } from 'react';
+import SittingChart from '../Tables/Table';
+import TableDropDown from '../Tables/TableDropdown';
+import 'primereact/resources/primereact.min.css';
+import AvailableCheckbox from '../Tables/AvailableTableCheckbox';
+import { FaMap } from 'react-icons/fa6';
 
 const OverlaySeatMap = ({ onClose }) => {
   const [checked, setChecked] = useState(false);
@@ -31,12 +31,9 @@ const OverlaySeatMap = ({ onClose }) => {
             />
           </div>
           <div className="flex items-center gap-1">
-            <AvailableCheckbox
-              checked={checked}
-              checkHandler={handleAvailableCheck}
-            />
-            {""}
-          <p className="text-sm">  See only Available</p>
+            <AvailableCheckbox checked={checked} checkHandler={handleAvailableCheck} />
+            {''}
+            <p className="text-sm"> See only Available</p>
           </div>
         </div>
         <div className="">

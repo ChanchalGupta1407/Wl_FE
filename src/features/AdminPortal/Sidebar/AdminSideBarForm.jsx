@@ -1,7 +1,3 @@
 export default function AdminSideBarForm() {
-  return (
-    <div>
-      
-    </div>
-  )
+  return <div></div>;
 }

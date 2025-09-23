@@ -1,34 +1,26 @@
-import React, { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
-import {
-  LiaChevronCircleLeftSolid,
-  LiaChevronCircleRightSolid,
-} from "react-icons/lia";
-import ConfirmationModal from "./ConfirmationModal";
-import useHandleLogout from "../hooks/useHandleLogout";
-import {
-  IoHome,
-  IoWalletOutline,
-  IoRestaurant,
-  IoCalendarSharp,
-} from "react-icons/io5";
-import { BiSolidCool, BiSolidSelectMultiple } from "react-icons/bi";
-import { TbSpaces } from "react-icons/tb";
-import { FaCircleUser, FaPeopleGroup, FaUserGroup } from "react-icons/fa6";
-import { CiLogout } from "react-icons/ci";
-import { GrDocumentVerified } from "react-icons/gr";
-import { SiTablecheck } from "react-icons/si";
-import { PiListStarBold } from "react-icons/pi";
-import { AiOutlineAudit } from "react-icons/ai";
-import { VscFeedback } from "react-icons/vsc";
+import React, { useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
+import ConfirmationModal from './ConfirmationModal';
+import useHandleLogout from '../hooks/useHandleLogout';
+import { IoHome, IoWalletOutline, IoRestaurant, IoCalendarSharp } from 'react-icons/io5';
+import { BiSolidCool, BiSolidSelectMultiple } from 'react-icons/bi';
+import { TbSpaces } from 'react-icons/tb';
+import { FaCircleUser, FaPeopleGroup, FaUserGroup } from 'react-icons/fa6';
+import { CiLogout } from 'react-icons/ci';
+import { GrDocumentVerified } from 'react-icons/gr';
+import { SiTablecheck } from 'react-icons/si';
+import { PiListStarBold } from 'react-icons/pi';
+import { AiOutlineAudit } from 'react-icons/ai';
+import { VscFeedback } from 'react-icons/vsc';
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
-//  Detect role from user, or fallback to "startup" if visiting /startup
-const role = user?.role || (location.pathname.startsWith("/startup") ? "startup" : null);
+  //  Detect role from user, or fallback to "startup" if visiting /startup
+  const role = user?.role || (location.pathname.startsWith('/startup') ? 'startup' : null);
   // const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleLogout = useHandleLogout();
@@ -45,9 +37,9 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
     setIsModalOpen(false);
   };
 
-  const commonClass = "flex items-center py-3 px-4 transition-all";
-  const activeClass = "bg-white/20 border-r-4 border-white";
-  const hoverClass = "hover:bg-emerald-500/50";
+  const commonClass = 'flex items-center py-3 px-4 transition-all';
+  const activeClass = 'bg-white/20 border-r-4 border-white';
+  const hoverClass = 'hover:bg-emerald-500/50';
 
   const renderMenu = (menus) =>
     menus.map(({ title, icon, path }, index) => (
@@ -57,7 +49,7 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
           end
           className={({ isActive }) =>
             `${commonClass} ${isActive ? activeClass : hoverClass} ${
-              collapsed ? "justify-center " : ""
+              collapsed ? 'justify-center ' : ''
             }`
           }
         >
@@ -68,47 +60,47 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
     ));
 
   const entityManagerMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/entity_manager" },
+    { title: 'Dashboard', icon: <IoHome />, path: '/entity_manager' },
     {
-      title: "Profile",
+      title: 'Profile',
       icon: <FaCircleUser />,
-      path: "/entity_manager/profile",
+      path: '/entity_manager/profile',
     },
     {
-      title: "Tables",
+      title: 'Tables',
       icon: <SiTablecheck />,
-      path: "/entity_manager/tableManagement",
+      path: '/entity_manager/tableManagement',
     },
     {
-      title: "Amenities",
+      title: 'Amenities',
       icon: <BiSolidCool />,
-      path: "/entity_manager/amenity",
+      path: '/entity_manager/amenity',
     },
-    { title: "Space Type", icon: <TbSpaces />, path: "/entity_manager/space" },
-    { title: "Audit", icon: <AiOutlineAudit />, path: "/entity_manager/Audit" },
+    { title: 'Space Type', icon: <TbSpaces />, path: '/entity_manager/space' },
+    { title: 'Audit', icon: <AiOutlineAudit />, path: '/entity_manager/Audit' },
     {
-      title: "Bookings",
+      title: 'Bookings',
       icon: <IoCalendarSharp />,
-      path: "/entity_manager/bookings",
+      path: '/entity_manager/bookings',
     },
     {
-      title: "My Subscription",
+      title: 'My Subscription',
       icon: <BiSolidSelectMultiple />,
-      path: "/entity_manager/subscriptions",
+      path: '/entity_manager/subscriptions',
     },
     {
-      title: "Feedbacks",
+      title: 'Feedbacks',
       icon: <VscFeedback />,
-      path: "/entity_manager/feedbacks",
+      path: '/entity_manager/feedbacks',
     },
   ];
 
   const referralPartnerMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/referral_partner" },
+    { title: 'Dashboard', icon: <IoHome />, path: '/referral_partner' },
     {
-      title: "My Referrals",
+      title: 'My Referrals',
       icon: <PiListStarBold />,
-      path: "/referral_partner/referrals",
+      path: '/referral_partner/referrals',
     },
     // {
     //   title: "My Subscription",
@@ -116,27 +108,27 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
     //   path: "/referral_partner/subscriptions",
     // },
     {
-      title: "Wallet",
+      title: 'Wallet',
       icon: <IoWalletOutline />,
-      path: "/referral_partner/wallet",
+      path: '/referral_partner/wallet',
     },
   ];
 
   const adminMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/admin/dashboard" },
+    { title: 'Dashboard', icon: <IoHome />, path: '/admin/dashboard' },
     {
-      title: "Audit",
+      title: 'Audit',
       icon: <GrDocumentVerified />,
-      path: "/admin/entityAudits",
+      path: '/admin/entityAudits',
     },
-    { title: "Entities", icon: <IoRestaurant />, path: "/admin/entities" },
-    { title: "Users", icon: <FaUserGroup />, path: "/admin/usersManagement" },
-    { title: "Master Data", icon: <TbSpaces />, path: "/admin/masterData" },
-    { title: "Visitors", icon: <FaPeopleGroup />, path: "/admin/visitors" },
+    { title: 'Entities', icon: <IoRestaurant />, path: '/admin/entities' },
+    { title: 'Users', icon: <FaUserGroup />, path: '/admin/usersManagement' },
+    { title: 'Master Data', icon: <TbSpaces />, path: '/admin/masterData' },
+    { title: 'Visitors', icon: <FaPeopleGroup />, path: '/admin/visitors' },
     {
-      title: "Referrals",
+      title: 'Referrals',
       icon: <PiListStarBold />,
-      path: "/admin/referralManagement",
+      path: '/admin/referralManagement',
     },
 
     // {
@@ -147,43 +139,39 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
   ];
 
   const startUpMenus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/startup/dashboard" },
+    { title: 'Dashboard', icon: <IoHome />, path: '/startup/dashboard' },
     {
-      title: "Profile",
+      title: 'Profile',
       icon: <FaCircleUser />,
-      path: "/startup/profile",
+      path: '/startup/profile',
     },
     {
-      title: "Employee Management",
+      title: 'Employee Management',
       icon: <FaUserGroup />,
-      path: "/startup/employee",
+      path: '/startup/employee',
     },
     {
-      title: "Subscription",
+      title: 'Subscription',
       icon: <BiSolidSelectMultiple />,
-      path: "/startup/subscription",
+      path: '/startup/subscription',
     },
   ];
 
-  const logoutMenu = [
-    { title: "Logout", icon: <CiLogout />, action: handleLogoutClick },
-  ];
+  const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
 
   return (
     <div
       className={`z-20 bg-gradient-to-b from-emerald-600 to-emerald-700 text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
-        collapsed ? "w-16" : "w-52 md:w-64"
+        collapsed ? 'w-16' : 'w-52 md:w-64'
       }`}
     >
       <div>
         <div className="flex items-center p-4">
-          {!collapsed && (
-            <h1 className="text-xl font-bold whitespace-nowrap">WorkLeisure</h1>
-          )}
+          {!collapsed && <h1 className="text-xl font-bold whitespace-nowrap">WorkLeisure</h1>}
           <button
             onClick={toggleSidebar}
             className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center ml-auto"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (
               <LiaChevronCircleRightSolid size={18} />
@@ -195,10 +183,10 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
 
         <nav className="mt-6">
           <ul className="space-y-1">
-            {role === "entity_manager" && renderMenu(entityManagerMenus)}
-            {role === "referral_partner" && renderMenu(referralPartnerMenus)}
-            {role === "admin" && renderMenu(adminMenus)}
-            {role === "startup" && renderMenu(startUpMenus)}
+            {role === 'entity_manager' && renderMenu(entityManagerMenus)}
+            {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
+            {role === 'admin' && renderMenu(adminMenus)}
+            {role === 'startup' && renderMenu(startUpMenus)}
           </ul>
         </nav>
       </div>
@@ -210,7 +198,7 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
               <button
                 onClick={item.action}
                 className={`${commonClass} ${hoverClass} w-full text-left ${
-                  collapsed ? "justify-center" : ""
+                  collapsed ? 'justify-center' : ''
                 }`}
               >
                 <span className="text-lg">{item.icon}</span>
@@ -223,7 +211,7 @@ const role = user?.role || (location.pathname.startsWith("/startup") ? "startup"
 
       {isModalOpen && (
         <ConfirmationModal
-          text={"Are you sure you want to log out?"}
+          text={'Are you sure you want to log out?'}
           isOpen={isModalOpen}
           onClose={handleLogoutClose}
           onConfirm={handleLogout}

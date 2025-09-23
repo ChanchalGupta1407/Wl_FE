@@ -1,17 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import SaveAndNextButton from "../../components/SaveAndNextButton";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import SaveAndNextButton from '../../components/SaveAndNextButton';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateCurrentUserDetailsMutation,
-} from "../../services/Current User/apiCurrentUser";
-import { addCurrentUser } from "../../services/Current User/currentUserSlice";
+} from '@/services/userApi';
+import { addCurrentUser } from '@/services/Current User/currentUserSlice';
 
 const RefProfile = () => {
-  const userStoreData = useSelector(
-    (store) => store?.currentUserData?.currentUser
-  );
+  const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
   const [userData, setUserData] = useState(userStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -20,15 +18,11 @@ const RefProfile = () => {
   const dispatch = useDispatch();
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
 
-  const {
-    data: fetchedUserData,
-    isLoading,
-    refetch,
-  } = useGetCurrentUserDetailsQuery();
+  const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
-    if (!userStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+    if (!userStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to home page if user is not signed in
     }
   }, [userStoreData, navigate]);
 
@@ -50,7 +44,7 @@ const RefProfile = () => {
 
   useEffect(() => {
     if (userStoreData) {
-      window.localStorage.setItem("User_Data", JSON.stringify(userStoreData)); // save in local storage
+      window.localStorage.setItem('User_Data', JSON.stringify(userStoreData)); // save in local storage
     }
   }, [userStoreData]);
 
@@ -69,7 +63,7 @@ const RefProfile = () => {
     setUserData({
       ...userData,
       contact_no: e.target.value,
-      contactError: "",
+      contactError: '',
     });
   };
 
@@ -79,7 +73,7 @@ const RefProfile = () => {
     if (!contactPattern.test(userData.contact_no)) {
       setUserData((prevData) => ({
         ...prevData,
-        contactError: "Please enter a valid mobile number",
+        contactError: 'Please enter a valid mobile number',
       }));
     }
   };
@@ -88,7 +82,7 @@ const RefProfile = () => {
     setUserData({
       ...userData,
       email: e.target.value,
-      emailError: "",
+      emailError: '',
     });
   };
 
@@ -98,7 +92,7 @@ const RefProfile = () => {
     if (!emailRegex.test(userData.email)) {
       setUserData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email address",
+        emailError: 'Please enter a valid email address',
       }));
     }
   };
@@ -120,10 +114,7 @@ const RefProfile = () => {
 
       const response = await updateCurrentUserDetails(body);
       if (response?.error?.status >= 400) {
-        console.log(
-          "Some error occurred. Response from server: ",
-          JSON.stringify(response)
-        );
+        console.log('Some error occurred. Response from server: ', JSON.stringify(response));
       } else {
         refetch();
         setShowAlert(true);
@@ -159,16 +150,11 @@ const RefProfile = () => {
 
         {/* Right Side: Form */}
         <div className="w-full md:w-2/3 p-6 md:p-8">
-          <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
-            Your Profile
-          </h2>
-          
+          <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
 
           <form onSubmit={handleNextClick} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-600">
-                Name
-              </label>
+              <label className="block text-sm font-medium text-gray-600">Name</label>
               <input
                 type="text"
                 name="entity_name"
@@ -179,9 +165,7 @@ const RefProfile = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600">
-                Email
-              </label>
+              <label className="block text-sm font-medium text-gray-600">Email</label>
               <input
                 type="email"
                 name="email"
@@ -194,7 +178,7 @@ const RefProfile = () => {
               {userData.emailError && (
                 <p
                   className={`text-red-500 text-sm font-semibold mt-1 ${
-                    errorVibrate ? "animate-vibrate" : ""
+                    errorVibrate ? 'animate-vibrate' : ''
                   }`}
                 >
                   {userData.emailError}
@@ -202,9 +186,7 @@ const RefProfile = () => {
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600">
-                Contact No.
-              </label>
+              <label className="block text-sm font-medium text-gray-600">Contact No.</label>
               <input
                 type="number"
                 name="contact"
@@ -217,7 +199,7 @@ const RefProfile = () => {
               {userData.contactError && (
                 <p
                   className={`text-red-500 text-sm font-semibold mt-1 ${
-                    errorVibrate ? "animate-vibrate" : ""
+                    errorVibrate ? 'animate-vibrate' : ''
                   }`}
                 >
                   {userData.contactError}
@@ -227,7 +209,7 @@ const RefProfile = () => {
             <div className="flex md:justify-end justify-center ">
               <SaveAndNextButton
                 label="Save"
-                navigationHandler={""}
+                navigationHandler={''}
                 type="submit"
                 className="w-full sm:w-auto bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
               />

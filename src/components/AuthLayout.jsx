@@ -1,7 +1,7 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { FaArrowLeft } from "react-icons/fa6";
-import { Link } from "react-router-dom";
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaArrowLeft } from 'react-icons/fa6';
+import { Link } from 'react-router-dom';
 
 const AuthLayout = ({ children, title, subtitle }) => {
   return (
@@ -30,8 +30,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
                 transition={{ delay: 0.4 }}
                 className="text-white mt-4 max-w-sm"
               >
-                Access your account to manage your tasks, view analytics, and
-                stay connected.
+                Access your account to manage your tasks, view analytics, and stay connected.
               </motion.p>
             </div>
 

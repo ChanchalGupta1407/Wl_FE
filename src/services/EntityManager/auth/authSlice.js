@@ -1,18 +1,18 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { authApiSlice } from "./authApiSlice";
+import { createSlice } from '@reduxjs/toolkit';
+import { authApiSlice } from './authApiSlice';
 
 // Helper to save auth state to localStorage
 const saveAuthToLocalStorage = (auth) => {
-  localStorage.setItem("auth", JSON.stringify(auth));
+  localStorage.setItem('auth', JSON.stringify(auth));
 };
 
 // Helper to clear auth state from localStorage
 const clearAuthFromLocalStorage = () => {
-  localStorage.removeItem("auth");
+  localStorage.removeItem('auth');
 };
 
 // Retrieve initial state from localStorage if available
-const storedAuth = JSON.parse(localStorage.getItem("auth"));
+const storedAuth = JSON.parse(localStorage.getItem('auth'));
 const initialState = {
   user: storedAuth?.user || null,
   token: storedAuth?.token || null,
@@ -22,7 +22,7 @@ const initialState = {
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
   reducers: {
     loginPending: (state) => {
@@ -85,7 +85,7 @@ const authSlice = createSlice({
       clearAuthFromLocalStorage();
     },
     loadAuthFromStorage: (state) => {
-      const storedAuth = JSON.parse(localStorage.getItem("auth"));
+      const storedAuth = JSON.parse(localStorage.getItem('auth'));
       if (storedAuth) {
         state.user = storedAuth.user;
         state.token = storedAuth.token;

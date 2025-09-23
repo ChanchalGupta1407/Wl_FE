@@ -1,9 +1,9 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   currentUser: {},
 };
 const currentUserSlice = createSlice({
-  name: "currentUserData",
+  name: 'currentUserData',
   initialState,
   reducers: {
     addCurrentUser: (state, action) => {
@@ -12,16 +12,16 @@ const currentUserSlice = createSlice({
     },
     clearCurrentUser: (state) => {
       state.currentUser = {
-        email: "",
-        name: "",
-        emailError: "",
-        contactError: "",
-        contact_no: ""
+        email: '',
+        name: '',
+        emailError: '',
+        contactError: '',
+        contact_no: '',
       };
     },
-    resetState: ()=> initialState,
+    resetState: () => initialState,
   },
 });
 export const { resetState } = currentUserSlice.actions;
 export default currentUserSlice.reducer;
-export const {addCurrentUser, clearCurrentUser} = currentUserSlice.actions;
+export const { addCurrentUser, clearCurrentUser } = currentUserSlice.actions;

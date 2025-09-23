@@ -1,64 +1,50 @@
-import React, { useEffect } from "react";
-import Navbar from "../components/Navbar";
-import AboutUs from "./AboutUs";
-import Footer from "../components/Footer";
-import "./Home.css";
-import home from "../assets/home.jpeg";
-import Partners from "../components/Partners";
-import {
-  addRole,
-  removeRole,
-} from "../services/EntityManager/Entity/entitySlice";
-import { useDispatch } from "react-redux";
-import Process from "../components/Process";
-import Offering from "../components/Offering";
-import BrandPartner from "../components/BrandPartner";
-import { Link, useNavigate } from "react-router-dom";
-import { IoArrowForwardSharp } from "react-icons/io5";
-import BenefitsCard from "../components/BenefitsCard";
-import FeatureCard from "../components/FeatureCard";
-import TestimonialCard from "../components/TestimonialCard";
+import React, { useEffect } from 'react';
+import Navbar from '../components/Navbar';
+import AboutUs from './AboutUs';
+import Footer from '../components/Footer';
+import './Home.css';
+import home from '../assets/home.jpeg';
+import Partners from '../components/Partners';
+import { addRole, removeRole } from '@/services/EntityManager/Entity/entitySlice';
+import { useDispatch } from 'react-redux';
+import Process from '../components/Process';
+import Offering from '../components/Offering';
+import BrandPartner from '../components/BrandPartner';
+import { Link, useNavigate } from 'react-router-dom';
+import { IoArrowForwardSharp } from 'react-icons/io5';
+import BenefitsCard from '../components/BenefitsCard';
+import FeatureCard from '../components/FeatureCard';
+import TestimonialCard from '../components/TestimonialCard';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "../components/CarouselComponent";
-import Hero from "../components/Hero";
-import {
-  FiBriefcase,
-  FiClock,
-  FiCoffee,
-  FiMapPin,
-  FiUsers,
-} from "react-icons/fi";
-import {
-  LuAccessibility,
-  LuBuilding,
-  LuDroplets,
-  LuMonitorSmartphone,
-} from "react-icons/lu";
-import { FaCarSide, FaWifi } from "react-icons/fa";
-import { PiBathtub } from "react-icons/pi";
-import AOS from "aos";
-import "aos/dist/aos.css";
-import Vision from "../components/Vision";
-import Mission from "../components/Mission";
-import WhatWeDo from "../components/WhatWeDo";
-import AboutUsSection from "../components/AboutUsSection";
-import FAQ from "../components/FAQ";
-import CTA from "../components/CTA";
-import { AnimatedTestimonials } from "../components/animated-testimonials";
+} from '../components/CarouselComponent';
+import Hero from '../components/Hero';
+import { FiBriefcase, FiClock, FiCoffee, FiMapPin, FiUsers } from 'react-icons/fi';
+import { LuAccessibility, LuBuilding, LuDroplets, LuMonitorSmartphone } from 'react-icons/lu';
+import { FaCarSide, FaWifi } from 'react-icons/fa';
+import { PiBathtub } from 'react-icons/pi';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
+import Vision from '../components/Vision';
+import Mission from '../components/Mission';
+import WhatWeDo from '../components/WhatWeDo';
+import AboutUsSection from '../components/AboutUsSection';
+import FAQ from '../components/FAQ';
+import CTA from '../components/CTA';
+import { AnimatedTestimonials } from '../components/animated-testimonials';
 
 const Home = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleClick = () => {
-    dispatch(addRole("entity_manager"));
-    window.localStorage.setItem("role", "entity_manager");
-    navigate("/register");
+    dispatch(addRole('entity_manager'));
+    window.localStorage.setItem('role', 'entity_manager');
+    navigate('/register');
   };
 
   useEffect(() => {
@@ -73,134 +59,127 @@ const Home = () => {
   const features = [
     {
       icon: <FaCarSide className="h-8 w-8 text-teal-600" />,
-      title: "Parking",
-      description: "Convenient parking options available",
+      title: 'Parking',
+      description: 'Convenient parking options available',
     },
     {
       icon: <FaWifi className="h-8 w-8 text-teal-600" />,
-      title: "High Speed Wi-Fi",
-      description: "Ultra-fast internet for productivity",
+      title: 'High Speed Wi-Fi',
+      description: 'Ultra-fast internet for productivity',
     },
     {
       icon: <LuMonitorSmartphone className="h-8 w-8 text-teal-600" />,
-      title: "Charging Plugs",
-      description: "Plenty of charging stations available",
+      title: 'Charging Plugs',
+      description: 'Plenty of charging stations available',
     },
     {
       icon: <FiMapPin className="h-8 w-8 text-teal-600" />,
-      title: "Meeting Rooms",
-      description: "Professional spaces for collaboration",
+      title: 'Meeting Rooms',
+      description: 'Professional spaces for collaboration',
     },
     {
       icon: <FiClock className="h-8 w-8 text-teal-600" />,
-      title: "24/7 Access",
-      description: "Work whenever inspiration strikes",
+      title: '24/7 Access',
+      description: 'Work whenever inspiration strikes',
     },
     {
       icon: <LuAccessibility className="h-8 w-8 text-teal-600" />,
-      title: "Wheel Chair Accessibility",
-      description: "Inclusive spaces for everyone",
+      title: 'Wheel Chair Accessibility',
+      description: 'Inclusive spaces for everyone',
     },
     {
       icon: <PiBathtub className="h-8 w-8 text-teal-600" />,
-      title: "Restrooms",
-      description: "Clean and well-maintained facilities",
+      title: 'Restrooms',
+      description: 'Clean and well-maintained facilities',
     },
     {
       icon: <LuDroplets className="h-8 w-8 text-teal-600" />,
-      title: "Mineral Water",
-      description: "Stay hydrated while you work",
+      title: 'Mineral Water',
+      description: 'Stay hydrated while you work',
     },
   ];
 
   const testimonials = [
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp",
-      name: "Jokers The Club",
-      promocode: "Promo Code : Workleisure10",
-      location: "Malviya Nagar, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp',
+      name: 'Jokers The Club',
+      promocode: 'Promo Code : Workleisure10',
+      location: 'Malviya Nagar, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp",
-      name: "Douse Cafe",
-      promocode: "Promo Code : Workleisure15",
-      location: "Malviya Nagar, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp',
+      name: 'Douse Cafe',
+      promocode: 'Promo Code : Workleisure15',
+      location: 'Malviya Nagar, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp",
-      name: "kehwa restaurant (Bageecha & AC Rooftop)",
-      promocode: "Promo Code : Workleisure10",
-      location: "Bajaj Nagar, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp',
+      name: 'kehwa restaurant (Bageecha & AC Rooftop)',
+      promocode: 'Promo Code : Workleisure10',
+      location: 'Bajaj Nagar, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp",
-      name: "Just chill Cafe",
-      promocode: "Promo Code : Workleisure20",
-      location: "Sunny trade center, Mansarover, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp',
+      name: 'Just chill Cafe',
+      promocode: 'Promo Code : Workleisure20',
+      location: 'Sunny trade center, Mansarover, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp",
-      name: "Tamsa Cafe",
-      promocode: "Promo Code : Workleisure10",
-      location: "Rajapark, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp',
+      name: 'Tamsa Cafe',
+      promocode: 'Promo Code : Workleisure10',
+      location: 'Rajapark, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe6.webp",
-      name: "Cheer Buddy Bar",
-      promocode: "Promo Code : Workleisure15",
-      location: "Shipra path, Mansarover, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe6.webp',
+      name: 'Cheer Buddy Bar',
+      promocode: 'Promo Code : Workleisure15',
+      location: 'Shipra path, Mansarover, Jaipur',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe7.webp",
-      name: "Cafe Ibiza",
-      promocode: "Promo Code : Workleisure10",
-      location: " Malviya Nagar, Jaipur",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe7.webp',
+      name: 'Cafe Ibiza',
+      promocode: 'Promo Code : Workleisure10',
+      location: ' Malviya Nagar, Jaipur',
     },
   ];
 
   // Animated testimonials data with quotes and designations
   const animatedTestimonials = [
     {
-      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp",
-      name: "Jokers The Club",
-      designation: "Malviya Nagar, Jaipur",
+      src: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe1.webp',
+      name: 'Jokers The Club',
+      designation: 'Malviya Nagar, Jaipur',
       quote:
-        "WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them.",
+        'WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them.',
     },
     {
-      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp",
-      name: "Douse Cafe",
-      designation: "Malviya Nagar, Jaipur",
+      src: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe2.webp',
+      name: 'Douse Cafe',
+      designation: 'Malviya Nagar, Jaipur',
       quote:
-        "The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours.",
+        'The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours.',
     },
     {
-      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp",
-      name: "Kehwa Restaurant",
-      designation: "Bajaj Nagar, Jaipur",
+      src: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe3.webp',
+      name: 'Kehwa Restaurant',
+      designation: 'Bajaj Nagar, Jaipur',
       quote:
         "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management.",
     },
     {
-      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp",
-      name: "Just Chill Cafe",
-      designation: "Sunny Trade Center, Mansarover",
+      src: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe4.webp',
+      name: 'Just Chill Cafe',
+      designation: 'Sunny Trade Center, Mansarover',
       quote:
         "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us.",
     },
     {
-      src: "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp",
-      name: "Tamsa Cafe",
-      designation: "Rajapark, Jaipur",
+      src: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Cafe5.webp',
+      name: 'Tamsa Cafe',
+      designation: 'Rajapark, Jaipur',
       quote:
-        "The integration was seamless and the support team is always there to help. Highly recommended for any venue owner.",
+        'The integration was seamless and the support team is always there to help. Highly recommended for any venue owner.',
     },
   ];
 
@@ -213,65 +192,49 @@ const Home = () => {
     //     "Entertainment space packed with exciting games and immersive experiences",
     // },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Coworkingspace.png",
-      title: "Meeting Room",
-      description:
-        "Collaborative environment designed for productivity and networking",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Coworkingspace.png',
+      title: 'Meeting Room',
+      description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/new+cafe.jpg",
-      title: "Cafe Workspace",
-      description:
-        "Enjoy gourmet coffee while you work in a relaxed atmosphere",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/new+cafe.jpg',
+      title: 'Cafe Workspace',
+      description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Barr.jpg",
-      title: "Bar Workspace",
-      description:
-        "A creative corner for solo tasks, casual meetings, and downtime drinks",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Barr.jpg',
+      title: 'Bar Workspace',
+      description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Live+Music.jpg",
-      title: "Live Music Workspace",
-      description:
-        "Energize your workflow with live tunes and a vibrant atmosphere",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Live+Music.jpg',
+      title: 'Live Music Workspace',
+      description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/live+sports+bar.jpg",
-      title: "Live Sports Workspace",
-      description:
-        "A high-energy space where work and matchday excitement collide",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/live+sports+bar.jpg',
+      title: 'Live Sports Workspace',
+      description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Nature.png",
-      title: "Nature Friendly Workspace",
-      description: "Work surrounded by greenery, fresh air, and calm energy",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Nature.png',
+      title: 'Nature Friendly Workspace',
+      description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Pet1.png",
-      title: "Pet Friendly Workspace",
-      description:
-        "No need to leave your buddy behind—work together, stay together",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Pet1.png',
+      title: 'Pet Friendly Workspace',
+      description: 'No need to leave your buddy behind—work together, stay together',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Hotel.jpg",
-      title: "Hotel Workspace",
-      description:
-        "A private, focused space designed for deep work and comfort",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Hotel.jpg',
+      title: 'Hotel Workspace',
+      description: 'A private, focused space designed for deep work and comfort',
     },
     {
-      image:
-        "https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Game-Zone2.jpg",
-      title: "Game Zone Workspace",
-      description: "Balance productivity and play in one vibrant space.",
+      image: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/Game-Zone2.jpg',
+      title: 'Game Zone Workspace',
+      description: 'Balance productivity and play in one vibrant space.',
     },
     // {
     //   image:
@@ -285,25 +248,23 @@ const Home = () => {
   const benefits = [
     {
       icon: <FiCoffee className="h-12 w-12 text-teal-600" />,
-      title: "Complimentary Refreshments",
-      description: "Enjoy coffee, tea, and snacks while you work",
+      title: 'Complimentary Refreshments',
+      description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
       icon: <FiUsers className="h-12 w-12 text-teal-600" />,
-      title: "Networking Opportunities",
-      description:
-        "Connect with like-minded professionals and grow your network",
+      title: 'Networking Opportunities',
+      description: 'Connect with like-minded professionals and grow your network',
     },
     {
       icon: <FiBriefcase className="h-12 w-12 text-teal-600" />,
-      title: "Business Services",
-      description:
-        "Access to printing, scanning, and other business essentials",
+      title: 'Business Services',
+      description: 'Access to printing, scanning, and other business essentials',
     },
     {
       icon: <LuBuilding className="h-12 w-12 text-teal-600" />,
-      title: "Prime Locations",
-      description: "Work from convenient locations across the city",
+      title: 'Prime Locations',
+      description: 'Work from convenient locations across the city',
     },
   ];
 
@@ -335,27 +296,19 @@ const Home = () => {
         <div className="container mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
-                500+
-              </h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">500+</h3>
               <p className="text-teal-100">Happy Clients</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
-                50+
-              </h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">50+</h3>
               <p className="text-teal-100">Partner Venues</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
-                10K+
-              </h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10K+</h3>
               <p className="text-teal-100">Work Hours</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">
-                4.9/5
-              </h3>
+              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">4.9/5</h3>
               <p className="text-teal-100">Client Rating</p>
             </div>
           </div>
@@ -407,20 +360,12 @@ const Home = () => {
 
       {/* Our vision Section */}
 
-      <div
-        data-aos="fade-up"
-        data-aos-duration="1000"
-        data-aos-easing="ease-in-out"
-      >
+      <div data-aos="fade-up" data-aos-duration="1000" data-aos-easing="ease-in-out">
         <Vision />
       </div>
 
       {/* === Mission========= */}
-      <div
-        data-aos="fade-up"
-        data-aos-duration="1000"
-        data-aos-easing="ease-in-out"
-      >
+      <div data-aos="fade-up" data-aos-duration="1000" data-aos-easing="ease-in-out">
         <Mission />
       </div>
       {/* ==========what we do============= */}
@@ -480,9 +425,7 @@ const Home = () => {
                           className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-teal-900/80 to-transparent flex flex-col justify-end p-6 text-white">
-                          <h3 className="text-lg xl:text-2xl font-bold mb-2">
-                            {workspace.title}
-                          </h3>
+                          <h3 className="text-lg xl:text-2xl font-bold mb-2">{workspace.title}</h3>
                           <p className="text-white/90 text-sm lg:text-base">
                             {workspace.description}
                           </p>
@@ -526,10 +469,9 @@ const Home = () => {
                   Premium Workspace Experience
                 </h3>
                 <p className="mb-6 text-teal-100">
-                  Experience a new level of productivity in our premium
-                  workspaces designed for focus and collaboration. Enjoy
-                  ergonomic furniture, high-speed internet, and a vibrant
-                  community of professionals.
+                  Experience a new level of productivity in our premium workspaces designed for
+                  focus and collaboration. Enjoy ergonomic furniture, high-speed internet, and a
+                  vibrant community of professionals.
                 </p>
                 <div className="flex space-x-4">
                   <Link to="/signin">
@@ -582,10 +524,7 @@ const Home = () => {
             What Our Partners Say
           </h2>
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-600 mb-12 fade-in"></div>
-          <AnimatedTestimonials
-            testimonials={animatedTestimonials}
-            autoplay={true}
-          />
+          <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
         </div>
       </section>
       {/* ==FAQ======== */}

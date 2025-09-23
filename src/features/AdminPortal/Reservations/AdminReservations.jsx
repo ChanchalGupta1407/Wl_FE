@@ -1,11 +1,11 @@
-import { useState } from "react";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import FilterComponent from "../../../components/FilterComponent";
-import TablePagination from "../../../components/Pagination";
-import { IconButton } from "@mui/material";
-import { LuEye } from "react-icons/lu";
-import { Link } from "react-router-dom";
-import { adminReservation } from "../../../../public/dummydata";
+import { useState } from 'react';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import FilterComponent from '../../../components/FilterComponent';
+import TablePagination from '../../../components/Pagination';
+import { IconButton } from '@mui/material';
+import { LuEye } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { adminReservation } from '../../../../public/dummydata';
 
 const AdminReservations = ({ filters, onApplyFilters }) => {
   const [page, setPage] = useState(1);
@@ -13,21 +13,18 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
 
   // Columns definition
   const columns = [
-    { label: "Username", field: "Username" },
-    { label: "Booking Date", field: "BookingDate" },
-    { label: "Booking Type", field: "BookingType" },
-    { label: "Booking Period", field: "BookingPeriod" },
-    { label: "Total Seats", field: "TotalSeats" },
-    { label: "Booking Status", field: "BookingStatus" },
+    { label: 'Username', field: 'Username' },
+    { label: 'Booking Date', field: 'BookingDate' },
+    { label: 'Booking Type', field: 'BookingType' },
+    { label: 'Booking Period', field: 'BookingPeriod' },
+    { label: 'Total Seats', field: 'TotalSeats' },
+    { label: 'Booking Status', field: 'BookingStatus' },
   ];
 
   // Actions definition
   const actions = [{ icon: <LuEye className="text-teal-600 hover:text-teal-800" /> }];
 
-  const paginatedData = adminReservation.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
-  );
+  const paginatedData = adminReservation.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   return (
     <>
@@ -45,9 +42,7 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
                     {col.label}
                   </th>
                 ))}
-                {actions && actions.length > 0 && (
-                  <th className="py-3 xl:px-12">Actions</th>
-                )}
+                {actions && actions.length > 0 && <th className="py-3 xl:px-12">Actions</th>}
               </tr>
             </thead>
             <tbody className="bg-white">
@@ -62,9 +57,9 @@ const AdminReservations = ({ filters, onApplyFilters }) => {
                   <tr
                     key={row.id || rowIndex}
                     className={`hover:bg-gray-100 transition duration-300 ${
-                      rowIndex % 2 === 0 ? "bg-gray-100" : "bg-white"
+                      rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
                     }`}
-                    onClick={() => console.log("Row clicked", row.id)}
+                    onClick={() => console.log('Row clicked', row.id)}
                   >
                     {columns.map((col, colIndex) => (
                       <td key={colIndex} className="px-8 xl:py-4 xl:pl-16 text-nowrap">

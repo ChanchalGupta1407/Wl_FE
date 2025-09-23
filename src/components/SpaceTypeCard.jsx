@@ -1,6 +1,6 @@
-import React from "react";
-import { AiOutlineCloudUpload } from "react-icons/ai";
-import { CircularProgress } from "@mui/material";
+import React from 'react';
+import { AiOutlineCloudUpload } from 'react-icons/ai';
+import { CircularProgress } from '@mui/material';
 
 const SpaceTypeCard = ({
   title,
@@ -28,31 +28,31 @@ const SpaceTypeCard = ({
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-lg text-gray-900">{title}</h3>
-              <p className="text-sm text-gray-600">
-                Upload a valid image for verification
-              </p>
+              <p className="text-sm text-gray-600">Upload a valid image for verification</p>
             </div>
           </div>
-          
+
           <div className="flex items-center justify-between pt-4 border-t border-gray-300 w-full">
-            <label className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray-600 cursor-pointer'}`}>
+            <label
+              className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray-600 cursor-pointer'}`}
+            >
               {isUploading ? (
                 <CircularProgress size={20} />
               ) : (
                 <AiOutlineCloudUpload size="20px" className="md:size-24px" />
               )}
               <span className="text-xs md:text-sm lg:text-base">
-                {isUploading ? "Uploading..." : "Upload File"}
+                {isUploading ? 'Uploading...' : 'Upload File'}
               </span>
               <input
-  type="file"
-  accept="image/jpeg,image/png,image/jpg"
-  className="hidden"
-  onChange={handleFileChange}
-  disabled={isUploading}
-/>
+                type="file"
+                accept="image/jpeg,image/png,image/jpg"
+                className="hidden"
+                onChange={handleFileChange}
+                disabled={isUploading}
+              />
             </label>
-            
+
             <div className="flex flex-col items-end">
               {uploaded && fileName && (
                 <div className="text-center">
@@ -64,7 +64,7 @@ const SpaceTypeCard = ({
                   </div>
                 </div>
               )}
-              
+
               {rejectionReason && (
                 <div className="mt-2 text-center">
                   <div className="text-xs md:text-sm text-red-600 font-semibold">
@@ -72,7 +72,7 @@ const SpaceTypeCard = ({
                   </div>
                 </div>
               )}
-              
+
               {approvalMessage && (
                 <div className="mt-2 text-center">
                   <div className="text-xs md:text-sm text-green-600 font-semibold">
@@ -89,4 +89,3 @@ const SpaceTypeCard = ({
 };
 
 export default SpaceTypeCard;
-

@@ -1,4 +1,4 @@
-import RefSubscription from "../../../pages/referral_partner/RefSubscription";
+import RefSubscription from '../../../pages/referral_partner/RefSubscription';
 
 const StartUpSubscription = () => {
   return (

@@ -2,48 +2,61 @@ import * as React from "react";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
+import PropTypes from 'prop-types';
 
 const CustomPagination = styled(Pagination)(({ theme }) => ({
-  "& .MuiPaginationItem-root": {
-    border: "1px solid #D9D9D999",
-    margin: "0 10px",
+  '& .MuiPaginationItem-root': {
+    border: '1px solid #D9D9D999',
+    margin: '0 10px',
   },
-  "& .Mui-selected": {
-    border: "1px solid #13D8AA",
-    color: "#13D8AA",
-    fontWeight: "bold",
+  '& .Mui-selected': {
+    border: '1px solid #13D8AA',
+    color: '#13D8AA',
+    fontWeight: 'bold',
   },
-  "& .MuiPaginationItem-previousNext": {
-    color: "black",
-    backgroundColor: "#D9D9D9",
+  '& .MuiPaginationItem-previousNext': {
+    color: 'black',
+    backgroundColor: '#D9D9D9',
   },
 }));
 
 export default function TablePagination({
-  page,
-  totalCount,
-  itemsPerPage,
-  onChange,
+  page = 1,
+  totalCount = 0,
+  itemsPerPage = 10,
+  onPageChange = () => {},
 }) {
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeItemsPerPage = Math.max(1, Number(itemsPerPage) || 10);
+  const safeTotalCount = Math.max(0, Number(totalCount) || 0);
+  const totalPages = Math.max(1, Math.ceil(safeTotalCount / safeItemsPerPage));
+  const currentPage = Math.min(safePage, totalPages);
+
 
   return (
     <Stack
       spacing={2}
       sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2px",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '2px',
       }}
     >
       <CustomPagination
         count={totalPages}
-        page={page}
-        onChange={(_, newPage) => onChange(newPage)}
+        page={currentPage}
+        onChange={(_, newPage) => onPageChange(newPage)}
         variant="outlined"
         shape="rounded"
       />
     </Stack>
   );
 }
+
+TablePagination.propTypes = {
+  page: PropTypes.number,
+  totalCount: PropTypes.number,
+  itemsPerPage: PropTypes.number,
+  onChange: PropTypes.func,
+};

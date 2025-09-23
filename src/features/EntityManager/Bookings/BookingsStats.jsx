@@ -1,14 +1,16 @@
-import React, { useEffect, useState, useMemo } from "react";
-import HourPicker from "../../../components/HourPicker";
-import BasicDatePicker from "../../../components/DatePicker";
-import UsageCard from "./ReservationDataCard";
-import BasicCard from "../../../components/BasicDataCard";
-import SeatManagementCard from "./SeatManagementCard";
-import { getCurrentDate } from "../../../utils/helperFunctions";
-import OverlaySeatMap from "./OverlaySeatMap";
-import { useFilterByDateForEntityQuery } from "../../../services/EntityManager/Bookings/apiBooking";
-import { useGetTablesForEntityQuery } from "../../../services/EntityManager/Tables/apiTables";
-import AllBookings from "./AllBookings";
+import React, { useEffect, useState, useMemo } from 'react';
+import HourPicker from '../../../components/HourPicker';
+import BasicDatePicker from '../../../components/DatePicker';
+import UsageCard from './ReservationDataCard';
+import BasicCard from '../../../components/BasicDataCard';
+import SeatManagementCard from './SeatManagementCard';
+import { getCurrentDate } from '../../../utils/helperFunctions';
+import OverlaySeatMap from './OverlaySeatMap';
+import {
+  useFilterByDateForEntityQuery,
+  useGetTablesForEntityQuery,
+} from '@/services/entityManagerApi';
+import AllBookings from './AllBookings';
 
 const BookingsStats = ({
   handleSeeBookings,
@@ -16,12 +18,12 @@ const BookingsStats = ({
   showOverlay,
   handleCloseOverlay,
 }) => {
-  const [fromHours, setFromHours] = useState("00:00");
-  const [toHours, setToHours] = useState("00:00");
+  const [fromHours, setFromHours] = useState('00:00');
+  const [toHours, setToHours] = useState('00:00');
   const [booking_start_date, setBookingStartDate] = useState(getCurrentDate());
   const [booking_end_date, setBookingEndDate] = useState(getCurrentDate());
-  const [fromTime, setFromTime] = useState("");
-  const [toTime, setToTime] = useState("");
+  const [fromTime, setFromTime] = useState('');
+  const [toTime, setToTime] = useState('');
   const [triggerEffect, setTriggerEffect] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
 
@@ -29,12 +31,12 @@ const BookingsStats = ({
     data: booking_data,
     error: bookingError,
     isLoading: isLoadingBookings,
-  } = useFilterByDateForEntityQuery({ 
-    booking_start_date, 
+  } = useFilterByDateForEntityQuery({
+    booking_start_date,
     booking_end_date,
-    fromTime, 
-    toTime, 
-    status: statusFilter 
+    fromTime,
+    toTime,
+    status: statusFilter,
   });
 
   const {
@@ -51,7 +53,7 @@ const BookingsStats = ({
   const { occupiedTables, vacantTables } = useMemo(() => {
     const reservedTableIds = new Set();
     allBookings.forEach((booking) => {
-      if (booking.table && booking.status === "ACCEPTED") {
+      if (booking.table && booking.status === 'ACCEPTED') {
         reservedTableIds.add(booking.table._id);
       }
     });
@@ -83,11 +85,11 @@ const BookingsStats = ({
     setTriggerEffect((prev) => !prev); // Toggle the state to trigger useEffect
   };
 
-   const handleSetStartDate = (date) => {
+  const handleSetStartDate = (date) => {
     const dateObj = new Date(date);
     const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const day = String(dateObj.getDate()).padStart(2, "0");
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setBookingStartDate(formattedDate);
   };
@@ -95,8 +97,8 @@ const BookingsStats = ({
   const handleSetEndDate = (date) => {
     const dateObj = new Date(date);
     const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const day = String(dateObj.getDate()).padStart(2, "0");
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setBookingEndDate(formattedDate);
   };
@@ -221,8 +223,7 @@ const BookingsStats = ({
       <div className="">
         {showOverlay && <OverlaySeatMap onClose={handleCloseOverlay} />}
       </div> */}
-      <AllBookings/>
-           
+      <AllBookings />
     </div>
   );
 };

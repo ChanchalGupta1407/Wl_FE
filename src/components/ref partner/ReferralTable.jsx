@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, TablePagination, TextField, IconButton, Button
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  TablePagination,
+  TextField,
+  IconButton,
+  Button,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
@@ -10,7 +19,7 @@ const initialData = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
   name: `Item ${i + 1}`,
   description: `Description for item ${i + 1}`,
-  category: `Category ${i % 5 + 1}`,
+  category: `Category ${(i % 5) + 1}`,
   price: (i + 1) * 10,
 }));
 
@@ -21,10 +30,11 @@ const ReferralTable = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // Filtered data based on search input
-  const filteredData = data.filter((row) =>
-    row.name.toLowerCase().includes(search.toLowerCase()) ||
-    row.description.toLowerCase().includes(search.toLowerCase()) ||
-    row.category.toLowerCase().includes(search.toLowerCase())
+  const filteredData = data.filter(
+    (row) =>
+      row.name.toLowerCase().includes(search.toLowerCase()) ||
+      row.description.toLowerCase().includes(search.toLowerCase()) ||
+      row.category.toLowerCase().includes(search.toLowerCase()),
   );
 
   // Pagination

@@ -1,14 +1,25 @@
-import { useState } from "react";
-import AmenityAndSpaceCard from "../../../components/AmenityAndSpaceCard";
-import Modal from "../../../components/Modal";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import Loading from "../../../components/Loading";
-import AddNewMasterData from "./AddNewMasterData";
+import { useState } from 'react';
+import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
+import Modal from '../../../components/Modal';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import Loading from '../../../components/Loading';
+import AddNewMasterData from './AddNewMasterData';
 import {
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
+  useAddAmenityDataMutation,
+  useAddSpaceDataMutation,
   useGetAdminHighlightsQuery,
-} from "../../../services/AdminPortal/MasterData/apiMasterData";
+  useAddAdminHighlightMutation,
+  useGetEntityHighlightsQuery,
+  useGetEntityOwnHighlightsQuery,
+  useGetAvailableAdminHighlightsQuery,
+  useSelectAdminHighlightMutation,
+  useUnselectAdminHighlightMutation,
+  useUpdateHighlightMutation,
+  useAddCustomHighlightMutation,
+  useDeleteHighlightMutation,
+} from '@/services/adminApi';
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -18,7 +29,7 @@ export default function AdminMasterData() {
   const [selectedHighlights, setSelectedHighlights] = useState([]);
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
-  const adminId = authObj.user._id; 
+  const adminId = authObj.user._id;
 
   const {
     data: masterData,
@@ -41,7 +52,7 @@ export default function AdminMasterData() {
   } = useGetAdminHighlightsQuery(adminId);
 
   if (isAmenityLoading || isSpaceLoading || isHighlightLoading) return <Loading />;
-  
+
   const masterDataList = masterData && masterData.data ? masterData.data : [];
   const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
   const highlightDataList = highlightData && highlightData.data ? highlightData.data : [];
@@ -96,7 +107,7 @@ export default function AdminMasterData() {
             <div className="flex justify-center mx-10 md:justify-end">
               <button
                 onClick={() => {
-                  setModalType("amenityType");
+                  setModalType('amenityType');
                   setIsOpenModal(true);
                 }}
                 className="button w-24 h-10 font-bold text-white bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
@@ -106,7 +117,7 @@ export default function AdminMasterData() {
             </div>
           </div>
         </div>
-                <div className="flex rounded-lg p-4">
+        <div className="flex rounded-lg p-4">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Space Type
@@ -127,7 +138,7 @@ export default function AdminMasterData() {
             <div className="flex justify-center mx-10 md:justify-end">
               <button
                 onClick={() => {
-                  setModalType("spaceType");
+                  setModalType('spaceType');
                   setIsOpenModal(true);
                 }}
                 className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
@@ -159,7 +170,7 @@ export default function AdminMasterData() {
             <div className="flex justify-center mx-10 md:justify-end">
               <button
                 onClick={() => {
-                  setModalType("highlightType");
+                  setModalType('highlightType');
                   setIsOpenModal(true);
                 }}
                 className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
@@ -174,9 +185,9 @@ export default function AdminMasterData() {
             <AddNewMasterData
               type={modalType}
               onClose={() => setIsOpenModal(false)}
-              refetchAmenity={modalType === "amenityType" ? refetchAmenity : undefined}
-              refetchSpaceType={modalType === "spaceType" ? refetchSpaceType : undefined}
-              refetchHighlights={modalType === "highlightType" ? refetchHighlights : undefined}
+              refetchAmenity={modalType === 'amenityType' ? refetchAmenity : undefined}
+              refetchSpaceType={modalType === 'spaceType' ? refetchSpaceType : undefined}
+              refetchHighlights={modalType === 'highlightType' ? refetchHighlights : undefined}
             />
           </Modal>
         )}

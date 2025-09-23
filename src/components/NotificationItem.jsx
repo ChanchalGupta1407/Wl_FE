@@ -1,22 +1,14 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-const NotificationItem = ({
-  name,
-  table,
-  persons,
-  time,
-  date,
-  month,
-  imgSrc,
-}) => {
+const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) => {
   const [status, setStatus] = useState(null); // Local state for each notification
 
   const handleAccept = () => {
-    setStatus("Accepted");
+    setStatus('Accepted');
   };
 
   const handleReject = () => {
-    setStatus("Rejected");
+    setStatus('Rejected');
   };
 
   return (
@@ -31,17 +23,13 @@ const NotificationItem = ({
                 <div className="border-black rounded-[50%] md:w-8 h-auto md:mb-2 w-6 mb-2">
                   <img src={imgSrc} alt="profile" />
                 </div>
-                <div className="md:ml-4 font-semibold ml-2 md:text-lg text-sm ">
-                  {name}
-                </div>
+                <div className="md:ml-4 font-semibold ml-2 md:text-lg text-sm ">{name}</div>
               </div>
               <div className="text-gray-800">
-                <span className="font-semibold text-black ">Table:</span>{" "}
-                {table}
+                <span className="font-semibold text-black ">Table:</span> {table}
               </div>
               <div className="text-gray-800">
-                <span className="font-semibold text-black">Persons:</span>{" "}
-                {persons}
+                <span className="font-semibold text-black">Persons:</span> {persons}
               </div>
               <div className="text-gray-800">
                 <span className="font-semibold text-black">Time:</span> {time}

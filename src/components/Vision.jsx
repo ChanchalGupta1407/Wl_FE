@@ -1,8 +1,8 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { IoArrowForwardSharp } from "react-icons/io5";
-import { FiTarget } from "react-icons/fi";
-import { LuLightbulb } from "react-icons/lu";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { IoArrowForwardSharp } from 'react-icons/io5';
+import { FiTarget } from 'react-icons/fi';
+import { LuLightbulb } from 'react-icons/lu';
 
 const Vision = () => {
   return (
@@ -20,9 +20,9 @@ const Vision = () => {
                 Our Vision
               </h2>
               <p className="text-gray-600 mb-8 leading-relaxed">
-                To transform the way professionals work by creating a seamless
-                blend of productivity and leisure, enabling a balanced lifestyle
-                that enhances creativity and well-being while maximizing output.
+                To transform the way professionals work by creating a seamless blend of productivity
+                and leisure, enabling a balanced lifestyle that enhances creativity and well-being
+                while maximizing output.
               </p>
               <div className="flex items-center text-teal-600 font-medium">
                 <FiTarget className="h-5 w-5 mr-4" />
@@ -35,36 +35,20 @@ const Vision = () => {
           <div className="md:w-1/2">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-gradient-to-br from-teal-500 to-teal-700 text-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105">
-                <h3 className="text-base xl:text-xl font-bold mb-3">
-                  Innovation
-                </h3>
-                <p className="text-teal-50">
-                  Pioneering new work-leisure integration solutions
-                </p>
+                <h3 className="text-base xl:text-xl font-bold mb-3">Innovation</h3>
+                <p className="text-teal-50">Pioneering new work-leisure integration solutions</p>
               </div>
               <div className="bg-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105 border-l-4 border-teal-500">
-                <h3 className="text-base xl:text-xl font-bold mb-3 text-teal-800">
-                  Flexibility
-                </h3>
-                <p className="text-gray-600">
-                  Adapting to changing work environments and needs
-                </p>
+                <h3 className="text-base xl:text-xl font-bold mb-3 text-teal-800">Flexibility</h3>
+                <p className="text-gray-600">Adapting to changing work environments and needs</p>
               </div>
               <div className="bg-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105 border-l-4 border-teal-500">
-                <h3 className="text-base xl:text-xl font-bold mb-3 text-teal-800">
-                  Community
-                </h3>
-                <p className="text-gray-600">
-                  Building networks of like-minded professionals
-                </p>
+                <h3 className="text-base xl:text-xl font-bold mb-3 text-teal-800">Community</h3>
+                <p className="text-gray-600">Building networks of like-minded professionals</p>
               </div>
               <div className="bg-gradient-to-br from-teal-500 to-teal-700 text-white p-6 rounded-xl shadow-lg transform transition-all duration-500 hover:shadow-xl hover:scale-105">
-                <h3 className="text-base xl:text-xl font-bold mb-3">
-                  Sustainability
-                </h3>
-                <p className="text-teal-50">
-                  Creating long-term value for all stakeholders
-                </p>
+                <h3 className="text-base xl:text-xl font-bold mb-3">Sustainability</h3>
+                <p className="text-teal-50">Creating long-term value for all stakeholders</p>
               </div>
             </div>
           </div>

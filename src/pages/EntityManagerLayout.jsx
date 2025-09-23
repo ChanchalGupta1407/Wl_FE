@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import Sidebar from "../components/Sidebar";
-import { Outlet } from "react-router-dom";
-import DashboardHeader from "../components/DashboardHeader";
+import React, { useState } from 'react';
+import Sidebar from '../components/Sidebar';
+import { Outlet } from 'react-router-dom';
+import DashboardHeader from '../components/DashboardHeader';
 
 const EntityManagerLayout = ({ role }) => {
   const [open, setOpen] = useState(false);
@@ -15,17 +15,15 @@ const EntityManagerLayout = ({ role }) => {
     // </div>
 
     <div className="flex h-screen bg-gray-100">
-      <Sidebar open={open} setOpen={setOpen}  role={role}  />
-          {/* Main Content */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-        
-          <div className="flex-1 overflow-y-auto">
-          <div >
-          <Outlet context={{ open }} />
+      <Sidebar open={open} setOpen={setOpen} role={role} />
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 overflow-y-auto">
+          <div>
+            <Outlet context={{ open }} />
           </div>
         </div>
-          </div>
-   
+      </div>
     </div>
   );
 };

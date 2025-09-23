@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import CreateIcon from "@material-ui/icons/Create";
+import { useEffect, useState } from 'react';
+import CreateIcon from '@material-ui/icons/Create';
 import {
   Box,
   Button,
@@ -10,36 +10,36 @@ import {
   TableCell,
   TableHead,
   TableRow,
-} from "@material-ui/core";
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import AddBoxIcon from "@material-ui/icons/AddBox";
-import DoneIcon from "@material-ui/icons/Done";
-import DoneOutlinedIcon from "@mui/icons-material/DoneOutlined";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import WarningIcon from "@mui/icons-material/Warning";
-import InfoIcon from "@mui/icons-material/Info";
-import Tooltip from "@mui/material/Tooltip";
-import CloseIcon from "@mui/icons-material/Close";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogContentText from "@material-ui/core/DialogContentText";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Typography from "@mui/material/Typography";
-import { useTheme } from "@emotion/react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { FiPlus, FiSave, FiAlertTriangle } from "react-icons/fi";
-import { LuPencil, LuTrash2, LuInfo, LuCheck } from "react-icons/lu";
-import { RxCross2 } from "react-icons/rx";
+} from '@material-ui/core';
+import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+import AddBoxIcon from '@material-ui/icons/AddBox';
+import DoneIcon from '@material-ui/icons/Done';
+import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import WarningIcon from '@mui/icons-material/Warning';
+import InfoIcon from '@mui/icons-material/Info';
+import Tooltip from '@mui/material/Tooltip';
+import CloseIcon from '@mui/icons-material/Close';
+import Dialog from '@material-ui/core/Dialog';
+import DialogActions from '@material-ui/core/DialogActions';
+import DialogContent from '@material-ui/core/DialogContent';
+import DialogContentText from '@material-ui/core/DialogContentText';
+import DialogTitle from '@material-ui/core/DialogTitle';
+import Typography from '@mui/material/Typography';
+import { useTheme } from '@emotion/react';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { FiPlus, FiSave, FiAlertTriangle } from 'react-icons/fi';
+import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
+import { RxCross2 } from 'react-icons/rx';
 
 import {
   useGetTablesQuery,
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
-} from "../../../services/EntityManager/Tables/apiTableManagement";
-import DashboardHeader from "../../../components/DashboardHeader";
+} from '@/services/entityManagerApi';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const theme = createTheme();
 
@@ -70,18 +70,14 @@ export function TableDemo() {
   }, [tableData]);
 
   const handleAdd = () => {
-    const hasEmptyFields = newTables.some(
-      (table) => !table.table_no || !table.occupancy
-    );
+    const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);
 
     if (hasEmptyFields) {
-      toast.warn(
-        "Please complete the existing empty table before adding a new one."
-      );
+      toast.warn('Please complete the existing empty table before adding a new one.');
       return;
     }
 
-    const newTable = { table_no: "", occupancy: "" };
+    const newTable = { table_no: '', occupancy: '' };
     setRows([...rows, newTable]);
     setNewTables([...newTables, newTable]);
     setEdit(true);
@@ -99,9 +95,7 @@ export function TableDemo() {
     const hasEmptyFields = rows.some((row) => !row.table_no || !row.occupancy);
 
     if (hasEmptyFields) {
-      toast.warn(
-        "All tables must have a table number and occupancy before saving."
-      );
+      toast.warn('All tables must have a table number and occupancy before saving.');
       return;
     }
 
@@ -127,7 +121,7 @@ export function TableDemo() {
 
     if (hasDuplicateInNewTables) {
       toast.error(
-        "Error: Duplicate table number detected within new entries. Please ensure each new table number is unique."
+        'Error: Duplicate table number detected within new entries. Please ensure each new table number is unique.',
       );
       setRows(tableList);
       setNewTables([]);
@@ -135,16 +129,14 @@ export function TableDemo() {
     }
 
     // check within existing Table
-    const existingTableNumbers = new Set(
-      tableList.map((row) => String(row.table_no))
-    );
+    const existingTableNumbers = new Set(tableList.map((row) => String(row.table_no)));
     const hasDuplicateInTableList = formattedTables.some((table) =>
-      existingTableNumbers.has(String(table.table_no))
+      existingTableNumbers.has(String(table.table_no)),
     );
 
     if (hasDuplicateInTableList) {
       toast.error(
-        "Error: Duplicate table number detected with existing tables. Please enter a unique table number."
+        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.',
       );
       setNewTables([]);
       setRows(tableList);
@@ -154,11 +146,11 @@ export function TableDemo() {
     // If no duplicates, proceed to save
     try {
       await saveTables(formattedTables).unwrap();
-      toast.success("Tables saved successfully!");
+      toast.success('Tables saved successfully!');
       setNewTables([]);
       refetch();
     } catch (error) {
-      toast.error("Error saving tables. Please try again.");
+      toast.error('Error saving tables. Please try again.');
       refetch();
     }
   };
@@ -166,31 +158,24 @@ export function TableDemo() {
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
 
-    if (name === "table_no" && value.length > 1) {
+    if (name === 'table_no' && value.length > 1) {
       // Allow partial inputs, only validate when 2-3 characters are entered
       if (value.length > 2) {
         const tableNoPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{2,3}$/;
 
         if (!tableNoPattern.test(value)) {
           toast.warn(
-            "Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only."
+            'Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only.',
           );
           return;
         }
       }
     }
 
-    if (name === "occupancy" && value !== "" && value.length > 1) {
+    if (name === 'occupancy' && value !== '' && value.length > 1) {
       const seatCount = parseInt(value, 10);
-      if (
-        isNaN(seatCount) ||
-        seatCount % 2 !== 0 ||
-        value.length > 2 ||
-        seatCount === 0
-      ) {
-        toast.warn(
-          "Seat count must be an even number (2,4,6,8 ...) up to 2 digits."
-        );
+      if (isNaN(seatCount) || seatCount % 2 !== 0 || value.length > 2 || seatCount === 0) {
+        toast.warn('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
         return;
       }
     }
@@ -200,13 +185,13 @@ export function TableDemo() {
     }
 
     const updatedRows = rows.map((row, i) =>
-      i === index ? { ...row, [name]: value.toUpperCase() } : row
+      i === index ? { ...row, [name]: value.toUpperCase() } : row,
     );
     setRows(updatedRows);
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>
-        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table
+        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table,
       );
       setNewTables(updatedNewTables);
     }
@@ -227,19 +212,19 @@ export function TableDemo() {
     const isDuplicate = existingTableNumbers.has(table_no);
 
     if (isDuplicate) {
-      toast.error("Please enter a unique table number.");
+      toast.error('Please enter a unique table number.');
       return;
     }
 
     try {
       await editTable({ id: _id, table_no, occupancy }).unwrap();
-      toast.success("Row updated successfully!");
+      toast.success('Row updated successfully!');
       setEditableRowIndex(null);
       refetch();
       setEditRow(() => !editRow);
       setShowActions(!showActions);
     } catch (error) {
-      toast.error("Failed to update row.");
+      toast.error('Failed to update row.');
     }
   };
 
@@ -255,7 +240,7 @@ export function TableDemo() {
 
     try {
       await deleteTable(tableToDelete._id).unwrap();
-      toast.error("Table deleted");
+      toast.error('Table deleted');
       refetch();
 
       if (rows.length === 1) {
@@ -263,7 +248,7 @@ export function TableDemo() {
         setShowActions(false);
       }
     } catch (error) {
-      toast.error("Failed to delete table.");
+      toast.error('Failed to delete table.');
     }
   };
 
@@ -295,14 +280,10 @@ export function TableDemo() {
                     disabled={disable}
                     onClick={handleSave}
                     className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                      disable ? "text-gray-400" : "text-green-500"
+                      disable ? 'text-gray-400' : 'text-green-500'
                     }`}
                   >
-                    <FiSave
-                      className={
-                        disable ? "text-gray-400 mr-1" : "text-green-500"
-                      }
-                    />
+                    <FiSave className={disable ? 'text-gray-400 mr-1' : 'text-green-500'} />
                     <span>Save</span>
                   </Button>
                 )}
@@ -323,23 +304,14 @@ export function TableDemo() {
                   <Table className="min-w-full divide-y divide-gray-200 ">
                     <TableHead className="bg-gray-100 text-nowrap">
                       <TableRow className="background text-white">
-                        <TableCell
-                          align="center"
-                          className="text-white font-semibold"
-                        >
+                        <TableCell align="center" className="text-white font-semibold">
                           Table Number
                         </TableCell>
-                        <TableCell
-                          align="center"
-                          className="text-white font-semibold"
-                        >
+                        <TableCell align="center" className="text-white font-semibold">
                           Seat Count
                         </TableCell>
                         {showActions && (
-                          <TableCell
-                            align="center"
-                            className="text-white font-semibold "
-                          >
+                          <TableCell align="center" className="text-white font-semibold ">
                             Actions
                           </TableCell>
                         )}
@@ -347,10 +319,7 @@ export function TableDemo() {
                     </TableHead>
                     <TableBody>
                       {rows.map((row, index) => (
-                        <TableRow
-                          key={row._id}
-                          className="bg-gray-100 hover:bg-white"
-                        >
+                        <TableRow key={row._id} className="bg-gray-100 hover:bg-white">
                           <TableCell align="center">
                             {editableRowIndex === index ? (
                               <input
@@ -381,7 +350,7 @@ export function TableDemo() {
                                   title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
                                   arrow
                                 >
-                                  <LuInfo style={{ color: "#757575" }} />
+                                  <LuInfo style={{ color: '#757575' }} />
                                 </Tooltip>
                               </div>
                             ) : (
@@ -394,10 +363,7 @@ export function TableDemo() {
                                 <Button
                                   onClick={() => handleConfirm(index)}
                                   className="h-8 w-8 hover:bg-red-50"
-                                  disabled={
-                                    editableRowIndex !== null &&
-                                    editableRowIndex !== index
-                                  }
+                                  disabled={editableRowIndex !== null && editableRowIndex !== index}
                                 >
                                   <LuTrash2 className="text-red-500 hover:text-red-600" />
                                 </Button>
@@ -413,8 +379,7 @@ export function TableDemo() {
                                     onClick={() => handleEditRow(index)}
                                     className="h-8 w-8  hover:bg-blue-50"
                                     disabled={
-                                      editableRowIndex !== null &&
-                                      editableRowIndex !== index
+                                      editableRowIndex !== null && editableRowIndex !== index
                                     }
                                   >
                                     <LuPencil className="text-blue-500 hover:text-blue-600" />
@@ -438,46 +403,34 @@ export function TableDemo() {
               aria-labelledby="alert-dialog-title"
               aria-describedby="alert-dialog-description"
             >
-              <DialogTitle
-                id="alert-dialog-title"
-                className="flex items-center"
-              >
+              <DialogTitle id="alert-dialog-title" className="flex items-center">
                 <Box display="flex" alignItems="center">
-                  <WarningIcon
-                    style={{ color: "#ff9800", marginRight: "8px" }}
-                  />
-                  <span>{"Delete Table Confirmation"}</span>
+                  <WarningIcon style={{ color: '#ff9800', marginRight: '8px' }} />
+                  <span>{'Delete Table Confirmation'}</span>
                 </Box>
               </DialogTitle>
               <DialogContent>
                 <DialogContentText id="alert-dialog-description">
-                  <Typography
-                    variant="body1"
-                    color="textPrimary"
-                    style={{ marginBottom: "16px" }}
-                  >
+                  <Typography variant="body1" color="textPrimary" style={{ marginBottom: '16px' }}>
                     <strong>Are you sure you want to delete this table?</strong>
                   </Typography>
                   <Typography variant="body2" color="textSecondary">
-                    This action cannot be undone. Deleting this table may affect
-                    current or future bookings associated with it.
+                    This action cannot be undone. Deleting this table may affect current or future
+                    bookings associated with it.
                   </Typography>
                 </DialogContentText>
               </DialogContent>
               <DialogActions>
-                <Button onClick={handleNo} style={{ color: "#757575" }}>
-                  <CloseIcon fontSize="small" style={{ marginRight: "4px" }} />
+                <Button onClick={handleNo} style={{ color: '#757575' }}>
+                  <CloseIcon fontSize="small" style={{ marginRight: '4px' }} />
                   No
                 </Button>
                 <Button
                   onClick={handleRemoveClick}
-                  style={{ backgroundColor: "#d32f2f", color: "#fff" }}
+                  style={{ backgroundColor: '#d32f2f', color: '#fff' }}
                   autoFocus
                 >
-                  <DeleteOutlineIcon
-                    fontSize="small"
-                    style={{ marginRight: "4px" }}
-                  />
+                  <DeleteOutlineIcon fontSize="small" style={{ marginRight: '4px' }} />
                   Yes
                 </Button>
               </DialogActions>

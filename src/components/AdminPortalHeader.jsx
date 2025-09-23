@@ -1,22 +1,21 @@
-import { Divider } from "@mui/material";
-import { LuBell } from "react-icons/lu";
-import { useState } from "react";
-import { FaRegUser } from "react-icons/fa6";
-import { useGetCurrentUserDetailsQuery } from "../services/Current User/apiCurrentUser";
-import CurrentUserProfile from "../pages/CurrentUserProfile";
-import Modal from "./Modal";
-import { RiLockPasswordLine } from "react-icons/ri";
-import useHandleLogout from "../hooks/useHandleLogout";
-import ConfirmationModal from "./ConfirmationModal";
-import { useNavigate } from "react-router-dom";
+import { Divider } from '@mui/material';
+import { LuBell } from 'react-icons/lu';
+import { useState } from 'react';
+import { FaRegUser } from 'react-icons/fa6';
+import { useGetCurrentUserDetailsQuery } from '@/services/userApi';
+import CurrentUserProfile from '../pages/CurrentUserProfile';
+import Modal from './Modal';
+import { RiLockPasswordLine } from 'react-icons/ri';
+import useHandleLogout from '../hooks/useHandleLogout';
+import ConfirmationModal from './ConfirmationModal';
+import { useNavigate } from 'react-router-dom';
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const navigate = useNavigate();
 
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
-  const currentUserDataName =
-    currentuser && currentuser.data ? currentuser.data.user : {};
+  const currentUserDataName = currentuser && currentuser.data ? currentuser.data.user : {};
   const { name } = currentUserDataName;
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -31,7 +30,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
     setIsModalOpen(true);
   };
   const handleChangePassword = () => {
-    navigate("/change-profile-password");
+    navigate('/change-profile-password');
   };
 
   const handleLogoutClose = () => {
@@ -108,7 +107,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
       <Divider />
 
       <ConfirmationModal
-        text={"Are you sure you want to log out?"}
+        text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
         onConfirm={handleLogout}

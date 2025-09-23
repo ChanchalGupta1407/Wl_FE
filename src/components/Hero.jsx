@@ -44,37 +44,37 @@
 
 // export default Hero;
 
-import React, { useState, useEffect } from "react";
-import { FaArrowRight, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
+import { FaArrowRight, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = [
     {
-      title: "Your work, Anywhere workLeisure",
+      title: 'Your work, Anywhere workLeisure',
       description:
-        "Ditch the distractions of home and the chaos of cafes. Discover curated work-friendly spots near you—with secure WiFi, comfort, and coffee on tap.",
-      imageUrl: " /Heroo3.webp",
-      ctaText: "Find a Space Near Me",
-      ctaLink: "/register",
+        'Ditch the distractions of home and the chaos of cafes. Discover curated work-friendly spots near you—with secure WiFi, comfort, and coffee on tap.',
+      imageUrl: ' /Heroo3.webp',
+      ctaText: 'Find a Space Near Me',
+      ctaLink: '/register',
     },
     {
-      title: "Smart workspaces, Without the lease",
+      title: 'Smart workspaces, Without the lease',
       description:
-        "Skip the office overhead. Bring your team together in inspiring venues—book by the hour, day, or week. Perfect for on-demand collaboration.",
-      imageUrl: "/Heroo1.webp",
-      ctaText: " Book a Team Space Today",
-      ctaLink: "/register",
+        'Skip the office overhead. Bring your team together in inspiring venues—book by the hour, day, or week. Perfect for on-demand collaboration.',
+      imageUrl: '/Heroo1.webp',
+      ctaText: ' Book a Team Space Today',
+      ctaLink: '/register',
     },
     {
-      title: "Turn idle hours into income",
+      title: 'Turn idle hours into income',
       description:
-        "Join WorkLeisure to fill your off-peak tables with remote professionals. No setup cost. Just extra revenue, visibility, and repeat customers.",
-      imageUrl: "/Heroo2.webp",
-      ctaText: "Partner With Us",
-      ctaLink: "/register",
+        'Join WorkLeisure to fill your off-peak tables with remote professionals. No setup cost. Just extra revenue, visibility, and repeat customers.',
+      imageUrl: '/Heroo2.webp',
+      ctaText: 'Partner With Us',
+      ctaLink: '/register',
     },
   ];
 
@@ -124,7 +124,7 @@ const Hero = () => {
               <p
                 key={`desc-${currentSlide}`}
                 className="text-gray-700 mb-8 text-lg animate-fade-in"
-                style={{ animationDelay: "0.2s" }}
+                style={{ animationDelay: '0.2s' }}
               >
                 {currentSlideData.description}
               </p>
@@ -132,10 +132,10 @@ const Hero = () => {
               <div
                 key={`cta-${currentSlide}`}
                 className="animate-fade-in"
-                style={{ animationDelay: "0.4s" }}
+                style={{ animationDelay: '0.4s' }}
               >
                 <Link to="/register">
-                  {" "}
+                  {' '}
                   <div className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white lg: px-4 xl:px-8 py-2 xl:py-3 rounded-md font-medium text-base xl:text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
                     {currentSlideData.ctaText}
                     <FaArrowRight className="ml-2 lg:h-5 lg:w-5 transition-transform group-hover:translate-x-1" />
@@ -151,9 +151,7 @@ const Hero = () => {
                   key={index}
                   onClick={() => goToSlide(index)}
                   className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentSlide
-                      ? "bg-teal-600 w-8"
-                      : "bg-teal-300 hover:bg-teal-400"
+                    index === currentSlide ? 'bg-teal-600 w-8' : 'bg-teal-300 hover:bg-teal-400'
                   }`}
                   aria-label={`Go to slide ${index + 1}`}
                 />

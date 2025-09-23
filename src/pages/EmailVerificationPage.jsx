@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useVerifyEmailMutation } from '../services/EntityManager/auth/authApiSlice';
+import { useVerifyEmailMutation } from '@/services/authApi';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthLayout from '../components/AuthLayout'; // Assuming you have a layout
@@ -24,7 +24,9 @@ const EmailVerificationPage = () => {
             }, 3000);
           } else {
             // This case might occur if the API returns success: false even with a 2xx status
-            setVerificationStatus(response.message || 'Email verification failed. Please try again or contact support.');
+            setVerificationStatus(
+              response.message || 'Email verification failed. Please try again or contact support.',
+            );
             toast.error(response.message || 'Email verification failed.');
           }
         })

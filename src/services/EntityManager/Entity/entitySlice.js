@@ -1,23 +1,23 @@
-import { createSlice } from "@reduxjs/toolkit";
-const initialState= {
+import { createSlice } from '@reduxjs/toolkit';
+const initialState = {
   amenities: [],
   spaceTypes: [],
   user: {
-    email: "",
-    name: "",
-    address: "",
-    opening_time: "",
-    closing_time: "",
-    status: "",
-    date: new Date().toISOString().split("T")[0],
-    emailError: "",
-    contactError: "",
+    email: '',
+    name: '',
+    address: '',
+    opening_time: '',
+    closing_time: '',
+    status: '',
+    date: new Date().toISOString().split('T')[0],
+    emailError: '',
+    contactError: '',
     images: [],
   },
-  role: "",
+  role: '',
 };
 const entitySlice = createSlice({
-  name: "entityData",
+  name: 'entityData',
   initialState,
   reducers: {
     addAmenity: (state, action) => {
@@ -27,9 +27,7 @@ const entitySlice = createSlice({
       state.amenities = action.payload;
     },
     removeAmenity: (state, action) => {
-      state.amenities = state.amenities.filter(
-        (item) => item._id !== action.payload._id
-      );
+      state.amenities = state.amenities.filter((item) => item._id !== action.payload._id);
     },
     addSpace: (state, action) => {
       state.spaceTypes = [...state.spaceTypes, action.payload];
@@ -38,9 +36,7 @@ const entitySlice = createSlice({
       state.spaceTypes = action.payload;
     },
     removeSpace: (state, action) => {
-      state.spaceTypes = state.spaceTypes.filter(
-        (item) => item._id !== action.payload._id
-      );
+      state.spaceTypes = state.spaceTypes.filter((item) => item._id !== action.payload._id);
     },
     addUserData: (state, action) => {
       const updatedData = Object.assign({}, state.user, action.payload);
@@ -48,32 +44,30 @@ const entitySlice = createSlice({
     },
     clearUserData: (state) => {
       state.user = {
-        email: "",
-        name: "",
-        address: "",
-        opening_time: "",
-        closing_time: "",
-        status: "",
-        date: new Date().toISOString().split("T")[0],
-        emailError: "",
-        contactError: "",
+        email: '',
+        name: '',
+        address: '',
+        opening_time: '',
+        closing_time: '',
+        status: '',
+        date: new Date().toISOString().split('T')[0],
+        emailError: '',
+        contactError: '',
         images: [],
       };
-      state.role = "";
+      state.role = '';
     },
     addUserImages: (state, action) => {
       state.user.images = [...state.user.images, action.payload];
     },
     removeUserImage: (state, action) => {
-      state.user.images = state.user.images.filter(
-        (item) => item !== action.payload
-      );
+      state.user.images = state.user.images.filter((item) => item !== action.payload);
     },
     addRole: (state, action) => {
       state.role = action.payload;
     },
     removeRole: (state, action) => {
-      state.role = "";
+      state.role = '';
     },
     clearAllAmenities: (state) => {
       state.amenities = [];
@@ -100,5 +94,5 @@ export const {
   removeRole,
   clearUserData,
   clearAllAmenities,
-  clearAllSpaceTypes
+  clearAllSpaceTypes,
 } = entitySlice.actions;

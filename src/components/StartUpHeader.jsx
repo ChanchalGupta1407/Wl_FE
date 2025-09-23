@@ -1,11 +1,11 @@
-import { LuLogOut } from "react-icons/lu";
-import { RiLockPasswordLine } from "react-icons/ri";
-import { FaRegUser } from "react-icons/fa6";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import ConfirmationModal from "./ConfirmationModal";
-import useHandleLogout from "../hooks/useHandleLogout";
-import Notification from "./Notifications";
+import { LuLogOut } from 'react-icons/lu';
+import { RiLockPasswordLine } from 'react-icons/ri';
+import { FaRegUser } from 'react-icons/fa6';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ConfirmationModal from './ConfirmationModal';
+import useHandleLogout from '../hooks/useHandleLogout';
+import Notification from './Notifications';
 
 const StartUpHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -15,14 +15,15 @@ const StartUpHeader = ({ title }) => {
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
-  };3
+  };
+  3;
 
   const logoutClick = () => {
     setIsModalOpen(true);
   };
 
   const handleChangePassword = () => {
-    navigate("/change-profile-password");
+    navigate('/change-profile-password');
   };
 
   const handleLogoutClose = () => {
@@ -32,10 +33,7 @@ const StartUpHeader = ({ title }) => {
   return (
     <div className="border-b bg-white py-4 px-6 flex justify-between items-center shadow-sm">
       <div></div>
-      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
-        {" "}
-        {title}
-      </h1>
+      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800"> {title}</h1>
 
       <div className="flex items-center space-x-4">
         <button
@@ -70,11 +68,11 @@ const StartUpHeader = ({ title }) => {
                 </li>
               </ul>
             </div>
-          )}{" "}
+          )}{' '}
         </div>
       </div>
       <ConfirmationModal
-        text={"Are you sure you want to log out?"}
+        text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
         onConfirm={handleLogout}

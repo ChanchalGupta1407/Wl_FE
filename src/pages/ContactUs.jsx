@@ -1,9 +1,9 @@
-import React from "react";
-import Navbar from "../components/Navbar";
-import { LuMail, LuMapPin, LuPhone } from "react-icons/lu";
-import Footer from "../components/Footer";
-import { FaMapPin, FaPhone } from "react-icons/fa6";
-import { FiMail } from "react-icons/fi";
+import React from 'react';
+import Navbar from '../components/Navbar';
+import { LuMail, LuMapPin, LuPhone } from 'react-icons/lu';
+import Footer from '../components/Footer';
+import { FaMapPin, FaPhone } from 'react-icons/fa6';
+import { FiMail } from 'react-icons/fi';
 
 const ContactUs = () => {
   return (
@@ -14,8 +14,7 @@ const ContactUs = () => {
           <div className="text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-2">Get in Touch</h1>
             <p className="text-md md:text-xl text-emerald-100">
-              We'd love to hear from you. Send us a message and we'll respond as
-              soon as possible.
+              We'd love to hear from you. Send us a message and we'll respond as soon as possible.
             </p>
           </div>
         </div>
@@ -61,10 +60,7 @@ const ContactUs = () => {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                     Email
                   </label>
                   <input
@@ -75,10 +71,7 @@ const ContactUs = () => {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
                     Phone Number
                   </label>
                   <input
@@ -89,10 +82,7 @@ const ContactUs = () => {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
+                  <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
                     Message
                   </label>
                   <textarea
@@ -110,9 +100,7 @@ const ContactUs = () => {
 
             <div className="flex flex-col justify-between gap-8">
               <div className="bg-white rounded-xl shadow-lg p-6 border border-emerald-100">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">
-                  Contact Information
-                </h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Contact Information</h2>
 
                 <div className="space-y-6">
                   {/* Address */}
@@ -121,9 +109,7 @@ const ContactUs = () => {
                       <FaMapPin className="text-emerald-600" size={24} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-800 mb-1">
-                        Address
-                      </h3>
+                      <h3 className="font-semibold text-gray-800 mb-1">Address</h3>
                       <p className="text-gray-600 leading-relaxed">
                         Bhamashah Techno Hub, Sansthan Path,
                         <br />
@@ -140,9 +126,7 @@ const ContactUs = () => {
                       <FaPhone className="text-emerald-600" size={24} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-800 mb-1">
-                        Phone
-                      </h3>
+                      <h3 className="font-semibold text-gray-800 mb-1">Phone</h3>
                       <p className="text-gray-600">+91 7877537410</p>
                     </div>
                   </div>
@@ -153,9 +137,7 @@ const ContactUs = () => {
                       <FiMail className="text-emerald-600" size={24} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-800 mb-1">
-                        Email
-                      </h3>
+                      <h3 className="font-semibold text-gray-800 mb-1">Email</h3>
                       <p className="text-gray-600">info@workleisure.in</p>
                     </div>
                   </div>

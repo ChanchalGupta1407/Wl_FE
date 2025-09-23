@@ -8,7 +8,6 @@
 //  const {id} = useParams();
 //   const { data: userDetail, isLoading, error } = useGetUserByIdQuery(id);
 
-
 //   if (isLoading) return <p>Loading...</p>;
 //   if (error) return <p>Error: {error.message}</p>;
 
@@ -130,6 +129,3 @@
 // }
 
 // export default UserDetailPage;
-
-
-

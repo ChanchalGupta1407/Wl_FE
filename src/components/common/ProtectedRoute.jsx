@@ -9,9 +9,9 @@ const ProtectedRoute = ({ allowedRoles }) => {
     return <Navigate to="/signin" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/unauthorized" replace />;
-  }
+  // if (allowedRoles && !allowedRoles.includes(user?.role)) {
+  //   return <Navigate to="/unauthorized" replace />;
+  // }
 
   return <Outlet />;
 };

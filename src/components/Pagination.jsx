@@ -1,7 +1,8 @@
-import * as React from 'react';
-import Pagination from '@mui/material/Pagination';
-import Stack from '@mui/material/Stack';
-import { styled } from '@mui/material/styles';
+import * as React from "react";
+import Pagination from "@mui/material/Pagination";
+import Stack from "@mui/material/Stack";
+import { styled } from "@mui/material/styles";
+import PropTypes from 'prop-types';
 
 const CustomPagination = styled(Pagination)(({ theme }) => ({
   '& .MuiPaginationItem-root': {
@@ -19,8 +20,18 @@ const CustomPagination = styled(Pagination)(({ theme }) => ({
   },
 }));
 
-export default function TablePagination({ page, totalCount, itemsPerPage, onChange }) {
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+export default function TablePagination({
+  page = 1,
+  totalCount = 0,
+  itemsPerPage = 10,
+  onPageChange = () => {},
+}) {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeItemsPerPage = Math.max(1, Number(itemsPerPage) || 10);
+  const safeTotalCount = Math.max(0, Number(totalCount) || 0);
+  const totalPages = Math.max(1, Math.ceil(safeTotalCount / safeItemsPerPage));
+  const currentPage = Math.min(safePage, totalPages);
+
 
   return (
     <Stack
@@ -34,11 +45,18 @@ export default function TablePagination({ page, totalCount, itemsPerPage, onChan
     >
       <CustomPagination
         count={totalPages}
-        page={page}
-        onChange={(_, newPage) => onChange(newPage)}
+        page={currentPage}
+        onChange={(_, newPage) => onPageChange(newPage)}
         variant="outlined"
         shape="rounded"
       />
     </Stack>
   );
 }
+
+TablePagination.propTypes = {
+  page: PropTypes.number,
+  totalCount: PropTypes.number,
+  itemsPerPage: PropTypes.number,
+  onChange: PropTypes.func,
+};

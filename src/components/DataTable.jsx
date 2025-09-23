@@ -4,16 +4,21 @@ import TablePagination from './Pagination';
 
 const DataTable = ({
   columns,
-  data,
+  data = [],
   onRowClick,
-  actions,
-  keyField = 'id',
-  filters,
+  actions = [],
+  keyField = "id",
+  filters = [],
   onApplyFilters,
   page = 1,
-  totalPages = 1,
+  itemsPerPage = 10,
+  totalCount = 0,  
   onPageChange,
 }) => {
+
+  const totalCountNum = Number(totalCount) || 0;
+  const itemsPerPageNum = Number(itemsPerPage) || 10;
+
   return (
     <>
       <div className="w-full h-full">
@@ -83,8 +88,12 @@ const DataTable = ({
         </div>
       </div>
       <div className="mt-4">
-        {/* <TablePagination /> */}
-        <TablePagination page={page} totalPages={totalPages} onChange={onPageChange} />
+        <TablePagination
+          page={Number(page) || 1}
+          totalCount={totalCountNum}
+          itemsPerPage={itemsPerPageNum}
+          onPageChange={onPageChange}
+        />
       </div>
     </>
   );

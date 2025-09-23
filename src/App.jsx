@@ -60,8 +60,8 @@ import StartupEmployee from './features/StartUp/EmployeeManagement/StartUpEmploy
 import EmployeeDetails from './features/StartUp/EmployeeManagement/EmployeeDetails.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const router = createBrowserRouter([
   {

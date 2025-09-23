@@ -276,7 +276,7 @@ const Profile = () => {
     if (e) e.preventDefault();
 
     if (!entityData) {
-      toast.error("Entity data not available");
+      toast.error('Entity data not available');
       return;
     }
 
@@ -284,9 +284,9 @@ const Profile = () => {
     if (!contactPattern.test(entityData.contact_no)) {
       setEntityData((prevData) => ({
         ...prevData,
-        contactError: "Please enter a valid mobile number",
+        contactError: 'Please enter a valid mobile number',
       }));
-      toast.error("Invalid contact number. Please enter 10 digits.");
+      toast.error('Invalid contact number. Please enter 10 digits.');
       return;
     }
 
@@ -459,8 +459,7 @@ const Profile = () => {
                         </span>
                       ) : (
                         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-                          {weeklyAvailability[day].open} -{" "}
-                          {weeklyAvailability[day].close}
+                          {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
                         </span>
                       )}
                     </div>

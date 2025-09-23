@@ -241,7 +241,6 @@ export const resevationsDropdownOptions = [
   { value: 'PENDING', label: 'Pending' },
 ];
 
-
 export const notifications = [
   {
     name: 'Joey Tribbiani',

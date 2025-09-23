@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from "react";
-import SectionHeader from "../components/SectionHeader";
-import AmenityCard from "../components/AmenityCard";
-import SpaceTypeCard from "../components/SpaceTypeCard";
-import DashboardHeader from "../components/DashboardHeader";
-import GSTCard from "../components/GSTCard";
-import { Button } from "@mui/material";
-import { useGetEntityDetailsQuery } from "../services/EntityManager/Entity/apiEntity";
-import { useGetAmenityMasterDataQuery } from "../services/EntityManager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../services/EntityManager/spaceTypes/apiSpaceTypes";
-import { useGetVerifiedMutation } from "../services/Audit/apiAudit";
-import { useUploadDocumentMutation } from "../services/EntityManager/Audit/apiDoucumentUpload";
-import { toast, ToastContainer } from "react-toastify";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
+import SectionHeader from '../components/SectionHeader';
+import AmenityCard from '../components/AmenityCard';
+import SpaceTypeCard from '../components/SpaceTypeCard';
+import DashboardHeader from '../components/DashboardHeader';
+import GSTCard from '../components/GSTCard';
+import { Button } from '@mui/material';
+import { useGetEntityDetailsQuery } from '../services/EntityManager/Entity/apiEntity';
+import { useGetAmenityMasterDataQuery } from '../services/EntityManager/amenity/apiAmenity';
+import { useGetSpaceMasterDataQuery } from '../services/EntityManager/spaceTypes/apiSpaceTypes';
+import { useGetVerifiedMutation } from '../services/Audit/apiAudit';
+import { useUploadDocumentMutation } from '../services/EntityManager/Audit/apiDoucumentUpload';
+import { toast, ToastContainer } from 'react-toastify';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -43,8 +43,7 @@ const Audit = () => {
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
   const [getVerified] = useGetVerifiedMutation();
-  const [uploadDocument, { isLoading: isUploading }] =
-    useUploadDocumentMutation();
+  const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
 
   // Data from entity
   const selectedAmenities = fetchedResData?.data?.amenities || [];
@@ -58,7 +57,7 @@ const Audit = () => {
     if (location.state?.fromSave) {
       refetch();
       toast.info(
-        "Please provide the supporting document for audit process for your amenities and space types."
+        'Please provide the supporting document for audit process for your amenities and space types.',
       );
 
       setTimeout(() => {
@@ -77,8 +76,8 @@ const Audit = () => {
       if (fetchedResData.data.gst_certificate_filename) {
         setGstFileName(fetchedResData.data.gst_certificate_filename);
       } else {
-        const urlParts = fetchedResData.data.gst_certificate_url.split("/");
-        const filename = urlParts[urlParts.length - 1] || "gst_certificate.pdf";
+        const urlParts = fetchedResData.data.gst_certificate_url.split('/');
+        const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
         setGstFileName(filename);
       }
     }
@@ -213,12 +212,7 @@ const Audit = () => {
   }, [selectedSpaceTypes, masterDataSpace]);
 
   // Generic upload handler
-  const handleDocumentUpload = async (
-    file,
-    entityId,
-    entityType,
-    documentType = null
-  ) => {
+  const handleDocumentUpload = async (file, entityId, entityType, documentType = null) => {
     if (!file) return null;
 
     try {
@@ -261,10 +255,8 @@ const Audit = () => {
 
       setDisplayAmenities((prev) =>
         prev.map((a) =>
-          a.id === amenityId
-            ? { ...a, imageUrl: response.imageUrl || response.fileUrl }
-            : a
-        )
+          a.id === amenityId ? { ...a, imageUrl: response.imageUrl || response.fileUrl } : a,
+        ),
       );
 
       toast.update(toastId, {
@@ -309,10 +301,8 @@ const Audit = () => {
 
       setDisplaySpaceTypes((prev) =>
         prev.map((s) =>
-          s.id === spaceTypeId
-            ? { ...s, imageUrl: response.imageUrl || response.fileUrl }
-            : s
-        )
+          s.id === spaceTypeId ? { ...s, imageUrl: response.imageUrl || response.fileUrl } : s,
+        ),
       );
 
       toast.update(toastId, {
@@ -400,37 +390,30 @@ const Audit = () => {
     const requestBody = createRequestBody();
 
     if (!requestBody.gst_details.gst_number.trim()) {
-      toast.error("Please enter GST number.");
+      toast.error('Please enter GST number.');
       return;
     }
 
-    const gstRegex =
-      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
     if (!gstRegex.test(requestBody.gst_details.gst_number)) {
-      toast.error("Invalid GST number format.");
+      toast.error('Invalid GST number format.');
       return;
     }
 
     if (!requestBody.gst_details.gst_certificate) {
-      toast.error("Please upload GST certificate.");
+      toast.error('Please upload GST certificate.');
       return;
     }
 
-    const missingAmenity = requestBody.amenity_details.find(
-      (a) => !a.image_url
-    );
+    const missingAmenity = requestBody.amenity_details.find((a) => !a.image_url);
     if (missingAmenity) {
       toast.error(`Please upload an image for amenity: ${missingAmenity.name}`);
       return;
     }
 
-    const missingSpaceType = requestBody.space_details.find(
-      (s) => !s.image_url
-    );
+    const missingSpaceType = requestBody.space_details.find((s) => !s.image_url);
     if (missingSpaceType) {
-      toast.error(
-        `Please upload an image for space type: ${missingSpaceType.name}`
-      );
+      toast.error(`Please upload an image for space type: ${missingSpaceType.name}`);
       return;
     }
 

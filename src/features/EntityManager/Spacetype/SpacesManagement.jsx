@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
@@ -18,8 +18,7 @@ import DashboardHeader from '../../../components/DashboardHeader';
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spaceTypesInStore =
-    useSelector((store) => store.entityData.user.spaceTypes) || [];
+  const spaceTypesInStore = useSelector((store) => store.entityData.user.spaceTypes) || [];
   const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
   const [confirmationModal, setConfirmationModal] = useState({
@@ -30,8 +29,7 @@ const SpaceTypeManagement = () => {
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entity_id;
-  const [updateEntityDetails, { isSuccess, isError }] =
-    useUpdateEntityDetailsMutation();
+  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
@@ -47,17 +45,16 @@ const SpaceTypeManagement = () => {
 
     const statusMap = new Map(
       requiredSpaceTypesData.map((item) => {
-        const spaceTypeId =
-          (typeof item === "string" && item) || item?.spacetype || item?._id;
-        const status = item?.status ?? "Pending";
+        const spaceTypeId = (typeof item === 'string' && item) || item?.spacetype || item?._id;
+        const status = item?.status ?? 'Pending';
         return [String(spaceTypeId), status];
-      })
+      }),
     );
 
     const computed = masterData.data.map((spaceType) => ({
       ...spaceType,
       selected: statusMap.has(String(spaceType._id)),
-      status: statusMap.get(String(spaceType._id)) ?? "New",
+      status: statusMap.get(String(spaceType._id)) ?? 'New',
     }));
 
     setUpdatedSpaceTypes((prev) => {
@@ -97,15 +94,15 @@ const SpaceTypeManagement = () => {
 
       if (response?.data) {
         dispatch({
-          type: "entityData/setEntityDetails",
+          type: 'entityData/setEntityDetails',
           payload: response.data,
         });
 
         // toast.success("Space Types have been saved!");
-        navigate("/entity_manager/Audit", { state: { fromSave: true } });
+        navigate('/entity_manager/Audit', { state: { fromSave: true } });
       }
     } catch (error) {
-      toast.error("Failed to save space types. Please try again later.");
+      toast.error('Failed to save space types. Please try again later.');
     }
   };
 
@@ -164,9 +161,7 @@ const SpaceTypeManagement = () => {
                   isAmenitiesOrSpace="spaceTypes"
                   img={spaceType.logo}
                   title={spaceType.title}
-                  handleClickAmenityOrSpace={() =>
-                    handleClickSpaceType(spaceType)
-                  }
+                  handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
                   selected={spaceType.selected}
                   status={spaceType.status}
                 />
@@ -178,10 +173,7 @@ const SpaceTypeManagement = () => {
             onConfirm={handleConfirmRemove}
             text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
           />
-          <SaveAndNextButton
-            label="Save"
-            navigationHandler={handleFinishClick}
-          />
+          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
         </div>
       </div>
     </>

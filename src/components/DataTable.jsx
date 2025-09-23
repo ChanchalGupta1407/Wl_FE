@@ -7,15 +7,14 @@ const DataTable = ({
   data = [],
   onRowClick,
   actions = [],
-  keyField = "id",
+  keyField = 'id',
   filters = [],
   onApplyFilters,
   page = 1,
   itemsPerPage = 10,
-  totalCount = 0,  
+  totalCount = 0,
   onPageChange,
 }) => {
-
   const totalCountNum = Number(totalCount) || 0;
   const itemsPerPageNum = Number(itemsPerPage) || 10;
 

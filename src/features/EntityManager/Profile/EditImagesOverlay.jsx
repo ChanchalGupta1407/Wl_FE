@@ -1,9 +1,9 @@
-import { useDispatch } from "react-redux";
+import { useDispatch } from 'react-redux';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
-import { removeUserImage } from "@/services/EntityManager/Entity/entitySlice";
-import { useUpdateEntityDetailsMutation } from "@/services/entityManagerApi";
-import { toast } from "react-toastify";
+import { removeUserImage } from '@/services/EntityManager/Entity/entitySlice';
+import { useUpdateEntityDetailsMutation } from '@/services/entityManagerApi';
+import { toast } from 'react-toastify';
 
 const EditImagesOverlay = ({
   images,
@@ -19,19 +19,19 @@ const EditImagesOverlay = ({
   const dispatch = useDispatch();
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
 
-const handleRemoveImage = async (imageUrl) => {
-  try {
-    dispatch(removeUserImage(imageUrl));
-    const updatedImages = images.filter((img) => img !== imageUrl);
-    setEntityData((prev) => ({ ...prev, images: updatedImages }));
-    await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();
-    toast.success("Image removed successfully!");
-    handleNoImages(updatedImages.length === 0);
-  } catch (error) {
-    console.error("Error removing image:", error);
-    toast.error("Failed to remove image");
-  }
-};
+  const handleRemoveImage = async (imageUrl) => {
+    try {
+      dispatch(removeUserImage(imageUrl));
+      const updatedImages = images.filter((img) => img !== imageUrl);
+      setEntityData((prev) => ({ ...prev, images: updatedImages }));
+      await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();
+      toast.success('Image removed successfully!');
+      handleNoImages(updatedImages.length === 0);
+    } catch (error) {
+      console.error('Error removing image:', error);
+      toast.error('Failed to remove image');
+    }
+  };
 
   const handleClick = () => {
     togglePopup();
@@ -49,11 +49,7 @@ const handleRemoveImage = async (imageUrl) => {
         <div>
           <div className="flex flex-wrap justify-center gap-4">
             {images.map((image, index) => (
-              <ImageCard
-                key={index}
-                imageUrl={image}
-                onRemove={handleRemoveImage} 
-              />
+              <ImageCard key={index} imageUrl={image} onRemove={handleRemoveImage} />
             ))}
             <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
           </div>
@@ -61,7 +57,10 @@ const handleRemoveImage = async (imageUrl) => {
             <button onClick={handleClick} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>
-            <button onClick={handleClick} className="button bg-primary text-white font-bold py-2 px-4 rounded">
+            <button
+              onClick={handleClick}
+              className="button bg-primary text-white font-bold py-2 px-4 rounded"
+            >
               Save
             </button>
           </div>

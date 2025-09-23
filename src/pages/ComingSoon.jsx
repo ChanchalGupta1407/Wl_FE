@@ -1,14 +1,14 @@
-import React from "react";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 const ComingSoon = () => {
   const navigate = useNavigate();
   const role = useSelector((store) => store.entityData.role);
   const handleClick = () => {
     // for testing; later to be modified
-    // navigate("/"); 
-    navigate("/register")
+    // navigate("/");
+    navigate('/register');
   };
 
   return (

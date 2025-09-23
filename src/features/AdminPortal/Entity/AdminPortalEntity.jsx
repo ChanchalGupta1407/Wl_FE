@@ -1,18 +1,18 @@
-import React, { useState } from "react";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import { useGetEntityQuery } from "../../../services/adminApi";
-import DataTable from "../../../components/DataTable";
-import Loading from "../../../components/Loading";
-import { IconButton } from "@mui/material";
-import { LuEye } from "react-icons/lu";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import { useGetEntityQuery } from '../../../services/adminApi';
+import DataTable from '../../../components/DataTable';
+import Loading from '../../../components/Loading';
+import { IconButton } from '@mui/material';
+import { LuEye } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
-  const [search, setSearchValue] = useState("");
+  const [search, setSearchValue] = useState('');
   const [page, setPage] = useState(1);
 
   const itemsPerPage = 10;
@@ -32,31 +32,27 @@ function AdminPortalEntity() {
   if (isLoading) return <Loading />;
 
   const columns = [
-    { label: "Entity Name", field: "name" },
-    { label: "Email", field: "email" },
-    { label: "Contact NO.", field: "contact_no" },
-    { label: "Location", field: "address" },
+    { label: 'Entity Name', field: 'name' },
+    { label: 'Email', field: 'email' },
+    { label: 'Contact NO.', field: 'contact_no' },
+    { label: 'Location', field: 'address' },
     {
-      label: "Status",
-      field: "audit_status",
+      label: 'Status',
+      field: 'audit_status',
       render: (status) => (
-        <span
-          className={`font-bold ${
-            status === "Approved" ? "text-green-600" : "text-red-600"
-          }`}
-        >
+        <span className={`font-bold ${status === 'Approved' ? 'text-green-600' : 'text-red-600'}`}>
           {status}
         </span>
       ),
     },
     {
-      label: "Actions",
-      field: "action",
+      label: 'Actions',
+      field: 'action',
       render: (value, row) => (
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            navigate("/admin/BookingsOverview");
+            navigate('/admin/BookingsOverview');
           }}
         >
           <LuEye className="text-teal-600 hover:text-teal-800" />
@@ -66,37 +62,36 @@ function AdminPortalEntity() {
   ];
 
   const statusOptions = [
-    { value: "Approved", label: "Approved" },
-    { value: "Rejected", label: "Rejected" },
-    { value: "Pending", label: "Pending" },
-
+    { value: 'Approved', label: 'Approved' },
+    { value: 'Rejected', label: 'Rejected' },
+    { value: 'Pending', label: 'Pending' },
   ];
 
   const filters = [
     {
-      type: "date",
+      type: 'date',
       value: fromDate,
       onChange: setFromDate,
-      placeholder: "From",
+      placeholder: 'From',
     },
     {
-      type: "date",
+      type: 'date',
       value: toDate,
       onChange: setToDate,
-      placeholder: "To",
+      placeholder: 'To',
     },
     {
-      type: "select",
+      type: 'select',
       value: status,
       onChange: setStatus,
-      placeholder: "Filter by Status",
+      placeholder: 'Filter by Status',
       options: statusOptions,
     },
     {
-      type: "text",
+      type: 'text',
       value: search,
       onChange: setSearchValue,
-      placeholder: "Search by Name",
+      placeholder: 'Search by Name',
     },
   ];
 

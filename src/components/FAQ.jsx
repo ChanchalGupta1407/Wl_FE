@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { LuMinus, LuPlus } from "react-icons/lu";
+import React, { useState } from 'react';
+import { LuMinus, LuPlus } from 'react-icons/lu';
 
 const FAQ = () => {
   const [openIndex, setOpenIndex] = useState(null);
@@ -10,35 +10,34 @@ const FAQ = () => {
 
   const faqs = [
     {
-      question: "What is WorkLeisure?",
+      question: 'What is WorkLeisure?',
       answer:
-        "WorkLeisure is a platform that connects remote workers with cafes, hotels, and other venues that offer comfortable workspaces with all the necessary amenities for productive work sessions.",
+        'WorkLeisure is a platform that connects remote workers with cafes, hotels, and other venues that offer comfortable workspaces with all the necessary amenities for productive work sessions.',
     },
     {
-      question: "How does WorkLeisure benefit venue owners?",
+      question: 'How does WorkLeisure benefit venue owners?',
       answer:
-        "Venue owners can generate additional revenue by optimizing their space usage during off-peak hours, attract a consistent customer base of professionals, and enhance their brand as a modern, work-friendly establishment.",
+        'Venue owners can generate additional revenue by optimizing their space usage during off-peak hours, attract a consistent customer base of professionals, and enhance their brand as a modern, work-friendly establishment.',
     },
     {
-      question: "What amenities can professionals expect?",
+      question: 'What amenities can professionals expect?',
       answer:
-        "Professionals can expect high-speed Wi-Fi, comfortable seating, power outlets, access to refreshments, meeting rooms, networking opportunities, and a pleasant work environment conducive to productivity.",
+        'Professionals can expect high-speed Wi-Fi, comfortable seating, power outlets, access to refreshments, meeting rooms, networking opportunities, and a pleasant work environment conducive to productivity.',
     },
     {
-      question: "Is there a membership fee for professionals?",
+      question: 'Is there a membership fee for professionals?',
       answer:
-        "We offer flexible options including pay-as-you-go, day passes, and monthly memberships. The pricing varies based on location and included amenities. Visit our pricing page for more details.",
+        'We offer flexible options including pay-as-you-go, day passes, and monthly memberships. The pricing varies based on location and included amenities. Visit our pricing page for more details.',
     },
     {
-      question: "How can my venue become a WorkLeisure partner?",
+      question: 'How can my venue become a WorkLeisure partner?',
       answer:
-        "To become a partner, simply fill out the partner application form on our website. Our team will review your submission and contact you to discuss the partnership opportunity and process.",
+        'To become a partner, simply fill out the partner application form on our website. Our team will review your submission and contact you to discuss the partnership opportunity and process.',
     },
     {
-      question:
-        "What makes WorkLeisure different from traditional co-working spaces?",
+      question: 'What makes WorkLeisure different from traditional co-working spaces?',
       answer:
-        "WorkLeisure integrates work and leisure seamlessly, offering professionals more flexibility in terms of location, ambiance, and cost compared to traditional co-working spaces. We focus on creating a community-driven atmosphere that enhances both productivity and well-being.",
+        'WorkLeisure integrates work and leisure seamlessly, offering professionals more flexibility in terms of location, ambiance, and cost compared to traditional co-working spaces. We focus on creating a community-driven atmosphere that enhances both productivity and well-being.',
     },
   ];
 
@@ -51,8 +50,7 @@ const FAQ = () => {
           </h2>
           <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
           <p className="lg:text-xl text-gray-600 max-w-3xl mx-auto">
-            Find answers to common questions about WorkLeisure's services and
-            partnerships.
+            Find answers to common questions about WorkLeisure's services and partnerships.
           </p>
         </div>
 
@@ -61,11 +59,7 @@ const FAQ = () => {
             const isOpen = openIndex === index;
 
             return (
-              <div
-                key={index}
-                className="fade-in"
-                style={{ transitionDelay: `${index * 100}ms` }}
-              >
+              <div key={index} className="fade-in" style={{ transitionDelay: `${index * 100}ms` }}>
                 <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-md hover:shadow-lg transition-all">
                   <button
                     className="flex items-center justify-between w-full p-6 text-left focus:outline-none"

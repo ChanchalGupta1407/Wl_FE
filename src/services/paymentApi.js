@@ -3,17 +3,17 @@ import { api } from '@/services/api';
 export const paymentApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getKey: builder.query({
-        query: () => "getkey",
-      }),
+      query: () => 'getkey',
+    }),
     checkout: builder.mutation({
-        query: (amount) => ({
-          url: "checkout",
-          method: "POST",
-          body: {
-            amount
-          }
-        }),
+      query: (amount) => ({
+        url: 'checkout',
+        method: 'POST',
+        body: {
+          amount,
+        },
       }),
+    }),
   }),
 });
 

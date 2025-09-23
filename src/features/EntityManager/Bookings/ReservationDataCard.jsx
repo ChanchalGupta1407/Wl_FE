@@ -3,8 +3,8 @@ import React from 'react';
 const UsageCard = ({ title, percentage, count, color }) => {
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
-  const roundedPercentage = Math.round(percentage);  // Rounding the percentage
-  const offset = circumference - (roundedPercentage / 100) * circumference;  // Using rounded percentage
+  const roundedPercentage = Math.round(percentage); // Rounding the percentage
+  const offset = circumference - (roundedPercentage / 100) * circumference; // Using rounded percentage
 
   return (
     <div className="">
@@ -22,7 +22,7 @@ const UsageCard = ({ title, percentage, count, color }) => {
           />
           <circle
             strokeWidth="15"
-            size={160} 
+            size={160}
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             stroke={color}
@@ -35,7 +35,10 @@ const UsageCard = ({ title, percentage, count, color }) => {
         </svg>
         <div className="absolute text-xl font-bold">{percentage}%</div>
       </div>
-      <p className="mt-6 text-sm text-gray-600 text-center"><span className='font-semibold'>Count:    </span>{count}</p>
+      <p className="mt-6 text-sm text-gray-600 text-center">
+        <span className="font-semibold">Count: </span>
+        {count}
+      </p>
     </div>
   );
 };

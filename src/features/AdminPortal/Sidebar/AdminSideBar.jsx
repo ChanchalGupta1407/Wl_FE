@@ -1,26 +1,26 @@
-import React, { useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { IoHome } from "react-icons/io5";
-import { BiSolidFoodMenu } from "react-icons/bi";
-import { BiSolidCool } from "react-icons/bi";
-import { TbSpaces } from "react-icons/tb";
-import { FaCircleUser } from "react-icons/fa6";
-import { CiLogout } from "react-icons/ci";
-import { IoCalendarSharp } from "react-icons/io5";
-import { SiTablecheck } from "react-icons/si";
-import { FiEdit } from "react-icons/fi";
-import { FaRegSave } from "react-icons/fa";
-import { MdOutlineEdit } from "react-icons/md";
+import React, { useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { IoHome } from 'react-icons/io5';
+import { BiSolidFoodMenu } from 'react-icons/bi';
+import { BiSolidCool } from 'react-icons/bi';
+import { TbSpaces } from 'react-icons/tb';
+import { FaCircleUser } from 'react-icons/fa6';
+import { CiLogout } from 'react-icons/ci';
+import { IoCalendarSharp } from 'react-icons/io5';
+import { SiTablecheck } from 'react-icons/si';
+import { FiEdit } from 'react-icons/fi';
+import { FaRegSave } from 'react-icons/fa';
+import { MdOutlineEdit } from 'react-icons/md';
 
 const AdminSidebar = ({ open, setOpen }) => {
   const location = useLocation();
 
   // State to store uploaded image and user details
   const [userImage, setUserImage] = useState(null);
-  const [roleName, setRoleName] = useState("Manager");
-  const [userName, setUserName] = useState("ABCD");
-  const [userContact, setUserContact] = useState("+123456789");
-  const [userEmail, setUserEmail] = useState("testing@gmail.com");
+  const [roleName, setRoleName] = useState('Manager');
+  const [userName, setUserName] = useState('ABCD');
+  const [userContact, setUserContact] = useState('+123456789');
+  const [userEmail, setUserEmail] = useState('testing@gmail.com');
   const navigate = useNavigate();
 
   const handleImageUpload = (event) => {
@@ -35,53 +35,53 @@ const AdminSidebar = ({ open, setOpen }) => {
   };
 
   const handleLogout = () => {
-    if (window.confirm("Are you sure you want to logout?")) {
-      localStorage.removeItem("token");
+    if (window.confirm('Are you sure you want to logout?')) {
+      localStorage.removeItem('token');
       // For now, this functionality is disabled.
       // navigate("/signin");
     }
   };
 
   const Menus = [
-    { title: "Dashboard", icon: <IoHome />, path: "/admin/dashboard" },
-    { title: "Audit", icon: <SiTablecheck />, path: "/admin/entityAudits" },
+    { title: 'Dashboard', icon: <IoHome />, path: '/admin/dashboard' },
+    { title: 'Audit', icon: <SiTablecheck />, path: '/admin/entityAudits' },
     {
-      title: "Entitys",
+      title: 'Entitys',
       icon: <BiSolidFoodMenu />,
-      path: "/admin/entities",
+      path: '/admin/entities',
     },
-    { title: "Users", icon: <FaCircleUser />, path: "/admin/usersManagement" },
-    { title: "Master Data", icon: <BiSolidCool />, path: "/admin/masterdata" },
-    { title: "Visitors", icon: <TbSpaces />, path: "/admin/referralManagement" },
+    { title: 'Users', icon: <FaCircleUser />, path: '/admin/usersManagement' },
+    { title: 'Master Data', icon: <BiSolidCool />, path: '/admin/masterdata' },
+    { title: 'Visitors', icon: <TbSpaces />, path: '/admin/referralManagement' },
     {
-      title: "Bookings",
+      title: 'Bookings',
       icon: <IoCalendarSharp />,
-      path: "/admin/bookings",
+      path: '/admin/bookings',
     },
   ];
 
-  const Logout = [{ title: "Logout", icon: <CiLogout />, gap: true }];
+  const Logout = [{ title: 'Logout', icon: <CiLogout />, gap: true }];
 
   return (
     <div
       className={`grid-flow-col fixed overflow-scroll z-50 border-r-2 min-h-screen sidebar-background ${
-        open ? "transition-all duration-300 ease-in-out" : ""
+        open ? 'transition-all duration-300 ease-in-out' : ''
       }`}
     >
       <div
         className={`${
-          open ? "w-[225px]" : "w-14 sm:w-20 lg:w-24"
+          open ? 'w-[225px]' : 'w-14 sm:w-20 lg:w-24'
         } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out`}
       >
         {/* Toggle Button */}
         <img
           src={`${
             open
-              ? "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
-              : "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E"
+              ? 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E'
+              : 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23fcfcfc%22%20fill-rule%3D%22evenodd%22%20d%3D%22M27%2014.5C27%207.596%2021.404%202%2014.5%202S2%207.596%202%2014.5%207.596%2027%2014.5%2027%2027%2021.404%2027%2014.5zm-24%200C3%208.149%208.149%203%2014.5%203S26%208.149%2026%2014.5%2020.851%2026%2014.5%2026%203%2020.851%203%2014.5zm7.49.354%205.656%205.656a.5.5%200%200%200%20.708%200l.707-.707a.5.5%200%200%200%200-.707L12.964%2014.5l4.597-4.596a.5.5%200%200%200%200-.707l-.707-.707a.5.5%200%200%200-.708%200l-5.656%205.656a.495.495%200%200%200%200%20.708z%22%20class%3D%22color000000%20svgShape%22%2F%3E%3C%2Fsvg%3E'
           }`}
           className={`absolute cursor-pointer -right-4 mr-4 top-0 mt-2 w-8 ${
-            !open && "rotate-180"
+            !open && 'rotate-180'
           }`}
           onClick={() => setOpen(!open)}
         />
@@ -91,10 +91,10 @@ const AdminSidebar = ({ open, setOpen }) => {
           {/* Image upload and display */}
           <label htmlFor="imageUpload" className="cursor-pointer">
             <img
-              src={userImage || "https://via.placeholder.com/150"}
+              src={userImage || 'https://via.placeholder.com/150'}
               alt="Profile"
               className={`w-20 h-20 rounded-full border-2 border-white object-cover mb-2 ${
-                open ? "block" : "hidden"
+                open ? 'block' : 'hidden'
               }`}
             />
           </label>
@@ -106,21 +106,13 @@ const AdminSidebar = ({ open, setOpen }) => {
             className="hidden"
           />
 
-          <div
-            className={`flex items-center space-x-2 mt-2 ${
-              open ? "block" : "hidden"
-            }`}
-          >
+          <div className={`flex items-center space-x-2 mt-2 ${open ? 'block' : 'hidden'}`}>
             <h2 className="text-white font-bold text-xl">{roleName}</h2>
             <FiEdit className="text-white cursor-pointer" />
             <FaRegSave className="text-white cursor-pointer" />
           </div>
           {/* User Details */}
-          <div
-            className={`mt-4 w-full ${
-              open ? "block" : "hidden"
-            } text-white text-center`}
-          >
+          <div className={`mt-4 w-full ${open ? 'block' : 'hidden'} text-white text-center`}>
             {/* <div> */}
 
             <div className="p-4">
@@ -144,16 +136,12 @@ const AdminSidebar = ({ open, setOpen }) => {
               to={menu.path}
               key={index}
               className={`${
-                location.pathname === menu.path ? "sidebar-text" : ""
+                location.pathname === menu.path ? 'sidebar-text' : ''
               } text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
               activeClassName="bg-gray-800"
             >
               <span className="text-xl">{menu.icon}</span>
-              <span
-                className={`${
-                  open ? "block" : "hidden"
-                } origin-left duration-200`}
-              >
+              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
                 {menu.title}
               </span>
             </NavLink>
@@ -169,11 +157,7 @@ const AdminSidebar = ({ open, setOpen }) => {
               onClick={handleLogout}
             >
               <span className="text-xl">{menu.icon}</span>
-              <span
-                className={`${
-                  open ? "block" : "hidden"
-                } origin-left duration-200`}
-              >
+              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
                 {menu.title}
               </span>
             </div>

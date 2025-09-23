@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Outlet } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
-import DashboardHeader from "../components/DashboardHeader";
+import React, { useState } from 'react';
+import { Outlet } from 'react-router-dom';
+import Sidebar from '../components/Sidebar';
+import DashboardHeader from '../components/DashboardHeader';
 
 const AdminPortalLayout = () => {
   const [open, setOpen] = useState(true);
@@ -13,7 +13,7 @@ const AdminPortalLayout = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         <DashboardHeader />
         <div className="flex-1 overflow-y-auto">
-          <div >
+          <div>
             <Outlet context={{ open }} />
           </div>
         </div>

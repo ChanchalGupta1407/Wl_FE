@@ -1,17 +1,17 @@
-import React, { useEffect } from "react";
-import { FcDatabase } from "react-icons/fc";
-import { FcAcceptDatabase } from "react-icons/fc";
-import { FcDeleteDatabase } from "react-icons/fc";
-import { FaLayerGroup } from "react-icons/fa";
-import { FaArrowDown } from "react-icons/fa";
-import { FaArrowUp } from "react-icons/fa";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect } from 'react';
+import { FcDatabase } from 'react-icons/fc';
+import { FcAcceptDatabase } from 'react-icons/fc';
+import { FcDeleteDatabase } from 'react-icons/fc';
+import { FaLayerGroup } from 'react-icons/fa';
+import { FaArrowDown } from 'react-icons/fa';
+import { FaArrowUp } from 'react-icons/fa';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 // import { addAmenities, addUserData } from "../../entitySlice";
-import { useGetEntityDetailsQuery } from "@/services/entityManagerApi";
-import { addUserData } from "@/services/EntityManager/Entity/entitySlice";
-import { useGetDashBoardDataReferralQuery } from "@/services/referralPartnerApi";
-import ReferralHeader from "../../components/ref partner/ReferralHeader";
+import { useGetEntityDetailsQuery } from '@/services/entityManagerApi';
+import { addUserData } from '@/services/EntityManager/Entity/entitySlice';
+import { useGetDashBoardDataReferralQuery } from '@/services/referralPartnerApi';
+import ReferralHeader from '../../components/ref partner/ReferralHeader';
 
 const RefDashboard = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
@@ -23,15 +23,14 @@ const RefDashboard = () => {
   const { data: referralDashboard } = useGetDashBoardDataReferralQuery();
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
-  const { total_approved_entitys, total_rejected_entitys, total_entitys } =
-    referralDashboardData;
+  const { total_approved_entitys, total_rejected_entitys, total_entitys } = referralDashboardData;
   const showButton = false;
 
   // const { data: fetchedResData, isLoading } = useGetentityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to home page if user is not signed in
     }
   }, [entityStoreData, navigate]);
 
@@ -53,10 +52,7 @@ const RefDashboard = () => {
   return (
     <div className="">
       <div className="mb-2">
-        <ReferralHeader
-          title="Welcome to the Dashboard"
-          showButton={showButton}
-        />
+        <ReferralHeader title="Welcome to the Dashboard" showButton={showButton} />
       </div>
       <div className="overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
@@ -81,9 +77,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Approved Referrals </h3>
-                <p className="text-2xl font-semibold">
-                  {total_approved_entitys}
-                </p>
+                <p className="text-2xl font-semibold">{total_approved_entitys}</p>
               </div>
             </div>
             <div className="text-green-700 text-3xl lg:text-3xl">
@@ -97,9 +91,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-600 text-sm">Rejected Referrals</h3>
-                <p className="text-2xl font-semibold">
-                  {total_rejected_entitys}
-                </p>
+                <p className="text-2xl font-semibold">{total_rejected_entitys}</p>
               </div>
             </div>
             <div className="text-red-900 text-3xl lg:text-3xl">

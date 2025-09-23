@@ -1,38 +1,35 @@
-import React, { useState } from "react";
-import {
-  getCurrentDate,
-  getOneWeekAgoDate,
-} from "../../../utils/helperFunctions";
-import BasicDatePicker from "../../../components/DatePicker";
-import Select from "react-select";
-import { resevationsDropdownOptions } from "../../../../public/dummydata";
-import BookingCard from "./BookingCard";
-import { useFilterByDateForEntityQuery } from "@/services/entityManagerApi";
-import DashboardHeader from "../../../components/DashboardHeader";
+import React, { useState } from 'react';
+import { getCurrentDate, getOneWeekAgoDate } from '../../../utils/helperFunctions';
+import BasicDatePicker from '../../../components/DatePicker';
+import Select from 'react-select';
+import { resevationsDropdownOptions } from '../../../../public/dummydata';
+import BookingCard from './BookingCard';
+import { useFilterByDateForEntityQuery } from '@/services/entityManagerApi';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const AllBookings = ({ handleSeeBookings }) => {
- const [booking_start_date, setBookingStartDate] = useState("");
-const [booking_end_date, setBookingEndDate] = useState("");
-  const [status, setStatus] = useState("");
+  const [booking_start_date, setBookingStartDate] = useState('');
+  const [booking_end_date, setBookingEndDate] = useState('');
+  const [status, setStatus] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const bookingsPerPage = 9;
 
   // ✅ FIX: Use correct parameter names that match backend expectations
-const {
-  data: booking_Data,
-  error,
-  isLoading,
-} = useFilterByDateForEntityQuery({ 
-  booking_start_date: booking_start_date || undefined,
-  booking_end_date: booking_end_date || undefined,
-  status: status || undefined
-});
+  const {
+    data: booking_Data,
+    error,
+    isLoading,
+  } = useFilterByDateForEntityQuery({
+    booking_start_date: booking_start_date || undefined,
+    booking_end_date: booking_end_date || undefined,
+    status: status || undefined,
+  });
 
   // Calculate duration for each booking
   const processedBookings = booking_Data?.data
     ? booking_Data.data.map((booking) => {
-        const [startH, startM] = booking.booking_start_time.split(":").map(Number);
-        const [endH, endM] = booking.booking_end_time.split(":").map(Number);
+        const [startH, startM] = booking.booking_start_time.split(':').map(Number);
+        const [endH, endM] = booking.booking_end_time.split(':').map(Number);
 
         const startMinutes = startH * 60 + startM;
         const endMinutes = endH * 60 + endM;
@@ -45,10 +42,10 @@ const {
         return {
           ...booking,
           duration,
-          customer: booking.user_id || { name: "Unknown Customer" },
+          customer: booking.user_id || { name: 'Unknown Customer' },
           table: {
             table_no: Array.isArray(booking.table_no)
-              ? booking.table_no.join(", ")
+              ? booking.table_no.join(', ')
               : booking.table_no,
           },
           seats_requested: booking.no_of_guests,
@@ -66,12 +63,12 @@ const {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
-    
+
     setBookingStartDate(formattedDate);
     if (booking_end_date && new Date(booking_end_date) < date) {
-      setBookingEndDate("");
+      setBookingEndDate('');
     }
-    
+
     setCurrentPage(1);
   };
 
@@ -80,7 +77,7 @@ const {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
-    
+
     setBookingEndDate(formattedDate);
     setCurrentPage(1);
   };
@@ -125,9 +122,7 @@ const {
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl text-red-500">
-          Error fetching bookings: {error.message}
-        </div>
+        <div className="text-xl text-red-500">Error fetching bookings: {error.message}</div>
       </div>
     );
   }
@@ -142,17 +137,17 @@ const {
           <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">From</span>
-              <BasicDatePicker 
-                date={booking_start_date ? new Date(booking_start_date) : null} 
-                setDate={handleFromDate} 
+              <BasicDatePicker
+                date={booking_start_date ? new Date(booking_start_date) : null}
+                setDate={handleFromDate}
                 placeholderText="Select start date"
               />
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">To</span>
-              <BasicDatePicker 
-                date={booking_end_date ? new Date(booking_end_date) : null} 
-                setDate={handleToDate} 
+              <BasicDatePicker
+                date={booking_end_date ? new Date(booking_end_date) : null}
+                setDate={handleToDate}
                 placeholderText="Select end date"
                 minDate={booking_start_date ? new Date(booking_start_date) : null}
               />
@@ -179,10 +174,7 @@ const {
             {currentBookings.length > 0 ? (
               <div className="flex flex-wrap -mx-2">
                 {currentBookings.map((booking) => (
-                  <div
-                    key={booking._id}
-                    className="w-full md:w-1/2 lg:w-1/3 px-2 mb-4"
-                  >
+                  <div key={booking._id} className="w-full md:w-1/2 lg:w-1/3 px-2 mb-4">
                     <BookingCard booking={booking} />
                   </div>
                 ))}
@@ -191,9 +183,7 @@ const {
               <div className="flex justify-center items-center h-32 text-gray-500">
                 <div className="text-center">
                   <p className="text-lg font-semibold">No bookings found</p>
-                  <p className="text-sm mt-1">
-                    Try adjusting your search criteria or date range.
-                  </p>
+                  <p className="text-sm mt-1">Try adjusting your search criteria or date range.</p>
                 </div>
               </div>
             )}
@@ -204,7 +194,7 @@ const {
             <div className="flex justify-between items-center md:flex-row flex-col gap-2 my-6">
               <button
                 className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
-                  currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+                  currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
                 onClick={handlePreviousPage}
                 disabled={currentPage === 1}
@@ -219,8 +209,8 @@ const {
                     onClick={() => handlePageClick(page)}
                     className={`w-8 h-8 rounded ${
                       currentPage === page
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-200 hover:bg-gray-300"
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300'
                     }`}
                   >
                     {page}
@@ -230,7 +220,7 @@ const {
 
               <button
                 className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
-                  currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
+                  currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}

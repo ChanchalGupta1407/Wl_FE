@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import SaveAndNextButton from "../components/SaveAndNextButton";
-import { useGetCurrentUserDetailsQuery, useUpdateCurrentUserDetailsMutation } from "@/services/userApi";
-import { addCurrentUser } from "@/services/Current User/currentUserSlice";
-import { FaPhone, FaUser } from "react-icons/fa6";
-import { LuMail } from "react-icons/lu";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import SaveAndNextButton from '../components/SaveAndNextButton';
+import {
+  useGetCurrentUserDetailsQuery,
+  useUpdateCurrentUserDetailsMutation,
+} from '@/services/userApi';
+import { addCurrentUser } from '@/services/Current User/currentUserSlice';
+import { FaPhone, FaUser } from 'react-icons/fa6';
+import { LuMail } from 'react-icons/lu';
 
 const CurrentUserProfile = () => {
-  const userStoreData = useSelector(
-    (store) => store?.currentUserData?.currentUser
-  );
+  const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
   const [userData, setUserData] = useState(userStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -18,15 +19,11 @@ const CurrentUserProfile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const {
-    data: fetchedUserData,
-    isLoading,
-    refetch,
-  } = useGetCurrentUserDetailsQuery();
+  const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
 
   useEffect(() => {
-    if (!userStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+    if (!userStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to home page if user is not signed in
     }
   }, [userStoreData, navigate]);
 
@@ -48,7 +45,7 @@ const CurrentUserProfile = () => {
 
   useEffect(() => {
     if (userStoreData) {
-      window.localStorage.setItem("User_Data", JSON.stringify(userStoreData)); // save in local storage
+      window.localStorage.setItem('User_Data', JSON.stringify(userStoreData)); // save in local storage
     }
   }, [userStoreData]);
 
@@ -67,7 +64,7 @@ const CurrentUserProfile = () => {
     setUserData({
       ...userData,
       contact_no: e.target.value,
-      contactError: "",
+      contactError: '',
     });
   };
 
@@ -77,7 +74,7 @@ const CurrentUserProfile = () => {
     if (!contactPattern.test(userData.contact_no)) {
       setUserData((prevData) => ({
         ...prevData,
-        contactError: "Please enter a valid mobile number",
+        contactError: 'Please enter a valid mobile number',
       }));
     }
   };
@@ -86,7 +83,7 @@ const CurrentUserProfile = () => {
     setUserData({
       ...userData,
       email: e.target.value,
-      emailError: "",
+      emailError: '',
     });
   };
 
@@ -96,7 +93,7 @@ const CurrentUserProfile = () => {
     if (!emailRegex.test(userData.email)) {
       setUserData((prevData) => ({
         ...prevData,
-        emailError: "Please enter a valid email address",
+        emailError: 'Please enter a valid email address',
       }));
     }
   };
@@ -114,10 +111,7 @@ const CurrentUserProfile = () => {
 
       const response = await updateCurrentUserDetails(body);
       if (response?.error?.status >= 400) {
-        console.log(
-          "Some error occurred. Response from server: ",
-          JSON.stringify(response)
-        );
+        console.log('Some error occurred. Response from server: ', JSON.stringify(response));
       } else {
         refetch();
         setShowAlert(true);
@@ -150,16 +144,11 @@ const CurrentUserProfile = () => {
                 <FaUser className="text-lg lg:text-2xl" />
               </div>
               <h2 className="lg:text-2xl font-bold mb-1">Your Profile</h2>
-              <p className="text-emerald-100 text-sm">
-                Manage your account information
-              </p>
+              <p className="text-emerald-100 text-sm">Manage your account information</p>
             </div>
           </div>
 
-          <form
-            onSubmit={handleNextClick}
-            className="px-6 py-0 space-y-3 lg:space-y-2"
-          >
+          <form onSubmit={handleNextClick} className="px-6 py-0 space-y-3 lg:space-y-2">
             <div className="space-y-3 lg:space-y-2 ">
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-5 pl-4">
                 <FaUser size={16} className="text-emerald-600" />
@@ -191,7 +180,7 @@ const CurrentUserProfile = () => {
               {userData.emailError && (
                 <p
                   className={`text-red-500 text-sm font-semibold mt-1 ${
-                    errorVibrate ? "animate-vibrate" : ""
+                    errorVibrate ? 'animate-vibrate' : ''
                   }`}
                 >
                   {userData.emailError}
@@ -216,7 +205,7 @@ const CurrentUserProfile = () => {
               {userData.contactError && (
                 <p
                   className={`text-red-500 text-sm font-semibold mt-1 ${
-                    errorVibrate ? "animate-vibrate" : ""
+                    errorVibrate ? 'animate-vibrate' : ''
                   }`}
                 >
                   {userData.contactError}
@@ -224,11 +213,7 @@ const CurrentUserProfile = () => {
               )}
             </div>
             <div className="w-full">
-              <SaveAndNextButton
-                label="Save"
-                navigationHandler={""}
-                type="submit"
-              />
+              <SaveAndNextButton label="Save" navigationHandler={''} type="submit" />
             </div>
           </form>
 

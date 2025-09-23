@@ -1,123 +1,119 @@
-
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import AuthLayout from "../components/AuthLayout";
-import { auth, verifyOTP } from "../firebase";
-import { useVerifyAndSignInMutation } from "@/services/authApi";
-import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/style.css";
-import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
-import { loginFulfilled } from "@/services/EntityManager/auth/authSlice";
-import { useDispatch } from "react-redux";
-import { FaPhoneSquareAlt } from "react-icons/fa";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import AuthLayout from '../components/AuthLayout';
+import { auth, verifyOTP } from '../firebase';
+import { useVerifyAndSignInMutation } from '@/services/authApi';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
+import { loginFulfilled } from '@/services/EntityManager/auth/authSlice';
+import { useDispatch } from 'react-redux';
+import { FaPhoneSquareAlt } from 'react-icons/fa';
 
 const OtpLogin = () => {
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [verifyAndSignIn, { isLoading: isVerifyingAndSigningIn }] = useVerifyAndSignInMutation();
 
-const handleSendOTP = async (phoneNumber) => {
-  const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
-  setLoading(true);
-  try {
-    const recaptcha = new RecaptchaVerifier(auth, "recaptcha", {});
-    const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptcha);
-    window.confirmationResult = confirmationResult;
-    setStep(2);
-    toast.success("OTP sent to your mobile number!");
-  } catch (error) {
-    let message = "Failed to send OTP";
-    if (error.code === "auth/invalid-phone-number") {
-      message = "Invalid phone number format. Please check and try again.";
-    } else if (error.code === "auth/too-many-requests") {
-      message = "Too many requests. Please try again later.";
-    } else if (error.code === "auth/quota-exceeded") {
-      message = "SMS quota exceeded. Please try again later.";
-    } else if (error.code === "auth/user-disabled") {
-      message = "This user is disabled. Please contact support.";
-    } else if (error.message) {
-      message = error.message;
-    }
-    toast.error(message);
-  } finally {
-    setLoading(false);
-  }
-};
-
-const handleVerifyOTP = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const response = await verifyOTP(otp);
-    const idToken = response._tokenResponse?.idToken;
-    const contact_number = response.user?.phoneNumber;
-    if (!idToken || !contact_number) {
-      toast.error("Could not extract idToken or contact number from response");
-      return;
-    }
-    let backendResponse;
+  const handleSendOTP = async (phoneNumber) => {
+    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
+    setLoading(true);
     try {
-      backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
-    } catch (err) {
-      console.log("Error in backend response:", err);
-      let message = "Login failed. Please try again.";
-      if (err?.data?.message === "Unauthorized") {
-        message = "Session expired or invalid credentials. Please try again.";
-      } else if (err?.data?.message === "User not found") {
-        message = "No user found with this phone number.";
-      } else if (err?.data?.message === "User is not verified. Please verify your email.") {
-        message = "Your account is not verified. Please verify your email.";
-      } else if (err?.data?.message === "User is blocked. Please contact support.") {
-        message = "Your account is blocked. Please contact support.";
-      } else if (err?.data?.message) {
-        message = err.data.message;
+      const recaptcha = new RecaptchaVerifier(auth, 'recaptcha', {});
+      const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptcha);
+      window.confirmationResult = confirmationResult;
+      setStep(2);
+      toast.success('OTP sent to your mobile number!');
+    } catch (error) {
+      let message = 'Failed to send OTP';
+      if (error.code === 'auth/invalid-phone-number') {
+        message = 'Invalid phone number format. Please check and try again.';
+      } else if (error.code === 'auth/too-many-requests') {
+        message = 'Too many requests. Please try again later.';
+      } else if (error.code === 'auth/quota-exceeded') {
+        message = 'SMS quota exceeded. Please try again later.';
+      } else if (error.code === 'auth/user-disabled') {
+        message = 'This user is disabled. Please contact support.';
+      } else if (error.message) {
+        message = error.message;
       }
-      toast.error(message, { autoClose: 7000 });
-      setTimeout(() => navigate("/signin"), 3000);
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    dispatch(loginFulfilled(backendResponse));
+  const handleVerifyOTP = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await verifyOTP(otp);
+      const idToken = response._tokenResponse?.idToken;
+      const contact_number = response.user?.phoneNumber;
+      if (!idToken || !contact_number) {
+        toast.error('Could not extract idToken or contact number from response');
+        return;
+      }
+      let backendResponse;
+      try {
+        backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
+      } catch (err) {
+        console.log('Error in backend response:', err);
+        let message = 'Login failed. Please try again.';
+        if (err?.data?.message === 'Unauthorized') {
+          message = 'Session expired or invalid credentials. Please try again.';
+        } else if (err?.data?.message === 'User not found') {
+          message = 'No user found with this phone number.';
+        } else if (err?.data?.message === 'User is not verified. Please verify your email.') {
+          message = 'Your account is not verified. Please verify your email.';
+        } else if (err?.data?.message === 'User is blocked. Please contact support.') {
+          message = 'Your account is blocked. Please contact support.';
+        } else if (err?.data?.message) {
+          message = err.data.message;
+        }
+        toast.error(message, { autoClose: 7000 });
+        setTimeout(() => navigate('/signin'), 3000);
+      }
 
-    window.localStorage.setItem(
-      "access_token",
-      backendResponse?.accessToken?.replace('"', "")
-    );
-    window.localStorage.setItem("refresh_token", backendResponse?.refreshToken);
-    toast.success("Logged in successfully!");
-    const user = backendResponse?.user;
-    if (user?.role === "admin") {
-      navigate("/admin");
-    } else if (user?.role === "entity_manager") {
-      if (user?.isNewUser) {
-        navigate("/entity_manager/profile");
+      dispatch(loginFulfilled(backendResponse));
+
+      window.localStorage.setItem('access_token', backendResponse?.accessToken?.replace('"', ''));
+      window.localStorage.setItem('refresh_token', backendResponse?.refreshToken);
+      toast.success('Logged in successfully!');
+      const user = backendResponse?.user;
+      if (user?.role === 'admin') {
+        navigate('/admin');
+      } else if (user?.role === 'entity_manager') {
+        if (user?.isNewUser) {
+          navigate('/entity_manager/profile');
+        } else {
+          navigate('/entity_manager');
+        }
+      } else if (user?.role === 'referral_partner') {
+        navigate('/referral_partner');
       } else {
-        navigate("/entity_manager");
+        toast.error('Invalid role');
       }
-    } else if (user?.role === "referral_partner") {
-      navigate("/referral_partner");
-    } else {
-      toast.error("Invalid role");
+    } catch (e) {
+      let message = 'Invalid OTP or sign-in failed';
+      if (e.code === 'auth/invalid-verification-code') {
+        message = 'Invalid OTP. Please check and try again.';
+      } else if (e.code === 'auth/code-expired') {
+        message = 'OTP has expired. Please request a new one.';
+      } else if (e.message) {
+        message = e.message;
+      }
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
-  } catch (e) {
-    let message = "Invalid OTP or sign-in failed";
-    if (e.code === "auth/invalid-verification-code") {
-      message = "Invalid OTP. Please check and try again.";
-    } else if (e.code === "auth/code-expired") {
-      message = "OTP has expired. Please request a new one.";
-    } else if (e.message) {
-      message = e.message;
-    }
-    toast.error(message);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <AuthLayout title="Sign In using OTP" subtitle="Enter your mobile number to receive an OTP">
@@ -126,15 +122,24 @@ const handleVerifyOTP = async (e) => {
         <div id="recaptcha" className="flex justify-center items-center min-h-[60px]"></div>
       )}
       {step === 1 ? (
-        <form className="space-y-6" onSubmit={e => { e.preventDefault(); handleSendOTP(phone); }}>
-          <label htmlFor="phone" className="flex items-center gap-1 text-m font-bold mb-1 mt-3 text-center">
-          <FaPhoneSquareAlt />  Phone Number
+        <form
+          className="space-y-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSendOTP(phone);
+          }}
+        >
+          <label
+            htmlFor="phone"
+            className="flex items-center gap-1 text-m font-bold mb-1 mt-3 text-center"
+          >
+            <FaPhoneSquareAlt /> Phone Number
           </label>
           <PhoneInput
-            country={"in"}
+            country={'in'}
             value={phone}
             onChange={setPhone}
-            inputProps={{ name: "phone", required: true, id: "phone" }}
+            inputProps={{ name: 'phone', required: true, id: 'phone' }}
             containerClass="w-full"
             inputClass="form-control !w-full  !py-3 !pl-12 !pr-3 !rounded-md !border !border-gray-300 focus:!ring-2 focus:!ring-teal-500 focus:!border-transparent"
           />
@@ -143,7 +148,7 @@ const handleVerifyOTP = async (e) => {
             className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
             disabled={loading || isVerifyingAndSigningIn}
           >
-            {loading ? "Sending..." : "Send OTP"}
+            {loading ? 'Sending...' : 'Send OTP'}
           </button>
         </form>
       ) : (
@@ -156,7 +161,7 @@ const handleVerifyOTP = async (e) => {
             placeholder="Enter OTP"
             name="otp"
             value={otp}
-            onChange={e => setOtp(e.target.value)}
+            onChange={(e) => setOtp(e.target.value)}
             className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
             required
           />
@@ -165,15 +170,15 @@ const handleVerifyOTP = async (e) => {
             className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
             disabled={loading}
           >
-            {(loading || isVerifyingAndSigningIn) ? "Verifying..." : "Verify OTP"}
+            {loading || isVerifyingAndSigningIn ? 'Verifying...' : 'Verify OTP'}
           </button>
         </form>
       )}
       <div className="mt-6 text-center text-m font-semibold">
-        Back to{" "}
+        Back to{' '}
         <span
           className="text-color hover:underline cursor-pointer"
-          onClick={() => navigate("/signin")}
+          onClick={() => navigate('/signin')}
         >
           Sign In
         </span>

@@ -24,7 +24,9 @@ const EmailVerificationPage = () => {
             }, 3000);
           } else {
             // This case might occur if the API returns success: false even with a 2xx status
-            setVerificationStatus(response.message || 'Email verification failed. Please try again or contact support.');
+            setVerificationStatus(
+              response.message || 'Email verification failed. Please try again or contact support.',
+            );
             toast.error(response.message || 'Email verification failed.');
           }
         })

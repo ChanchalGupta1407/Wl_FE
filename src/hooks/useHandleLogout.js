@@ -1,14 +1,17 @@
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { useLogoutMutation } from "@/services/authApi";
-import { resetState as resetEntityData } from "@/services/EntityManager/Entity/entitySlice";
-import { resetState as resetCurrentUserData } from "@/services/Current User/currentUserSlice";
-import { resetState as resetAuthSlice, clearAuthDataFromStorage } from "@/services/EntityManager/auth/authSlice";
+import { useLogoutMutation } from '@/services/authApi';
+import { resetState as resetEntityData } from '@/services/EntityManager/Entity/entitySlice';
+import { resetState as resetCurrentUserData } from '@/services/Current User/currentUserSlice';
+import {
+  resetState as resetAuthSlice,
+  clearAuthDataFromStorage,
+} from '@/services/EntityManager/auth/authSlice';
 import {
   clearAllAmenities,
   clearAllSpaceTypes,
   clearUserData,
-} from "@/services/EntityManager/Entity/entitySlice";
+} from '@/services/EntityManager/Entity/entitySlice';
 import { userApi as currentUserApi } from '@/services/userApi';
 import { entityManagerApi as bookingApi } from '@/services/entityManagerApi';
 import { entityManagerApi as tableApi } from '@/services/entityManagerApi';
@@ -35,9 +38,9 @@ const useHandleLogout = () => {
       clearUserDataFromRedux();
 
       // Remove user data from local storage
-      localStorage.removeItem("User_Data");
-      localStorage.removeItem("auth");
-      localStorage.removeItem("role");
+      localStorage.removeItem('User_Data');
+      localStorage.removeItem('auth');
+      localStorage.removeItem('role');
 
       // Reset API states
       dispatch(currentUserApi.util.resetApiState());
@@ -58,9 +61,9 @@ const useHandleLogout = () => {
       dispatch(resetAuthSlice());
 
       // Redirect to home page
-      navigate("/");
+      navigate('/');
     } catch (error) {
-      console.error("Error during logout:", error);
+      console.error('Error during logout:', error);
     }
   };
 

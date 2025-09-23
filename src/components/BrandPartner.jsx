@@ -1,33 +1,30 @@
-import { Typography } from "@material-ui/core";
-import React from "react";
+import { Typography } from '@material-ui/core';
+import React from 'react';
 
 const BrandPartner = () => {
   const partners = [
     {
-      name: "On the Go Joe",
-      description:
-        "It was great working with workleisure, very professional at working.",
+      name: 'On the Go Joe',
+      description: 'It was great working with workleisure, very professional at working.',
       image:
-        "https://img.freepik.com/free-vector/cafe-terrace-with-welcome-message_23-2147503932.jpg?t=st=1734781859~exp=1734785459~hmac=879c3d2868b1f9f33d59d16db82d08ff556fd929c1210ddfacbea261be208540&w=740",
-      location: " Mahesh Nagar, Jaipur",
+        'https://img.freepik.com/free-vector/cafe-terrace-with-welcome-message_23-2147503932.jpg?t=st=1734781859~exp=1734785459~hmac=879c3d2868b1f9f33d59d16db82d08ff556fd929c1210ddfacbea261be208540&w=740',
+      location: ' Mahesh Nagar, Jaipur',
     },
     {
-      name: "Pop-Up Perk",
-      title: "Entity OWNER",
-      description:
-        "Workleisure helped me attract more customers. Highly recommend!",
+      name: 'Pop-Up Perk',
+      title: 'Entity OWNER',
+      description: 'Workleisure helped me attract more customers. Highly recommend!',
       image:
-        "https://img.freepik.com/free-vector/man-woman-work-laptops-sitting-cafe_107791-13677.jpg?t=st=1734781979~exp=1734785579~hmac=92ea3ea9ff874bddc2c56a7b0eaeb9c464aee22c33dc1c52903800ff86770e35&w=900",
-      location: "Gopalpura Road, Jaipur",
+        'https://img.freepik.com/free-vector/man-woman-work-laptops-sitting-cafe_107791-13677.jpg?t=st=1734781979~exp=1734785579~hmac=92ea3ea9ff874bddc2c56a7b0eaeb9c464aee22c33dc1c52903800ff86770e35&w=900',
+      location: 'Gopalpura Road, Jaipur',
     },
     {
-      name: "The Traveling Bean",
-      title: "Entity OWNER",
-      description:
-        "Great experience! Professional and seamless collaboration.Highly recommend!",
+      name: 'The Traveling Bean',
+      title: 'Entity OWNER',
+      description: 'Great experience! Professional and seamless collaboration.Highly recommend!',
       image:
-        "https://img.freepik.com/free-vector/people-cafe-concept-illustration_114360-23008.jpg?t=st=1734782006~exp=1734785606~hmac=9a6b55934ed614290ae708de5efe6d1e9b722dacec853d45a7d7023ac68c22df&w=740",
-      location: "Malviya Nagar, Jaipur",
+        'https://img.freepik.com/free-vector/people-cafe-concept-illustration_114360-23008.jpg?t=st=1734782006~exp=1734785606~hmac=9a6b55934ed614290ae708de5efe6d1e9b722dacec853d45a7d7023ac68c22df&w=740',
+      location: 'Malviya Nagar, Jaipur',
     },
   ];
 

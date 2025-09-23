@@ -9,7 +9,24 @@ import { baseQueryWithAuth } from '@/utils/baseQueryWithAuth';
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithAuth,
-  tagTypes: ['Brand', 'Catalog', 'Category', 'Product', 'Seller', 'Amenities', 'Spaces', 'KeyHighlights', 'UploadDoc', 'Amenity', 'SpaceType', 'GST', 'Booking', 'ResProfile', 'User', 'referralTables'], // Merged tag types
+  tagTypes: [
+    'Brand',
+    'Catalog',
+    'Category',
+    'Product',
+    'Seller',
+    'Amenities',
+    'Spaces',
+    'KeyHighlights',
+    'UploadDoc',
+    'Amenity',
+    'SpaceType',
+    'GST',
+    'Booking',
+    'ResProfile',
+    'User',
+    'referralTables',
+  ], // Merged tag types
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
       query: (fileData) => ({

@@ -1,34 +1,26 @@
-import { Link } from "react-router-dom";
-import { useState } from "react";
-import {
-  FiArrowLeft,
-  FiHome,
-  FiPhone,
-  FiPhoneCall,
-  FiZap,
-} from "react-icons/fi";
-import { CiMail } from "react-icons/ci";
+import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { FiArrowLeft, FiHome, FiPhone, FiPhoneCall, FiZap } from 'react-icons/fi';
+import { CiMail } from 'react-icons/ci';
 
-import { FaHome, FaMapPin } from "react-icons/fa";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
+import { FaHome, FaMapPin } from 'react-icons/fa';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 const ReferralEntityDetail = () => {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedSpaces, setSelectedSpaces] = useState([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
-  const [rejectReason, setRejectReason] = useState("");
+  const [rejectReason, setRejectReason] = useState('');
 
   const toggleAmenity = (amenity) => {
     setSelectedAmenities((prev) =>
-      prev.includes(amenity)
-        ? prev.filter((a) => a !== amenity)
-        : [...prev, amenity]
+      prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity],
     );
   };
 
   const toggleSpace = (space) => {
     setSelectedSpaces((prev) =>
-      prev.includes(space) ? prev.filter((s) => s !== space) : [...prev, space]
+      prev.includes(space) ? prev.filter((s) => s !== space) : [...prev, space],
     );
   };
 
@@ -38,14 +30,14 @@ const ReferralEntityDetail = () => {
 
   const handleCloseModal = () => {
     setShowRejectModal(false);
-    setRejectReason("");
+    setRejectReason('');
   };
 
   const handleSubmitReject = (e) => {
     e.preventDefault();
     // Handle the reject reason here (e.g., send to API)
     setShowRejectModal(false);
-    setRejectReason("");
+    setRejectReason('');
   };
 
   return (
@@ -66,31 +58,23 @@ const ReferralEntityDetail = () => {
             <div className="grid md:grid-cols-1 gap-6">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="font-medium text-[#000000CC] w-16">
-                    Name
-                  </span>
+                  <span className="font-medium text-[#000000CC] w-16">Name</span>
                   <span className="text-[#00000099]">Ram</span>
                 </div>
                 <div className="flex items-center gap-3">
                   {/* <CiMail className="w-4 h-4 text-gray-500" /> */}
-                  <span className="font-medium text-[#000000CC] w-16">
-                    Email
-                  </span>
+                  <span className="font-medium text-[#000000CC] w-16">Email</span>
                   <span className="text-[#00000099]">Ram@gmail.com</span>
                 </div>
 
                 <div className="flex items-center gap-3">
                   {/* <FiPhoneCall className="w-4 h-4 text-gray-500" /> */}
-                  <span className="font-medium text-[#000000CC] w-16">
-                    Contact
-                  </span>
+                  <span className="font-medium text-[#000000CC] w-16">Contact</span>
                   <span className="text-[#00000099]">9988776655</span>
                 </div>
                 <div className="flex items-start gap-3">
                   {/* <FaMapPin className="w-4 h-4 text-gray-500 mt-1" /> */}
-                  <span className="font-medium text-[#000000CC] w-16">
-                    Address
-                  </span>
+                  <span className="font-medium text-[#000000CC] w-16">Address</span>
                   <span className="text-[#00000099]">
                     Garden Theatre, Smriti Van, Jawahar Lal Nehru Marg,
                     <br />
@@ -106,24 +90,24 @@ const ReferralEntityDetail = () => {
             <div className="grid grid-cols-2 md:grid-cols-8 gap-4">
               {[
                 {
-                  name: "Meeting Room",
+                  name: 'Meeting Room',
                   image:
-                    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=150&h=100&fit=crop",
+                    'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=150&h=100&fit=crop',
                 },
                 {
-                  name: "Cafeteria",
+                  name: 'Cafeteria',
                   image:
-                    "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=150&h=100&fit=crop",
+                    'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=150&h=100&fit=crop',
                 },
                 {
-                  name: "Cafe",
+                  name: 'Cafe',
                   image:
-                    "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=150&h=100&fit=crop",
+                    'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=150&h=100&fit=crop',
                 },
                 {
-                  name: "Food",
+                  name: 'Food',
                   image:
-                    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=150&h=100&fit=crop",
+                    'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=150&h=100&fit=crop',
                 },
               ].map((space) => (
                 <div key={space.name} className="text-center">
@@ -142,25 +126,20 @@ const ReferralEntityDetail = () => {
 
           {/* Amenities */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Amenities
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Amenities</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {[
-                "Free Wi-Fi",
-                "Free Coffee",
-                "Parking Facilities",
-                "24/7 Access",
-                "Wheel Chair",
-                "Charging Plug",
-                "Mineral Water",
-                "Meeting Room",
-                "Restroom",
+                'Free Wi-Fi',
+                'Free Coffee',
+                'Parking Facilities',
+                '24/7 Access',
+                'Wheel Chair',
+                'Charging Plug',
+                'Mineral Water',
+                'Meeting Room',
+                'Restroom',
               ].map((amenity) => (
-                <label
-                  key={amenity}
-                  className="flex items-center space-x-2 cursor-pointer"
-                >
+                <label key={amenity} className="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedAmenities.includes(amenity)}
@@ -175,22 +154,10 @@ const ReferralEntityDetail = () => {
 
           {/* Space Types */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Space Types
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Space Types</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {[
-                "Meeting Room",
-                "Cafeteria",
-                "Cafe",
-                "Food",
-                "Types 4",
-                "Types 5",
-              ].map((space) => (
-                <label
-                  key={space}
-                  className="flex items-center space-x-2 cursor-pointer"
-                >
+              {['Meeting Room', 'Cafeteria', 'Cafe', 'Food', 'Types 4', 'Types 5'].map((space) => (
+                <label key={space} className="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedSpaces.includes(space)}
@@ -219,15 +186,10 @@ const ReferralEntityDetail = () => {
         {/* Reject Reason Modal */}
         {showRejectModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
-            <div
-              className="absolute inset-0 bg-[#1211126e]"
-              onClick={handleCloseModal}
-            />
+            <div className="absolute inset-0 bg-[#1211126e]" onClick={handleCloseModal} />
             <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
               <form onSubmit={handleSubmitReject}>
-                <label className="block text-gray-600 mb-2">
-                  Reason / Comment
-                </label>
+                <label className="block text-gray-600 mb-2">Reason / Comment</label>
                 <textarea
                   className="w-full border border-gray-300 rounded-lg p-3 min-h-[100px] mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   placeholder="write your reason/comment here"

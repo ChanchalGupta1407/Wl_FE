@@ -1,8 +1,11 @@
 // import { useEffect, useState } from "react";
 // import PricingCard from "../../components/ref partner/PricingCard";
-import { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } from "@/services/referralPartnerApi";
+import {
+  useGetAllSubscriptionsQuery,
+  useSelectSubscriptionMutation,
+} from '@/services/referralPartnerApi';
 // import ConfirmationModal from "../../components/ConfirmationModal";
-import { useCheckoutMutation, useGetKeyQuery } from "@/services/paymentApi";
+import { useCheckoutMutation, useGetKeyQuery } from '@/services/paymentApi';
 // import { useNavigate } from "react-router-dom";
 // import { useGetCurrentUserDetailsQuery } from "@/services/userApi";
 
@@ -214,8 +217,8 @@ import { useCheckoutMutation, useGetKeyQuery } from "@/services/paymentApi";
 
 // export default RefSubscription;
 
-import React, { useState } from "react";
-import Subscription from "../../components/Subscription";
+import React, { useState } from 'react';
+import Subscription from '../../components/Subscription';
 
 import {
   FiCheck,
@@ -227,56 +230,55 @@ import {
   FiMonitor,
   FiX,
   FiArrowLeft,
-} from "react-icons/fi";
-import ReferralHeader from "../../components/ref partner/ReferralHeader";
+} from 'react-icons/fi';
+import ReferralHeader from '../../components/ref partner/ReferralHeader';
 
 function RefSubscription() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const features = [
     {
       icon: FiWifi,
-      text: "Free Wi-Fi",
+      text: 'Free Wi-Fi',
       standard: true,
       economic: true,
       advance: true,
     },
     {
       icon: FiDroplet,
-      text: "200ml Mineral Water Bottle",
+      text: '200ml Mineral Water Bottle',
       standard: true,
       economic: true,
       advance: true,
     },
     {
       icon: FiTag,
-      text: "10% discount on additional days",
+      text: '10% discount on additional days',
       standard: false,
       economic: true,
       advance: false,
     },
     {
       icon: FiCoffee,
-      text: "Free Hot Coffee",
+      text: 'Free Hot Coffee',
       standard: false,
       economic: true,
       advance: false,
     },
     {
       icon: FiMonitor,
-      text: "Free AC",
+      text: 'Free AC',
       standard: true,
       economic: true,
       advance: true,
     },
     {
       icon: FiZap,
-      text: "Charging Plug",
+      text: 'Charging Plug',
       standard: true,
       economic: true,
       advance: true,
     },
   ];
-
 
   const showButton = false;
 
@@ -317,10 +319,7 @@ function RefSubscription() {
               {/* Features in Modal */}
               <div className="space-y-3 mb-6 bg-gray-50 rounded-lg p-4">
                 {features.map((feature, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between"
-                  >
+                  <div key={index} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <feature.icon className="w-4 h-4 text-teal-600" />
                       <span className="text-sm">{feature.text}</span>
@@ -348,8 +347,7 @@ function RefSubscription() {
               <div className="text-center mb-6">
                 <p className="text-lg font-semibold">Your pay</p>
                 <p className="text-xl font-bold">
-                  ₹ 450{" "}
-                  <span className="text-gray-400 line-through">₹ 1450</span>
+                  ₹ 450 <span className="text-gray-400 line-through">₹ 1450</span>
                 </p>
               </div>
 

@@ -5,25 +5,25 @@ export const entityManagerApi = api.injectEndpoints({
     uploadDocument: builder.mutation({
       query: ({ file, entityId, entityType, documentType }) => {
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
         if (entityType === 'amenity') {
-          formData.append("amenityId", entityId);
+          formData.append('amenityId', entityId);
         } else if (entityType === 'spaceType') {
-          formData.append("spaceTypeId", entityId);
+          formData.append('spaceTypeId', entityId);
         } else if (entityType === 'gst') {
-          formData.append("id", entityId);
+          formData.append('id', entityId);
         } else {
-          formData.append("id", entityId);
+          formData.append('id', entityId);
         }
 
         if (documentType) {
-          formData.append("type", documentType);
+          formData.append('type', documentType);
         }
 
         return {
-          url: "/upload-document",
-          method: "POST",
+          url: '/upload-document',
+          method: 'POST',
           body: formData,
         };
       },
@@ -37,33 +37,33 @@ export const entityManagerApi = api.injectEndpoints({
             fileSize: response.fileSize,
             entityType: response.data?.entityType,
             documentType: response.data?.documentType,
-            ...response.data
+            ...response.data,
           };
         }
-        throw new Error(response.message || "Upload failed");
+        throw new Error(response.message || 'Upload failed');
       },
       transformErrorResponse: (response) => {
         return {
           status: response.status,
-          message: response.data?.message || "Upload failed"
+          message: response.data?.message || 'Upload failed',
         };
       },
       invalidatesTags: (result, error, { entityType }) => {
-        const tags = ["UploadDoc"];
-        if (entityType === 'amenity') tags.push("Amenity");
-        if (entityType === 'spaceType') tags.push("SpaceType");
-        if (entityType === 'gst') tags.push("GST");
+        const tags = ['UploadDoc'];
+        if (entityType === 'amenity') tags.push('Amenity');
+        if (entityType === 'spaceType') tags.push('SpaceType');
+        if (entityType === 'gst') tags.push('GST');
         return tags;
       },
     }),
     uploadAmenityFile: builder.mutation({
       query: ({ file, amenityId }) => {
         const formData = new FormData();
-        formData.append("file", file);
-        formData.append("amenityId", amenityId);
+        formData.append('file', file);
+        formData.append('amenityId', amenityId);
         return {
-          url: "/upload-document",
-          method: "POST",
+          url: '/upload-document',
+          method: 'POST',
           body: formData,
         };
       },
@@ -72,21 +72,21 @@ export const entityManagerApi = api.injectEndpoints({
           return {
             fileUrl: response.fileUrl,
             imageUrl: response.data?.imageUrl || response.fileUrl,
-            ...response.data
+            ...response.data,
           };
         }
-        throw new Error(response.message || "Upload failed");
+        throw new Error(response.message || 'Upload failed');
       },
-      invalidatesTags: ["UploadDoc", "Amenity"],
+      invalidatesTags: ['UploadDoc', 'Amenity'],
     }),
     uploadSpaceTypeFile: builder.mutation({
       query: ({ file, spaceTypeId }) => {
         const formData = new FormData();
-        formData.append("file", file);
-        formData.append("spaceTypeId", spaceTypeId);
+        formData.append('file', file);
+        formData.append('spaceTypeId', spaceTypeId);
         return {
-          url: "/upload-document",
-          method: "POST",
+          url: '/upload-document',
+          method: 'POST',
           body: formData,
         };
       },
@@ -96,22 +96,22 @@ export const entityManagerApi = api.injectEndpoints({
             fileUrl: response.fileUrl,
             imageUrl: response.data?.imageUrl || response.fileUrl,
             fileName: response.fileName,
-            ...response.data
+            ...response.data,
           };
         }
-        throw new Error(response.message || "Upload failed");
+        throw new Error(response.message || 'Upload failed');
       },
-      invalidatesTags: ["UploadDoc", "SpaceType"],
+      invalidatesTags: ['UploadDoc', 'SpaceType'],
     }),
     uploadGSTFile: builder.mutation({
       query: ({ file, entityId }) => {
         const formData = new FormData();
-        formData.append("file", file);
-        formData.append("id", entityId);
-        formData.append("type", "gst_certificate");
+        formData.append('file', file);
+        formData.append('id', entityId);
+        formData.append('type', 'gst_certificate');
         return {
-          url: "/upload-document",
-          method: "POST",
+          url: '/upload-document',
+          method: 'POST',
           body: formData,
         };
       },
@@ -120,25 +120,23 @@ export const entityManagerApi = api.injectEndpoints({
           return {
             fileUrl: response.fileUrl,
             fileName: response.fileName,
-            ...response.data
+            ...response.data,
           };
         }
-        throw new Error(response.message || "Upload failed");
+        throw new Error(response.message || 'Upload failed');
       },
-      invalidatesTags: ["UploadDoc", "GST"],
+      invalidatesTags: ['UploadDoc', 'GST'],
     }),
     getBookings: builder.query({
       query: ({ status, limit = 10, page = 1 } = {}) => ({
         url: `/`,
         params: { ...(status && { status }), limit, page },
       }),
-      providesTags: ["Booking"],
+      providesTags: ['Booking'],
     }),
     getBookingById: builder.query({
       query: (bookingId) => `bookings/${bookingId}`,
-      providesTags: (result, error, bookingId) => [
-        { type: "Booking", id: bookingId }
-      ],
+      providesTags: (result, error, bookingId) => [{ type: 'Booking', id: bookingId }],
     }),
     filterByDateForEntity: builder.query({
       query: ({ booking_start_date, booking_end_date, fromTime, toTime, status }) => {
@@ -169,62 +167,56 @@ export const entityManagerApi = api.injectEndpoints({
           params,
         };
       },
-      providesTags: ["Booking"],
+      providesTags: ['Booking'],
     }),
     getBookingsByUser: builder.query({
       query: (userId) => `bookings/user/${userId}`,
-      providesTags: (result, error, userId) => [
-        { type: "Booking", id: `USER_${userId}` }
-      ],
+      providesTags: (result, error, userId) => [{ type: 'Booking', id: `USER_${userId}` }],
     }),
     getPrevBookings: builder.query({
       query: ({ userId, page = 1, limit = 10 }) => ({
         url: `/previous_bookings/${userId}`,
         params: { page, limit },
       }),
-      providesTags: (result, error, { userId }) => [
-        { type: "Booking", id: `PREV_${userId}` }
-      ],
+      providesTags: (result, error, { userId }) => [{ type: 'Booking', id: `PREV_${userId}` }],
     }),
     getUpcomingBookings: builder.query({
       query: ({ userId, page = 1, limit = 10 }) => ({
         url: `/upcoming_bookings/${userId}`,
         params: { page, limit },
       }),
-      providesTags: (result, error, { userId }) => [
-        { type: "Booking", id: `UPCOMING_${userId}` }
-      ],
+      providesTags: (result, error, { userId }) => [{ type: 'Booking', id: `UPCOMING_${userId}` }],
     }),
     getDashBoardDataEntityManager: builder.query({
       query: () => '/dashboard',
     }),
     getEntitys: builder.query({
-      query: () => "entities",
-      providesTags:['ResProfile'],
+      query: () => 'entities',
+      providesTags: ['ResProfile'],
     }),
     getEntityDetails: builder.query({
       query: (id) => `entity/${id}`,
     }),
     updateEntityDetails: builder.mutation({
-      query: ( {entityID, body} ) => {
+      query: ({ entityID, body }) => {
         return {
           url: `profile/${entityID}`,
-          method: "PUT",
-          body
+          method: 'PUT',
+          body,
         };
       },
-      invalidatesTags:['ResProfile'],
+      invalidatesTags: ['ResProfile'],
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
-        url: "entities",
-        method: "POST",
+        url: 'entities',
+        method: 'POST',
         body: formData,
       }),
-      invalidatesTags:['ResProfile']
+      invalidatesTags: ['ResProfile'],
     }),
     getEntityFeedback: builder.query({
-    query: (id) => `entity/${id}/feedback`,
+      query: (id) => `entity/${id}/feedback`,
     }),
     getSubscriptionDetails: builder.query({
       query: () => '/subscriptions/my',
@@ -256,17 +248,17 @@ export const entityManagerApi = api.injectEndpoints({
       }),
     }),
     getTablesForEntity: builder.query({
-      query: () => "/entity/tables",
+      query: () => '/entity/tables',
     }),
     getAmenityMasterData: builder.query({
-      query: () => "amenities",
+      query: () => 'amenities',
       providesTags: ['Amenities'],
     }),
     getSelectedAmenities: builder.query({
       query: (id) => `entities/${id}/amenities`,
     }),
     getSpaceMasterData: builder.query({
-      query: () => "spacetypes",
+      query: () => 'spacetypes',
       providesTags: ['Spaces'],
     }),
     getSelectedSpaces: builder.query({
@@ -302,5 +294,5 @@ export const {
   useGetSelectedAmenitiesQuery,
   useGetSpaceMasterDataQuery,
   useGetSelectedSpacesQuery,
-  useGetEntityFeedbackQuery
+  useGetEntityFeedbackQuery,
 } = entityManagerApi;

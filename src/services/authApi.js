@@ -39,4 +39,10 @@ export const authApi = api.injectEndpoints({
   }),
 });
 
-export const { useVerifyAndSignInMutation, useLoginMutation, useRegisterMutation, useLogoutMutation, useVerifyEmailMutation } = authApi;
+export const {
+  useVerifyAndSignInMutation,
+  useLoginMutation,
+  useRegisterMutation,
+  useLogoutMutation,
+  useVerifyEmailMutation,
+} = authApi;

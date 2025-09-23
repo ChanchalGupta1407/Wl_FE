@@ -1,12 +1,12 @@
-import React from "react";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import DonutChart from "./DonutChart";
-import CreditScoreChart from "./CreditScoreChart";
-import BookingStatusChart from "./BookingStatusChart";
-import BookingTypeChart from "./BookingTypeChart";
-import { FcCancel } from "react-icons/fc";
-import { Link } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
+import React from 'react';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import DonutChart from './DonutChart';
+import CreditScoreChart from './CreditScoreChart';
+import BookingStatusChart from './BookingStatusChart';
+import BookingTypeChart from './BookingTypeChart';
+import { FcCancel } from 'react-icons/fc';
+import { Link } from 'react-router-dom';
+import { FiArrowLeft } from 'react-icons/fi';
 
 function BookingOverview() {
   return (
@@ -27,31 +27,23 @@ function BookingOverview() {
               <div className="grid md:grid-cols-1 gap-6">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <span className="font-medium text-[#000000CC] w-16">
-                      Name
-                    </span>
+                    <span className="font-medium text-[#000000CC] w-16">Name</span>
                     <span className="text-[#00000099]">Ram</span>
                   </div>
                   <div className="flex items-center gap-3">
                     {/* <CiMail className="w-4 h-4 text-gray-500" /> */}
-                    <span className="font-medium text-[#000000CC] w-16">
-                      Email
-                    </span>
+                    <span className="font-medium text-[#000000CC] w-16">Email</span>
                     <span className="text-[#00000099]">Ram@gmail.com</span>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {/* <FiPhoneCall className="w-4 h-4 text-gray-500" /> */}
-                    <span className="font-medium text-[#000000CC] w-16">
-                      Contact
-                    </span>
+                    <span className="font-medium text-[#000000CC] w-16">Contact</span>
                     <span className="text-[#00000099]">9988776655</span>
                   </div>
                   <div className="flex items-start gap-3">
                     {/* <FaMapPin className="w-4 h-4 text-gray-500 mt-1" /> */}
-                    <span className="font-medium text-[#000000CC] w-16">
-                      Address
-                    </span>
+                    <span className="font-medium text-[#000000CC] w-16">Address</span>
                     <span className="text-[#00000099]">
                       Garden Theatre, Smriti Van, Jawahar Lal Nehru Marg,
                       <br />

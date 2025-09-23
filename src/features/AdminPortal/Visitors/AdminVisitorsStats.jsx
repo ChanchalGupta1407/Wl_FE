@@ -14,48 +14,57 @@ import {
   YAxis,
   BarChart,
   Bar,
-} from "recharts";
-import { FaChevronDown } from "react-icons/fa";
+} from 'recharts';
+import { FaChevronDown } from 'react-icons/fa';
 
-import { GoDotFill } from "react-icons/go";
-import { useState } from "react";
-import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import { FaCircleUser, FaUserSecret } from "react-icons/fa6";
-import { useGetVisitorAnalyticsQuery } from "@/services/adminApi";
-import Loading from "../../../components/Loading";
+import { GoDotFill } from 'react-icons/go';
+import { useState } from 'react';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import { FaCircleUser, FaUserSecret } from 'react-icons/fa6';
+import { useGetVisitorAnalyticsQuery } from '@/services/adminApi';
+import Loading from '../../../components/Loading';
 
 function AdminVisitorsStats() {
-  const [selectedCountry, setSelectedCountry] = useState("India");
-  const [selectedDays, setSelectedDays] = useState("7");
-  const title = "text-black font-semibold inline-flex";
+  const [selectedCountry, setSelectedCountry] = useState('India');
+  const [selectedDays, setSelectedDays] = useState('7');
+  const title = 'text-black font-semibold inline-flex';
   const handleCountryChange = (e) => setSelectedCountry(e.target.value);
   const handleDaysChange = (e) => setSelectedDays(e.target.value);
 
-  const { data: analyticsData, isLoading, error } = useGetVisitorAnalyticsQuery({
+  const {
+    data: analyticsData,
+    isLoading,
+    error,
+  } = useGetVisitorAnalyticsQuery({
     country: selectedCountry,
     days: selectedDays,
   });
 
-  const { activeUsers, totalVisitors, byCategoryData, popularActivityData, trendOfActiveUsers, mostActiveUsersData, realTimeUsersData } = analyticsData?.body || {};
+  const {
+    activeUsers,
+    totalVisitors,
+    byCategoryData,
+    popularActivityData,
+    trendOfActiveUsers,
+    mostActiveUsersData,
+    realTimeUsersData,
+  } = analyticsData?.body || {};
 
   const CountryOptions = [
-    { value: "India", label: "India" },
-    { value: "All", label: "All" },
+    { value: 'India', label: 'India' },
+    { value: 'All', label: 'All' },
   ];
   const DaysOptions = [
-    { value: "7", label: "7 Days" },
-    { value: "30", label: "30Days" },
+    { value: '7', label: '7 Days' },
+    { value: '30', label: '30Days' },
   ];
-  const COLORS = ["#4db460", "#285aff", "#ff5328"];
+  const COLORS = ['#4db460', '#285aff', '#ff5328'];
   const renderCustomLegend = (item, color) => {
     return (
       <div className="gap-1 mt-2">
         {data.map((entry, index) => (
           <div key={index} className="flex items-center gap-2">
-            <div
-              className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: { color } }}
-            ></div>
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: { color } }}></div>
             <span className="text-black font-semibold">{item}</span>
           </div>
         ))}
@@ -81,7 +90,7 @@ function AdminVisitorsStats() {
         x={x}
         y={y}
         fill="white"
-        textAnchor={x > cx ? "start" : "end"}
+        textAnchor={x > cx ? 'start' : 'end'}
         dominantBaseline="central"
       >
         {`${(percent * 100).toFixed(0)}%`}
@@ -90,7 +99,12 @@ function AdminVisitorsStats() {
   };
 
   if (isLoading) return <Loading />;
-  if (error) return <div className="min-h-screen flex items-center justify-center text-red-500">Error loading visitor analytics.</div>;
+  if (error)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500">
+        Error loading visitor analytics.
+      </div>
+    );
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -98,9 +112,7 @@ function AdminVisitorsStats() {
       <div className="px-2 py-4 md:p-6">
         <div className="flex items-center justify-center md:justify-end gap-4 pb-4 pr-3">
           <div className="relative inline-block md:flex md:justify-center md:items-center md:gap-2">
-            <label className="md:font-bold text-gray-600 mx-0 ml-2">
-              By Country
-            </label>
+            <label className="md:font-bold text-gray-600 mx-0 ml-2">By Country</label>
             <div className="flex items-center pr-2 md:pr-4">
               <select
                 value={selectedCountry}
@@ -214,9 +226,7 @@ function AdminVisitorsStats() {
                   <div className="relative inline-flex">
                     <div className="w-32 h-32 rounded-full bg-green-100 flex items-center justify-center">
                       <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center">
-                        <span className="text-3xl font-bold text-green-500">
-                          {activeUsers}K
-                        </span>
+                        <span className="text-3xl font-bold text-green-500">{activeUsers}K</span>
                       </div>
                     </div>
                   </div>
@@ -233,9 +243,7 @@ function AdminVisitorsStats() {
                   <div className="relative inline-flex">
                     <div className="w-32 h-32 rounded-full bg-yellow-100 flex items-center justify-center">
                       <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center">
-                        <span className="text-3xl font-bold text-yellow-500">
-                          {totalVisitors}
-                        </span>
+                        <span className="text-3xl font-bold text-yellow-500">{totalVisitors}</span>
                       </div>
                     </div>
                   </div>
@@ -324,9 +332,7 @@ function AdminVisitorsStats() {
                       style={{ backgroundColor: item.color }}
                     ></div>
                     <span className="text-sm text-slate-600">{item.name}</span>
-                    <span className="text-sm ml-auto font-medium">
-                      {item.value}%
-                    </span>
+                    <span className="text-sm ml-auto font-medium">{item.value}%</span>
                   </div>
                 ))}
               </div>
@@ -335,9 +341,7 @@ function AdminVisitorsStats() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
-                <GoDotFill
-                  style={{ color: "#0606CE", width: "30px", height: "25px" }}
-                />
+                <GoDotFill style={{ color: '#0606CE', width: '30px', height: '25px' }} />
                 USER ACTIVITY
               </div>
               <div>
@@ -356,9 +360,7 @@ function AdminVisitorsStats() {
             </div>
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
-                <GoDotFill
-                  style={{ color: "#FF0FCB", width: "30px", height: "25px" }}
-                />
+                <GoDotFill style={{ color: '#FF0FCB', width: '30px', height: '25px' }} />
                 TRENDS OF ACTIVE USERS
               </div>
               <div>
@@ -369,12 +371,7 @@ function AdminVisitorsStats() {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Line
-                      type="linear"
-                      dataKey="current"
-                      stroke="#ff7300"
-                      name="Current Period"
-                    />
+                    <Line type="linear" dataKey="current" stroke="#ff7300" name="Current Period" />
                     <Line
                       type="linear"
                       dataKey="previous"
@@ -389,7 +386,7 @@ function AdminVisitorsStats() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              {" "}
+              {' '}
               <div className="flex items-center mb-2">
                 <div className="w-2 h-2 rounded-full bg-orange-500 mr-2"></div>
                 <h3 className="text-sm uppercase font-semibold tracking-wider text-slate-600">
@@ -399,25 +396,19 @@ function AdminVisitorsStats() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="bg-white p-6 rounded-md shadow-lg border border-slate-100 h-full">
                   <div className="flex flex-col items-center justify-center text-center">
-                    <h3 className="text-sm text-slate-500 mb-2">
-                      Users in last 30 min
-                    </h3>
+                    <h3 className="text-sm text-slate-500 mb-2">Users in last 30 min</h3>
                     <p className="text-2xl font-bold text-slate-800">10</p>
                   </div>
                 </div>
                 <div className="bg-white p-6 rounded-md shadow-lg border border-slate-100 h-full">
                   <div className="flex flex-col items-center justify-center text-center">
-                    <h3 className="text-sm text-slate-500 mb-2">
-                      Users in last 30 min
-                    </h3>
+                    <h3 className="text-sm text-slate-500 mb-2">Users in last 30 min</h3>
                     <p className="text-2xl font-bold text-slate-800">N/A</p>
                   </div>
                 </div>
                 <div className="bg-white p-6 rounded-md shadow-lg border border-slate-100 h-full">
                   <div className="flex flex-col items-center justify-center text-center">
-                    <h3 className="text-sm text-slate-500 mb-2">
-                      Users per min
-                    </h3>
+                    <h3 className="text-sm text-slate-500 mb-2">Users per min</h3>
                     <p className="text-2xl font-bold text-slate-800">N/A</p>
                   </div>
                 </div>
@@ -425,9 +416,7 @@ function AdminVisitorsStats() {
             </div>
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
-                <GoDotFill
-                  style={{ color: "#0AB3DE", width: "30px", height: "25px" }}
-                />
+                <GoDotFill style={{ color: '#0AB3DE', width: '30px', height: '25px' }} />
                 REAL TIME USERS BY COUNTRY
               </div>
               <ResponsiveContainer width="95%" height={180}>

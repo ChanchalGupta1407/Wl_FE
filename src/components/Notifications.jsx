@@ -1,11 +1,11 @@
-import {useRef,  useEffect, useState } from "react";
-import NotificationIcon from "./NotificationIcon";
-import NotificationItem from "./NotificationItem";
+import { useRef, useEffect, useState } from 'react';
+import NotificationIcon from './NotificationIcon';
+import NotificationItem from './NotificationItem';
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null) 
+  const dropdownRef = useRef(null);
 
   // Fetch notifications from API
   // const fetchNotifications = async () => {
@@ -25,45 +25,39 @@ const Notifications = () => {
   // useEffect(() => {
   //   fetchNotifications();
   //   const interval = setInterval(fetchNotifications, 30000);
-    
+
   //   return () => clearInterval(interval);
   // }, []);
 
-
   const toggleDropdown = () => setIsOpen(!isOpen);
-
-  
 
   const updateStatus = (id, status) => {
     fetch(`http://localhost:3000/api/bookings/${id}/status`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status })
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         // Status updated successfully
       })
-      .catch(err => {
-       console.error("Error updating booking status:", err);
+      .catch((err) => {
+        console.error('Error updating booking status:', err);
       });
   };
-  useEffect(()=>{
-    const handleClickOutside = (event) =>{
-      if(
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ){
-        setIsOpen(false)
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () =>{
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
-  const pendingCount = notifications.filter((n)=> n.booking_status === 'pending').length;
+  const pendingCount = notifications.filter((n) => n.booking_status === 'pending').length;
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -76,16 +70,19 @@ const Notifications = () => {
       {isOpen && (
         <div className="absolute right-0 z-10 bg-white shadow-md rounded w-80 max-h-96 overflow-auto mt-2">
           <ul>
-            {notifications.map(n => (
+            {notifications.map((n) => (
               <NotificationItem
                 key={n._id}
-                name={n.user_id?.name || "Unknown"}
+                name={n.user_id?.name || 'Unknown'}
                 table={n.table_no}
                 persons={n.no_of_guests}
-                time={new Date(n.booking_start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                time={new Date(n.booking_start_time).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
                 date={new Date(n.booking_start_time).getDate()}
-                month={new Date(n.booking_start_time).toLocaleString("default", { month: "short" })}
-                imgSrc={n.user_id?.img || "/default-avatar.png"}
+                month={new Date(n.booking_start_time).toLocaleString('default', { month: 'short' })}
+                imgSrc={n.user_id?.img || '/default-avatar.png'}
               />
             ))}
           </ul>
@@ -94,5 +91,5 @@ const Notifications = () => {
     </div>
   );
 };
-  
+
 export default Notifications;

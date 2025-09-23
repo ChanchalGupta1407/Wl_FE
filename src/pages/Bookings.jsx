@@ -1,9 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import AllBookings from "../features/EntityManager/Bookings/AllBookings";
-import BookingsStats from "../features/EntityManager/Bookings/BookingsStats";
-import { useGetBookingsQuery, useGetBookingByIdQuery, useFilterByDateForEntityQuery, useGetBookingsByUserQuery, useGetPrevBookingsQuery, useGetUpcomingBookingsQuery } from "@/services/entityManagerApi";
+import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import AllBookings from '../features/EntityManager/Bookings/AllBookings';
+import BookingsStats from '../features/EntityManager/Bookings/BookingsStats';
+import {
+  useGetBookingsQuery,
+  useGetBookingByIdQuery,
+  useFilterByDateForEntityQuery,
+  useGetBookingsByUserQuery,
+  useGetPrevBookingsQuery,
+  useGetUpcomingBookingsQuery,
+} from '@/services/entityManagerApi';
 
 const Bookings = () => {
   const notiCount = 4;
@@ -15,13 +22,17 @@ const Bookings = () => {
   const navigate = useNavigate();
 
   // Fetch bookings from API
-  const { data: allBookingsData, isLoading, isError } = useGetBookingsQuery({
+  const {
+    data: allBookingsData,
+    isLoading,
+    isError,
+  } = useGetBookingsQuery({
     limit: 50, // You can adjust limit/page as needed
   });
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to error page if user is not signed in
+    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to error page if user is not signed in
     }
   }, [entityStoreData, navigate]);
 

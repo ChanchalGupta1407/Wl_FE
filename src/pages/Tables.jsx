@@ -1,16 +1,16 @@
-import { useEffect } from "react";
-import { TableDemo } from "../features/EntityManager/Tables/MyTables";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import Header from "../components/Header";
+import { useEffect } from 'react';
+import { TableDemo } from '../features/EntityManager/Tables/MyTables';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import Header from '../components/Header';
 
 const Tables = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem("auth")) {
-      navigate("/error"); // Redirect to home page if user is not signed in
+    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+      navigate('/error'); // Redirect to home page if user is not signed in
     }
   }, [entityStoreData, navigate]);
 

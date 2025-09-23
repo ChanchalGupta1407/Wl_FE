@@ -1,110 +1,87 @@
-import React from "react";
-import { FaUsers } from "react-icons/fa";
-import { BsJournalBookmarkFill } from "react-icons/bs";
-import { MdAccessTime, MdDateRange } from "react-icons/md";
-import { PiChartLine } from "react-icons/pi";
-import { RiDashboard3Line } from "react-icons/ri";
-import { FaCreditCard } from "react-icons/fa6";
-import { Doughnut, Line } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
-import StartUpHeader from "../../../components/StartUpHeader";
-import annotationPlugin from "chartjs-plugin-annotation";
+import React from 'react';
+import { FaUsers } from 'react-icons/fa';
+import { BsJournalBookmarkFill } from 'react-icons/bs';
+import { MdAccessTime, MdDateRange } from 'react-icons/md';
+import { PiChartLine } from 'react-icons/pi';
+import { RiDashboard3Line } from 'react-icons/ri';
+import { FaCreditCard } from 'react-icons/fa6';
+import { Doughnut, Line } from 'react-chartjs-2';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import StartUpHeader from '../../../components/StartUpHeader';
+import annotationPlugin from 'chartjs-plugin-annotation';
 
 ChartJS.register(annotationPlugin);
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const StartUpDashboard = () => {
   const stats = [
-    { label: "Total Employees", value: 50, icon: <FaUsers size={28} /> },
+    { label: 'Total Employees', value: 50, icon: <FaUsers size={28} /> },
     {
-      label: "Total Booking",
+      label: 'Total Booking',
       value: 500,
       icon: <BsJournalBookmarkFill size={28} />,
     },
-    { label: "Total Time", value: "6 Hrs", icon: <MdAccessTime size={28} /> },
-    { label: "Daily Booking", value: 100, icon: <MdDateRange size={28} /> },
+    { label: 'Total Time', value: '6 Hrs', icon: <MdAccessTime size={28} /> },
+    { label: 'Daily Booking', value: 100, icon: <MdDateRange size={28} /> },
   ];
 
   const infoCards = [
-    { label: "Daily Booking", value: 100, icon: <MdDateRange size={28} /> },
+    { label: 'Daily Booking', value: 100, icon: <MdDateRange size={28} /> },
     {
-      label: "Live Booking Tracker",
-      value: "Booking Status",
+      label: 'Live Booking Tracker',
+      value: 'Booking Status',
       icon: <PiChartLine size={28} />,
     },
     {
-      label: "Credit Usage Overview",
-      value: "Track how much of the allocated credits are used",
+      label: 'Credit Usage Overview',
+      value: 'Track how much of the allocated credits are used',
       icon: <FaCreditCard size={28} />,
     },
   ];
 
   const doughnutData = {
     labels: [
-      "Total Booking",
-      "Credit Usage Overview",
-      "Total Employees",
-      "Daily Booking",
-      "Live Booking tracker",
-      "Total Time",
+      'Total Booking',
+      'Credit Usage Overview',
+      'Total Employees',
+      'Daily Booking',
+      'Live Booking tracker',
+      'Total Time',
     ],
     datasets: [
       {
-        label: "Analytics",
+        label: 'Analytics',
         data: [25, 20, 20, 10, 15, 15],
-        backgroundColor: [
-          "#047E5B",
-          "#8884D8",
-          "#FEF9C3",
-          "#FF8F6B",
-          "#DCFCE7",
-          "#7AC7FF",
-        ],
+        backgroundColor: ['#047E5B', '#8884D8', '#FEF9C3', '#FF8F6B', '#DCFCE7', '#7AC7FF'],
         borderWidth: 1,
       },
     ],
   };
 
   const lineData = {
-    labels: [
-      "10am",
-      "11am",
-      "12am",
-      "01am",
-      "02am",
-      "03am",
-      "04am",
-      "05am",
-      "06am",
-      "07am",
-    ],
+    labels: ['10am', '11am', '12am', '01am', '02am', '03am', '04am', '05am', '06am', '07am'],
     datasets: [
       {
-        label: "Seat",
+        label: 'Seat',
         data: [54, 30, 56, 34, 25, 50, 13, 32, 68, 50],
         fill: true,
         borderColor: (context) => {
           const ctx = context.chart.ctx;
-          const gradient = ctx.createLinearGradient(
-            0,
-            0,
-            context.chart.width,
-            0
-          );
-          gradient.addColorStop(0, "#04865F");
-          gradient.addColorStop(1, "#FF8F6B");
+          const gradient = ctx.createLinearGradient(0, 0, context.chart.width, 0);
+          gradient.addColorStop(0, '#04865F');
+          gradient.addColorStop(1, '#FF8F6B');
           return gradient;
         },
         backgroundColor: (context) => {
           const ctx = context.chart.ctx;
           const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-          gradient.addColorStop(0, "rgba(75, 255, 165, 0.3)");
-          gradient.addColorStop(1, "rgba(75, 255, 165, 0)");
+          gradient.addColorStop(0, 'rgba(75, 255, 165, 0.3)');
+          gradient.addColorStop(1, 'rgba(75, 255, 165, 0)');
           return gradient;
         },
         tension: 0.4,
-        pointBackgroundColor: "#B19BFF",
-        pointBorderColor: "#fff",
+        pointBackgroundColor: '#B19BFF',
+        pointBorderColor: '#fff',
         pointRadius: 5,
         pointHitRadius: 10,
       },
@@ -116,27 +93,27 @@ const StartUpDashboard = () => {
     maintainAspectRatio: false,
     layout: { padding: { left: 0, right: 0 } },
     elements: {
-      line: { borderJoinStyle: "round" },
+      line: { borderJoinStyle: 'round' },
       point: { radius: 5, hoverRadius: 7, hitRadius: 10 },
     },
     plugins: {
       legend: { display: false },
       tooltip: {
         intersect: false,
-        mode: "index",
+        mode: 'index',
         callbacks: { label: (ctx) => `Seat ${ctx.raw.toLocaleString()}` },
-        backgroundColor: "#1E1B4B",
-        titleColor: "#fff",
-        bodyColor: "#fff",
-        titleFont: { weight: "normal" },
+        backgroundColor: '#1E1B4B',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        titleFont: { weight: 'normal' },
       },
       annotation: {
         annotations: {
           cursorLine: {
-            type: "line",
-            scaleID: "x",
-            value: "03am",
-            borderColor: "#B19BFF",
+            type: 'line',
+            scaleID: 'x',
+            value: '03am',
+            borderColor: '#B19BFF',
             borderWidth: 1,
             borderDash: [4, 4],
           },
@@ -147,12 +124,12 @@ const StartUpDashboard = () => {
       y: {
         beginAtZero: true,
         max: 100,
-        ticks: { stepSize: 20, color: "#999", padding: 10 },
-        grid: { color: "#f3f4f6", drawTicks: false },
+        ticks: { stepSize: 20, color: '#999', padding: 10 },
+        grid: { color: '#f3f4f6', drawTicks: false },
       },
       x: {
         grid: { display: false },
-        ticks: { color: "#999", padding: 13 },
+        ticks: { color: '#999', padding: 13 },
         offset: true,
       },
     },
@@ -195,23 +172,19 @@ const StartUpDashboard = () => {
         <div className="w-full overflow-x-auto mt-6 px-3">
           <div className="flex flex-col xl:flex-row gap-4 w-full">
             <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[62%]">
-              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">
-                Daily Reports
-              </h4>
+              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">Daily Reports</h4>
               <div className="h-[250px] mt-4">
                 <Line data={lineData} options={lineOptions} />
               </div>
             </div>
 
             <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[30%]">
-              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">
-                Analytics
-              </h4>
+              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">Analytics</h4>
               <div className="h-[250px] flex items-center justify-center relative">
                 <Doughnut
                   data={doughnutData}
                   options={{
-                    cutout: "70%",
+                    cutout: '70%',
                     plugins: { legend: { display: false } },
                   }}
                 />
@@ -222,28 +195,22 @@ const StartUpDashboard = () => {
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm px-1 font-semibold mt-6">
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#047E5B]" /> Total
-                  Booking
+                  <span className="w-4 h-4 rounded-sm bg-[#047E5B]" /> Total Booking
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#FEF9C3]" /> Total
-                  Employees
+                  <span className="w-4 h-4 rounded-sm bg-[#FEF9C3]" /> Total Employees
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]" /> Total
-                  Time
+                  <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]" /> Total Time
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]" /> Daily
-                  Booking
+                  <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]" /> Daily Booking
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]" /> Live
-                  Booking tracker
+                  <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]" /> Live Booking tracker
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#8884D8]" /> Credit
-                  Usage Overview
+                  <span className="w-4 h-4 rounded-sm bg-[#8884D8]" /> Credit Usage Overview
                 </div>
               </div>
             </div>

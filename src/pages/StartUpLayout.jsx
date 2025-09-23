@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Outlet } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
-import DashboardHeader from "../components/DashboardHeader";
+import React, { useState } from 'react';
+import { Outlet } from 'react-router-dom';
+import Sidebar from '../components/Sidebar';
+import DashboardHeader from '../components/DashboardHeader';
 
 const StartUpLayout = () => {
   const [open, setOpen] = useState(true);

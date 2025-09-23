@@ -1,25 +1,24 @@
-import { Divider, IconButton } from "@mui/material";
-import NotificationsIcon from "@mui/icons-material/Notifications";
- import React, { useEffect, useState } from "react";
- import { useGetCurrentUserDetailsQuery } from "../../services/userApi";
- import CurrentUserProfile from "../../pages/CurrentUserProfile";
-import { FaPlus } from "react-icons/fa6";
-import { RiLockPasswordLine } from "react-icons/ri";
-import { FaRegUser } from "react-icons/fa";
-import useHandleLogout from "../../hooks/useHandleLogout";
-import { LuLogOut } from "react-icons/lu";
-import ConfirmationModal from "../ConfirmationModal";
+import { Divider, IconButton } from '@mui/material';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import React, { useEffect, useState } from 'react';
+import { useGetCurrentUserDetailsQuery } from '../../services/userApi';
+import CurrentUserProfile from '../../pages/CurrentUserProfile';
+import { FaPlus } from 'react-icons/fa6';
+import { RiLockPasswordLine } from 'react-icons/ri';
+import { FaRegUser } from 'react-icons/fa';
+import useHandleLogout from '../../hooks/useHandleLogout';
+import { LuLogOut } from 'react-icons/lu';
+import ConfirmationModal from '../ConfirmationModal';
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
-  const currentUserDataName =
-    currentuser && currentuser.data ? currentuser.data.user : {};
+  const currentUserDataName = currentuser && currentuser.data ? currentuser.data.user : {};
   const { name } = currentUserDataName;
 
   useEffect(() => {
     if (currentuser) {
-      window.localStorage.setItem("User_Data", JSON.stringify(currentuser));
+      window.localStorage.setItem('User_Data', JSON.stringify(currentuser));
     }
   }, [currentuser]);
 
@@ -79,7 +78,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           </div>
 
           <div className="hidden md:block">
-            <IconButton edge="end" sx={{ color: "#20B08E" }}>
+            <IconButton edge="end" sx={{ color: '#20B08E' }}>
               <NotificationsIcon />
             </IconButton>
           </div>
@@ -93,7 +92,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       </div>
       <Divider />
       <ConfirmationModal
-        text={"Are you sure you want to log out?"}
+        text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
         onConfirm={handleLogout}

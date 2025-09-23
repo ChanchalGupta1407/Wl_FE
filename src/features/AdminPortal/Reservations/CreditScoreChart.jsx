@@ -7,7 +7,7 @@ const CreditScoreChart = () => {
 
   const data = [
     { name: 'Score', value: percentage, color: '#059669' },
-    { name: 'Remaining', value: 100 - percentage, color: '#8b5cf6' }
+    { name: 'Remaining', value: 100 - percentage, color: '#8b5cf6' },
   ];
 
   return (

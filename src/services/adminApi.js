@@ -18,12 +18,12 @@ export const adminApi = api.injectEndpoints({
           limit,
         });
 
-        if (fromDate) params.append("fromDate", fromDate);
-        if (toDate) params.append("toDate", toDate);
-        if (entity_name) params.append("entity_name", entity_name);
-        if (status) params.append("status", status);
-        if (activity_status) params.append("activity_status", activity_status);
-        if (audit_status) params.append("audit_status", audit_status);
+        if (fromDate) params.append('fromDate', fromDate);
+        if (toDate) params.append('toDate', toDate);
+        if (entity_name) params.append('entity_name', entity_name);
+        if (status) params.append('status', status);
+        if (activity_status) params.append('activity_status', activity_status);
+        if (audit_status) params.append('audit_status', audit_status);
 
         return `/admin/entities?${params.toString()}`;
       },
@@ -47,18 +47,18 @@ export const adminApi = api.injectEndpoints({
           limit,
         });
 
-        if (fromDate) params.append("fromDate", fromDate);
-        if (toDate) params.append("toDate", toDate);
-        if (entity_name) params.append("entity_name", entity_name);
-        if (status) params.append("status", status);
-        if (activity_status) params.append("activity_status", activity_status);
-        if (audit_status) params.append("audit_status", audit_status);
+        if (fromDate) params.append('fromDate', fromDate);
+        if (toDate) params.append('toDate', toDate);
+        if (entity_name) params.append('entity_name', entity_name);
+        if (status) params.append('status', status);
+        if (activity_status) params.append('activity_status', activity_status);
+        if (audit_status) params.append('audit_status', audit_status);
 
         return `/admin/entities?${params.toString()}`;
       },
     }),
     getAdminAmenityMasterData: builder.query({
-      query: () => "amenities",
+      query: () => 'amenities',
       providesTags: ['Amenities'],
     }),
     addAmenityData: builder.mutation({
@@ -70,14 +70,14 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['Amenities'],
     }),
     getAdminSpaceMasterData: builder.query({
-      query: () => "spacetypes",
+      query: () => 'spacetypes',
       providesTags: ['Spaces'],
     }),
     addSpaceData: builder.mutation({
       query: (spaceData) => ({
         url: 'spacetypes',
         method: 'POST',
-        body: spaceData ,
+        body: spaceData,
       }),
       invalidatesTags: ['Spaces'],
     }),
@@ -140,7 +140,7 @@ export const adminApi = api.injectEndpoints({
     deleteHighlight: builder.mutation({
       query: ({ entityId, highlightId }) => ({
         url: `highlights/${entityId}/${highlightId}`,
-        method: "DELETE",
+        method: 'DELETE',
       }),
     }),
     getUserManagement: builder.query({
@@ -157,7 +157,7 @@ export const adminApi = api.injectEndpoints({
     getVerified: builder.mutation({
       query: (data) => ({
         url: `https://auditmodule.workleisure.in/audit`,
-        method: "POST",
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },

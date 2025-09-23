@@ -1,6 +1,6 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import reset from "../assets/Reset.png";
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import reset from '../assets/Reset.png';
 
 const ResetPageUi = () => {
   const navigate = useNavigate();
@@ -12,16 +12,13 @@ const ResetPageUi = () => {
           <img src={reset} alt="Reset Password" />
         </div>
 
-        <h2 className="text-2xl font-extrabold text-color mb-4">
-          Password Reset Successfully!
-        </h2>
+        <h2 className="text-2xl font-extrabold text-color mb-4">Password Reset Successfully!</h2>
         <p className="text-gray-600 mb-8 text-lg">
-          Your password has been updated. You can now sign in with your new
-          password.
+          Your password has been updated. You can now sign in with your new password.
         </p>
 
         <button
-          onClick={() => navigate("/signin")}
+          onClick={() => navigate('/signin')}
           className="button text-white py-2 px-8 rounded-lg text-lg font-semibold bg-teal-600 hover:bg-teal-700  focus:outline-none focus:ring-4 focus:ring-teal-400 focus:ring-opacity-50 transition-all duration-200"
         >
           Back to Sign In

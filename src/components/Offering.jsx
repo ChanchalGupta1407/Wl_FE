@@ -1,77 +1,77 @@
-import React, { useState, useEffect } from "react";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import React, { useState, useEffect } from 'react';
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 
 const Offering = () => {
   const slides = [
     {
-      title: "Game Zone",
+      title: 'Game Zone',
       description:
-        "Game Zone is a thrilling entertainment space packed with exciting video games, immersive experiences, and fun challenges for all ages.",
+        'Game Zone is a thrilling entertainment space packed with exciting video games, immersive experiences, and fun challenges for all ages.',
       image:
-        "https://img.freepik.com/free-vector/console-with-games-lettering-neon-sign-brick-background_1262-11854.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/free-vector/console-with-games-lettering-neon-sign-brick-background_1262-11854.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Pet-friendly",
+      title: 'Pet-friendly',
       description:
-        "A pet-friendly space welcomes pets, providing a comfortable environment for both animals and their owners.",
+        'A pet-friendly space welcomes pets, providing a comfortable environment for both animals and their owners.',
       image:
-        "https://static.vecteezy.com/system/resources/previews/007/314/807/non_2x/pet-friendly-sign-stamp-with-paw-animal-icon-sticker-allowed-entrance-dog-and-cat-illustration-vector.jpg",
+        'https://static.vecteezy.com/system/resources/previews/007/314/807/non_2x/pet-friendly-sign-stamp-with-paw-animal-icon-sticker-allowed-entrance-dog-and-cat-illustration-vector.jpg',
     },
     {
-      title: "Nature Friendly",
+      title: 'Nature Friendly',
       description:
-        "Experience the perfect blend of work and leisure in harmony with nature, where productivity meets tranquility..",
+        'Experience the perfect blend of work and leisure in harmony with nature, where productivity meets tranquility..',
       image:
-        "https://img.freepik.com/free-photo/protect-environment_1048-3249.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/free-photo/protect-environment_1048-3249.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Cafe",
+      title: 'Cafe',
       description:
-        "Relax, work, and connect in our cozy café, where productivity meets comfort and great coffee.",
+        'Relax, work, and connect in our cozy café, where productivity meets comfort and great coffee.',
       image:
-        "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/27/21/dd/last-bite-bar.jpg?w=600&h=400&s=1",
+        'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/27/21/dd/last-bite-bar.jpg?w=600&h=400&s=1',
     },
     {
-      title: "Entity",
+      title: 'Entity',
       description:
-        "Savor delicious meals while you work and unwind in our serene entity, where productivity meets relaxation.",
+        'Savor delicious meals while you work and unwind in our serene entity, where productivity meets relaxation.',
       image:
-        "https://img.freepik.com/free-photo/entity-interior_1127-3392.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/free-photo/entity-interior_1127-3392.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Hotel",
+      title: 'Hotel',
       description:
-        "Discover the perfect balance of work and relaxation at our hotel, where modern amenities meet serene comfort.",
+        'Discover the perfect balance of work and relaxation at our hotel, where modern amenities meet serene comfort.',
       image:
-        "https://img.freepik.com/free-photo/athletic-couple-arriving-ski-resort_482257-76721.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/free-photo/athletic-couple-arriving-ski-resort_482257-76721.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Live Music",
+      title: 'Live Music',
       description:
-        "Enjoy live music that perfectly complements your work and leisure, creating an inspiring and relaxing atmosphere.",
+        'Enjoy live music that perfectly complements your work and leisure, creating an inspiring and relaxing atmosphere.',
       image:
-        "https://img.freepik.com/free-photo/long-hair-guitar-guy-vocalist-duet-singing_23-2148751623.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/free-photo/long-hair-guitar-guy-vocalist-duet-singing_23-2148751623.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Live Sports",
+      title: 'Live Sports',
       description:
-        "Catch live sports action while you work and relax, blending excitement with productivity in a vibrant atmosphere.",
+        'Catch live sports action while you work and relax, blending excitement with productivity in a vibrant atmosphere.',
       image:
-        "https://img.freepik.com/premium-photo/man-watching-live-stream-football-match-tablet_746318-1055.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/premium-photo/man-watching-live-stream-football-match-tablet_746318-1055.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Bar",
+      title: 'Bar',
       description:
-        "Unwind and socialize in our vibrant bar, where work meets leisure with refreshing drinks and a lively atmosphere.",
+        'Unwind and socialize in our vibrant bar, where work meets leisure with refreshing drinks and a lively atmosphere.',
       image:
-        "https://img.freepik.com/premium-vector/cocktail-drink-neon-label_24877-23530.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/premium-vector/cocktail-drink-neon-label_24877-23530.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
     {
-      title: "Smoking Zone",
+      title: 'Smoking Zone',
       description:
-        "Enjoy designated smoking areas that balance relaxation with productivity, ensuring a comfortable environment for all.",
+        'Enjoy designated smoking areas that balance relaxation with productivity, ensuring a comfortable environment for all.',
       image:
-        "https://img.freepik.com/premium-vector/smoking-area-signs-with-direction-arrows-designated-smocking-area-signs_1056423-368.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid",
+        'https://img.freepik.com/premium-vector/smoking-area-signs-with-direction-arrows-designated-smocking-area-signs_1056423-368.jpg?uid=R177726546&ga=GA1.1.1021169122.1732007803&semt=ais_hybrid',
     },
   ];
 
@@ -102,11 +102,11 @@ const Offering = () => {
 
     handleAutoSlide();
 
-    window.addEventListener("resize", handleAutoSlide);
+    window.addEventListener('resize', handleAutoSlide);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener("resize", handleAutoSlide);
+      window.removeEventListener('resize', handleAutoSlide);
     };
   }, [slides.length]);
 

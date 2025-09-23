@@ -1,11 +1,11 @@
-import StartUpHeader from "../../../components/StartUpHeader";
-import { FaUser } from "react-icons/fa";
-import { CameraAltOutlined } from "@material-ui/icons";
-import { useNavigate } from "react-router-dom";
+import StartUpHeader from '../../../components/StartUpHeader';
+import { FaUser } from 'react-icons/fa';
+import { CameraAltOutlined } from '@material-ui/icons';
+import { useNavigate } from 'react-router-dom';
 const EmployeeDetails = () => {
   const navigate = useNavigate();
   const handleclick = () => {
-    navigate("/startup/employee");
+    navigate('/startup/employee');
   };
   return (
     <>
@@ -77,9 +77,7 @@ const EmployeeDetails = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">
-                    Mobile Number
-                  </label>
+                  <label className="text-sm mb-1 block px-2">Mobile Number</label>
                   <input
                     type="text"
                     defaultValue="9988774455"
@@ -95,9 +93,7 @@ const EmployeeDetails = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">
-                    Work Location
-                  </label>
+                  <label className="text-sm mb-1 block px-2">Work Location</label>
                   <input
                     type="text"
                     defaultValue="Jaipur"
@@ -105,9 +101,7 @@ const EmployeeDetails = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">
-                    Monthly Credit Points
-                  </label>
+                  <label className="text-sm mb-1 block px-2">Monthly Credit Points</label>
                   <input
                     type="text"
                     defaultValue=""

@@ -57,10 +57,10 @@
 
 // export default AmenityAndSpaceCard;
 
-import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
-import Switch from "./Switch";
-import ConfirmModal from "./ConfirmModal";
+import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import Switch from './Switch';
+import ConfirmModal from './ConfirmModal';
 
 const AmenityAndSpaceCard = ({
   isAmenitiesOrSpace,
@@ -80,14 +80,10 @@ const AmenityAndSpaceCard = ({
   }, [selected]);
 
   let fetchedAmenitiesOrSpaces = [];
-  if (isAmenitiesOrSpace === "amenities") {
-    fetchedAmenitiesOrSpaces = useSelector(
-      (store) => store.entityData.user.amenities
-    );
-  } else if (isAmenitiesOrSpace === "spaces") {
-    fetchedAmenitiesOrSpaces = useSelector(
-      (store) => store.entityData.user.spaceTypes
-    );
+  if (isAmenitiesOrSpace === 'amenities') {
+    fetchedAmenitiesOrSpaces = useSelector((store) => store.entityData.user.amenities);
+  } else if (isAmenitiesOrSpace === 'spaces') {
+    fetchedAmenitiesOrSpaces = useSelector((store) => store.entityData.user.spaceTypes);
   }
 
   const handleToggle = () => {
@@ -107,26 +103,20 @@ const AmenityAndSpaceCard = ({
   };
 
   const confirmationMessage = pendingChecked
-    ? "Are you sure you want to activate this?"
-    : "Are you sure you want to deactivate this?";
+    ? 'Are you sure you want to activate this?'
+    : 'Are you sure you want to deactivate this?';
 
-  const amenityIcon = (
-    <img src={img} className="h-3 w-5 md:h-6 md:w-6" alt={title} />
-  );
+  const amenityIcon = <img src={img} className="h-3 w-5 md:h-6 md:w-6" alt={title} />;
 
-  const description = isNew
-    ? "Newly added"
-    : status
-    ? `Status: ${status}`
-    : "Available option";
+  const description = isNew ? 'Newly added' : status ? `Status: ${status}` : 'Available option';
 
   return (
     <>
       <div
         className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
           selected
-            ? "border-primary shadow-lg"
-            : "hover:border-primary hover:shadow-md border-gray-200"
+            ? 'border-primary shadow-lg'
+            : 'hover:border-primary hover:shadow-md border-gray-200'
         }`}
         onClick={handleClickAmenityOrSpace}
       >
@@ -135,17 +125,13 @@ const AmenityAndSpaceCard = ({
             <div className="flex items-start space-x-4">
               <div
                 className={`p-3 rounded-lg ${
-                  selected
-                    ? "bg-primary text-white"
-                    : "bg-primary/10 text-primary"
+                  selected ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
                 } transition-colors duration-300`}
               >
                 {amenityIcon}
               </div>
               <div>
-                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">
-                  {title}
-                </h3>
+                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
                 <p className="text-sm text-gray-600">{description}</p>
               </div>
             </div>
@@ -157,7 +143,7 @@ const AmenityAndSpaceCard = ({
                 disabled={showConfirm}
                 size="medium"
                 className={`ml-1 md:mr-1 transition-transform duration-200 ${
-                  showConfirm ? "opacity-50 cursor-not-allowed" : ""
+                  showConfirm ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               />
             </div>

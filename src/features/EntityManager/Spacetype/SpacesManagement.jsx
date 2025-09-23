@@ -6,15 +6,13 @@ import { toast, ToastContainer } from 'react-toastify';
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
-import { 
-  useGetEntityDetailsQuery, 
-  useUpdateEntityDetailsMutation 
-} from '../../../services/entityManagerApi';
 import {
-  addSpace,
-  removeSpace,
-} from '@/services/EntityManager/Entity/entitySlice';
-import { useGetSpaceMasterDataQuery } from "@/services/entityManagerApi";import ConfirmationModal from '../../../components/ConfirmationModal';
+  useGetEntityDetailsQuery,
+  useUpdateEntityDetailsMutation,
+} from '../../../services/entityManagerApi';
+import { addSpace, removeSpace } from '@/services/EntityManager/Entity/entitySlice';
+import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 
 const SpaceTypeManagement = () => {
@@ -26,7 +24,7 @@ const SpaceTypeManagement = () => {
   const [confirmationModal, setConfirmationModal] = useState({
     isOpen: false,
     spaceType: null,
-  }); 
+  });
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
@@ -35,29 +33,26 @@ const SpaceTypeManagement = () => {
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!entityDetails || !window.localStorage.getItem("auth")) {
-      navigate("/error");
+    if (!entityDetails || !window.localStorage.getItem('auth')) {
+      navigate('/error');
     }
   }, [entityDetails, navigate]);
 
   useEffect(() => {
     const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
-    const statusMap = new Map(
-      requiredSpaceTypesData.map((item) => [item.spacetype, item.status])
-    );
+    const statusMap = new Map(requiredSpaceTypesData.map((item) => [item.spacetype, item.status]));
 
     const updatedData = masterData?.data?.map((spaceType) => ({
       ...spaceType,
       selected: !!statusMap.has(spaceType._id),
-      status: statusMap.get(spaceType._id) || "New",
+      status: statusMap.get(spaceType._id) || 'New',
     }));
 
     setUpdatedSpaceTypes(updatedData || []);
   }, [masterData, fetchedResData]);
 
   const handleClickSpaceType = (spaceType) => {
-    if (spaceType.status === "Approved" || spaceType.status === "Pending") {
-
+    if (spaceType.status === 'Approved' || spaceType.status === 'Pending') {
       setConfirmationModal({
         isOpen: true,
         spaceType,
@@ -65,7 +60,6 @@ const SpaceTypeManagement = () => {
       return;
     }
 
-   
     toggleSpaceType(spaceType);
   };
 
@@ -83,9 +77,9 @@ const SpaceTypeManagement = () => {
         entityID: resId,
         body,
       }).unwrap();
-      toast.success("Your changes have been updated!");
+      toast.success('Your changes have been updated!');
     } catch (error) {
-      toast.error("Failed to update changes. Please try again later.");
+      toast.error('Failed to update changes. Please try again later.');
     }
     refetch();
   };
@@ -96,9 +90,9 @@ const SpaceTypeManagement = () => {
         ? {
             ...item,
             selected: !item.selected,
-            status: item.selected ? "New" : item.status,
+            status: item.selected ? 'New' : item.status,
           }
-        : item
+        : item,
     );
     setUpdatedSpaceTypes(updatedData);
 
@@ -134,36 +128,34 @@ const SpaceTypeManagement = () => {
 
   return (
     <>
-              <DashboardHeader title="Space Types" />
-    
-    <div className="w-full min-h-screen p-6">
-  
-      <div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {updatedSpaceTypes &&
-            updatedSpaceTypes.map((spaceType) => (
-              <AmenityAndSpaceCard
-                key={spaceType.title}
-                isAmenitiesOrSpace="spaceTypes"
-                img={spaceType.logo}
-                title={spaceType.title}
-                handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
-                selected={spaceType.selected}
-                status={spaceType.status}
-              />
-            ))}
+      <DashboardHeader title="Space Types" />
+
+      <div className="w-full min-h-screen p-6">
+        <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {updatedSpaceTypes &&
+              updatedSpaceTypes.map((spaceType) => (
+                <AmenityAndSpaceCard
+                  key={spaceType.title}
+                  isAmenitiesOrSpace="spaceTypes"
+                  img={spaceType.logo}
+                  title={spaceType.title}
+                  handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
+                  selected={spaceType.selected}
+                  status={spaceType.status}
+                />
+              ))}
+          </div>
+          <ConfirmationModal
+            isOpen={confirmationModal.isOpen}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmRemove}
+            text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
+          />
+          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
         </div>
-        <ConfirmationModal
-        isOpen={confirmationModal.isOpen}
-        onClose={handleCloseModal}
-        onConfirm={handleConfirmRemove}
-        text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
-      />
-        <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />        
+        <ToastContainer />
       </div>
-      <ToastContainer />
-      
-    </div>
     </>
   );
 };

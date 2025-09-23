@@ -1,8 +1,8 @@
-import { useState } from "react";
-import StartUpHeader from "../../../components/StartUpHeader";
-import { FaUser } from "react-icons/fa";
-import { CameraAltOutlined } from "@material-ui/icons";
-import { BsPencil } from "react-icons/bs";
+import { useState } from 'react';
+import StartUpHeader from '../../../components/StartUpHeader';
+import { FaUser } from 'react-icons/fa';
+import { CameraAltOutlined } from '@material-ui/icons';
+import { BsPencil } from 'react-icons/bs';
 const StartUpProfile = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -92,9 +92,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Company Name
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Company Name</label>
                   <input
                     type="text"
                     defaultValue="WorkLeisure Pvt. Ltd."
@@ -103,9 +101,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Company Type
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Company Type</label>
                   <select
                     disabled={!isEditMode}
                     defaultValue="Pvt. Ltd."
@@ -117,9 +113,7 @@ const StartUpProfile = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Company Email
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Company Email</label>
                   <input
                     type="email"
                     defaultValue="Workleisure@gmail.com"
@@ -128,9 +122,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Mobile Number
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Mobile Number</label>
                   <input
                     type="text"
                     defaultValue="9988774455"
@@ -139,9 +131,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Company GST Number
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Company GST Number</label>
                   <input
                     type="text"
                     defaultValue="GSTIN1122334455"
@@ -159,9 +149,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    LinkedIn Profile URL
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">LinkedIn Profile URL</label>
                   <input
                     type="text"
                     defaultValue="http://workleisure/in"
@@ -170,9 +158,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Instagram Profile URL
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Instagram Profile URL</label>
                   <input
                     type="text"
                     defaultValue="http://workleisure/in"
@@ -181,9 +167,7 @@ const StartUpProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">
-                    Postal Address
-                  </label>
+                  <label className="text-sm  mb-1 block px-2">Postal Address</label>
                   <textarea
                     rows={3}
                     defaultValue="Garden Theatre, Smriti Van, Jawahar Lal Nehru Marg, Jhalana Doongri, Jaipur, Rajasthan 302017"
@@ -195,7 +179,7 @@ const StartUpProfile = () => {
               <div className="flex justify-end">
                 <button
                   className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${
-                    !isEditMode ? "opacity-50 cursor-not-allowed" : ""
+                    !isEditMode ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                   disabled={!isEditMode}
                 >

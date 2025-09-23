@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import Sidebar from "../components/Sidebar";
-import { Outlet } from "react-router-dom";
-import DashboardHeader from "../components/DashboardHeader";
+import React, { useState } from 'react';
+import Sidebar from '../components/Sidebar';
+import { Outlet } from 'react-router-dom';
+import DashboardHeader from '../components/DashboardHeader';
 
 const RPLayout = () => {
   const [open, setOpen] = useState(false);
@@ -19,7 +19,7 @@ const RPLayout = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* <DashboardHeader /> */}
         <div className="flex-1 overflow-y-auto">
-          <div >
+          <div>
             <Outlet context={{ open }} />
           </div>
         </div>

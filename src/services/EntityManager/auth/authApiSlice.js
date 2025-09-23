@@ -44,4 +44,5 @@ export const authApiSlice = createApi({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useLogoutMutation, useVerifyEmailMutation } = authApiSlice;
+export const { useLoginMutation, useRegisterMutation, useLogoutMutation, useVerifyEmailMutation } =
+  authApiSlice;

@@ -6,23 +6,23 @@ export const referralPartnerApi = api.injectEndpoints({
       query: () => '/dashboard',
     }),
     postActions: builder.mutation({
-        query: (tables) => ({
-          url: '/entities',
-          method: 'POST',
-          body: { tables },
-        }),
+      query: (tables) => ({
+        url: '/entities',
+        method: 'POST',
+        body: { tables },
       }),
+    }),
     getReferralTableData: builder.query({
       query: () => '/entities',
       method: 'GET',
-      providesTags:['referralTables'],
+      providesTags: ['referralTables'],
       transformResponse: (response) => {
         if (response && Array.isArray(response.data)) {
-          const res =  response.data.map((item, index) => ({
+          const res = response.data.map((item, index) => ({
             ...item,
             serialNo: index + 1,
           }));
-          response['data'] = res
+          response['data'] = res;
           return response;
         }
       },
@@ -33,18 +33,18 @@ export const referralPartnerApi = api.injectEndpoints({
         method: 'PUT',
         body: updatedData,
       }),
-      invalidatesTags:['referralTables']
+      invalidatesTags: ['referralTables'],
     }),
     getAllSubscriptions: builder.query({
-    query: () => "/subscription",
-    method: 'GET',
+      query: () => '/subscription',
+      method: 'GET',
     }),
     selectSubscription: builder.mutation({
       query: (id) => ({
         url: `subscription/${id}/opt`,
-        method: "POST",
+        method: 'POST',
       }),
-    })
+    }),
   }),
 });
 

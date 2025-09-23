@@ -1,5 +1,5 @@
-import React from "react";
-import about from "../assets/about.png";
+import React from 'react';
+import about from '../assets/about.png';
 
 function AboutUs() {
   return (
@@ -21,27 +21,22 @@ function AboutUs() {
         </h1>
         <div>
           <p className="text-base md:text-lg leading-7 mb-6 text-justify">
-            WorkLeisure addresses the demand for versatile workspaces by
-            providing a platform where users can locate and book venues suitable
-            for work, meetings, and social gatherings. Our app not only enhances
-            productivity but also enriches work life balance by integrating
+            WorkLeisure addresses the demand for versatile workspaces by providing a platform where
+            users can locate and book venues suitable for work, meetings, and social gatherings. Our
+            app not only enhances productivity but also enriches work life balance by integrating
             dining.
           </p>
           <p className="text-base md:text-lg leading-7 mb-6 text-justify">
-            While existing apps offer similar functionalities, WorkLeisure
-            stands out with its emphasis on quality venues, integrated user
-            experience, and comprehensive service offerings. Market research
-            indicates a growing demand for flexible workspace solutions,
-            underscoring the scalability and profitability of our business
-            model.
+            While existing apps offer similar functionalities, WorkLeisure stands out with its
+            emphasis on quality venues, integrated user experience, and comprehensive service
+            offerings. Market research indicates a growing demand for flexible workspace solutions,
+            underscoring the scalability and profitability of our business model.
           </p>
           <p className="text-base md:text-lg leading-7 text-justify">
-            WorkLeisure is poised to capitalize on the growing demand for
-            flexible remote workspaces by offering a unique blend of
-            functionality, convenience, and customer-centric services. With a
-            scalable business model, diverse revenue streams, and a compelling
-            value proposition, WorkLeisure is well-positioned for rapid
-            expansion and market leadership.
+            WorkLeisure is poised to capitalize on the growing demand for flexible remote workspaces
+            by offering a unique blend of functionality, convenience, and customer-centric services.
+            With a scalable business model, diverse revenue streams, and a compelling value
+            proposition, WorkLeisure is well-positioned for rapid expansion and market leadership.
           </p>
         </div>
       </div>

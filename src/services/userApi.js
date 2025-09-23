@@ -3,41 +3,40 @@ import { api } from '@/services/api';
 export const userApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getCurrentUserDetails: builder.query({
-    query: () => "user/details",
-    providesTags:["User"]
+      query: () => 'user/details',
+      providesTags: ['User'],
     }),
     updateCurrentUserDetails: builder.mutation({
       query: (data) => ({
-        url: "user",
-        method: "PUT",
+        url: 'user',
+        method: 'PUT',
         body: data,
       }),
     }),
     forgetPassword: builder.mutation({
       query: (email) => ({
-        url: "forget_password",
-        method: "POST",
+        url: 'forget_password',
+        method: 'POST',
         body: { email },
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ['User'],
     }),
     updateCurrentUserPassword: builder.mutation({
       query: (newPassword) => ({
-        url: "user",
-        method: "PUT",
+        url: 'user',
+        method: 'PUT',
         body: { password: newPassword },
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ['User'],
     }),
     updatePasswordOfUser: builder.mutation({
-      query: ({ newPassword, userId,token }) => ({
-        url: "user",
-        method: "PUT",
+      query: ({ newPassword, userId, token }) => ({
+        url: 'user',
+        method: 'PUT',
         body: { password: newPassword, userId },
         headers: {
           Authorization: `Bearer ${token}`, // Correct
-        }
-
+        },
       }),
     }),
   }),

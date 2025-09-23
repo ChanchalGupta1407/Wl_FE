@@ -1,28 +1,26 @@
-import React, { useState, useEffect } from "react";
-import { X, Star } from "lucide-react";
-import { toast } from "react-toastify";
+import React, { useState, useEffect } from 'react';
+import { X, Star } from 'lucide-react';
+import { toast } from 'react-toastify';
 import {
   useGetAvailableAdminHighlightsQuery,
   useSelectAdminHighlightMutation,
   useUnselectAdminHighlightMutation,
   useAddCustomHighlightMutation,
-  useDeleteHighlightMutation
-} from "../../../services/adminApi";
+  useDeleteHighlightMutation,
+} from '../../../services/adminApi';
 
 // Map icons if needed
-import * as Icons from "lucide-react";
+import * as Icons from 'lucide-react';
 
 const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const [highlights, setHighlights] = useState([]);
-  const [customHighlight, setCustomHighlight] = useState("");
+  const [customHighlight, setCustomHighlight] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: availableAdminData, refetch: refetchAdminHighlights } =
     useGetAvailableAdminHighlightsQuery(entityId);
 
-  const availableAdminHighlights = Array.isArray(availableAdminData)
-    ? availableAdminData
-    : [];
+  const availableAdminHighlights = Array.isArray(availableAdminData) ? availableAdminData : [];
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
   const [unselectAdminHighlight] = useUnselectAdminHighlightMutation();
@@ -41,48 +39,48 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
     return highlights.some(
       (h) =>
         (h._id && (h._id === highlight._id || h._id === highlight.id)) ||
-        (h.id && (h.id === highlight._id || h.id === highlight.id))
+        (h.id && (h.id === highlight._id || h.id === highlight.id)),
     );
   };
 
   // Add custom highlight
   const handleAddCustomHighlight = async () => {
-  if (!customHighlight.trim()) {
-    toast.error("Please enter a name for your custom highlight");
-    return;
-  }
+    if (!customHighlight.trim()) {
+      toast.error('Please enter a name for your custom highlight');
+      return;
+    }
 
-  try {
-    const payload = {
-      entityId,
-      name: customHighlight.trim(),
-      icon: "Star",
-      color: "#000000",
-    };
+    try {
+      const payload = {
+        entityId,
+        name: customHighlight.trim(),
+        icon: 'Star',
+        color: '#000000',
+      };
 
-    const result = await addCustomHighlight(payload).unwrap();
+      const result = await addCustomHighlight(payload).unwrap();
 
-    const newCustomHighlight = {
-      _id: result._id,
-      name: result.name || customHighlight.trim(), // fallback
-      label: result.name || customHighlight.trim(),
-      icon: result.icon || "Star",
-      color: result.color || "#000000",
-      isCustom: true,
-    };
+      const newCustomHighlight = {
+        _id: result._id,
+        name: result.name || customHighlight.trim(), // fallback
+        label: result.name || customHighlight.trim(),
+        icon: result.icon || 'Star',
+        color: result.color || '#000000',
+        isCustom: true,
+      };
 
-    const newHighlights = [...highlights, newCustomHighlight];
-    setHighlights(newHighlights);
-    if (onUpdate) onUpdate(newHighlights);
+      const newHighlights = [...highlights, newCustomHighlight];
+      setHighlights(newHighlights);
+      if (onUpdate) onUpdate(newHighlights);
 
-    setCustomHighlight("");
-    toast.success("Custom highlight added successfully!");
-    refetchAdminHighlights();
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to add custom highlight");
-  }
-};
+      setCustomHighlight('');
+      toast.success('Custom highlight added successfully!');
+      refetchAdminHighlights();
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to add custom highlight');
+    }
+  };
 
   // Select admin highlight
   const handleSelectAdmin = async (highlight) => {
@@ -111,8 +109,8 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
       refetchAdminHighlights();
     } catch (err) {
-      console.error("Failed to select admin highlight:", err);
-      toast.error("Failed to select admin highlight");
+      console.error('Failed to select admin highlight:', err);
+      toast.error('Failed to select admin highlight');
     }
   };
 
@@ -120,7 +118,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const handleRemoveHighlight = async (highlight) => {
     try {
       const newHighlights = highlights.filter(
-        (h) => h._id !== highlight._id && h.id !== highlight.id
+        (h) => h._id !== highlight._id && h.id !== highlight.id,
       );
       setHighlights(newHighlights);
 
@@ -140,36 +138,34 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       }
 
       refetchAdminHighlights();
-      toast.success("Highlight removed successfully");
+      toast.success('Highlight removed successfully');
     } catch (err) {
-      console.error("Failed to remove highlight:", err);
-      toast.error("Failed to remove highlight");
+      console.error('Failed to remove highlight:', err);
+      toast.error('Failed to remove highlight');
     }
   };
 
   const handleDoneClick = async () => {
-  if (!userId) {
-    toast.error("User not logged in");
-    return;
-  }
-
-  if (onUpdate) {
-    try {
-      // Pass userId along with highlights
-      await onUpdate({ highlights, userId }, true);
-      setIsModalOpen(false);
-    } catch (err) {
-      toast.error("Failed to save highlights");
+    if (!userId) {
+      toast.error('User not logged in');
+      return;
     }
-  } else {
-    setIsModalOpen(false);
-  }
-};
+
+    if (onUpdate) {
+      try {
+        // Pass userId along with highlights
+        await onUpdate({ highlights, userId }, true);
+        setIsModalOpen(false);
+      } catch (err) {
+        toast.error('Failed to save highlights');
+      }
+    } else {
+      setIsModalOpen(false);
+    }
+  };
   return (
     <div className="mb-10">
-      <label className="text-sm font-medium text-gray-600 mb-4 block">
-        Key Highlights
-      </label>
+      <label className="text-sm font-medium text-gray-600 mb-4 block">Key Highlights</label>
 
       {/* Display Current Highlights */}
       <div className="mb-4 flex flex-wrap gap-3">
@@ -182,9 +178,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
               >
                 <Icon size={16} />
-                <span className="text-sm font-medium">
-                  {highlight.label || highlight.name}
-                </span>
+                <span className="text-sm font-medium">{highlight.label || highlight.name}</span>
                 <button
                   onClick={() => handleRemoveHighlight(highlight)}
                   className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
@@ -224,9 +218,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
             {/* Custom Highlight Input */}
             <div className="mb-8 bg-gray-50 p-4 rounded-lg">
-              <h3 className="text-lg font-semibold mb-3 text-gray-700">
-                Create Custom Highlight
-              </h3>
+              <h3 className="text-lg font-semibold mb-3 text-gray-700">Create Custom Highlight</h3>
               <div className="flex gap-3">
                 <input
                   type="text"
@@ -234,9 +226,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                   onChange={(e) => setCustomHighlight(e.target.value)}
                   placeholder="Enter your custom highlight..."
                   className="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  onKeyDown={(e) =>
-                    e.key === "Enter" && handleAddCustomHighlight()
-                  }
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddCustomHighlight()}
                 />
                 <button
                   type="button"
@@ -267,8 +257,8 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       disabled={selected}
                       className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${
                         selected
-                          ? "bg-gray-100 border-gray-300 cursor-not-allowed opacity-60"
-                          : "cursor-pointer bg-white border-gray-200 hover:border-blue-400 hover:shadow-md"
+                          ? 'bg-gray-100 border-gray-300 cursor-not-allowed opacity-60'
+                          : 'cursor-pointer bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
                       }`}
                     >
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
@@ -276,14 +266,12 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       </div>
                       <p
                         className={`text-sm font-medium ${
-                          selected ? "text-gray-500" : "text-gray-700"
+                          selected ? 'text-gray-500' : 'text-gray-700'
                         }`}
                       >
                         {highlight.label || highlight.name}
                       </p>
-                      {selected && (
-                        <p className="text-xs text-gray-400 mt-1">Already added</p>
-                      )}
+                      {selected && <p className="text-xs text-gray-400 mt-1">Already added</p>}
                     </button>
                   );
                 })}

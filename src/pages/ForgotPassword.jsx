@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import { useForgetPasswordMutation } from "@/services/userApi";
-import EmailPage from "../components/EmailPage";
-import "react-toastify/dist/ReactToastify.css";
-import { useSelector } from "react-redux";
-import AuthLayout from "../components/AuthLayout";
-import { HiOutlineMail } from "react-icons/hi";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import { useForgetPasswordMutation } from '@/services/userApi';
+import EmailPage from '../components/EmailPage';
+import 'react-toastify/dist/ReactToastify.css';
+import { useSelector } from 'react-redux';
+import AuthLayout from '../components/AuthLayout';
+import { HiOutlineMail } from 'react-icons/hi';
 
 const ForgotPassword = () => {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [resetLinkSent, setResetLinkSent] = useState(false);
@@ -34,7 +34,7 @@ const ForgotPassword = () => {
     if (isValidEmail) {
       setIsSubmitted(true);
     } else {
-      toast.error("Please enter a valid email address.");
+      toast.error('Please enter a valid email address.');
     }
   };
 
@@ -43,21 +43,21 @@ const ForgotPassword = () => {
 
     try {
       await forgetPassword(email).unwrap();
-      toast.success("Password reset link has been sent to your email.");
+      toast.success('Password reset link has been sent to your email.');
       setResetLinkSent(true);
     } catch (error) {
-      toast.error(error?.data?.message || "Failed to send reset link.");
+      toast.error(error?.data?.message || 'Failed to send reset link.');
     }
   };
 
   useEffect(() => {
-    if (window.localStorage.getItem("auth")) {
-      if (role === "entity_manager") {
-        navigate("/entity_manager");
-      } else if (role === "referral_partner") {
-        navigate("/referral_partner/dashboard");
-      } else if (role === "admin") {
-        navigate("/admin/dashboard");
+    if (window.localStorage.getItem('auth')) {
+      if (role === 'entity_manager') {
+        navigate('/entity_manager');
+      } else if (role === 'referral_partner') {
+        navigate('/referral_partner/dashboard');
+      } else if (role === 'admin') {
+        navigate('/admin/dashboard');
       }
     }
   }, []);
@@ -65,7 +65,7 @@ const ForgotPassword = () => {
   if (resetLinkSent) {
     return <EmailPage />;
   }
-  const dynamicTitle = isSubmitted ? "Confirm Your Email" : "Reset Password";
+  const dynamicTitle = isSubmitted ? 'Confirm Your Email' : 'Reset Password';
 
   return (
     <AuthLayout
@@ -81,7 +81,7 @@ const ForgotPassword = () => {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-              <HiOutlineMail />  Email
+                <HiOutlineMail /> Email
               </label>
               <input
                 type="email"
@@ -97,9 +97,7 @@ const ForgotPassword = () => {
               type="submit"
               disabled={!isValidEmail}
               className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
-                isValidEmail
-                  ? "button cursor-pointer"
-                  : "bg-gray-400 cursor-not-allowed"
+                isValidEmail ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
               }`}
             >
               Next
@@ -114,19 +112,17 @@ const ForgotPassword = () => {
               type="submit"
               disabled={isLoading}
               className={`w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading
-                  ? "button cursor-pointer"
-                  : "bg-gray-400 cursor-not-allowed"
+                !isLoading ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
               }`}
             >
-              {isLoading ? "Sending..." : "Send Reset Link"}
+              {isLoading ? 'Sending...' : 'Send Reset Link'}
             </button>
           </form>
         )}
 
         <p
           className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
-          onClick={() => navigate("/signin")}
+          onClick={() => navigate('/signin')}
         >
           Back to Sign In
         </p>

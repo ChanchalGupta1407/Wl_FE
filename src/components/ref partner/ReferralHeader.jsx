@@ -1,9 +1,8 @@
 import { Divider, IconButton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import React, { useEffect, useState } from "react";
-import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
-import CurrentUserProfile from "../../pages/CurrentUserProfile";
-import Modal from "../../components/Modal";
+ import React, { useEffect, useState } from "react";
+ import { useGetCurrentUserDetailsQuery } from "../../services/userApi";
+ import CurrentUserProfile from "../../pages/CurrentUserProfile";
 import { FaPlus } from "react-icons/fa6";
 import { RiLockPasswordLine } from "react-icons/ri";
 import { FaRegUser } from "react-icons/fa";

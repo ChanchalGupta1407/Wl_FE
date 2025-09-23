@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
-import { useUpdatePasswordOfUserMutation } from "../services/Password/apiPassword";
+import { useUpdatePasswordOfUserMutation } from "@/services/userApi";
 import ExpiredToken from "../components/ExpiredToken";
 import { decode } from "jwt-js-decode";
 

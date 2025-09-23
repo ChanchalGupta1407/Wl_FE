@@ -7,7 +7,7 @@ import BasicDatePicker from "../../../components/DatePicker";
 import Select from "react-select";
 import { resevationsDropdownOptions } from "../../../../public/dummydata";
 import BookingCard from "./BookingCard";
-import { useFilterByDateForEntityQuery } from "../../../services/EntityManager/Bookings/apiBooking";
+import { useFilterByDateForEntityQuery } from "@/services/entityManagerApi";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const AllBookings = ({ handleSeeBookings }) => {

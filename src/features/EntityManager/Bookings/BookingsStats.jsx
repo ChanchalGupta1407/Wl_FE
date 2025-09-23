@@ -6,8 +6,7 @@ import BasicCard from "../../../components/BasicDataCard";
 import SeatManagementCard from "./SeatManagementCard";
 import { getCurrentDate } from "../../../utils/helperFunctions";
 import OverlaySeatMap from "./OverlaySeatMap";
-import { useFilterByDateForEntityQuery } from "../../../services/EntityManager/Bookings/apiBooking";
-import { useGetTablesForEntityQuery } from "../../../services/EntityManager/Tables/apiTables";
+import { useFilterByDateForEntityQuery, useGetTablesForEntityQuery } from "@/services/entityManagerApi";
 import AllBookings from "./AllBookings";
 
 const BookingsStats = ({

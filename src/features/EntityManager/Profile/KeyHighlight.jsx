@@ -7,7 +7,7 @@ import {
   useUnselectAdminHighlightMutation,
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation
-} from "../../../services/AdminPortal/MasterData/apiMasterData";
+} from "../../../services/adminApi";
 
 // Map icons if needed
 import * as Icons from "lucide-react";

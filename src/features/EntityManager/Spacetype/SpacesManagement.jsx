@@ -9,15 +9,12 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import { 
   useGetEntityDetailsQuery, 
   useUpdateEntityDetailsMutation 
-} from '../../../services/EntityManager/Entity/apiEntity';
+} from '../../../services/entityManagerApi';
 import {
   addSpace,
   removeSpace,
-} from '../../../services/EntityManager/Entity/entitySlice';
-import { 
-  useGetSpaceMasterDataQuery 
-} from '../../../services/EntityManager/spaceTypes/apiSpaceTypes';
-import ConfirmationModal from '../../../components/ConfirmationModal';
+} from '@/services/EntityManager/Entity/entitySlice';
+import { useGetSpaceMasterDataQuery } from "@/services/entityManagerApi";import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 
 const SpaceTypeManagement = () => {

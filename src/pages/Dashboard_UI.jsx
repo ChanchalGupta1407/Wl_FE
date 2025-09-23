@@ -13,12 +13,12 @@ import {
 } from "chart.js";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useGetEntityDetailsQuery } from "../services/EntityManager/Entity/apiEntity";
+import { useGetEntityDetailsQuery } from "@/services/entityManagerApi";
 import {
   addAmenities,
   addUserData,
-} from "../services/EntityManager/Entity/entitySlice";
-import { useGetDashBoardDataQuery } from "../services/EntityManager/Dashboard/apiRMDashboard";
+} from "@/services/EntityManager/Entity/entitySlice";
+import { useGetDashBoardDataEntityManagerQuery } from "@/services/entityManagerApi";
 import DashboardHeader from "../components/DashboardHeader";
 import StatsCardDashboard from "../components/StatsCardDashboard";
 import { FaStar } from "react-icons/fa";
@@ -35,7 +35,7 @@ ChartJS.register(
 );
 
 function Dashboard_UI() {
-  const { data: rmDashboard } = useGetDashBoardDataQuery();
+  const { data: rmDashboard } = useGetDashBoardDataAdminQuery();
   const rmDashboardData =
     rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const {

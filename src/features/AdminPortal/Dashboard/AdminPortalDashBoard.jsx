@@ -21,7 +21,7 @@ import {
   Cell,
   ResponsiveContainer,
 } from "recharts";
-import { useGetDashBoardDataQuery } from "../../../services/AdminPortal/Dashboard/apiDashBoard";
+import { useGetDashBoardDataAdminQuery } from "../../../services/adminApi";
 import Loading from "../../../components/Loading";
 import StatCardAdmin from "../../../components/StatCardAdmin";
 
@@ -63,7 +63,7 @@ const fetchBookingsByTime = () => {
 const COLORS = ["#00C49F", "#FF8042"];
 
 function AdminPortalDashboard() {
-  const { data: dashboard, isLoading } = useGetDashBoardDataQuery();
+  const { data: dashboard, isLoading } = useGetDashBoardDataAdminQuery();
   const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
   const [bookingData, setBookingData] = useState([]);
   const {

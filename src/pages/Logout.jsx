@@ -1,10 +1,10 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLogoutMutation } from "../services/EntityManager/auth/authApiSlice";
+import { useLogoutMutation } from "@/services/authApi";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { resetState as authResetState } from "../services/EntityManager/auth/authSlice";
+import { resetState as authResetState } from "@/services/EntityManager/auth/authSlice";
 
 const Logout = () => {
     const dispatch = useDispatch();

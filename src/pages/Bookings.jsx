@@ -3,9 +3,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import AllBookings from "../features/EntityManager/Bookings/AllBookings";
 import BookingsStats from "../features/EntityManager/Bookings/BookingsStats";
-import {
-  useGetBookingsQuery,
-} from "../services/EntityManager/Bookings/apiBooking";
+import { useGetBookingsQuery, useGetBookingByIdQuery, useFilterByDateForEntityQuery, useGetBookingsByUserQuery, useGetPrevBookingsQuery, useGetUpcomingBookingsQuery } from "@/services/entityManagerApi";
 
 const Bookings = () => {
   const notiCount = 4;

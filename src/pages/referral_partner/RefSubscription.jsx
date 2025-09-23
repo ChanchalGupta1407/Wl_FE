@@ -1,16 +1,10 @@
 // import { useEffect, useState } from "react";
 // import PricingCard from "../../components/ref partner/PricingCard";
-// import {
-//   useGetAllSubscriptionsQuery,
-//   useSelectSubscriptionMutation,
-// } from "../../services/ReferralPartner/Subscriptions/apiSubscription";
+import { useGetAllSubscriptionsQuery, useSelectSubscriptionMutation } from "@/services/referralPartnerApi";
 // import ConfirmationModal from "../../components/ConfirmationModal";
-// import {
-//   useCheckoutMutation,
-//   useGetKeyQuery,
-// } from "../../services/Payment/apiPayment";
+import { useCheckoutMutation, useGetKeyQuery } from "@/services/paymentApi";
 // import { useNavigate } from "react-router-dom";
-// import { useGetCurrentUserDetailsQuery } from "../../services/Current User/apiCurrentUser";
+// import { useGetCurrentUserDetailsQuery } from "@/services/userApi";
 
 // const RefSubscription = () => {
 //   const [selectedPlan, setSelectedPlan] = useState(null);

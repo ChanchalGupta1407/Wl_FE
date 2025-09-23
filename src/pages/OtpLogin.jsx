@@ -5,11 +5,11 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import AuthLayout from "../components/AuthLayout";
 import { auth, verifyOTP } from "../firebase";
-import { useVerifyAndSignInMutation } from "../services/Auth/otp-signIn";
+import { useVerifyAndSignInMutation } from "@/services/authApi";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
-import { loginFulfilled } from "../services/EntityManager/auth/authSlice";
+import { loginFulfilled } from "@/services/EntityManager/auth/authSlice";
 import { useDispatch } from "react-redux";
 import { FaPhoneSquareAlt } from "react-icons/fa";
 

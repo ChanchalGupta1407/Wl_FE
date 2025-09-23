@@ -3,10 +3,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import { useGetAmenityMasterDataQuery } from "../../services/EntityManager/amenity/apiAmenity";
-import { useAddEntityMutation } from "../../services/EntityManager/Entity/apiEntity";
-import { useGetSpaceMasterDataQuery } from "../../services/EntityManager/spaceTypes/apiSpaceTypes";
-import { useUploadFileMutation } from "../../services/EntityManager/Upload/apiUpload";
+import { useGetAmenityMasterDataQuery } from "@/services/entityManagerApi";
+import {
+  useAddEntityMutation,
+} from '../../services/entityManagerApi';
+import { useGetSpaceMasterDataQuery } from "@/services/entityManagerApi";
 
 const EntityRegistration = () => {
   const navigate = useNavigate();

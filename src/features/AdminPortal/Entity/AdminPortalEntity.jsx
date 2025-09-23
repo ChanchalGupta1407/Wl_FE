@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
-import { useGetEntityQuery } from "../../../services/AdminPortal/Entity/apiAdminEntity";
+import { useGetEntityQuery } from "../../../services/adminApi";
 import DataTable from "../../../components/DataTable";
 import Loading from "../../../components/Loading";
 import { IconButton } from "@mui/material";

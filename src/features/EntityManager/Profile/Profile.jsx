@@ -10,12 +10,12 @@ import {
   addAmenities,
   addUserData,
   addUserImages,
-} from "../../../services/EntityManager/Entity/entitySlice";
+} from "@/services/EntityManager/Entity/entitySlice";
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from "../../../services/EntityManager/Entity/apiEntity";
-import { useUploadFileMutation } from "../../../services/EntityManager/Upload/apiUpload";
+} from "@/services/entityManagerApi";
+import { useUploadFileMutation } from "@/services/api";
 import SaveAndNextButton from "../../../components/SaveAndNextButton";
 import DashboardHeader from "../../../components/DashboardHeader";
 import KeyHighlights from "../../EntityManager/Profile/KeyHighlight";

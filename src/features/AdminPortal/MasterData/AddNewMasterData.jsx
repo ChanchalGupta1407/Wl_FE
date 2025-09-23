@@ -5,7 +5,7 @@ import {
   useAddAmenityDataMutation,
   useAddSpaceDataMutation,
   useAddAdminHighlightMutation,
-} from "../../../services/AdminPortal/MasterData/apiMasterData";
+} from "../../../services/adminApi";
 
 // Icon options for key highlights
 const iconOptions = [

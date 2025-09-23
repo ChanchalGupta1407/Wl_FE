@@ -1,11 +1,26 @@
-import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithAuth } from "../../utils/baseQueryWithAuth";
+import { api } from '@/services/api';
 
-export const userApi = createApi({
-  reducerPath: "userPasswordChange",
-  baseQuery: baseQueryWithAuth,
-  tagTypes: ["User"],
+export const userApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    getCurrentUserDetails: builder.query({
+    query: () => "user/details",
+    providesTags:["User"]
+    }),
+    updateCurrentUserDetails: builder.mutation({
+      query: (data) => ({
+        url: "user",
+        method: "PUT",
+        body: data,
+      }),
+    }),
+    forgetPassword: builder.mutation({
+      query: (email) => ({
+        url: "forget_password",
+        method: "POST",
+        body: { email },
+      }),
+      invalidatesTags: ["User"],
+    }),
     updateCurrentUserPassword: builder.mutation({
       query: (newPassword) => ({
         url: "user",
@@ -29,6 +44,9 @@ export const userApi = createApi({
 });
 
 export const {
+  useGetCurrentUserDetailsQuery,
+  useUpdateCurrentUserDetailsMutation,
+  useForgetPasswordMutation,
   useUpdateCurrentUserPasswordMutation,
   useUpdatePasswordOfUserMutation,
 } = userApi;

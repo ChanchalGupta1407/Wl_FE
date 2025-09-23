@@ -4,11 +4,7 @@ import Modal from "../../../components/Modal";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
 import AddNewMasterData from "./AddNewMasterData";
-import {
-  useGetAdminAmenityMasterDataQuery,
-  useGetAdminSpaceMasterDataQuery,
-  useGetAdminHighlightsQuery,
-} from "../../../services/AdminPortal/MasterData/apiMasterData";
+import { useGetAdminAmenityMasterDataQuery, useGetAdminSpaceMasterDataQuery, useAddAmenityDataMutation, useAddSpaceDataMutation, useGetAdminHighlightsQuery, useAddAdminHighlightMutation, useGetEntityHighlightsQuery, useGetEntityOwnHighlightsQuery, useGetAvailableAdminHighlightsQuery, useSelectAdminHighlightMutation, useUnselectAdminHighlightMutation, useUpdateHighlightMutation, useAddCustomHighlightMutation, useDeleteHighlightMutation } from "@/services/adminApi";
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);

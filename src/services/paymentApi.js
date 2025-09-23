@@ -1,16 +1,13 @@
-import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithAuth } from "../../utils/baseQueryWithAuth";
+import { api } from '@/services/api';
 
-export const paymentApi = createApi({
-  reducerPath: "payment", 
-  baseQuery: baseQueryWithAuth, 
+export const paymentApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getKey: builder.query({
         query: () => "getkey",
       }),
     checkout: builder.mutation({
         query: (amount) => ({
-          url: "checkout", 
+          url: "checkout",
           method: "POST",
           body: {
             amount

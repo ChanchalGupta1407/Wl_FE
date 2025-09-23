@@ -11,7 +11,7 @@ const AdminPortalLayout = () => {
       <Sidebar open={open} setOpen={setOpen} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* <DashboardHeader /> */}
+        <DashboardHeader />
         <div className="flex-1 overflow-y-auto">
           <div >
             <Outlet context={{ open }} />

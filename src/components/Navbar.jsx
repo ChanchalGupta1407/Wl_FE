@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "../assets/logoo.png";
-import { addRole } from "../services/EntityManager/Entity/entitySlice";
+import { addRole } from "@/services/EntityManager/Entity/entitySlice";
 import { useDispatch } from "react-redux";
 
 function Navbar({

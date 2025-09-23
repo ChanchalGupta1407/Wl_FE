@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import DataTable from "../../../components/DataTable";
 import { useNavigate } from "react-router-dom";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
-import { useEntityGetAuditsQuery } from "../../../services/AdminPortal/Audit/apiEntityAudit";
+import { useEntityGetAuditsQuery } from "../../../services/adminApi";
 import AdminPortalHeader from "../../../components/AdminPortalHeader";
 import Loading from "../../../components/Loading";
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useLoginMutation } from "../services/EntityManager/auth/authApiSlice";
+import { useLoginMutation } from "@/services/authApi";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
@@ -17,7 +17,7 @@ import {
   loginRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/EntityManager/auth/authSlice";
+} from "@/services/EntityManager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
 
 const SignIn = () => {

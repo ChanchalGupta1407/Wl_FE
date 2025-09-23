@@ -33,12 +33,7 @@ import { FiPlus, FiSave, FiAlertTriangle } from "react-icons/fi";
 import { LuPencil, LuTrash2, LuInfo, LuCheck } from "react-icons/lu";
 import { RxCross2 } from "react-icons/rx";
 
-import {
-  useGetTablesQuery,
-  useSaveTablesMutation,
-  useEditTableMutation,
-  useDeleteTableMutation,
-} from "../../../services/EntityManager/Tables/apiTableManagement";
+import { useGetTablesQuery, useSaveTablesMutation, useEditTableMutation, useDeleteTableMutation } from "@/services/entityManagerApi";
 import DashboardHeader from "../../../components/DashboardHeader";
 
 const theme = createTheme();

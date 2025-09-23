@@ -7,7 +7,7 @@ import {
   personDropdownOptions,
 } from "../../public/dummydata";
 import Feedbackcard from "../features/EntityManager/Feedback/Feedbackcard";
-import { useGetEntityFeedbackQuery } from "../services/EntityManager/Feedbacks/apiFeedback";
+import { useGetEntityFeedbackQuery } from "@/services/entityManagerApi";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 

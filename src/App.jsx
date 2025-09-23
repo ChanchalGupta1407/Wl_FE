@@ -63,6 +63,8 @@ import StartUpProfile from "./features/StartUp/Profile/StartUpProfile.jsx";
 import StartUpSubscription from "./features/StartUp/Subscription/StartUpSubscription.jsx";
 import StartupEmployee from "./features/StartUp/EmployeeManagement/StartUpEmployee.jsx";
 import EmployeeDetails from "./features/StartUp/EmployeeManagement/EmployeeDetails.jsx";
+import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
+import Unauthorized from "./pages/Unauthorized.jsx";
 
 const router = createBrowserRouter([
   {
@@ -148,62 +150,71 @@ const router = createBrowserRouter([
     element: <PaymentSuccess />,
   },
   {
+    path: "/unauthorized",
+    element: <Unauthorized />,
+  },
+  {
     path: "/entity_manager",
     element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
-        path: "",
-        element: <Dashboard_UI />,
-      },
-      {
-        path: "profile",
-        element: <Profile />,
-      },
-      {
-        path: "menu",
-        element: <MenuManagement />,
-      },
-      {
-        path: "CreateMenuItem",
-        element: <CreateMenuItem />,
-      },
-      {
-        path: "menuItemsDetails/:id",
-        element: <MenuItemsDetails />,
-      },
-      {
-        path: "amenity",
-        element: <AmenitiesManagement />,
-      },
+        element: <ProtectedRoute allowedRoles={["entity_manager"]} />,
+        children: [
+          {
+            path: "",
+            element: <Dashboard_UI />,
+          },
+          {
+            path: "profile",
+            element: <Profile />,
+          },
+          {
+            path: "menu",
+            element: <MenuManagement />,
+          },
+          {
+            path: "CreateMenuItem",
+            element: <CreateMenuItem />,
+          },
+          {
+            path: "menuItemsDetails/:id",
+            element: <MenuItemsDetails />,
+          },
+          {
+            path: "amenity",
+            element: <AmenitiesManagement />,
+          },
 
-      {
-        path: "Space",
-        element: <SpacesManagement />,
-      },
-      {
-        path: "bookings",
-        element: <Bookings />,
-      },
-      {
-        path: "subscriptions",
-        element: <SubscriptionDashboard />,
-      },
-      {
-        path: "tableManagement",
-        element: <Tables />,
-      },
-      {
-        path: "FeedbackSuggestion",
-        element: <FeedbackSuggestion />,
-      },
-      {
-        path: "Audit",
-        element: <Audit />,
-      },
-      {
-        path: "feedbacks",
-        element: <Feedback />,
+          {
+            path: "Space",
+            element: <SpacesManagement />,
+          },
+          {
+            path: "bookings",
+            element: <Bookings />,
+          },
+          {
+            path: "subscriptions",
+            element: <SubscriptionDashboard />,
+          },
+          {
+            path: "tableManagement",
+            element: <Tables />,
+          },
+          {
+            path: "FeedbackSuggestion",
+            element: <FeedbackSuggestion />,
+          },
+          {
+            path: "Audit",
+            element: <Audit />,
+          },
+          {
+            path: "feedbacks",
+            element: <Feedback />,
+          },
+        ],
       },
     ],
   },
@@ -213,18 +224,26 @@ const router = createBrowserRouter([
     element: <AdminPortalLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { path: "", element: <Navigate to="/admin/dashboard" /> },
-      { path: "dashboard", element: <AdminPortalDashboard /> },
-      { path: "entityAudits", element: <EntityAudits /> },
-      { path: "usersManagement", element: <UserManagement /> },
-      { path: "entities", element: <AdminPortalEntity /> },
-      { path: "masterData", element: <AdminMasterData /> },
-      { path: "visitors", element: <AdminVisitors /> },
-      { path: "reservations", element: <AdminReservations /> },
-      { path: "referralManagement", element: <AdminReferralManageData /> },
-      { path: "referralManagementDetail", element: <ReferralEntityDetail /> },
-      { path: "AuditDetail", element: <AuditDetail /> },
-      { path: "BookingsOverview", element: <BookingOverview /> },
+      {
+        element: <ProtectedRoute allowedRoles={["admin"]} />,
+        children: [
+          { path: "", element: <Navigate to="/admin/dashboard" /> },
+          { path: "dashboard", element: <AdminPortalDashboard /> },
+          { path: "entityAudits", element: <EntityAudits /> },
+          { path: "usersManagement", element: <UserManagement /> },
+          { path: "entities", element: <AdminPortalEntity /> },
+          { path: "masterData", element: <AdminMasterData /> },
+          { path: "visitors", element: <AdminVisitors /> },
+          { path: "reservations", element: <AdminReservations /> },
+          { path: "referralManagement", element: <AdminReferralManageData /> },
+          {
+            path: "referralManagementDetail",
+            element: <ReferralEntityDetail />,
+          },
+          { path: "AuditDetail", element: <AuditDetail /> },
+          { path: "BookingsOverview", element: <BookingOverview /> },
+        ],
+      },
     ],
   },
   {
@@ -232,13 +251,18 @@ const router = createBrowserRouter([
     element: <RPLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
-      { path: "dashboard", element: <RefDashboard /> },
-      // { path: "profile", element: <RefProfile /> },
-      { path: "referrals", element: <Referrals /> },
-      { path: "addEntity", element: <EntityRegistration /> },
-      { path: "subscriptions", element: <RefSubscription /> },
-      { path: "wallet", element: <RefWallet /> },
+      {
+        element: <ProtectedRoute allowedRoles={["referral_partner"]} />,
+        children: [
+          { path: "", element: <Navigate to="/referral_partner/dashboard" /> },
+          { path: "dashboard", element: <RefDashboard /> },
+          // { path: "profile", element: <RefProfile /> },
+          { path: "referrals", element: <Referrals /> },
+          { path: "addEntity", element: <EntityRegistration /> },
+          { path: "subscriptions", element: <RefSubscription /> },
+          { path: "wallet", element: <RefWallet /> },
+        ],
+      },
     ],
   },
   {
@@ -246,12 +270,17 @@ const router = createBrowserRouter([
     element: <StartUpLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { path: "", element: <Navigate to="/startup/dashboard" /> },
-      { path: "dashboard", element: <StartUpDashboard /> },
-      { path: "profile", element: <StartUpProfile /> },
-      { path: "employee", element: <StartupEmployee /> },
-      { path: "/startup/employee/Details", element: <EmployeeDetails /> },
-      { path: "subscription", element: <StartUpSubscription /> },
+      {
+        element: <ProtectedRoute allowedRoles={["startup"]} />,
+        children: [
+          { path: "", element: <Navigate to="/startup/dashboard" /> },
+          { path: "dashboard", element: <StartUpDashboard /> },
+          { path: "profile", element: <StartUpProfile /> },
+          { path: "employee", element: <StartupEmployee /> },
+          { path: "/startup/employee/Details", element: <EmployeeDetails /> },
+          { path: "subscription", element: <StartUpSubscription /> },
+        ],
+      },
     ],
   },
 ]);

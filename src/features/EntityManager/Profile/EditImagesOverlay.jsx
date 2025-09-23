@@ -1,8 +1,8 @@
 import { useDispatch } from "react-redux";
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
-import { removeUserImage } from "../../../services/EntityManager/Entity/entitySlice";
-import { useUpdateEntityDetailsMutation } from "../../../services/EntityManager/Entity/apiEntity";
+import { removeUserImage } from "@/services/EntityManager/Entity/entitySlice";
+import { useUpdateEntityDetailsMutation } from "@/services/entityManagerApi";
 import { toast } from "react-toastify";
 
 const EditImagesOverlay = ({

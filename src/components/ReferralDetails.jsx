@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { useGetAmenityMasterDataQuery } from "../services/EntityManager/amenity/apiAmenity";
-import { useGetSpaceMasterDataQuery } from "../services/EntityManager/spaceTypes/apiSpaceTypes";
+import { useGetAmenityMasterDataQuery } from "@/services/entityManagerApi";
+import { useGetSpaceMasterDataQuery } from "@/services/entityManagerApi";
 import { FaEdit } from "react-icons/fa";
 import { GiCancel } from "react-icons/gi";
-import { useEditReferralActionsMutation } from "../services/ReferralPartner/Referral Table/apiReferralTable";
+import { useEditReferralActionsMutation } from "@/services/referralPartnerApi";
 
 const statusOptions = ["Closed", "Open"];
 

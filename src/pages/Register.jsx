@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useRegisterMutation } from "../services/EntityManager/auth/authApiSlice";
+import { useRegisterMutation } from "@/services/authApi";
 import { RiHomeSmileLine } from "react-icons/ri";
-import { addRole } from "../services/EntityManager/Entity/entitySlice";
+import { addRole } from "@/services/EntityManager/Entity/entitySlice";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
@@ -13,7 +13,7 @@ import {
   registerRejected,
   resetState as authResetState,
   loadAuthFromStorage,
-} from "../services/EntityManager/auth/authSlice";
+} from "@/services/EntityManager/auth/authSlice";
 import AuthLayout from "../components/AuthLayout";
 import { PiAddressBook } from "react-icons/pi";
 import { RiLockPasswordLine } from "react-icons/ri";

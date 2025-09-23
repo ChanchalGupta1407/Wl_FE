@@ -2,11 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import SaveAndNextButton from "../../components/SaveAndNextButton";
-import {
-  useGetCurrentUserDetailsQuery,
-  useUpdateCurrentUserDetailsMutation,
-} from "../../services/Current User/apiCurrentUser";
-import { addCurrentUser } from "../../services/Current User/currentUserSlice";
+import { useGetCurrentUserDetailsQuery, useUpdateCurrentUserDetailsMutation } from "@/services/userApi";
+import { addCurrentUser } from "@/services/Current User/currentUserSlice";
 
 const RefProfile = () => {
   const userStoreData = useSelector(

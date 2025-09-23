@@ -3,7 +3,7 @@ import DataTable from "../../components/DataTable";
 import { Visibility as VisibilityIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ReferralDetails from "../../components/ReferralDetails";
-import { useGetReferralTableDataQuery } from "../../services/ReferralPartner/Referral Table/apiReferralTable";
+import { useGetReferralTableDataQuery } from "@/services/referralPartnerApi";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 import { mockReferralData } from "../../../public/dummydata";
 

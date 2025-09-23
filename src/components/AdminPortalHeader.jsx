@@ -2,7 +2,7 @@ import { Divider } from "@mui/material";
 import { LuBell } from "react-icons/lu";
 import { useState } from "react";
 import { FaRegUser } from "react-icons/fa6";
-import { useGetCurrentUserDetailsQuery } from "../services/Current User/apiCurrentUser";
+import { useGetCurrentUserDetailsQuery } from "@/services/userApi";
 import CurrentUserProfile from "../pages/CurrentUserProfile";
 import Modal from "./Modal";
 import { RiLockPasswordLine } from "react-icons/ri";

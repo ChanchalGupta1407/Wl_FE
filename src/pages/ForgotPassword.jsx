@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
-import { useForgetPasswordMutation } from "../services/Password/apiForgetPassowrd";
+import { useForgetPasswordMutation } from "@/services/userApi";
 import EmailPage from "../components/EmailPage";
 import "react-toastify/dist/ReactToastify.css";
 import { useSelector } from "react-redux";

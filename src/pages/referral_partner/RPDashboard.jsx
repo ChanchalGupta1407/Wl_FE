@@ -8,9 +8,9 @@ import { FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 // import { addAmenities, addUserData } from "../../entitySlice";
-import { useGetEntityDetailsQuery } from "../../services/EntityManager/Entity/apiEntity";
-import { addUserData } from "../../services/EntityManager/Entity/entitySlice";
-import { useGetDashBoardDataQuery } from "../../services/ReferralPartner/Dashboard/apiReferraldashboard";
+import { useGetEntityDetailsQuery } from "@/services/entityManagerApi";
+import { addUserData } from "@/services/EntityManager/Entity/entitySlice";
+import { useGetDashBoardDataReferralQuery } from "@/services/referralPartnerApi";
 import ReferralHeader from "../../components/ref partner/ReferralHeader";
 
 const RefDashboard = () => {
@@ -20,7 +20,7 @@ const RefDashboard = () => {
   const authStr = window?.localStorage?.auth;
   const authObj = JSON.parse(authStr);
   const resId = authObj.user.entityId;
-  const { data: referralDashboard } = useGetDashBoardDataQuery();
+  const { data: referralDashboard } = useGetDashBoardDataReferralQuery();
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
   const { total_approved_entitys, total_rejected_entitys, total_entitys } =

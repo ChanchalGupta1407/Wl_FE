@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { X, Star } from 'lucide-react';
-import { toast } from 'react-toastify';
 import {
   useGetAvailableAdminHighlightsQuery,
   useSelectAdminHighlightMutation,
@@ -11,6 +10,7 @@ import {
 
 // Map icons if needed
 import * as Icons from 'lucide-react';
+import toastService from '../../../utils/toastService';
 
 const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const [highlights, setHighlights] = useState([]);
@@ -46,7 +46,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   // Add custom highlight
   const handleAddCustomHighlight = async () => {
     if (!customHighlight.trim()) {
-      toast.error('Please enter a name for your custom highlight');
+      toastService.error('Please enter a name for your custom highlight');
       return;
     }
 
@@ -74,11 +74,11 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       if (onUpdate) onUpdate(newHighlights);
 
       setCustomHighlight('');
-      toast.success('Custom highlight added successfully!');
+      toastService.success('Custom highlight added successfully!');
       refetchAdminHighlights();
     } catch (err) {
       console.error(err);
-      toast.error('Failed to add custom highlight');
+      toastService.error('Failed to add custom highlight');
     }
   };
 
@@ -110,7 +110,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       refetchAdminHighlights();
     } catch (err) {
       console.error('Failed to select admin highlight:', err);
-      toast.error('Failed to select admin highlight');
+      toastService.error('Failed to select admin highlight');
     }
   };
 
@@ -138,16 +138,16 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       }
 
       refetchAdminHighlights();
-      toast.success('Highlight removed successfully');
+      toastService.success('Highlight removed successfully');
     } catch (err) {
       console.error('Failed to remove highlight:', err);
-      toast.error('Failed to remove highlight');
+      toastService.error('Failed to remove highlight');
     }
   };
 
   const handleDoneClick = async () => {
     if (!userId) {
-      toast.error('User not logged in');
+      toastService.error('User not logged in');
       return;
     }
 
@@ -157,7 +157,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
         await onUpdate({ highlights, userId }, true);
         setIsModalOpen(false);
       } catch (err) {
-        toast.error('Failed to save highlights');
+        toastService.error('Failed to save highlights');
       }
     } else {
       setIsModalOpen(false);

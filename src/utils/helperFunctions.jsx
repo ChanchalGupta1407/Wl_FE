@@ -1,5 +1,4 @@
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import toastService from './toastService';
 
 export const getCurrentDate = () => {
   const date = new Date();
@@ -29,7 +28,7 @@ export const handleLogout = () => {
 };
 
 export const handleTimeOut = () => {
-  toast.error('Your session has timed out. Please login again.', {
+  toastService.error('Your session has timed out. Please login again.', {
     position: 'top-center',
     autoClose: 5000,
     // hideProgressBar: true,

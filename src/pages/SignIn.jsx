@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/services/authApi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { motion } from 'framer-motion';
 import { SiSimplelogin } from 'react-icons/si';
 import { TbDeviceMobileMessage } from 'react-icons/tb';
@@ -19,6 +17,7 @@ import {
   loadAuthFromStorage,
 } from '@/services/EntityManager/auth/authSlice';
 import AuthLayout from '../components/AuthLayout';
+import toastService from '../utils/toastService';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -64,7 +63,7 @@ const SignIn = () => {
             responseAction.data?.accessToken?.replace('"', ''),
           );
           window.localStorage.setItem('refresh_token', responseAction.data?.refreshToken);
-          toast.success('Sign in successfully');
+          toastService.success('Sign in successfully');
 
           if (responseAction.data?.user?.role === 'admin') {
             navigate('/admin');
@@ -77,32 +76,32 @@ const SignIn = () => {
           } else if (responseAction.data?.user?.role === 'referral_partner') {
             navigate('/referral_partner');
           } else {
-            toast.error('Login successful, but role is invalid or not recognized.');
+            toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
           const errorMessage =
             responseAction.data.message || 'Login failed. Please check your credentials.';
           console.error('Login failed (API success:false):', responseAction.data);
           dispatch(loginRejected({ data: responseAction.data }));
-          toast.error(errorMessage);
+          toastService.error(errorMessage);
         }
       } else if (responseAction.error) {
         const errorData = responseAction.error.data;
         const errorMessage = errorData?.message || 'Login failed. Please try again.';
         console.error('Login error (HTTP/Network):', responseAction.error);
         dispatch(loginRejected(responseAction.error));
-        toast.error(errorMessage);
+        toastService.error(errorMessage);
       } else {
         console.error('Unexpected login response structure:', responseAction);
         dispatch(loginRejected({ message: 'Unexpected response from server.' }));
-        toast.error('An unexpected error occurred during login.');
+        toastService.error('An unexpected error occurred during login.');
       }
     } catch (err) {
       console.error('Critical error during login attempt (outer catch):', err);
       const errorMessage = err.message || 'A critical unexpected error occurred.';
       const errorToDispatch = err.data ? err : { message: errorMessage, originalError: err };
       dispatch(loginRejected(errorToDispatch));
-      toast.error(errorMessage);
+      toastService.error(errorMessage);
     } finally {
       setIsLoading(false); // Set loading state to false
     }
@@ -207,8 +206,6 @@ const SignIn = () => {
           <TbDeviceMobileMessage className="w-12 h-12" /> <span>MOBILE OTP LOGIN</span>
         </button>
       </div>
-
-      <ToastContainer />
     </AuthLayout>
   );
 };

@@ -27,8 +27,6 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@emotion/react';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { FiPlus, FiSave, FiAlertTriangle } from 'react-icons/fi';
 import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
 import { RxCross2 } from 'react-icons/rx';
@@ -40,6 +38,7 @@ import {
   useDeleteTableMutation,
 } from '@/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
+import toastService from '../../../utils/toastService';
 
 const theme = createTheme();
 
@@ -73,7 +72,7 @@ export function TableDemo() {
     const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);
 
     if (hasEmptyFields) {
-      toast.warn('Please complete the existing empty table before adding a new one.');
+      toastService.warn('Please complete the existing empty table before adding a new one.');
       return;
     }
 
@@ -95,7 +94,7 @@ export function TableDemo() {
     const hasEmptyFields = rows.some((row) => !row.table_no || !row.occupancy);
 
     if (hasEmptyFields) {
-      toast.warn('All tables must have a table number and occupancy before saving.');
+      toastService.warn('All tables must have a table number and occupancy before saving.');
       return;
     }
 
@@ -120,7 +119,7 @@ export function TableDemo() {
     });
 
     if (hasDuplicateInNewTables) {
-      toast.error(
+      toastService.error(
         'Error: Duplicate table number detected within new entries. Please ensure each new table number is unique.',
       );
       setRows(tableList);
@@ -135,7 +134,7 @@ export function TableDemo() {
     );
 
     if (hasDuplicateInTableList) {
-      toast.error(
+      toastService.error(
         'Error: Duplicate table number detected with existing tables. Please enter a unique table number.',
       );
       setNewTables([]);
@@ -146,11 +145,11 @@ export function TableDemo() {
     // If no duplicates, proceed to save
     try {
       await saveTables(formattedTables).unwrap();
-      toast.success('Tables saved successfully!');
+      toastService.success('Tables saved successfully!');
       setNewTables([]);
       refetch();
     } catch (error) {
-      toast.error('Error saving tables. Please try again.');
+      toastService.error('Error saving tables. Please try again.');
       refetch();
     }
   };
@@ -164,7 +163,7 @@ export function TableDemo() {
         const tableNoPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{2,3}$/;
 
         if (!tableNoPattern.test(value)) {
-          toast.warn(
+          toastService.warn(
             'Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only.',
           );
           return;
@@ -175,7 +174,7 @@ export function TableDemo() {
     if (name === 'occupancy' && value !== '' && value.length > 1) {
       const seatCount = parseInt(value, 10);
       if (isNaN(seatCount) || seatCount % 2 !== 0 || value.length > 2 || seatCount === 0) {
-        toast.warn('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
+        toastService.warn('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
         return;
       }
     }
@@ -212,19 +211,19 @@ export function TableDemo() {
     const isDuplicate = existingTableNumbers.has(table_no);
 
     if (isDuplicate) {
-      toast.error('Please enter a unique table number.');
+      toastService.error('Please enter a unique table number.');
       return;
     }
 
     try {
       await editTable({ id: _id, table_no, occupancy }).unwrap();
-      toast.success('Row updated successfully!');
+      toastService.success('Row updated successfully!');
       setEditableRowIndex(null);
       refetch();
       setEditRow(() => !editRow);
       setShowActions(!showActions);
     } catch (error) {
-      toast.error('Failed to update row.');
+      toastService.error('Failed to update row.');
     }
   };
 
@@ -240,7 +239,7 @@ export function TableDemo() {
 
     try {
       await deleteTable(tableToDelete._id).unwrap();
-      toast.error('Table deleted');
+      toastService.error('Table deleted');
       refetch();
 
       if (rows.length === 1) {
@@ -248,7 +247,7 @@ export function TableDemo() {
         setShowActions(false);
       }
     } catch (error) {
-      toast.error('Failed to delete table.');
+      toastService.error('Failed to delete table.');
     }
   };
 
@@ -435,7 +434,6 @@ export function TableDemo() {
                 </Button>
               </DialogActions>
             </Dialog>
-            <ToastContainer />
           </div>
         )}
       </div>

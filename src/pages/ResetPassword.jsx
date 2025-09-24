@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
 import { useUpdatePasswordOfUserMutation } from '@/services/userApi';
 import ExpiredToken from '../components/ExpiredToken';
 import { decode } from 'jwt-js-decode';
+import toastService from '../utils/toastService';
 
 const ResetPassword = () => {
   const location = useLocation();
@@ -49,7 +49,7 @@ const ResetPassword = () => {
     e.preventDefault();
 
     if (newPassword !== confirmNewPassword) {
-      toast.error('Passwords do not match.');
+      toastService.error('Passwords do not match.');
       return;
     }
 
@@ -62,14 +62,14 @@ const ResetPassword = () => {
         }).unwrap();
 
         if (response?.success) {
-          toast.success('Password reset successfully.');
+          toastService.success('Password reset successfully.');
           navigate('/signin');
         } else {
-          toast.error(response?.message || 'Failed to reset password.');
+          toastService.error(response?.message || 'Failed to reset password.');
         }
       } catch (err) {
         console.error(err);
-        toast.error(err?.data?.message || 'Failed to reset password.');
+        toastService.error(err?.data?.message || 'Failed to reset password.');
       }
     }
   };
@@ -122,7 +122,6 @@ const ResetPassword = () => {
             </button>
           </form>
         </div>
-        <ToastContainer />
       </div>
     );
   } else {

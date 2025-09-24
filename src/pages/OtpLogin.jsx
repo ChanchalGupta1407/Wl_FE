@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import AuthLayout from '../components/AuthLayout';
 import { auth, verifyOTP } from '../firebase';
 import { useVerifyAndSignInMutation } from '@/services/authApi';
@@ -11,6 +9,7 @@ import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { loginFulfilled } from '@/services/EntityManager/auth/authSlice';
 import { useDispatch } from 'react-redux';
 import { FaPhoneSquareAlt } from 'react-icons/fa';
+import toastService from '../utils/toastService';
 
 const OtpLogin = () => {
   const [phone, setPhone] = useState('');
@@ -29,7 +28,7 @@ const OtpLogin = () => {
       const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptcha);
       window.confirmationResult = confirmationResult;
       setStep(2);
-      toast.success('OTP sent to your mobile number!');
+      toastService.success('OTP sent to your mobile number!');
     } catch (error) {
       let message = 'Failed to send OTP';
       if (error.code === 'auth/invalid-phone-number') {
@@ -43,7 +42,7 @@ const OtpLogin = () => {
       } else if (error.message) {
         message = error.message;
       }
-      toast.error(message);
+      toastService.error(message);
     } finally {
       setLoading(false);
     }
@@ -57,7 +56,7 @@ const OtpLogin = () => {
       const idToken = response._tokenResponse?.idToken;
       const contact_number = response.user?.phoneNumber;
       if (!idToken || !contact_number) {
-        toast.error('Could not extract idToken or contact number from response');
+        toastService.error('Could not extract idToken or contact number from response');
         return;
       }
       let backendResponse;
@@ -77,7 +76,7 @@ const OtpLogin = () => {
         } else if (err?.data?.message) {
           message = err.data.message;
         }
-        toast.error(message, { autoClose: 7000 });
+        toastService.error(message, { autoClose: 7000 });
         setTimeout(() => navigate('/signin'), 3000);
       }
 
@@ -85,7 +84,7 @@ const OtpLogin = () => {
 
       window.localStorage.setItem('access_token', backendResponse?.accessToken?.replace('"', ''));
       window.localStorage.setItem('refresh_token', backendResponse?.refreshToken);
-      toast.success('Logged in successfully!');
+      toastService.success('Logged in successfully!');
       const user = backendResponse?.user;
       if (user?.role === 'admin') {
         navigate('/admin');
@@ -98,7 +97,7 @@ const OtpLogin = () => {
       } else if (user?.role === 'referral_partner') {
         navigate('/referral_partner');
       } else {
-        toast.error('Invalid role');
+        toastService.error('Invalid role');
       }
     } catch (e) {
       let message = 'Invalid OTP or sign-in failed';
@@ -109,7 +108,7 @@ const OtpLogin = () => {
       } else if (e.message) {
         message = e.message;
       }
-      toast.error(message);
+      toastService.error(message);
     } finally {
       setLoading(false);
     }
@@ -183,7 +182,6 @@ const OtpLogin = () => {
           Sign In
         </span>
       </div>
-      <ToastContainer />
     </AuthLayout>
   );
 };

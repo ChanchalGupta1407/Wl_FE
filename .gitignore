@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+
 dist
 dist-ssr
 *.local
@@ -27,3 +28,5 @@ GEMINI.md
 
 # Environment files
 .env
+
+GEMINI.md

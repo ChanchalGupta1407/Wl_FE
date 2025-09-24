@@ -5,13 +5,16 @@ import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
 import { Button } from '@mui/material';
-import { useGetEntityDetailsQuery } from '../services/EntityManager/Entity/apiEntity';
-import { useGetAmenityMasterDataQuery } from '../services/EntityManager/amenity/apiAmenity';
-import { useGetSpaceMasterDataQuery } from '../services/EntityManager/spaceTypes/apiSpaceTypes';
-import { useGetVerifiedMutation } from '../services/Audit/apiAudit';
-import { useUploadDocumentMutation } from '../services/EntityManager/Audit/apiDoucumentUpload';
+
 import { toast, ToastContainer } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useGetAmenityMasterDataQuery,
+  useGetEntityDetailsQuery,
+  useGetSpaceMasterDataQuery,
+  useUploadDocumentMutation,
+} from '../services/entityManagerApi';
+import { useGetVerifiedMutation } from '../services/adminApi';
 
 const Audit = () => {
   // Collapse/Expand states

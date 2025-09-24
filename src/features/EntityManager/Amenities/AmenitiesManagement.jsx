@@ -7,17 +7,13 @@ import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
-
-import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
-
 import {
+  useGetAmenityMasterDataQuery,
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
+  useUploadDocumentMutation,
 } from '../../../services/entityManagerApi';
-
-import { addAmenity, removeAmenity } from '@/services/EntityManager/Entity/entitySlice';
-
-import { useUploadDocumentMutation } from '@/services/entityManagerApi';
+import { addAmenity, removeAmenity } from '../../../services/EntityManager/Entity/entitySlice';
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();

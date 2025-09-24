@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
@@ -19,6 +17,7 @@ import { useUploadFileMutation } from '@/services/api';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
+import toastService from '../../../utils/toastService';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -112,7 +111,7 @@ const Profile = () => {
 
     setFileName(file.name);
 
-    const toastId = toast.info('Uploading image...', {
+    const toastId = toastService.info('Uploading image...', {
       position: 'top-right',
       autoClose: false,
       closeOnClick: false,
@@ -137,9 +136,9 @@ const Profile = () => {
         }).unwrap();
 
         setFileName('');
-        toast.dismiss(toastId);
+        toastService.dismiss(toastId);
 
-        toast.success('Image uploaded successfully!', {
+        toastService.success('Image uploaded successfully!', {
           position: 'top-right',
           autoClose: 3000,
         });
@@ -150,8 +149,8 @@ const Profile = () => {
     } catch (error) {
       console.error('Upload error:', error);
       setFileName('');
-      toast.dismiss(toastId);
-      toast.error('File size exceeds 2MB limit. Please select a smaller file', {
+      toastService.dismiss(toastId);
+      toastService.error('File size exceeds 2MB limit. Please select a smaller file', {
         position: 'top-right',
         autoClose: 5000,
       });
@@ -263,9 +262,9 @@ const Profile = () => {
         // Refetch to ensure UI is in sync with backend
         await refetch();
 
-        toast.success('Highlights saved successfully');
+        toastService.success('Highlights saved successfully');
       } catch (error) {
-        toast.error('Error saving highlights');
+        toastService.error('Error saving highlights');
         console.error('Error saving highlights:', error);
         throw error; // Re-throw to handle in KeyHighlights component
       }
@@ -276,7 +275,7 @@ const Profile = () => {
     if (e) e.preventDefault();
 
     if (!entityData) {
-      toast.error('Entity data not available');
+      toastService.error('Entity data not available');
       return;
     }
 
@@ -286,7 +285,7 @@ const Profile = () => {
         ...prevData,
         contactError: 'Please enter a valid mobile number',
       }));
-      toast.error('Invalid contact number. Please enter 10 digits.');
+      toastService.error('Invalid contact number. Please enter 10 digits.');
       return;
     }
 
@@ -312,17 +311,17 @@ const Profile = () => {
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
-      toast.success('Profile updated successfully');
+      toastService.success('Profile updated successfully');
       refetch();
     } catch (error) {
-      toast.error('Error updating profile');
+      toastService.error('Error updating profile');
       console.error('Error updating profile:', error);
     }
   };
   // Handle saving availability changes
   const handleSaveAvailability = () => {
     setIsAvailabilityModalOpen(false);
-    toast.success('Availability settings saved successfully');
+    toastService.success('Availability settings saved successfully');
   };
 
   let images = entityStoreData.images || [];
@@ -563,8 +562,6 @@ const Profile = () => {
           entityData={entityData}
           setEntityData={setEntityData}
         />
-
-        <ToastContainer />
       </div>
     </>
   );

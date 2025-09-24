@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
 
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
@@ -14,6 +13,7 @@ import { addSpace, removeSpace } from '@/services/EntityManager/Entity/entitySli
 import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
+import toastService from '../../../utils/toastService';
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
@@ -98,11 +98,11 @@ const SpaceTypeManagement = () => {
           payload: response.data,
         });
 
-        // toast.success("Space Types have been saved!");
+        // toastService.success("Space Types have been saved!");
         navigate('/entity_manager/Audit', { state: { fromSave: true } });
       }
     } catch (error) {
-      toast.error('Failed to save space types. Please try again later.');
+      toastService.error('Failed to save space types. Please try again later.');
     }
   };
 

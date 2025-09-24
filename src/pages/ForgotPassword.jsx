@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
 import { useForgetPasswordMutation } from '@/services/userApi';
 import EmailPage from '../components/EmailPage';
-import 'react-toastify/dist/ReactToastify.css';
 import { useSelector } from 'react-redux';
 import AuthLayout from '../components/AuthLayout';
 import { HiOutlineMail } from 'react-icons/hi';
+import toastService from '../utils/toastService';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -34,7 +33,7 @@ const ForgotPassword = () => {
     if (isValidEmail) {
       setIsSubmitted(true);
     } else {
-      toast.error('Please enter a valid email address.');
+      toastService.error('Please enter a valid email address.');
     }
   };
 
@@ -43,10 +42,10 @@ const ForgotPassword = () => {
 
     try {
       await forgetPassword(email).unwrap();
-      toast.success('Password reset link has been sent to your email.');
+      toastService.success('Password reset link has been sent to your email.');
       setResetLinkSent(true);
     } catch (error) {
-      toast.error(error?.data?.message || 'Failed to send reset link.');
+      toastService.error(error?.data?.message || 'Failed to send reset link.');
     }
   };
 
@@ -127,7 +126,6 @@ const ForgotPassword = () => {
           Back to Sign In
         </p>
       </div>
-      <ToastContainer />
     </AuthLayout>
   );
 };

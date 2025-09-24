@@ -1,7 +1,5 @@
 import React from 'react';
 
-import 'react-toastify/dist/ReactToastify.css';
-
 const ExpiredToken = () => {
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-gray-100">

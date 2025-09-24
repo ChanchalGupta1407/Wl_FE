@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { useUpdateCurrentUserPasswordMutation } from '@/services/userApi';
+import toastService from '../utils/toastService';
 
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -15,28 +14,28 @@ const ChangeProfilePassword = () => {
     e.preventDefault();
 
     if (currentPassword === '' || newPassword === '' || confirmPassword === '') {
-      toast.error('Please fill out all fields.');
+      toastService.error('Please fill out all fields.');
       return;
     }
 
     if (newPassword.length < 8) {
-      toast.error('New password must be at least 8 characters long.');
+      toastService.error('New password must be at least 8 characters long.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error('Passwords do not match.');
+      toastService.error('Passwords do not match.');
       return;
     }
 
     try {
       const response = await updatePassword(newPassword).unwrap();
-      toast.success(response.message || 'Password updated successfully!');
+      toastService.success(response.message || 'Password updated successfully!');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
       console.error('Failed to update password:', err);
-      toast.error(err?.data?.message || 'Error updating password.');
+      toastService.error(err?.data?.message || 'Error updating password.');
     }
   };
 
@@ -99,7 +98,6 @@ const ChangeProfilePassword = () => {
           Back to Sign In
         </p>
       </div>
-      <ToastContainer />
     </div>
   );
 };

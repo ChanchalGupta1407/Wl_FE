@@ -3,7 +3,7 @@ import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
 import { removeUserImage } from '@/services/EntityManager/Entity/entitySlice';
 import { useUpdateEntityDetailsMutation } from '@/services/entityManagerApi';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 
 const EditImagesOverlay = ({
   images,
@@ -25,11 +25,11 @@ const EditImagesOverlay = ({
       const updatedImages = images.filter((img) => img !== imageUrl);
       setEntityData((prev) => ({ ...prev, images: updatedImages }));
       await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();
-      toast.success('Image removed successfully!');
+      toastService.success('Image removed successfully!');
       handleNoImages(updatedImages.length === 0);
     } catch (error) {
       console.error('Error removing image:', error);
-      toast.error('Failed to remove image');
+      toastService.error('Failed to remove image');
     }
   };
 

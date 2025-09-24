@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
@@ -14,6 +13,7 @@ import {
   useUploadDocumentMutation,
 } from '../../../services/entityManagerApi';
 import { addAmenity, removeAmenity } from '../../../services/EntityManager/Entity/entitySlice';
+import toastService from '../../../utils/toastService';
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -136,7 +136,7 @@ const AmenitiesManagement = () => {
         navigate('/entity_manager/Audit', { state: { fromSave: true } });
       }
     } catch (error) {
-      toast.error('Failed to save amenities. Please try again later.');
+      toastService.error('Failed to save amenities. Please try again later.');
     }
   };
 
@@ -146,7 +146,7 @@ const AmenitiesManagement = () => {
         file,
         amenityId: amenity._id,
       }).unwrap();
-      toast.success('File uploaded successfully!');
+      toastService.success('File uploaded successfully!');
 
       const updatedData = updatedAmenities.map((item) =>
         item._id === amenity._id ? { ...item, logo: fileUrl } : item,
@@ -154,7 +154,7 @@ const AmenitiesManagement = () => {
       setUpdatedAmenities(updatedData);
     } catch (error) {
       console.error('Upload failed:', error);
-      toast.error('Image upload failed. Please try again.');
+      toastService.error('Image upload failed. Please try again.');
     }
   };
 
@@ -216,8 +216,6 @@ const AmenitiesManagement = () => {
         />
 
         <SaveAndNextButton label="Save" navigationHandler={handleNextClick} />
-
-        <ToastContainer />
       </div>
     </>
   );

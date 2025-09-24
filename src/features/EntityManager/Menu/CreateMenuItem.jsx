@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import axios from '../../../axiosConfig';
 import { FaBackward } from 'react-icons/fa';
+import toastService from '../../../utils/toastService';
 
 function CreateMenuItem() {
   const [menuItems, setMenuItems] = useState({
@@ -36,11 +36,11 @@ function CreateMenuItem() {
           'Content-Type': 'multipart/form-data',
         },
       });
-      toast.success('Product added successfully');
+      toastService.success('Product added successfully');
       navigate(-1);
     } catch (err) {
       console.error(err);
-      toast.error('Failed to add product');
+      toastService.error('Failed to add product');
     }
   };
 

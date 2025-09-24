@@ -5,18 +5,20 @@ import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
 import { Button } from '@mui/material';
-import { useGetEntityDetailsQuery } from '@/services/entityManagerApi';
-import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
-import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
-import { useGetVerifiedMutation } from '@/services/adminApi';
-import { useUploadDocumentMutation } from '@/services/entityManagerApi';
-import { toast } from 'react-toastify';
+import { useGetEntityDetailsQuery } from '../services/EntityManager/Entity/apiEntity';
+import { useGetAmenityMasterDataQuery } from '../services/EntityManager/amenity/apiAmenity';
+import { useGetSpaceMasterDataQuery } from '../services/EntityManager/spaceTypes/apiSpaceTypes';
+import { useGetVerifiedMutation } from '../services/Audit/apiAudit';
+import { useUploadDocumentMutation } from '../services/EntityManager/Audit/apiDoucumentUpload';
+import { toast, ToastContainer } from 'react-toastify';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Audit = () => {
   // Collapse/Expand states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
   const [isSpaceTypeOpen, setIsSpaceTypeOpen] = useState(true);
   const [isGSTOpen, setIsGSTOpen] = useState(true);
+  const location = useLocation();
 
   // Uploaded states
   const [uploadedAmenities, setUploadedAmenities] = useState({});
@@ -48,6 +50,22 @@ const Audit = () => {
   const selectedSpaceTypes = fetchedResData?.data?.spacetypes || [];
 
   // Load existing GST data on component mount
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.state?.fromSave) {
+      refetch();
+      toast.info(
+        'Please provide the supporting document for audit process for your amenities and space types.',
+      );
+
+      setTimeout(() => {
+        navigate(location.pathname, { replace: true });
+      }, 100);
+    }
+  }, [location, refetch, navigate]);
+
   useEffect(() => {
     if (fetchedResData?.data?.gst_number) {
       setGstNumber(fetchedResData.data.gst_number);
@@ -234,6 +252,13 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
+
+      setDisplayAmenities((prev) =>
+        prev.map((a) =>
+          a.id === amenityId ? { ...a, imageUrl: response.imageUrl || response.fileUrl } : a,
+        ),
+      );
+
       toast.update(toastId, {
         render: 'Amenity image uploaded successfully!',
         type: 'success',
@@ -273,6 +298,13 @@ const Audit = () => {
           fileName: file.name,
         },
       }));
+
+      setDisplaySpaceTypes((prev) =>
+        prev.map((s) =>
+          s.id === spaceTypeId ? { ...s, imageUrl: response.imageUrl || response.fileUrl } : s,
+        ),
+      );
+
       toast.update(toastId, {
         render: 'Space type image uploaded successfully!',
         type: 'success',
@@ -356,6 +388,35 @@ const Audit = () => {
   // Submit for verification
   const handleSubmit = async () => {
     const requestBody = createRequestBody();
+
+    if (!requestBody.gst_details.gst_number.trim()) {
+      toast.error('Please enter GST number.');
+      return;
+    }
+
+    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    if (!gstRegex.test(requestBody.gst_details.gst_number)) {
+      toast.error('Invalid GST number format.');
+      return;
+    }
+
+    if (!requestBody.gst_details.gst_certificate) {
+      toast.error('Please upload GST certificate.');
+      return;
+    }
+
+    const missingAmenity = requestBody.amenity_details.find((a) => !a.image_url);
+    if (missingAmenity) {
+      toast.error(`Please upload an image for amenity: ${missingAmenity.name}`);
+      return;
+    }
+
+    const missingSpaceType = requestBody.space_details.find((s) => !s.image_url);
+    if (missingSpaceType) {
+      toast.error(`Please upload an image for space type: ${missingSpaceType.name}`);
+      return;
+    }
+
     try {
       const response = await getVerified(requestBody).unwrap();
       setVerificationResponse(response);
@@ -365,6 +426,7 @@ const Audit = () => {
       toast.error('Failed to submit verification request. Please try again.');
     }
   };
+
   return (
     <>
       <DashboardHeader title="Audit" />
@@ -481,6 +543,7 @@ const Audit = () => {
           </Button>
         </div>
       </div>
+      <ToastContainer />
     </>
   );
 };

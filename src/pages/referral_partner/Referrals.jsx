@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import { format } from 'date-fns';
-import DataTable from "../../components/DataTable";
-import { Visibility as VisibilityIcon } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
-import ReferralDetails from "../../components/ReferralDetails";
+import DataTable from '../../components/DataTable';
+import { Visibility as VisibilityIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import ReferralDetails from '../../components/ReferralDetails';
 import { useGetReferralTableDataQuery } from '@/services/referralPartnerApi'; // Corrected import path
-import ReferralHeader from "../../components/ref partner/ReferralHeader";
+import ReferralHeader from '../../components/ref partner/ReferralHeader';
 // Removed mockReferralData import as we are using RTK Query
 
 const Referrals = () => {
@@ -16,7 +16,7 @@ const Referrals = () => {
   const [filters, setFilters] = useState({
     fromDate: null,
     toDate: null,
-    search: "",
+    search: '',
     status: null,
   });
   const navigate = useNavigate();
@@ -25,7 +25,7 @@ const Referrals = () => {
     data: referralData,
     isLoading,
     isError,
-    refetch
+    refetch,
   } = useGetReferralTableDataQuery({
     page,
     limit: itemsPerPage,
@@ -39,9 +39,9 @@ const Referrals = () => {
     { label: 'Serial No', field: 'serialNo' },
     { label: 'Entity Name', field: 'name' },
     {
-      label: "Referred On",
-      field: "referredOn",
-      render: (value) => format(new Date(value), "dd MMMM yyyy"),
+      label: 'Referred On',
+      field: 'referredOn',
+      render: (value) => format(new Date(value), 'dd MMMM yyyy'),
     },
     {
       label: 'Status',
@@ -49,11 +49,11 @@ const Referrals = () => {
       render: (status) => (
         <span
           className={`font-bold ${
-            status === "Approved" // Using "Approved" as per the incoming change
-              ? "text-green-600"
-              : status === "Pending"
-              ? "text-yellow-600"
-              : "text-red-600"
+            status === 'Approved' // Using "Approved" as per the incoming change
+              ? 'text-green-600'
+              : status === 'Pending'
+                ? 'text-yellow-600'
+                : 'text-red-600'
           }`}
         >
           {status}
@@ -63,35 +63,36 @@ const Referrals = () => {
   ];
 
   const statusOptions = [
-    { value: "Approved", label: "Approved" }, // Using "Approved" as per the incoming change
-    { value: "Pending", label: "Pending" },
-    { value: "Rejected", label: "Rejected" },
+    { value: 'Approved', label: 'Approved' }, // Using "Approved" as per the incoming change
+    { value: 'Pending', label: 'Pending' },
+    { value: 'Rejected', label: 'Rejected' },
   ];
 
   const filterConfig = [
     {
-      type: "date",
+      type: 'date',
       value: filters.fromDate,
       onChange: (value) => setFilters({ ...filters, fromDate: value }),
-      placeholder: "From",
+      placeholder: 'From',
     },
     {
-      type: "date",
+      type: 'date',
       value: filters.toDate,
       onChange: (value) => setFilters({ ...filters, toDate: value }),
-      placeholder: "To",
+      placeholder: 'To',
     },
     {
-      type: "text",
+      type: 'text',
       value: filters.search,
-      onChange: (e) => setFilters({ ...filters, search: typeof e === 'string' ? e : e.target.value }),
-      placeholder: "Search by name",
+      onChange: (e) =>
+        setFilters({ ...filters, search: typeof e === 'string' ? e : e.target.value }),
+      placeholder: 'Search by name',
     },
     {
-      type: "select",
+      type: 'select',
       value: filters.status,
       onChange: (value) => setFilters({ ...filters, status: value }),
-      placeholder: "Filter By Status",
+      placeholder: 'Filter By Status',
       options: statusOptions,
     },
   ];
@@ -112,7 +113,7 @@ const Referrals = () => {
     // setReferrals((prevReferrals) =>
     //   prevReferrals.map((entity) => (entity.id === updatedEntity.id ? updatedEntity : entity)),
     // );
-    console.log("Edit functionality needs RTK Query mutation integration:", updatedEntity);
+    console.log('Edit functionality needs RTK Query mutation integration:', updatedEntity);
   };
 
   const handlePageChange = (newPage) => {
@@ -125,7 +126,7 @@ const Referrals = () => {
   };
 
   const handleAddEntity = () => {
-    navigate("/referral_partner/addEntity");
+    navigate('/referral_partner/addEntity');
   };
 
   const actions = [
@@ -146,11 +147,7 @@ const Referrals = () => {
 
   return (
     <>
-      <ReferralHeader
-        title="My Referrals"
-        onHandleClick={handleAddEntity}
-        showButton={true}
-      />
+      <ReferralHeader title="My Referrals" onHandleClick={handleAddEntity} showButton={true} />
       <div className="p-2 md:p-6 w-full h-full space-y-6 overflow-x-auto text-nowrap">
         <DataTable
           columns={columns}
@@ -166,11 +163,7 @@ const Referrals = () => {
         />
       </div>
       {isSidebarOpen && selectedEntity && (
-        <ReferralDetails
-          entity={selectedEntity}
-          onClose={handleCloseSidebar}
-          onEdit={handleEdit}
-        />
+        <ReferralDetails entity={selectedEntity} onClose={handleCloseSidebar} onEdit={handleEdit} />
       )}
     </>
   );

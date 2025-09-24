@@ -36,7 +36,6 @@ import AdminMasterData from './features/AdminPortal/MasterData/AdminMasterData';
 import ChangeProfilePassword from './pages/ChangeProfilePassword';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-
 import RefHome from './pages/referral_partner/RPHome';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsConditions from './pages/TermsConditions';
@@ -61,6 +60,8 @@ import StartupEmployee from './features/StartUp/EmployeeManagement/StartUpEmploy
 import EmployeeDetails from './features/StartUp/EmployeeManagement/EmployeeDetails.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const router = createBrowserRouter([
   {
@@ -282,5 +283,19 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
+    </>
+  );
 }

@@ -1,7 +1,7 @@
-import * as React from "react";
-import Pagination from "@mui/material/Pagination";
-import Stack from "@mui/material/Stack";
-import { styled } from "@mui/material/styles";
+import * as React from 'react';
+import Pagination from '@mui/material/Pagination';
+import Stack from '@mui/material/Stack';
+import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 
 const CustomPagination = styled(Pagination)(({ theme }) => ({
@@ -31,7 +31,6 @@ export default function TablePagination({
   const safeTotalCount = Math.max(0, Number(totalCount) || 0);
   const totalPages = Math.max(1, Math.ceil(safeTotalCount / safeItemsPerPage));
   const currentPage = Math.min(safePage, totalPages);
-
 
   return (
     <Stack

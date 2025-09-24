@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
@@ -39,16 +39,32 @@ const SpaceTypeManagement = () => {
   }, [entityDetails, navigate]);
 
   useEffect(() => {
-    const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
-    const statusMap = new Map(requiredSpaceTypesData.map((item) => [item.spacetype, item.status]));
+    if (!masterData?.data || !fetchedResData?.data) return;
 
-    const updatedData = masterData?.data?.map((spaceType) => ({
+    const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
+
+    const statusMap = new Map(
+      requiredSpaceTypesData.map((item) => {
+        const spaceTypeId = (typeof item === 'string' && item) || item?.spacetype || item?._id;
+        const status = item?.status ?? 'Pending';
+        return [String(spaceTypeId), status];
+      }),
+    );
+
+    const computed = masterData.data.map((spaceType) => ({
       ...spaceType,
-      selected: !!statusMap.has(spaceType._id),
-      status: statusMap.get(spaceType._id) || 'New',
+      selected: statusMap.has(String(spaceType._id)),
+      status: statusMap.get(String(spaceType._id)) ?? 'New',
     }));
 
-    setUpdatedSpaceTypes(updatedData || []);
+    setUpdatedSpaceTypes((prev) => {
+      if (!prev || prev.length === 0) return computed;
+
+      return computed.map((item) => {
+        const prevItem = prev.find((p) => String(p._id) === String(item._id));
+        return prevItem ? { ...item, selected: !!prevItem.selected } : item;
+      });
+    });
   }, [masterData, fetchedResData]);
 
   const handleClickSpaceType = (spaceType) => {
@@ -66,22 +82,28 @@ const SpaceTypeManagement = () => {
   const handleFinishClick = async () => {
     const spaceTypesToSave = updatedSpaceTypes
       .filter((spaceType) => spaceType.selected)
-      .map((spaceType) => ({
-        spacetype: spaceType._id,
-      }));
+      .map((spaceType) => ({ spacetype: spaceType._id }));
 
     const body = { spacetypes: spaceTypesToSave };
 
     try {
-      await updateEntityDetails({
+      const response = await updateEntityDetails({
         entityID: resId,
         body,
       }).unwrap();
-      toast.success('Your changes have been updated!');
+
+      if (response?.data) {
+        dispatch({
+          type: 'entityData/setEntityDetails',
+          payload: response.data,
+        });
+
+        // toast.success("Space Types have been saved!");
+        navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      }
     } catch (error) {
-      toast.error('Failed to update changes. Please try again later.');
+      toast.error('Failed to save space types. Please try again later.');
     }
-    refetch();
   };
 
   const toggleSpaceType = (spaceType) => {
@@ -95,12 +117,11 @@ const SpaceTypeManagement = () => {
         : item,
     );
     setUpdatedSpaceTypes(updatedData);
-
     // Dispatch based on the new selection state
     if (spaceType.selected) {
-      dispatch(removeSpace(spaceType));
+      dispatch(removeSpace(spaceType._id));
     } else {
-      dispatch(addSpace(spaceType));
+      dispatch(addSpace({ spacetype: spaceType._id }));
     }
   };
 
@@ -134,9 +155,9 @@ const SpaceTypeManagement = () => {
         <div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {updatedSpaceTypes &&
-              updatedSpaceTypes.map((spaceType) => (
+              updatedSpaceTypes.map((spaceType, index) => (
                 <AmenityAndSpaceCard
-                  key={spaceType.title}
+                  key={spaceType._id || `${spaceType.title}-${index}`}
                   isAmenitiesOrSpace="spaceTypes"
                   img={spaceType.logo}
                   title={spaceType.title}
@@ -154,7 +175,6 @@ const SpaceTypeManagement = () => {
           />
           <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
         </div>
-        <ToastContainer />
       </div>
     </>
   );

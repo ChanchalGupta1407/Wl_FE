@@ -65,7 +65,10 @@ const Profile = () => {
       dispatch(addAmenities(data.amenities));
 
       const savedAvailability = fetchedResData.data.weeklyAvailability || {};
-      const mergedAvailability = { ...defaultWeeklyAvailability, ...savedAvailability };
+      const mergedAvailability = {
+        ...defaultWeeklyAvailability,
+        ...savedAvailability,
+      };
       setWeeklyAvailability(mergedAvailability);
       // Process highlights with consistent structure
       const unifiedHighlights = (data.keyHighlights || []).map((highlight) => ({
@@ -274,6 +277,16 @@ const Profile = () => {
 
     if (!entityData) {
       toast.error('Entity data not available');
+      return;
+    }
+
+    const contactPattern = /^\d{10}$/;
+    if (!contactPattern.test(entityData.contact_no)) {
+      setEntityData((prevData) => ({
+        ...prevData,
+        contactError: 'Please enter a valid mobile number',
+      }));
+      toast.error('Invalid contact number. Please enter 10 digits.');
       return;
     }
 

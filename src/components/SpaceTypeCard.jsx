@@ -1,7 +1,13 @@
 import React from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { CircularProgress } from '@mui/material';
-import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+
+// List of all FontAwesome icon names
+const allFontAwesomeIcons = Object.keys(fas)
+  .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+  .map((key) => fas[key].iconName);
 
 const SpaceTypeCard = ({
   title,
@@ -20,7 +26,19 @@ const SpaceTypeCard = ({
     }
   };
 
-  const DynamicIcon = icon ? TablerIcons[icon] : null;
+  // Find FontAwesome icon definition if available
+  let faIconDef = null;
+  if (icon && allFontAwesomeIcons.includes(icon)) {
+    const iconKey = Object.keys(fas).find(
+      (key) =>
+        fas[key] &&
+        typeof fas[key] === 'object' &&
+        fas[key].iconName === icon
+    );
+    if (iconKey) {
+      faIconDef = fas[iconKey];
+    }
+  }
 
   return (
     <div className="group transition-all duration-300 cursor-pointer border-2 rounded-lg hover:shadow-md border-gray-200">
@@ -30,10 +48,10 @@ const SpaceTypeCard = ({
             <div className="p-3 rounded-lg transition-colors duration-300 bg-primary text-white">
               {imageUrl && uploaded ? (
                 <img src={imageUrl} className="h-6 w-6" alt={title} />
-              ) : DynamicIcon ? (
-                <DynamicIcon className="h-6 w-6" />
+              ) : faIconDef ? (
+                <FontAwesomeIcon icon={faIconDef} className="h-6 w-6" />
               ) : (
-                <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" /> // Fallback
+                <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
               )}
             </div>
             <div className="space-y-1">

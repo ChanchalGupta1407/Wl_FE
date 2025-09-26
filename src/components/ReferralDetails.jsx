@@ -4,7 +4,8 @@ import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { FaEdit } from 'react-icons/fa';
 import { GiCancel } from 'react-icons/gi';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
-import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -99,6 +100,11 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   const handleEditClick = () => {
     seteditDisable((prev) => !prev);
   };
+
+  // List of all FontAwesome icon names
+  const allFontAwesomeIcons = Object.keys(fas)
+    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+    .map((key) => fas[key].iconName);
 
   return (
     <div className="fixed inset-0 z-50 flex  items-center justify-end">
@@ -257,7 +263,19 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Amenities:</label>
                 <div className="space-y-2">
                   {amenities.map((amenity) => {
-                    const IconComponent = TablerIcons[amenity.icon];
+                    // Find FontAwesome icon definition if available
+                    let faIconDef = null;
+                    if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
+                      const iconKey = Object.keys(fas).find(
+                        (key) =>
+                          fas[key] &&
+                          typeof fas[key] === 'object' &&
+                          fas[key].iconName === amenity.icon
+                      );
+                      if (iconKey) {
+                        faIconDef = fas[iconKey];
+                      }
+                    }
                     return (
                       <div key={amenity._id} className="flex items-center">
                         <input
@@ -267,7 +285,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('amenities', amenity._id)}
                           className="mr-2 accent-teal-600 "
                         />
-                        {IconComponent && <IconComponent size={20} className="mr-1" />}
+                        {faIconDef && <FontAwesomeIcon icon={faIconDef} size="lg" className="mr-1" />}
                         <span className="text-sm lg:text-base">{amenity.title}</span>
                       </div>
                     );
@@ -279,7 +297,19 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Space Types:</label>
                 <div className="space-y-2">
                   {spaceTypes.map((spacetype) => {
-                    const IconComponent = TablerIcons[spacetype.icon];
+                    // Find FontAwesome icon definition if available
+                    let faIconDef = null;
+                    if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
+                      const iconKey = Object.keys(fas).find(
+                        (key) =>
+                          fas[key] &&
+                          typeof fas[key] === 'object' &&
+                          fas[key].iconName === spacetype.icon
+                      );
+                      if (iconKey) {
+                        faIconDef = fas[iconKey];
+                      }
+                    }
                     return (
                       <div key={spacetype._id} className="flex items-center">
                         <input
@@ -289,7 +319,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('spacetypes', spacetype._id)}
                           className="mr-2 accent-teal-600"
                         />
-                        {IconComponent && <IconComponent size={20} className="mr-1" />}
+                        {faIconDef && <FontAwesomeIcon icon={faIconDef} size="lg" className="mr-1" />}
                         <span className="text-sm lg:text-base">{spacetype.title}</span>
                       </div>
                     );

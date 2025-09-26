@@ -14,7 +14,6 @@ import {
 } from '@services/entityManagerApi';
 import { addAmenity, removeAmenity } from '@/store/slices/entityDataSlice';
 import toastService from '../../../utils/toastService';
-import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useVerifyEmailMutation } from '@/services/authApi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import AuthLayout from '../components/AuthLayout'; // Assuming you have a layout
+import toastService from '../utils/toastService';
 
 const EmailVerificationPage = () => {
   const { token } = useParams();
@@ -18,7 +17,7 @@ const EmailVerificationPage = () => {
         .then((response) => {
           if (response.success) {
             setVerificationStatus('Email verified successfully! You can now log in.');
-            toast.success('Email verified successfully! Redirecting to login...');
+            toastService.success('Email verified successfully! Redirecting to login...');
             setTimeout(() => {
               navigate('/signin');
             }, 3000);
@@ -27,7 +26,7 @@ const EmailVerificationPage = () => {
             setVerificationStatus(
               response.message || 'Email verification failed. Please try again or contact support.',
             );
-            toast.error(response.message || 'Email verification failed.');
+            toastService.error(response.message || 'Email verification failed.');
           }
         })
         .catch((err) => {
@@ -39,11 +38,11 @@ const EmailVerificationPage = () => {
             message = err.message;
           }
           setVerificationStatus(message);
-          toast.error(message);
+          toastService.error(message);
         });
     } else {
       setVerificationStatus('Invalid verification link. No token provided.');
-      toast.error('Invalid verification link.');
+      toastService.error('Invalid verification link.');
     }
   }, [token, verifyEmail, navigate]);
 
@@ -60,7 +59,6 @@ const EmailVerificationPage = () => {
           </Link>
         )}
       </div>
-      <ToastContainer />
     </AuthLayout>
   );
 };

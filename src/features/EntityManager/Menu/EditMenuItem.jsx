@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from '../../../axiosConfig';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 
 function EditMenuItem({ onEditComplete }) {
   const [product, setProduct] = useState({
@@ -32,7 +32,7 @@ function EditMenuItem({ onEditComplete }) {
     e.preventDefault();
     try {
       await axios.put(`entity/editMenuItem/${id}`, product);
-      toast.success('Product edited successfully');
+      toastService.success('Product edited successfully');
       if (onEditComplete) onEditComplete();
     } catch (err) {
       console.error('Error editing the product:', err);

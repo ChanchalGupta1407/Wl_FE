@@ -2,10 +2,8 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useLogoutMutation } from '@/services/authApi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { resetState as authResetState } from '@/services/EntityManager/auth/authSlice';
-
+import toastService from '../utils/toastService';
 const Logout = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -15,11 +13,11 @@ const Logout = () => {
     const performLogout = async () => {
       try {
         await logout().unwrap();
-        toast.success('Logout successful!');
+        toastService.success('Logout successful!');
         dispatch(authResetState());
         navigate('/signin'); // Redirect on success
       } catch (err) {
-        toast.error('Logout failed');
+        toastService.error('Logout failed');
       }
     };
 
@@ -29,7 +27,7 @@ const Logout = () => {
   useEffect(() => {
     if (error) {
       const errorMessage = error?.data?.message || 'Logout failed';
-      toast.error(errorMessage);
+      toastService.error(errorMessage);
     }
   }, [error]);
 
@@ -43,7 +41,6 @@ const Logout = () => {
         <h2 className="text-3xl font-bold text-center mb-4">Logging out...</h2>
         {isLoading && <div className="loader">Loading...</div>}
       </div>
-      <ToastContainer />
     </div>
   );
 };

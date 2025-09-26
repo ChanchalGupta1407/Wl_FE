@@ -5,13 +5,15 @@ import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
 import { Button } from '@mui/material';
-import { useGetEntityDetailsQuery } from '../services/EntityManager/Entity/apiEntity';
-import { useGetAmenityMasterDataQuery } from '../services/EntityManager/amenity/apiAmenity';
-import { useGetSpaceMasterDataQuery } from '../services/EntityManager/spaceTypes/apiSpaceTypes';
-import { useGetVerifiedMutation } from '../services/Audit/apiAudit';
-import { useUploadDocumentMutation } from '../services/EntityManager/Audit/apiDoucumentUpload';
-import { toast, ToastContainer } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useGetAmenityMasterDataQuery,
+  useGetEntityDetailsQuery,
+  useGetSpaceMasterDataQuery,
+  useUploadDocumentMutation,
+} from '../services/entityManagerApi';
+import { useGetVerifiedMutation } from '../services/adminApi';
+import toastService from '../utils/toastService';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -56,7 +58,7 @@ const Audit = () => {
   useEffect(() => {
     if (location.state?.fromSave) {
       refetch();
-      toast.info(
+      toastService.info(
         'Please provide the supporting document for audit process for your amenities and space types.',
       );
 
@@ -236,10 +238,10 @@ const Audit = () => {
     const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
 
     if (!validImageTypes.includes(file.type)) {
-      toast.error('Please upload only JPEG, JPG, or PNG images');
+      toastService.error('Please upload only JPEG, JPG, or PNG images');
       return;
     }
-    const toastId = toast.loading('Uploading amenity image...');
+    const toastId = toastService.loading('Uploading amenity image...');
 
     try {
       const response = await handleDocumentUpload(file, amenityId, 'amenity');
@@ -259,7 +261,7 @@ const Audit = () => {
         ),
       );
 
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Amenity image uploaded successfully!',
         type: 'success',
         isLoading: false,
@@ -267,7 +269,7 @@ const Audit = () => {
       });
     } catch (err) {
       console.error('Amenity upload error:', err);
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Failed to upload amenity image. Please try again.',
         type: 'error',
         isLoading: false,
@@ -282,10 +284,10 @@ const Audit = () => {
     const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
 
     if (!validImageTypes.includes(file.type)) {
-      toast.error('Please upload only JPEG, JPG, or PNG images');
+      toastService.error('Please upload only JPEG, JPG, or PNG images');
       return;
     }
-    const toastId = toast.loading('Uploading space type image...');
+    const toastId = toastService.loading('Uploading space type image...');
 
     try {
       const response = await handleDocumentUpload(file, spaceTypeId, 'spaceType');
@@ -305,7 +307,7 @@ const Audit = () => {
         ),
       );
 
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Space type image uploaded successfully!',
         type: 'success',
         isLoading: false,
@@ -313,7 +315,7 @@ const Audit = () => {
       });
     } catch (err) {
       console.error('Space Type upload error:', err);
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Failed to upload space type image. Please try again.',
         type: 'error',
         isLoading: false,
@@ -334,19 +336,19 @@ const Audit = () => {
     ];
 
     if (![...validImageTypes, ...validDocumentTypes].includes(file.type)) {
-      toast.error(
+      toastService.error(
         'Invalid file format. Please upload JPEG, JPG, PNG images or PDF/DOC/DOCX documents',
       );
       return;
     }
-    const toastId = toast.loading('Uploading GST certificate...');
+    const toastId = toastService.loading('Uploading GST certificate...');
 
     try {
       const response = await handleDocumentUpload(file, resId, 'gst', 'gst_certificate');
       setUploadedGST(true);
       setGstFileName(response.fileName || file.name);
       setUploadedGstUrl(response.fileUrl);
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'GST certificate uploaded successfully!',
         type: 'success',
         isLoading: false,
@@ -354,7 +356,7 @@ const Audit = () => {
       });
     } catch (err) {
       console.error('GST upload error:', err);
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Failed to upload GST certificate. Please try again.',
         type: 'error',
         isLoading: false,
@@ -390,40 +392,40 @@ const Audit = () => {
     const requestBody = createRequestBody();
 
     if (!requestBody.gst_details.gst_number.trim()) {
-      toast.error('Please enter GST number.');
+      toastService.error('Please enter GST number.');
       return;
     }
 
     const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
     if (!gstRegex.test(requestBody.gst_details.gst_number)) {
-      toast.error('Invalid GST number format.');
+      toastService.error('Invalid GST number format.');
       return;
     }
 
     if (!requestBody.gst_details.gst_certificate) {
-      toast.error('Please upload GST certificate.');
+      toastService.error('Please upload GST certificate.');
       return;
     }
 
     const missingAmenity = requestBody.amenity_details.find((a) => !a.image_url);
     if (missingAmenity) {
-      toast.error(`Please upload an image for amenity: ${missingAmenity.name}`);
+      toastService.error(`Please upload an image for amenity: ${missingAmenity.name}`);
       return;
     }
 
     const missingSpaceType = requestBody.space_details.find((s) => !s.image_url);
     if (missingSpaceType) {
-      toast.error(`Please upload an image for space type: ${missingSpaceType.name}`);
+      toastService.error(`Please upload an image for space type: ${missingSpaceType.name}`);
       return;
     }
 
     try {
       const response = await getVerified(requestBody).unwrap();
       setVerificationResponse(response);
-      toast.success('Verification request submitted successfully!');
+      toastService.success('Verification request submitted successfully!');
     } catch (error) {
       console.error('Verification error:', error);
-      toast.error('Failed to submit verification request. Please try again.');
+      toastService.error('Failed to submit verification request. Please try again.');
     }
   };
 
@@ -543,7 +545,6 @@ const Audit = () => {
           </Button>
         </div>
       </div>
-      <ToastContainer />
     </>
   );
 };

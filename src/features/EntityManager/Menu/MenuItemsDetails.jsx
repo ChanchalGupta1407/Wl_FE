@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from '../../../axiosConfig';
-import { toast } from 'react-toastify';
 import { FaBackward } from 'react-icons/fa';
 import EditMenuItem from './EditMenuItem';
+import toastService from '../../../utils/toastService';
 
 function MenuItemsDetails() {
   const navigate = useNavigate();
@@ -27,11 +27,11 @@ function MenuItemsDetails() {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
         await axios.delete(`entity/deleteMenuItem/${productId}`);
-        toast.success('Item deleted successfully');
+        toastService.success('Item deleted successfully');
         navigate(-1);
       } catch (err) {
         console.error(err);
-        toast.error('Failed to delete item');
+        toastService.error('Failed to delete item');
       }
     }
   };

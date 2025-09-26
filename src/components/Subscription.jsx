@@ -21,20 +21,11 @@ export default function Subscription() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [hoveredPlan, setHoveredPlan] = useState(null);
-
-  const {
-    data: subscriptionDetails,
-    isLoading: isSubscriptionLoading,
-    error: subscriptionError,
-  } = useGetSubscriptionDetailsQuery();
-  const {
-    data: plansData,
-    isLoading: isPlansLoading,
-    error: plansError,
-  } = useGetSubscriptionPlansQuery();
-
-  const currentSubscription = subscriptionDetails?.body || null;
-  const plans = plansData?.body || [];
+  const [currentSubscription, setCurrentSubscription] = useState({
+    planId: 'economic',
+    expiryDate: '2026-12-15',
+    isActive: true,
+  });
 
   // Features with enhanced descriptions
   const features = [
@@ -72,15 +63,70 @@ export default function Subscription() {
     },
   ];
 
+  // Enhanced plans with more details
+  const plans = [
+    {
+      id: 'standard',
+      name: 'Standard',
+      price: '₹1,050',
+      originalPrice: '₹1,200',
+      period: '/month',
+      desc: 'Perfect for getting started',
+      recommended: false,
+      popular: false,
+      color: 'from-green-300 to-green-400',
+      savings: 'Save ₹150',
+      features: ['Basic Analytics', 'Email Support', '5 Team Members', 'GST Invoicing'],
+    },
+    {
+      id: 'economic',
+      name: 'Economic',
+      price: '₹1,450',
+      originalPrice: '₹1,900',
+      period: '/month',
+      desc: 'Most popular for growing businesses',
+      recommended: true,
+      popular: true,
+      color: 'from-emerald-500 to-teal-600',
+      savings: 'Save ₹450',
+      badge: 'BEST VALUE',
+      features: ['Advanced Analytics', 'Priority Support', 'GST Invoicing'],
+    },
+    {
+      id: 'advance',
+      name: 'Advance',
+      price: '₹1,850',
+      originalPrice: '₹2,300',
+      period: '/month',
+      desc: 'Enterprise-grade tools for scaling',
+      recommended: false,
+      popular: false,
+      color: 'from-green-700 to-green-800',
+      savings: 'Save ₹450',
+      features: [
+        'Full Analytics Suite',
+        'Dedicated Manager',
+        'In App Promotion',
+        'Digital Marketing',
+        'GST Invoicing',
+      ],
+    },
+  ];
+
+  const resetModal = () => {
+    setShowUpgradeModal(false);
+    setCurrentStep(1);
+    setSelectedPlan(null);
+    setIsProcessing(false);
+  };
+
   // Get current plan details
   const getCurrentPlan = () => {
-    if (!currentSubscription || !plans.length) return null;
-    return plans.find((plan) => plan.id === currentSubscription.planId);
+    return plans.find((plan) => plan.id === currentSubscription.planId) || plans[1];
   };
 
   // Check if expiry is near (within 7 days)
   const isExpiryNear = () => {
-    if (!currentSubscription || !currentSubscription.expiryDate) return false;
     const expiryDate = new Date(currentSubscription.expiryDate);
     const today = new Date();
     const diffTime = expiryDate - today;
@@ -90,29 +136,12 @@ export default function Subscription() {
 
   // Get days until expiry
   const getDaysUntilExpiry = () => {
-    if (!currentSubscription || !currentSubscription.expiryDate) return 0;
     const expiryDate = new Date(currentSubscription.expiryDate);
     const today = new Date();
     const diffTime = expiryDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
-
-  if (isSubscriptionLoading || isPlansLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">Loading subscriptions...</div>
-    );
-  }
-
-  if (subscriptionError || plansError) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-red-500">
-        Error loading subscription data.
-      </div>
-    );
-  }
-
-  const currentPlan = getCurrentPlan();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
@@ -131,7 +160,7 @@ export default function Subscription() {
       </div>
 
       {/* Current Subscription Card */}
-      {currentSubscription && currentPlan && currentSubscription.isActive && (
+      {currentSubscription.isActive && (
         <div className="max-w-4xl mx-auto mb-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
             Your Current Subscription
@@ -148,7 +177,7 @@ export default function Subscription() {
               {/* Active Badge */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <div
-                  className={`bg-gradient-to-r ${currentPlan.color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
+                  className={`bg-gradient-to-r ${getCurrentPlan().color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
                 >
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                   ACTIVE PLAN
@@ -158,13 +187,15 @@ export default function Subscription() {
               <div className="grid md:grid-cols-2 gap-8 mt-4">
                 {/* Plan Details */}
                 <div>
-                  <h3 className="text-3xl font-bold text-gray-900 mb-2">{currentPlan.name}</h3>
-                  <p className="text-gray-600 mb-4">{currentPlan.desc}</p>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">{getCurrentPlan().name}</h3>
+                  <p className="text-gray-600 mb-4">{getCurrentPlan().desc}</p>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
-                    <span className="text-4xl font-bold text-gray-900">{currentPlan.price}</span>
-                    <span className="text-gray-600">{currentPlan.period}</span>
+                    <span className="text-4xl font-bold text-gray-900">
+                      {getCurrentPlan().price}
+                    </span>
+                    <span className="text-gray-600">{getCurrentPlan().period}</span>
                   </div>
 
                   {/* Expiry Info */}
@@ -201,7 +232,7 @@ export default function Subscription() {
                     {/* Renew Button */}
                     <button
                       onClick={() => {
-                        setSelectedPlan(currentPlan);
+                        setSelectedPlan(getCurrentPlan());
                         setShowUpgradeModal(true);
                       }}
                       className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
@@ -217,7 +248,9 @@ export default function Subscription() {
                     <div className="space-y-2">
                       {plans
                         .filter((plan) => {
-                          const currentIndex = plans.findIndex((p) => p.id === currentPlan.id);
+                          const currentIndex = plans.findIndex(
+                            (p) => p.id === currentSubscription.planId,
+                          );
                           const planIndex = plans.findIndex((p) => p.id === plan.id);
                           return planIndex > currentIndex;
                         })
@@ -239,19 +272,21 @@ export default function Subscription() {
                     <div className="mt-6">
                       <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
-                        {currentPlan.features.slice(0, 3).map((feature, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <div
-                              className={`w-4 h-4 rounded-full bg-gradient-to-r ${currentPlan.color} flex items-center justify-center`}
-                            >
-                              <Check className="w-2.5 h-2.5 text-white" />
+                        {getCurrentPlan()
+                          .features.slice(0, 3)
+                          .map((feature, idx) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <div
+                                className={`w-4 h-4 rounded-full bg-gradient-to-r ${getCurrentPlan().color} flex items-center justify-center`}
+                              >
+                                <Check className="w-2.5 h-2.5 text-white" />
+                              </div>
+                              <span className="text-sm text-gray-700">{feature}</span>
                             </div>
-                            <span className="text-sm text-gray-700">{feature}</span>
-                          </div>
-                        ))}
-                        {currentPlan.features.length > 3 && (
+                          ))}
+                        {getCurrentPlan().features.length > 3 && (
                           <div className="text-xs text-gray-500 ml-6">
-                            +{currentPlan.features.length - 3} more features
+                            +{getCurrentPlan().features.length - 3} more features
                           </div>
                         )}
                       </div>

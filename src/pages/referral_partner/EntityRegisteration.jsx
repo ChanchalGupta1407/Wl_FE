@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
-
 import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
 import { useAddEntityMutation } from '../../services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+import toastService from '../../utils/toastService';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -73,7 +71,7 @@ const EntityRegistration = () => {
           }));
         } else {
           console.error('File upload failed');
-          toast.error('Failed to upload image. Please try again.');
+          toastService.error('Failed to upload image. Please try again.');
         }
 
         if (fileInputRef.current) {
@@ -81,7 +79,7 @@ const EntityRegistration = () => {
         }
       } catch (error) {
         console.error('Error uploading image:', error);
-        toast.error(error?.data?.message || 'Error uploading image. Please try again.');
+        toastService.error(error?.data?.message || 'Error uploading image. Please try again.');
       }
     }
   };
@@ -116,7 +114,7 @@ const EntityRegistration = () => {
       return;
     }
 
-    const toastId = toast.loading('Registering entity...');
+    const toastId = toastService.loading('Registering entity...');
     try {
       const response = await addEntity(formReqBody);
 
@@ -125,7 +123,7 @@ const EntityRegistration = () => {
           response.error.status === 400 &&
           response.error.data?.message?.includes('already exists')
         ) {
-          toast.update(toastId, {
+          toastService.update(toastId, {
             render: 'This email is already registered. Please use a different email.',
             type: 'error',
             isLoading: false,
@@ -135,7 +133,7 @@ const EntityRegistration = () => {
           return;
         }
         const errorMessage = response.error.data?.message || 'Failed to add entity';
-        toast.update(toastId, {
+        toastService.update(toastId, {
           render: errorMessage,
           type: 'error',
           isLoading: false,
@@ -144,7 +142,7 @@ const EntityRegistration = () => {
         });
         return;
       }
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'Entity successfully registered!',
         type: 'success',
         isLoading: false,
@@ -166,7 +164,7 @@ const EntityRegistration = () => {
       });
     } catch (error) {
       console.error('Error submitting form:', error);
-      toast.update(toastId, {
+      toastService.update(toastId, {
         render: 'An unexpected error occurred. Please try again.',
         type: 'error',
         isLoading: false,

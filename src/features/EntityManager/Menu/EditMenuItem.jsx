@@ -1,28 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import axios from '../../../axiosConfig';
+import { useParams } from 'react-router-dom';
 import toastService from '../../../utils/toastService';
+import { useGetMenuItemByIdQuery, useEditMenuItemMutation } from '@services/entityManagerApi'; // Import RTK Query hooks
 
 function EditMenuItem({ onEditComplete }) {
+  const { id } = useParams();
+  const { data: fetchedProduct, isLoading, error } = useGetMenuItemByIdQuery(id); // Use RTK Query hook
+  const [editMenuItem] = useEditMenuItemMutation(); // Initialize the mutation hook
+
   const [product, setProduct] = useState({
     imageUrl: '',
     itemTitle: '',
     price: '',
   });
-  const { id } = useParams();
-
-  const getSingleProduct = async () => {
-    try {
-      const response = await axios.get(`entity/getmenuItemById/${id}`);
-      setProduct(response.data.data);
-    } catch (error) {
-      console.error('Error fetching the product:', error);
-    }
-  };
 
   useEffect(() => {
-    getSingleProduct();
-  }, [id]);
+    if (fetchedProduct) {
+      setProduct(fetchedProduct);
+    }
+    if (error) {
+      console.error('Error fetching the product:', error);
+      toast.error('Failed to fetch product details for editing');
+    }
+  }, [fetchedProduct, error]);
 
   const handleChange = (e) => {
     setProduct({ ...product, [e.target.name]: e.target.value });
@@ -31,13 +31,17 @@ function EditMenuItem({ onEditComplete }) {
   const handleEdit = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`entity/editMenuItem/${id}`, product);
+      await editMenuItem({ id, ...product }).unwrap(); // Call the mutation
       toastService.success('Product edited successfully');
       if (onEditComplete) onEditComplete();
     } catch (err) {
       console.error('Error editing the product:', err);
+      toast.error('Failed to edit product');
     }
   };
+
+  if (isLoading) return <div>Loading product for edit...</div>;
+  if (error) return <div>Error loading product for edit.</div>;
 
   return (
     <div className="bg-white p-10  rounded-lg shadow-2xl w-1/2">

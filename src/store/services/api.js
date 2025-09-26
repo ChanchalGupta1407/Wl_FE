@@ -1,11 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQueryWithAuth } from '@/utils/baseQueryWithAuth';
 
-// Create a single, unified API slice
-/**
- * Base RTK Query API slice for the application.
- * Defines the base URL, common tag types, and provides a foundation for other API services.
- */
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithAuth,
@@ -26,7 +21,8 @@ export const api = createApi({
     'ResProfile',
     'User',
     'referralTables',
-  ], // Merged tag types
+    'MenuItem',
+  ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
       query: (fileData) => ({

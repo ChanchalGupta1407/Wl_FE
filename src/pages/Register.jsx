@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useRegisterMutation } from '@/services/authApi';
+import { useRegisterMutation } from '@/store/services/authApi';
 import { RiHomeSmileLine } from 'react-icons/ri';
-import { addRole } from '@/services/EntityManager/Entity/entitySlice';
+import { addRole } from '@/store/slices/entityDataSlice';
 import { motion } from 'framer-motion';
 import {
   registerPending,
   registerFulfilled,
   registerRejected,
   resetState as authResetState,
-  loadAuthFromStorage,
-} from '@/services/EntityManager/auth/authSlice';
+} from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import { PiAddressBook } from 'react-icons/pi';
 import { RiLockPasswordLine } from 'react-icons/ri';
@@ -41,7 +40,13 @@ const Register = () => {
     email: '',
     password: '',
     entity_name: '',
-    address: '',
+    address: {
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: 'India',
+    },
     opening_time: '',
     closing_time: '',
     status: 'Closed',
@@ -96,6 +101,16 @@ const Register = () => {
 
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  const handleAddressChange = (e) => {
+    setFormData({
+      ...formData,
+      address: {
+        ...formData.address,
+        [e.target.name]: e.target.value,
+      },
+    });
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
 
@@ -109,7 +124,7 @@ const Register = () => {
       email: formData.email,
       password: formData.password,
       entity_name: formData.entity_name,
-      address: formData.address,
+      address: formData.address, // Now sending the structured address object
       status: formData.status,
       role: formData.role,
       contact_no: formData.contact_no,
@@ -372,19 +387,84 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="address" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> Address
-                </label>
-                <input
-                  type="text"
-                  placeholder="Address"
-                  name="address"
-                  value={formData.address}
-                  onChange={onChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  required
-                  autoComplete="off"
-                />
+                <h3 className="text-lg font-bold text-gray-700 mb-2">Address Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="street" className="flex items-center gap-1 text-m font-bold">
+                      <PiAddressBook /> Street
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Street"
+                      name="street"
+                      value={formData.address.street}
+                      onChange={handleAddressChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="city" className="flex items-center gap-1 text-m font-bold">
+                      <PiAddressBook /> City
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="City"
+                      name="city"
+                      value={formData.address.city}
+                      onChange={handleAddressChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
+                      <PiAddressBook /> State
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="State"
+                      name="state"
+                      value={formData.address.state}
+                      onChange={handleAddressChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="pincode" className="flex items-center gap-1 text-m font-bold">
+                      <PiAddressBook /> Pincode
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Pincode"
+                      name="pincode"
+                      value={formData.address.pincode}
+                      onChange={handleAddressChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="country" className="flex items-center gap-1 text-m font-bold">
+                      <PiAddressBook /> Country
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Country"
+                      name="country"
+                      value={formData.address.country}
+                      onChange={handleAddressChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                </div>
               </div>
             </>
           )}

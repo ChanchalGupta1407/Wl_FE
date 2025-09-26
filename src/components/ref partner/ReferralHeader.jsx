@@ -1,14 +1,16 @@
 import { Divider, IconButton } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import React, { useEffect, useState } from 'react';
-import { useGetCurrentUserDetailsQuery } from '../../services/userApi';
+import { useGetCurrentUserDetailsQuery } from '@services/userApi';
 import CurrentUserProfile from '../../pages/CurrentUserProfile';
 import { FaPlus } from 'react-icons/fa6';
 import { RiLockPasswordLine } from 'react-icons/ri';
 import { FaRegUser } from 'react-icons/fa';
-import useHandleLogout from '../../hooks/useHandleLogout';
+import { useDispatch } from 'react-redux';
 import { LuLogOut } from 'react-icons/lu';
 import ConfirmationModal from '../ConfirmationModal';
+import { useNavigate } from 'react-router-dom'; // Add useNavigate
+import useHandleLogout from '../../hooks/useHandleLogout';
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -24,7 +26,9 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
+  const navigate = useNavigate(); // Add useNavigate
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -95,7 +99,9 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={handleLogout}
+        onConfirm={async () => {
+          handleLogout();
+        }}
       />
     </>
   );

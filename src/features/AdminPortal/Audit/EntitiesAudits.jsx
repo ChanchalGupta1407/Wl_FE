@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
-import { useEntityGetAuditsQuery } from '../../../services/adminApi';
+import { useEntityGetAuditsQuery } from '@services/adminApi';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 
@@ -23,8 +23,8 @@ function EntityAudits() {
     audit_status: status,
   });
 
-  const entityAuditData = entityData?.data || [];
-  const totalCount = entityData?.pagination?.total || 0;
+  const entityAuditData = entityData?.data?.data || [];
+  const totalCount = entityData?.data?.totalEntities || 0;
 
   const navigate = useNavigate();
 

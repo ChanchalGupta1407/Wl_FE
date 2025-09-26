@@ -1,93 +1,128 @@
 import { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
-import FilterComponent from '../../../components/FilterComponent';
-import TablePagination from '../../../components/Pagination';
-import { IconButton } from '@mui/material';
-import { LuEye } from 'react-icons/lu';
-import { Link } from 'react-router-dom';
-import { adminReservation } from '../../../../public/dummydata';
+import {
+  useGetAllBookingsQuery,
+  useUpdateBookingStatusMutation,
+  useDeleteBookingMutation,
+} from '@services/adminApi';
+import DataTable from '../../../components/DataTable';
+import Loading from '../../../components/Loading';
 
-const AdminReservations = ({ filters, onApplyFilters }) => {
+const AdminReservations = () => {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
+  const [userId, setUserId] = useState(null);
+  const [entityId, setEntityId] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
 
-  // Columns definition
+  const { data: bookingsData, isLoading } = useGetAllBookingsQuery({
+    page,
+    limit: itemsPerPage,
+    userId,
+    entityId,
+    status,
+    startDate,
+    endDate,
+  });
+
+  const [updateBookingStatus] = useUpdateBookingStatusMutation();
+  const [deleteBooking] = useDeleteBookingMutation();
+
+  const handleUpdateStatus = async (bookingId, currentStatus) => {
+    const newStatus = prompt(
+      'Enter new status (Pending, Confirmed, Cancelled, Completed):',
+      currentStatus,
+    );
+    if (newStatus && ['Pending', 'Confirmed', 'Cancelled', 'Completed'].includes(newStatus)) {
+      await updateBookingStatus({ bookingId, status: newStatus });
+    }
+  };
+
+  const handleDeleteBooking = async (bookingId) => {
+    if (window.confirm('Are you sure you want to delete this booking?')) {
+      await deleteBooking(bookingId);
+    }
+  };
+
   const columns = [
-    { label: 'Username', field: 'Username' },
-    { label: 'Booking Date', field: 'BookingDate' },
-    { label: 'Booking Type', field: 'BookingType' },
-    { label: 'Booking Period', field: 'BookingPeriod' },
-    { label: 'Total Seats', field: 'TotalSeats' },
-    { label: 'Booking Status', field: 'BookingStatus' },
+    { label: 'User', field: 'user', render: (user) => user.name },
+    { label: 'Entity', field: 'entity', render: (entity) => entity.name },
+    {
+      label: 'Booking Date',
+      field: 'bookingDate',
+      render: (date) => new Date(date).toLocaleDateString(),
+    },
+    { label: 'Status', field: 'status' },
+    {
+      label: 'Actions',
+      field: 'action',
+      render: (value, row) => (
+        <div>
+          <button onClick={() => handleUpdateStatus(row._id, row.status)}>Update Status</button>
+          <button onClick={() => handleDeleteBooking(row._id)}>Delete</button>
+        </div>
+      ),
+    },
   ];
 
-  // Actions definition
-  const actions = [{ icon: <LuEye className="text-teal-600 hover:text-teal-800" /> }];
+  const statusOptions = [
+    { value: 'Pending', label: 'Pending' },
+    { value: 'Confirmed', label: 'Confirmed' },
+    { value: 'Cancelled', label: 'Cancelled' },
+    { value: 'Completed', label: 'Completed' },
+  ];
 
-  const paginatedData = adminReservation.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  const filters = [
+    {
+      type: 'text',
+      value: userId,
+      onChange: setUserId,
+      placeholder: 'User ID',
+    },
+    {
+      type: 'text',
+      value: entityId,
+      onChange: setEntityId,
+      placeholder: 'Entity ID',
+    },
+    {
+      type: 'select',
+      value: status,
+      onChange: setStatus,
+      placeholder: 'Filter by Status',
+      options: statusOptions,
+    },
+    {
+      type: 'date',
+      value: startDate,
+      onChange: setStartDate,
+      placeholder: 'Start Date',
+    },
+    {
+      type: 'date',
+      value: endDate,
+      onChange: setEndDate,
+      placeholder: 'End Date',
+    },
+  ];
+
+  if (isLoading) return <Loading />;
 
   return (
     <>
-      <AdminPortalHeader title="Admin Bookings " />
+      <AdminPortalHeader title="Admin Bookings" />
       <div className="w-full h-full px-2 py-4 md:p-6">
-        <div className="justify-between items-center pb-3 w-full h-fit">
-          {/* <FilterComponent filters={filters} onApply={onApplyFilters} /> */}
-        </div>
-        <div className="w-full overflow-auto rounded-lg border animate-fade-in">
-          <table className="min-w-full text-left text-sm bg-[#f5f8fc]">
-            <thead className="background text-[#047857] uppercase text-xs border-b text-nowrap text-center ">
-              <tr>
-                {columns.map((col, index) => (
-                  <th key={index} className="py-3 pr-3 md:pr-0 lg:pr-4 xl:pl-6 ">
-                    {col.label}
-                  </th>
-                ))}
-                {actions && actions.length > 0 && <th className="py-3 xl:px-12">Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="bg-white">
-              {paginatedData.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length + 1} className="text-center py-4">
-                    No reservations found.
-                  </td>
-                </tr>
-              ) : (
-                paginatedData.map((row, rowIndex) => (
-                  <tr
-                    key={row.id || rowIndex}
-                    className={`hover:bg-gray-100 transition duration-300 ${
-                      rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
-                    }`}
-                    onClick={() => console.log('Row clicked', row.id)}
-                  >
-                    {columns.map((col, colIndex) => (
-                      <td key={colIndex} className="px-8 xl:py-4 xl:pl-16 text-nowrap">
-                        {row[col.field]}
-                      </td>
-                    ))}
-                    {actions && (
-                      <td className="py-4 md:px-2 xl:pl-16">
-                        {actions.map((action, actionIndex) => (
-                          <Link key={actionIndex} to="/admin/BookingsOverview">
-                            <IconButton>{action.icon}</IconButton>
-                          </Link>
-                        ))}
-                      </td>
-                    )}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="mt-4">
-        <TablePagination
+        <DataTable
+          columns={columns}
+          data={bookingsData?.data || []}
+          keyField="_id"
+          filters={filters}
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={adminReservation.length}
-          onChange={(newPage) => setPage(newPage)}
+          totalCount={bookingsData?.totalBookings || 0}
+          onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
     </>

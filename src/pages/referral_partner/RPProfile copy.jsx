@@ -5,8 +5,8 @@ import SaveAndNextButton from '../../components/SaveAndNextButton';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateCurrentUserDetailsMutation,
-} from '@/services/userApi';
-import { addCurrentUser } from '@/services/Current User/currentUserSlice';
+} from '@/store/services/userApi';
+import { addCurrentUser } from '@/store/slices/currentUserSlice';
 
 const RefProfile = () => {
   const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);

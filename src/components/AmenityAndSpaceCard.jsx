@@ -1,83 +1,28 @@
-// import { useSelector } from "react-redux";
-
-// const AmenityAndSpaceCard = ({
-//   isAmenitiesOrSpace,
-//   img,
-//   title,
-//   handleClickAmenityOrSpace,
-//   selected,
-//   status,
-//   isNew,
-// }) => {
-//   let fetchedAmenitiesOrSpaces = [];
-//   if (isAmenitiesOrSpace === "amenities") {
-//     fetchedAmenitiesOrSpaces = useSelector(
-//       (store) => store.entityData.user.amenities
-//     );
-//   } else if (isAmenitiesOrSpace === "spaces") {
-//     fetchedAmenitiesOrSpaces = useSelector(
-//       (store) => store.entityData.user.spaceTypes
-//     );
-//   }
-
-//   const baseCss =
-//     "p-2 lg:p-4 m-2 lg:m-4 border-4 shadow-lg w-36 h-36 lg:w-48 lg:h-48 items-center hover:cursor-pointer";
-
-//   const statusColors = {
-//     Pending: "border-orange-400  hover:border-orange-500",
-//     Approved: "border-green-400  hover:border-green-500",
-//     New: "border-teal-400  hover:border-teal-500",
-//     Default: "border-gray-300 bg-white hover:border-teal-500",
-//   };
-
-//   const selectedCss =
-//     isNew && selected
-//       ? statusColors.New
-//       : statusColors[status] || statusColors.Default;
-
-//   const cssString = `${baseCss} ${
-//     selected ? selectedCss : statusColors.Default
-//   }`;
-
-//   const handleClick = () => {
-//     handleClickAmenityOrSpace(title);
-//   };
-
-//   return (
-//     <div className={cssString} onClick={handleClick}>
-//       <div className="h-[80%] flex justify-center items-center">
-//         <img src={img} className="h-12 w-12 md:h-auto md:w-auto" />
-//       </div>
-//       <div className="h-[20%] flex justify-center items-center text-md lg:text-xl font-bold">
-//         {title}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default AmenityAndSpaceCard;
-
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import Switch from './Switch';
 import ConfirmModal from './ConfirmModal';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { MdDelete } from 'react-icons/md'; // Import delete icon
+const allFontAwesomeIcons = Object.keys(fas)
+  .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+  .map((key) => fas[key].iconName);
 
 const AmenityAndSpaceCard = ({
+  id,
   isAmenitiesOrSpace,
-  img,
+  icon,
   title,
   handleClickAmenityOrSpace,
   selected,
   status,
   isNew,
+  onDelete,
+  type,
 }) => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [pendingChecked, setPendingChecked] = useState(null);
-  const [tempChecked, setTempChecked] = useState(selected);
-
-  useEffect(() => {
-    setTempChecked(selected);
-  }, [selected]);
 
   let fetchedAmenitiesOrSpaces = [];
   if (isAmenitiesOrSpace === 'amenities') {
@@ -106,7 +51,7 @@ const AmenityAndSpaceCard = ({
     ? 'Are you sure you want to activate this?'
     : 'Are you sure you want to deactivate this?';
 
-  const amenityIcon = <img src={img} className="h-3 w-5 md:h-6 md:w-6" alt={title} />;
+  const DynamicIcon = icon ? allFontAwesomeIcons[icon] : null; // Get the icon component dynamically
 
   const description = isNew ? 'Newly added' : status ? `Status: ${status}` : 'Available option';
 
@@ -128,7 +73,7 @@ const AmenityAndSpaceCard = ({
                   selected ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
                 } transition-colors duration-300`}
               >
-                {amenityIcon}
+                {DynamicIcon && <DynamicIcon className="h-6 w-6" />}
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
@@ -136,9 +81,9 @@ const AmenityAndSpaceCard = ({
               </div>
             </div>
 
-            <div onClick={(e) => e.stopPropagation()}>
+            <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-2">
               <Switch
-                checked={tempChecked}
+                checked={selected}
                 onChange={handleToggle}
                 disabled={showConfirm}
                 size="medium"
@@ -146,6 +91,15 @@ const AmenityAndSpaceCard = ({
                   showConfirm ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               />
+              {onDelete && (
+                <button
+                  onClick={() => onDelete(id, type)}
+                  className="text-red-500 hover:text-red-700 focus:outline-none"
+                  aria-label="Delete"
+                >
+                  <MdDelete className="h-5 w-5" />
+                </button>
+              )}
             </div>
           </div>
         </div>

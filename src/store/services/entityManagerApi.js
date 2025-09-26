@@ -1,4 +1,5 @@
-import { api } from '@/services/api';
+import { api } from '@/store/services/api';
+import { transformResponse, handleApiError } from '@/utils/responseHelpers';
 
 export const entityManagerApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -22,7 +23,7 @@ export const entityManagerApi = api.injectEndpoints({
         }
 
         return {
-          url: '/upload-document',
+          url: '/api/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -30,23 +31,20 @@ export const entityManagerApi = api.injectEndpoints({
       transformResponse: (response) => {
         if (response.success) {
           return {
-            fileUrl: response.fileUrl,
-            imageUrl: response.data?.imageUrl || response.fileUrl,
-            fileName: response.fileName,
-            fileType: response.fileType,
-            fileSize: response.fileSize,
+            ...response.data,
+            fileUrl: response.data?.fileUrl,
+            imageUrl: response.data?.imageUrl || response.data?.fileUrl,
+            fileName: response.data?.fileName,
+            fileType: response.data?.fileType,
+            fileSize: response.data?.fileSize,
             entityType: response.data?.entityType,
             documentType: response.data?.documentType,
-            ...response.data,
           };
         }
         throw new Error(response.message || 'Upload failed');
       },
       transformErrorResponse: (response) => {
-        return {
-          status: response.status,
-          message: response.data?.message || 'Upload failed',
-        };
+        return handleApiError(response, 'Failed to upload document');
       },
       invalidatesTags: (result, error, { entityType }) => {
         const tags = ['UploadDoc'];
@@ -62,7 +60,7 @@ export const entityManagerApi = api.injectEndpoints({
         formData.append('file', file);
         formData.append('amenityId', amenityId);
         return {
-          url: '/upload-document',
+          url: '/api/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -70,12 +68,15 @@ export const entityManagerApi = api.injectEndpoints({
       transformResponse: (response) => {
         if (response.success) {
           return {
-            fileUrl: response.fileUrl,
-            imageUrl: response.data?.imageUrl || response.fileUrl,
             ...response.data,
+            fileUrl: response.data?.fileUrl,
+            imageUrl: response.data?.imageUrl || response.data?.fileUrl,
           };
         }
-        throw new Error(response.message || 'Upload failed');
+        throw new Error(response.message || 'Failed to upload amenity file');
+      },
+      transformErrorResponse: (response) => {
+        return handleApiError(response, 'Failed to upload amenity file');
       },
       invalidatesTags: ['UploadDoc', 'Amenity'],
     }),
@@ -85,7 +86,7 @@ export const entityManagerApi = api.injectEndpoints({
         formData.append('file', file);
         formData.append('spaceTypeId', spaceTypeId);
         return {
-          url: '/upload-document',
+          url: '/api/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -93,13 +94,16 @@ export const entityManagerApi = api.injectEndpoints({
       transformResponse: (response) => {
         if (response.success) {
           return {
-            fileUrl: response.fileUrl,
-            imageUrl: response.data?.imageUrl || response.fileUrl,
-            fileName: response.fileName,
             ...response.data,
+            fileUrl: response.data?.fileUrl,
+            imageUrl: response.data?.imageUrl || response.data?.fileUrl,
+            fileName: response.data?.fileName,
           };
         }
-        throw new Error(response.message || 'Upload failed');
+        throw new Error(response.message || 'Failed to upload space type file');
+      },
+      transformErrorResponse: (response) => {
+        return handleApiError(response, 'Failed to upload space type file');
       },
       invalidatesTags: ['UploadDoc', 'SpaceType'],
     }),
@@ -110,7 +114,7 @@ export const entityManagerApi = api.injectEndpoints({
         formData.append('id', entityId);
         formData.append('type', 'gst_certificate');
         return {
-          url: '/upload-document',
+          url: '/api/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -118,12 +122,15 @@ export const entityManagerApi = api.injectEndpoints({
       transformResponse: (response) => {
         if (response.success) {
           return {
-            fileUrl: response.fileUrl,
-            fileName: response.fileName,
             ...response.data,
+            fileUrl: response.data?.fileUrl,
+            fileName: response.data?.fileName,
           };
         }
-        throw new Error(response.message || 'Upload failed');
+        throw new Error(response.message || 'Failed to upload GST file');
+      },
+      transformErrorResponse: (response) => {
+        return handleApiError(response, 'Failed to upload GST file');
       },
       invalidatesTags: ['UploadDoc', 'GST'],
     }),
@@ -251,18 +258,60 @@ export const entityManagerApi = api.injectEndpoints({
       query: () => '/entity/tables',
     }),
     getAmenityMasterData: builder.query({
-      query: () => 'amenities',
+      query: () => 'masterdata?type=Amenity',
       providesTags: ['Amenities'],
     }),
     getSelectedAmenities: builder.query({
       query: (id) => `entities/${id}/amenities`,
     }),
     getSpaceMasterData: builder.query({
-      query: () => 'spacetypes',
+      query: () => 'masterdata?type=SpaceType',
       providesTags: ['Spaces'],
     }),
     getSelectedSpaces: builder.query({
       query: (id) => `entities/${id}/spacetypes`,
+    }),
+    // Menu Item Endpoints
+    addMenuItem: builder.mutation({
+      query: (menuItemData) => ({
+        url: '/menu',
+        method: 'POST',
+        body: menuItemData,
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
+    getMenuItems: builder.query({
+      query: () => '/menu',
+      providesTags: ['MenuItem'],
+    }),
+    getMenuItemById: builder.query({
+      query: (id) => `/menu/${id}`,
+      providesTags: (result, error, id) => [
+        {
+          type: 'MenuItem',
+          id,
+        },
+      ],
+    }),
+    deleteMenuItem: builder.mutation({
+      query: (id) => ({
+        url: `/menu/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
+    editMenuItem: builder.mutation({
+      query: ({ id, ...patch }) => ({
+        url: `/menu/${id}`,
+        method: 'PUT',
+        body: patch,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        {
+          type: 'MenuItem',
+          id,
+        },
+      ],
     }),
   }),
 });
@@ -295,4 +344,9 @@ export const {
   useGetSpaceMasterDataQuery,
   useGetSelectedSpacesQuery,
   useGetEntityFeedbackQuery,
+  useAddMenuItemMutation,
+  useGetMenuItemsQuery,
+  useGetMenuItemByIdQuery,
+  useDeleteMenuItemMutation,
+  useEditMenuItemMutation,
 } = entityManagerApi;

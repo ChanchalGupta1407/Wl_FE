@@ -1,16 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
-import { useAddEntityMutation } from '../../services/entityManagerApi';
-import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
+import { useAddEntityMutation } from '@services/entityManagerApi';
+import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import toastService from '../../utils/toastService';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
     name: '',
-    address: '',
+    address: {
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: 'India',
+    },
     images: [],
     opening_time: '',
     closing_time: '',
@@ -36,6 +44,16 @@ const EntityRegistration = () => {
     setFormData({
       ...formData,
       [name]: value,
+    });
+  };
+
+  const handleAddressChange = (e) => {
+    setFormData({
+      ...formData,
+      address: {
+        ...formData.address,
+        [e.target.name]: e.target.value,
+      },
     });
   };
 
@@ -275,19 +293,87 @@ const EntityRegistration = () => {
             </div>
             <div className="col-span-1 sm:col-span-2">
               <label
-                htmlFor="address"
+                htmlFor="street"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
               >
-                Address <span className="text-red-500">*</span>
+                Street <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={(e) => handleChange('address', e.target.value)}
+                id="street"
+                name="street"
+                value={formData.address.street}
+                onChange={handleAddressChange}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                placeholder="Enter address"
+                placeholder="Enter street"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="city"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                City <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="city"
+                name="city"
+                value={formData.address.city}
+                onChange={handleAddressChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter city"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="state"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                State <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="state"
+                name="state"
+                value={formData.address.state}
+                onChange={handleAddressChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter state"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="pincode"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Pincode <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="pincode"
+                name="pincode"
+                value={formData.address.pincode}
+                onChange={handleAddressChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter pincode"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="country"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Country <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="country"
+                name="country"
+                value={formData.address.country}
+                onChange={handleAddressChange}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter country"
               />
             </div>
             {/* <div>
@@ -375,24 +461,28 @@ const EntityRegistration = () => {
                 Amenities
               </label>
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
-                {amenities.map((amenity) => (
-                  <label key={amenity._id} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={amenity._id}
-                      value={amenity.title}
-                      checked={formData.amenities.some((el) => el.amenity === amenity._id)}
-                      onChange={() =>
-                        handleMultiSelectChange('amenities', {
-                          amenity: amenity._id,
-                          title: amenity.title,
-                        })
-                      }
-                      className="mr-2 accent-teal-600"
-                    />
-                    {amenity.title}
-                  </label>
-                ))}
+                {amenities.map((amenity) => {
+                  const IconComponent = TablerIcons[amenity.icon];
+                  return (
+                    <label key={amenity._id} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        id={amenity._id}
+                        value={amenity.title}
+                        checked={formData.amenities.some((el) => el.amenity === amenity._id)}
+                        onChange={() =>
+                          handleMultiSelectChange('amenities', {
+                            amenity: amenity._id,
+                            title: amenity.title,
+                          })
+                        }
+                        className="mr-2 accent-teal-600"
+                      />
+                      {<FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />}
+                      {amenity.title}
+                    </label>
+                  );
+                })}
               </div>
             </div>
             <div className="col-span-1 sm:col-span-2">
@@ -400,24 +490,28 @@ const EntityRegistration = () => {
                 Space Types
               </label>
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
-                {spaceTypes.map((spacetype) => (
-                  <label key={spacetype._id} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={spacetype.title}
-                      value={spacetype.title}
-                      checked={formData.spacetypes.some((el) => el.spacetype === spacetype._id)}
-                      onChange={() =>
-                        handleMultiSelectChange('spacetypes', {
-                          spacetype: spacetype._id,
-                          title: spacetype.title,
-                        })
-                      }
-                      className="mr-2 accent-teal-600"
-                    />
-                    {spacetype.title}
-                  </label>
-                ))}
+                {spaceTypes.map((spacetype) => {
+                  const IconComponent = TablerIcons[spacetype.icon];
+                  return (
+                    <label key={spacetype._id} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        id={spacetype.title}
+                        value={spacetype.title}
+                        checked={formData.spacetypes.some((el) => el.spacetype === spacetype._id)}
+                        onChange={() =>
+                          handleMultiSelectChange('spacetypes', {
+                            spacetype: spacetype._id,
+                            title: spacetype.title,
+                          })
+                        }
+                        className="mr-2 accent-teal-600"
+                      />
+                      {IconComponent && <IconComponent size={20} className="mr-1" />}
+                      {spacetype.title}
+                    </label>
+                  );
+                })}
               </div>
             </div>
           </div>

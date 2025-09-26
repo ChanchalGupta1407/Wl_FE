@@ -11,9 +11,10 @@ import {
   useGetEntityDetailsQuery,
   useGetSpaceMasterDataQuery,
   useUploadDocumentMutation,
-} from '../services/entityManagerApi';
-import { useGetVerifiedMutation } from '../services/adminApi';
+} from '@services/entityManagerApi';
+import { useGetVerifiedMutation } from '@services/adminApi';
 import toastService from '../utils/toastService';
+import * as TablerIcons from '@tabler/icons-react';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -92,7 +93,7 @@ const Audit = () => {
           return {
             id: selectedAmenity._id,
             title: selectedAmenity.title,
-            logo: selectedAmenity.logo || null,
+            icon: selectedAmenity.icon || null,
             status: selectedAmenity.status,
             imageUrl: selectedAmenity.imageUrl || null,
           };
@@ -104,8 +105,8 @@ const Audit = () => {
           if (masterData) {
             return {
               id: lookupId,
-              title: masterData.title,
-              logo: masterData.logo,
+              title: masterData.value,
+              icon: masterData.icon,
               status: selectedAmenity.status,
               imageUrl: selectedAmenity.imageUrl || null,
             };
@@ -113,7 +114,7 @@ const Audit = () => {
             return {
               id: lookupId,
               title: 'Unknown Amenity',
-              logo: null,
+              icon: null,
               status: selectedAmenity.status,
               imageUrl: selectedAmenity.imageUrl || null,
             };
@@ -156,7 +157,7 @@ const Audit = () => {
           return {
             id: selectedSpaceType._id,
             title: selectedSpaceType.title,
-            logo: selectedSpaceType.logo || null,
+            icon: selectedSpaceType.icon || null,
             status: selectedSpaceType.status,
             imageUrl: selectedSpaceType.imageUrl || null,
           };
@@ -168,8 +169,8 @@ const Audit = () => {
           if (masterData) {
             return {
               id: lookupId,
-              title: masterData.title,
-              logo: masterData.logo,
+              title: masterData.value,
+              icon: masterData.icon,
               status: selectedSpaceType.status,
               imageUrl: selectedSpaceType.imageUrl || null,
             };
@@ -177,7 +178,7 @@ const Audit = () => {
             return {
               id: lookupId,
               title: 'Unknown Space Type',
-              logo: null,
+              icon: null,
               status: selectedSpaceType.status,
               imageUrl: selectedSpaceType.imageUrl || null,
             };
@@ -458,7 +459,8 @@ const Audit = () => {
                   key={amenity.id}
                   title={amenity.title}
                   uploaded={uploaded}
-                  logo={amenity.logo}
+                  icon={amenity.icon}
+                  imageUrl={amenity.imageUrl}
                   fileName={fileName}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
@@ -498,7 +500,8 @@ const Audit = () => {
                   onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  iconSrc={spaceType.logo}
+                  icon={spaceType.icon}
+                  imageUrl={spaceType.imageUrl}
                   isUploading={isUploading}
                 />
               );

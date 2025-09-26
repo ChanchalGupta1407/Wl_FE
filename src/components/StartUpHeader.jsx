@@ -4,14 +4,16 @@ import { FaRegUser } from 'react-icons/fa6';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
-import useHandleLogout from '../hooks/useHandleLogout';
+import { useDispatch } from 'react-redux';
+import { useLogoutMutation } from '@/store/services/authApi';
 import Notification from './Notifications';
 
 const StartUpHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const handleLogout = useHandleLogout();
+  const dispatch = useDispatch();
+  const [logout] = useLogoutMutation();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -75,7 +77,10 @@ const StartUpHeader = ({ title }) => {
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={handleLogout}
+        onConfirm={async () => {
+          await logout();
+          navigate('/');
+        }}
       />
     </div>
   );

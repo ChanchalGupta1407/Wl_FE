@@ -21,7 +21,7 @@ import { GoDotFill } from 'react-icons/go';
 import { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import { FaCircleUser, FaUserSecret } from 'react-icons/fa6';
-import { useGetVisitorAnalyticsQuery } from '@/services/adminApi';
+import { useGetVisitorAnalyticsQuery } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
 
 function AdminVisitorsStats() {
@@ -43,7 +43,7 @@ function AdminVisitorsStats() {
   const {
     activeUsers,
     totalVisitors,
-    byCategoryData,
+    byCategoryData = [],
     popularActivityData,
     trendOfActiveUsers,
     mostActiveUsersData,

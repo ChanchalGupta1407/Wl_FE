@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { useLogoutMutation } from '@/services/authApi';
-import { resetState as authResetState } from '@/services/EntityManager/auth/authSlice';
+import { useLogoutMutation } from '@/store/services/authApi';
+import { resetState as authResetState } from '@/store/slices/authSlice';
 import toastService from '../utils/toastService';
 const Logout = () => {
   const dispatch = useDispatch();

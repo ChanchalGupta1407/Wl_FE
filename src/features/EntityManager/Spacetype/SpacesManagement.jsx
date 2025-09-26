@@ -8,12 +8,13 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from '../../../services/entityManagerApi';
-import { addSpace, removeSpace } from '@/services/EntityManager/Entity/entitySlice';
-import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+} from '@services/entityManagerApi';
+import { addSpace, removeSpace } from '@/store/slices/entityDataSlice';
+import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
+import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
@@ -47,20 +48,22 @@ const SpaceTypeManagement = () => {
       requiredSpaceTypesData.map((item) => {
         const spaceTypeId = (typeof item === 'string' && item) || item?.spacetype || item?._id;
         const status = item?.status ?? 'Pending';
-        return [String(spaceTypeId), status];
+        const imageUrl = item?.imageUrl ?? '';
+        return [String(spaceTypeId), { status, imageUrl }];
       }),
     );
 
     const computed = masterData.data.map((spaceType) => ({
       ...spaceType,
       selected: statusMap.has(String(spaceType._id)),
-      status: statusMap.get(String(spaceType._id)) ?? 'New',
+      status: statusMap.get(String(spaceType._id))?.status ?? 'New',
+      imageUrl: statusMap.get(String(spaceType._id))?.imageUrl ?? '',
     }));
 
     setUpdatedSpaceTypes((prev) => {
       if (!prev || prev.length === 0) return computed;
 
-      return computed.map((item) => {
+      return prev.map((item) => {
         const prevItem = prev.find((p) => String(p._id) === String(item._id));
         return prevItem ? { ...item, selected: !!prevItem.selected } : item;
       });
@@ -82,7 +85,7 @@ const SpaceTypeManagement = () => {
   const handleFinishClick = async () => {
     const spaceTypesToSave = updatedSpaceTypes
       .filter((spaceType) => spaceType.selected)
-      .map((spaceType) => ({ spacetype: spaceType._id }));
+      .map((spaceType) => ({ spacetype: spaceType._id, imageUrl: spaceType.imageUrl }));
 
     const body = { spacetypes: spaceTypesToSave };
 
@@ -119,7 +122,7 @@ const SpaceTypeManagement = () => {
     setUpdatedSpaceTypes(updatedData);
     // Dispatch based on the new selection state
     if (spaceType.selected) {
-      dispatch(removeSpace(spaceType._id));
+      dispatch(removeSpace({ spacetype: spaceType._id }));
     } else {
       dispatch(addSpace({ spacetype: spaceType._id }));
     }
@@ -159,7 +162,8 @@ const SpaceTypeManagement = () => {
                 <AmenityAndSpaceCard
                   key={spaceType._id || `${spaceType.title}-${index}`}
                   isAmenitiesOrSpace="spaceTypes"
-                  img={spaceType.logo}
+                  imageUrl={spaceType.imageUrl}
+                  icon={spaceType.icon}
                   title={spaceType.title}
                   handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
                   selected={spaceType.selected}

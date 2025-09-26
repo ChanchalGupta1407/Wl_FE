@@ -4,7 +4,7 @@ import BasicDatePicker from '../components/DatePicker';
 import Select from 'react-select';
 import { ratingDropdownOptions, personDropdownOptions } from '../../public/dummydata';
 import Feedbackcard from '../features/EntityManager/Feedback/Feedbackcard';
-import { useGetEntityFeedbackQuery } from '@/services/entityManagerApi';
+import { useGetEntityFeedbackQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 

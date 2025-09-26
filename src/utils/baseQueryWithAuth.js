@@ -6,8 +6,8 @@ export const baseQueryWithAuth = fetchBaseQuery({
   credentials: 'include',
 
   prepareHeaders: (headers, { getState, endpoint }) => {
-    // Bypass token for login endpoint
-    if (endpoint === 'loginUser') {
+    // Bypass token for login and verifyResetToken endpoints
+    if (endpoint === 'loginUser' || endpoint === 'verifyResetToken') {
       return headers;
     }
     // Get the token from the Redux store

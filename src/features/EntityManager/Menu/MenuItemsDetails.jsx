@@ -1,32 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from '../../../axiosConfig';
+import { toast } from 'react-toastify';
 import { FaBackward } from 'react-icons/fa';
 import EditMenuItem from './EditMenuItem';
 import toastService from '../../../utils/toastService';
+import { useGetMenuItemByIdQuery, useDeleteMenuItemMutation } from '@services/entityManagerApi'; // Import RTK Query hooks
 
 function MenuItemsDetails() {
   const navigate = useNavigate();
-  const [product, setProduct] = useState({});
   const { id } = useParams();
 
-  const getSingleProduct = async () => {
-    try {
-      const response = await axios.get(`entity/getmenuItemById/${id}`);
-      setProduct(response.data.data);
-    } catch (error) {
-      console.error('Error fetching the product:', error);
-    }
-  };
+  const { data: product, error, isLoading, refetch } = useGetMenuItemByIdQuery(id); // Use RTK Query hook
+  const [deleteMenuItem] = useDeleteMenuItemMutation(); // Initialize the mutation hook
 
   useEffect(() => {
-    getSingleProduct();
-  }, [id]);
+    if (error) {
+      console.error('Error fetching the product:', error);
+      toast.error('Failed to fetch product details');
+    }
+  }, [error]);
 
   const handleProductDelete = async (productId) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
-        await axios.delete(`entity/deleteMenuItem/${productId}`);
+        await deleteMenuItem(productId).unwrap(); // Call the mutation
         toastService.success('Item deleted successfully');
         navigate(-1);
       } catch (err) {
@@ -37,9 +34,11 @@ function MenuItemsDetails() {
   };
 
   const handleEditComplete = () => {
-    // Trigger a re-fetch of the product details
-    getSingleProduct();
+    refetch(); // Trigger a re-fetch of the product details
   };
+
+  if (isLoading) return <div>Loading...</div>;
+  if (!product) return <div>Product not found.</div>;
 
   return (
     <div className="pt-5 bg-gray-100">

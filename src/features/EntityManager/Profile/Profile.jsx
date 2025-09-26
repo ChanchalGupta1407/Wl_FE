@@ -4,16 +4,12 @@ import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  addAmenities,
-  addUserData,
-  addUserImages,
-} from '@/services/EntityManager/Entity/entitySlice';
+import { addAmenities, addUserData, addUserImages } from '@/store/slices/entityDataSlice';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-} from '@/services/entityManagerApi';
-import { useUploadFileMutation } from '@/services/api';
+} from '@/store/services/entityManagerApi';
+import { useUploadFileMutation } from '@/store/services/api';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
@@ -32,6 +28,7 @@ const defaultWeeklyAvailability = {
 
 const Profile = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
+  const authUser = useSelector((store) => store.auth.user);
   const [entityData, setEntityData] = useState(entityStoreData);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
@@ -43,16 +40,17 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const resId = authUser?.entity_id;
+
+  console.log('authUser:', authUser);
+  console.log('resId:', resId);
 
   const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery(resId);
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+    if (!entityStoreData) {
       navigate('/error');
     }
   }, [entityStoreData, navigate]);

@@ -4,6 +4,7 @@ import { FaRegUser } from 'react-icons/fa6';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
+import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
 import Notification from './Notifications';
 
@@ -11,6 +12,7 @@ const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
 
   const handleSettingsClick = () => {
@@ -74,7 +76,9 @@ const DashboardHeader = ({ title }) => {
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={handleLogout}
+        onConfirm={async () => {
+          handleLogout();
+        }}
       />
     </div>
   );

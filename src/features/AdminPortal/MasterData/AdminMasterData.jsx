@@ -5,82 +5,39 @@ import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 import AddNewMasterData from './AddNewMasterData';
 import {
-  useGetAdminAmenityMasterDataQuery,
-  useGetAdminSpaceMasterDataQuery,
-  useAddAmenityDataMutation,
-  useAddSpaceDataMutation,
-  useGetAdminHighlightsQuery,
-  useAddAdminHighlightMutation,
-  useGetEntityHighlightsQuery,
-  useGetEntityOwnHighlightsQuery,
-  useGetAvailableAdminHighlightsQuery,
-  useSelectAdminHighlightMutation,
-  useUnselectAdminHighlightMutation,
-  useUpdateHighlightMutation,
-  useAddCustomHighlightMutation,
-  useDeleteHighlightMutation,
-} from '@/services/adminApi';
+  useGetMasterDataQuery,
+  useCreateMasterDataMutation,
+  useUpdateMasterDataMutation,
+  useDeleteMasterDataMutation,
+  useGetAllMasterDataQuery,
+} from '@/store/services/adminApi';
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [modalType, setModalType] = useState(null);
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [selectedSpaces, setSelectedSpaces] = useState([]);
-  const [selectedHighlights, setSelectedHighlights] = useState([]);
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const adminId = authObj.user._id;
 
-  const {
-    data: masterData,
-    error: amenityError,
-    isLoading: isAmenityLoading,
-    refetch: refetchAmenity,
-  } = useGetAdminAmenityMasterDataQuery();
-  const {
-    data: spaceData,
-    error: spaceError,
-    isLoading: isSpaceLoading,
-    refetch: refetchSpaceType,
-  } = useGetAdminSpaceMasterDataQuery();
+  const { data: allMasterDataResponse, isLoading, refetch } = useGetAllMasterDataQuery();
 
-  const {
-    data: highlightData,
-    error: highlightError,
-    isLoading: isHighlightLoading,
-    refetch: refetchHighlights,
-  } = useGetAdminHighlightsQuery(adminId);
+  const allMasterData = allMasterDataResponse?.data?.masterData || [];
 
-  if (isAmenityLoading || isSpaceLoading || isHighlightLoading) return <Loading />;
+  const masterDataList = allMasterData.filter((item) => item.type === 'Amenity');
+  const spaceDataList = allMasterData.filter((item) => item.type === 'SpaceType');
+  const highlightDataList = allMasterData.filter((item) => item.type === 'Highlight');
 
-  const masterDataList = masterData && masterData.data ? masterData.data : [];
-  const spaceDataList = spaceData && spaceData.data ? spaceData.data : [];
-  const highlightDataList = highlightData && highlightData.data ? highlightData.data : [];
+  const [deleteMasterData] = useDeleteMasterDataMutation();
 
-  const handleClickAmenity = (amenity) => {
-    const isSelected = selectedAmenities.includes(amenity._id);
-    const updated = isSelected
-      ? selectedAmenities.filter((item) => item !== amenity._id)
-      : [...selectedAmenities, amenity._id];
-    setSelectedAmenities(updated);
+  const handleDeleteMasterData = async (id, type) => {
+    if (window.confirm('Are you sure you want to delete this item?')) {
+      try {
+        await deleteMasterData(id).unwrap();
+        refetch();
+      } catch (error) {
+        console.error('Error deleting master data:', error);
+      }
+    }
   };
 
-  const handleClickSpace = (space) => {
-    const isSelected = selectedSpaces.includes(space._id);
-    const updated = isSelected
-      ? selectedSpaces.filter((item) => item !== space._id)
-      : [...selectedSpaces, space._id];
-    setSelectedSpaces(updated);
-  };
-
-  const handleClickHighlight = (highlight) => {
-    const isSelected = selectedHighlights.includes(highlight._id);
-    const updated = isSelected
-      ? selectedHighlights.filter((item) => item !== highlight._id)
-      : [...selectedHighlights, highlight._id];
-    setSelectedHighlights(updated);
-  };
-
+  if (isLoading) return <Loading />;
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Master Data Management" />
@@ -96,11 +53,12 @@ export default function AdminMasterData() {
                 masterDataList.map((amenity) => (
                   <AmenityAndSpaceCard
                     key={amenity._id}
+                    id={amenity._id}
                     isAmenitiesOrSpace="amenities"
-                    img={amenity.logo}
-                    title={amenity.title}
-                    handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
-                    selected={selectedAmenities.includes(amenity._id)}
+                    icon={amenity.icon}
+                    title={amenity.value}
+                    onDelete={handleDeleteMasterData}
+                    type={'Amenity'}
                   />
                 ))}
             </div>
@@ -127,11 +85,12 @@ export default function AdminMasterData() {
                 spaceDataList.map((space) => (
                   <AmenityAndSpaceCard
                     key={space._id}
+                    id={space._id}
                     isAmenitiesOrSpace="spaces"
-                    img={space.logo}
-                    title={space.title}
-                    handleClickAmenityOrSpace={() => handleClickSpace(space)}
-                    selected={selectedSpaces.includes(space._id)}
+                    icon={space.icon}
+                    title={space.value}
+                    onDelete={handleDeleteMasterData}
+                    type={'SpaceType'}
                   />
                 ))}
             </div>
@@ -159,11 +118,12 @@ export default function AdminMasterData() {
                 highlightDataList.map((highlight) => (
                   <AmenityAndSpaceCard
                     key={highlight._id}
+                    id={highlight._id}
                     isAmenitiesOrSpace="highlights"
-                    img={highlight.icon} // Assuming icon is a URL or icon name
-                    title={highlight.name}
-                    handleClickAmenityOrSpace={() => handleClickHighlight(highlight)}
-                    selected={selectedHighlights.includes(highlight._id)}
+                    icon={highlight.icon}
+                    title={highlight.value}
+                    onDelete={handleDeleteMasterData}
+                    type={'highlight'}
                   />
                 ))}
             </div>
@@ -185,9 +145,7 @@ export default function AdminMasterData() {
             <AddNewMasterData
               type={modalType}
               onClose={() => setIsOpenModal(false)}
-              refetchAmenity={modalType === 'amenityType' ? refetchAmenity : undefined}
-              refetchSpaceType={modalType === 'spaceType' ? refetchSpaceType : undefined}
-              refetchHighlights={modalType === 'highlightType' ? refetchHighlights : undefined}
+              refetchAllMasterData={refetch}
             />
           </Modal>
         )}

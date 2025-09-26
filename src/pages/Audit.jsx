@@ -467,7 +467,7 @@ const Audit = () => {
                   uploaded={uploaded}
                   icon={
                     (() => {
-                      let faIconDef = null;
+                      let  DynamicIcon = null;
                       if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
                         const iconKey = Object.keys(fas).find(
                           (key) =>
@@ -476,10 +476,10 @@ const Audit = () => {
                             fas[key].iconName === amenity.icon
                         );
                         if (iconKey) {
-                          faIconDef = fas[iconKey];
+                           DynamicIcon = fas[iconKey];
                         }
                       }
-                      return faIconDef;
+                      return  DynamicIcon;
                     })()
                   }
                   imageUrl={amenity.imageUrl}
@@ -524,7 +524,7 @@ const Audit = () => {
                   approvalMessage={approvalMessage}
                   icon={
                     (() => {
-                      let faIconDef = null;
+                      let  DynamicIcon = null;
                       if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
                         const iconKey = Object.keys(fas).find(
                           (key) =>
@@ -533,10 +533,10 @@ const Audit = () => {
                             fas[key].iconName === spaceType.icon
                         );
                         if (iconKey) {
-                          faIconDef = fas[iconKey];
+                           DynamicIcon = fas[iconKey];
                         }
                       }
-                      return faIconDef;
+                      return  DynamicIcon;
                     })()
                   }
                   imageUrl={spaceType.imageUrl}

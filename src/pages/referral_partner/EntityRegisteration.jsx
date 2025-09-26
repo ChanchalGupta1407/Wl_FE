@@ -468,7 +468,7 @@ const EntityRegistration = () => {
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {amenities.map((amenity) => {
                   // Find FontAwesome icon definition if available
-                  let faIconDef = null;
+                  let  DynamicIcon = null;
                   if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
                     const iconKey = Object.keys(fas).find(
                       (key) =>
@@ -477,7 +477,7 @@ const EntityRegistration = () => {
                         fas[key].iconName === amenity.icon
                     );
                     if (iconKey) {
-                      faIconDef = fas[iconKey];
+                       DynamicIcon = fas[iconKey];
                     }
                   }
                   return (
@@ -495,8 +495,8 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      {faIconDef ? (
-                        <FontAwesomeIcon icon={faIconDef} size="lg" className="mr-1" />
+                      { DynamicIcon ? (
+                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
                       ) : (
                         <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
                       )}
@@ -513,7 +513,7 @@ const EntityRegistration = () => {
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {spaceTypes.map((spacetype) => {
                   // Find FontAwesome icon definition if available
-                  let faIconDef = null;
+                  let  DynamicIcon = null;
                   if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
                     const iconKey = Object.keys(fas).find(
                       (key) =>
@@ -522,7 +522,7 @@ const EntityRegistration = () => {
                         fas[key].iconName === spacetype.icon
                     );
                     if (iconKey) {
-                      faIconDef = fas[iconKey];
+                       DynamicIcon = fas[iconKey];
                     }
                   }
                   return (
@@ -540,8 +540,8 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      {faIconDef ? (
-                        <FontAwesomeIcon icon={faIconDef} size="lg" className="mr-1" />
+                      { DynamicIcon ? (
+                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
                       ) : (
                         <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
                       )}

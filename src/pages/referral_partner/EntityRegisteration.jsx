@@ -5,7 +5,7 @@ import { useAddEntityMutation } from '@services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import toastService from '../../utils/toastService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
+import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -239,6 +239,11 @@ const EntityRegistration = () => {
     navigate(-1); // Navigate to the previous page
   };
 
+  // List of all FontAwesome icon names
+  const allFontAwesomeIcons = Object.keys(fas)
+    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+    .map((key) => fas[key].iconName);
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="w-full ">
@@ -462,7 +467,19 @@ const EntityRegistration = () => {
               </label>
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {amenities.map((amenity) => {
-                  const IconComponent = TablerIcons[amenity.icon];
+                  // Find FontAwesome icon definition if available
+                  let  DynamicIcon = null;
+                  if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
+                    const iconKey = Object.keys(fas).find(
+                      (key) =>
+                        fas[key] &&
+                        typeof fas[key] === 'object' &&
+                        fas[key].iconName === amenity.icon
+                    );
+                    if (iconKey) {
+                       DynamicIcon = fas[iconKey];
+                    }
+                  }
                   return (
                     <label key={amenity._id} className="flex items-center">
                       <input
@@ -478,7 +495,11 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      {<FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />}
+                      { DynamicIcon ? (
+                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
+                      ) : (
+                        <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
+                      )}
                       {amenity.title}
                     </label>
                   );
@@ -491,7 +512,19 @@ const EntityRegistration = () => {
               </label>
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {spaceTypes.map((spacetype) => {
-                  const IconComponent = TablerIcons[spacetype.icon];
+                  // Find FontAwesome icon definition if available
+                  let  DynamicIcon = null;
+                  if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
+                    const iconKey = Object.keys(fas).find(
+                      (key) =>
+                        fas[key] &&
+                        typeof fas[key] === 'object' &&
+                        fas[key].iconName === spacetype.icon
+                    );
+                    if (iconKey) {
+                       DynamicIcon = fas[iconKey];
+                    }
+                  }
                   return (
                     <label key={spacetype._id} className="flex items-center">
                       <input
@@ -507,7 +540,11 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      {IconComponent && <IconComponent size={20} className="mr-1" />}
+                      { DynamicIcon ? (
+                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
+                      ) : (
+                        <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
+                      )}
                       {spacetype.title}
                     </label>
                   );

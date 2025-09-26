@@ -14,7 +14,8 @@ import {
 } from '@services/entityManagerApi';
 import { useGetVerifiedMutation } from '@services/adminApi';
 import toastService from '../utils/toastService';
-import * as TablerIcons from '@tabler/icons-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -430,6 +431,11 @@ const Audit = () => {
     }
   };
 
+  // List of all FontAwesome icon names
+  const allFontAwesomeIcons = Object.keys(fas)
+    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+    .map((key) => fas[key].iconName);
+
   return (
     <>
       <DashboardHeader title="Audit" />
@@ -459,7 +465,23 @@ const Audit = () => {
                   key={amenity.id}
                   title={amenity.title}
                   uploaded={uploaded}
-                  icon={amenity.icon}
+                  icon={
+                    (() => {
+                      let  DynamicIcon = null;
+                      if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
+                        const iconKey = Object.keys(fas).find(
+                          (key) =>
+                            fas[key] &&
+                            typeof fas[key] === 'object' &&
+                            fas[key].iconName === amenity.icon
+                        );
+                        if (iconKey) {
+                           DynamicIcon = fas[iconKey];
+                        }
+                      }
+                      return  DynamicIcon;
+                    })()
+                  }
                   imageUrl={amenity.imageUrl}
                   fileName={fileName}
                   rejectionReason={rejectionReason}
@@ -500,7 +522,23 @@ const Audit = () => {
                   onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  icon={spaceType.icon}
+                  icon={
+                    (() => {
+                      let  DynamicIcon = null;
+                      if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
+                        const iconKey = Object.keys(fas).find(
+                          (key) =>
+                            fas[key] &&
+                            typeof fas[key] === 'object' &&
+                            fas[key].iconName === spaceType.icon
+                        );
+                        if (iconKey) {
+                           DynamicIcon = fas[iconKey];
+                        }
+                      }
+                      return  DynamicIcon;
+                    })()
+                  }
                   imageUrl={spaceType.imageUrl}
                   isUploading={isUploading}
                 />

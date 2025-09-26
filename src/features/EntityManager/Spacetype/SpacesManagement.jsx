@@ -165,7 +165,7 @@ const SpaceTypeManagement = () => {
             {updatedSpaceTypes &&
               updatedSpaceTypes.map((spaceType, index) => {
                 // Dynamically resolve the FontAwesome icon using the icon name
-                let iconDef = null;
+                let  DynamicIcon = null;
                 if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
                   const iconKey = Object.keys(fas).find(
                     (key) =>
@@ -174,7 +174,7 @@ const SpaceTypeManagement = () => {
                       fas[key].iconName === spaceType.icon
                   );
                   if (iconKey) {
-                    iconDef = fas[iconKey];
+                     DynamicIcon = fas[iconKey];
                   }
                 }
                 return (
@@ -182,7 +182,7 @@ const SpaceTypeManagement = () => {
                     key={spaceType._id || `${spaceType.title}-${index}`}
                     isAmenitiesOrSpace="spaceTypes"
                     imageUrl={spaceType.imageUrl}
-                    icon={iconDef}
+                    icon={ DynamicIcon}
                     title={spaceType.title}
                     handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
                     selected={spaceType.selected}

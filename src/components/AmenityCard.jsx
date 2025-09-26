@@ -4,7 +4,7 @@ import { CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 
-// List of all FontAwesome icon names
+// List of all FontAwesome icon 
 const allFontAwesomeIcons = Object.keys(fas)
   .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
   .map((key) => fas[key].iconName);
@@ -28,7 +28,7 @@ const AmenityCard = ({
   };
 
   // Find FontAwesome icon definition if available
-  let faIconDef = null;
+  let  DynamicIcon = null;
   if (icon && allFontAwesomeIcons.includes(icon)) {
     const iconKey = Object.keys(fas).find(
       (key) =>
@@ -37,7 +37,7 @@ const AmenityCard = ({
         fas[key].iconName === icon
     );
     if (iconKey) {
-      faIconDef = fas[iconKey];
+       DynamicIcon = fas[iconKey];
     }
   }
 
@@ -49,8 +49,8 @@ const AmenityCard = ({
             <div className="p-3 rounded-lg transition-colors duration-300 bg-primary text-white">
               {imageUrl && uploaded ? (
                 <img src={imageUrl} className="h-6 w-6" alt={title} />
-              ) : faIconDef ? (
-                <FontAwesomeIcon icon={faIconDef} className="h-6 w-6" />
+              ) :  DynamicIcon ? (
+                <FontAwesomeIcon icon={ DynamicIcon} className="h-6 w-6" />
               ) : (
                 <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" /> // Fallback
               )}

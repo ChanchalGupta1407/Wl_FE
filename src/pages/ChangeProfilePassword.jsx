@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useUpdateCurrentUserPasswordMutation } from '@/services/userApi';
+import { useUpdateCurrentUserPasswordMutation } from '@/store/services/userApi';
 import toastService from '../utils/toastService';
 
 const ChangeProfilePassword = () => {

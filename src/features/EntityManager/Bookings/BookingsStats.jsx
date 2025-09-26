@@ -9,7 +9,7 @@ import OverlaySeatMap from './OverlaySeatMap';
 import {
   useFilterByDateForEntityQuery,
   useGetTablesForEntityQuery,
-} from '@/services/entityManagerApi';
+} from '@/store/services/entityManagerApi';
 import AllBookings from './AllBookings';
 
 const BookingsStats = ({
@@ -46,7 +46,7 @@ const BookingsStats = ({
   } = useGetTablesForEntityQuery();
 
   const allTables = seatMapData?.data || [];
-  const allBookings = booking_data?.data || [];
+  const allBookings = booking_data?.data?.data || [];
 
   const totalTables = useMemo(() => allTables.length, [allTables]);
 

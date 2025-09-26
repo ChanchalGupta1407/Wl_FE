@@ -36,7 +36,7 @@ import {
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
-} from '@/services/entityManagerApi';
+} from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 

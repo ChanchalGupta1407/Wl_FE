@@ -11,9 +11,10 @@ import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
   useUploadDocumentMutation,
-} from '../../../services/entityManagerApi';
-import { addAmenity, removeAmenity } from '../../../services/EntityManager/Entity/entitySlice';
+} from '@services/entityManagerApi';
+import { addAmenity, removeAmenity } from '@/store/slices/entityDataSlice';
 import toastService from '../../../utils/toastService';
+import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
@@ -54,14 +55,16 @@ const AmenitiesManagement = () => {
           (typeof item === 'string' && item) || item?.amenity || item?._id || item?.amenity?._id;
 
         const status = item?.status ?? 'Pending';
-        return [String(amenityId), status];
+        const imageUrl = item?.imageUrl ?? '';
+        return [String(amenityId), { status, imageUrl }];
       }),
     );
 
     const computed = masterData.data.map((amenity) => ({
       ...amenity,
       selected: statusMap.has(String(amenity._id)),
-      status: statusMap.get(String(amenity._id)) ?? 'New',
+      status: statusMap.get(String(amenity._id))?.status ?? 'New',
+      imageUrl: statusMap.get(String(amenity._id))?.imageUrl ?? '',
     }));
 
     setUpdatedAmenities((prev) => {
@@ -87,7 +90,7 @@ const AmenitiesManagement = () => {
     setUpdatedAmenities(updatedData);
 
     if (amenity.selected) {
-      dispatch(removeAmenity(amenity._id));
+      dispatch(removeAmenity({ amenity: amenity._id }));
     } else {
       dispatch(addAmenity({ amenity: amenity._id }));
     }
@@ -117,7 +120,7 @@ const AmenitiesManagement = () => {
   const handleNextClick = async () => {
     const amenitiesToSave = updatedAmenities
       .filter((amenity) => amenity.selected)
-      .map((amenity) => ({ amenity: amenity._id }));
+      .map((amenity) => ({ amenity: amenity._id, imageUrl: amenity.imageUrl }));
 
     const body = { amenities: amenitiesToSave };
 
@@ -149,7 +152,7 @@ const AmenitiesManagement = () => {
       toastService.success('File uploaded successfully!');
 
       const updatedData = updatedAmenities.map((item) =>
-        item._id === amenity._id ? { ...item, logo: fileUrl } : item,
+        item._id === amenity._id ? { ...item, imageUrl: fileUrl.url } : item,
       );
       setUpdatedAmenities(updatedData);
     } catch (error) {
@@ -187,8 +190,9 @@ const AmenitiesManagement = () => {
             <AmenityAndSpaceCard
               key={amenity._id}
               isAmenitiesOrSpace="amenities"
-              img={amenity.logo}
-              title={amenity.title}
+              imageUrl={amenity.imageUrl}
+              icon={amenity.icon}
+              title={amenity.value}
               handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
               selected={amenity.selected}
               status={amenity.status}

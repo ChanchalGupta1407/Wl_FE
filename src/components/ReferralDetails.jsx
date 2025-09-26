@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { useGetAmenityMasterDataQuery } from '@/services/entityManagerApi';
-import { useGetSpaceMasterDataQuery } from '@/services/entityManagerApi';
+import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
+import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { FaEdit } from 'react-icons/fa';
 import { GiCancel } from 'react-icons/gi';
-import { useEditReferralActionsMutation } from '@/services/referralPartnerApi';
+import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
+import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -255,36 +256,44 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
               <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Amenities:</label>
                 <div className="space-y-2">
-                  {amenities.map((amenity) => (
-                    <div key={amenity._id} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        disabled={editDisable}
-                        checked={editedEntity.amenities.includes(amenity._id)}
-                        onChange={() => handleCheckboxChange('amenities', amenity._id)}
-                        className="mr-2 accent-teal-600 "
-                      />
-                      <span className="text-sm lg:text-base">{amenity.title}</span>
-                    </div>
-                  ))}
+                  {amenities.map((amenity) => {
+                    const IconComponent = TablerIcons[amenity.icon];
+                    return (
+                      <div key={amenity._id} className="flex items-center">
+                        <input
+                          type="checkbox"
+                          disabled={editDisable}
+                          checked={editedEntity.amenities.includes(amenity._id)}
+                          onChange={() => handleCheckboxChange('amenities', amenity._id)}
+                          className="mr-2 accent-teal-600 "
+                        />
+                        {IconComponent && <IconComponent size={20} className="mr-1" />}
+                        <span className="text-sm lg:text-base">{amenity.title}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Space Types:</label>
                 <div className="space-y-2">
-                  {spaceTypes.map((spacetype) => (
-                    <div key={spacetype._id} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        disabled={editDisable}
-                        checked={editedEntity.spacetypes.includes(spacetype._id)}
-                        onChange={() => handleCheckboxChange('spacetypes', spacetype._id)}
-                        className="mr-2 accent-teal-600"
-                      />
-                      <span className="text-sm lg:text-base">{spacetype.title}</span>
-                    </div>
-                  ))}
+                  {spaceTypes.map((spacetype) => {
+                    const IconComponent = TablerIcons[spacetype.icon];
+                    return (
+                      <div key={spacetype._id} className="flex items-center">
+                        <input
+                          type="checkbox"
+                          disabled={editDisable}
+                          checked={editedEntity.spacetypes.includes(spacetype._id)}
+                          onChange={() => handleCheckboxChange('spacetypes', spacetype._id)}
+                          className="mr-2 accent-teal-600"
+                        />
+                        {IconComponent && <IconComponent size={20} className="mr-1" />}
+                        <span className="text-sm lg:text-base">{spacetype.title}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

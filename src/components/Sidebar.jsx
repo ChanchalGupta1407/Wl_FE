@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
 import ConfirmationModal from './ConfirmationModal';
-import useHandleLogout from '../hooks/useHandleLogout';
 import { IoHome, IoWalletOutline, IoRestaurant, IoCalendarSharp } from 'react-icons/io5';
 import { BiSolidCool, BiSolidSelectMultiple } from 'react-icons/bi';
 import { TbSpaces } from 'react-icons/tb';
@@ -14,6 +13,8 @@ import { SiTablecheck } from 'react-icons/si';
 import { PiListStarBold } from 'react-icons/pi';
 import { AiOutlineAudit } from 'react-icons/ai';
 import { VscFeedback } from 'react-icons/vsc';
+import { useNavigate } from 'react-router-dom';
+import useHandleLogout from '../hooks/useHandleLogout';
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
@@ -23,14 +24,18 @@ const Sidebar = () => {
   const role = user?.role || (location.pathname.startsWith('/startup') ? 'startup' : null);
   // const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
+  const navigate = useNavigate(); // Add useNavigate
 
   const toggleSidebar = () => {
     setCollapsed(!collapsed);
   };
 
-  const handleLogoutClick = () => {
+  const handleLogoutClick = async () => {
+    handleLogout();
     setIsModalOpen(true);
+    // navigate('/'); // Navigate after logout
   };
 
   const handleLogoutClose = () => {
@@ -214,7 +219,9 @@ const Sidebar = () => {
           text={'Are you sure you want to log out?'}
           isOpen={isModalOpen}
           onClose={handleLogoutClose}
-          onConfirm={handleLogout}
+          onConfirm={async () => {
+            handleLogout();
+          }}
         />
       )}
     </div>

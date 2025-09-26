@@ -15,7 +15,10 @@ import {
   X,
 } from 'lucide-react';
 
+import { useGetSubscriptionPlansQuery } from '@services/entityManagerApi';
+
 export default function Subscription() {
+  const { data: plansData, isLoading, isError } = useGetSubscriptionPlansQuery();
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -27,91 +30,7 @@ export default function Subscription() {
     isActive: true,
   });
 
-  // Features with enhanced descriptions
-  const features = [
-    {
-      icon: Tag,
-      text: 'In App Promotion',
-      desc: 'Boost visibility with targeted campaigns',
-      standard: false,
-      economic: false,
-      advance: true,
-    },
-    {
-      icon: Monitor,
-      text: 'Digital Marketing',
-      desc: 'Multi-channel marketing automation',
-      standard: false,
-      economic: false,
-      advance: true,
-    },
-    {
-      icon: Zap,
-      text: 'AI Analytics & Reporting',
-      desc: 'Smart insights and predictive analysis',
-      standard: false,
-      economic: false,
-      advance: true,
-    },
-    {
-      icon: Check,
-      text: 'GST Invoicing',
-      desc: 'Automated tax-compliant billing',
-      standard: false,
-      economic: true,
-      advance: true,
-    },
-  ];
-
-  // Enhanced plans with more details
-  const plans = [
-    {
-      id: 'standard',
-      name: 'Standard',
-      price: '₹1,050',
-      originalPrice: '₹1,200',
-      period: '/month',
-      desc: 'Perfect for getting started',
-      recommended: false,
-      popular: false,
-      color: 'from-green-300 to-green-400',
-      savings: 'Save ₹150',
-      features: ['Basic Analytics', 'Email Support', '5 Team Members', 'GST Invoicing'],
-    },
-    {
-      id: 'economic',
-      name: 'Economic',
-      price: '₹1,450',
-      originalPrice: '₹1,900',
-      period: '/month',
-      desc: 'Most popular for growing businesses',
-      recommended: true,
-      popular: true,
-      color: 'from-emerald-500 to-teal-600',
-      savings: 'Save ₹450',
-      badge: 'BEST VALUE',
-      features: ['Advanced Analytics', 'Priority Support', 'GST Invoicing'],
-    },
-    {
-      id: 'advance',
-      name: 'Advance',
-      price: '₹1,850',
-      originalPrice: '₹2,300',
-      period: '/month',
-      desc: 'Enterprise-grade tools for scaling',
-      recommended: false,
-      popular: false,
-      color: 'from-green-700 to-green-800',
-      savings: 'Save ₹450',
-      features: [
-        'Full Analytics Suite',
-        'Dedicated Manager',
-        'In App Promotion',
-        'Digital Marketing',
-        'GST Invoicing',
-      ],
-    },
-  ];
+  const plans = plansData?.data || [];
 
   const resetModal = () => {
     setShowUpgradeModal(false);
@@ -122,7 +41,10 @@ export default function Subscription() {
 
   // Get current plan details
   const getCurrentPlan = () => {
-    return plans.find((plan) => plan.id === currentSubscription.planId) || plans[1];
+    return (
+      plans.find((plan) => plan.planId === currentSubscription.planId) ||
+      plans[1] || { color: 'from-gray-400 to-gray-500', features: [] }
+    );
   };
 
   // Check if expiry is near (within 7 days)
@@ -249,9 +171,9 @@ export default function Subscription() {
                       {plans
                         .filter((plan) => {
                           const currentIndex = plans.findIndex(
-                            (p) => p.id === currentSubscription.planId,
+                            (p) => p.planId === currentSubscription.planId,
                           );
-                          const planIndex = plans.findIndex((p) => p.id === plan.id);
+                          const planIndex = plans.findIndex((p) => p.planId === plan.planId);
                           return planIndex > currentIndex;
                         })
                         .map((upgradePlan) => (
@@ -305,11 +227,11 @@ export default function Subscription() {
         <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
           {plans.map((plan, index) => (
             <div
-              key={plan.id}
+              key={plan.planId}
               className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
-                hoveredPlan === plan.id ? 'z-10' : ''
+                hoveredPlan === plan.planId ? 'z-10' : ''
               }`}
-              onMouseEnter={() => setHoveredPlan(plan.id)}
+              onMouseEnter={() => setHoveredPlan(plan.planId)}
               onMouseLeave={() => setHoveredPlan(null)}
             >
               {/* Glowing background effect */}
@@ -470,25 +392,22 @@ export default function Subscription() {
                 <div className="mb-8">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">What's included:</h3>
                   <div className="grid gap-3">
-                    {features
-                      .filter((feature) => feature[selectedPlan.id]) // Only features included in the selected plan
-                      .map((feature, index) => (
+                    {plan.features.map((feature, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+                      >
                         <div
-                          key={index}
-                          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+                          className={`w-10 h-10 rounded-xl bg-gradient-to-r ${selectedPlan.color} flex items-center justify-center`}
                         >
-                          <div
-                            className={`w-10 h-10 rounded-xl bg-gradient-to-r ${selectedPlan.color} flex items-center justify-center`}
-                          >
-                            <feature.icon className="w-5 h-5 text-white" />
-                          </div>
-                          <div>
-                            <div className="font-medium text-gray-900">{feature.text}</div>
-                            <div className="text-sm text-gray-600">{feature.desc}</div>
-                          </div>
-                          <Check className="w-5 h-5 text-green-500 ml-auto" />
+                          <Check className="w-5 h-5 text-white" />
                         </div>
-                      ))}
+                        <div>
+                          <div className="font-medium text-gray-900">{feature}</div>
+                        </div>
+                        <Check className="w-5 h-5 text-green-500 ml-auto" />
+                      </div>
+                    ))}
                   </div>
                 </div>
 

@@ -1,9 +1,9 @@
-import { api } from '@/services/api';
+import { api } from '@/store/services/api';
 
 export const userApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getCurrentUserDetails: builder.query({
-      query: () => 'user/details',
+      query: () => 'user/profile',
       providesTags: ['User'],
     }),
     updateCurrentUserDetails: builder.mutation({

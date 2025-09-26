@@ -8,9 +8,9 @@ import { FaArrowUp } from 'react-icons/fa';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 // import { addAmenities, addUserData } from "../../entitySlice";
-import { useGetEntityDetailsQuery } from '@/services/entityManagerApi';
-import { addUserData } from '@/services/EntityManager/Entity/entitySlice';
-import { useGetDashBoardDataReferralQuery } from '@/services/referralPartnerApi';
+import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
+import { addUserData } from '@/store/slices/entityDataSlice';
+import { useGetDashBoardDataReferralQuery } from '@/store/services/referralPartnerApi';
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
 
 const RefDashboard = () => {

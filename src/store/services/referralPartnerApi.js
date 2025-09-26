@@ -1,4 +1,4 @@
-import { api } from '@/services/api';
+import { api } from '@/store/services/api';
 
 export const referralPartnerApi = api.injectEndpoints({
   endpoints: (builder) => ({

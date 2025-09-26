@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { X, Star } from 'lucide-react';
 import {
-  useGetAvailableAdminHighlightsQuery,
   useSelectAdminHighlightMutation,
   useUnselectAdminHighlightMutation,
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
-} from '../../../services/adminApi';
+  useGetAllMasterDataQuery,
+} from '@services/adminApi';
 
 // Map icons if needed
 import * as Icons from 'lucide-react';
@@ -17,10 +17,10 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const [customHighlight, setCustomHighlight] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: availableAdminData, refetch: refetchAdminHighlights } =
-    useGetAvailableAdminHighlightsQuery(entityId);
+  const { data: allMasterDataResponse, refetch: refetchAllMasterData } = useGetAllMasterDataQuery();
 
-  const availableAdminHighlights = Array.isArray(availableAdminData) ? availableAdminData : [];
+  const allMasterData = allMasterDataResponse?.data?.masterData || [];
+  const availableAdminHighlights = allMasterData.filter((item) => item.type === 'Highlight');
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
   const [unselectAdminHighlight] = useUnselectAdminHighlightMutation();
@@ -75,7 +75,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
       setCustomHighlight('');
       toastService.success('Custom highlight added successfully!');
-      refetchAdminHighlights();
+      refetchAllMasterData();
     } catch (err) {
       console.error(err);
       toastService.error('Failed to add custom highlight');
@@ -107,7 +107,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
       if (onUpdate) onUpdate(newHighlights);
 
-      refetchAdminHighlights();
+      refetchAllMasterData();
     } catch (err) {
       console.error('Failed to select admin highlight:', err);
       toastService.error('Failed to select admin highlight');
@@ -137,7 +137,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
         }).unwrap();
       }
 
-      refetchAdminHighlights();
+      refetchAllMasterData();
       toastService.success('Highlight removed successfully');
     } catch (err) {
       console.error('Failed to remove highlight:', err);

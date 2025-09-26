@@ -1,67 +1,86 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import Home from './pages/Home';
-import Register from './pages/Register';
-import OtpLogin from './pages/OtpLogin.jsx';
-import SignIn from './pages/SignIn';
-import AboutUs from './pages/AboutUs';
-import CreateMenuItem from './features/EntityManager/Menu/CreateMenuItem';
-import MenuItemsDetails from './features/EntityManager/Menu/MenuItemsDetails';
-import MenuManagement from './features/EntityManager/Menu/MenuManagement';
-import AmenitiesManagement from './features/EntityManager/Amenities/AmenitiesManagement';
-import SpacesManagement from './features/EntityManager/Spacetype/SpacesManagement';
-import Dashboard_UI from './pages/Dashboard_UI';
-import Profile from './features/EntityManager/Profile/Profile';
-import Tables from './pages/Tables';
-import FeedbackSuggestion from './pages/FeedbackSuggestion';
-import Audit from './pages/Audit';
-import AdminPortalDashboard from './features/AdminPortal/Dashboard/AdminPortalDashBoard';
-import AdminPortalLayout from './pages/AdminPortalAppLayout';
-import EntityAudits from './features/AdminPortal/Audit/EntitiesAudits.jsx';
-import UserManagement from './features/AdminPortal/Users/UserManagement';
-import AdminPortalEntity from './features/AdminPortal/Entity/AdminPortalEntity.jsx';
-import ErrorPage from './pages/Error';
-import ComingSoon from './pages/ComingSoon';
-import './styles/_main.scss';
-import './styles/_theme.scss';
-import RPLayout from './pages/ReferralPartnerLayout';
-import RefDashboard from './pages/referral_partner/RPDashboard';
-// import CurrentUserProfile from "./pages/CurrentUserProfile";
-import Referrals from './pages/referral_partner/Referrals';
-import EntityManagerLayout from './pages/EntityManagerLayout.jsx';
-import RefWallet from './pages/referral_partner/RPWallet';
-import EntityRegistration from './pages/referral_partner/EntityRegisteration.jsx';
-import RefSubscription from './pages/referral_partner/RefSubscription';
-import AdminMasterData from './features/AdminPortal/MasterData/AdminMasterData';
-import ChangeProfilePassword from './pages/ChangeProfilePassword';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import RefHome from './pages/referral_partner/RPHome';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsConditions from './pages/TermsConditions';
-import AdminVisitors from './features/AdminPortal/Visitors/AdminVisitorsStats.jsx';
-import AdminReservations from './features/AdminPortal/Reservations/AdminReservations.jsx';
-import PaymentSuccess from './pages/PaymentSuccess.jsx';
-import ContactUs from './pages/ContactUs.jsx';
-import Bookings from './pages/Bookings.jsx';
-import EmailVerificationPage from './pages/EmailVerificationPage.jsx';
-import SubscriptionDashboard from './pages/SubscriptionDashboard.jsx';
-import SubscriptionLanding from './pages/SubscriptionLanding.jsx';
-import AdminReferralManageData from './features/AdminPortal/ReferralManage/AdminReferralManageData.jsx';
-import ReferralEntityDetail from './features/AdminPortal/ReferralManage/ReferralEntityDetail.jsx';
-import AuditDetail from './features/AdminPortal/Audit/AuditDetail.jsx';
-import BookingOverview from './features/AdminPortal/Reservations/BookingOverview.jsx';
-import Feedback from './pages/Feedback.jsx';
-import StartUpLayout from './pages/StartUpLayout.jsx';
-import StartUpDashboard from './features/StartUp/Dashboard/StartUpDashboard.jsx';
-import StartUpProfile from './features/StartUp/Profile/StartUpProfile.jsx';
-import StartUpSubscription from './features/StartUp/Subscription/StartUpSubscription.jsx';
-import StartupEmployee from './features/StartUp/EmployeeManagement/StartUpEmployee.jsx';
-import EmployeeDetails from './features/StartUp/EmployeeManagement/EmployeeDetails.jsx';
-import ProtectedRoute from './components/common/ProtectedRoute.jsx';
-import Unauthorized from './pages/Unauthorized.jsx';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './styles/_main.scss';
+import './styles/_theme.scss';
+import Loading from './components/Loading';
+
+const Home = lazy(() => import('./pages/Home'));
+const Register = lazy(() => import('./pages/Register'));
+const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
+const SignIn = lazy(() => import('./pages/SignIn'));
+const AboutUs = lazy(() => import('./pages/AboutUs'));
+const CreateMenuItem = lazy(() => import('./features/EntityManager/Menu/CreateMenuItem'));
+const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
+const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
+const AmenitiesManagement = lazy(
+  () => import('./features/EntityManager/Amenities/AmenitiesManagement'),
+);
+const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/SpacesManagement'));
+const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
+const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
+const Tables = lazy(() => import('./pages/Tables'));
+const FeedbackSuggestion = lazy(() => import('./pages/FeedbackSuggestion'));
+const Audit = lazy(() => import('./pages/Audit'));
+const AdminPortalDashboard = lazy(
+  () => import('./features/AdminPortal/Dashboard/AdminPortalDashBoard'),
+);
+const AdminPortalLayout = lazy(() => import('./pages/AdminPortalAppLayout'));
+const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAudits.jsx'));
+const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
+const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
+const ErrorPage = lazy(() => import('./pages/Error'));
+const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
+const RefDashboard = lazy(() => import('./pages/referral_partner/RPDashboard'));
+const Referrals = lazy(() => import('./pages/referral_partner/Referrals'));
+const EntityManagerLayout = lazy(() => import('./pages/EntityManagerLayout.jsx'));
+const RefWallet = lazy(() => import('./pages/referral_partner/RPWallet'));
+const EntityRegistration = lazy(() => import('./pages/referral_partner/EntityRegisteration.jsx'));
+const RefSubscription = lazy(() => import('./pages/referral_partner/RefSubscription'));
+const AdminMasterData = lazy(() => import('./features/AdminPortal/MasterData/AdminMasterData'));
+const ChangeProfilePassword = lazy(() => import('./pages/ChangeProfilePassword'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const RefHome = lazy(() => import('./pages/referral_partner/RPHome'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsConditions = lazy(() => import('./pages/TermsConditions'));
+const AdminVisitors = lazy(() => import('./features/AdminPortal/Visitors/AdminVisitorsStats.jsx'));
+const AdminReservations = lazy(
+  () => import('./features/AdminPortal/Reservations/AdminReservations.jsx'),
+);
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess.jsx'));
+const ContactUs = lazy(() => import('./pages/ContactUs.jsx'));
+const Bookings = lazy(() => import('./pages/Bookings.jsx'));
+const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage.jsx'));
+const SubscriptionDashboard = lazy(() => import('./pages/SubscriptionDashboard.jsx'));
+const SubscriptionLanding = lazy(() => import('./pages/SubscriptionLanding.jsx'));
+const AdminReferralManageData = lazy(
+  () => import('./features/AdminPortal/ReferralManage/AdminReferralManageData.jsx'),
+);
+const ReferralEntityDetail = lazy(
+  () => import('./features/AdminPortal/ReferralManage/ReferralEntityDetail.jsx'),
+);
+const AuditDetail = lazy(() => import('./features/AdminPortal/Audit/AuditDetail.jsx'));
+const BookingOverview = lazy(
+  () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
+);
+const Feedback = lazy(() => import('./pages/Feedback.jsx'));
+const StartUpLayout = lazy(() => import('./pages/StartUpLayout.jsx'));
+const StartUpDashboard = lazy(() => import('./features/StartUp/Dashboard/StartUpDashboard.jsx'));
+const StartUpProfile = lazy(() => import('./features/StartUp/Profile/StartUpProfile.jsx'));
+const StartUpSubscription = lazy(
+  () => import('./features/StartUp/Subscription/StartUpSubscription.jsx'),
+);
+const StartupEmployee = lazy(
+  () => import('./features/StartUp/EmployeeManagement/StartUpEmployee.jsx'),
+);
+const EmployeeDetails = lazy(
+  () => import('./features/StartUp/EmployeeManagement/EmployeeDetails.jsx'),
+);
+const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
+const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 
 const router = createBrowserRouter([
   {
@@ -285,7 +304,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <>
-      <RouterProvider router={router} />
+      <Suspense fallback={<Loading />}>
+        <RouterProvider router={router} />
+      </Suspense>
       <ToastContainer
         position="top-right"
         autoClose={3000}

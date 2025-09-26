@@ -21,7 +21,7 @@ import {
   Cell,
   ResponsiveContainer,
 } from 'recharts';
-import { useGetDashBoardDataAdminQuery } from '../../../services/adminApi';
+import { useGetDashBoardDataAdminQuery } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
 

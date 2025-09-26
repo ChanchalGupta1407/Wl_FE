@@ -1,4 +1,4 @@
-import { api } from '@/services/api';
+import { api } from '@/store/services/api';
 
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -58,28 +58,12 @@ export const adminApi = api.injectEndpoints({
       },
     }),
     getAdminAmenityMasterData: builder.query({
-      query: () => 'amenities',
+      query: () => 'masterdata?type=Amenity',
       providesTags: ['Amenities'],
     }),
-    addAmenityData: builder.mutation({
-      query: (amenityData) => ({
-        url: 'amenities',
-        method: 'POST',
-        body: amenityData,
-      }),
-      invalidatesTags: ['Amenities'],
-    }),
     getAdminSpaceMasterData: builder.query({
-      query: () => 'spacetypes',
+      query: () => 'masterdata?type=SpaceType',
       providesTags: ['Spaces'],
-    }),
-    addSpaceData: builder.mutation({
-      query: (spaceData) => ({
-        url: 'spacetypes',
-        method: 'POST',
-        body: spaceData,
-      }),
-      invalidatesTags: ['Spaces'],
     }),
     getAdminHighlights: builder.query({
       query: (adminId) => `admin/${adminId}/highlights`,
@@ -99,10 +83,6 @@ export const adminApi = api.injectEndpoints({
     }),
     getEntityOwnHighlights: builder.query({
       query: (entityId) => `entity/${entityId}/own-highlights`,
-      providesTags: ['KeyHighlights'],
-    }),
-    getAvailableAdminHighlights: builder.query({
-      query: (entityId) => `entity/${entityId}/available-admin-highlights`,
       providesTags: ['KeyHighlights'],
     }),
     selectAdminHighlight: builder.mutation({
@@ -143,8 +123,135 @@ export const adminApi = api.injectEndpoints({
         method: 'DELETE',
       }),
     }),
-    getUserManagement: builder.query({
-      query: () => '/users',
+    getAllUsers: builder.query({
+      query: ({ page = 1, limit = 10, role, search }) => {
+        const params = new URLSearchParams({
+          page,
+          limit,
+        });
+        if (role) params.append('role', role);
+        if (search) params.append('search', search);
+        return `/users/all?${params.toString()}`;
+      },
+      providesTags: ['Users'],
+    }),
+    blockUser: builder.mutation({
+      query: ({ userId, isBlocked }) => ({
+        url: `/user/block/${userId}`,
+        method: 'PUT',
+        body: { isBlocked },
+      }),
+      invalidatesTags: ['Users'],
+    }),
+    changeUserRole: builder.mutation({
+      query: ({ userId, role }) => ({
+        url: `/user/role/${userId}`,
+        method: 'PUT',
+        body: { role },
+      }),
+      invalidatesTags: ['Users'],
+    }),
+    deleteUser: builder.mutation({
+      query: (userId) => ({
+        url: `/user/${userId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Users'],
+    }),
+    approveRejectEntity: builder.mutation({
+      query: ({ entityId, status }) => ({
+        url: `/admin/entity/status/${entityId}`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['Entities'],
+    }),
+    deleteEntity: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Entities'],
+    }),
+    getAllBookings: builder.query({
+      query: ({ page = 1, limit = 10, userId, entityId, status, startDate, endDate }) => {
+        const params = new URLSearchParams({
+          page,
+          limit,
+        });
+        if (userId) params.append('userId', userId);
+        if (entityId) params.append('entityId', entityId);
+        if (status) params.append('status', status);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/bookings?${params.toString()}`;
+      },
+      providesTags: ['Bookings'],
+    }),
+    updateBookingStatus: builder.mutation({
+      query: ({ bookingId, status }) => ({
+        url: `/admin/booking/status/${bookingId}`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['Bookings'],
+    }),
+    deleteBooking: builder.mutation({
+      query: (bookingId) => ({
+        url: `/admin/booking/${bookingId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Bookings'],
+    }),
+    getMasterData: builder.query({
+      query: (type) => `/masterdata?type=${type}`,
+      providesTags: (result, error, type) => [{ type: 'MasterData', id: type }],
+    }),
+    getAllMasterData: builder.query({
+      query: () => '/masterdata',
+      providesTags: ['MasterData'],
+    }),
+    createMasterData: builder.mutation({
+      query: (data) => ({
+        url: '/masterdata',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: (result, error, { type }) => [{ type: 'MasterData', id: type }],
+    }),
+    updateMasterData: builder.mutation({
+      query: ({ id, ...data }) => ({
+        url: `/masterdata/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: (result, error, { type }) => [{ type: 'MasterData', id: type }],
+    }),
+    deleteMasterData: builder.mutation({
+      query: (id) => ({
+        url: `/masterdata/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, id) => ['MasterData'],
+    }),
+    getReferrals: builder.query({
+      query: (referrerId) => `/referrals?referrerId=${referrerId}`,
+      providesTags: ['Referrals'],
+    }),
+    updateReferralStatus: builder.mutation({
+      query: ({ id, ...data }) => ({
+        url: `/referrals/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Referrals'],
+    }),
+    deleteReferral: builder.mutation({
+      query: (id) => ({
+        url: `/referrals/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Referrals'],
     }),
     getVisitorAnalytics: builder.query({
       query: ({ country, days }) => {
@@ -172,20 +279,34 @@ export const {
   useGetDashBoardDataAdminQuery,
   useGetEntityQuery,
   useGetAdminAmenityMasterDataQuery,
-  useAddAmenityDataMutation,
   useGetAdminSpaceMasterDataQuery,
-  useAddSpaceDataMutation,
   useGetAdminHighlightsQuery,
   useAddAdminHighlightMutation,
   useGetEntityHighlightsQuery,
   useGetEntityOwnHighlightsQuery,
-  useGetAvailableAdminHighlightsQuery,
   useSelectAdminHighlightMutation,
   useUnselectAdminHighlightMutation,
   useUpdateHighlightMutation,
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
   useGetUserManagementQuery,
+  useGetAllUsersQuery,
+  useBlockUserMutation,
+  useChangeUserRoleMutation,
+  useDeleteUserMutation,
+  useApproveRejectEntityMutation,
+  useDeleteEntityMutation,
+  useGetAllBookingsQuery,
+  useUpdateBookingStatusMutation,
+  useDeleteBookingMutation,
+  useGetMasterDataQuery,
+  useCreateMasterDataMutation,
+  useUpdateMasterDataMutation,
+  useDeleteMasterDataMutation,
+  useGetReferralsQuery,
+  useUpdateReferralStatusMutation,
+  useDeleteReferralMutation,
   useGetVisitorAnalyticsQuery,
   useGetVerifiedMutation,
+  useGetAllMasterDataQuery,
 } = adminApi;

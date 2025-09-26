@@ -4,7 +4,7 @@ import DataTable from '../../components/DataTable';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import ReferralDetails from '../../components/ReferralDetails';
-import { useGetReferralTableDataQuery } from '@/services/referralPartnerApi'; // Corrected import path
+import { useGetReferralTableDataQuery } from '@/store/services/referralPartnerApi'; // Corrected import path
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
 // Removed mockReferralData import as we are using RTK Query
 

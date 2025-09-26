@@ -1,21 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLoginMutation } from '@/services/authApi';
+import { useLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
-import { SiSimplelogin } from 'react-icons/si';
 import { TbDeviceMobileMessage } from 'react-icons/tb';
 import { HiOutlineMail } from 'react-icons/hi';
-import { FaArrowLeft } from 'react-icons/fa6';
 import { RiLockPasswordLine } from 'react-icons/ri';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import {
-  loginPending,
-  loginFulfilled,
-  loginRejected,
-  resetState as authResetState,
-  loadAuthFromStorage,
-} from '@/services/EntityManager/auth/authSlice';
+import { loginPending, loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 
@@ -30,17 +22,20 @@ const SignIn = () => {
   const navigate = useNavigate();
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
+  const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
 
-  const handleClick = () => {
-    const role = window.localStorage.getItem('role') || '';
-    if (role === 'referral_partner') {
-      navigate('/referralPartnerHome');
-    } else if (role === 'entity_manager') {
-      navigate('/');
-    } else {
-      navigate('/');
+  useEffect(() => {
+    if (isAuthenticated && role) {
+      const lowerCaseRole = role.toLowerCase().trim();
+      if (lowerCaseRole === 'entity_manager') {
+        navigate('/entity_manager');
+      } else if (lowerCaseRole === 'referral_partner') {
+        navigate('/referral_partner');
+      } else if (lowerCaseRole === 'admin') {
+        navigate('/admin');
+      }
     }
-  };
+  }, [isAuthenticated, role, navigate]);
 
   const onHandleClick = () => {
     navigate('/forgotPassword');
@@ -54,50 +49,41 @@ const SignIn = () => {
     dispatch(loginPending());
     try {
       const responseAction = await login(formData);
-
       if (responseAction.data) {
         if (responseAction.data.success === true) {
-          dispatch(loginFulfilled(responseAction.data));
-          window.localStorage.setItem(
-            'access_token',
-            responseAction.data?.accessToken?.replace('"', ''),
-          );
-          window.localStorage.setItem('refresh_token', responseAction.data?.refreshToken);
-          toastService.success('Sign in successfully');
+          dispatch(loginFulfilled(responseAction.data.data));
 
-          if (responseAction.data?.user?.role === 'admin') {
-            navigate('/admin');
-          } else if (responseAction.data?.user?.role === 'entity_manager') {
-            if (responseAction.data?.user?.isNewUser) {
+          if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
+            if (responseAction.data?.data?.user?.isNewUser) {
               navigate('/entity_manager/profile');
             } else {
               navigate('/entity_manager');
             }
-          } else if (responseAction.data?.user?.role === 'referral_partner') {
+          } else if (
+            responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'referral_partner'
+          ) {
             navigate('/referral_partner');
+          } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'admin') {
+            navigate('/admin');
           } else {
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
           const errorMessage =
             responseAction.data.message || 'Login failed. Please check your credentials.';
-          console.error('Login failed (API success:false):', responseAction.data);
           dispatch(loginRejected({ data: responseAction.data }));
           toastService.error(errorMessage);
         }
       } else if (responseAction.error) {
         const errorData = responseAction.error.data;
         const errorMessage = errorData?.message || 'Login failed. Please try again.';
-        console.error('Login error (HTTP/Network):', responseAction.error);
         dispatch(loginRejected(responseAction.error));
         toastService.error(errorMessage);
       } else {
-        console.error('Unexpected login response structure:', responseAction);
         dispatch(loginRejected({ message: 'Unexpected response from server.' }));
         toastService.error('An unexpected error occurred during login.');
       }
     } catch (err) {
-      console.error('Critical error during login attempt (outer catch):', err);
       const errorMessage = err.message || 'A critical unexpected error occurred.';
       const errorToDispatch = err.data ? err : { message: errorMessage, originalError: err };
       dispatch(loginRejected(errorToDispatch));
@@ -106,22 +92,6 @@ const SignIn = () => {
       setIsLoading(false); // Set loading state to false
     }
   };
-
-  useEffect(() => {
-    dispatch(loadAuthFromStorage());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (window.localStorage.getItem('auth')) {
-      if (role === 'entity_manager') {
-        navigate('/entity_manager');
-      } else if (role === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
-      } else if (role === 'admin') {
-        navigate('/admin/dashboard');
-      }
-    }
-  }, []);
 
   return (
     <AuthLayout title="Sign In" subtitle="Enter your credentials to access your account">
@@ -183,7 +153,7 @@ const SignIn = () => {
         </button>
       </form>
       <p className="mt-6 text-center text-m font-semibold">
-        Don't have an account?{' '}
+        Don&apos;t have an account?{' '}
         <span
           className="text-primary hover:underline cursor-pointer "
           onClick={() => navigate('/register')}

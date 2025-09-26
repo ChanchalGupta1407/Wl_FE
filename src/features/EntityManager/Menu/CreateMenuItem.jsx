@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from '../../../axiosConfig';
+import { toast } from 'react-toastify';
 import { FaBackward } from 'react-icons/fa';
 import toastService from '../../../utils/toastService';
+import { useAddMenuItemMutation } from '@services/entityManagerApi'; // Import the RTK Query hook
 
 function CreateMenuItem() {
   const [menuItems, setMenuItems] = useState({
@@ -13,6 +14,7 @@ function CreateMenuItem() {
   const [fileName, setFileName] = useState('Upload Image...');
 
   const navigate = useNavigate();
+  const [addMenuItem, { isLoading }] = useAddMenuItemMutation(); // Initialize the mutation hook
 
   const onChange = (e) => {
     if (e.target.name === 'imageUrl') {
@@ -31,11 +33,7 @@ function CreateMenuItem() {
     formData.append('price', menuItems.price);
 
     try {
-      await axios.post('entity/addMenuItem', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      await addMenuItem(formData).unwrap(); // Call the mutation
       toastService.success('Product added successfully');
       navigate(-1);
     } catch (err) {
@@ -119,8 +117,9 @@ function CreateMenuItem() {
               <button
                 type="submit"
                 className="w-full background text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200"
+                disabled={isLoading} // Disable button while loading
               >
-                Add New Item
+                {isLoading ? 'Adding...' : 'Add New Item'}
               </button>
             </form>
           </div>
@@ -131,7 +130,3 @@ function CreateMenuItem() {
 }
 
 export default CreateMenuItem;
-
-//https://i.pinimg.com/564x/85/d4/58/85d4581eaba089282c2a57fc413772b2.jpg
-
-//https://i.pinimg.com/564x/fa/de/ac/fadeaceffee48fa8638d60860bcf1ae1.jpg

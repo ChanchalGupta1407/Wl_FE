@@ -10,7 +10,7 @@ import {
   useGetBookingsByUserQuery,
   useGetPrevBookingsQuery,
   useGetUpcomingBookingsQuery,
-} from '@/services/entityManagerApi';
+} from '@/store/services/entityManagerApi';
 
 const Bookings = () => {
   const notiCount = 4;

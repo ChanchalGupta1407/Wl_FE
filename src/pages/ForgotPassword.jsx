@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForgetPasswordMutation } from '@/services/userApi';
+import { useForgetPasswordMutation } from '@/store/services/userApi';
 import EmailPage from '../components/EmailPage';
 import { useSelector } from 'react-redux';
 import AuthLayout from '../components/AuthLayout';

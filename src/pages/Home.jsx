@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import './Home.css';
 import home from '../assets/home.jpeg';
 import Partners from '../components/Partners';
-import { addRole, removeRole } from '@/services/EntityManager/Entity/entitySlice';
+import { addRole, removeRole } from '@/store/slices/entityDataSlice';
 import { useDispatch } from 'react-redux';
 import Process from '../components/Process';
 import Offering from '../components/Offering';

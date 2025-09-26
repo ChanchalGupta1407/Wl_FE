@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { RiUserSettingsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
+import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
 
 const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold' }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
 
   const handleSettingsClick = () => {
@@ -63,7 +65,9 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={handleLogout}
+        onConfirm={async () => {
+          handleLogout();
+        }}
       />
     </div>
   );

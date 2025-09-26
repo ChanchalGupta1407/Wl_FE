@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
-import { useGetEntityQuery } from '../../../services/adminApi';
+import {
+  useGetEntityQuery,
+  useApproveRejectEntityMutation,
+  useDeleteEntityMutation,
+} from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 import { IconButton } from '@mui/material';
@@ -14,6 +18,9 @@ function AdminPortalEntity() {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
   const [page, setPage] = useState(1);
+
+  const [approveRejectEntity] = useApproveRejectEntityMutation();
+  const [deleteEntity] = useDeleteEntityMutation();
 
   const itemsPerPage = 10;
 
@@ -31,6 +38,19 @@ function AdminPortalEntity() {
 
   if (isLoading) return <Loading />;
 
+  const handleApproveReject = async (entityId, status) => {
+    const newStatus = prompt('Enter new status (Approved, Rejected, Pending):', status);
+    if (newStatus && ['Approved', 'Rejected', 'Pending'].includes(newStatus)) {
+      await approveRejectEntity({ entityId, status: newStatus });
+    }
+  };
+
+  const handleDeleteEntity = async (entityId) => {
+    if (window.confirm('Are you sure you want to delete this entity?')) {
+      await deleteEntity(entityId);
+    }
+  };
+
   const columns = [
     { label: 'Entity Name', field: 'name' },
     { label: 'Email', field: 'email' },
@@ -38,7 +58,7 @@ function AdminPortalEntity() {
     { label: 'Location', field: 'address' },
     {
       label: 'Status',
-      field: 'audit_status',
+      field: 'status',
       render: (status) => (
         <span className={`font-bold ${status === 'Approved' ? 'text-green-600' : 'text-red-600'}`}>
           {status}
@@ -49,14 +69,10 @@ function AdminPortalEntity() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <IconButton
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate('/admin/BookingsOverview');
-          }}
-        >
-          <LuEye className="text-teal-600 hover:text-teal-800" />
-        </IconButton>
+        <div>
+          <button onClick={() => handleApproveReject(row._id, row.status)}>Change Status</button>
+          <button onClick={() => handleDeleteEntity(row._id)}>Delete</button>
+        </div>
       ),
     },
   ];
@@ -101,7 +117,7 @@ function AdminPortalEntity() {
       <div className="lg:grid gap-6 px-2 py-4 md:p-6">
         <DataTable
           columns={columns}
-          data={entityStatusData}
+          data={entityStatusData.data}
           keyField="id"
           filters={filters}
           page={page}

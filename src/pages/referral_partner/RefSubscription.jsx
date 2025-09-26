@@ -3,11 +3,11 @@
 import {
   useGetAllSubscriptionsQuery,
   useSelectSubscriptionMutation,
-} from '@/services/referralPartnerApi';
+} from '@/store/services/referralPartnerApi';
 // import ConfirmationModal from "../../components/ConfirmationModal";
-import { useCheckoutMutation, useGetKeyQuery } from '@/services/paymentApi';
+import { useCheckoutMutation, useGetKeyQuery } from '@/store/services/paymentApi';
 // import { useNavigate } from "react-router-dom";
-// import { useGetCurrentUserDetailsQuery } from "@/services/userApi";
+// import { useGetCurrentUserDetailsQuery } from "@services/userApi";
 
 // const RefSubscription = () => {
 //   const [selectedPlan, setSelectedPlan] = useState(null);

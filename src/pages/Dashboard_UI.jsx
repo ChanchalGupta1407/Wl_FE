@@ -13,9 +13,9 @@ import {
 } from 'chart.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { addAmenities, addUserData } from '@/services/EntityManager/Entity/entitySlice';
-import { useGetEntityDetailsQuery } from '@/services/entityManagerApi';
-import { useGetDashBoardDataAdminQuery } from '@/services/adminApi';
+import { addAmenities, addUserData } from '@/store/slices/entityDataSlice';
+import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
+import { useGetDashBoardDataAdminQuery } from '@/store/services/adminApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
 import { FaStar } from 'react-icons/fa';
@@ -37,11 +37,11 @@ function Dashboard_UI() {
   const { total_approved_bookings, total_rejected_reseravtions, total_bookings } = rmDashboardData;
 
   const entityStoreData = useSelector((store) => store.entityData.user);
+  const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+
+  const resId = authUser?.entity_id;
   const { data: fetchedResData } = useGetEntityDetailsQuery(resId);
 
   useEffect(() => {

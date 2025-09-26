@@ -1,6 +1,7 @@
 import React from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { CircularProgress } from '@mui/material';
+import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const AmenityCard = ({
   title = '',
@@ -8,7 +9,8 @@ const AmenityCard = ({
   isUploading = false,
   fileName = '',
   onUpload = () => {},
-  iconSrc = '',
+  icon = '',
+  imageUrl = '',
   rejectionReason = '',
   approvalMessage = '',
   amenityId = '',
@@ -19,13 +21,21 @@ const AmenityCard = ({
     }
   };
 
+  const DynamicIcon = icon ? TablerIcons[icon] : null;
+
   return (
     <div className="group transition-all duration-300 cursor-pointer border-2 rounded-lg hover:shadow-md border-gray-200">
       <div className="p-4">
         <div className="flex items-center flex-col justify-between">
           <div className="flex items-center pb-4 gap-4">
             <div className="p-3 rounded-lg transition-colors duration-300 bg-primary text-white">
-              <img src={iconSrc} className="h-6 w-6" alt={title} />
+              {imageUrl && uploaded ? (
+                <img src={imageUrl} className="h-6 w-6" alt={title} />
+              ) : DynamicIcon ? (
+                <DynamicIcon className="h-6 w-6" />
+              ) : (
+                <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" /> // Fallback
+              )}
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-lg text-gray-900">{title}</h3>

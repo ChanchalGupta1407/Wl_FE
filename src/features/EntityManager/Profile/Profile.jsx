@@ -86,10 +86,6 @@ const Profile = () => {
       });
 
       setNoImages(data?.images?.length > 0 ? false : true);
-
-      if (data.weeklyAvailability) {
-        setWeeklyAvailability(data.weeklyAvailability);
-      }
     }
   }, [fetchedResData]);
   useEffect(() => {
@@ -120,16 +116,19 @@ const Profile = () => {
     });
 
     try {
-      const result = await uploadFile(file).unwrap();
-      if (result && result.url) {
-        // Update both Redux state and backend immediately
-        const updatedImages = [...(entityData.images || []), result.url];
+      const formData = new FormData();
+      formData.append('file', file);
 
+      const result = await uploadFile(formData).unwrap();
+
+      if (result && result.url) {
+        const updatedImages = [...(entityData.images || []), result.url];
         dispatch(addUserImages(result.url));
         setEntityData((prev) => ({
           ...prev,
           images: updatedImages,
         }));
+
         await updateEntityDetails({
           entityID: resId,
           body: { images: updatedImages },
@@ -137,11 +136,7 @@ const Profile = () => {
 
         setFileName('');
         toastService.dismiss(toastId);
-
-        toastService.success('Image uploaded successfully!', {
-          position: 'top-right',
-          autoClose: 3000,
-        });
+        toastService.success('Image uploaded successfully!', { autoClose: 3000 });
         refetch();
       } else {
         throw new Error('No URL returned from upload API');
@@ -150,10 +145,11 @@ const Profile = () => {
       console.error('Upload error:', error);
       setFileName('');
       toastService.dismiss(toastId);
-      toastService.error('File size exceeds 2MB limit. Please select a smaller file', {
-        position: 'top-right',
-        autoClose: 5000,
-      });
+      if (error?.data?.message?.includes('file size')) {
+        toastService.error('File size exceeds 2MB limit. Please select a smaller file');
+      } else {
+        toastService.error('Image upload failed. Please try again');
+      }
     }
   };
 
@@ -311,7 +307,14 @@ const Profile = () => {
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
+
+      setEntityData((prev) => ({
+        ...prev,
+        ...body,
+      }));
+
       toastService.success('Profile updated successfully');
+
       refetch();
     } catch (error) {
       toastService.error('Error updating profile');
@@ -319,12 +322,32 @@ const Profile = () => {
     }
   };
   // Handle saving availability changes
-  const handleSaveAvailability = () => {
-    setIsAvailabilityModalOpen(false);
-    toastService.success('Availability settings saved successfully');
+  const handleSaveAvailability = async () => {
+    try {
+      await updateEntityDetails({
+        entityID: resId,
+        body: {
+          ...entityData,
+          weeklyAvailability,
+        },
+      }).unwrap();
+
+      setEntityData((prev) => ({
+        ...prev,
+        weeklyAvailability,
+      }));
+
+      toastService.success('Availability settings saved successfully');
+      setIsAvailabilityModalOpen(false);
+
+      refetch();
+    } catch (error) {
+      toastService.error('Error saving availability');
+      console.error('Error saving availability:', error);
+    }
   };
 
-  let images = entityStoreData.images || [];
+  let images = entityData?.images || [];
 
   if (isLoading || !entityData) {
     return (
@@ -404,7 +427,8 @@ const Profile = () => {
                   <div>
                     <label className="text-sm font-medium text-gray-600">Contact No.</label>
                     <input
-                      type="number"
+                      type="text"
+                      pattern="[0-9]{10}"
                       name="contact"
                       value={entityData.contact_no || ''}
                       onChange={handleContactChange}
@@ -412,6 +436,7 @@ const Profile = () => {
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
+
                     {entityData.contactError && (
                       <p
                         className={`text-red-500 text-sm font-semibold mt-1 ${

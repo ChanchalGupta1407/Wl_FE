@@ -53,6 +53,19 @@ const toastService = {
     });
   },
 
+  loading: (message, options = {}) => {
+    return toast.loading(message, {
+      ...defaultOptions,
+      ...options,
+    });
+  },
+
+  update: (id, options = {}) => {
+    toast.update(id, {
+      ...options,
+    });
+  },
+
   dismiss: () => {
     toast.dismiss();
   },

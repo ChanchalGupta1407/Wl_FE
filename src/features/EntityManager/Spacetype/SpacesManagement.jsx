@@ -19,7 +19,6 @@ import toastService from '../../../utils/toastService';
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spaceTypesInStore = useSelector((store) => store.entityData.user.spaceTypes) || [];
   const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
   const [confirmationModal, setConfirmationModal] = useState({
@@ -27,17 +26,15 @@ const SpaceTypeManagement = () => {
     spaceType: null,
   });
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const {entity_id} = useSelector((store)=>store.auth.user)
   const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
 
   useEffect(() => {
-    if (!entityDetails || !window.localStorage.getItem('auth')) {
+    if (!entityDetails || !entity_id) {
       navigate('/error');
     }
-  }, [entityDetails, navigate]);
+  }, [entityDetails, entity_id,navigate]);
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;
@@ -52,8 +49,15 @@ const SpaceTypeManagement = () => {
         return [String(spaceTypeId), { status, imageUrl }];
       }),
     );
+    const ensureArray = (data) => {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        return Object.values(data);
+      }
+      return [];
+    };
 
-    const computed = masterData.data.map((spaceType) => ({
+    const computed = ensureArray(masterData?.data).map((spaceType) => ({
       ...spaceType,
       selected: statusMap.has(String(spaceType._id)),
       status: statusMap.get(String(spaceType._id))?.status ?? 'New',
@@ -91,7 +95,7 @@ const SpaceTypeManagement = () => {
 
     try {
       const response = await updateEntityDetails({
-        entityID: resId,
+        entityID: entity_id,
         body,
       }).unwrap();
 

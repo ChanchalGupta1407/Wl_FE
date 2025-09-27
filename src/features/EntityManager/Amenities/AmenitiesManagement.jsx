@@ -25,23 +25,20 @@ const AmenitiesManagement = () => {
     amenity: null,
   });
 
-  const authStr = window?.localStorage?.auth;
-  const authObj = authStr ? JSON.parse(authStr) : null;
-  const resId = authObj?.user?.entity_id;
 
-  const entityDetails = useSelector((store) => store.entityData.user);
-  const amenitiesInStore = useSelector((store) => store.entityData.user.amenities) || [];
+   const entityDetails = useSelector((store) => store.entityData.user);
+  const {entity_id} = useSelector((store)=>store.auth.user)
 
   const { data: masterData, isLoading: masterLoading } = useGetAmenityMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadDocumentMutation();
 
   useEffect(() => {
-    if (!entityDetails || !authObj) {
+    if (!entityDetails || !entity_id) {
       navigate('/error');
     }
-  }, [entityDetails, authObj, navigate]);
+  }, [entityDetails, entity_id, navigate]);
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;
@@ -58,8 +55,14 @@ const AmenitiesManagement = () => {
         return [String(amenityId), { status, imageUrl }];
       }),
     );
-
-    const computed = masterData.data.map((amenity) => ({
+    const ensureArray = (data) => {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        return Object.values(data);
+      }
+      return [];
+    };
+    const computed = ensureArray(masterData?.data).map(amenity => ({
       ...amenity,
       selected: statusMap.has(String(amenity._id)),
       status: statusMap.get(String(amenity._id))?.status ?? 'New',
@@ -125,7 +128,7 @@ const AmenitiesManagement = () => {
 
     try {
       const response = await updateEntityDetails({
-        entityID: resId,
+        entityID: entity_id,
         body,
       }).unwrap();
 
@@ -185,9 +188,11 @@ const AmenitiesManagement = () => {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {updatedAmenities.map((amenity) => (
+          {updatedAmenities.map((amenity, index) => {
+            const uniqueKey = `${amenity._id || 'new'}-${index}`;
+            return (
             <AmenityAndSpaceCard
-              key={amenity._id}
+              key={uniqueKey}
               isAmenitiesOrSpace="amenities"
               imageUrl={amenity.imageUrl}
               icon={amenity.icon}
@@ -195,6 +200,7 @@ const AmenitiesManagement = () => {
               handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
               selected={amenity.selected}
               status={amenity.status}
+              id={amenity._id}
             >
               <input
                 type="file"
@@ -208,7 +214,8 @@ const AmenitiesManagement = () => {
               />
               {isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
             </AmenityAndSpaceCard>
-          ))}
+            );
+          })}
         </div>
 
         <ConfirmationModal

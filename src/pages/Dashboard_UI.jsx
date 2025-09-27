@@ -36,7 +36,6 @@ function Dashboard_UI() {
   const rmDashboardData = rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const { total_approved_bookings, total_rejected_reseravtions, total_bookings } = rmDashboardData;
 
-  const entityStoreData = useSelector((store) => store.entityData.user);
   const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();

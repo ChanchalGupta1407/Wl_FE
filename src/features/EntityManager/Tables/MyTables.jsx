@@ -63,10 +63,10 @@ export function TableDemo() {
   const tableList = tableData && tableData.data.data ? tableData.data.data : [];
 
   useEffect(() => {
-    if (tableList) {
+    if (tableList && JSON.stringify(rows) !== JSON.stringify(tableList)) {
       setRows(tableList);
     }
-  }, [tableList]);
+  }, [tableList, rows]);
 
   const handleAdd = () => {
     const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);

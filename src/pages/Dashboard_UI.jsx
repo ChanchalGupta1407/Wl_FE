@@ -44,11 +44,6 @@ function Dashboard_UI() {
   const resId = authUser?.entity_id;
   const { data: fetchedResData } = useGetEntityDetailsQuery(resId);
 
-  useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem('auth')) {
-      navigate('/error');
-    }
-  }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
@@ -57,11 +52,6 @@ function Dashboard_UI() {
     }
   }, [fetchedResData]);
 
-  useEffect(() => {
-    if (entityStoreData) {
-      window.localStorage.setItem('User_Data', JSON.stringify(entityStoreData));
-    }
-  }, [entityStoreData]);
 
   const lineChartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],

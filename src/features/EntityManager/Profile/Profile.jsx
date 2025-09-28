@@ -115,7 +115,6 @@ const Profile = () => {
         setFileName('');
         toastService.dismiss(toastId);
         toastService.success('Image uploaded successfully!', { autoClose: 3000 });
-        // refetch();
       } else {
         throw new Error('No URL returned from upload API');
       }

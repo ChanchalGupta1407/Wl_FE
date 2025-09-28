@@ -16,23 +16,19 @@ import ReferralHeader from '../../components/ref partner/ReferralHeader';
 const RefDashboard = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entityId;
-  const { data: referralDashboard } = useGetDashBoardDataReferralQuery();
+  const { id } = useSelector((store) => store?.auth?.user || {})
+  const { data: referralDashboard } = useGetDashBoardDataReferralQuery(id);
   const referralDashboardData =
-    referralDashboard && referralDashboard.body ? referralDashboard.body : {};
+    referralDashboard && referralDashboard.data ? referralDashboard.data.body : {};
   const { total_approved_entitys, total_rejected_entitys, total_entitys } = referralDashboardData;
   const showButton = false;
 
-  // const { data: fetchedResData, isLoading } = useGetentityDetailsQuery(resId);
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+    if (!entityStoreData || !id) {
       navigate('/error'); // Redirect to home page if user is not signed in
     }
-  }, [entityStoreData, navigate]);
+  }, [entityStoreData, id, navigate]);
 
   // useEffect(() => {
   //   if (fetchedResData) {

@@ -20,32 +20,28 @@ export const referralPartnerApi = api.injectEndpoints({
           ...(fromDate && { fromDate: new Date(fromDate).toISOString() }),
           ...(toDate && { toDate: new Date(toDate).toISOString() }),
           ...(search && { entity_name: search.trim() }),
+          ...(status && { status }),
+          activity_status: "Deactive",
+          audit_status: "Pending",
         });
-
+    
         return {
-          url: `/filter?${params.toString()}`,
-          method: 'POST',
-          body: {
-            status,
-            activity_status: 'Deactive',
-            audit_status: 'Pending',
-            ...(status && { status }),
-          },
+          url: `entities/filter?${params.toString()}`,
+          method: "GET",
         };
       },
-      providesTags: ['referralTables'],
+      providesTags: ["referralTables"],
       transformResponse: (response) => {
         if (response && response.data) {
-          const transformedData = {
+          return {
             ...response,
-            data: response.data.map((item, index) => ({
+            data: response.data.data.map((item, index) => ({
               ...item,
               serialNo: index + 1,
               referredOn: item.createdAt,
               status: item.audit_status,
             })),
           };
-          return transformedData;
         }
         return response;
       },

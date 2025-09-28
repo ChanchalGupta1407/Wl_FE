@@ -36,7 +36,6 @@ function Dashboard_UI() {
   const rmDashboardData = rmDashboard && rmDashboard.body ? rmDashboard.body : {};
   const { total_approved_bookings, total_rejected_reseravtions, total_bookings } = rmDashboardData;
 
-  const entityStoreData = useSelector((store) => store.entityData.user);
   const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -44,11 +43,6 @@ function Dashboard_UI() {
   const resId = authUser?.entity_id;
   const { data: fetchedResData } = useGetEntityDetailsQuery(resId);
 
-  useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem('auth')) {
-      navigate('/error');
-    }
-  }, [entityStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedResData) {
@@ -57,11 +51,6 @@ function Dashboard_UI() {
     }
   }, [fetchedResData]);
 
-  useEffect(() => {
-    if (entityStoreData) {
-      window.localStorage.setItem('User_Data', JSON.stringify(entityStoreData));
-    }
-  }, [entityStoreData]);
 
   const lineChartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import SectionHeader from '../components/SectionHeader';
 import AmenityCard from '../components/AmenityCard';
 import SpaceTypeCard from '../components/SpaceTypeCard';
@@ -14,7 +15,8 @@ import {
 } from '@services/entityManagerApi';
 import { useGetVerifiedMutation } from '@services/adminApi';
 import toastService from '../utils/toastService';
-import * as TablerIcons from '@tabler/icons-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -37,14 +39,12 @@ const Audit = () => {
   const [gstNumber, setGstNumber] = useState('');
 
   // Auth
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const {entity_id} = useSelector((store)=>store.auth.user)
 
   // API Hooks
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
   const [getVerified] = useGetVerifiedMutation();
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
 
@@ -345,7 +345,7 @@ const Audit = () => {
     const toastId = toastService.loading('Uploading GST certificate...');
 
     try {
-      const response = await handleDocumentUpload(file, resId, 'gst', 'gst_certificate');
+      const response = await handleDocumentUpload(file, entity_id, 'gst', 'gst_certificate');
       setUploadedGST(true);
       setGstFileName(response.fileName || file.name);
       setUploadedGstUrl(response.fileUrl);
@@ -369,7 +369,7 @@ const Audit = () => {
   // Create request body for audit verification
   const createRequestBody = () => {
     const requestBody = {
-      restaurant_id: resId,
+      restaurant_id: entity_id,
       amenity_details: displayAmenities.map((amenity) => ({
         name: amenity.title,
         id: amenity.id,
@@ -430,6 +430,11 @@ const Audit = () => {
     }
   };
 
+  // List of all FontAwesome icon names
+  const allFontAwesomeIcons = Object.keys(fas)
+    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+    .map((key) => fas[key].iconName);
+
   return (
     <>
       <DashboardHeader title="Audit" />
@@ -459,7 +464,23 @@ const Audit = () => {
                   key={amenity.id}
                   title={amenity.title}
                   uploaded={uploaded}
-                  icon={amenity.icon}
+                  icon={
+                    (() => {
+                      let  DynamicIcon = null;
+                      if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
+                        const iconKey = Object.keys(fas).find(
+                          (key) =>
+                            fas[key] &&
+                            typeof fas[key] === 'object' &&
+                            fas[key].iconName === amenity.icon
+                        );
+                        if (iconKey) {
+                           DynamicIcon = fas[iconKey];
+                        }
+                      }
+                      return  DynamicIcon;
+                    })()
+                  }
                   imageUrl={amenity.imageUrl}
                   fileName={fileName}
                   rejectionReason={rejectionReason}
@@ -500,7 +521,23 @@ const Audit = () => {
                   onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  icon={spaceType.icon}
+                  icon={
+                    (() => {
+                      let  DynamicIcon = null;
+                      if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
+                        const iconKey = Object.keys(fas).find(
+                          (key) =>
+                            fas[key] &&
+                            typeof fas[key] === 'object' &&
+                            fas[key].iconName === spaceType.icon
+                        );
+                        if (iconKey) {
+                           DynamicIcon = fas[iconKey];
+                        }
+                      }
+                      return  DynamicIcon;
+                    })()
+                  }
                   imageUrl={spaceType.imageUrl}
                   isUploading={isUploading}
                 />

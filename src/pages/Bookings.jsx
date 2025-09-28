@@ -17,7 +17,7 @@ const Bookings = () => {
 
   const [showOverlay, setShowOverlay] = useState(false);
   const [seeBooking, setSeeBooking] = useState(false);
-
+  const {entity_id} = useSelector((store)=>store.auth.user)
   const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
 
@@ -31,7 +31,7 @@ const Bookings = () => {
   });
 
   useEffect(() => {
-    if (!entityStoreData || !window.localStorage.getItem('auth')) {
+    if (!entityStoreData || !entity_id) {
       navigate('/error'); // Redirect to error page if user is not signed in
     }
   }, [entityStoreData, navigate]);

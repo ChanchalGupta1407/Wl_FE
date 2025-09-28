@@ -60,13 +60,13 @@ export function TableDemo() {
   const [editRow, setEditRow] = useState(false);
   const [newTables, setNewTables] = useState([]);
 
-  const tableList = tableData && tableData.data ? tableData.data : [];
+  const tableList = tableData && tableData.data.data ? tableData.data.data : [];
 
   useEffect(() => {
-    if (tableData?.data) {
-      setRows(tableData.data);
+    if (tableList && JSON.stringify(rows) !== JSON.stringify(tableList)) {
+      setRows(tableList);
     }
-  }, [tableData]);
+  }, [tableList, rows]);
 
   const handleAdd = () => {
     const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);
@@ -317,7 +317,7 @@ export function TableDemo() {
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {rows.map((row, index) => (
+                    {rows.map((row, index) => (
                         <TableRow key={row._id} className="bg-gray-100 hover:bg-white">
                           <TableCell align="center">
                             {editableRowIndex === index ? (

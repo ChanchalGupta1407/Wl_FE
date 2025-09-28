@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { fas } from '@fortawesome/free-solid-svg-icons';
 
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Header from '../../../components/Header';
@@ -14,12 +15,10 @@ import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
-import * as TablerIcons from '@tabler/icons-react'; // Import Tabler Icons
 
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const spaceTypesInStore = useSelector((store) => store.entityData.user.spaceTypes) || [];
   const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
   const [confirmationModal, setConfirmationModal] = useState({
@@ -27,17 +26,15 @@ const SpaceTypeManagement = () => {
     spaceType: null,
   });
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const {entity_id} = useSelector((store)=>store.auth.user)
   const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
 
   useEffect(() => {
-    if (!entityDetails || !window.localStorage.getItem('auth')) {
+    if (!entityDetails || !entity_id) {
       navigate('/error');
     }
-  }, [entityDetails, navigate]);
+  }, [entityDetails, entity_id, navigate]);
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;
@@ -52,8 +49,15 @@ const SpaceTypeManagement = () => {
         return [String(spaceTypeId), { status, imageUrl }];
       }),
     );
+    const ensureArray = (data) => {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        return Object.values(data);
+      }
+      return [];
+    };
 
-    const computed = masterData.data.map((spaceType) => ({
+    const computed = ensureArray(masterData?.data).map((spaceType) => ({
       ...spaceType,
       selected: statusMap.has(String(spaceType._id)),
       status: statusMap.get(String(spaceType._id))?.status ?? 'New',
@@ -91,7 +95,7 @@ const SpaceTypeManagement = () => {
 
     try {
       const response = await updateEntityDetails({
-        entityID: resId,
+        entityID: entity_id,
         body,
       }).unwrap();
 
@@ -140,6 +144,11 @@ const SpaceTypeManagement = () => {
     setConfirmationModal({ isOpen: false, spaceType: null });
   };
 
+  // List of all FontAwesome icon names
+  const allFontAwesomeIcons = Object.keys(fas)
+    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
+    .map((key) => fas[key].iconName);
+
   if (isLoading || !entityDetails) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
@@ -158,18 +167,33 @@ const SpaceTypeManagement = () => {
         <div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {updatedSpaceTypes &&
-              updatedSpaceTypes.map((spaceType, index) => (
-                <AmenityAndSpaceCard
-                  key={spaceType._id || `${spaceType.title}-${index}`}
-                  isAmenitiesOrSpace="spaceTypes"
-                  imageUrl={spaceType.imageUrl}
-                  icon={spaceType.icon}
-                  title={spaceType.title}
-                  handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
-                  selected={spaceType.selected}
-                  status={spaceType.status}
-                />
-              ))}
+              updatedSpaceTypes.map((spaceType, index) => {
+                // Dynamically resolve the FontAwesome icon using the icon name
+                let  DynamicIcon = null;
+                if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
+                  const iconKey = Object.keys(fas).find(
+                    (key) =>
+                      fas[key] &&
+                      typeof fas[key] === 'object' &&
+                      fas[key].iconName === spaceType.icon
+                  );
+                  if (iconKey) {
+                     DynamicIcon = fas[iconKey];
+                  }
+                }
+                return (
+                  <AmenityAndSpaceCard
+                    key={spaceType._id || `${spaceType.title}-${index}`}
+                    isAmenitiesOrSpace="spaceTypes"
+                    imageUrl={spaceType.imageUrl}
+                    icon={ DynamicIcon}
+                    title={spaceType.title}
+                    handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
+                    selected={spaceType.selected}
+                    status={spaceType.status}
+                  />
+                );
+              })}
           </div>
           <ConfirmationModal
             isOpen={confirmationModal.isOpen}

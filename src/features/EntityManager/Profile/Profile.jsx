@@ -41,10 +41,6 @@ const Profile = () => {
   const dispatch = useDispatch();
 
   const resId = authUser?.entity_id;
-
-  console.log('authUser:', authUser);
-  console.log('resId:', resId);
-
   const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery(resId);
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);

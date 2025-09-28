@@ -21,11 +21,11 @@ const CurrentUserProfile = () => {
 
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
 
-  useEffect(() => {
-    if (!userStoreData || !window.localStorage.getItem('auth')) {
-      navigate('/error'); // Redirect to home page if user is not signed in
-    }
-  }, [userStoreData, navigate]);
+  // useEffect(() => {
+  //   if (!userStoreData || !window.localStorage.getItem('auth')) {
+  //     navigate('/error'); // Redirect to home page if user is not signed in
+  //   }
+  // }, [userStoreData, navigate]);
 
   useEffect(() => {
     if (fetchedUserData) {
@@ -43,11 +43,11 @@ const CurrentUserProfile = () => {
     }
   }, [showAlert]);
 
-  useEffect(() => {
-    if (userStoreData) {
-      window.localStorage.setItem('User_Data', JSON.stringify(userStoreData)); // save in local storage
-    }
-  }, [userStoreData]);
+  // useEffect(() => {
+  //   if (userStoreData) {
+  //     window.localStorage.setItem('User_Data', JSON.stringify(userStoreData)); // save in local storage
+  //   }
+  // }, [userStoreData]);
 
   useEffect(() => {
     dispatch(addCurrentUser(userData)); // updated store as soon as we get data

@@ -58,9 +58,9 @@ const BookingCredits = () => {
             </div>
           </section>
           <section className="col-span-4 space-y-6">
-            <div className="bg-emerald-100  text-black rounded-xl p-6 shadow">
-              <p className="text-lg font-medium">Available Points</p>
-              <p className="text-5xl font-bold flex items-center gap-2 mt-2">
+            <div className="bg-emerald-100  text-black rounded-xl p-6 shadow text-center">
+              <p className="text-lg font-medium ">Available Points</p>
+              <p className="text-5xl font-bold flex items-center justify-center gap-2 mt-2">
                 <Coins className="w-8 h-8" /> 65
               </p>
               <button className="bg-emerald-600 text-white px-5 py-2 rounded-lg font-semibold mt-4 hover:bg-emerald-400">

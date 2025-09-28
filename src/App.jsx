@@ -52,7 +52,7 @@ const AdminReservations = lazy(
 );
 const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess.jsx'));
 const ContactUs = lazy(() => import('./pages/ContactUs.jsx'));
-const Bookings = lazy(() => import('./pages/Bookings.jsx'));
+const AllBookings = lazy(() => import('./features/EntityManager/Bookings/AllBookings'));
 const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage.jsx'));
 const SubscriptionDashboard = lazy(() => import('./pages/SubscriptionDashboard.jsx'));
 const SubscriptionLanding = lazy(() => import('./pages/SubscriptionLanding.jsx'));
@@ -207,8 +207,8 @@ const router = createBrowserRouter([
             element: <SpacesManagement />,
           },
           {
-            path: 'bookings',
-            element: <Bookings />,
+            path: 'AllBookings',
+            element: <AllBookings />,
           },
           {
             path: 'subscriptions',

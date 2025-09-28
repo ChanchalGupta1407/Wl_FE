@@ -26,7 +26,7 @@ export const api = createApi({
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
       query: (fileData) => ({
-        url: 'https://winndobe.workleisure.in/upload', // Full URL here
+        url: 'http://localhost:3000/api/upload', // Full URL here
         method: 'POST',
         body: fileData, // fileData should be a FormData object
         // No need to set Content-Type header for FormData, browser handles it

@@ -46,14 +46,8 @@ const Profile = () => {
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
   useEffect(() => {
-    if (!entityStoreData) {
-      navigate('/error');
-    }
-  }, [entityStoreData, navigate]);
-
-  useEffect(() => {
     if (fetchedResData) {
-      const data = fetchedResData.data;
+      const data = fetchedResData.data.data;
       dispatch(addUserData(data));
       dispatch(addAmenities(data.amenities));
 
@@ -82,11 +76,6 @@ const Profile = () => {
       setNoImages(data?.images?.length > 0 ? false : true);
     }
   }, [fetchedResData]);
-  useEffect(() => {
-    if (entityStoreData) {
-      window.localStorage.setItem('User_Data', JSON.stringify(entityStoreData));
-    }
-  }, [entityStoreData]);
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
@@ -123,15 +112,9 @@ const Profile = () => {
           images: updatedImages,
         }));
 
-        await updateEntityDetails({
-          entityID: resId,
-          body: { images: updatedImages },
-        }).unwrap();
-
         setFileName('');
         toastService.dismiss(toastId);
         toastService.success('Image uploaded successfully!', { autoClose: 3000 });
-        refetch();
       } else {
         throw new Error('No URL returned from upload API');
       }

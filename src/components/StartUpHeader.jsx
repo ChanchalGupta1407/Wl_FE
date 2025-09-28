@@ -18,7 +18,6 @@ const StartUpHeader = ({ title }) => {
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
   };
-  3;
 
   const logoutClick = () => {
     setIsModalOpen(true);

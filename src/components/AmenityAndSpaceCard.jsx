@@ -21,6 +21,7 @@ const AmenityAndSpaceCard = ({
   onDelete,
   type,
 }) => {
+  const [tempChecked, setTempChecked] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pendingChecked, setPendingChecked] = useState(null);
 

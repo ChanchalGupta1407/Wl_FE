@@ -15,8 +15,6 @@ import useHandleLogout from '../../hooks/useHandleLogout';
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
-  const currentUserDataName = currentuser && currentuser.data ? currentuser.data.user : {};
-  const { name } = currentUserDataName;
 
   useEffect(() => {
     if (currentuser) {

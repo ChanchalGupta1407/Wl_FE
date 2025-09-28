@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import SectionHeader from '../components/SectionHeader';
 import AmenityCard from '../components/AmenityCard';
 import SpaceTypeCard from '../components/SpaceTypeCard';
@@ -38,14 +39,12 @@ const Audit = () => {
   const [gstNumber, setGstNumber] = useState('');
 
   // Auth
-  const authStr = window?.localStorage?.auth;
-  const authObj = JSON.parse(authStr);
-  const resId = authObj.user.entity_id;
+  const {entity_id} = useSelector((store)=>store.auth.user)
 
   // API Hooks
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
   const [getVerified] = useGetVerifiedMutation();
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
 
@@ -346,7 +345,7 @@ const Audit = () => {
     const toastId = toastService.loading('Uploading GST certificate...');
 
     try {
-      const response = await handleDocumentUpload(file, resId, 'gst', 'gst_certificate');
+      const response = await handleDocumentUpload(file, entity_id, 'gst', 'gst_certificate');
       setUploadedGST(true);
       setGstFileName(response.fileName || file.name);
       setUploadedGstUrl(response.fileUrl);
@@ -370,7 +369,7 @@ const Audit = () => {
   // Create request body for audit verification
   const createRequestBody = () => {
     const requestBody = {
-      restaurant_id: resId,
+      restaurant_id: entity_id,
       amenity_details: displayAmenities.map((amenity) => ({
         name: amenity.title,
         id: amenity.id,

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
-import { useAddEntityMutation } from '@services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
+import { useAddEntityMutation } from '@/store/services/entityManagerApi';
+import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
@@ -29,13 +30,39 @@ const EntityRegistration = () => {
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
+  
+  useEffect(() => {
+    formReqBody = {
+      name: formData.name,
+      email: formData.email,
+      address: formData.address,
+      images: formData.images,
+      opening_time: formData.opening_time,
+      closing_time: formData.closing_time,
+      Status: formData.status,
+      amenities: formData.amenities,
+      spacetypes: formData.spacetypes,
+    };
+  }, [formData]);
 
-  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
-  const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
+  const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
+  const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();
   const [addEntity] = useAddEntityMutation();
   const [uploadFile] = useUploadFileMutation();
-  const amenities = masterDataAmenities ? masterDataAmenities.data : [];
-  const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
+  
+  // Safely access the amenities array from the API response
+  const amenities = (masterDataAmenities?.data?.masterData || []).map(amenity => ({
+    ...amenity,
+    id: amenity._id || amenity.id, // Handle both _id and id for consistency
+    name: amenity.name || amenity.amenity_name || 'Unnamed Amenity'
+  }));
+  
+  // Safely access the space types array from the API response
+  const spaceTypes = (masterDataSpaceTypes?.data?.masterData || []).map(space => ({
+    ...space,
+    id: space._id || space.id, // Handle both _id and id for consistency
+    name: space.name || space.space_name || 'Unnamed Space'
+  }));
 
   const fileInputRef = useRef(null);
   let formReqBody = {};
@@ -192,11 +219,6 @@ const EntityRegistration = () => {
     }
   };
 
-  useEffect(() => {
-    if (!window.localStorage.getItem('auth')) {
-      navigate('/error');
-    }
-  }, [navigate]);
 
   const handleEmailChange = (e) => {
     setFormData({
@@ -221,19 +243,6 @@ const EntityRegistration = () => {
     }
   };
 
-  useEffect(() => {
-    formReqBody = {
-      name: formData.name,
-      email: formData.email,
-      address: formData.address,
-      images: formData.images,
-      opening_time: formData.opening_time,
-      closing_time: formData.closing_time,
-      Status: formData.status,
-      amenities: formData.amenities,
-      spacetypes: formData.spacetypes,
-    };
-  }, [formData]);
 
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page

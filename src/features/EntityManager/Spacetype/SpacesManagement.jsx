@@ -34,7 +34,7 @@ const SpaceTypeManagement = () => {
     if (!entityDetails || !entity_id) {
       navigate('/error');
     }
-  }, [entityDetails, entity_id,navigate]);
+  }, [entityDetails, entity_id, navigate]);
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;

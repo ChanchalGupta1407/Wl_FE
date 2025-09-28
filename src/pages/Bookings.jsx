@@ -19,7 +19,6 @@ const Bookings = () => {
   const [seeBooking, setSeeBooking] = useState(false);
   const {entity_id} = useSelector((store)=>store.auth.user)
   const entityStoreData = useSelector((store) => store.entityData.user);
-
   const navigate = useNavigate();
 
   // Fetch bookings from API

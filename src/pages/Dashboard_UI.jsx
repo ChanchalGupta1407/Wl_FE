@@ -33,7 +33,7 @@ ChartJS.register(
 
 function Dashboard_UI() {
   const { data: rmDashboard } = useGetDashBoardDataAdminQuery();
-  const rmDashboardData = rmDashboard && rmDashboard.body ? rmDashboard.body : {};
+  const rmDashboardData = rmDashboard && rmDashboard?.data?.body ? rmDashboard.data.body : {};
   const { total_approved_bookings, total_rejected_reseravtions, total_bookings } = rmDashboardData;
 
   const authUser = useSelector((store) => store.auth.user);

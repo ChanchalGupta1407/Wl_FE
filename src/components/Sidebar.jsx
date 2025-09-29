@@ -96,7 +96,7 @@ const Sidebar = () => {
     {
       title: 'Bookings',
       icon: <IoCalendarSharp />,
-      path: '/entity_manager/bookings',
+      path: '/entity_manager/AllBookings',
     },
     {
       title: 'My Subscription',

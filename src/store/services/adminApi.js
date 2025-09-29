@@ -110,9 +110,9 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['KeyHighlights'],
     }),
     addCustomHighlight: builder.mutation({
-      query: (highlightData) => ({
-        url: 'entity/custom-highlights',
-        method: 'POST',
+      query: ({ entityId, highlightData }) => ({
+        url: `entities/${entityId}/profile`,
+        method: 'PUT',
         body: highlightData,
       }),
       invalidatesTags: ['KeyHighlights'],

@@ -33,7 +33,12 @@ const EditImagesOverlay = ({
     }
   };
 
-  const handleClick = () => {
+  const handleSave = async() => {
+    togglePopup();
+    await updateEntityDetails({ entityID: entityId, body: { images: entityData.images } }).unwrap();
+  };
+
+  const handleCancel = () => {
     togglePopup();
     handleNoImages(entityData.images.length > 0);
   };
@@ -54,11 +59,11 @@ const EditImagesOverlay = ({
             <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
           </div>
           <div className="flex justify-end mt-6 space-x-4 temp">
-            <button onClick={handleClick} className="button font-bold py-2 px-4 rounded">
+            <button onClick={handleCancel} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>
             <button
-              onClick={handleClick}
+              onClick={handleSave}
               className="button bg-primary text-white font-bold py-2 px-4 rounded"
             >
               Save

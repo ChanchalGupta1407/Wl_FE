@@ -135,8 +135,8 @@ export const entityManagerApi = api.injectEndpoints({
       invalidatesTags: ['UploadDoc', 'GST'],
     }),
     getBookings: builder.query({
-      query: ({ status, limit = 10, page = 1 } = {}) => ({
-        url: `/`,
+      query: ({ status, limit = 10, page = 1, userId } = {}) => ({
+        url: `users/${userId}/bookings/all`,
         params: { ...(status && { status }), limit, page },
       }),
       providesTags: ['Booking'],
@@ -176,10 +176,6 @@ export const entityManagerApi = api.injectEndpoints({
       },
       providesTags: ['Booking'],
     }),
-    getBookingsByUser: builder.query({
-      query: (userId) => `bookings/user/${userId}`,
-      providesTags: (result, error, userId) => [{ type: 'Booking', id: `USER_${userId}` }],
-    }),
     getPrevBookings: builder.query({
       query: ({ userId, page = 1, limit = 10 }) => ({
         url: `/previous_bookings/${userId}`,
@@ -207,7 +203,7 @@ export const entityManagerApi = api.injectEndpoints({
     updateEntityDetails: builder.mutation({
       query: ({ entityID, body }) => {
         return {
-          url: `profile/${entityID}`,
+          url: `entities/${entityID}/profile`,
           method: 'PUT',
           body,
         };
@@ -324,7 +320,6 @@ export const {
   useGetBookingsQuery,
   useGetBookingByIdQuery,
   useFilterByDateForEntityQuery,
-  useGetBookingsByUserQuery,
   useGetPrevBookingsQuery,
   useGetUpcomingBookingsQuery,
   useGetDashBoardDataEntityManagerQuery,

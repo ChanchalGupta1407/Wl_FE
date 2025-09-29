@@ -28,7 +28,6 @@ const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/S
 const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
 const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
 const Tables = lazy(() => import('./pages/Tables'));
-const FeedbackSuggestion = lazy(() => import('./pages/FeedbackSuggestion'));
 const Audit = lazy(() => import('./pages/Audit'));
 const AdminPortalDashboard = lazy(
   () => import('./features/AdminPortal/Dashboard/AdminPortalDashBoard'),
@@ -224,10 +223,6 @@ const router = createBrowserRouter([
           {
             path: 'tableManagement',
             element: <Tables />,
-          },
-          {
-            path: 'FeedbackSuggestion',
-            element: <FeedbackSuggestion />,
           },
           {
             path: 'Audit',

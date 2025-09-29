@@ -317,7 +317,7 @@ export function TableDemo() {
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                    {rows.map((row, index) => (
+                      {rows.map((row, index) => (
                         <TableRow key={row._id} className="bg-gray-100 hover:bg-white">
                           <TableCell align="center">
                             {editableRowIndex === index ? (

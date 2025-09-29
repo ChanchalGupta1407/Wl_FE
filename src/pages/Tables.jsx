@@ -5,7 +5,6 @@ import { useSelector } from 'react-redux';
 import Header from '../components/Header';
 
 const Tables = () => {
-
   return (
     <div className="w-full h-full min-h-screen bg-gray-100 ">
       <div>

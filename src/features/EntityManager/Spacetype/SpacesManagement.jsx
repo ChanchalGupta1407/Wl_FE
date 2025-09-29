@@ -26,7 +26,7 @@ const SpaceTypeManagement = () => {
     spaceType: null,
   });
   const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
-  const {entity_id} = useSelector((store)=>store.auth.user)
+  const { entity_id } = useSelector((store) => store.auth.user);
   const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
 
@@ -169,16 +169,16 @@ const SpaceTypeManagement = () => {
             {updatedSpaceTypes &&
               updatedSpaceTypes.map((spaceType, index) => {
                 // Dynamically resolve the FontAwesome icon using the icon name
-                let  DynamicIcon = null;
+                let DynamicIcon = null;
                 if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
                   const iconKey = Object.keys(fas).find(
                     (key) =>
                       fas[key] &&
                       typeof fas[key] === 'object' &&
-                      fas[key].iconName === spaceType.icon
+                      fas[key].iconName === spaceType.icon,
                   );
                   if (iconKey) {
-                     DynamicIcon = fas[iconKey];
+                    DynamicIcon = fas[iconKey];
                   }
                 }
                 return (
@@ -186,7 +186,7 @@ const SpaceTypeManagement = () => {
                     key={spaceType._id || `${spaceType.title}-${index}`}
                     isAmenitiesOrSpace="spaceTypes"
                     imageUrl={spaceType.imageUrl}
-                    icon={ DynamicIcon}
+                    icon={DynamicIcon}
                     title={spaceType.title}
                     handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
                     selected={spaceType.selected}

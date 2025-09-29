@@ -43,14 +43,12 @@ function Dashboard_UI() {
   const resId = authUser?.entity_id;
   const { data: fetchedResData } = useGetEntityDetailsQuery(resId);
 
-
   useEffect(() => {
     if (fetchedResData) {
       dispatch(addUserData(fetchedResData?.data));
       dispatch(addAmenities(fetchedResData?.data?.amenities));
     }
   }, [fetchedResData]);
-
 
   const lineChartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],

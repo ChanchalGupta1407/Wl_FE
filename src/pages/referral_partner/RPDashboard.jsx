@@ -16,13 +16,12 @@ import ReferralHeader from '../../components/ref partner/ReferralHeader';
 const RefDashboard = () => {
   const entityStoreData = useSelector((store) => store.entityData.user);
   const navigate = useNavigate();
-  const { id } = useSelector((store) => store?.auth?.user || {})
+  const { id } = useSelector((store) => store?.auth?.user || {});
   const { data: referralDashboard } = useGetDashBoardDataReferralQuery(id);
   const referralDashboardData =
     referralDashboard && referralDashboard.data ? referralDashboard.data.body : {};
   const { total_approved_entitys, total_rejected_entitys, total_entitys } = referralDashboardData;
   const showButton = false;
-
 
   useEffect(() => {
     if (!entityStoreData || !id) {

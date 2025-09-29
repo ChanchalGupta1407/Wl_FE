@@ -30,7 +30,7 @@ const EntityRegistration = () => {
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
-  
+
   useEffect(() => {
     formReqBody = {
       name: formData.name,
@@ -49,19 +49,19 @@ const EntityRegistration = () => {
   const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();
   const [addEntity] = useAddEntityMutation();
   const [uploadFile] = useUploadFileMutation();
-  
+
   // Safely access the amenities array from the API response
-  const amenities = (masterDataAmenities?.data?.masterData || []).map(amenity => ({
+  const amenities = (masterDataAmenities?.data?.masterData || []).map((amenity) => ({
     ...amenity,
     id: amenity._id || amenity.id, // Handle both _id and id for consistency
-    name: amenity.name || amenity.amenity_name || 'Unnamed Amenity'
+    name: amenity.name || amenity.amenity_name || 'Unnamed Amenity',
   }));
-  
+
   // Safely access the space types array from the API response
-  const spaceTypes = (masterDataSpaceTypes?.data?.masterData || []).map(space => ({
+  const spaceTypes = (masterDataSpaceTypes?.data?.masterData || []).map((space) => ({
     ...space,
     id: space._id || space.id, // Handle both _id and id for consistency
-    name: space.name || space.space_name || 'Unnamed Space'
+    name: space.name || space.space_name || 'Unnamed Space',
   }));
 
   const fileInputRef = useRef(null);
@@ -219,7 +219,6 @@ const EntityRegistration = () => {
     }
   };
 
-
   const handleEmailChange = (e) => {
     setFormData({
       ...formData,
@@ -242,7 +241,6 @@ const EntityRegistration = () => {
       }));
     }
   };
-
 
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page
@@ -477,16 +475,16 @@ const EntityRegistration = () => {
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {amenities.map((amenity) => {
                   // Find FontAwesome icon definition if available
-                  let  DynamicIcon = null;
+                  let DynamicIcon = null;
                   if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
                     const iconKey = Object.keys(fas).find(
                       (key) =>
                         fas[key] &&
                         typeof fas[key] === 'object' &&
-                        fas[key].iconName === amenity.icon
+                        fas[key].iconName === amenity.icon,
                     );
                     if (iconKey) {
-                       DynamicIcon = fas[iconKey];
+                      DynamicIcon = fas[iconKey];
                     }
                   }
                   return (
@@ -504,8 +502,8 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      { DynamicIcon ? (
-                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
+                      {DynamicIcon ? (
+                        <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
                       ) : (
                         <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
                       )}
@@ -522,16 +520,16 @@ const EntityRegistration = () => {
               <div className="flex flex-wrap gap-2 sm:gap-4 mt-2">
                 {spaceTypes.map((spacetype) => {
                   // Find FontAwesome icon definition if available
-                  let  DynamicIcon = null;
+                  let DynamicIcon = null;
                   if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
                     const iconKey = Object.keys(fas).find(
                       (key) =>
                         fas[key] &&
                         typeof fas[key] === 'object' &&
-                        fas[key].iconName === spacetype.icon
+                        fas[key].iconName === spacetype.icon,
                     );
                     if (iconKey) {
-                       DynamicIcon = fas[iconKey];
+                      DynamicIcon = fas[iconKey];
                     }
                   }
                   return (
@@ -549,8 +547,8 @@ const EntityRegistration = () => {
                         }
                         className="mr-2 accent-teal-600"
                       />
-                      { DynamicIcon ? (
-                        <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />
+                      {DynamicIcon ? (
+                        <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
                       ) : (
                         <FontAwesomeIcon icon={faQuestionCircle} size="lg" className="mr-1" />
                       )}

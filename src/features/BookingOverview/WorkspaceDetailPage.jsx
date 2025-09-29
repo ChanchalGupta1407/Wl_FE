@@ -4,7 +4,7 @@ import { ArrowLeft, MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import BookingModal from './BookingModal';
+import BookingModal from '../../features/BookingOverview/BookingModal';
 import { amenityIcons, reviews, workspaces } from '../../../public/dummydata';
 import { Badge } from './ui/badge';
 
@@ -296,7 +296,7 @@ const WorkspaceDetailPage = () => {
                   <Button
                     data-testid="book-workspace-btn"
                     onClick={() => setShowBookingModal(true)}
-                    className="w-full btn-teal py-6 text-lg font-semibold"
+                    className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
                     disabled={workspace.availableSeats === 0}
                   >
                     {workspace.availableSeats === 0 ? 'Fully Booked' : 'Book Workspace'}
@@ -350,11 +350,9 @@ const WorkspaceDetailPage = () => {
         </div>
       </div>
 
-      <BookingModal
-        workspace={workspace}
-        isOpen={showBookingModal}
-        onClose={() => setShowBookingModal(false)}
-      />
+      {showBookingModal && (
+        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} />
+      )}
     </div>
   );
 };

@@ -5,6 +5,13 @@ import 'react-toastify/dist/ReactToastify.css';
 import './styles/_main.scss';
 import './styles/_theme.scss';
 import Loading from './components/Loading';
+import WorkspaceListingPage from './features/BookingOverview/WorkspaceListingPage.jsx';
+import WorkspaceDetailPage from './features/BookingOverview/WorkspaceDetailPage.jsx';
+import BookingDashboard from './features/BookingOverview/BookingDashboard.jsx';
+import BookingLayout from './features/BookingOverview/BookingLayout.jsx';
+import MyBooking from './features/BookingOverview/MyBooking.jsx';
+import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
+import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
 
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -297,6 +304,21 @@ const router = createBrowserRouter([
           { path: 'subscription', element: <StartUpSubscription /> },
         ],
       },
+    ],
+  },
+
+  {
+    path: '/booking',
+    element: <BookingLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      { path: '', element: <Navigate to="/booking/dashboard" /> },
+      { path: 'dashboard', element: <BookingDashboard /> },
+      { path: '/booking/Mybookings', element: <MyBooking /> },
+      { path: '/booking/credits', element: <BookingCredits /> },
+      { path: '/booking/subscription', element: <BookingSubscription /> },
+      { path: 'workspace', element: <WorkspaceListingPage /> },
+      { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
     ],
   },
 ]);

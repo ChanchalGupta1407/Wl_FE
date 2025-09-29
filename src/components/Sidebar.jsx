@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
 import ConfirmationModal from './ConfirmationModal';
@@ -15,17 +15,27 @@ import { AiOutlineAudit } from 'react-icons/ai';
 import { VscFeedback } from 'react-icons/vsc';
 import { useNavigate } from 'react-router-dom';
 import useHandleLogout from '../hooks/useHandleLogout';
+import { Book, Coins } from 'lucide-react';
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
   //  Detect role from user, or fallback to "startup" if visiting /startup
-  const role = user?.role || (location.pathname.startsWith('/startup') ? 'startup' : null);
+  const role =
+    user?.role ||
+    (location.pathname.startsWith('/startup')
+      ? 'startup'
+      : location.pathname.startsWith('/booking')
+        ? 'booking'
+        : null);
+
   // const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const navigate = useNavigate(); // Add useNavigate
 
   const toggleSidebar = () => {
@@ -162,6 +172,14 @@ const Sidebar = () => {
     },
   ];
 
+  const bookingMenus = [
+    { title: 'Dashboard', icon: <IoHome />, path: '/booking/dashboard' },
+    { title: 'My Booking', icon: <Book />, path: '/booking/Mybookings' },
+    { title: 'My Credits', icon: <Coins />, path: '/booking/credits' },
+    { title: 'My Subscription', icon: <BiSolidSelectMultiple />, path: '/booking/subscription' },
+    { title: 'Explore', icon: <FaCircleUser />, path: '/booking/workspace' },
+  ];
+
   const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
 
   return (
@@ -192,6 +210,7 @@ const Sidebar = () => {
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}
             {role === 'startup' && renderMenu(startUpMenus)}
+            {role === 'booking' && renderMenu(bookingMenus)}
           </ul>
         </nav>
       </div>

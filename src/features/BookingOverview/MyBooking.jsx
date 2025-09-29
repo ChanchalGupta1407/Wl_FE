@@ -126,7 +126,7 @@ const MyBooking = () => {
                     </p>
                     <div className="flex gap-2">
                       <Button size="sm" onClick={() => setSelectedBooking(b)}>
-                        View Details
+                        View Receipt
                       </Button>
                       {b.type === 'active' ? (
                         <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>

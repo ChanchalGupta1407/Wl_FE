@@ -194,7 +194,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       </div>
       {/* Add Highlight Modal */}
       <button
-       key={highlights.id || highlights._id} 
+        key={highlights.id || highlights._id}
         type="button"
         onClick={() => setIsModalOpen(true)}
         className="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-green-700 transition-all duration-200"

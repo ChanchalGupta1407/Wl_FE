@@ -33,7 +33,7 @@ const EditImagesOverlay = ({
     }
   };
 
-  const handleSave = async() => {
+  const handleSave = async () => {
     togglePopup();
     await updateEntityDetails({ entityID: entityId, body: { images: entityData.images } }).unwrap();
   };

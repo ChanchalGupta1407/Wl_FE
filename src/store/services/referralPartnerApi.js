@@ -21,16 +21,16 @@ export const referralPartnerApi = api.injectEndpoints({
           ...(toDate && { toDate: new Date(toDate).toISOString() }),
           ...(search && { entity_name: search.trim() }),
           ...(status && { status }),
-          activity_status: "Deactive",
-          audit_status: "Pending",
+          activity_status: 'Deactive',
+          audit_status: 'Pending',
         });
-    
+
         return {
           url: `entities/filter?${params.toString()}`,
-          method: "GET",
+          method: 'GET',
         };
       },
-      providesTags: ["referralTables"],
+      providesTags: ['referralTables'],
       transformResponse: (response) => {
         if (response && response.data) {
           return {

@@ -264,16 +264,16 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <div className="space-y-2">
                   {amenities.map((amenity) => {
                     // Find FontAwesome icon definition if available
-                    let  DynamicIcon = null;
+                    let DynamicIcon = null;
                     if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
                       const iconKey = Object.keys(fas).find(
                         (key) =>
                           fas[key] &&
                           typeof fas[key] === 'object' &&
-                          fas[key].iconName === amenity.icon
+                          fas[key].iconName === amenity.icon,
                       );
                       if (iconKey) {
-                         DynamicIcon = fas[iconKey];
+                        DynamicIcon = fas[iconKey];
                       }
                     }
                     return (
@@ -285,7 +285,9 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('amenities', amenity._id)}
                           className="mr-2 accent-teal-600 "
                         />
-                        { DynamicIcon && <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />}
+                        {DynamicIcon && (
+                          <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
+                        )}
                         <span className="text-sm lg:text-base">{amenity.title}</span>
                       </div>
                     );
@@ -298,16 +300,16 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <div className="space-y-2">
                   {spaceTypes.map((spacetype) => {
                     // Find FontAwesome icon definition if available
-                    let  DynamicIcon = null;
+                    let DynamicIcon = null;
                     if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
                       const iconKey = Object.keys(fas).find(
                         (key) =>
                           fas[key] &&
                           typeof fas[key] === 'object' &&
-                          fas[key].iconName === spacetype.icon
+                          fas[key].iconName === spacetype.icon,
                       );
                       if (iconKey) {
-                         DynamicIcon = fas[iconKey];
+                        DynamicIcon = fas[iconKey];
                       }
                     }
                     return (
@@ -319,7 +321,9 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('spacetypes', spacetype._id)}
                           className="mr-2 accent-teal-600"
                         />
-                        { DynamicIcon && <FontAwesomeIcon icon={ DynamicIcon} size="lg" className="mr-1" />}
+                        {DynamicIcon && (
+                          <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
+                        )}
                         <span className="text-sm lg:text-base">{spacetype.title}</span>
                       </div>
                     );

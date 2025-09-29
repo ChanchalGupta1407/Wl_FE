@@ -25,9 +25,8 @@ const AmenitiesManagement = () => {
     amenity: null,
   });
 
-
-   const entityDetails = useSelector((store) => store.entityData.user);
-  const {entity_id} = useSelector((store)=>store.auth.user)
+  const entityDetails = useSelector((store) => store.entityData.user);
+  const { entity_id } = useSelector((store) => store.auth.user);
 
   const { data: masterData, isLoading: masterLoading } = useGetAmenityMasterDataQuery();
   const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
@@ -62,7 +61,7 @@ const AmenitiesManagement = () => {
       }
       return [];
     };
-    const computed = ensureArray(masterData?.data).map(amenity => ({
+    const computed = ensureArray(masterData?.data).map((amenity) => ({
       ...amenity,
       selected: statusMap.has(String(amenity._id)),
       status: statusMap.get(String(amenity._id))?.status ?? 'New',
@@ -191,29 +190,29 @@ const AmenitiesManagement = () => {
           {updatedAmenities.map((amenity, index) => {
             const uniqueKey = `${amenity._id || 'new'}-${index}`;
             return (
-            <AmenityAndSpaceCard
-              key={uniqueKey}
-              isAmenitiesOrSpace="amenities"
-              imageUrl={amenity.imageUrl}
-              icon={amenity.icon}
-              title={amenity.value}
-              handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
-              selected={amenity.selected}
-              status={amenity.status}
-              id={amenity._id}
-            >
-              <input
-                type="file"
-                accept="image/*"
-                disabled={isUploading}
-                onChange={(e) => {
-                  if (e.target.files[0]) {
-                    handleFileUpload(e.target.files[0], amenity);
-                  }
-                }}
-              />
-              {isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
-            </AmenityAndSpaceCard>
+              <AmenityAndSpaceCard
+                key={uniqueKey}
+                isAmenitiesOrSpace="amenities"
+                imageUrl={amenity.imageUrl}
+                icon={amenity.icon}
+                title={amenity.value}
+                handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
+                selected={amenity.selected}
+                status={amenity.status}
+                id={amenity._id}
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploading}
+                  onChange={(e) => {
+                    if (e.target.files[0]) {
+                      handleFileUpload(e.target.files[0], amenity);
+                    }
+                  }}
+                />
+                {isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
+              </AmenityAndSpaceCard>
             );
           })}
         </div>

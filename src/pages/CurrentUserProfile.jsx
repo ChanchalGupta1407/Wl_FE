@@ -20,7 +20,7 @@ const CurrentUserProfile = () => {
   const dispatch = useDispatch();
 
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
-  
+
   useEffect(() => {
     if (fetchedUserData) {
       dispatch(addCurrentUser(fetchedUserData?.data?.user)); // updated store as soon as we get data

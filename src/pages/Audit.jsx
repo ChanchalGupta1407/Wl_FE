@@ -39,7 +39,7 @@ const Audit = () => {
   const [gstNumber, setGstNumber] = useState('');
 
   // Auth
-  const {entity_id} = useSelector((store)=>store.auth.user)
+  const { entity_id } = useSelector((store) => store.auth.user);
 
   // API Hooks
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
@@ -464,23 +464,21 @@ const Audit = () => {
                   key={amenity.id}
                   title={amenity.title}
                   uploaded={uploaded}
-                  icon={
-                    (() => {
-                      let  DynamicIcon = null;
-                      if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
-                        const iconKey = Object.keys(fas).find(
-                          (key) =>
-                            fas[key] &&
-                            typeof fas[key] === 'object' &&
-                            fas[key].iconName === amenity.icon
-                        );
-                        if (iconKey) {
-                           DynamicIcon = fas[iconKey];
-                        }
+                  icon={(() => {
+                    let DynamicIcon = null;
+                    if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
+                      const iconKey = Object.keys(fas).find(
+                        (key) =>
+                          fas[key] &&
+                          typeof fas[key] === 'object' &&
+                          fas[key].iconName === amenity.icon,
+                      );
+                      if (iconKey) {
+                        DynamicIcon = fas[iconKey];
                       }
-                      return  DynamicIcon;
-                    })()
-                  }
+                    }
+                    return DynamicIcon;
+                  })()}
                   imageUrl={amenity.imageUrl}
                   fileName={fileName}
                   rejectionReason={rejectionReason}
@@ -521,23 +519,21 @@ const Audit = () => {
                   onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  icon={
-                    (() => {
-                      let  DynamicIcon = null;
-                      if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
-                        const iconKey = Object.keys(fas).find(
-                          (key) =>
-                            fas[key] &&
-                            typeof fas[key] === 'object' &&
-                            fas[key].iconName === spaceType.icon
-                        );
-                        if (iconKey) {
-                           DynamicIcon = fas[iconKey];
-                        }
+                  icon={(() => {
+                    let DynamicIcon = null;
+                    if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
+                      const iconKey = Object.keys(fas).find(
+                        (key) =>
+                          fas[key] &&
+                          typeof fas[key] === 'object' &&
+                          fas[key].iconName === spaceType.icon,
+                      );
+                      if (iconKey) {
+                        DynamicIcon = fas[iconKey];
                       }
-                      return  DynamicIcon;
-                    })()
-                  }
+                    }
+                    return DynamicIcon;
+                  })()}
                   imageUrl={spaceType.imageUrl}
                   isUploading={isUploading}
                 />

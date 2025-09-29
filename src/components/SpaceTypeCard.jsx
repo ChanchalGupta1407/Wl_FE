@@ -27,16 +27,13 @@ const SpaceTypeCard = ({
   };
 
   // Find FontAwesome icon definition if available
-  let  DynamicIcon = null;
+  let DynamicIcon = null;
   if (icon && allFontAwesomeIcons.includes(icon)) {
     const iconKey = Object.keys(fas).find(
-      (key) =>
-        fas[key] &&
-        typeof fas[key] === 'object' &&
-        fas[key].iconName === icon
+      (key) => fas[key] && typeof fas[key] === 'object' && fas[key].iconName === icon,
     );
     if (iconKey) {
-       DynamicIcon = fas[iconKey];
+      DynamicIcon = fas[iconKey];
     }
   }
 
@@ -48,8 +45,8 @@ const SpaceTypeCard = ({
             <div className="p-3 rounded-lg transition-colors duration-300 bg-primary text-white">
               {imageUrl && uploaded ? (
                 <img src={imageUrl} className="h-6 w-6" alt={title} />
-              ) :  DynamicIcon ? (
-                <FontAwesomeIcon icon={ DynamicIcon} className="h-6 w-6" />
+              ) : DynamicIcon ? (
+                <FontAwesomeIcon icon={DynamicIcon} className="h-6 w-6" />
               ) : (
                 <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
               )}

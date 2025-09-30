@@ -72,7 +72,7 @@ export function TableDemo() {
     const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);
 
     if (hasEmptyFields) {
-      toastService.warn('Please complete the existing empty table before adding a new one.');
+      toastService.warning('Please complete the existing empty table before adding a new one.');
       return;
     }
 
@@ -94,7 +94,7 @@ export function TableDemo() {
     const hasEmptyFields = rows.some((row) => !row.table_no || !row.occupancy);
 
     if (hasEmptyFields) {
-      toastService.warn('All tables must have a table number and occupancy before saving.');
+      toastService.warning('All tables must have a table number and occupancy before saving.');
       return;
     }
 
@@ -163,7 +163,7 @@ export function TableDemo() {
         const tableNoPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{2,3}$/;
 
         if (!tableNoPattern.test(value)) {
-          toastService.warn(
+          toastService.warning(
             'Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only.',
           );
           return;
@@ -174,7 +174,7 @@ export function TableDemo() {
     if (name === 'occupancy' && value !== '' && value.length > 1) {
       const seatCount = parseInt(value, 10);
       if (isNaN(seatCount) || seatCount % 2 !== 0 || value.length > 2 || seatCount === 0) {
-        toastService.warn('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
+        toastService.warning('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
         return;
       }
     }
@@ -270,7 +270,7 @@ export function TableDemo() {
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-              <Button onClick={handleAdd} variant="contained" color="success">
+              <Button onClick={handleAdd} variant="contained" color="primary">
                 <FiPlus size={18} className="mr-2" /> Add Table
               </Button>
               <div className="flex flex-wrap items-center gap-2">
@@ -288,7 +288,7 @@ export function TableDemo() {
                 )}
                 <Button
                   onClick={handleEdit}
-                  variant="outline"
+                  variant="outlined"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
                   <LuPencil className="text-color  mr-1" />

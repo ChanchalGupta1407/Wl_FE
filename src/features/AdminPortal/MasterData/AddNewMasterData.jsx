@@ -1,64 +1,62 @@
-import { useRef, useState } from 'react';
-import { useCreateMasterDataMutation } from '@services/adminApi';
+import { useEffect, useState } from 'react';
+import { useCreateMasterDataMutation, useUpdateMasterDataMutation } from '@services/adminApi';
 import Select from 'react-select';
 import IconSelector from '../../../components/IconSelector'; // Import the new IconSelector
 
-export default function AddNewMasterData({ type, onClose, refetchAllMasterData }) {
+export default function AddNewMasterData({
+  type,
+  onClose,
+  refetchAllMasterData,
+  editingMasterData,
+}) {
   const [createMasterData] = useCreateMasterDataMutation();
-  const [status, setStatus] = useState(null);
+  const [updateMasterData] = useUpdateMasterDataMutation();
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [selectedIcon, setSelectedIcon] = useState(null);
+
+  useEffect(() => {
+    if (editingMasterData) {
+      setTitle(editingMasterData.value);
+      setDescription(editingMasterData.description);
+      setSelectedIcon(editingMasterData.icon);
+    } else {
+      setTitle('');
+      setDescription('');
+      setSelectedIcon(null);
+    }
+  }, [editingMasterData]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const formData = new FormData(event.target);
-    const formValues = Object.fromEntries(formData.entries());
-
     const data = {
-      type: type === 'amenityType' ? 'Amenity' : type === 'spaceType' ? 'SpaceType' : 'Highlight',
-      value: formValues.title, // Use title as value
-      description: formValues.description,
-      isActive: status === 'ACCEPTED',
-      icon: selectedIcon || '', // Use selectedIcon directly for the icon field
+      type: type === 'highlight' ? 'Highlight' : type,
+      value: title,
+      description: description,
+      isActive: true,
+      icon: selectedIcon || '',
     };
 
     try {
-      await createMasterData(data).unwrap();
+      if (editingMasterData) {
+        await updateMasterData({ id: editingMasterData._id, ...data }).unwrap();
+      } else {
+        await createMasterData(data).unwrap();
+      }
       refetchAllMasterData();
       onClose();
     } catch (error) {
-      console.error(`Error adding ${type}:`, error);
+      console.error(`Error ${editingMasterData ? 'updating' : 'adding'} ${type}:`, error);
     }
-  };
-
-  const statusOptions = [
-    { value: 'PENDING', label: 'PENDING', color: '#FBBF24' },
-    { value: 'ACCEPTED', label: 'ACCEPTED', color: '#22C55E' },
-    { value: 'REJECTED', label: 'REJECTED', color: '#EF4444' },
-  ];
-
-  const customStyles = {
-    option: (provided, state) => ({
-      ...provided,
-      color: state.data.color || '#374151',
-      backgroundColor: state.isFocused ? '#E5E7EB' : '#FFFFFF',
-    }),
-    control: (provided) => ({
-      ...provided,
-      backgroundColor: '#f1f2f5',
-      border: '1px solid rgb(75 85 99)',
-    }),
-    singleValue: (provided, state) => ({
-      ...provided,
-      color: state.data.color || '#374151',
-    }),
   };
 
   return (
     <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-6 h-full w-full">
       <form className="" onSubmit={handleSubmit}>
         <h2 className="text-lg lg:text-xl text-center font-bold">
-          Add New {type === 'highlightType' ? 'Key Highlight' : type}
+          {editingMasterData ? 'Edit' : 'Add New'}{' '}
+          {type === 'highlightType' ? 'Key Highlight' : type}
         </h2>
 
         <div className="flex flex-col">
@@ -69,6 +67,8 @@ export default function AddNewMasterData({ type, onClose, refetchAllMasterData }
             id="title"
             type="text"
             name="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder={`e.g. ${type === 'highlightType' ? 'Free WiFi' : `${type} Title`}`}
             className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
             required
@@ -79,30 +79,18 @@ export default function AddNewMasterData({ type, onClose, refetchAllMasterData }
           <label htmlFor="description" className="md:font-semibold">
             DESCRIPTION
           </label>
-          <input
+          <textarea
             id="description"
-            type="text"
             name="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder={`e.g. ${type} Description`}
             className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
-          />
+            rows={4}
+          ></textarea>
         </div>
 
-        <div className="flex flex-col">
-          <label htmlFor="status" className="md:font-semibold">
-            STATUS
-          </label>
-          <Select
-            id="status"
-            name="status"
-            options={statusOptions}
-            styles={customStyles}
-            placeholder="Choose Status"
-            onChange={(selectedOption) => setStatus(selectedOption?.value)}
-          />
-        </div>
-
-        {(type === 'amenityType' || type === 'spaceType') && (
+        {(type === 'Amenity' || type === 'SpaceType') && (
           <div className="flex flex-col">
             <label htmlFor="icon" className="md:font-semibold">
               SELECT ICON
@@ -120,7 +108,7 @@ export default function AddNewMasterData({ type, onClose, refetchAllMasterData }
             Cancel
           </button>
           <button type="submit" className="px-6 py-2 button rounded-lg">
-            Add
+            {editingMasterData ? 'Update' : 'Add'}
           </button>
         </div>
       </form>

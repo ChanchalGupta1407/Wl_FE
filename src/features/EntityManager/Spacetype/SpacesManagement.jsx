@@ -3,14 +3,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 
-import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
-import Header from '../../../components/Header';
+import EntityManagerSpaceCard from './EntityManagerSpaceCard';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetEntityDetailsQuery,
-  useUpdateEntityDetailsMutation,
+  useAddRemoveSpaceTypeMutation,
 } from '@services/entityManagerApi';
-import { addSpace, removeSpace } from '@/store/slices/entityDataSlice';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -19,36 +17,30 @@ import toastService from '../../../utils/toastService';
 const SpaceTypeManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const entityDetails = useSelector((store) => store.entityData.user);
   const { data: masterData, isLoading } = useGetSpaceMasterDataQuery();
+  const [availableSpaceTypes, setAvailableSpaceTypes] = useState([]);
+  const [selectedSpaceTypesForSave, setSelectedSpaceTypesForSave] = useState([]); // New state for space types to be saved
   const [confirmationModal, setConfirmationModal] = useState({
     isOpen: false,
     spaceType: null,
   });
-  const [updatedSpaceTypes, setUpdatedSpaceTypes] = useState([]);
   const { entity_id } = useSelector((store) => store.auth.user);
-  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
-
-  useEffect(() => {
-    if (!entityDetails || !entity_id) {
-      navigate('/error');
-    }
-  }, [entityDetails, entity_id, navigate]);
+  const [addRemoveSpaceType, { isLoading: isUpdatingSpaceType }] = useAddRemoveSpaceTypeMutation();
+  const {
+    data: { data: fetchedResData } = { data: {} },
+    isLoading: isEntityDetailsLoading,
+    refetch,
+  } = useGetEntityDetailsQuery({ id: entity_id });
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;
 
-    const requiredSpaceTypesData = fetchedResData?.data?.spacetypes || [];
-
-    const statusMap = new Map(
-      requiredSpaceTypesData.map((item) => {
-        const spaceTypeId = (typeof item === 'string' && item) || item?.spacetype || item?._id;
-        const status = item?.status ?? 'Pending';
-        const imageUrl = item?.imageUrl ?? '';
-        return [String(spaceTypeId), { status, imageUrl }];
-      }),
+    const savedSpaceTypeIds = new Set(
+      (fetchedResData.data.spacetypes || [])
+        .map((item) => (typeof item === 'string' && item) || item?.spacetype || item?._id)
+        .filter(Boolean), // Filter out any null/undefined IDs
     );
+
     const ensureArray = (data) => {
       if (Array.isArray(data)) return data;
       if (data && typeof data === 'object' && !Array.isArray(data)) {
@@ -57,85 +49,79 @@ const SpaceTypeManagement = () => {
       return [];
     };
 
-    const computed = ensureArray(masterData?.data).map((spaceType) => ({
-      ...spaceType,
-      selected: statusMap.has(String(spaceType._id)),
-      status: statusMap.get(String(spaceType._id))?.status ?? 'New',
-      imageUrl: statusMap.get(String(spaceType._id))?.imageUrl ?? '',
-    }));
+    const masterSpaceTypes = ensureArray(masterData?.data?.masterData);
 
-    setUpdatedSpaceTypes((prev) => {
-      if (!prev || prev.length === 0) return computed;
+    // Filter out space types that are already saved to the entity
+    const filteredAvailableSpaceTypes = masterSpaceTypes.filter(
+      (spaceType) => !savedSpaceTypeIds.has(String(spaceType._id)),
+    );
 
-      return prev.map((item) => {
-        const prevItem = prev.find((p) => String(p._id) === String(item._id));
-        return prevItem ? { ...item, selected: !!prevItem.selected } : item;
-      });
-    });
+    setAvailableSpaceTypes(
+      filteredAvailableSpaceTypes.map((spaceType) => ({ ...spaceType, selected: false })),
+    );
+    setSelectedSpaceTypesForSave([]);
   }, [masterData, fetchedResData]);
 
   const handleClickSpaceType = (spaceType) => {
-    if (spaceType.status === 'Approved' || spaceType.status === 'Pending') {
-      setConfirmationModal({
-        isOpen: true,
-        spaceType,
-      });
-      return;
-    }
-
+    // For available space types, we just toggle selection
     toggleSpaceType(spaceType);
   };
 
   const handleFinishClick = async () => {
-    const spaceTypesToSave = updatedSpaceTypes
-      .filter((spaceType) => spaceType.selected)
-      .map((spaceType) => ({ spacetype: spaceType._id, imageUrl: spaceType.imageUrl }));
-
-    const body = { spacetypes: spaceTypesToSave };
+    if (selectedSpaceTypesForSave.length === 0) {
+      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      return;
+    }
 
     try {
-      const response = await updateEntityDetails({
-        entityID: entity_id,
-        body,
-      }).unwrap();
+      // Process all selected space types
+      const promises = selectedSpaceTypesForSave.map((spaceType) =>
+        addRemoveSpaceType({
+          entityId: entity_id,
+          spaceTypeId: spaceType._id,
+        }).unwrap()
+      );
+      await Promise.all(promises);
 
-      if (response?.data) {
-        dispatch({
-          type: 'entityData/setEntityDetails',
-          payload: response.data,
-        });
-
-        // toastService.success("Space Types have been saved!");
-        navigate('/entity_manager/Audit', { state: { fromSave: true } });
-      }
+      toastService.success('Space Types saved successfully!');
+      refetch(); // Refetch entity details to update both sections
+      navigate('/entity_manager/Audit', { state: { fromSave: true } });
     } catch (error) {
       toastService.error('Failed to save space types. Please try again later.');
     }
   };
 
   const toggleSpaceType = (spaceType) => {
-    const updatedData = updatedSpaceTypes.map((item) =>
-      item._id === spaceType._id
-        ? {
-            ...item,
-            selected: !item.selected,
-            status: item.selected ? 'New' : item.status,
-          }
-        : item,
+    setAvailableSpaceTypes((prev) =>
+      prev.map((item) =>
+        item._id === spaceType._id ? { ...item, selected: !item.selected } : item,
+      ),
     );
-    setUpdatedSpaceTypes(updatedData);
-    // Dispatch based on the new selection state
-    if (spaceType.selected) {
-      dispatch(removeSpace({ spacetype: spaceType._id }));
-    } else {
-      dispatch(addSpace({ spacetype: spaceType._id }));
-    }
+
+    setSelectedSpaceTypesForSave((prev) => {
+      if (spaceType.selected) {
+        // If it was selected, remove it from selectedSpaceTypesForSave
+        return prev.filter((item) => item._id !== spaceType._id);
+      } else {
+        // If it was not selected, add it to selectedSpaceTypesForSave
+        return [...prev, { ...spaceType, selected: true }];
+      }
+    });
   };
 
-  const handleConfirmRemove = () => {
-    if (confirmationModal.spaceType) {
-      // Proceed with removing the spaceType
-      toggleSpaceType(confirmationModal.spaceType);
+  const handleConfirmRemove = async () => {
+    const spaceTypeToRemove = confirmationModal.spaceType;
+    if (!spaceTypeToRemove) return;
+
+    try {
+      await addRemoveSpaceType({
+        entityId: entity_id,
+        spaceTypeId: spaceTypeToRemove._id,
+      }).unwrap();
+      toastService.success('Space Type removed successfully!');
+      refetch(); // Refetch entity details to update both sections
+    } catch (error) {
+      toastService.error('Failed to remove space type. Please try again later.');
     }
     setConfirmationModal({ isOpen: false, spaceType: null });
   };
@@ -149,7 +135,7 @@ const SpaceTypeManagement = () => {
     .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
     .map((key) => fas[key].iconName);
 
-  if (isLoading || !entityDetails) {
+  if (isLoading || isEntityDetailsLoading || isUpdatingSpaceType || !fetchedResData?.data || !masterData?.data) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>
@@ -165,43 +151,67 @@ const SpaceTypeManagement = () => {
 
       <div className="w-full min-h-screen p-6">
         <div>
+          {/* Available Space Types Section */}
+          <h2 className="text-xl font-bold mb-4">Available Space Types</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {updatedSpaceTypes &&
-              updatedSpaceTypes.map((spaceType, index) => {
-                // Dynamically resolve the FontAwesome icon using the icon name
-                let DynamicIcon = null;
-                if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
-                  const iconKey = Object.keys(fas).find(
-                    (key) =>
-                      fas[key] &&
-                      typeof fas[key] === 'object' &&
-                      fas[key].iconName === spaceType.icon,
-                  );
-                  if (iconKey) {
-                    DynamicIcon = fas[iconKey];
+            {availableSpaceTypes.map((spaceType, index) => {
+              const uniqueKey = `${spaceType._id || 'new'}-${index}`;
+              return (
+                <EntityManagerSpaceCard
+                  key={uniqueKey}
+                  imageUrl={spaceType.imageUrl}
+                  icon={spaceType.icon}
+                  title={spaceType.value}
+                  masterDataDescription={spaceType.description}
+                  handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
+                  selected={spaceType.selected} // This will now reflect the temporary selection for saving
+                  status={spaceType.status}
+                  id={spaceType._id}
+                />
+              );
+            })}
+          </div>
+
+          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
+
+          {/* Added Space Types Section */}
+          <h2 className="text-xl font-bold mb-4 mt-8">Added Space Types</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {(fetchedResData.data.spacetypes || []).map((item, index) => {
+              const spaceType = item.spacetype || item; // Handle cases where spaceType might be nested
+              const masterSpaceType = masterData?.data?.masterData?.find(
+                (masterItem) =>
+                  String(masterItem._id) === String(spaceType._id) ||
+                  String(masterItem._id) === String(spaceType.spacetype),
+              );
+              const uniqueKey = `${spaceType._id || 'new'}-${index}`;
+              return (
+                <EntityManagerSpaceCard
+                  key={uniqueKey}
+                  imageUrl={item.imageUrl || spaceType.imageUrl}
+                  icon={masterSpaceType?.icon || spaceType.icon}
+                  title={masterSpaceType?.value || spaceType.value || spaceType.title}
+                  masterDataDescription={masterSpaceType?.description || spaceType.description}
+                  // For added space types, we might want a different click handler or no handler
+                  handleClickAmenityOrSpace={() =>
+                    setConfirmationModal({
+                      isOpen: true,
+                      spaceType: spaceType,
+                    })
                   }
-                }
-                return (
-                  <AmenityAndSpaceCard
-                    key={spaceType._id || `${spaceType.title}-${index}`}
-                    isAmenitiesOrSpace="spaceTypes"
-                    imageUrl={spaceType.imageUrl}
-                    icon={DynamicIcon}
-                    title={spaceType.title}
-                    handleClickAmenityOrSpace={() => handleClickSpaceType(spaceType)}
-                    selected={spaceType.selected}
-                    status={spaceType.status}
-                  />
-                );
-              })}
+                  selected={true} // Always true for added space types
+                  status={item.status || 'Approved'} // Assuming added means approved or pending
+                  id={spaceType._id}
+                />
+              );
+            })}
           </div>
           <ConfirmationModal
             isOpen={confirmationModal.isOpen}
             onClose={handleCloseModal}
             onConfirm={handleConfirmRemove}
-            text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title})?`}
+            text={`Are you sure you want to remove this Space Type (${confirmationModal.spaceType?.title || confirmationModal.spaceType?.value || 'this space type'})?`}
           />
-          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
         </div>
       </div>
     </>

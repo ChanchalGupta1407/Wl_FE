@@ -1,7 +1,6 @@
 import { useDispatch } from 'react-redux';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
-import { removeUserImage } from '@/store/slices/entityDataSlice';
 import { useUpdateEntityDetailsMutation } from '@/store/services/entityManagerApi';
 import toastService from '../../../utils/toastService';
 
@@ -21,7 +20,7 @@ const EditImagesOverlay = ({
 
   const handleRemoveImage = async (imageUrl) => {
     try {
-      dispatch(removeUserImage(imageUrl));
+      // dispatch(removeUserImage(imageUrl));
       const updatedImages = images.filter((img) => img !== imageUrl);
       setEntityData((prev) => ({ ...prev, images: updatedImages }));
       await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();

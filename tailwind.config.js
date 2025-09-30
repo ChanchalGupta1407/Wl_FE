@@ -8,8 +8,7 @@ export default {
         secondary: 'var(--color-secondary)',
         body: 'var(--color-black)',
         black: 'var(--color-body)',
-        primary: 'var( --color-white)',
-        secondary: 'var(--color-light)',
+        // secondary: 'var(--color-light)',
         text: 'var(--color-text)',
         tersary: 'var( --tersary-color)',
         'custom-black': '#584DACAB',
@@ -105,6 +104,9 @@ export default {
           },
         'input[type="number"]': {
           '@apply appearance-none': {},
+        },
+        '.backdrop-blur-sm': {
+          'backdrop-filter': 'blur(4px)',
         },
       });
     },

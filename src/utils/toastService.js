@@ -17,7 +17,6 @@ const defaultOptions = {
 
 const toastService = {
   success: (message, options = {}) => {
-    toast.dismiss();
     toast.success(message, {
       ...defaultOptions,
       ...options,
@@ -26,7 +25,6 @@ const toastService = {
   },
 
   error: (message, options = {}) => {
-    toast.dismiss();
     toast.error(message, {
       ...defaultOptions,
       ...options,
@@ -36,7 +34,6 @@ const toastService = {
   },
 
   warning: (message, options = {}) => {
-    toast.dismiss();
     toast.warn(message, {
       ...defaultOptions,
       ...options,
@@ -45,7 +42,6 @@ const toastService = {
   },
 
   info: (message, options = {}) => {
-    toast.dismiss();
     toast.info(message, {
       ...defaultOptions,
       ...options,

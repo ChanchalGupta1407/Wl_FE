@@ -7,9 +7,6 @@ import { FaArrowDown } from 'react-icons/fa';
 import { FaArrowUp } from 'react-icons/fa';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-// import { addAmenities, addUserData } from "../../entitySlice";
-import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
-import { addUserData } from '@/store/slices/entityDataSlice';
 import { useGetDashBoardDataReferralQuery } from '@/store/services/referralPartnerApi';
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
 

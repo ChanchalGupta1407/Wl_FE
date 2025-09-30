@@ -2,13 +2,7 @@ import React from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
-
-// List of all FontAwesome icon
-const allFontAwesomeIcons = Object.keys(fas)
-  .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-  .map((key) => fas[key].iconName);
-
+import { getFontAwesomeIcon } from '../utils/icons';
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -27,16 +21,7 @@ const AmenityCard = ({
     }
   };
 
-  // Find FontAwesome icon definition if available
-  let DynamicIcon = null;
-  if (icon && allFontAwesomeIcons.includes(icon)) {
-    const iconKey = Object.keys(fas).find(
-      (key) => fas[key] && typeof fas[key] === 'object' && fas[key].iconName === icon,
-    );
-    if (iconKey) {
-      DynamicIcon = fas[iconKey];
-    }
-  }
+  const DynamicIcon = getFontAwesomeIcon(icon);
 
   return (
     <div className="group transition-all duration-300 cursor-pointer border-2 rounded-lg hover:shadow-md border-gray-200">

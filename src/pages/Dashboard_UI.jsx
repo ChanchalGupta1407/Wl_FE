@@ -13,7 +13,6 @@ import {
 } from 'chart.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { addAmenities, addUserData } from '@/store/slices/entityDataSlice';
 import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataAdminQuery } from '@/store/services/adminApi';
 import DashboardHeader from '../components/DashboardHeader';
@@ -34,28 +33,35 @@ ChartJS.register(
 function Dashboard_UI() {
   const { data: rmDashboard } = useGetDashBoardDataAdminQuery();
   const rmDashboardData = rmDashboard && rmDashboard?.data?.body ? rmDashboard.data.body : {};
-  const { total_approved_bookings, total_rejected_reseravtions, total_bookings } = rmDashboardData;
+  const {
+    total_approved_bookings,
+    total_rejected_reseravtions,
+    total_bookings,
+    sales_over_time,
+    sales_by_category,
+    monthly_revenue,
+  } = rmDashboardData;
 
   const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  // const dispatch = useDispatch();
 
   const resId = authUser?.entity_id;
-  const { data: fetchedResData } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData } = useGetEntityDetailsQuery({ id: resId });
 
-  useEffect(() => {
-    if (fetchedResData) {
-      dispatch(addUserData(fetchedResData?.data));
-      dispatch(addAmenities(fetchedResData?.data?.amenities));
-    }
-  }, [fetchedResData]);
+  // useEffect(() => {
+  //   if (fetchedResData) {
+  //     dispatch(addUserData(fetchedResData?.data));
+  //     dispatch(addAmenities(fetchedResData?.data?.amenities));
+  //   }
+  // }, [fetchedResData]);
 
   const lineChartData = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+    labels: sales_over_time?.labels || [],
     datasets: [
       {
         label: 'Sales Over Time',
-        data: [30, 45, 70, 85, 120, 130, 150],
+        data: sales_over_time?.data || [],
         borderColor: 'rgba(53,162,235,1)',
         backgroundColor: 'rgba(53,162,235,0.2)',
         fill: true,
@@ -64,11 +70,11 @@ function Dashboard_UI() {
   };
 
   const barChartData = {
-    labels: ['Appetizers', 'Main Course', 'Desserts', 'Drinks'],
+    labels: sales_by_category?.labels || [],
     datasets: [
       {
         label: 'Sales by Category',
-        data: [150, 200, 120, 80],
+        data: sales_by_category?.data || [],
         backgroundColor: 'rgba(255,99,132,0.2)',
         borderColor: 'rgba(255,99,132,1)',
         borderWidth: 1,
@@ -77,11 +83,11 @@ function Dashboard_UI() {
   };
 
   const monthlyRevenueData = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+    labels: monthly_revenue?.labels || [],
     datasets: [
       {
         label: 'Monthly Revenue',
-        data: [1200, 1500, 1700, 2000, 2400, 2600, 2800],
+        data: monthly_revenue?.data || [],
         borderColor: 'rgba(75,192,192,1)',
         backgroundColor: 'rgba(75,192,192,0.2)',
         fill: true,
@@ -113,21 +119,21 @@ function Dashboard_UI() {
             iconColor="bg-violet-100 dark:bg-violet-900/30"
           />
           <StatsCardDashboard
-            title="Occupied Tables"
-            value="0"
+            title="Approved Bookings"
+            value={total_approved_bookings}
             trend="up"
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
           />
           <StatsCardDashboard
-            title="Vacant Tables"
-            value="30"
+            title="Rejected Reservations"
+            value={total_rejected_reseravtions}
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           />
           <StatsCardDashboard
             icon={<FaStar className="text-indigo-600" />}
             title="Total Revenue"
-            value="$12,500"
+            value={monthly_revenue?.total_revenue || '$0'}
             trend="up"
             iconColor="bg-indigo-100 dark:bg-indigo-900/30"
           />
@@ -137,7 +143,7 @@ function Dashboard_UI() {
       {/* Charts */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start mt-6">
         {/* Monthly Revenue */}
-        <div className="bg-white p-4 rounded-lg shadow-md relative group overflow-hidden">
+        <div className="bg-white p-4 rounded-lg shadow-md">
           <h2 className="text-gray-600 text-lg font-semibold mb-4">Monthly Revenue</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
@@ -148,25 +154,19 @@ function Dashboard_UI() {
         </div>
 
         {/* Sales by Category */}
-        <div className="bg-white p-4 rounded-lg shadow-md relative group overflow-hidden">
+        <div className="bg-white p-4 rounded-lg shadow-md">
           <h2 className="text-gray-600 text-lg font-semibold mb-4">Sales by Category</h2>
-          <div className="relative w-full h-72 min-h-[300px] filter blur-sm group-hover:blur-none transition">
+          <div className="relative w-full h-72 min-h-[300px]">
             <Bar data={barChartData} options={{ responsive: true, maintainAspectRatio: false }} />
-          </div>
-          <div className="absolute inset-0 flex items-center justify-center text-gray-800 text-lg font-semibold bg-white/60 opacity-0 group-hover:opacity-100 transition">
-            🚧 Coming Soon
           </div>
         </div>
       </div>
 
       {/* Sales Over Time */}
-      <div className="bg-white p-4 rounded-lg shadow-md my-6 relative group overflow-hidden">
+      <div className="bg-white p-4 rounded-lg shadow-md my-6">
         <h2 className="text-gray-600 text-lg font-semibold mb-4">Sales Over Time</h2>
-        <div className="relative w-full h-72 min-h-[300px] filter blur-sm group-hover:blur-none transition">
+        <div className="relative w-full h-72 min-h-[300px]">
           <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />
-        </div>
-        <div className="absolute inset-0 flex items-center justify-center text-gray-800 text-lg font-semibold bg-white/60 opacity-0 group-hover:opacity-100 transition">
-          🚧 Coming Soon
         </div>
       </div>
     </>

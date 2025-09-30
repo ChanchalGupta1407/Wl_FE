@@ -105,8 +105,7 @@ function EntityAudits() {
   const actions = [
     {
       icon: <VisibilityIcon className="text-teal-600 hover:text-teal-800" />,
-      // onClick: (row) => navigate(`/admin/AuditDetail/${row._id}`),
-      onClick: (row) => navigate(`/admin/AuditDetail`),
+      onClick: (row) => navigate(`/admin/AuditDetail/${row._id}`),
     },
   ];
 

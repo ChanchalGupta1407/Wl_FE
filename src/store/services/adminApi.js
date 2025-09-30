@@ -261,15 +261,8 @@ export const adminApi = api.injectEndpoints({
         return `/visitors/analytics?${params.toString()}`;
       },
     }),
-    getVerified: builder.mutation({
-      query: (data) => ({
-        url: `https://auditmodule.workleisure.in/audit`,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: data,
-      }),
+    getMasterDataByEntity: builder.query({
+      query: ({ entityId, type }) => `/masterdata/entity/${entityId}?type=${type}`,
     }),
   }),
 });
@@ -307,6 +300,6 @@ export const {
   useUpdateReferralStatusMutation,
   useDeleteReferralMutation,
   useGetVisitorAnalyticsQuery,
-  useGetVerifiedMutation,
+  useGetMasterDataByEntityQuery,
   useGetAllMasterDataQuery,
 } = adminApi;

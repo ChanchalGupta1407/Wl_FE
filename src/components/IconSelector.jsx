@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
@@ -25,8 +25,16 @@ const customStyles = {
 export default function IconSelector({ selectedIcon, setSelectedIcon }) {
   const [inputValue, setInputValue] = useState('');
 
+  useEffect(() => {
+    if (selectedIcon) {
+      setInputValue(selectedIcon);
+    } else {
+      setInputValue('');
+    }
+  }, [selectedIcon]);
+
   const filteredIconOptions =
-    inputValue.length >= 2
+    inputValue.length >= 1
       ? allFontAwesomeIcons
           .filter((iconName) => iconName.toLowerCase().includes(inputValue.toLowerCase()))
           .map((iconName) => ({
@@ -38,7 +46,7 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
   const formatOptionLabel = ({ value }) => {
     return (
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        <FontAwesomeIcon icon={['fas', value]} style={{ marginRight: '8px' }} />
+        {value && <FontAwesomeIcon icon={['fas', value]} style={{ marginRight: '8px' }} />}
         {value}
       </div>
     );

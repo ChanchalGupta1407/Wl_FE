@@ -12,11 +12,12 @@ import {
   useGetEntityDetailsQuery,
   useGetSpaceMasterDataQuery,
   useUploadDocumentMutation,
+  useGetVerifiedMutation,
 } from '@services/entityManagerApi';
-import { useGetVerifiedMutation } from '@services/adminApi';
+import { processEntityData } from '../utils/auditHelpers';
+
 import toastService from '../utils/toastService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -42,177 +43,44 @@ const Audit = () => {
   const { entity_id } = useSelector((store) => store.auth.user);
 
   // API Hooks
-  const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
-  const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
+  const { data: { data: masterDataAmenities } = { data: {} } } = useGetAmenityMasterDataQuery();
+  const { data: { data: masterDataSpace } = { data: {} } } = useGetSpaceMasterDataQuery();
+  const { data: { data: fetchedResData } = { data: {} }, refetch } = useGetEntityDetailsQuery({
+    id: entity_id,
+  });
   const [getVerified] = useGetVerifiedMutation();
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
-
-  // Data from entity
-  const selectedAmenities = fetchedResData?.data?.amenities || [];
-  const selectedSpaceTypes = fetchedResData?.data?.spacetypes || [];
-
-  // Load existing GST data on component mount
-
-  const navigate = useNavigate();
-
   useEffect(() => {
-    if (location.state?.fromSave) {
-      refetch();
-      toastService.info(
-        'Please provide the supporting document for audit process for your amenities and space types.',
-      );
-
-      setTimeout(() => {
-        navigate(location.pathname, { replace: true });
-      }, 100);
-    }
-  }, [location, refetch, navigate]);
-
-  useEffect(() => {
-    if (fetchedResData?.data?.gst_number) {
-      setGstNumber(fetchedResData.data.gst_number);
-    }
-    if (fetchedResData?.data?.gst_certificate_url) {
-      setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
-      setUploadedGST(true);
-      if (fetchedResData.data.gst_certificate_filename) {
-        setGstFileName(fetchedResData.data.gst_certificate_filename);
-      } else {
-        const urlParts = fetchedResData.data.gst_certificate_url.split('/');
-        const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
-        setGstFileName(filename);
+    if (fetchedResData?.data) {
+      // GST Data
+      if (fetchedResData.data.gst_number) {
+        setGstNumber(fetchedResData.data.gst_number);
       }
+      if (fetchedResData.data.gst_certificate_url) {
+        setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
+        setUploadedGST(true);
+        if (fetchedResData.data.gst_certificate_filename) {
+          setGstFileName(fetchedResData.data.gst_certificate_filename);
+        } else {
+          const urlParts = fetchedResData.data.gst_certificate_url.split('/');
+          const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
+          setGstFileName(filename);
+        }
+      }
+
+      // Amenities Data
+      const { displayData: amenityDisplayData, existingUploads: amenityExistingUploads } =
+        processEntityData(fetchedResData.data.amenities, masterDataAmenities.masterData, 'amenity');
+      setDisplayAmenities(amenityDisplayData);
+      setUploadedAmenities(amenityExistingUploads);
+
+      // Space Types Data
+      const { displayData: spaceTypeDisplayData, existingUploads: spaceTypeExistingUploads } =
+        processEntityData(fetchedResData.data.spacetypes, masterDataSpace.masterData, 'spacetype');
+      setDisplaySpaceTypes(spaceTypeDisplayData);
+      setUploadedSpaceTypes(spaceTypeExistingUploads);
     }
-  }, [fetchedResData]);
-
-  useEffect(() => {
-    if (selectedAmenities?.length > 0 && masterDataAmenities?.data) {
-      const displayData = selectedAmenities.map((selectedAmenity) => {
-        if (selectedAmenity.title && selectedAmenity.description) {
-          return {
-            id: selectedAmenity._id,
-            title: selectedAmenity.title,
-            icon: selectedAmenity.icon || null,
-            status: selectedAmenity.status,
-            imageUrl: selectedAmenity.imageUrl || null,
-          };
-        } else {
-          const lookupId = selectedAmenity.amenity || selectedAmenity._id;
-
-          const masterData = masterDataAmenities.data.find((master) => master._id === lookupId);
-
-          if (masterData) {
-            return {
-              id: lookupId,
-              title: masterData.value,
-              icon: masterData.icon,
-              status: selectedAmenity.status,
-              imageUrl: selectedAmenity.imageUrl || null,
-            };
-          } else {
-            return {
-              id: lookupId,
-              title: 'Unknown Amenity',
-              icon: null,
-              status: selectedAmenity.status,
-              imageUrl: selectedAmenity.imageUrl || null,
-            };
-          }
-        }
-      });
-
-      setDisplayAmenities(displayData);
-      const existingUploads = {};
-      selectedAmenities.forEach((selectedAmenity) => {
-        const amenityId = selectedAmenity.amenity || selectedAmenity._id;
-
-        if (selectedAmenity.imageUrl) {
-          existingUploads[amenityId] = {
-            url: selectedAmenity.imageUrl,
-            uploaded: true,
-            fileName: `amenity_${amenityId}.jpg`,
-          };
-        } else {
-          const masterAmenity = masterDataAmenities?.data?.find(
-            (master) => master._id === amenityId,
-          );
-          if (masterAmenity?.imageUrl) {
-            existingUploads[amenityId] = {
-              url: masterAmenity.imageUrl,
-              uploaded: true,
-              fileName: `amenity_${amenityId}.jpg`,
-            };
-          }
-        }
-      });
-      setUploadedAmenities(existingUploads);
-    }
-  }, [selectedAmenities, masterDataAmenities]);
-
-  useEffect(() => {
-    if (selectedSpaceTypes?.length > 0 && masterDataSpace?.data) {
-      const displayData = selectedSpaceTypes.map((selectedSpaceType) => {
-        if (selectedSpaceType.title && selectedSpaceType.description) {
-          return {
-            id: selectedSpaceType._id,
-            title: selectedSpaceType.title,
-            icon: selectedSpaceType.icon || null,
-            status: selectedSpaceType.status,
-            imageUrl: selectedSpaceType.imageUrl || null,
-          };
-        } else {
-          const lookupId = selectedSpaceType.spacetype || selectedSpaceType._id;
-
-          const masterData = masterDataSpace.data.find((master) => master._id === lookupId);
-
-          if (masterData) {
-            return {
-              id: lookupId,
-              title: masterData.value,
-              icon: masterData.icon,
-              status: selectedSpaceType.status,
-              imageUrl: selectedSpaceType.imageUrl || null,
-            };
-          } else {
-            return {
-              id: lookupId,
-              title: 'Unknown Space Type',
-              icon: null,
-              status: selectedSpaceType.status,
-              imageUrl: selectedSpaceType.imageUrl || null,
-            };
-          }
-        }
-      });
-      setDisplaySpaceTypes(displayData);
-
-      const existingUploads = {};
-      selectedSpaceTypes.forEach((selectedSpaceType) => {
-        const spaceTypeId = selectedSpaceType.spacetype || selectedSpaceType._id;
-
-        if (selectedSpaceType.imageUrl) {
-          existingUploads[spaceTypeId] = {
-            url: selectedSpaceType.imageUrl,
-            uploaded: true,
-            fileName: `spacetype_${spaceTypeId}.jpg`,
-          };
-        } else {
-          const masterSpaceType = masterDataSpace?.data?.find(
-            (master) => master._id === spaceTypeId,
-          );
-          if (masterSpaceType?.imageUrl) {
-            existingUploads[spaceTypeId] = {
-              url: masterSpaceType.imageUrl,
-              uploaded: true,
-              fileName: `spacetype_${spaceTypeId}.jpg`,
-            };
-          }
-        }
-      });
-      setUploadedSpaceTypes(existingUploads);
-    }
-  }, [selectedSpaceTypes, masterDataSpace]);
+  }, [fetchedResData, masterDataAmenities, masterDataSpace]);
 
   // Generic upload handler
   const handleDocumentUpload = async (file, entityId, entityType, documentType = null) => {
@@ -368,61 +236,109 @@ const Audit = () => {
 
   // Create request body for audit verification
   const createRequestBody = () => {
-    const requestBody = {
-      restaurant_id: entity_id,
-      amenity_details: displayAmenities.map((amenity) => ({
-        name: amenity.title,
-        id: amenity.id,
-        image_url: uploadedAmenities[amenity.id]?.url || amenity.imageUrl || '',
-      })),
-      space_details: displaySpaceTypes.map((spaceType) => ({
-        name: spaceType.title,
-        id: spaceType.id,
-        image_url: uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl || '',
-      })),
-      gst_details: {
-        gst_number: gstNumber || '',
-        gst_certificate: uploadedGstUrl || '',
-      },
+    const verifications = [];
+
+    displayAmenities.forEach((amenity) => {
+      const imageUrl = uploadedAmenities[amenity.id]?.url || amenity.imageUrl;
+      if (imageUrl) {
+        verifications.push({
+          type: 'amenity',
+          id: amenity.id,
+          imageUrl: imageUrl,
+        });
+      }
+    });
+
+    displaySpaceTypes.forEach((spaceType) => {
+      const imageUrl = uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl;
+      if (imageUrl) {
+        verifications.push({
+          type: 'spaceType',
+          id: spaceType.id,
+          imageUrl: imageUrl,
+        });
+      }
+    });
+
+    if (gstNumber && uploadedGstUrl) {
+      verifications.push({
+        type: 'gst',
+        gstNumber: gstNumber,
+        imageUrl: uploadedGstUrl,
+      });
+    }
+
+    return {
+      entityId: entity_id,
+      verifications: verifications,
     };
-    return requestBody;
   };
 
   // Submit for verification
   const handleSubmit = async () => {
     const requestBody = createRequestBody();
 
-    if (!requestBody.gst_details.gst_number.trim()) {
+    const gstVerification = requestBody.verifications.find(v => v.type === 'gst');
+    if (!gstVerification || !gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
       toastService.error('Please enter GST number.');
       return;
     }
 
     const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    if (!gstRegex.test(requestBody.gst_details.gst_number)) {
+    if (!gstRegex.test(gstVerification.gstNumber)) {
       toastService.error('Invalid GST number format.');
       return;
     }
 
-    if (!requestBody.gst_details.gst_certificate) {
+    if (!gstVerification.imageUrl) {
       toastService.error('Please upload GST certificate.');
       return;
     }
 
-    const missingAmenity = requestBody.amenity_details.find((a) => !a.image_url);
-    if (missingAmenity) {
-      toastService.error(`Please upload an image for amenity: ${missingAmenity.name}`);
+    const missingAmenityImage = requestBody.verifications.find(v => v.type === 'amenity' && !v.imageUrl);
+    if (missingAmenityImage) {
+      const amenityName = displayAmenities.find(a => a.id === missingAmenityImage.id)?.title || 'an amenity';
+      toastService.error(`Please upload an image for amenity: ${amenityName}`);
       return;
     }
 
-    const missingSpaceType = requestBody.space_details.find((s) => !s.image_url);
-    if (missingSpaceType) {
-      toastService.error(`Please upload an image for space type: ${missingSpaceType.name}`);
+    const missingSpaceTypeImage = requestBody.verifications.find(v => v.type === 'spaceType' && !v.imageUrl);
+    if (missingSpaceTypeImage) {
+      const spaceTypeName = displaySpaceTypes.find(s => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
+      toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
       return;
     }
 
     try {
       const response = await getVerified(requestBody).unwrap();
-      setVerificationResponse(response);
+      const processedResponse = {
+        verifiedAmenities: [],
+        verifiedSpaceType: [],
+        gst_verification: null,
+      };
+
+      response.data.forEach((item) => {
+        if (item.type === 'amenity') {
+          processedResponse.verifiedAmenities.push({
+            id: item.id,
+            status: item.status.toUpperCase(),
+            description: item.verificationResults,
+          });
+        } else if (item.type === 'spaceType') {
+          processedResponse.verifiedSpaceType.push({
+            id: item.id,
+            status: item.status.toUpperCase(),
+            description: item.verificationResults,
+          });
+        } else if (item.type === 'gst') {
+          processedResponse.gst_verification = {
+            status: item.status.toUpperCase(),
+            statusReason: item.verificationResults,
+          };
+        }
+      });
+
+      setVerificationResponse(processedResponse);
       toastService.success('Verification request submitted successfully!');
     } catch (error) {
       console.error('Verification error:', error);
@@ -430,10 +346,7 @@ const Audit = () => {
     }
   };
 
-  // List of all FontAwesome icon names
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
+
 
   return (
     <>
@@ -464,21 +377,7 @@ const Audit = () => {
                   key={amenity.id}
                   title={amenity.title}
                   uploaded={uploaded}
-                  icon={(() => {
-                    let DynamicIcon = null;
-                    if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
-                      const iconKey = Object.keys(fas).find(
-                        (key) =>
-                          fas[key] &&
-                          typeof fas[key] === 'object' &&
-                          fas[key].iconName === amenity.icon,
-                      );
-                      if (iconKey) {
-                        DynamicIcon = fas[iconKey];
-                      }
-                    }
-                    return DynamicIcon;
-                  })()}
+                  icon={amenity.icon}
                   imageUrl={amenity.imageUrl}
                   fileName={fileName}
                   rejectionReason={rejectionReason}
@@ -519,21 +418,7 @@ const Audit = () => {
                   onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
-                  icon={(() => {
-                    let DynamicIcon = null;
-                    if (spaceType.icon && allFontAwesomeIcons.includes(spaceType.icon)) {
-                      const iconKey = Object.keys(fas).find(
-                        (key) =>
-                          fas[key] &&
-                          typeof fas[key] === 'object' &&
-                          fas[key].iconName === spaceType.icon,
-                      );
-                      if (iconKey) {
-                        DynamicIcon = fas[iconKey];
-                      }
-                    }
-                    return DynamicIcon;
-                  })()}
+                  icon={spaceType.icon}
                   imageUrl={spaceType.imageUrl}
                   isUploading={isUploading}
                 />

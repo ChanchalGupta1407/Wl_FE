@@ -2,58 +2,51 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
+import EntityManagerAmenityCard from './EntityManagerAmenityCard';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetAmenityMasterDataQuery,
   useGetEntityDetailsQuery,
-  useUpdateEntityDetailsMutation,
+  useAddRemoveAmenityMutation,
   useUploadDocumentMutation,
 } from '@services/entityManagerApi';
-import { addAmenity, removeAmenity } from '@/store/slices/entityDataSlice';
 import toastService from '../../../utils/toastService';
 
 const AmenitiesManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [updatedAmenities, setUpdatedAmenities] = useState([]);
+  const [availableAmenities, setAvailableAmenities] = useState([]);
+  const [selectedAmenitiesForSave, setSelectedAmenitiesForSave] = useState([]); // New state for amenities to be saved
   const [confirmationModal, setConfirmationModal] = useState({
     isOpen: false,
     amenity: null,
   });
 
-  const entityDetails = useSelector((store) => store.entityData.user);
-  const { entity_id } = useSelector((store) => store.auth.user);
+  const { entity_id } = useSelector((store) => store.auth?.user || {});
+  const { ...auth } = useSelector((store) => store.auth || {});
 
   const { data: masterData, isLoading: masterLoading } = useGetAmenityMasterDataQuery();
-  const { data: fetchedResData, refetch } = useGetEntityDetailsQuery(entity_id);
-  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
-  const [uploadFile, { isLoading: isUploading }] = useUploadDocumentMutation();
-
-  useEffect(() => {
-    if (!entityDetails || !entity_id) {
-      navigate('/error');
-    }
-  }, [entityDetails, entity_id, navigate]);
+  const { data: { data: fetchedResData } = { data: {} }, isLoading: isEntityDetailsLoading, refetch } = useGetEntityDetailsQuery({
+    id: entity_id,
+  });
+  const [addRemoveAmenity, { isLoading: isUpdatingAmenity }] = useAddRemoveAmenityMutation();
+  const [uploadFile, { isLoading: isUploadingFile }] = useUploadDocumentMutation();
 
   useEffect(() => {
     if (!masterData?.data || !fetchedResData?.data) return;
 
-    const requiredAmenitiesData = fetchedResData.data.amenities || [];
-
-    const statusMap = new Map(
-      requiredAmenitiesData.map((item) => {
-        const amenityId =
-          (typeof item === 'string' && item) || item?.amenity || item?._id || item?.amenity?._id;
-
-        const status = item?.status ?? 'Pending';
-        const imageUrl = item?.imageUrl ?? '';
-        return [String(amenityId), { status, imageUrl }];
-      }),
+    const savedAmenityIds = new Set(
+      (fetchedResData.data.amenities || [])
+        .map(
+          (item) =>
+            (typeof item === 'string' && item) || item?.amenity || item?._id || item?.amenity?._id,
+        )
+        .filter(Boolean), // Filter out any null/undefined IDs
     );
+
     const ensureArray = (data) => {
       if (Array.isArray(data)) return data;
       if (data && typeof data === 'object' && !Array.isArray(data)) {
@@ -61,56 +54,55 @@ const AmenitiesManagement = () => {
       }
       return [];
     };
-    const computed = ensureArray(masterData?.data).map((amenity) => ({
-      ...amenity,
-      selected: statusMap.has(String(amenity._id)),
-      status: statusMap.get(String(amenity._id))?.status ?? 'New',
-      imageUrl: statusMap.get(String(amenity._id))?.imageUrl ?? '',
-    }));
 
-    setUpdatedAmenities((prev) => {
-      if (!prev || prev.length === 0) return computed;
+    const masterAmenities = ensureArray(masterData?.data?.masterData);
 
-      return computed.map((item) => {
-        const prevItem = prev.find((p) => String(p._id) === String(item._id));
-        return prevItem ? { ...item, selected: !!prevItem.selected } : item;
-      });
-    });
+    // Filter out amenities that are already saved to the entity
+    const filteredAvailableAmenities = masterAmenities.filter(
+      (amenity) => !savedAmenityIds.has(String(amenity._id)),
+    );
+
+    setAvailableAmenities(
+      filteredAvailableAmenities.map((amenity) => ({ ...amenity, selected: false })),
+    );
+    // Initialize selectedAmenitiesForSave based on what's currently available and not saved
+    setSelectedAmenitiesForSave([]);
   }, [masterData, fetchedResData]);
 
   const toggleAmenitySelection = (amenity) => {
-    const updatedData = updatedAmenities.map((item) =>
-      item._id === amenity._id
-        ? {
-            ...item,
-            selected: !item.selected,
-            status: item.selected ? 'New' : item.status,
-          }
-        : item,
+    setAvailableAmenities((prev) =>
+      prev.map((item) => (item._id === amenity._id ? { ...item, selected: !item.selected } : item)),
     );
-    setUpdatedAmenities(updatedData);
 
-    if (amenity.selected) {
-      dispatch(removeAmenity({ amenity: amenity._id }));
-    } else {
-      dispatch(addAmenity({ amenity: amenity._id }));
-    }
+    setSelectedAmenitiesForSave((prev) => {
+      if (amenity.selected) {
+        // If it was selected, remove it from selectedAmenitiesForSave
+        return prev.filter((item) => item._id !== amenity._id);
+      } else {
+        // If it was not selected, add it to selectedAmenitiesForSave
+        return [...prev, { ...amenity, selected: true }];
+      }
+    });
   };
 
   const handleClickAmenity = (amenity) => {
-    if (amenity.status === 'Approved' || amenity.status === 'Pending') {
-      setConfirmationModal({
-        isOpen: true,
-        amenity,
-      });
-      return;
-    }
+    // For available amenities, we just toggle selection
     toggleAmenitySelection(amenity);
   };
 
-  const handleConfirmRemove = () => {
-    if (confirmationModal.amenity) {
-      toggleAmenitySelection(confirmationModal.amenity);
+  const handleConfirmRemove = async () => {
+    const amenityToRemove = confirmationModal.amenity;
+    if (!amenityToRemove) return;
+
+    try {
+      await addRemoveAmenity({
+        entityId: entity_id,
+        amenityId: amenityToRemove._id,
+      }).unwrap();
+      toastService.success('Amenity removed successfully!');
+      refetch(); // Refetch entity details to update both sections
+    } catch (error) {
+      toastService.error('Failed to remove amenity. Please try again later.');
     }
     setConfirmationModal({ isOpen: false, amenity: null });
   };
@@ -119,26 +111,24 @@ const AmenitiesManagement = () => {
     setConfirmationModal({ isOpen: false, amenity: null });
   };
   const handleNextClick = async () => {
-    const amenitiesToSave = updatedAmenities
-      .filter((amenity) => amenity.selected)
-      .map((amenity) => ({ amenity: amenity._id, imageUrl: amenity.imageUrl }));
-
-    const body = { amenities: amenitiesToSave };
+    if (selectedAmenitiesForSave.length === 0) {
+      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      return;
+    }
 
     try {
-      const response = await updateEntityDetails({
-        entityID: entity_id,
-        body,
-      }).unwrap();
+      // Process all selected amenities
+      const promises = selectedAmenitiesForSave.map((amenity) =>
+        addRemoveAmenity({
+          entityId: entity_id,
+          amenityId: amenity._id,
+        }).unwrap()
+      );
+      await Promise.all(promises);
 
-      if (response?.data) {
-        dispatch({
-          type: 'entityData/setEntityDetails',
-          payload: response.data,
-        });
-
-        navigate('/entity_manager/Audit', { state: { fromSave: true } });
-      }
+      toastService.success('Amenities saved successfully!');
+      refetch(); // Refetch entity details to update both sections
+      navigate('/entity_manager/Audit', { state: { fromSave: true } });
     } catch (error) {
       toastService.error('Failed to save amenities. Please try again later.');
     }
@@ -152,17 +142,19 @@ const AmenitiesManagement = () => {
       }).unwrap();
       toastService.success('File uploaded successfully!');
 
-      const updatedData = updatedAmenities.map((item) =>
+      const updatedData = availableAmenities.map((item) =>
         item._id === amenity._id ? { ...item, imageUrl: fileUrl.url } : item,
       );
-      setUpdatedAmenities(updatedData);
+      setAvailableAmenities(updatedData);
     } catch (error) {
       console.error('Upload failed:', error);
       toastService.error('Image upload failed. Please try again.');
     }
   };
 
-  if (masterLoading || !entityDetails) {
+  const isPageLoading = masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
+
+  if (isPageLoading || !fetchedResData?.data || !masterData?.data) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <img
@@ -177,7 +169,7 @@ const AmenitiesManagement = () => {
     <>
       <DashboardHeader title="Amenities" />
       <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6">
-        {entityDetails?.owner?.isNewUser && (
+        {auth?.user?.isNewUser && (
           <button
             className="text-lg text hover:underline font-semibold mb-4"
             onClick={() => navigate(-1)}
@@ -186,45 +178,75 @@ const AmenitiesManagement = () => {
           </button>
         )}
 
+        {/* Available Amenities Section */}
+        <h2 className="text-xl font-bold mb-4">Available Amenities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {updatedAmenities.map((amenity, index) => {
+          {availableAmenities.map((amenity, index) => {
             const uniqueKey = `${amenity._id || 'new'}-${index}`;
             return (
-              <AmenityAndSpaceCard
+              <EntityManagerAmenityCard
                 key={uniqueKey}
-                isAmenitiesOrSpace="amenities"
                 imageUrl={amenity.imageUrl}
                 icon={amenity.icon}
                 title={amenity.value}
+                masterDataDescription={amenity.description}
                 handleClickAmenityOrSpace={() => handleClickAmenity(amenity)}
-                selected={amenity.selected}
+                selected={amenity.selected} // This will now reflect the temporary selection for saving
                 status={amenity.status}
                 id={amenity._id}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={isUploading}
-                  onChange={(e) => {
-                    if (e.target.files[0]) {
-                      handleFileUpload(e.target.files[0], amenity);
-                    }
-                  }}
-                />
-                {isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
-              </AmenityAndSpaceCard>
+              ></EntityManagerAmenityCard>
             );
           })}
+        </div>
+
+        {/* Added Amenities Section */}
+        <SaveAndNextButton
+          label="Save"
+          navigationHandler={handleNextClick}
+          disabled={isPageLoading}
+        />
+
+        <h2 className="text-xl font-bold mb-4 mt-8">Added Amenities</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          {(fetchedResData.data.amenities || []).map((item, index) => {
+            const amenity = item.amenity || item; // Handle cases where amenity might be nested
+            const masterAmenity = masterData?.data?.masterData?.find(
+              (masterItem) =>
+                String(masterItem._id) === String(amenity._id) ||
+                String(masterItem._id) === String(amenity.amenity),
+            );
+            const uniqueKey = `${amenity._id || 'new'}-${index}`;
+            return (
+              <EntityManagerAmenityCard
+                key={uniqueKey}
+                imageUrl={item.imageUrl || amenity.imageUrl}
+                icon={masterAmenity?.icon || amenity.icon}
+                title={masterAmenity?.value || amenity.value}
+                masterDataDescription={masterAmenity?.description || amenity.description}
+                // For added amenities, we might want a different click handler or no handler
+                // For now, let's make it non-clickable or show a confirmation for removal
+                handleClickAmenityOrSpace={() =>
+                  setConfirmationModal({
+                    isOpen: true,
+                    amenity: masterAmenity,
+                  })
+                }
+                selected={true} // Always true for added amenities
+                status={item.status || 'Approved'} // Assuming added means approved or pending
+                id={amenity._id}
+              >
+                {/* No file upload for already added amenities here */}
+              </EntityManagerAmenityCard>
+            );
+          })}{' '}
         </div>
 
         <ConfirmationModal
           isOpen={confirmationModal.isOpen}
           onClose={handleCloseModal}
           onConfirm={handleConfirmRemove}
-          text={`Are you sure you want to remove this Amenity Type (${confirmationModal.amenity?.title})?`}
+          text={`Are you sure you want to remove this Amenity Type (${confirmationModal.amenity?.value || 'this amenity'})?`}
         />
-
-        <SaveAndNextButton label="Save" navigationHandler={handleNextClick} />
       </div>
     </>
   );

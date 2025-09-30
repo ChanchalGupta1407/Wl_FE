@@ -1,15 +1,9 @@
 import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
-import AboutUs from './AboutUs';
 import Footer from '../components/Footer';
 import './Home.css';
-import home from '../assets/home.jpeg';
-import Partners from '../components/Partners';
-import { addRole, removeRole } from '@/store/slices/entityDataSlice';
 import { useDispatch } from 'react-redux';
 import Process from '../components/Process';
-import Offering from '../components/Offering';
-import BrandPartner from '../components/BrandPartner';
 import { Link, useNavigate } from 'react-router-dom';
 import { IoArrowForwardSharp } from 'react-icons/io5';
 import BenefitsCard from '../components/BenefitsCard';
@@ -38,18 +32,18 @@ import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 
 const Home = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+  // const dispatch = useDispatch();
+  // const navigate = useNavigate();
 
-  const handleClick = () => {
-    dispatch(addRole('entity_manager'));
-    window.localStorage.setItem('role', 'entity_manager');
-    navigate('/register');
-  };
+  // const handleClick = () => {
+  //   dispatch(addRole('entity_manager'));
+  //   window.localStorage.setItem('role', 'entity_manager');
+  //   navigate('/register');
+  // };
 
-  useEffect(() => {
-    dispatch(removeRole());
-  }, []);
+  // useEffect(() => {
+  //   dispatch(removeRole());
+  // }, []);
 
   useEffect(() => {
     AOS.init();

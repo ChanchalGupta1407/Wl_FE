@@ -4,7 +4,6 @@ import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
 import { useDispatch, useSelector } from 'react-redux';
-import { addAmenities, addUserData, addUserImages } from '@/store/slices/entityDataSlice';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
@@ -27,9 +26,8 @@ const defaultWeeklyAvailability = {
 };
 
 const Profile = () => {
-  const entityStoreData = useSelector((store) => store.entityData.user);
   const authUser = useSelector((store) => store.auth.user);
-  const [entityData, setEntityData] = useState(entityStoreData);
+  const [entityData, setEntityData] = useState(null);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
@@ -37,19 +35,15 @@ const Profile = () => {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
 
   const resId = authUser?.entity_id;
-  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery(resId);
+  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery({id: resId});
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
   useEffect(() => {
-    if (fetchedResData) {
+    if (fetchedResData?.data) {
       const data = fetchedResData.data.data;
-      dispatch(addUserData(data));
-      dispatch(addAmenities(data.amenities));
 
       const savedAvailability = fetchedResData.data.weeklyAvailability || {};
       const mergedAvailability = {
@@ -80,9 +74,9 @@ const Profile = () => {
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
   };
-  useEffect(() => {
-    dispatch(addUserData(entityData));
-  }, [entityData]);
+  // useEffect(() => {
+  //   dispatch(addUserData(entityData));
+  // }, [entityData]);
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
@@ -106,7 +100,7 @@ const Profile = () => {
 
       if (result && result.url) {
         const updatedImages = [...(entityData.images || []), result.url];
-        dispatch(addUserImages(result.url));
+        // dispatch(addUserImages(result.url));
         setEntityData((prev) => ({
           ...prev,
           images: updatedImages,
@@ -468,10 +462,10 @@ const Profile = () => {
                 </div>
               </div>
 
-              {entityStoreData?.owner?.isNewUser && (
+              {authUser?.isNewUser && (
                 <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
               )}
-              {!entityStoreData?.owner?.isNewUser && (
+              {!authUser?.isNewUser && (
                 <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
               )}
             </form>

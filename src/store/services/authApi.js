@@ -1,11 +1,5 @@
 import { api } from '@/store/services/api';
 import { baseUrl } from '@/utils/Constant';
-import {
-  resetState as resetEntityData,
-  clearAllAmenities,
-  clearAllSpaceTypes,
-  clearUserData,
-} from '@/store/slices/entityDataSlice';
 import { resetState as resetCurrentUserData } from '@/store/slices/currentUserSlice';
 import { resetState as resetAuthSlice } from '@/store/slices/authSlice';
 import { userApi as currentUserApi } from '@/store/services/userApi';
@@ -52,9 +46,6 @@ export const authApi = api.injectEndpoints({
         try {
           await queryFulfilled;
           // Clear user data from Redux
-          dispatch(clearUserData());
-          dispatch(clearAllAmenities());
-          dispatch(clearAllSpaceTypes());
 
           // Remove user data from local storage
           localStorage.removeItem('User_Data');
@@ -75,7 +66,6 @@ export const authApi = api.injectEndpoints({
           dispatch(userManagementApi.util.resetApiState());
 
           // Reset slices
-          dispatch(resetEntityData());
           dispatch(resetCurrentUserData());
           dispatch(resetAuthSlice());
 

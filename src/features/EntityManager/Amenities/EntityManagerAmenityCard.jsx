@@ -1,0 +1,52 @@
+import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+
+const EntityManagerAmenityCard = ({
+  id,
+  icon,
+  title,
+  handleClickAmenityOrSpace,
+  selected,
+  masterDataDescription,
+  children, // To render the file input and uploading text
+}) => {
+  return (
+    <>
+      <div
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
+          selected
+            ? 'border-primary shadow-lg'
+            : 'hover:border-primary hover:shadow-md border-gray-200'
+        }`}
+        onClick={handleClickAmenityOrSpace}
+      >
+        <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start space-x-4">
+              <div
+                className={`p-3 rounded-lg ${
+                  selected ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700'
+                } transition-colors duration-300`}
+              >
+                {icon && <FontAwesomeIcon icon={['fas', icon]} className="h-6 w-6" />}
+              </div>
+              <div>
+                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
+                {masterDataDescription && (
+                  <p className="text-sm text-gray-600">{masterDataDescription}</p>
+                )}
+              </div>
+            </div>
+
+            <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-2">
+              {children} {/* Render children here (file input, uploading text) */}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default EntityManagerAmenityCard;

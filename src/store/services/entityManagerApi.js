@@ -23,7 +23,7 @@ export const entityManagerApi = api.injectEndpoints({
         }
 
         return {
-          url: '/api/upload-document',
+          url: '/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -198,7 +198,11 @@ export const entityManagerApi = api.injectEndpoints({
       providesTags: ['ResProfile'],
     }),
     getEntityDetails: builder.query({
-      query: (id) => `entity/${id}`,
+      query: ({ id, unverified = false }) => ({
+        url: `/entity/${id}`,
+        params: unverified ? { unverified: true } : {},
+      }),
+      providesTags: (result, error, { id }) => [{ type: 'Entity', id }],
     }),
     updateEntityDetails: builder.mutation({
       query: ({ entityID, body }) => {
@@ -309,6 +313,33 @@ export const entityManagerApi = api.injectEndpoints({
         },
       ],
     }),
+    addRemoveAmenity: builder.mutation({
+      query: ({ entityId, amenityId }) => ({
+        url: `/entities/${entityId}/amenities/${amenityId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        { type: 'Entity', id: entityId },
+        'Amenities',
+      ],
+    }),
+    addRemoveSpaceType: builder.mutation({
+      query: ({ entityId, spaceTypeId }) => ({
+        url: `/entities/${entityId}/spacetypes/${spaceTypeId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        { type: 'Entity', id: entityId },
+        'Spaces',
+      ],
+    }),
+    getVerified: builder.mutation({
+      query: (data) => ({
+        url: '/entity-verification',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -344,4 +375,7 @@ export const {
   useGetMenuItemByIdQuery,
   useDeleteMenuItemMutation,
   useEditMenuItemMutation,
+  useAddRemoveAmenityMutation,
+  useAddRemoveSpaceTypeMutation,
+  useGetVerifiedMutation,
 } = entityManagerApi;

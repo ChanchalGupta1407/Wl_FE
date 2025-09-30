@@ -4,6 +4,7 @@ import Modal from '../../../components/Modal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 import AddNewMasterData from './AddNewMasterData';
+import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 import {
   useGetMasterDataQuery,
   useCreateMasterDataMutation,
@@ -15,6 +16,12 @@ import {
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [modalType, setModalType] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [itemToDeleteId, setItemToDeleteId] = useState(null);
+  const [itemToDeleteType, setItemToDeleteType] = useState(null);
+  const [itemToDeleteName, setItemToDeleteName] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false); // New state for edit modal
+  const [editingMasterData, setEditingMasterData] = useState(null); // New state for editing data
 
   const { data: allMasterDataResponse, isLoading, refetch } = useGetAllMasterDataQuery();
 
@@ -26,21 +33,36 @@ export default function AdminMasterData() {
 
   const [deleteMasterData] = useDeleteMasterDataMutation();
 
-  const handleDeleteMasterData = async (id, type) => {
-    if (window.confirm('Are you sure you want to delete this item?')) {
-      try {
-        await deleteMasterData(id).unwrap();
-        refetch();
-      } catch (error) {
-        console.error('Error deleting master data:', error);
-      }
+  const handleDeleteMasterData = (id, type, name) => {
+    setItemToDeleteId(id);
+    setItemToDeleteType(type);
+    setItemToDeleteName(name);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteHandler = async () => {
+    try {
+      await deleteMasterData(itemToDeleteId).unwrap();
+      refetch();
+      setShowDeleteModal(false);
+      setItemToDeleteId(null);
+      setItemToDeleteType(null);
+      setItemToDeleteName(null);
+    } catch (error) {
+      console.error('Error deleting master data:', error);
     }
+  };
+
+  const handleEditMasterData = (id, type, title, icon, description) => {
+    setEditingMasterData({ _id: id, type, value: title, icon, description });
+    setModalType(type);
+    setIsOpenModal(true);
   };
 
   if (isLoading) return <Loading />;
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Master Data Management" />
+      {/* <AdminPortalHeader title="Master Data Management" /> */}
 
       <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray-100">
         <div className="flex rounded-lg">
@@ -49,23 +71,25 @@ export default function AdminMasterData() {
               AMENITY
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              {masterDataList &&
-                masterDataList.map((amenity) => (
-                  <AmenityAndSpaceCard
-                    key={amenity._id}
-                    id={amenity._id}
-                    isAmenitiesOrSpace="amenities"
-                    icon={amenity.icon}
-                    title={amenity.value}
-                    onDelete={handleDeleteMasterData}
-                    type={'Amenity'}
-                  />
-                ))}
+              {masterDataList.map((amenity) => (
+                <AmenityAndSpaceCard
+                  key={amenity._id}
+                  id={amenity._id}
+                  isAmenitiesOrSpace="amenities"
+                  icon={amenity.icon}
+                  title={amenity.value}
+                  description={amenity.description}
+                  onDelete={() => handleDeleteMasterData(amenity._id, 'Amenity', amenity.value)}
+                  onEdit={handleEditMasterData} // Pass handleEditMasterData
+                  type={'Amenity'}
+                />
+              ))}
             </div>
             <div className="flex justify-center mx-10 md:justify-end">
               <button
                 onClick={() => {
-                  setModalType('amenityType');
+                  setModalType('Amenity');
+                  setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
                 className="button w-24 h-10 font-bold text-white bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
@@ -81,6 +105,7 @@ export default function AdminMasterData() {
               Space Type
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+              {' '}
               {spaceDataList &&
                 spaceDataList.map((space) => (
                   <AmenityAndSpaceCard
@@ -89,7 +114,9 @@ export default function AdminMasterData() {
                     isAmenitiesOrSpace="spaces"
                     icon={space.icon}
                     title={space.value}
-                    onDelete={handleDeleteMasterData}
+                    description={space.description}
+                    onDelete={() => handleDeleteMasterData(space._id, 'Space Type', space.value)}
+                    onEdit={handleEditMasterData} // Pass handleEditMasterData
                     type={'SpaceType'}
                   />
                 ))}
@@ -97,7 +124,8 @@ export default function AdminMasterData() {
             <div className="flex justify-center mx-10 md:justify-end">
               <button
                 onClick={() => {
-                  setModalType('spaceType');
+                  setModalType('SpaceType');
+                  setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
                 className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
@@ -107,49 +135,63 @@ export default function AdminMasterData() {
             </div>
           </div>
         </div>
-
-        <div className="flex rounded-lg p-4">
-          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
-              Key Highlights
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              {highlightDataList &&
-                highlightDataList.map((highlight) => (
-                  <AmenityAndSpaceCard
-                    key={highlight._id}
-                    id={highlight._id}
-                    isAmenitiesOrSpace="highlights"
-                    icon={highlight.icon}
-                    title={highlight.value}
-                    onDelete={handleDeleteMasterData}
-                    type={'highlight'}
-                  />
-                ))}
-            </div>
-            <div className="flex justify-center mx-10 md:justify-end">
-              <button
-                onClick={() => {
-                  setModalType('highlightType');
-                  setIsOpenModal(true);
-                }}
-                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
-              >
-                Add
-              </button>
-            </div>
-          </div>
-        </div>
-        {isOpenModal && (
-          <Modal onClose={() => setIsOpenModal(false)}>
-            <AddNewMasterData
-              type={modalType}
-              onClose={() => setIsOpenModal(false)}
-              refetchAllMasterData={refetch}
-            />
-          </Modal>
-        )}
       </div>
+
+      <div className="flex rounded-lg p-4">
+        <div className="bg-white w-full p-6 rounded-lg shadow-lg">
+          <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+            Key Highlights
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {highlightDataList &&
+              highlightDataList.map((highlight) => (
+                <AmenityAndSpaceCard
+                  key={highlight._id}
+                  id={highlight._id}
+                  isAmenitiesOrSpace="highlights"
+                  icon={highlight.icon}
+                  title={highlight.value}
+                  description={highlight.description}
+                  onDelete={() =>
+                    handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
+                  }
+                  onEdit={handleEditMasterData} // Pass handleEditMasterData
+                  type={'highlight'}
+                />
+              ))}
+          </div>
+          <div className="flex justify-center mx-10 md:justify-end">
+            <button
+              onClick={() => {
+                setModalType('Highlight');
+                setEditingMasterData(null); // Clear editing data when adding new
+                setIsOpenModal(true);
+              }}
+              className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+            >
+              Add
+            </button>{' '}
+          </div>
+        </div>
+      </div>
+      {isOpenModal && (
+        <Modal onClose={() => setIsOpenModal(false)}>
+          <AddNewMasterData
+            type={modalType}
+            onClose={() => setIsOpenModal(false)}
+            refetchAllMasterData={refetch}
+            editingMasterData={editingMasterData} // Pass editingMasterData to AddNewMasterData
+          />
+        </Modal>
+      )}
+
+      <DeleteConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDeleteHandler}
+        itemType={itemToDeleteType}
+        itemName={itemToDeleteName}
+      />
     </div>
   );
 }

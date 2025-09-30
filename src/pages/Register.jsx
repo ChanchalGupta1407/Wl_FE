@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
-import { RiHomeSmileLine } from 'react-icons/ri';
-import { addRole } from '@/store/slices/entityDataSlice';
 import { motion } from 'framer-motion';
 import {
   registerPending,
@@ -82,10 +80,6 @@ const Register = () => {
       toastService.error(errorMessage);
     }
   }, [error]);
-
-  useEffect(() => {
-    dispatch(addRole(window.localStorage.getItem('role')));
-  }, []);
 
   useEffect(() => {
     if (window.localStorage.getItem('isSignedIn')) {

@@ -1,13 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useState } from 'react';
 import Switch from './Switch';
 import ConfirmModal from './ConfirmModal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
-import { MdDelete } from 'react-icons/md'; // Import delete icon
-const allFontAwesomeIcons = Object.keys(fas)
-  .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-  .map((key) => fas[key].iconName);
+import { fas, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons'; // Import faEdit and faTrash icons
+import { getFontAwesomeIcon } from '../utils/icons';
 
 const AmenityAndSpaceCard = ({
   id,
@@ -19,42 +15,29 @@ const AmenityAndSpaceCard = ({
   status,
   isNew,
   onDelete,
+  onEdit, // Add onEdit prop
   type,
+  description: masterDataDescription, // Rename description to masterDataDescription to avoid conflict
 }) => {
   const [tempChecked, setTempChecked] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [pendingChecked, setPendingChecked] = useState(null);
-
-  let fetchedAmenitiesOrSpaces = [];
-  if (isAmenitiesOrSpace === 'amenities') {
-    fetchedAmenitiesOrSpaces = useSelector((store) => store.entityData.user.amenities);
-  } else if (isAmenitiesOrSpace === 'spaces') {
-    fetchedAmenitiesOrSpaces = useSelector((store) => store.entityData.user.spaceTypes);
-  }
 
   const handleToggle = () => {
-    setPendingChecked(!selected);
     setShowConfirm(true);
   };
 
   const handleConfirm = () => {
     handleClickAmenityOrSpace();
-    setTempChecked(pendingChecked);
     setShowConfirm(false);
   };
 
   const handleCancel = () => {
-    setPendingChecked(null);
     setShowConfirm(false);
   };
 
-  const confirmationMessage = pendingChecked
-    ? 'Are you sure you want to activate this?'
-    : 'Are you sure you want to deactivate this?';
-
-  const DynamicIcon = icon ? allFontAwesomeIcons[icon] : null; // Get the icon component dynamically
-
-  const description = isNew ? 'Newly added' : status ? `Status: ${status}` : 'Available option';
+  const confirmationMessage = selected
+    ? 'Are you sure you want to deactivate this?'
+    : 'Are you sure you want to activate this?';
 
   return (
     <>
@@ -74,11 +57,17 @@ const AmenityAndSpaceCard = ({
                   selected ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
                 } transition-colors duration-300`}
               >
-                {DynamicIcon && <DynamicIcon className="h-6 w-6" />}
+                {getFontAwesomeIcon(icon) ? (
+                  <FontAwesomeIcon icon={getFontAwesomeIcon(icon)} className="h-6 w-6" />
+                ) : (
+                  <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
+                )}
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
-                <p className="text-sm text-gray-600">{description}</p>
+                {masterDataDescription && (
+                  <p className="text-sm text-gray-600">{masterDataDescription}</p>
+                )}
               </div>
             </div>
 
@@ -92,13 +81,22 @@ const AmenityAndSpaceCard = ({
                   showConfirm ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               />
+              {onEdit && (
+                <button
+                  onClick={() => onEdit(id, type, title, icon, masterDataDescription)}
+                  className="text-blue-500 hover:text-blue-700 focus:outline-none"
+                  aria-label="Edit"
+                >
+                  <FontAwesomeIcon icon={faEdit} className="h-5 w-5" />
+                </button>
+              )}
               {onDelete && (
                 <button
-                  onClick={() => onDelete(id, type)}
+                  onClick={() => onDelete(id, type, title)}
                   className="text-red-500 hover:text-red-700 focus:outline-none"
                   aria-label="Delete"
                 >
-                  <MdDelete className="h-5 w-5" />
+                  <FontAwesomeIcon icon={faTrash} className="h-5 w-5" />
                 </button>
               )}
             </div>

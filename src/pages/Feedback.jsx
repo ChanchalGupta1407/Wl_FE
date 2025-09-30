@@ -9,7 +9,6 @@ import {
   FaThumbsUp,
   FaThumbsDown,
   FaEye,
-  FaDownload,
 } from 'react-icons/fa';
 import { IoClose } from 'react-icons/io5';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,131 +25,86 @@ const Feedback = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [feedbacks, setFeedbacks] = useState([]);
 
   const navigate = useNavigate();
-  // Get entity data from Redux store
-  const { user: entityData } = useSelector((store) => store.entityData || {});
-  const entityId = entityData?._id;
-  
-  // Get feedback from API
-  const {
-    data: feedbackResponse,
-    error,
-    isLoading,
-    isError,
-  } = useGetEntityFeedbackQuery(entityId, {
-    skip: !entityId, // Skip query if entityId is not available
+  const entityId = useSelector((store) => store.auth?.user?.entity_id || store.auth?.entity_id);
+  const { data: feedbackResponse, error, isLoading, isError } = useGetEntityFeedbackQuery(entityId, {
+    skip: !entityId,
   });
 
-  // Map API response to expected format
-  const mapApiToFeedback = (apiData) => {
-    if (!apiData?.data?.data) {
-      return [];
-    }
-    
-    return apiData.data.data.map((item, index) => {
-      // Extract user info - check both root level and nested userId
-      const user = item.userId || {};
-      const userName = user.name || item.userName || 'Guest User';
-      
-      // Extract venue info
-      const venue = item.entityId || {};
-      const venueName = venue.name || item.venueName || 'N/A';
-    
-      return {
-        id: item._id || `feedback-${index}`,
-        userName,
-        userType: user.role || 'customer',
-        rating: item.rating || 0,
-        feedback: item.feedbackText || item.comment || 'No feedback provided',
-        date: item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-        time: item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '00:00',
-        venue: venueName,
-        category: (item.rating >= 4) ? 'positive' : (item.rating >= 2.5 ? 'neutral' : 'negative'),
-        response: item.replies?.[0]?.message || '',
-        status: item.replies?.length > 0 ? 'responded' : 'pending',
-        // Include raw user data for debugging
-        _rawUser: user,
-        _rawItem: item
-      };
-    });
-  };
-  const feedbacks = mapApiToFeedback(feedbackResponse || {});
-  // Redirect if not authenticated or missing entity data
   useEffect(() => {
     if (!entityId) {
-      console.error('No entity ID found in Redux store');
-      navigate('/login');
+      console.error('No entity Found');
+      navigate('/error');
     } else if (isError) {
       console.error('Error fetching feedback:', error);
     }
   }, [entityId, isError, error, navigate]);
 
-  // Filter and search functionality
-  useEffect(() => {
-    if (isLoading || !feedbacks || feedbacks.length === 0) return;
-    
-    // Only update if there are actual changes to avoid unnecessary re-renders
-    const filtered = feedbacks.filter((feedback) => {
-      // Search by name or venue
-      const matchesSearch = !searchTerm || 
-        feedback.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        feedback.venue?.toLowerCase().includes(searchTerm.toLowerCase());
-      // Filter by category
-      const matchesCategory = selectedFilter === 'all' || feedback.category === selectedFilter;
-      // Filter by date range
-      let matchesDate = true;
-      if (dateRange.start && dateRange.end) {
-        const feedbackDate = new Date(feedback.date);
-        const startDate = new Date(dateRange.start);
-        const endDate = new Date(dateRange.end);
-        matchesDate = feedbackDate >= startDate && feedbackDate <= endDate;
-      }
-      
-      return matchesSearch && matchesCategory && matchesDate;
-    });
-    
-    // Only update state if the filtered results have actually changed
-    const currentFiltered = JSON.stringify(filtered);
-    const previousFiltered = JSON.stringify(filteredFeedbacks);
-    
-    if (currentFiltered !== previousFiltered) {
-      setFilteredFeedbacks(filtered);
-    }
-  }, [feedbacks, searchTerm, selectedFilter, dateRange, isLoading, filteredFeedbacks]);
+  const mapApiToFeedback = (apiData) => {
+    if (!apiData?.data?.data) return [];
+    return apiData.data.data.map((item, index) => {
+      const user = item.userId || {};
+      const userName = user.name || item.userName || 'Guest User';
+      const venue = item.entityId || {};
+      const venueName = venue.name || item.venueName || 'N/A';
+      const ratings = item.ratings || {};
+      const avgRating =
+        (ratings.workspaceExperience || 0) +
+        (ratings.foodExperience || 0) +
+        (ratings.overallExperience || 0);
+      const average = avgRating / 3;
 
-  const handleFilterReset = () => {
-    setSearchTerm('');
-    setSelectedFilter('all');
-    setDateRange({ start: '', end: '' });
-    setShowFilters(false);
+      return {
+        id: item._id || `feedback-${index}`,
+        userName,
+        userType: user.role || 'customer',
+        ratings,
+        avgRating: average,
+        feedback: item.feedbackText || item.comment || 'No feedback provided',
+        date: item.createdAt
+          ? new Date(item.createdAt).toISOString().split('T')[0]
+          : new Date().toISOString().split('T')[0],
+        time: item.createdAt
+          ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '00:00',
+        venue: venueName,
+        category: average >= 4 ? 'positive' : average >= 2.5 ? 'neutral' : 'negative',
+        response: item.replies?.[0]?.message || '',
+        status: item.replies?.length > 0 ? 'responded' : 'pending',
+        _rawUser: user,
+        _rawItem: item
+      };
+    });
   };
 
-  const getRatingStars = (rating) => {
-    // Ensure rating is a number
-    const numericRating = typeof rating === 'string' ? parseFloat(rating) : Number(rating);
-    
-    return Array.from({ length: 5 }, (_, index) => {
-      // Check if the star should be filled (add 0.5 to handle half-star cases)
-      const isFilled = index < Math.floor(numericRating + 0.5);
-      
-      return (
-        <FaStar
-          key={index}
-          className={`w-4 h-4 ${isFilled ? 'text-yellow-400' : 'text-gray-300'}`}
-        />
-      );
-    });
+  useEffect(() => {
+    setFeedbacks(mapApiToFeedback(feedbackResponse || {}));
+  }, [feedbackResponse]);
+
+  const getRatingStars = (rating = 0) => {
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 >= 0.5;
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+
+    return (
+      <>
+        {'★'.repeat(fullStars)}
+        {halfStar ? '☆' : ''}
+        {'☆'.repeat(emptyStars)}
+      </>
+    );
   };
 
   const getCategoryIcon = (category) => {
     switch (category) {
       case 'positive':
-        return <FaThumbsUp className="text-green-500" />;
+        return <FaThumbsUp className="text-yellow-400" />;
       case 'negative':
-        return <FaThumbsDown className="text-red-500" />;
+        return <FaThumbsDown className="text-yellow-400" />;
       default:
-        return <FaComments className="text-blue-500" />;
+        return <FaComments className="text-yellow-400" />;
     }
   };
 
@@ -200,178 +154,92 @@ const Feedback = () => {
     <div>
       <DashboardHeader title="Feedback Management" />
       <div className="p-2 md:p-6">
-        <div>
-          {/* Search and Filters */}
-          <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6">
-            <div className="flex flex-col lg:flex-row gap-4">
-              {/* Search */}
-              <div className="flex-1 relative">
-                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search by name or venue..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-1 md:pr-4 py-2 lg:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm md:text-base"
-                />
-              </div>
-
-              {/* Filter Toggle */}
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center gap-2 px-4 py-2 lg:py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm md:text-base"
-              >
-                <FaFilter />
-                Filters
-              </button>
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="flex-1 relative">
+              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search by name or venue..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-1 md:pr-4 py-2 lg:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm md:text-base"
+              />
             </div>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="flex items-center gap-2 px-4 py-2 lg:py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm md:text-base"
+            >
+              <FaFilter /> Filters
+            </button>
+          </div>
+        </div>
 
-            {/* Advanced Filters */}
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden mt-4"
-                >
-                  <div className="pt-4 border-t border-gray-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                      {/* Category Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Category
-                        </label>
-                        <select
-                          value={selectedFilter}
-                          onChange={(e) => setSelectedFilter(e.target.value)}
-                          className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-                        >
-                          <option value="all">All Categories</option>
-                          <option value="positive">Positive</option>
-                          <option value="neutral">Neutral</option>
-                          <option value="negative">Negative</option>
-                        </select>
+        {/* Feedback List */}
+        <div className="space-y-4">
+          {feedbacks.map((feedback) => (
+            <motion.div
+              key={feedback.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+            >
+              <div className="p-4 md:p-6">
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
+                        <FaUser className="w-5 h-5" />
                       </div>
-
-                      {/* Date Range */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          From Date
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="date"
-                            value={dateRange.start}
-                            onChange={(e) =>
-                              setDateRange({ ...dateRange, start: e.target.value })
-                            }
-                            className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-                          />
-                          <FaCalendarAlt className="absolute right-3 top-3 text-gray-400" />
+                        <h3 className="font-medium text-gray-900">
+                          {feedback.userName}
+                          <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
+                            {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
+                          </span>
+                        </h3>
+                        <div className="flex items-center gap-1">
+                          {getRatingStars(feedback.avgRating)}
+                          <span className="text-xs text-gray-500 ml-1">
+                            {feedback.avgRating.toFixed(1)}
+                          </span>
                         </div>
                       </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          To Date
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="date"
-                            value={dateRange.end}
-                            min={dateRange.start}
-                            onChange={(e) =>
-                              setDateRange({ ...dateRange, end: e.target.value })
-                            }
-                            className="w-full p-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-                          />
-                          <FaCalendarAlt className="absolute right-3 top-3 text-gray-400" />
-                        </div>
-                      </div>
-
-                      <div className="flex items-end">
-                        <button
-                          onClick={handleFilterReset}
-                          className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-md transition-colors"
-                        >
-                          Reset Filters
-                        </button>
-                      </div>
+                    </div>
+                    <p className="text-gray-700 mt-2">{feedback.feedback}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(
+                          feedback.category,
+                        )}`}
+                      >
+                        {getCategoryIcon(feedback.category)}
+                        {feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                        <FaCalendarAlt className="w-3 h-3" />
+                        {feedback.date}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                        {feedback.venue}
+                      </span>
                     </div>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Feedback List */}
-          <div className="space-y-4">
-            {filteredFeedbacks.map((feedback) => (
-              <motion.div
-                key={feedback.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
-              >
-                <div className="p-4 md:p-6">
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
-                          <FaUser className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-gray-900">
-                            {feedback.userName}
-                            <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
-                              {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
-                            </span>
-                          </h3>
-                          <div className="flex items-center gap-1">
-                            {getRatingStars(feedback.rating)}
-                            <span className="text-xs text-gray-500 ml-1">
-                              {feedback.rating.toFixed(1)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-gray-700 mt-2">{feedback.feedback}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(
-                            feedback.category,
-                          )}`}
-                        >
-                          {getCategoryIcon(feedback.category)}
-                          {feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                          <FaCalendarAlt className="w-3 h-3" />
-                          {feedback.date}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                          {feedback.venue}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleViewFeedback(feedback)}
-                        className="flex items-center gap-1 px-3 py-1.5 text-sm text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors"
-                      >
-                        <FaEye className="w-3.5 h-3.5" />
-                        <span>View</span>
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleViewFeedback(feedback)}
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors"
+                    >
+                      <FaEye className="w-3.5 h-3.5" /> <span>View</span>
+                    </button>
                   </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
 
         {/* Feedback Detail Modal */}
@@ -385,13 +253,13 @@ const Feedback = () => {
                 className="fixed inset-0 bg-white bg-opacity-30 transition-all duration-300 z-40"
                 onClick={() => setShowModal(false)}
               />
-              
               <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-
-                <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+                <span
+                  className="hidden sm:inline-block sm:align-middle sm:h-screen"
+                  aria-hidden="true"
+                >
                   &#8203;
                 </span>
-
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -423,13 +291,15 @@ const Feedback = () => {
                                 <h4 className="font-medium text-gray-900">
                                   {selectedFeedback.userName}
                                   <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
-                                    {selectedFeedback.userType === 'customer' ? 'Customer' : 'Partner'}
+                                    {selectedFeedback.userType === 'customer'
+                                      ? 'Customer'
+                                      : 'Partner'}
                                   </span>
                                 </h4>
                                 <div className="flex items-center gap-1">
-                                  {getRatingStars(selectedFeedback.rating)}
+                                  {getRatingStars(selectedFeedback.avgRating)}
                                   <span className="text-sm text-gray-500 ml-1">
-                                    {selectedFeedback.rating.toFixed(1)}
+                                    {selectedFeedback.avgRating.toFixed(1)}
                                   </span>
                                 </div>
                               </div>
@@ -455,17 +325,36 @@ const Feedback = () => {
                                 </p>
                               </div>
 
+                              {/* Detailed Ratings */}
+                              <div className="space-y-2">
+                                <h5 className="text-sm font-medium text-gray-500">Detailed Ratings</h5>
+                                <p>
+                                  🍽️ Food:{' '}
+                                  {getRatingStars(selectedFeedback.ratings?.foodExperience)}
+                                </p>
+                                <p>
+                                  🏢 Workspace:{' '}
+                                  {getRatingStars(selectedFeedback.ratings?.workspaceExperience)}
+                                </p>
+                                <p>
+                                  ⭐ Overall:{' '}
+                                  {getRatingStars(selectedFeedback.ratings?.overallExperience)}
+                                </p>
+                              </div>
+
                               {selectedFeedback.response && (
                                 <div>
-                                  <h5 className="text-sm font-medium text-gray-500">Your Response</h5>
+                                  <h5 className="text-sm font-medium text-gray-500">
+                                    Your Response
+                                  </h5>
                                   <p className="text-gray-900 whitespace-pre-line">
                                     {selectedFeedback.response}
                                   </p>
                                 </div>
                               )}
-                      </div>
-                                   </div>
-                      </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -477,14 +366,6 @@ const Feedback = () => {
                     >
                       Close
                     </button>
-                    {!selectedFeedback.response && (
-                      <button
-                        type="button"
-                        className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                      >
-                        Respond
-                      </button>
-                    )}
                   </div>
                 </motion.div>
               </div>

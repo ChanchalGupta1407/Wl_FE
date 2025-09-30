@@ -13,7 +13,6 @@ import {
   useGetAdminSpaceMasterDataQuery,
 } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
-import ErrorBoundary from '../../../components/ErrorBoundary';
 
 function AuditDetail() {
   const { id: entityId } = useParams();

@@ -30,9 +30,6 @@ const Sidebar = () => {
         ? 'booking'
         : null);
 
-  // Debug log to check the role and user data
-  console.log('Sidebar - Current role:', role, 'User:', user);
-
   // const role = user?.role; // Use optional chaining
   const [isModalOpen, setIsModalOpen] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

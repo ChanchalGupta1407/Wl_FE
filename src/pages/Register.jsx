@@ -59,7 +59,6 @@ const Register = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
-
   useEffect(() => {
     return () => {
       dispatch(authResetState());
@@ -72,27 +71,26 @@ const Register = () => {
       toastService.error(errorMessage);
     }
   }, [error]);
-
+  const roleFromRedux = useSelector((state) => state.currentUserData.role);
+  
   useEffect(() => {
-    const role = window.localStorage.getItem('role');
-    if (role) {
-      dispatch(addRole(role));
+    if (roleFromRedux) {
       setFormData(prev => ({
         ...prev,
-        role: role
+        role: roleFromRedux
       }));
     }
-  }, [dispatch])
+  }, [roleFromRedux]);
 
   useEffect(() => {
     if (window.localStorage.getItem('isSignedIn')) {
-      if (roleFromAuth === 'entity_manager') {
+      if (roleFromRedux === 'entity_manager') {
         navigate('/entity_manager');
-      } else if (roleFromAuth === 'referral_partner') {
+      } else if (roleFromRedux === 'referral_partner') {
         navigate('/referral_partner/dashboard');
-      } else if (roleFromAuth === 'admin') {
+      } else if (roleFromRedux=== 'admin') {
         navigate('/admin/dashboard');
-      } else if (roleFromAuth === 'professional') {
+      } else if (roleFromRedux === 'professional') {
         navigate('/dashboard');
       }
     }

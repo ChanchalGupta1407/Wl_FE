@@ -39,7 +39,7 @@ const EntityRegistration = () => {
       images: formData.images,
       opening_time: formData.opening_time,
       closing_time: formData.closing_time,
-      Status: formData.status,
+      status: formData.status,
       amenities: formData.amenities,
       spacetypes: formData.spacetypes,
     };

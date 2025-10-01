@@ -225,12 +225,36 @@ export const entityManagerApi = api.injectEndpoints({
     getEntityFeedback: builder.query({
       query: (id) => `entity/${id}/feedback`,
     }),
-    getSubscriptionDetails: builder.query({
-      query: () => '/subscriptions/my',
-    }),
     getSubscriptionPlans: builder.query({
       query: () => '/subscriptions/plans',
+      providesTags: ['SubscriptionPlan'],
     }),
+
+    // New endpoint to get the user's active subscription status
+    getSubscriptionStatus: builder.query({
+      query: () => '/subscriptions/status',
+      providesTags: ['SubscriptionStatus'],
+    }),
+
+    // New mutation to create/purchase a subscription
+    createSubscription: builder.mutation({
+      query: ({ planId }) => ({
+        url: '/subscriptions/subscribe',
+        method: 'POST',
+        body: { planId },
+      }),
+      invalidatesTags: ['SubscriptionStatus'],
+    }),
+
+    // New mutation to cancel a subscription
+    cancelSubscription: builder.mutation({
+      query: (subscriptionId) => ({
+        url: `/subscriptions/${subscriptionId}/cancel`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['SubscriptionStatus'],
+    }),
+
     getTables: builder.query({
       query: () => 'entity/tables',
     }),
@@ -358,8 +382,10 @@ export const {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
   useAddEntityMutation,
-  useGetSubscriptionDetailsQuery,
   useGetSubscriptionPlansQuery,
+  useGetSubscriptionStatusQuery,
+  useCreateSubscriptionMutation,
+  useCancelSubscriptionMutation,
   useGetTablesQuery,
   useSaveTablesMutation,
   useEditTableMutation,

@@ -51,19 +51,17 @@ const SignIn = () => {
       const responseAction = await login(formData);
       if (responseAction.data) {
         if (responseAction.data.success === true) {
-          dispatch(loginFulfilled(responseAction.data.data));
+          dispatch(loginFulfilled(responseAction.data));
 
-          if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
-            if (responseAction.data?.data?.user?.isNewUser) {
+          if (responseAction.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
+            if (responseAction.data?.user?.isNewUser) {
               navigate('/entity_manager/profile');
             } else {
               navigate('/entity_manager');
             }
-          } else if (
-            responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'referral_partner'
-          ) {
+          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'referral_partner') {
             navigate('/referral_partner');
-          } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'admin') {
+          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'admin') {
             navigate('/admin');
           } else {
             toastService.error('Login successful, but role is invalid or not recognized.');

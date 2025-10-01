@@ -24,7 +24,7 @@ import toastService from '../utils/toastService';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
-  const rolefromRedux = useSelector((store) => store?.currentUserData?.role);
+  const roleFromRedux = useSelector((store) => store?.currentUserData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
@@ -35,7 +35,6 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [location, setLocation] = useState(null);
-
   const initialFormData = {
     name: '',
     email: '',
@@ -51,7 +50,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: rolefromRedux,
+    role: roleFromRedux,
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -64,14 +63,12 @@ const Register = () => {
       dispatch(authResetState());
     };
   }, [dispatch]);
-
   useEffect(() => {
     if (error) {
       const errorMessage = error?.data?.message || 'Registration failed';
       toastService.error(errorMessage);
     }
   }, [error]);
-  const roleFromRedux = useSelector((state) => state.currentUserData.role);
   
   useEffect(() => {
     if (roleFromRedux) {
@@ -81,23 +78,8 @@ const Register = () => {
       }));
     }
   }, [roleFromRedux]);
-
-  useEffect(() => {
-    if (window.localStorage.getItem('isSignedIn')) {
-      if (roleFromRedux === 'entity_manager') {
-        navigate('/entity_manager');
-      } else if (roleFromRedux === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
-      } else if (roleFromRedux=== 'admin') {
-        navigate('/admin/dashboard');
-      } else if (roleFromRedux === 'professional') {
-        navigate('/dashboard');
-      }
-    }
-  }, []);
-
+  
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-
   const handleAddressChange = (e) => {
     setFormData({
       ...formData,
@@ -116,7 +98,6 @@ const Register = () => {
       return;
     }
   
-    // ✅ Base required fields (common for all roles)
     let formReqBody = {
       name: formData.name,
       email: formData.email,
@@ -126,7 +107,6 @@ const Register = () => {
       location: location || null,
     };
   
-    // ✅ Add entity-specific fields if role = entity_manager
     if (formData.role === 'entity_manager') {
       if (
         !formData.entity_name ||
@@ -149,15 +129,22 @@ const Register = () => {
   
     setIsLoading(true);
     dispatch(registerPending());
+  
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
-      toastService.success(
-        'Registration successful! Please check your email to verify your account.'
-      );
-      setShowVerificationMessage(true);
-      setFormData(initialFormData);
-      setPasswordError('');
+      toastService.success('Registration successful!');
+  
+      // ✅ Navigate after registration
+      if (formData.role === 'entity_manager') {
+        navigate('/entity_manager');
+      } else if (formData.role === 'referral_partner') {
+        navigate('/referral_partner/dashboard');
+      } else if (formData.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (formData.role === 'professional') {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err);
       dispatch(registerRejected(err));
@@ -166,7 +153,6 @@ const Register = () => {
       setIsLoading(false);
     }
   };
-
   const handleContactChange = (e) => {
     const contact_no = e.target.value;
     setFormData({
@@ -176,7 +162,6 @@ const Register = () => {
     });
     validatePhoneNumber(contact_no);
   };
-
   function validatePhoneNumber(contact_no) {
     const contactPattern = /^\d{10}$/;
     if (!contactPattern.test(contact_no)) {
@@ -193,7 +178,6 @@ const Register = () => {
       setIsFormValid(true);
     }
   }
-
   const handleEmailChange = (e) => {
     setFormData({
       ...formData,
@@ -201,7 +185,6 @@ const Register = () => {
       emailError: '',
     });
   };
-
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
@@ -216,7 +199,6 @@ const Register = () => {
       }));
     }
   };
-
   const handlePasswordChange = (e) => {
     const { value } = e.target;
     setFormData({ ...formData, password: value });
@@ -232,7 +214,6 @@ const Register = () => {
       setPasswordError('');
     }
   };
-
   useEffect(() => {
     if (window.localStorage.getItem('auth')) {
       if (role === 'entity_manager') {
@@ -270,10 +251,10 @@ const Register = () => {
 
   useEffect(() => {
     // Only request location for entity_manager
-    if (rolefromRedux === 'entity_manager') {
+    if (roleFromRedux === 'entity_manager') {
       requestLocationSilently();
     }
-  }, [rolefromRedux]);
+  }, [roleFromRedux]);
 
   return (
     <AuthLayout
@@ -399,7 +380,7 @@ const Register = () => {
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
-          {rolefromRedux === 'entity_manager' && (
+          {roleFromRedux === 'entity_manager' && (
             <>
               <div>
                 <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">

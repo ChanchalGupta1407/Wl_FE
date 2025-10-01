@@ -29,7 +29,11 @@ const AmenitiesManagement = () => {
   const { ...auth } = useSelector((store) => store.auth || {});
 
   const { data: masterData, isLoading: masterLoading } = useGetAmenityMasterDataQuery();
-  const { data: { data: fetchedResData } = { data: {} }, isLoading: isEntityDetailsLoading, refetch } = useGetEntityDetailsQuery({
+  const {
+    data: fetchedResData = {},
+    isLoading: isEntityDetailsLoading,
+    refetch,
+  } = useGetEntityDetailsQuery({
     id: entity_id,
   });
   const [addRemoveAmenity, { isLoading: isUpdatingAmenity }] = useAddRemoveAmenityMutation();
@@ -122,7 +126,7 @@ const AmenitiesManagement = () => {
         addRemoveAmenity({
           entityId: entity_id,
           amenityId: amenity._id,
-        }).unwrap()
+        }).unwrap(),
       );
       await Promise.all(promises);
 
@@ -152,7 +156,8 @@ const AmenitiesManagement = () => {
     }
   };
 
-  const isPageLoading = masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
+  const isPageLoading =
+    masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
 
   if (isPageLoading || !fetchedResData?.data || !masterData?.data) {
     return (

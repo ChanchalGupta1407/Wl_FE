@@ -37,7 +37,7 @@ const Profile = () => {
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
 
   const resId = authUser?.entity_id;
-  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery({id: resId});
+  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery({ id: resId });
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 

@@ -36,6 +36,7 @@ const AdminPortalLayout = lazy(() => import('./pages/AdminPortalAppLayout'));
 const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAudits.jsx'));
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
+const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
 const ErrorPage = lazy(() => import('./pages/Error'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
@@ -87,6 +88,9 @@ const EmployeeDetails = lazy(
 );
 const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
+const PlanManagementPage = lazy(
+  () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
+);
 
 const router = createBrowserRouter([
   {
@@ -250,6 +254,7 @@ const router = createBrowserRouter([
           { path: 'entityAudits', element: <EntityAudits /> },
           { path: 'usersManagement', element: <UserManagement /> },
           { path: 'entities', element: <AdminPortalEntity /> },
+          { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
           { path: 'masterData', element: <AdminMasterData /> },
           { path: 'visitors', element: <AdminVisitors /> },
           { path: 'reservations', element: <AdminReservations /> },
@@ -260,6 +265,7 @@ const router = createBrowserRouter([
           },
           { path: 'AuditDetail', element: <AuditDetail /> },
           { path: 'BookingsOverview', element: <BookingOverview /> },
+          { path: 'plans', element: <PlanManagementPage /> },
         ],
       },
     ],

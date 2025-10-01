@@ -145,6 +145,11 @@ const Sidebar = () => {
       icon: <PiListStarBold />,
       path: '/admin/referralManagement',
     },
+    {
+      title: 'Plans', // New menu item
+      icon: <BiSolidSelectMultiple />, // Using an existing icon, can be changed if a more suitable one is available
+      path: '/admin/plans',
+    },
 
     // {
     //   title: "Bookings",

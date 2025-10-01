@@ -27,7 +27,7 @@ const SpaceTypeManagement = () => {
   const { entity_id } = useSelector((store) => store.auth.user);
   const [addRemoveSpaceType, { isLoading: isUpdatingSpaceType }] = useAddRemoveSpaceTypeMutation();
   const {
-    data: { data: fetchedResData } = { data: {} },
+    data: fetchedResData = {},
     isLoading: isEntityDetailsLoading,
     refetch,
   } = useGetEntityDetailsQuery({ id: entity_id });
@@ -79,7 +79,7 @@ const SpaceTypeManagement = () => {
         addRemoveSpaceType({
           entityId: entity_id,
           spaceTypeId: spaceType._id,
-        }).unwrap()
+        }).unwrap(),
       );
       await Promise.all(promises);
 
@@ -135,7 +135,13 @@ const SpaceTypeManagement = () => {
     .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
     .map((key) => fas[key].iconName);
 
-  if (isLoading || isEntityDetailsLoading || isUpdatingSpaceType || !fetchedResData?.data || !masterData?.data) {
+  if (
+    isLoading ||
+    isEntityDetailsLoading ||
+    isUpdatingSpaceType ||
+    !fetchedResData?.data ||
+    !masterData?.data
+  ) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <div>

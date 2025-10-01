@@ -143,7 +143,7 @@ const Register = () => {
       } else if (formData.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
-        navigate('/dashboard');
+        navigate('/signin');
       }
     } catch (err) {
       setError(err);

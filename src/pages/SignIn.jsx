@@ -53,29 +53,32 @@ const SignIn = () => {
       const responseAction = await login(formData);
       if (responseAction.data) {
         if (responseAction.data.success === true) {
-          dispatch(loginFulfilled(responseAction.data.data));
+          // Dispatch the entire response data to Redux
+          dispatch(loginFulfilled({
+            user: responseAction.data.user,
+            accessToken: responseAction.data.accessToken,
+            refreshToken: responseAction.data.refreshToken
+          }));
 
-          if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
-            if (responseAction.data?.data?.user?.isNewUser) {
-              navigate('/entity_manager/profile');
-            } else {
-              navigate('/entity_manager');
-            }
-          } else if (
-            responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'referral_partner'
-          ) {
+          // Get the user role from the response
+          const userRole = responseAction.data.user?.role?.toLowerCase().trim();
+          
+          // Handle navigation based on role
+          if (userRole === 'entity_manager') {
+            navigate(responseAction.data.user?.isNewUser ? '/entity_manager/profile' : '/entity_manager');
+          } else if (userRole === 'referral_partner') {
             navigate('/referral_partner');
-          } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'admin') {
+          } else if (userRole === 'admin') {
             navigate('/admin');
-          } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'professional') {
+          } else if (userRole === 'professional') {
             navigate('/booking/dashboard');
-          } 
-          else {
+          } else {
+            console.error('Unrecognized role:', userRole);
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
           const errorMessage =
-            responseAction.data.message || 'Login failed. Please check your credentials.';
+            responseAction.data?.message || 'Login failed. Please check your credentials.';
           dispatch(loginRejected({ data: responseAction.data }));
           toastService.error(errorMessage);
         }

@@ -29,7 +29,6 @@ function Navbar({
   const handleProfessionalClick = () => {
     navigate('/register');
     dispatch(addRole('professional'));
-    window.localStorage.setItem('role', 'professional');
   };
 
   const handleClickable = () => {
@@ -138,11 +137,6 @@ function Navbar({
               onClick={() => {
                 handleNavItemClick('signin');
                 dispatch(addRole('entity_manager'));
-                if (window.localStorage.getItem('role') === 'referral_partner') {
-                  window.localStorage.setItem('role', 'referral_partner');
-                } else {
-                  window.localStorage.setItem('role', 'entity_manager');
-                }
                 navigate('/signin');
               }}
             >
@@ -158,11 +152,6 @@ function Navbar({
               onClick={() => {
                 handleNavItemClick('signin');
                 dispatch(addRole('referral_partner'));
-                if (window.localStorage.getItem('role') === 'referral_partner') {
-                  window.localStorage.setItem('role', 'referral_partner');
-                } else {
-                  window.localStorage.setItem('role', 'referral_partner');
-                }
                 navigate('/signin');
               }}
             >
@@ -178,7 +167,6 @@ function Navbar({
               onClick={() => {
                 handleNavItemClick('signin-professional');
                 dispatch(addRole('professional'));
-                window.localStorage.setItem('role', 'professional');
                 navigate('/signin');
               }}
             >
@@ -192,7 +180,6 @@ function Navbar({
               onClick={() => {
                 handleClick();
                 dispatch(addRole('referral_partner'));
-                window.localStorage.setItem('role', 'referral_partner');
               }}
             >
               <Link
@@ -213,7 +200,6 @@ function Navbar({
               onClick={() => {
                 handleProfessionalClick();
                 dispatch(addRole('professional'));
-                window.localStorage.setItem('role', 'professional');
               }}
             >
               <Link
@@ -222,7 +208,7 @@ function Navbar({
                 }`}
                 onClick={() => handleNavItemClick('professional')}
               >
-                JOIN US 
+                JOIN US
                 <FiExternalLink size="22px" color="teal" className="ml-2" />
               </Link>
             </div>
@@ -273,7 +259,6 @@ function Navbar({
             className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole('entity_manager'));
-              window.localStorage.setItem('role', 'entity_manager');
               navigate('/signin');
             }}
           >
@@ -286,7 +271,6 @@ function Navbar({
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole('referral_partner'));
-              window.localStorage.setItem('role', 'referral_partner');
               navigate('/signin');
             }}
           >
@@ -299,7 +283,6 @@ function Navbar({
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
               dispatch(addRole('professional'));
-              window.localStorage.setItem('role', 'professional');
               navigate('/signin');
             }}
           >
@@ -314,7 +297,6 @@ function Navbar({
             onClick={() => {
               handleClick();
               dispatch(addRole('referral_partner'));
-              window.localStorage.setItem('role', 'referral_partner');
             }}
           >
             <button className="py-1 xl:py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base  font-medium flex items-center text-white p-1.5">
@@ -329,7 +311,6 @@ function Navbar({
             onClick={() => {
               handleProfessionalClick();
               dispatch(addRole('professional'));
-              window.localStorage.setItem('role', 'professional');
             }}
           >
             <button className="py-1 xl:py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base  font-medium flex items-center text-white p-1.5">

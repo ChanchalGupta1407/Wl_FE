@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
+import { RiHomeSmileLine } from 'react-icons/ri';
+import { addRole } from '../../src/store/slices/currentUserSlice';
 import { motion } from 'framer-motion';
 import {
   registerPending,
@@ -19,9 +21,10 @@ import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
 
+
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
-  const rolefromRedux = useSelector((store) => store?.entityData?.role);
+  const rolefromRedux = useSelector((store) => store?.currentUserData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
@@ -48,7 +51,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: rolefromRedux || 'entity_manager',
+    role: rolefromRedux,
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -56,17 +59,6 @@ const Register = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
-
-  const handleClick = () => {
-    const role = window.localStorage.getItem('role') || '';
-    if (role === 'referral_partner') {
-      navigate('/referralPartnerHome');
-    } else if (role === 'entity_manager') {
-      navigate('/');
-    } else {
-      navigate('/');
-    }
-  };
 
   useEffect(() => {
     return () => {
@@ -82,6 +74,17 @@ const Register = () => {
   }, [error]);
 
   useEffect(() => {
+    const role = window.localStorage.getItem('role');
+    if (role) {
+      dispatch(addRole(role));
+      setFormData(prev => ({
+        ...prev,
+        role: role
+      }));
+    }
+  }, [dispatch])
+
+  useEffect(() => {
     if (window.localStorage.getItem('isSignedIn')) {
       if (roleFromAuth === 'entity_manager') {
         navigate('/entity_manager');
@@ -89,6 +92,8 @@ const Register = () => {
         navigate('/referral_partner/dashboard');
       } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
+      } else if (roleFromAuth === 'professional') {
+        navigate('/dashboard');
       }
     }
   }, []);
@@ -107,34 +112,52 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-
+  
     if (formData.emailError || formData.contactError) {
       toastService.error('Please fix the errors before submitting.');
       return;
     }
-
-    const formReqBody = {
+  
+    // ✅ Base required fields (common for all roles)
+    let formReqBody = {
       name: formData.name,
       email: formData.email,
       password: formData.password,
-      entity_name: formData.entity_name,
-      address: formData.address, // Now sending the structured address object
-      status: formData.status,
-      role: formData.role,
       contact_no: formData.contact_no,
+      role: formData.role,
       location: location || null,
     };
-
+  
+    // ✅ Add entity-specific fields if role = entity_manager
+    if (formData.role === 'entity_manager') {
+      if (
+        !formData.entity_name ||
+        !formData.address.street ||
+        !formData.address.city ||
+        !formData.address.state ||
+        !formData.address.pincode
+      ) {
+        toastService.error("Entity Name and complete Address are required.");
+        return;
+      }
+  
+      formReqBody = {
+        ...formReqBody,
+        entity_name: formData.entity_name,
+        address: formData.address,
+        status: formData.status,
+      };
+    }
+  
     setIsLoading(true);
     dispatch(registerPending());
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
       toastService.success(
-        'Registration successful! Please check your email to verify your account.',
+        'Registration successful! Please check your email to verify your account.'
       );
       setShowVerificationMessage(true);
-
       setFormData(initialFormData);
       setPasswordError('');
     } catch (err) {
@@ -220,13 +243,15 @@ const Register = () => {
         navigate('/referral_partner/dashboard');
       } else if (role === 'admin') {
         navigate('/admin/dashboard');
+      } else if (role === 'professional') {
+        navigate('/professional/dashboard');
       }
     }
   }, []);
 
   const requestLocationSilently = () => {
     if (!navigator.geolocation) {
-      return; // Silently fail if geolocation not supported
+      return;
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -246,31 +271,44 @@ const Register = () => {
   };
 
   useEffect(() => {
-    requestLocationSilently();
-  }, []);
+    // Only request location for entity_manager
+    if (rolefromRedux === 'entity_manager') {
+      requestLocationSilently();
+    }
+  }, [rolefromRedux]);
 
   return (
     <AuthLayout
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
       subtitle={
         showVerificationMessage
-          ? 'Please check your email to verify your account.'
+          ? formData.role === 'professional' 
+            ? 'You can now log in to your account.'
+            : 'Please check your email to verify your account.'
           : 'Sign up to get started with our platform'
       }
     >
       {showVerificationMessage ? (
         <div className="text-center p-4">
           <p className="text-lg font-semibold text-gray-700 mb-4">Thank you for registering!</p>
-          <p className="text-md text-gray-600">
-            A verification link has been sent to your email address:{' '}
-            <strong>{formData.email}</strong>. Please click on the link to activate your account.
-          </p>
-          <p className="mt-4 text-md text-gray-600">
-            If you don't see the email, please check your spam folder.
-          </p>
+          {formData.role === 'professional' ? (
+            <p className="text-md text-gray-600">
+              Your account has been created successfully. You can now log in using your credentials.
+            </p>
+          ) : (
+            <>
+              <p className="text-md text-gray-600">
+                A verification link has been sent to your email address:{' '}
+                <strong>{formData.email}</strong>. Please click on the link to activate your account.
+              </p>
+              <p className="mt-4 text-md text-gray-600">
+                If you don't see the email, please check your spam folder.
+              </p>
+            </>
+          )}
           <Link
             to="/signin"
-            className="mt-6 button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>

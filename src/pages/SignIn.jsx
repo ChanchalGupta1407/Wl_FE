@@ -33,6 +33,8 @@ const SignIn = () => {
         navigate('/referral_partner');
       } else if (lowerCaseRole === 'admin') {
         navigate('/admin');
+      } else if (lowerCaseRole === 'professional') {
+        navigate('/booking');
       }
     }
   }, [isAuthenticated, role, navigate]);
@@ -65,7 +67,10 @@ const SignIn = () => {
             navigate('/referral_partner');
           } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'admin') {
             navigate('/admin');
-          } else {
+          } else if (responseAction.data?.data?.user?.role?.toLowerCase().trim() === 'professional') {
+            navigate('/booking/dashboard');
+          } 
+          else {
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {

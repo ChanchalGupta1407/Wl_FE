@@ -6,7 +6,7 @@ const initialState = {
   refreshToken: null,
   isAuthenticated: false,
   loading: false,
-  error: null,
+  error: null, // always a string or null
 };
 
 const authSlice = createSlice({
@@ -19,29 +19,32 @@ const authSlice = createSlice({
     },
     loginFulfilled: (state, action) => {
       state.loading = false;
-      state.user = action.payload.user;
-      state.token = action.payload.accessToken || action.payload.token || null;
-      state.refreshToken = action.payload.refreshToken || null;
+      state.user = action.payload?.user || null;
+      state.token = action.payload?.accessToken || action.payload?.token || null;
+      state.refreshToken = action.payload?.refreshToken || null;
       state.isAuthenticated = true;
     },
     loginRejected: (state, action) => {
       state.loading = false;
-      state.error = action.payload;
+      // ensure error is a string
+      state.error = action.payload?.message || action.payload || "Login failed";
     },
+
     registerPending: (state) => {
       state.loading = true;
       state.error = null;
     },
     registerFulfilled: (state, action) => {
       state.loading = false;
-      state.user = action.payload.user;
-      state.token = action.payload.token;
+      state.user = action.payload?.user || null;
+      state.token = action.payload?.token || null;
       state.isAuthenticated = true;
     },
     registerRejected: (state, action) => {
       state.loading = false;
-      state.error = action.payload;
+      state.error = action.payload?.message || action.payload || "Registration failed";
     },
+
     logoutPending: (state) => {
       state.loading = true;
       state.error = null;
@@ -55,22 +58,18 @@ const authSlice = createSlice({
     },
     logoutRejected: (state, action) => {
       state.loading = false;
-      state.error = action.payload;
+      state.error = action.payload?.message || action.payload || "Logout failed";
     },
+
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.refreshToken = null;
       state.isAuthenticated = false;
-    },
-    resetState: (state) => {
-      state.user = null;
-      state.token = null;
-      state.refreshToken = null;
-      state.isAuthenticated = false;
-      state.loading = false;
       state.error = null;
     },
+
+    resetState: () => initialState,
   },
 });
 

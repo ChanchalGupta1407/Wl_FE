@@ -53,22 +53,17 @@ const SignIn = () => {
       const responseAction = await login(formData);
       if (responseAction.data) {
         if (responseAction.data.success === true) {
-          // Dispatch the entire response data to Redux
-          dispatch(loginFulfilled({
-            user: responseAction.data.user,
-            accessToken: responseAction.data.accessToken,
-            refreshToken: responseAction.data.refreshToken
-          }));
+          dispatch(loginFulfilled(responseAction.data));
 
-          // Get the user role from the response
-          const userRole = responseAction.data.user?.role?.toLowerCase().trim();
-          
-          // Handle navigation based on role
-          if (userRole === 'entity_manager') {
-            navigate(responseAction.data.user?.isNewUser ? '/entity_manager/profile' : '/entity_manager');
-          } else if (userRole === 'referral_partner') {
+          if (responseAction.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
+            if (responseAction.data?.user?.isNewUser) {
+              navigate('/entity_manager/profile');
+            } else {
+              navigate('/entity_manager');
+            }
+          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'referral_partner') {
             navigate('/referral_partner');
-          } else if (userRole === 'admin') {
+          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'admin') {
             navigate('/admin');
           } else if (userRole === 'professional') {
             navigate('/booking/dashboard');

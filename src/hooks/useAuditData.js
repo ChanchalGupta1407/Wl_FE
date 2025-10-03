@@ -21,9 +21,7 @@ const useAuditData = () => {
 
   const { data: masterDataAmenities } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpace } = useGetSpaceMasterDataQuery();
-  const { data: { data: fetchedResData } = { data: {} }, refetch } = useGetEntityDetailsQuery(
-    entity_id,
-  );
+  const { data: fetchedResData = {}, refetch } = useGetEntityDetailsQuery(entity_id);
 
   const selectedAmenities = fetchedResData?.data?.amenities || [];
   const selectedSpaceTypes = fetchedResData?.data?.spacetypes || [];

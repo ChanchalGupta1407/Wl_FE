@@ -43,9 +43,9 @@ const Audit = () => {
   const { entity_id } = useSelector((store) => store.auth.user);
 
   // API Hooks
-  const { data: { data: masterDataAmenities } = { data: {} } } = useGetAmenityMasterDataQuery();
-  const { data: { data: masterDataSpace } = { data: {} } } = useGetSpaceMasterDataQuery();
-  const { data: { data: fetchedResData } = { data: {} }, refetch } = useGetEntityDetailsQuery({
+  const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
+  const { data: masterDataSpace = {} } = useGetSpaceMasterDataQuery();
+  const { data: fetchedResData = {}, refetch } = useGetEntityDetailsQuery({
     id: entity_id,
   });
   const [getVerified] = useGetVerifiedMutation();
@@ -278,7 +278,7 @@ const Audit = () => {
   const handleSubmit = async () => {
     const requestBody = createRequestBody();
 
-    const gstVerification = requestBody.verifications.find(v => v.type === 'gst');
+    const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
     if (!gstVerification || !gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
       toastService.error('Please enter GST number.');
       return;
@@ -295,16 +295,22 @@ const Audit = () => {
       return;
     }
 
-    const missingAmenityImage = requestBody.verifications.find(v => v.type === 'amenity' && !v.imageUrl);
+    const missingAmenityImage = requestBody.verifications.find(
+      (v) => v.type === 'amenity' && !v.imageUrl,
+    );
     if (missingAmenityImage) {
-      const amenityName = displayAmenities.find(a => a.id === missingAmenityImage.id)?.title || 'an amenity';
+      const amenityName =
+        displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
       toastService.error(`Please upload an image for amenity: ${amenityName}`);
       return;
     }
 
-    const missingSpaceTypeImage = requestBody.verifications.find(v => v.type === 'spaceType' && !v.imageUrl);
+    const missingSpaceTypeImage = requestBody.verifications.find(
+      (v) => v.type === 'spaceType' && !v.imageUrl,
+    );
     if (missingSpaceTypeImage) {
-      const spaceTypeName = displaySpaceTypes.find(s => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
+      const spaceTypeName =
+        displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
       toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
       return;
     }
@@ -345,8 +351,6 @@ const Audit = () => {
       toastService.error('Failed to submit verification request. Please try again.');
     }
   };
-
-
 
   return (
     <>

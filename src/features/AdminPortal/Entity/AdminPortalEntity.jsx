@@ -10,6 +10,8 @@ import Loading from '../../../components/Loading';
 import { IconButton } from '@mui/material';
 import { LuEye } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
+import toastService from '../../../utils/toastService';
+import Modal from '../../../components/Modal';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
@@ -18,7 +20,11 @@ function AdminPortalEntity() {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
   const [page, setPage] = useState(1);
-
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [entityToDeleteId, setEntityToDeleteId] = useState(null);
+  const [selectedEntityForStatusChange, setSelectedEntityForStatusChange] = useState(null);
+  const [newStatus, setNewStatus] = useState('');
+  const [showStatusModal, setShowStatusModal] = useState(false);
   const [approveRejectEntity] = useApproveRejectEntityMutation();
   const [deleteEntity] = useDeleteEntityMutation();
 
@@ -33,21 +39,73 @@ function AdminPortalEntity() {
     status,
   });
 
-  const entityStatusData = entityData?.data || [];
+  const entityStatusData = entityData || [];
   const totalCount = entityData?.pagination?.total || 0;
 
   if (isLoading) return <Loading />;
 
-  const handleApproveReject = async (entityId, status) => {
-    const newStatus = prompt('Enter new status (Approved, Rejected, Pending):', status);
-    if (newStatus && ['Approved', 'Rejected', 'Pending'].includes(newStatus)) {
-      await approveRejectEntity({ entityId, status: newStatus });
+  const handleApproveReject = (entityId, currentStatus) => {
+    setSelectedEntityForStatusChange(entityId);
+    setNewStatus(currentStatus); // Pre-fill with current status
+    setShowStatusModal(true);
+  };
+
+  const handleStatusChangeSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedEntityForStatusChange || !newStatus) {
+      toastService.error('Please select a status.');
+      return;
+    }
+
+    const toastId = toastService.loading('Updating status...');
+    try {
+      await approveRejectEntity({
+        entityId: selectedEntityForStatusChange,
+        status: newStatus,
+      }).unwrap();
+      toastService.update(toastId, {
+        render: 'Entity status updated successfully!',
+        type: 'success',
+        isLoading: false,
+        autoClose: 3000,
+      });
+      setShowStatusModal(false);
+      setSelectedEntityForStatusChange(null);
+      setNewStatus('');
+    } catch (err) {
+      toastService.update(toastId, {
+        render: err?.data?.message || 'Failed to update entity status.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 3000,
+      });
     }
   };
 
-  const handleDeleteEntity = async (entityId) => {
-    if (window.confirm('Are you sure you want to delete this entity?')) {
-      await deleteEntity(entityId);
+  const handleDeleteEntity = (entityId) => {
+    setEntityToDeleteId(entityId);
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const toastId = toastService.loading('Deleting entity...');
+    try {
+      await deleteEntity(entityToDeleteId).unwrap();
+      toastService.update(toastId, {
+        render: 'Entity deleted successfully!',
+        type: 'success',
+        isLoading: false,
+        autoClose: 3000,
+      });
+      setShowDeleteModal(false);
+      setEntityToDeleteId(null);
+    } catch (err) {
+      toastService.update(toastId, {
+        render: err?.data?.message || 'Failed to delete entity.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 3000,
+      });
     }
   };
 
@@ -55,7 +113,18 @@ function AdminPortalEntity() {
     { label: 'Entity Name', field: 'name' },
     { label: 'Email', field: 'email' },
     { label: 'Contact NO.', field: 'contact_no' },
-    { label: 'Location', field: 'address' },
+    {
+      label: 'Location',
+      field: 'address',
+      render: (address) => (
+        <span>
+          {address?.street ? `${address.street}, ` : ''}
+          {address?.city ? `${address.city}, ` : ''}
+          {address?.state ? `${address.state}, ` : ''}
+          {address?.pincode || ''}
+        </span>
+      ),
+    },
     {
       label: 'Status',
       field: 'status',
@@ -69,9 +138,25 @@ function AdminPortalEntity() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div>
-          <button onClick={() => handleApproveReject(row._id, row.status)}>Change Status</button>
-          <button onClick={() => handleDeleteEntity(row._id)}>Delete</button>
+        <div className="flex items-center space-x-2">
+          <IconButton
+            onClick={() => navigate(`/admin/entities/${row._id}`)}
+            aria-label="view details"
+          >
+            <LuEye className="text-blue-600 hover:text-blue-800" />
+          </IconButton>
+          <button
+            onClick={() => handleApproveReject(row._id, row.status)}
+            className="px-2 py-1 text-sm font-medium text-blue-600 bg-blue-100 rounded-md hover:bg-blue-200"
+          >
+            Change Status
+          </button>
+          <button
+            onClick={() => handleDeleteEntity(row._id)}
+            className="px-2 py-1 text-sm font-medium text-red-600 bg-red-100 rounded-md hover:bg-red-200"
+          >
+            Delete
+          </button>
         </div>
       ),
     },
@@ -126,6 +211,75 @@ function AdminPortalEntity() {
           onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
+
+      {showStatusModal && (
+        <Modal onClose={() => setShowStatusModal(false)}>
+          <div className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Change Entity Status</h3>
+            <form onSubmit={handleStatusChangeSubmit}>
+              <div className="mb-4">
+                <label htmlFor="newStatus" className="block text-gray-700 text-sm font-bold mb-2">
+                  Select New Status:
+                </label>
+                <select
+                  id="newStatus"
+                  name="newStatus"
+                  value={newStatus}
+                  onChange={(e) => setNewStatus(e.target.value)}
+                  className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                >
+                  <option value="">-- Select --</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowStatusModal(false)}
+                  className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                >
+                  Update Status
+                </button>
+              </div>
+            </form>
+          </div>
+        </Modal>
+      )}
+
+      {showDeleteModal && (
+        <Modal onClose={() => setShowDeleteModal(false)}>
+          <div className="p-6 text-center">
+            <h3 className="text-lg font-semibold mb-4">Confirm Deletion</h3>
+            <p className="mb-6">
+              Are you sure you want to delete this entity? This action cannot be undone.
+            </p>
+            <div className="flex justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

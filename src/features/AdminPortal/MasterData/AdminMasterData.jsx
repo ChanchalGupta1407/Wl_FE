@@ -25,7 +25,7 @@ export default function AdminMasterData() {
 
   const { data: allMasterDataResponse, isLoading, refetch } = useGetAllMasterDataQuery();
 
-  const allMasterData = allMasterDataResponse?.data?.masterData || [];
+  const allMasterData = allMasterDataResponse?.masterData || [];
 
   const masterDataList = allMasterData.filter((item) => item.type === 'Amenity');
   const spaceDataList = allMasterData.filter((item) => item.type === 'SpaceType');

@@ -131,7 +131,7 @@ export const adminApi = api.injectEndpoints({
         });
         if (role) params.append('role', role);
         if (search) params.append('search', search);
-        return `/users/all?${params.toString()}`;
+        return `/user/all?${params.toString()}`;
       },
       providesTags: ['Users'],
     }),

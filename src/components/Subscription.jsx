@@ -15,28 +15,51 @@ import {
   X,
 } from 'lucide-react';
 
-import { useGetSubscriptionPlansQuery } from '@services/entityManagerApi';
+import {
+  useGetSubscriptionPlansQuery,
+  useGetSubscriptionStatusQuery,
+  useCreateSubscriptionMutation,
+} from '@services/entityManagerApi';
 
 export default function Subscription() {
-  const { data: plansData, isLoading, isError } = useGetSubscriptionPlansQuery();
+  const {
+    data: plansData,
+    isLoading: isLoadingPlans,
+    isError: isErrorPlans,
+  } = useGetSubscriptionPlansQuery();
+  const {
+    data: statusData,
+    isLoading: isLoadingStatus,
+    isError: isErrorStatus,
+  } = useGetSubscriptionStatusQuery();
+  const [createSubscription, { isLoading: isCreatingSubscription }] =
+    useCreateSubscriptionMutation();
+
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
   const [hoveredPlan, setHoveredPlan] = useState(null);
-  const [currentSubscription, setCurrentSubscription] = useState({
-    planId: 'economic',
-    expiryDate: '2026-12-15',
-    isActive: true,
-  });
 
   const plans = plansData?.data || [];
+  const currentSubscription = statusData?.data;
+
+  const handleUpgradeClick = async () => {
+    if (!selectedPlan) return;
+
+    try {
+      const response = await createSubscription({ planId: selectedPlan._id }).unwrap();
+      // Redirect to the payment gateway
+      if (response.data.paymentLink) {
+        window.location.href = response.data.paymentLink;
+      }
+    } catch (err) {
+      console.error('Failed to create subscription:', err);
+      // Optionally, show an error message to the user
+    }
+  };
 
   const resetModal = () => {
     setShowUpgradeModal(false);
-    setCurrentStep(1);
     setSelectedPlan(null);
-    setIsProcessing(false);
   };
 
   // Get current plan details
@@ -58,12 +81,21 @@ export default function Subscription() {
 
   // Get days until expiry
   const getDaysUntilExpiry = () => {
-    const expiryDate = new Date(currentSubscription.expiryDate);
+    if (!currentSubscription?.endDate) return 0;
+    const expiryDate = new Date(currentSubscription.endDate);
     const today = new Date();
     const diffTime = expiryDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
+
+  if (isLoadingPlans || isLoadingStatus) {
+    return <div>Loading...</div>; // Replace with a proper spinner/skeleton component
+  }
+
+  if (isErrorPlans || isErrorStatus) {
+    return <div>Error loading subscription data. Please try again later.</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
@@ -82,7 +114,7 @@ export default function Subscription() {
       </div>
 
       {/* Current Subscription Card */}
-      {currentSubscription.isActive && (
+      {currentSubscription && currentSubscription.status === 'active' && (
         <div className="max-w-4xl mx-auto mb-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
             Your Current Subscription
@@ -99,7 +131,7 @@ export default function Subscription() {
               {/* Active Badge */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <div
-                  className={`bg-gradient-to-r ${getCurrentPlan().color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
+                  className={`bg-gradient-to-r ${currentSubscription.plan.displayColor || 'from-gray-400 to-gray-500'} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
                 >
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                   ACTIVE PLAN
@@ -109,15 +141,17 @@ export default function Subscription() {
               <div className="grid md:grid-cols-2 gap-8 mt-4">
                 {/* Plan Details */}
                 <div>
-                  <h3 className="text-3xl font-bold text-gray-900 mb-2">{getCurrentPlan().name}</h3>
-                  <p className="text-gray-600 mb-4">{getCurrentPlan().desc}</p>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">
+                    {currentSubscription.plan.name}
+                  </h3>
+                  <p className="text-gray-600 mb-4">{currentSubscription.plan.description}</p>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
                     <span className="text-4xl font-bold text-gray-900">
-                      {getCurrentPlan().price}
+                      {currentSubscription.plan.price}
                     </span>
-                    <span className="text-gray-600">{getCurrentPlan().period}</span>
+                    <span className="text-gray-600">{currentSubscription.plan.period}</span>
                   </div>
 
                   {/* Expiry Info */}
@@ -143,7 +177,7 @@ export default function Subscription() {
                     >
                       {isExpiryNear()
                         ? `Expires in ${getDaysUntilExpiry()} day${getDaysUntilExpiry() !== 1 ? 's' : ''}`
-                        : `Valid until ${new Date(currentSubscription.expiryDate).toLocaleDateString()}`}
+                        : `Valid until ${new Date(currentSubscription.endDate).toLocaleDateString()}`}
                     </p>
                   </div>
                 </div>
@@ -154,7 +188,7 @@ export default function Subscription() {
                     {/* Renew Button */}
                     <button
                       onClick={() => {
-                        setSelectedPlan(getCurrentPlan());
+                        setSelectedPlan(currentSubscription.plan);
                         setShowUpgradeModal(true);
                       }}
                       className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
@@ -171,14 +205,14 @@ export default function Subscription() {
                       {plans
                         .filter((plan) => {
                           const currentIndex = plans.findIndex(
-                            (p) => p.planId === currentSubscription.planId,
+                            (p) => p._id === currentSubscription.plan._id,
                           );
-                          const planIndex = plans.findIndex((p) => p.planId === plan.planId);
+                          const planIndex = plans.findIndex((p) => p._id === plan._id);
                           return planIndex > currentIndex;
                         })
                         .map((upgradePlan) => (
                           <button
-                            key={upgradePlan.id}
+                            key={upgradePlan._id}
                             onClick={() => {
                               setSelectedPlan(upgradePlan);
                               setShowUpgradeModal(true);
@@ -194,21 +228,19 @@ export default function Subscription() {
                     <div className="mt-6">
                       <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
-                        {getCurrentPlan()
-                          .features.slice(0, 3)
-                          .map((feature, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
-                              <div
-                                className={`w-4 h-4 rounded-full bg-gradient-to-r ${getCurrentPlan().color} flex items-center justify-center`}
-                              >
-                                <Check className="w-2.5 h-2.5 text-white" />
-                              </div>
-                              <span className="text-sm text-gray-700">{feature}</span>
+                        {currentSubscription.plan.features.slice(0, 3).map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <div
+                              className={`w-4 h-4 rounded-full bg-gradient-to-r ${currentSubscription.plan.displayColor || 'from-gray-400 to-gray-500'} flex items-center justify-center`}
+                            >
+                              <Check className="w-2.5 h-2.5 text-white" />
                             </div>
-                          ))}
-                        {getCurrentPlan().features.length > 3 && (
+                            <span className="text-sm text-gray-700">{feature}</span>
+                          </div>
+                        ))}
+                        {currentSubscription.plan.features.length > 3 && (
                           <div className="text-xs text-gray-500 ml-6">
-                            +{getCurrentPlan().features.length - 3} more features
+                            +{currentSubscription.plan.features.length - 3} more features
                           </div>
                         )}
                       </div>
@@ -412,10 +444,11 @@ export default function Subscription() {
                 </div>
 
                 <button
-                  onClick={resetModal}
+                  onClick={handleUpgradeClick}
+                  disabled={isCreatingSubscription}
                   className={`w-full py-4 rounded-2xl font-semibold text-lg bg-gradient-to-r ${selectedPlan.color} text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
                 >
-                  Upgrade Now ✨
+                  {isCreatingSubscription ? 'Processing...' : 'Upgrade Now ✨'}
                 </button>
               </div>
             )}

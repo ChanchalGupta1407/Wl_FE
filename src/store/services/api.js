@@ -22,6 +22,7 @@ export const api = createApi({
     'User',
     'referralTables',
     'MenuItem',
+    'Plan',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

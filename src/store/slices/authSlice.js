@@ -26,8 +26,7 @@ const authSlice = createSlice({
     },
     loginRejected: (state, action) => {
       state.loading = false;
-      // ensure error is a string
-      state.error = action.payload?.message || action.payload || "Login failed";
+      state.error = action.payload?.message || 'An unknown error occurred';
     },
 
     registerPending: (state) => {

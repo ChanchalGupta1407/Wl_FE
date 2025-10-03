@@ -27,11 +27,8 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Increase Node.js memory limit
-        run: echo NODE_OPTIONS=--max-old-space-size=4096 >> $GITHUB_ENV
-
       - name: Build project
-        run: npm run build
+        run: NODE_OPTIONS=--max-old-space-size=8192 npm run build
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v2

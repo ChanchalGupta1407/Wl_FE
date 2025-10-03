@@ -209,53 +209,48 @@ const Profile = () => {
     }));
   };
 
-  const handleUpdateKeyHighlights = async (newHighlights, immediateSync = false) => {
-    // Update local state
-    setEntityData((prev) => ({
-      ...prev,
-      keyHighlights: newHighlights,
-    }));
-
-    // If immediateSync is true, save to backend immediately
-    if (immediateSync) {
-      try {
-        // Prepare highlights in backend-expected format
-        const keyHighlights = newHighlights.map((h) => ({
-          // For admin highlights
-          ...(h.isCustom
-            ? {}
-            : {
-                id: h.id,
-                label: h.label,
-                color: h.color,
-              }),
-          // For custom highlights
-          ...(h.isCustom
-            ? {
-                _id: h._id,
-                name: h.name,
-              }
-            : {}),
-          // Common fields
-          icon: h.icon,
-          isCustom: h.isCustom,
+  const handleUpdateKeyHighlight = async (newHighlights) => {
+    try {
+      // Prepare the update payload
+      const updatePayload = {
+        entityID: resId,
+        body: {
+          keyHighlights: newHighlights.map(hl => ({
+            _id: hl._id,
+            name: hl.name || hl.label,
+            label: hl.label || hl.name,
+            icon: hl.icon || 'Star',
+            color: hl.color || '#000000',
+            isCustom: Boolean(hl.isCustom)
+          }))
+        }
+      };
+  
+      // Update local state immediately for better UX
+      setEntityData(prev => ({
+        ...prev,
+        keyHighlights: updatePayload.body.keyHighlights
+      }));
+  
+      // Send to backend
+      const response = await updateEntityDetails(updatePayload).unwrap();
+      
+      // If the backend returns the updated highlights, use them
+      if (response?.data?.keyHighlights) {
+        setEntityData(prev => ({
+          ...prev,
+          keyHighlights: response.data.keyHighlights
         }));
-
-        const body = {
-          keyHighlights: keyHighlights,
-        };
-
-        await updateEntityDetails({ entityID: resId, body }).unwrap();
-
-        // Refetch to ensure UI is in sync with backend
-        await refetch();
-
-        toastService.success('Highlights saved successfully');
-      } catch (error) {
-        toastService.error('Error saving highlights');
-        console.error('Error saving highlights:', error);
-        throw error; // Re-throw to handle in KeyHighlights component
       }
+      
+      toastService.success('Highlights updated successfully');
+      return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
+    } catch (error) {
+      console.error('Error updating highlights:', error);
+      toastService.error('Failed to update highlights');
+      // Revert to server state on error
+      await refetch();
+      throw error;
     }
   };
 
@@ -444,55 +439,12 @@ const Profile = () => {
 
               {/* Key Highlights Section */}
               <div className="mt-6">
-                <KeyHighlights 
-                  entityId={resId}
-                  keyHighlights={entityData.keyHighlights || []}
-                  onUpdate={async (newHighlights) => {
-                    try {
-                      // Prepare the update payload
-                      const updatePayload = {
-                        entityID: resId,
-                        body: {
-                          keyHighlights: newHighlights.map(hl => ({
-                            _id: hl._id,
-                            name: hl.name || hl.label,
-                            label: hl.label || hl.name,
-                            icon: hl.icon || 'Star',
-                            color: hl.color || '#000000',
-                            isCustom: Boolean(hl.isCustom)
-                          }))
-                        }
-                      };
-
-                      // Update local state immediately for better UX
-                      setEntityData(prev => ({
-                        ...prev,
-                        keyHighlights: updatePayload.body.keyHighlights
-                      }));
-
-                      // Send to backend
-                      const response = await updateEntityDetails(updatePayload).unwrap();
-                      
-                      // If the backend returns the updated highlights, use them
-                      if (response?.data?.keyHighlights) {
-                        setEntityData(prev => ({
-                          ...prev,
-                          keyHighlights: response.data.keyHighlights
-                        }));
-                      }
-                      
-                      toastService.success('Highlights updated successfully');
-                      return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
-                    } catch (error) {
-                      console.error('Error updating highlights:', error);
-                      toastService.error('Failed to update highlights');
-                      // Revert to server state on error
-                      await refetch();
-                      throw error;
-                    }
-                  }}
-                />
-              </div>
+  <KeyHighlights 
+    entityId={resId}
+    keyHighlights={entityData.keyHighlights || []}
+    onUpdate={handleUpdateKeyHighlight}
+  />
+</div>
 
               {/* Weekly Availability Section */}
               <div className="mt-6">

@@ -29,7 +29,7 @@ const Profile = () => {
   const authUser = useSelector((store) => store.auth.user);
   const [entityData, setEntityData] = useState(null);
   const [errorVibrate, setErrorVibrate] = useState(false);
-  const [updateEntityDetails, { isSuccess, isError }] = useUpdateEntityDetailsMutation();
+  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -37,39 +37,60 @@ const Profile = () => {
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
 
   const resId = authUser?.entity_id;
-  const { data: fetchedResData, isLoading, refetch } = useGetEntityDetailsQuery({ id: resId });
+  const { 
+    data: fetchedResData, 
+    isLoading, 
+    isError: isEntityDetailsError, 
+    error: entityDetailsError, 
+    refetch 
+  } = useGetEntityDetailsQuery(
+    { id: resId },
+    { skip: !resId }
+  );
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
   useEffect(() => {
-    if (fetchedResData?.data) {
-      const data = fetchedResData.data.data;
-
-      const savedAvailability = fetchedResData.data.weeklyAvailability || {};
-      const mergedAvailability = {
-        ...defaultWeeklyAvailability,
-        ...savedAvailability,
-      };
-      setWeeklyAvailability(mergedAvailability);
-      // Process highlights with consistent structure
-      const unifiedHighlights = (data.keyHighlights || []).map((highlight) => ({
-        _id: highlight._id,
-        id: highlight._id,
-        name: highlight.name || highlight.label,
-        label: highlight.label || highlight.name,
-        icon: highlight.icon,
-        color: highlight.color,
-        isCustom: highlight.isCustom || false,
-      }));
-
-      setEntityData({
-        ...data,
-        keyHighlights: unifiedHighlights,
-      });
-
-      setNoImages(data?.images?.length > 0 ? false : true);
+    if (isLoading || isEntityDetailsError) {
+      if (isEntityDetailsError) console.error('Error fetching entity details:', entityDetailsError);
+      return;
     }
-  }, [fetchedResData]);
+  
+    if (!fetchedResData) return;
+  
+    const responseData = fetchedResData.data || fetchedResData;
+    const data = responseData?.data || responseData || {};
+  
+    // Merge weekly availability with defaults
+    setWeeklyAvailability({
+      ...defaultWeeklyAvailability,
+      ...(responseData.weeklyAvailability || {}),
+    });
+  
+    // Normalize keyHighlights
+    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(h => ({
+      _id: h?._id || '',
+      id: h?._id || '',
+      name: h?.name || h?.label || '',
+      label: h?.label || h?.name || '',
+      icon: h?.icon || '',
+      color: h?.color || '',
+      isCustom: Boolean(h?.isCustom),
+    }));
+  
+    // Set entity data with defaults and unified highlights
+    setEntityData({
+      ...data,
+      name: data?.name || '',
+      address: data?.address || '',
+      contact_no: data?.contact_no || '',
+      email: data?.email || '',
+      images: Array.isArray(data?.images) ? data.images : [],
+      keyHighlights: unifiedHighlights,
+    });
+  
+    setNoImages(!(data?.images?.length > 0));
+  }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
@@ -422,29 +443,70 @@ const Profile = () => {
               </div>
 
               {/* Key Highlights Section */}
-              <div className="mb-10">
-                <KeyHighlights
-                  keyHighlights={entityData.keyHighlights || []}
-                  onUpdate={handleUpdateKeyHighlights}
+              <div className="mt-6">
+                <KeyHighlights 
                   entityId={resId}
+                  keyHighlights={entityData.keyHighlights || []}
+                  onUpdate={async (newHighlights) => {
+                    try {
+                      // Prepare the update payload
+                      const updatePayload = {
+                        entityID: resId,
+                        body: {
+                          keyHighlights: newHighlights.map(hl => ({
+                            _id: hl._id,
+                            name: hl.name || hl.label,
+                            label: hl.label || hl.name,
+                            icon: hl.icon || 'Star',
+                            color: hl.color || '#000000',
+                            isCustom: Boolean(hl.isCustom)
+                          }))
+                        }
+                      };
+
+                      // Update local state immediately for better UX
+                      setEntityData(prev => ({
+                        ...prev,
+                        keyHighlights: updatePayload.body.keyHighlights
+                      }));
+
+                      // Send to backend
+                      const response = await updateEntityDetails(updatePayload).unwrap();
+                      
+                      // If the backend returns the updated highlights, use them
+                      if (response?.data?.keyHighlights) {
+                        setEntityData(prev => ({
+                          ...prev,
+                          keyHighlights: response.data.keyHighlights
+                        }));
+                      }
+                      
+                      toastService.success('Highlights updated successfully');
+                      return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
+                    } catch (error) {
+                      console.error('Error updating highlights:', error);
+                      toastService.error('Failed to update highlights');
+                      // Revert to server state on error
+                      await refetch();
+                      throw error;
+                    }
+                  }}
                 />
               </div>
 
-              {/* Weekly Availability */}
-              <div className="md:col-span-full mb-10">
-                <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
-
-                <div className="mt-3">
+              {/* Weekly Availability Section */}
+              <div className="mt-6">
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
                   <button
                     type="button"
                     onClick={() => setIsAvailabilityModalOpen(true)}
-                    className="bg-green-600 text-white px-5 py-2 rounded-lg shadow hover:bg-green-700 transition"
+                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
                   >
-                    Set Weekly Availability
+                    Edit Availability
                   </button>
                 </div>
-
-                <div className="mt-4 bg-gray-50 p-4 rounded-lg shadow-inner">
+                <div className="bg-gray-50 p-4 rounded-lg shadow-inner">
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>

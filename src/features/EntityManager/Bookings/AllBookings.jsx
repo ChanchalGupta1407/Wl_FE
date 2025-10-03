@@ -26,8 +26,8 @@ const AllBookings = ({ handleSeeBookings }) => {
   });
 
   // Calculate duration for each booking
-  const processedBookings = booking_Data?.data?.data
-    ? booking_Data.data.data.map((booking) => {
+  const processedBookings = booking_Data?.data
+    ? booking_Data.data.map((booking) => {
         const [startH, startM] = booking.booking_start_time.split(':').map(Number);
         const [endH, endM] = booking.booking_end_time.split(':').map(Number);
 

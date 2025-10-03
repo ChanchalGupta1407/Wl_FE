@@ -23,7 +23,7 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
           <div
             className={`text-5xl md:text-6xl font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}
           >
-            {plan.price}
+            ₹{plan.minPrice} - ₹{plan.maxPrice}
           </div>
           <div
             className={`text-sm md:text-base font-medium ${isSelected ? 'text-white' : 'text-gray-900'}`}
@@ -41,10 +41,7 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
             ? 'Subscribe'
             : plan.planType === currentUserDetails.planType
               ? 'Subscribed'
-              : plan.price < currentUserDetails.price
-                ? 'Buy Now'
-                : 'Upgrade'}{' '}
-        </button>
+              : 'Upgrade'}{' '}        </button>
       </div>
       <ul className="mt-4 p-4 space-y-3 text-gray-600 ">
         {plan.benefits.map((feature, index) => (

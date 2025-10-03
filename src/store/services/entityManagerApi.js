@@ -226,7 +226,10 @@ export const entityManagerApi = api.injectEndpoints({
       query: (id) => `entity/${id}/feedback`,
     }),
     getSubscriptionPlans: builder.query({
-      query: () => '/subscriptions/plans',
+      query: (userType) => {
+        const params = userType ? `?userType=${userType}` : '';
+        return `/subscriptions/plans${params}`;
+      },
       providesTags: ['SubscriptionPlan'],
     }),
 

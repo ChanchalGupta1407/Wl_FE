@@ -1,25 +1,21 @@
 import React, { useState, useEffect } from 'react';
+import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
 import {
-  Box,
-  TextField,
-  Button,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Checkbox,
-  FormControlLabel,
   CircularProgress,
   Alert,
 } from '@mui/material';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSyncAlt } from '@fortawesome/free-solid-svg-icons';
+import { getFontAwesomeIcon } from '../../../utils/icons';
 
 const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const [formData, setFormData] = useState({
     planId: '',
     name: '',
     userType: '',
-    price: '',
+    minPrice: '',
+    maxPrice: '',
     period: 'month',
     description: '',
     features: [],
@@ -31,13 +27,22 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const [createPlan, { isLoading: isCreating, error: createError }] = useCreatePlanMutation();
   const [updatePlan, { isLoading: isUpdating, error: updateError }] = useUpdatePlanMutation();
 
+  const generateNewPlanId = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    return `PLAN-${yyyy}${mm}${dd}-${nanoid(6).toUpperCase()}`;
+  };
+
   useEffect(() => {
     if (plan) {
       setFormData({
         planId: plan.planId || '',
         name: plan.name || '',
         userType: plan.userType || '',
-        price: plan.price || '',
+        minPrice: plan.minPrice || '',
+        maxPrice: plan.maxPrice || '',
         period: plan.period || 'month',
         description: plan.description || '',
         features: plan.features || [],
@@ -45,6 +50,11 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         displayColor: plan.displayColor || '#FFFFFF',
         isActive: plan.isActive || true,
       });
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        planId: generateNewPlanId(),
+      }));
     }
   }, [plan]);
 
@@ -81,7 +91,8 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     e.preventDefault();
     const planData = {
       ...formData,
-      price: parseFloat(formData.price),
+      minPrice: parseFloat(formData.minPrice),
+      maxPrice: parseFloat(formData.maxPrice),
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
     };
 
@@ -102,115 +113,194 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const error = createError || updateError;
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ mt: 2 }}>
+    <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       {error && <Alert severity="error">Error: {error.message}</Alert>}
-      <TextField
-        label="Plan ID"
-        name="planId"
-        value={formData.planId}
-        onChange={handleChange}
-        fullWidth
-        margin="normal"
-        required
-        disabled={!!plan} // Disable planId editing for existing plans
-      />
-      <TextField
-        label="Name"
-        name="name"
-        value={formData.name}
-        onChange={handleChange}
-        fullWidth
-        margin="normal"
-        required
-      />
-      <FormControl fullWidth margin="normal" required>
-        <InputLabel>User Type</InputLabel>
-        <Select name="userType" value={formData.userType} label="User Type" onChange={handleChange}>
-          <MenuItem value="individual">Individual</MenuItem>
-          <MenuItem value="venue">Venue</MenuItem>
-          <MenuItem value="corporate">Corporate</MenuItem>
-        </Select>
-      </FormControl>
-      <TextField
-        label="Price"
-        name="price"
-        value={formData.price}
-        onChange={handleChange}
-        type="number"
-        fullWidth
-        margin="normal"
-        required
-      />
-      <FormControl fullWidth margin="normal" required>
-        <InputLabel>Period</InputLabel>
-        <Select name="period" value={formData.period} label="Period" onChange={handleChange}>
-          <MenuItem value="day">Day</MenuItem>
-          <MenuItem value="week">Week</MenuItem>
-          <MenuItem value="month">Month</MenuItem>
-          <MenuItem value="year">Year</MenuItem>
-        </Select>
-      </FormControl>
-      <TextField
-        label="Description"
-        name="description"
-        value={formData.description}
-        onChange={handleChange}
-        fullWidth
-        margin="normal"
-        multiline
-        rows={3}
-      />
-      <Box sx={{ mt: 2, mb: 2 }}>
-        <InputLabel shrink>Features</InputLabel>
+      <div>
+        <label htmlFor="planId" className="block text-sm font-medium text-gray-700">Plan ID</label>
+        <div className="flex items-center mt-1">
+          <input
+            type="text"
+            id="planId"
+            name="planId"
+            value={formData.planId}
+            onChange={handleChange}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-l-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            required
+            disabled={!!plan}
+          />
+          <button
+            type="button"
+            onClick={() => setFormData(prev => ({ ...prev, planId: generateNewPlanId() }))}
+            className="px-3 py-2 border border-l-0 border-gray-300 rounded-r-md shadow-sm text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+            disabled={!!plan} // Disable button if editing an existing plan
+          >
+            <FontAwesomeIcon icon={getFontAwesomeIcon('plus')} />
+          </button>
+        </div>
+      </div>
+      <div>
+        <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        />
+      </div>
+      <div>
+        <label htmlFor="userType" className="block text-sm font-medium text-gray-700">User Type</label>
+        <select
+          id="userType"
+          name="userType"
+          value={formData.userType}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        >
+          <option value="">Select User Type</option>
+          <option value="individual">Individual</option>
+          <option value="entity">Entity</option>
+          <option value="corporate">Corporate</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="minPrice" className="block text-sm font-medium text-gray-700">Min Price</label>
+        <input
+          type="number"
+          id="minPrice"
+          name="minPrice"
+          value={formData.minPrice}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        />
+      </div>
+      <div>
+        <label htmlFor="maxPrice" className="block text-sm font-medium text-gray-700">Max Price</label>
+        <input
+          type="number"
+          id="maxPrice"
+          name="maxPrice"
+          value={formData.maxPrice}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        />
+      </div>
+      <div>
+        <label htmlFor="period" className="block text-sm font-medium text-gray-700">Period</label>
+        <select
+          id="period"
+          name="period"
+          value={formData.period}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        >
+          <option value="day">Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+          <option value="year">Year</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          value={formData.description}
+          onChange={handleChange}
+          rows={3}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+        />
+      </div>
+      <div className="mt-2 mb-2">
+        <label className="block text-sm font-medium text-gray-700">Features</label>
         {formData.features.map((feature, index) => (
-          <Box key={index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-            <TextField
-              label={`Feature ${index + 1}`}
+          <div key={index} className="flex items-center mb-1">
+            <input
+              type="text"
               value={feature}
               onChange={(e) => handleFeatureChange(index, e.target.value)}
-              fullWidth
-              size="small"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             />
-            <Button
+            <button
+              type="button"
               onClick={() => handleRemoveFeature(index)}
-              color="error"
-              sx={{ ml: 1, flexShrink: 0 }}
+              className="ml-2 p-2 text-red-600 hover:text-red-800"
             >
-              Remove
-            </Button>
-          </Box>
+              <FontAwesomeIcon icon={getFontAwesomeIcon('trash')} />
+            </button>
+          </div>
         ))}
-        <Button variant="outlined" onClick={handleAddFeature} sx={{ mt: 1 }}>
+        <button
+          type="button"
+          onClick={handleAddFeature}
+          className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+        >
+          <FontAwesomeIcon icon={getFontAwesomeIcon('plus')} className="mr-2" />
           Add Feature
-        </Button>
-      </Box>
-      <FormControlLabel
-        control={
-          <Checkbox checked={formData.isRecommended} onChange={handleChange} name="isRecommended" />
-        }
-        label="Is Recommended"
-      />
-      <TextField
-        label="Display Color"
-        name="displayColor"
-        value={formData.displayColor}
-        onChange={handleChange}
-        fullWidth
-        margin="normal"
-      />
-      <FormControlLabel
-        control={<Checkbox checked={formData.isActive} onChange={handleChange} name="isActive" />}
-        label="Is Active"
-      />
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button onClick={onClose} sx={{ mr: 2 }}>
+        </button>
+      </div>
+      <div className="flex items-center">
+        <input
+          id="isRecommended"
+          name="isRecommended"
+          type="checkbox"
+          checked={formData.isRecommended}
+          onChange={handleChange}
+          className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+        />
+        <label htmlFor="isRecommended" className="ml-2 block text-sm text-gray-900">Is Recommended</label>
+      </div>
+      <div>
+        <label htmlFor="displayColor" className="block text-sm font-medium text-gray-700">Display Color</label>
+        <div className="flex items-center mt-1">
+          <input
+            type="color"
+            id="displayColor"
+            name="displayColor"
+            value={formData.displayColor}
+            onChange={handleChange}
+            className="w-10 h-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
+          />
+          <div
+            className="ml-3 w-10 h-10 rounded-md border border-gray-300"
+            style={{ backgroundColor: formData.displayColor }}
+          ></div>
+        </div>
+      </div>
+      <div className="flex items-center">
+        <input
+          id="isActive"
+          name="isActive"
+          type="checkbox"
+          checked={formData.isActive}
+          onChange={handleChange}
+          className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+        />
+        <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">Is Active</label>
+      </div>
+      <div className="mt-6 flex justify-end space-x-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+        >
           Cancel
-        </Button>
-        <Button type="submit" variant="contained" disabled={isLoading}>
-          {isLoading ? <CircularProgress size={24} /> : plan ? 'Update Plan' : 'Create Plan'}
-        </Button>
-      </Box>
-    </Box>
+        </button>
+        <button
+          type="submit"
+          className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          disabled={isLoading}
+        >
+          {isLoading ? <CircularProgress size={20} color="inherit" /> : plan ? 'Update Plan' : 'Create Plan'}
+        </button>
+      </div>
+    </form>
   );
 };
 

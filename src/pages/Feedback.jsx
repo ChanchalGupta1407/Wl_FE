@@ -47,8 +47,8 @@ const Feedback = () => {
     return apiData.data.map((item, index) => {
       const user = item.userId || {};
       const userName = user.name || item.userName || 'Guest User';
-      const venue = item.entityId || {};
-      const venueName = venue.name || item.venueName || 'N/A';
+      // const venue = item.entityId || {};
+      // const venueName = venue.name || item.venueName || 'N/A';
       const ratings = item.ratings || {};
       const avgRating =
         (ratings.workspaceExperience || 0) +
@@ -69,7 +69,7 @@ const Feedback = () => {
         time: item.createdAt
           ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : '00:00',
-        venue: venueName,
+          // venue: venueName,
         category: average >= 4 ? 'positive' : average >= 2.5 ? 'neutral' : 'negative',
         response: item.replies?.[0]?.message || '',
         status: item.replies?.length > 0 ? 'responded' : 'pending',
@@ -89,11 +89,15 @@ const Feedback = () => {
     const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
 
     return (
-      <>
-        {'★'.repeat(fullStars)}
-        {halfStar ? '☆' : ''}
-        {'☆'.repeat(emptyStars)}
-      </>
+      <div className="flex items-center">
+      {[...Array(fullStars)].map((_, i) => (
+        <span key={`full-${i}`} className="text-teal-600">★</span>
+      ))}
+      {halfStar && <span className="text-teal-600">☆</span>}
+      {[...Array(emptyStars)].map((_, i) => (
+        <span key={`empty-${i}`} className="text-gray-300">★</span>
+      ))}
+    </div>
     );
   };
 
@@ -203,7 +207,7 @@ const Feedback = () => {
                         </h3>
                         <div className="flex items-center gap-1">
                           {getRatingStars(feedback.avgRating)}
-                          <span className="text-xs text-gray-500 ml-1">
+                          <span className="text-sm text-teal-600 ml-1">
                             {feedback.avgRating.toFixed(1)}
                           </span>
                         </div>
@@ -298,7 +302,7 @@ const Feedback = () => {
                                 </h4>
                                 <div className="flex items-center gap-1">
                                   {getRatingStars(selectedFeedback.avgRating)}
-                                  <span className="text-sm text-gray-500 ml-1">
+                                  <span className="text-sm text-teal-600 ml-1">
                                     {selectedFeedback.avgRating.toFixed(1)}
                                   </span>
                                 </div>
@@ -306,11 +310,10 @@ const Feedback = () => {
                             </div>
 
                             <div className="space-y-3">
-                              <div>
+                            {/* <div>
                                 <h5 className="text-sm font-medium text-gray-500">Venue</h5>
                                 <p className="text-gray-900">{selectedFeedback.venue}</p>
-                              </div>
-
+                              </div> */}
                               <div>
                                 <h5 className="text-sm font-medium text-gray-500">Date & Time</h5>
                                 <p className="text-gray-900">
@@ -328,18 +331,18 @@ const Feedback = () => {
                               {/* Detailed Ratings */}
                               <div className="space-y-2">
                                 <h5 className="text-sm font-medium text-gray-500">Detailed Ratings</h5>
-                                <p>
-                                  🍽️ Food:{' '}
+                                <div className="flex items-center gap-2">
+                                  <span>🍽️ Food:</span>
                                   {getRatingStars(selectedFeedback.ratings?.foodExperience)}
-                                </p>
-                                <p>
-                                  🏢 Workspace:{' '}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span>🏢 Workspace:</span>
                                   {getRatingStars(selectedFeedback.ratings?.workspaceExperience)}
-                                </p>
-                                <p>
-                                  ⭐ Overall:{' '}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span>⭐ Overall:</span>
                                   {getRatingStars(selectedFeedback.ratings?.overallExperience)}
-                                </p>
+                                </div>
                               </div>
 
                               {selectedFeedback.response && (

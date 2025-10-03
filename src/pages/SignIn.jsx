@@ -47,23 +47,35 @@ const SignIn = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true); // Set loading state to true
+    setIsLoading(true);
     dispatch(loginPending());
     try {
       const responseAction = await login(formData);
+      
+      // Handle successful response
       if (responseAction.data) {
-        if (responseAction.data.success === true) {
-          dispatch(loginFulfilled(responseAction.data));
-
-          if (responseAction.data?.user?.role?.toLowerCase().trim() === 'entity_manager') {
-            if (responseAction.data?.user?.isNewUser) {
-              navigate('/entity_manager/profile');
-            } else {
-              navigate('/entity_manager');
-            }
-          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'referral_partner') {
+        const responseData = responseAction.data;
+        
+        if (responseData.success === true) {
+          if (!responseData.user) {
+            throw new Error('User data is missing in the response');
+          }
+          
+          dispatch(loginFulfilled(responseData));
+          
+          const userRole = responseData.user?.role?.toLowerCase()?.trim();
+          const isNewUser = responseData.user?.isNewUser === true;
+          
+          if (!userRole) {
+            throw new Error('User role is missing');
+          }
+          
+          // Handle navigation based on user role
+          if (userRole === 'entity_manager') {
+            navigate(isNewUser ? '/entity_manager/profile' : '/entity_manager');
+          } else if (userRole === 'referral_partner') {
             navigate('/referral_partner');
-          } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'admin') {
+          } else if (userRole === 'admin') {
             navigate('/admin');
           } else if (userRole === 'professional') {
             navigate('/booking/dashboard');
@@ -72,19 +84,22 @@ const SignIn = () => {
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
-          const errorMessage =
-            responseAction.data?.message || 'Login failed. Please check your credentials.';
-          dispatch(loginRejected({ data: responseAction.data }));
+          // Handle API success: false case
+          const errorMessage = responseData.message || 'Login failed. Please check your credentials.';
+          dispatch(loginRejected({ data: responseData }));
           toastService.error(errorMessage);
         }
-      } else if (responseAction.error) {
-        const errorData = responseAction.error.data;
-        const errorMessage = errorData?.message || 'Login failed. Please try again.';
+      } 
+      // Handle error response
+      else if (responseAction.error) {
+        const errorData = responseAction.error.data || {};
+        const errorMessage = errorData.message || 'Login failed. Please try again.';
         dispatch(loginRejected(responseAction.error));
         toastService.error(errorMessage);
-      } else {
-        dispatch(loginRejected({ message: 'Unexpected response from server.' }));
-        toastService.error('An unexpected error occurred during login.');
+      } 
+      // Handle unexpected response format
+      else {
+        throw new Error('Unexpected response format from server');
       }
     } catch (err) {
       const errorMessage = err.message || 'A critical unexpected error occurred.';

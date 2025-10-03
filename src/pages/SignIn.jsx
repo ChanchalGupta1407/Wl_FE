@@ -33,6 +33,8 @@ const SignIn = () => {
         navigate('/referral_partner');
       } else if (lowerCaseRole === 'admin') {
         navigate('/admin');
+      } else if (lowerCaseRole === 'professional') {
+        navigate('/booking');
       }
     }
   }, [isAuthenticated, role, navigate]);
@@ -63,12 +65,15 @@ const SignIn = () => {
             navigate('/referral_partner');
           } else if (responseAction.data?.user?.role?.toLowerCase().trim() === 'admin') {
             navigate('/admin');
+          } else if (userRole === 'professional') {
+            navigate('/booking/dashboard');
           } else {
+            console.error('Unrecognized role:', userRole);
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
           const errorMessage =
-            responseAction.data.message || 'Login failed. Please check your credentials.';
+            responseAction.data?.message || 'Login failed. Please check your credentials.';
           dispatch(loginRejected({ data: responseAction.data }));
           toastService.error(errorMessage);
         }

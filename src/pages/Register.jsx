@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
+import { RiHomeSmileLine } from 'react-icons/ri';
+import { addRole } from '../../src/store/slices/currentUserSlice';
 import { motion } from 'framer-motion';
 import {
   registerPending,
@@ -19,9 +21,10 @@ import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
 
+
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
-  const rolefromRedux = useSelector((store) => store?.entityData?.role);
+  const roleFromRedux = useSelector((store) => store?.currentUserData?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
@@ -32,7 +35,6 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [location, setLocation] = useState(null);
-
   const initialFormData = {
     name: '',
     email: '',
@@ -48,7 +50,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: rolefromRedux || 'entity_manager',
+    role: roleFromRedux,
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -56,45 +58,28 @@ const Register = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
-
-  const handleClick = () => {
-    const role = window.localStorage.getItem('role') || '';
-    if (role === 'referral_partner') {
-      navigate('/referralPartnerHome');
-    } else if (role === 'entity_manager') {
-      navigate('/');
-    } else {
-      navigate('/');
-    }
-  };
-
   useEffect(() => {
     return () => {
       dispatch(authResetState());
     };
   }, [dispatch]);
-
   useEffect(() => {
     if (error) {
       const errorMessage = error?.data?.message || 'Registration failed';
       toastService.error(errorMessage);
     }
   }, [error]);
-
+  
   useEffect(() => {
-    if (window.localStorage.getItem('isSignedIn')) {
-      if (roleFromAuth === 'entity_manager') {
-        navigate('/entity_manager');
-      } else if (roleFromAuth === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
-      } else if (roleFromAuth === 'admin') {
-        navigate('/admin/dashboard');
-      }
+    if (roleFromRedux) {
+      setFormData(prev => ({
+        ...prev,
+        role: roleFromRedux
+      }));
     }
-  }, []);
-
+  }, [roleFromRedux]);
+  
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-
   const handleAddressChange = (e) => {
     setFormData({
       ...formData,
@@ -107,36 +92,59 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-
+  
     if (formData.emailError || formData.contactError) {
       toastService.error('Please fix the errors before submitting.');
       return;
     }
-
-    const formReqBody = {
+  
+    let formReqBody = {
       name: formData.name,
       email: formData.email,
       password: formData.password,
-      entity_name: formData.entity_name,
-      address: formData.address, // Now sending the structured address object
-      status: formData.status,
-      role: formData.role,
       contact_no: formData.contact_no,
+      role: formData.role,
       location: location || null,
     };
-
+  
+    if (formData.role === 'entity_manager') {
+      if (
+        !formData.entity_name ||
+        !formData.address.street ||
+        !formData.address.city ||
+        !formData.address.state ||
+        !formData.address.pincode
+      ) {
+        toastService.error("Entity Name and complete Address are required.");
+        return;
+      }
+  
+      formReqBody = {
+        ...formReqBody,
+        entity_name: formData.entity_name,
+        address: formData.address,
+        status: formData.status,
+      };
+    }
+  
     setIsLoading(true);
     dispatch(registerPending());
+  
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
-      toastService.success(
-        'Registration successful! Please check your email to verify your account.',
-      );
-      setShowVerificationMessage(true);
-
-      setFormData(initialFormData);
-      setPasswordError('');
+      toastService.success('Registration successful!');
+  
+      // ✅ Navigate after registration
+      if (formData.role === 'entity_manager') {
+        navigate('/entity_manager');
+      } else if (formData.role === 'referral_partner') {
+        navigate('/referral_partner/dashboard');
+      } else if (formData.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (formData.role === 'professional') {
+        navigate('/signin');
+      }
     } catch (err) {
       setError(err);
       dispatch(registerRejected(err));
@@ -145,7 +153,6 @@ const Register = () => {
       setIsLoading(false);
     }
   };
-
   const handleContactChange = (e) => {
     const contact_no = e.target.value;
     setFormData({
@@ -155,7 +162,6 @@ const Register = () => {
     });
     validatePhoneNumber(contact_no);
   };
-
   function validatePhoneNumber(contact_no) {
     const contactPattern = /^\d{10}$/;
     if (!contactPattern.test(contact_no)) {
@@ -172,7 +178,6 @@ const Register = () => {
       setIsFormValid(true);
     }
   }
-
   const handleEmailChange = (e) => {
     setFormData({
       ...formData,
@@ -180,7 +185,6 @@ const Register = () => {
       emailError: '',
     });
   };
-
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
@@ -195,7 +199,6 @@ const Register = () => {
       }));
     }
   };
-
   const handlePasswordChange = (e) => {
     const { value } = e.target;
     setFormData({ ...formData, password: value });
@@ -211,7 +214,6 @@ const Register = () => {
       setPasswordError('');
     }
   };
-
   useEffect(() => {
     if (window.localStorage.getItem('auth')) {
       if (role === 'entity_manager') {
@@ -220,13 +222,15 @@ const Register = () => {
         navigate('/referral_partner/dashboard');
       } else if (role === 'admin') {
         navigate('/admin/dashboard');
+      } else if (role === 'professional') {
+        navigate('/professional/dashboard');
       }
     }
   }, []);
 
   const requestLocationSilently = () => {
     if (!navigator.geolocation) {
-      return; // Silently fail if geolocation not supported
+      return;
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -246,31 +250,44 @@ const Register = () => {
   };
 
   useEffect(() => {
-    requestLocationSilently();
-  }, []);
+    // Only request location for entity_manager
+    if (roleFromRedux === 'entity_manager') {
+      requestLocationSilently();
+    }
+  }, [roleFromRedux]);
 
   return (
     <AuthLayout
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
       subtitle={
         showVerificationMessage
-          ? 'Please check your email to verify your account.'
+          ? formData.role === 'professional' 
+            ? 'You can now log in to your account.'
+            : 'Please check your email to verify your account.'
           : 'Sign up to get started with our platform'
       }
     >
       {showVerificationMessage ? (
         <div className="text-center p-4">
           <p className="text-lg font-semibold text-gray-700 mb-4">Thank you for registering!</p>
-          <p className="text-md text-gray-600">
-            A verification link has been sent to your email address:{' '}
-            <strong>{formData.email}</strong>. Please click on the link to activate your account.
-          </p>
-          <p className="mt-4 text-md text-gray-600">
-            If you don't see the email, please check your spam folder.
-          </p>
+          {formData.role === 'professional' ? (
+            <p className="text-md text-gray-600">
+              Your account has been created successfully. You can now log in using your credentials.
+            </p>
+          ) : (
+            <>
+              <p className="text-md text-gray-600">
+                A verification link has been sent to your email address:{' '}
+                <strong>{formData.email}</strong>. Please click on the link to activate your account.
+              </p>
+              <p className="mt-4 text-md text-gray-600">
+                If you don't see the email, please check your spam folder.
+              </p>
+            </>
+          )}
           <Link
             to="/signin"
-            className="mt-6 button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>
@@ -363,7 +380,7 @@ const Register = () => {
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
-          {rolefromRedux === 'entity_manager' && (
+          {roleFromRedux === 'entity_manager' && (
             <>
               <div>
                 <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">

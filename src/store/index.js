@@ -11,7 +11,7 @@ import { adminEntityApi } from './services/apiAdminEntity';
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth'], // We only want to persist the auth slice
+  whitelist: ['auth', 'currentUserData'], // Persist both auth and currentUserData
 };
 
 const rootReducer = combineReducers({

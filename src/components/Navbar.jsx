@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { FiExternalLink } from 'react-icons/fi';
 import { Link, useNavigate } from 'react-router-dom';
-import Logo from '../assets/logoo.png';
+import Logo from '../assets/WL.png';
+import { addRole } from '../../src/store/slices/currentUserSlice';
 import { useDispatch } from 'react-redux';
 
 function Navbar({
   showHome = true,
   showAboutUs = true,
   showContactUs = true,
-  showReferralPartner = true,
+  showReferralPartner = false,
+  showProfessional = true,
   showSignIn = true,
   showPricing = true,
   showSignINRP = false,
+  showSignINProfessional = false,
 }) {
   // states====
   const [isScrolled, setIsScrolled] = useState(false);
@@ -19,23 +22,24 @@ function Navbar({
   const [activeNavItem, setActiveNavItem] = useState(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const handleClick = () => {
     navigate('/referralPartnerHome');
+  };
+
+  const handleProfessionalClick = () => {
+    navigate('/register');
+    dispatch(addRole('professional'));
   };
 
   const handleClickable = () => {
     navigate('/');
   };
-
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
-
   const handleNavItemClick = (item) => {
     setActiveNavItem(item);
   };
-
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -44,9 +48,7 @@ function Navbar({
         setIsScrolled(false);
       }
     };
-
     window.addEventListener('scroll', handleScroll);
-
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
@@ -54,20 +56,18 @@ function Navbar({
 
   return (
     <div
-      className={`flex justify-between items-center px-2 md:px-10 py-4 fixed w-full top-0 z-50 transition-colors duration-500 ease-in-out  border-b-4  border-teal-700 ${
-        isScrolled ? 'bg-white z-20' : 'bg-white z-20'
-      }`}
+      className={`flex justify-between items-center px-2 md:px-10 fixed w-full top-0 z-50 transition-colors duration-500 ease-in-out border-b-4 border-teal-700 bg-white h-20`}
+      style={{ minHeight: '5rem' }}
     >
-      {/* <img
-        className="w-24
-        "
+      <img
         src={Logo}
         onClick={handleClickable}
         alt="Logo"
-      /> */}
-      <Link to="/" className="hidden lg:block">
+        className="w-[20%] h-auto cursor-pointer object-contain"
+      />
+      {/* <Link to="/" className="hidden lg:block">
         <h1 className="text-2xl font-bold text-teal-800">WorkLeisure</h1>
-      </Link>
+      </Link>  */}
 
       <div className="md:hidden">
         <button onClick={toggleMenu} className="text-3xl">
@@ -94,7 +94,6 @@ function Navbar({
               ×
             </button>
           </div>
-
           {/* No gap here — starts immediately after Home */}
           {showAboutUs && (
             <a
@@ -107,7 +106,6 @@ function Navbar({
               About Us
             </a>
           )}
-
           {showContactUs && (
             <Link
               to="/contact"
@@ -119,7 +117,6 @@ function Navbar({
               Contact Us
             </Link>
           )}
-
           {showPricing && (
             <Link
               to="/contact"
@@ -131,7 +128,6 @@ function Navbar({
               Subscription Plans
             </Link>
           )}
-
           {showSignIn && (
             <Link
               rel="noopener noreferrer"
@@ -140,12 +136,7 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick('signin');
-                // dispatch(addRole('entity_manager'));
-                if (window.localStorage.getItem('role') === 'referral_partner') {
-                  window.localStorage.setItem('role', 'referral_partner');
-                } else {
-                  window.localStorage.setItem('role', 'entity_manager');
-                }
+                dispatch(addRole('entity_manager'));
                 navigate('/signin');
               }}
             >
@@ -160,12 +151,22 @@ function Navbar({
               }`}
               onClick={() => {
                 handleNavItemClick('signin');
-                // dispatch(addRole('referral_partner'));
-                if (window.localStorage.getItem('role') === 'referral_partner') {
-                  window.localStorage.setItem('role', 'referral_partner');
-                } else {
-                  window.localStorage.setItem('role', 'referral_partner');
-                }
+                dispatch(addRole('referral_partner'));
+                navigate('/signin');
+              }}
+            >
+              Sign In
+            </Link>
+          )}
+          {showSignINProfessional && (
+            <Link
+              rel="noopener noreferrer"
+              className={`font-medium text-base p-2 ${
+                activeNavItem === 'signin-professional' ? 'text-color' : 'text-white'
+              }`}
+              onClick={() => {
+                handleNavItemClick('signin-professional');
+                dispatch(addRole('professional'));
                 navigate('/signin');
               }}
             >
@@ -173,13 +174,12 @@ function Navbar({
             </Link>
           )}
 
-          {showReferralPartner && (
+          {/* {showReferralPartner && (
             <div
               className="border-2  border-transparent hover:border-neon-blue hover:shadow-teal-400 cursor-pointer p-2"
               onClick={() => {
                 handleClick();
-                // dispatch(addRole('referral_partner'));
-                window.localStorage.setItem('role', 'referral_partner');
+                dispatch(addRole('referral_partner'));
               }}
             >
               <Link
@@ -189,6 +189,26 @@ function Navbar({
                 onClick={() => handleNavItemClick('referral')}
               >
                 Referral Partner
+                <FiExternalLink size="22px" color="teal" className="ml-2" />
+              </Link>
+            </div>
+          )} */}
+
+          {showProfessional && (
+            <div
+              className="border-2  border-transparent hover:border-neon-blue hover:shadow-teal-400 cursor-pointer p-2"
+              onClick={() => {
+                handleProfessionalClick();
+                dispatch(addRole('professional'));
+              }}
+            >
+              <Link
+                className={` font-medium text-base  flex items-center ${
+                  activeNavItem === 'professional' ? 'text-color' : 'text-white'
+                }`}
+                onClick={() => handleNavItemClick('professional')}
+              >
+                JOIN US
                 <FiExternalLink size="22px" color="teal" className="ml-2" />
               </Link>
             </div>
@@ -238,8 +258,7 @@ function Navbar({
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base md:text-sm lg:text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
-              // dispatch(addRole('entity_manager'));
-              window.localStorage.setItem('role', 'entity_manager');
+              dispatch(addRole('entity_manager'));
               navigate('/signin');
             }}
           >
@@ -251,8 +270,19 @@ function Navbar({
             rel="noopener noreferrer"
             className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
             onClick={() => {
-              // dispatch(addRole('referral_partner'));
-              window.localStorage.setItem('role', 'referral_partner');
+              dispatch(addRole('referral_partner'));
+              navigate('/signin');
+            }}
+          >
+            SIGN IN
+          </Link>
+        )}
+        {showSignINProfessional && (
+          <Link
+            rel="noopener noreferrer"
+            className="font-Montserrat, sans-serif  text-base font-medium flex items-center text-color hover:cursor-pointer hover:text-primary hover:scale-110 transition-transform duration-200"
+            onClick={() => {
+              dispatch(addRole('professional'));
               navigate('/signin');
             }}
           >
@@ -260,18 +290,31 @@ function Navbar({
           </Link>
         )}
       </div>
-      <div>
+      <div className="flex gap-3">
         {showReferralPartner && (
           <div
             className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
             onClick={() => {
               handleClick();
-              // dispatch(addRole('referral_partner'));
-              window.localStorage.setItem('role', 'referral_partner');
+              dispatch(addRole('referral_partner'));
             }}
           >
             <button className="py-1 xl:py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base  font-medium flex items-center text-white p-1.5">
               REFERRAL PARTNER
+              <FiExternalLink size="22px" color="white" className="ml-2" />
+            </button>
+          </div>
+        )}
+        {showProfessional && (
+          <div
+            className="border-2  border-transparent rounded-md font-bold hover:border-neon-blue hover:shadow-teal-400 cursor-pointer"
+            onClick={() => {
+              handleProfessionalClick();
+              dispatch(addRole('professional'));
+            }}
+          >
+            <button className="py-1 xl:py-2 border border-secondary rounded-md bg-primary font-Montserrat, sans-serif  text-base  font-medium flex items-center text-white p-1.5">
+              PROFESSIONAL
               <FiExternalLink size="22px" color="white" className="ml-2" />
             </button>
           </div>

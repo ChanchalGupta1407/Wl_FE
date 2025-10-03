@@ -21,9 +21,9 @@ const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(true);
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
-  //  Detect role from user, or fallback to "startup" if visiting /startup
+  // Detect role from user, with fallbacks based on path
   const role =
-    user?.role ||
+    user?.role?.toLowerCase() ||
     (location.pathname.startsWith('/startup')
       ? 'startup'
       : location.pathname.startsWith('/booking')
@@ -43,9 +43,12 @@ const Sidebar = () => {
   };
 
   const handleLogoutClick = async () => {
-    handleLogout();
     setIsModalOpen(true);
-    // navigate('/'); // Navigate after logout
+  };
+
+  const handleConfirmLogout = async () => {
+    setIsModalOpen(false);
+    await handleLogout();
   };
 
   const handleLogoutClose = () => {
@@ -215,7 +218,7 @@ const Sidebar = () => {
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}
             {role === 'startup' && renderMenu(startUpMenus)}
-            {role === 'booking' && renderMenu(bookingMenus)}
+            {role === 'professional' && renderMenu(bookingMenus)}
           </ul>
         </nav>
       </div>
@@ -243,9 +246,8 @@ const Sidebar = () => {
           text={'Are you sure you want to log out?'}
           isOpen={isModalOpen}
           onClose={handleLogoutClose}
-          onConfirm={async () => {
-            handleLogout();
-          }}
+          onConfirm={handleConfirmLogout}
+          title="Logout"
         />
       )}
     </div>

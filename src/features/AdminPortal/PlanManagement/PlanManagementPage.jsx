@@ -1,20 +1,11 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import {
-  Box,
-  Button,
-  Typography,
-  Modal,
-  TextField,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  CircularProgress,
-  Alert,
-} from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
+import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
+import DataTable from '../../../components/DataTable';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { getFontAwesomeIcon } from '../../../utils/icons';
 import PlanForm from './PlanForm';
+import ConfirmationModal from '../../../components/ConfirmationModal';
 
 const style = {
   position: 'absolute',
@@ -26,6 +17,8 @@ const style = {
   border: '2px solid #000',
   boxShadow: 24,
   p: 4,
+  maxHeight: '80vh', // Set maximum height to enable scrolling
+  overflowY: 'auto', // Enable vertical scrolling
 };
 
 const PlanManagementPage = () => {
@@ -34,6 +27,10 @@ const PlanManagementPage = () => {
 
   const [openModal, setOpenModal] = useState(false);
   const [currentPlan, setCurrentPlan] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [planToDeleteId, setPlanToDeleteId] = useState(null);
+  const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const handleOpenModal = (plan = null) => {
     setCurrentPlan(plan);
@@ -45,46 +42,71 @@ const PlanManagementPage = () => {
     setCurrentPlan(null);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this plan?')) {
+  const handleDelete = (id) => {
+    setPlanToDeleteId(id);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (planToDeleteId) {
       try {
-        await deletePlan(id).unwrap();
+        await deletePlan(planToDeleteId).unwrap();
         refetch();
       } catch (err) {
         console.error('Failed to delete plan:', err);
       }
     }
+    setIsDeleteModalOpen(false);
+    setPlanToDeleteId(null);
+  };
+
+  const handleCancelDelete = () => {
+    setIsDeleteModalOpen(false);
+    setPlanToDeleteId(null);
   };
 
   const columns = [
-    { field: 'planId', headerName: 'Plan ID', width: 150 },
-    { field: 'name', headerName: 'Name', width: 150 },
-    { field: 'userType', headerName: 'User Type', width: 130 },
-    { field: 'price', headerName: 'Price', type: 'number', width: 90 },
-    { field: 'period', headerName: 'Period', width: 90 },
-    { field: 'description', headerName: 'Description', width: 200 },
+    { key: 'planId', label: 'Plan ID' },
+    { key: 'name', label: 'Name' },
+    { key: 'userType', label: 'User Type' },
+    { key: 'name', label: 'Price Range', render: (value, row) => <span style={{ color: 'green' }}>₹{row.minPrice} - ₹{row.maxPrice}</span> },
+    { key: 'period', label: 'Period' },
+    { key: 'description', label: 'Description' },
     {
-      field: 'features',
-      headerName: 'Features',
-      width: 200,
-      valueGetter: (params) =>
-        params.row && Array.isArray(params.row.features) ? params.row.features.join(', ') : '',
-    },
-    { field: 'isActive', headerName: 'Active', type: 'boolean', width: 90 },
-    {
-      field: 'actions',
-      headerName: 'Actions',
-      width: 150,
-      renderCell: (params) => (
-        <Box>
-          <Button onClick={() => handleOpenModal(params.row)} size="small">
-            Edit
-          </Button>
-          <Button onClick={() => handleDelete(params.row._id)} size="small" color="error">
-            Delete
-          </Button>
-        </Box>
+      key: 'displayColor',
+      label: 'Color',
+      render: (displayColor) => (
+        <div
+          style={{
+            width: '20px',
+            height: '20px',
+            backgroundColor: displayColor,
+            border: '1px solid #ccc',
+            borderRadius: '3px',
+          }}
+        ></div>
       ),
+    },
+    {
+      key: 'features',
+      label: 'Features',
+      render: (features) => (Array.isArray(features) ? features.join(', ') : ''),
+    },
+    {
+      key: 'isActive',
+      label: 'Active',
+      render: (isActive) => (isActive ? 'Yes' : 'No'),
+    },
+  ];
+
+  const actions = [
+    {
+      icon: <FontAwesomeIcon icon={getFontAwesomeIcon('edit')} />,
+      onClick: (row) => handleOpenModal(row),
+    },
+    {
+      icon: <FontAwesomeIcon icon={getFontAwesomeIcon('trash')} />,
+      onClick: (row) => handleDelete(row._id),
     },
   ];
 
@@ -99,17 +121,16 @@ const PlanManagementPage = () => {
       <Button variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }}>
         Add New Plan
       </Button>
-      <Box sx={{ height: 600, width: '100%' }}>
-        <DataGrid
-          rows={plans.data || []}
-          columns={columns}
-          pageSize={10}
-          rowsPerPageOptions={[10]}
-          getRowId={(row) => row._id}
-          checkboxSelection
-          disableSelectionOnClick
-        />
-      </Box>
+      <DataTable
+        columns={columns}
+        data={plans.data || []}
+        actions={actions}
+        keyField="_id"
+        page={page}
+        itemsPerPage={itemsPerPage}
+        totalCount={plans.data ? plans.data.length : 0}
+        onPageChange={(newPage) => setPage(newPage)}
+      />
 
       <Modal
         open={openModal}
@@ -124,6 +145,14 @@ const PlanManagementPage = () => {
           <PlanForm plan={currentPlan} onClose={handleCloseModal} refetchPlans={refetch} />
         </Box>
       </Modal>
+
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        title="Confirm Deletion"
+        text="Are you sure you want to delete this plan? This action cannot be undone."
+      />
     </Box>
   );
 };

@@ -1,19 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Check,
-  Tag,
-  Zap,
-  Monitor,
-  ArrowLeft,
-  Star,
-  Shield,
-  CreditCard,
-  Lock,
-  TrendingUp,
-  Users,
-  Gift,
-  X,
-} from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck, faTag, faBolt, faDesktop, faArrowLeft, faStar, faShieldHalved, faCreditCard, faLock, faChartLine, faUsers, faGift, faTimes } from '@fortawesome/free-solid-svg-icons';
+
+
 
 import {
   useGetSubscriptionPlansQuery,
@@ -21,12 +10,12 @@ import {
   useCreateSubscriptionMutation,
 } from '@services/entityManagerApi';
 
-export default function Subscription() {
+export default function Subscription({ userType }) {
   const {
     data: plansData,
     isLoading: isLoadingPlans,
     isError: isErrorPlans,
-  } = useGetSubscriptionPlansQuery();
+  } = useGetSubscriptionPlansQuery(userType);
   const {
     data: statusData,
     isLoading: isLoadingStatus,
@@ -38,9 +27,22 @@ export default function Subscription() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [hoveredPlan, setHoveredPlan] = useState(null);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [showAllFeatures, setShowAllFeatures] = useState({});
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
+
+  const groupedPlans = React.useMemo(() => {
+    if (!plans || plans.length === 0) return {};
+    return plans.reduce((acc, plan) => {
+      if (!acc[plan.userType]) {
+        acc[plan.userType] = [];
+      }
+      acc[plan.userType].push(plan);
+      return acc;
+    }, {});
+  }, [plans]);
 
   const handleUpgradeClick = async () => {
     if (!selectedPlan) return;
@@ -102,7 +104,7 @@ export default function Subscription() {
       {/* Hero Section */}
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4">
-          <Star className="w-4 h-4 text-yellow-500" />
+                    <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
           Trusted by 10,000+ businesses
         </div>
         <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent mb-4">
@@ -131,7 +133,8 @@ export default function Subscription() {
               {/* Active Badge */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <div
-                  className={`bg-gradient-to-r ${currentSubscription.plan.displayColor || 'from-gray-400 to-gray-500'} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
+                  style={{ backgroundColor: currentSubscription.plan.displayColor || 'gray' }}
+                  className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
                 >
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                   ACTIVE PLAN
@@ -149,7 +152,7 @@ export default function Subscription() {
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
                     <span className="text-4xl font-bold text-gray-900">
-                      {currentSubscription.plan.price}
+                      ₹{currentSubscription.plan.minPrice} - ₹{currentSubscription.plan.maxPrice}
                     </span>
                     <span className="text-gray-600">{currentSubscription.plan.period}</span>
                   </div>
@@ -228,20 +231,21 @@ export default function Subscription() {
                     <div className="mt-6">
                       <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
-                        {currentSubscription.plan.features.slice(0, 3).map((feature, idx) => (
+                        {(showAllFeatures[currentSubscription.plan.planId] ? currentSubscription.plan.features : currentSubscription.plan.features.slice(0, 3)).map((feature, idx) => (
                           <div key={idx} className="flex items-center gap-2">
                             <div
-                              className={`w-4 h-4 rounded-full bg-gradient-to-r ${currentSubscription.plan.displayColor || 'from-gray-400 to-gray-500'} flex items-center justify-center`}
+                              style={{ backgroundColor: currentSubscription.plan.displayColor || 'gray' }}
+                              className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center`}
                             >
-                              <Check className="w-2.5 h-2.5 text-white" />
+                                                            <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5 text-white" />
                             </div>
-                            <span className="text-sm text-gray-700">{feature}</span>
+                            <span className="text-sm text-gray-700 flex-grow">{feature}</span>
                           </div>
                         ))}
                         {currentSubscription.plan.features.length > 3 && (
-                          <div className="text-xs text-gray-500 ml-6">
-                            +{currentSubscription.plan.features.length - 3} more features
-                          </div>
+                          <button onClick={() => setShowAllFeatures(prev => ({...prev, [currentSubscription.plan.planId]: !prev[currentSubscription.plan.planId]}))} className="text-xs text-blue-500 hover:underline ml-6">
+                            {showAllFeatures[currentSubscription.plan.planId] ? 'Show less features' : 'Show all features'}
+                          </button>
                         )}
                       </div>
                     </div>
@@ -254,110 +258,233 @@ export default function Subscription() {
       )}
 
       {/* Pricing Cards */}
-      <div className="max-w-6xl mx-auto mb-12">
-        <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">All Available Plans</h2>
-        <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
-          {plans.map((plan, index) => (
-            <div
-              key={plan.planId}
-              className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
-                hoveredPlan === plan.planId ? 'z-10' : ''
-              }`}
-              onMouseEnter={() => setHoveredPlan(plan.planId)}
-              onMouseLeave={() => setHoveredPlan(null)}
-            >
-              {/* Glowing background effect */}
+      {userType ? (
+        <div className="max-w-6xl mx-auto mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">All Available Plans</h2>
+          <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
+            {plans.map((plan, index) => (
               <div
-                className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${plan.color} opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-xl`}
-              ></div>
-
-              <div
-                className={`relative bg-white rounded-3xl p-8 shadow-xl border-2 transition-all duration-500 ${
-                  plan.recommended
-                    ? 'border-emerald-200 shadow-emerald-100'
-                    : 'border-gray-100 group-hover:border-gray-200'
+                key={plan.planId}
+                className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
+                  hoveredPlan === plan.planId ? 'z-10' : ''
                 }`}
+                onMouseEnter={() => setHoveredPlan(plan.planId)}
+                onMouseLeave={() => setHoveredPlan(null)}
               >
-                {/* Badge */}
-                {plan.badge && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <div
-                      className={`bg-gradient-to-r ${plan.color} text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
-                    >
-                      {plan.badge}
-                    </div>
-                  </div>
-                )}
+                {/* Glowing background effect */}
+                <div
+                  style={{ backgroundColor: plan.displayColor }}
+                  className={`absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-xl`}
+                ></div>
 
-                {/* Popular indicator */}
-                {plan.popular && (
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-                    <span className="text-emerald-600 font-medium text-sm flex items-center gap-1">
-                      <Users className="w-4 h-4" />
-                      Most Popular
-                    </span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-                  </div>
-                )}
-
-                {/* Plan name and description */}
-                <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
-                  <p className="text-gray-600">{plan.desc}</p>
-                </div>
-
-                {/* Savings badge */}
-                <div className="flex justify-center mb-4">
-                  <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
-                    🎉 {plan.savings}
-                  </div>
-                </div>
-
-                {/* Pricing */}
-                <div className="text-center mb-8">
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                    <span className="text-gray-600">{plan.period}</span>
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
-                  </div>
-                </div>
-
-                {/* Key features */}
-                <div className="space-y-3 mb-8">
-                  {plan.features.map((feature, idx) => (
-                    <div key={idx} className="flex items-center gap-3">
-                      <div
-                        className={`w-5 h-5 rounded-full bg-gradient-to-r ${plan.color} flex items-center justify-center`}
-                      >
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                      <span className="text-gray-700">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA Button */}
-                <button
-                  onClick={() => {
-                    setSelectedPlan(plan);
-                    setShowUpgradeModal(true);
-                  }}
-                  className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
-                    plan.recommended
-                      ? `bg-gradient-to-r ${plan.color} text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
-                      : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
-                  }`}
+                <div
+                  className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
+                  style={{ backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff', borderColor: plan.displayColor || '#e5e7eb' }} // Fallback to white background with gray border
                 >
-                  {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
-                </button>
+                  {/* Badge */}
+                  {plan.badge && (
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                                        <div
+                                          style={{ backgroundColor: plan.displayColor }}
+                                          className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+                                        >
+                                          {plan.badge}
+                                        </div>                  </div>
+                  )}
+
+                  {/* Popular indicator */}
+                  {plan.popular && (
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                      <span className="text-emerald-600 font-medium text-sm flex items-center gap-1">
+                        <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
+                        Most Popular
+                      </span>
+                      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                    </div>
+                  )}
+
+                  {/* Plan name and description */}
+                  <div className="text-center mb-6">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+                    <p className="text-gray-600">{plan.desc}</p>
+                  </div>
+
+                  {/* Savings badge */}
+                  <div className="flex justify-center mb-4">
+                    <div className="bg-green-50 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
+                      <span className="font-semibold">Savings:</span> {plan.savings}
+                    </div>
+                  </div>
+
+                  {/* Pricing */}
+                  <div className="text-center mb-8">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <span className="text-4xl font-bold text-gray-900">₹{plan.minPrice} - ₹{plan.maxPrice}</span>
+                      <span className="text-gray-600">{plan.period}</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
+                    </div>
+                  </div>
+
+                  {/* Key features */}
+                  <div className="space-y-3 mb-8">
+                    {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-3">
+                        <div
+                          style={{ backgroundColor: plan.displayColor }}
+                          className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center`}
+                        >
+                          <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-gray-700 flex-grow">{feature}</span>
+                      </div>
+                    ))}
+                    {plan.features.length > 3 && (
+                      <button onClick={() => setShowAllFeatures(prev => ({...prev, [plan.planId]: !prev[plan.planId]}))} className="text-sm text-blue-500 hover:underline">
+                        {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* CTA Button */}
+                  <button
+                    onClick={() => {
+                      setSelectedPlan(plan);
+                      setShowUpgradeModal(true);
+                    }}
+                    className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+                      plan.recommended
+                        ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                        : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+                    }`}
+                    style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+                  >
+                    {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="max-w-6xl mx-auto mb-12">
+          {Object.keys(groupedPlans).map((type) => (
+            <div key={type} className="mb-12">
+              <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center capitalize">
+                {type} Plans
+              </h2>
+              <div className="grid gap-8 md:grid-cols-3">
+                {groupedPlans[type].map((plan) => (
+                  <div
+                    key={plan.planId}
+                    className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
+                      hoveredPlan === plan.planId ? 'z-10' : ''
+                    }`}
+                    onMouseEnter={() => setHoveredPlan(plan.planId)}
+                    onMouseLeave={() => setHoveredPlan(null)}
+                  >
+                    {/* Glowing background effect */}
+                    <div
+                      style={{ backgroundColor: plan.displayColor }}
+                      className={`absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-xl`}
+                    ></div>
+
+                    <div
+                      className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
+                      style={{ backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff', borderColor: plan.displayColor || '#e5e7eb' }} // Fallback to white background with gray border
+                    >
+                      {/* Badge */}
+                      {plan.badge && (
+                        <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                                            <div
+                                              style={{ backgroundColor: plan.displayColor }}
+                                              className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+                                            >
+                                              {plan.badge}
+                                            </div>                  </div>
+                      )}
+
+                      {/* Popular indicator */}
+                      {plan.popular && (
+                        <div className="flex items-center gap-2 mb-4">
+                          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                          <span className="text-emerald-600 font-medium text-sm flex items-center gap-1">
+                        <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
+                            Most Popular
+                          </span>
+                          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+                        </div>
+                      )}
+
+                      {/* Plan name and description */}
+                      <div className="text-center mb-6">
+                        <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+                        <p className="text-gray-600">{plan.desc}</p>
+                      </div>
+
+                      {/* Savings badge */}
+                      <div className="flex justify-center mb-4">
+                        <div className="bg-green-50 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
+                          <span className="font-semibold">Savings:</span> {plan.savings}
+                        </div>
+                      </div>
+
+                      {/* Pricing */}
+                      <div className="text-center mb-8">
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                          <span className="text-4xl font-bold text-gray-900">₹{plan.minPrice} - ₹{plan.maxPrice}</span>
+                          <span className="text-gray-600">{plan.period}</span>
+                        </div>
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
+                        </div>
+                      </div>
+
+                      {/* Key features */}
+                      <div className="space-y-3 mb-8">
+                        {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-3">
+                            <div
+                              style={{ backgroundColor: plan.displayColor }}
+                              className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center`}
+                            >
+                              <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+                            </div>
+                            <span className="text-gray-700 flex-grow">{feature}</span>
+                          </div>
+                        ))}
+                        {plan.features.length > 3 && (
+                          <button onClick={() => setShowAllFeatures(prev => ({...prev, [plan.planId]: !prev[plan.planId]}))} className="text-sm text-blue-500 hover:underline">
+                            {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* CTA Button */}
+                      <button
+                        onClick={() => {
+                          setSelectedPlan(plan);
+                          setShowUpgradeModal(true);
+                        }}
+                        className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+                          plan.recommended
+                            ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                            : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+                        }`}
+                        style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+                      >
+                        {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
-      </div>
+      )}}
 
       {/* Upgrade Modal */}
       {showUpgradeModal && selectedPlan && (
@@ -372,22 +499,23 @@ export default function Subscription() {
                     onClick={resetModal}
                     className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                   >
-                    <ArrowLeft className="w-5 h-5" /> Back
+                    <FontAwesomeIcon icon={faArrowLeft} className="w-5 h-5" /> Back
                   </button>
                   <button
                     onClick={resetModal}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <FontAwesomeIcon icon={faTimes} className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Plan Summary */}
                 <div className="text-center mb-8">
                   <div
-                    className={`w-20 h-20 rounded-full bg-gradient-to-r ${selectedPlan.color} mx-auto mb-4 flex items-center justify-center`}
+                    style={{ backgroundColor: selectedPlan.displayColor }}
+                    className={`w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center`}
                   >
-                    <Gift className="w-8 h-8 text-white" />
+                    <FontAwesomeIcon icon={faGift} className="w-8 h-8 text-white" />
                   </div>
                   <h2 className="text-3xl font-bold text-gray-900 mb-2">
                     Upgrade to {selectedPlan.name}
@@ -401,8 +529,7 @@ export default function Subscription() {
                     <span className="text-gray-700">{selectedPlan.name} Plan</span>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-gray-900">
-                        {selectedPlan.price}
-                        {selectedPlan.period}
+                        ₹{selectedPlan.minPrice} - ₹{selectedPlan.maxPrice}
                       </div>
                       <div className="text-gray-400 line-through">{selectedPlan.originalPrice}</div>
                     </div>
@@ -411,7 +538,7 @@ export default function Subscription() {
                     <div className="flex justify-between items-center">
                       <span className="text-lg font-semibold text-gray-900">Total Today</span>
                       <span className="text-2xl font-bold text-green-600">
-                        {selectedPlan.price}
+                        ₹{selectedPlan.minPrice} - ₹{selectedPlan.maxPrice}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-2">
@@ -424,20 +551,21 @@ export default function Subscription() {
                 <div className="mb-8">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">What's included:</h3>
                   <div className="grid gap-3">
-                    {plan.features.map((feature, index) => (
+                    {selectedPlan.features.map((feature, index) => (
                       <div
                         key={index}
                         className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
                       >
                         <div
-                          className={`w-10 h-10 rounded-xl bg-gradient-to-r ${selectedPlan.color} flex items-center justify-center`}
+                          style={{ backgroundColor: selectedPlan.displayColor }}
+                          className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center`}
                         >
-                          <Check className="w-5 h-5 text-white" />
+                          <FontAwesomeIcon icon={faCheck} className="w-5 h-5 text-white" />
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{feature}</div>
                         </div>
-                        <Check className="w-5 h-5 text-green-500 ml-auto" />
+                        <FontAwesomeIcon icon={faCheck} className="w-5 h-5 text-green-500 ml-auto" />
                       </div>
                     ))}
                   </div>
@@ -446,7 +574,8 @@ export default function Subscription() {
                 <button
                   onClick={handleUpgradeClick}
                   disabled={isCreatingSubscription}
-                  className={`w-full py-4 rounded-2xl font-semibold text-lg bg-gradient-to-r ${selectedPlan.color} text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
+                  className={`w-full py-4 rounded-2xl font-semibold text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
+                  style={{ backgroundColor: selectedPlan.displayColor }}
                 >
                   {isCreatingSubscription ? 'Processing...' : 'Upgrade Now ✨'}
                 </button>
@@ -460,15 +589,15 @@ export default function Subscription() {
       <div className="text-center text-gray-500 text-sm">
         <div className="flex justify-center items-center gap-8 flex-wrap">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4" />
+            <FontAwesomeIcon icon={faShieldHalved} className="w-4 h-4" />
             <span>30-day money back guarantee</span>
           </div>
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4" />
+            <FontAwesomeIcon icon={faLock} className="w-4 h-4" />
             <span>SSL secured payments</span>
           </div>
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4" />
+            <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
             <span>Join 10,000+ happy customers</span>
           </div>
         </div>

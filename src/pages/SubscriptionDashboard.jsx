@@ -28,7 +28,7 @@ function SubscriptionDashboard() {
     <div>
       <DashboardHeader title="My Subscription" />
       <div className="p-6">
-        <Subscription />
+        <Subscription userType="entity" />
 
         {showUpgradeModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">

@@ -40,7 +40,7 @@ const AmenitiesManagement = () => {
   const [uploadFile, { isLoading: isUploadingFile }] = useUploadDocumentMutation();
 
   useEffect(() => {
-    if (!masterData?.data || !fetchedResData?.data) return;
+    if (!masterData?.masterData || !fetchedResData?.data) return;
 
     const savedAmenityIds = new Set(
       (fetchedResData.data.amenities || [])
@@ -59,7 +59,7 @@ const AmenitiesManagement = () => {
       return [];
     };
 
-    const masterAmenities = ensureArray(masterData?.data?.masterData);
+    const masterAmenities = ensureArray(masterData?.masterData);
 
     // Filter out amenities that are already saved to the entity
     const filteredAvailableAmenities = masterAmenities.filter(
@@ -159,7 +159,7 @@ const AmenitiesManagement = () => {
   const isPageLoading =
     masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
 
-  if (isPageLoading || !fetchedResData?.data || !masterData?.data) {
+  if (isPageLoading || !fetchedResData?.data || !masterData?.masterData) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
         <img
@@ -199,7 +199,7 @@ const AmenitiesManagement = () => {
                 selected={amenity.selected} // This will now reflect the temporary selection for saving
                 status={amenity.status}
                 id={amenity._id}
-              ></EntityManagerAmenityCard>
+              />
             );
           })}
         </div>
@@ -215,7 +215,7 @@ const AmenitiesManagement = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {(fetchedResData.data.amenities || []).map((item, index) => {
             const amenity = item.amenity || item; // Handle cases where amenity might be nested
-            const masterAmenity = masterData?.data?.masterData?.find(
+            const masterAmenity = masterData?.masterData?.find(
               (masterItem) =>
                 String(masterItem._id) === String(amenity._id) ||
                 String(masterItem._id) === String(amenity.amenity),
@@ -239,11 +239,9 @@ const AmenitiesManagement = () => {
                 selected={true} // Always true for added amenities
                 status={item.status || 'Approved'} // Assuming added means approved or pending
                 id={amenity._id}
-              >
-                {/* No file upload for already added amenities here */}
-              </EntityManagerAmenityCard>
+              />
             );
-          })}{' '}
+          })}
         </div>
 
         <ConfirmationModal

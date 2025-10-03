@@ -323,7 +323,7 @@ const Audit = () => {
         gst_verification: null,
       };
 
-      response.data.forEach((item) => {
+      response.data.map((item) => {
         if (item.type === 'amenity') {
           processedResponse.verifiedAmenities.push({
             id: item.id,

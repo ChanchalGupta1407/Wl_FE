@@ -33,7 +33,7 @@ const SpaceTypeManagement = () => {
   } = useGetEntityDetailsQuery({ id: entity_id });
 
   useEffect(() => {
-    if (!masterData?.data || !fetchedResData?.data) return;
+    if (!masterData?.masterData || !fetchedResData?.data) return;
 
     const savedSpaceTypeIds = new Set(
       (fetchedResData.data.spacetypes || [])
@@ -49,7 +49,7 @@ const SpaceTypeManagement = () => {
       return [];
     };
 
-    const masterSpaceTypes = ensureArray(masterData?.data?.masterData);
+    const masterSpaceTypes = ensureArray(masterData?.masterData);
 
     // Filter out space types that are already saved to the entity
     const filteredAvailableSpaceTypes = masterSpaceTypes.filter(
@@ -140,7 +140,7 @@ const SpaceTypeManagement = () => {
     isEntityDetailsLoading ||
     isUpdatingSpaceType ||
     !fetchedResData?.data ||
-    !masterData?.data
+    !masterData?.masterData
   ) {
     return (
       <div className="h-screen w-full flex justify-center items-center">
@@ -185,7 +185,7 @@ const SpaceTypeManagement = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {(fetchedResData.data.spacetypes || []).map((item, index) => {
               const spaceType = item.spacetype || item; // Handle cases where spaceType might be nested
-              const masterSpaceType = masterData?.data?.masterData?.find(
+              const masterSpaceType = masterData?.masterData?.find(
                 (masterItem) =>
                   String(masterItem._id) === String(spaceType._id) ||
                   String(masterItem._id) === String(spaceType.spacetype),

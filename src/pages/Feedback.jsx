@@ -43,8 +43,8 @@ const Feedback = () => {
   }, [entityId, isError, error, navigate]);
 
   const mapApiToFeedback = (apiData) => {
-    if (!apiData?.data?.data) return [];
-    return apiData.data.data.map((item, index) => {
+    if (!apiData?.data) return [];
+    return apiData.data.map((item, index) => {
       const user = item.userId || {};
       const userName = user.name || item.userName || 'Guest User';
       const venue = item.entityId || {};

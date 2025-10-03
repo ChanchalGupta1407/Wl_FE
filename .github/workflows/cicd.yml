@@ -28,7 +28,7 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Increase Node.js memory limit
-        run: echo "NODE_OPTIONS=--max-old-space-size=4096" >> $GITHUB_ENV
+        run: echo NODE_OPTIONS=--max-old-space-size=4096 >> $GITHUB_ENV
 
       - name: Build project
         run: npm run build

@@ -1,4 +1,5 @@
 import { api } from '@/store/services/api';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { transformResponse, handleApiError } from '@/utils/responseHelpers';
 
 export const entityManagerApi = api.injectEndpoints({

@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faTag, faBolt, faDesktop, faArrowLeft, faStar, faShieldHalved, faCreditCard, faLock, faChartLine, faUsers, faGift, faTimes } from '@fortawesome/free-solid-svg-icons';
-
-
+import {
+  faCheck,
+  faTag,
+  faBolt,
+  faDesktop,
+  faArrowLeft,
+  faStar,
+  faShieldHalved,
+  faCreditCard,
+  faLock,
+  faChartLine,
+  faUsers,
+  faGift,
+  faTimes,
+} from '@fortawesome/free-solid-svg-icons';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -103,8 +115,8 @@ export default function Subscription({ userType }) {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
       {/* Hero Section */}
       <div className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4">
-                    <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
+        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4 mt-12 md:mt-0">
+          <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
           Trusted by 10,000+ businesses
         </div>
         <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent mb-4">
@@ -114,7 +126,6 @@ export default function Subscription({ userType }) {
           Scale your business with our powerful tools and dedicated support
         </p>
       </div>
-
       {/* Current Subscription Card */}
       {currentSubscription && currentSubscription.status === 'active' && (
         <div className="max-w-4xl mx-auto mb-12">
@@ -231,20 +242,36 @@ export default function Subscription({ userType }) {
                     <div className="mt-6">
                       <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
-                        {(showAllFeatures[currentSubscription.plan.planId] ? currentSubscription.plan.features : currentSubscription.plan.features.slice(0, 3)).map((feature, idx) => (
+                        {(showAllFeatures[currentSubscription.plan.planId]
+                          ? currentSubscription.plan.features
+                          : currentSubscription.plan.features.slice(0, 3)
+                        ).map((feature, idx) => (
                           <div key={idx} className="flex items-center gap-2">
                             <div
-                              style={{ backgroundColor: currentSubscription.plan.displayColor || 'gray' }}
+                              style={{
+                                backgroundColor: currentSubscription.plan.displayColor || 'gray',
+                              }}
                               className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center`}
                             >
-                                                            <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5 text-white" />
+                              <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5 text-white" />
                             </div>
                             <span className="text-sm text-gray-700 flex-grow">{feature}</span>
                           </div>
                         ))}
                         {currentSubscription.plan.features.length > 3 && (
-                          <button onClick={() => setShowAllFeatures(prev => ({...prev, [currentSubscription.plan.planId]: !prev[currentSubscription.plan.planId]}))} className="text-xs text-blue-500 hover:underline ml-6">
-                            {showAllFeatures[currentSubscription.plan.planId] ? 'Show less features' : 'Show all features'}
+                          <button
+                            onClick={() =>
+                              setShowAllFeatures((prev) => ({
+                                ...prev,
+                                [currentSubscription.plan.planId]:
+                                  !prev[currentSubscription.plan.planId],
+                              }))
+                            }
+                            className="text-xs text-blue-500 hover:underline ml-6"
+                          >
+                            {showAllFeatures[currentSubscription.plan.planId]
+                              ? 'Show less features'
+                              : 'Show all features'}
                           </button>
                         )}
                       </div>
@@ -256,7 +283,6 @@ export default function Subscription({ userType }) {
           </div>
         </div>
       )}
-
       {/* Pricing Cards */}
       {userType ? (
         <div className="max-w-6xl mx-auto mb-12">
@@ -279,17 +305,21 @@ export default function Subscription({ userType }) {
 
                 <div
                   className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
-                  style={{ backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff', borderColor: plan.displayColor || '#e5e7eb' }} // Fallback to white background with gray border
+                  style={{
+                    backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff',
+                    borderColor: plan.displayColor || '#e5e7eb',
+                  }} // Fallback to white background with gray border
                 >
                   {/* Badge */}
                   {plan.badge && (
                     <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                                        <div
-                                          style={{ backgroundColor: plan.displayColor }}
-                                          className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
-                                        >
-                                          {plan.badge}
-                                        </div>                  </div>
+                      <div
+                        style={{ backgroundColor: plan.displayColor }}
+                        className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+                      >
+                        {plan.badge}
+                      </div>{' '}
+                    </div>
                   )}
 
                   {/* Popular indicator */}
@@ -320,29 +350,43 @@ export default function Subscription({ userType }) {
                   {/* Pricing */}
                   <div className="text-center mb-8">
                     <div className="flex items-center justify-center gap-2 mb-2">
-                      <span className="text-4xl font-bold text-gray-900">₹{plan.minPrice} - ₹{plan.maxPrice}</span>
+                      <span className="text-4xl font-bold text-gray-900">
+                        ₹{plan.minPrice} - ₹{plan.maxPrice}
+                      </span>
                       <span className="text-gray-600">{plan.period}</span>
                     </div>
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
+                      <span className="text-lg text-gray-400 line-through">
+                        {plan.originalPrice}
+                      </span>
                     </div>
                   </div>
 
                   {/* Key features */}
                   <div className="space-y-3 mb-8">
-                    {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-3">
-                        <div
-                          style={{ backgroundColor: plan.displayColor }}
-                          className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center`}
-                        >
-                          <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+                    {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map(
+                      (feature, idx) => (
+                        <div key={idx} className="flex items-center gap-3">
+                          <div
+                            style={{ backgroundColor: plan.displayColor }}
+                            className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center`}
+                          >
+                            <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+                          </div>
+                          <span className="text-gray-700 flex-grow">{feature}</span>
                         </div>
-                        <span className="text-gray-700 flex-grow">{feature}</span>
-                      </div>
-                    ))}
+                      ),
+                    )}
                     {plan.features.length > 3 && (
-                      <button onClick={() => setShowAllFeatures(prev => ({...prev, [plan.planId]: !prev[plan.planId]}))} className="text-sm text-blue-500 hover:underline">
+                      <button
+                        onClick={() =>
+                          setShowAllFeatures((prev) => ({
+                            ...prev,
+                            [plan.planId]: !prev[plan.planId],
+                          }))
+                        }
+                        className="text-sm text-blue-500 hover:underline"
+                      >
                         {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
                       </button>
                     )}
@@ -393,17 +437,21 @@ export default function Subscription({ userType }) {
 
                     <div
                       className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
-                      style={{ backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff', borderColor: plan.displayColor || '#e5e7eb' }} // Fallback to white background with gray border
+                      style={{
+                        backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff',
+                        borderColor: plan.displayColor || '#e5e7eb',
+                      }} // Fallback to white background with gray border
                     >
                       {/* Badge */}
                       {plan.badge && (
                         <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                                            <div
-                                              style={{ backgroundColor: plan.displayColor }}
-                                              className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
-                                            >
-                                              {plan.badge}
-                                            </div>                  </div>
+                          <div
+                            style={{ backgroundColor: plan.displayColor }}
+                            className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+                          >
+                            {plan.badge}
+                          </div>{' '}
+                        </div>
                       )}
 
                       {/* Popular indicator */}
@@ -411,7 +459,7 @@ export default function Subscription({ userType }) {
                         <div className="flex items-center gap-2 mb-4">
                           <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
                           <span className="text-emerald-600 font-medium text-sm flex items-center gap-1">
-                        <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
+                            <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
                             Most Popular
                           </span>
                           <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
@@ -434,17 +482,24 @@ export default function Subscription({ userType }) {
                       {/* Pricing */}
                       <div className="text-center mb-8">
                         <div className="flex items-center justify-center gap-2 mb-2">
-                          <span className="text-4xl font-bold text-gray-900">₹{plan.minPrice} - ₹{plan.maxPrice}</span>
+                          <span className="text-4xl font-bold text-gray-900">
+                            ₹{plan.minPrice} - ₹{plan.maxPrice}
+                          </span>
                           <span className="text-gray-600">{plan.period}</span>
                         </div>
                         <div className="flex items-center justify-center gap-2">
-                          <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
+                          <span className="text-lg text-gray-400 line-through">
+                            {plan.originalPrice}
+                          </span>
                         </div>
                       </div>
 
                       {/* Key features */}
                       <div className="space-y-3 mb-8">
-                        {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map((feature, idx) => (
+                        {(showAllFeatures[plan.planId]
+                          ? plan.features
+                          : plan.features.slice(0, 3)
+                        ).map((feature, idx) => (
                           <div key={idx} className="flex items-center gap-3">
                             <div
                               style={{ backgroundColor: plan.displayColor }}
@@ -456,8 +511,18 @@ export default function Subscription({ userType }) {
                           </div>
                         ))}
                         {plan.features.length > 3 && (
-                          <button onClick={() => setShowAllFeatures(prev => ({...prev, [plan.planId]: !prev[plan.planId]}))} className="text-sm text-blue-500 hover:underline">
-                            {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
+                          <button
+                            onClick={() =>
+                              setShowAllFeatures((prev) => ({
+                                ...prev,
+                                [plan.planId]: !prev[plan.planId],
+                              }))
+                            }
+                            className="text-sm text-blue-500 hover:underline"
+                          >
+                            {showAllFeatures[plan.planId]
+                              ? 'Show less features'
+                              : 'Show all features'}
                           </button>
                         )}
                       </div>
@@ -484,9 +549,8 @@ export default function Subscription({ userType }) {
             </div>
           ))}
         </div>
-      )}}
-
-      {/* Upgrade Modal */}
+      )}
+      }{/* Upgrade Modal */}
       {showUpgradeModal && selectedPlan && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-slideUp">
@@ -565,7 +629,10 @@ export default function Subscription({ userType }) {
                         <div>
                           <div className="font-medium text-gray-900">{feature}</div>
                         </div>
-                        <FontAwesomeIcon icon={faCheck} className="w-5 h-5 text-green-500 ml-auto" />
+                        <FontAwesomeIcon
+                          icon={faCheck}
+                          className="w-5 h-5 text-green-500 ml-auto"
+                        />
                       </div>
                     ))}
                   </div>
@@ -584,7 +651,6 @@ export default function Subscription({ userType }) {
           </div>
         </div>
       )}
-
       {/* Trust indicators */}
       <div className="text-center text-gray-500 text-sm">
         <div className="flex justify-center items-center gap-8 flex-wrap">
@@ -602,7 +668,6 @@ export default function Subscription({ userType }) {
           </div>
         </div>
       </div>
-
       {/* Custom animations */}
       <style jsx>{`
         @keyframes fadeIn {

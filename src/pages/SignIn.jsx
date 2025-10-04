@@ -51,25 +51,25 @@ const SignIn = () => {
     dispatch(loginPending());
     try {
       const responseAction = await login(formData);
-      
+
       // Handle successful response
       if (responseAction.data) {
         const responseData = responseAction.data;
-        
+
         if (responseData.success === true) {
           if (!responseData.user) {
             throw new Error('User data is missing in the response');
           }
-          
+
           dispatch(loginFulfilled(responseData));
-          
+
           const userRole = responseData.user?.role?.toLowerCase()?.trim();
           const isNewUser = responseData.user?.isNewUser === true;
-          
+
           if (!userRole) {
             throw new Error('User role is missing');
           }
-          
+
           // Handle navigation based on user role
           if (userRole === 'entity_manager') {
             navigate(isNewUser ? '/entity_manager/profile' : '/entity_manager');
@@ -85,18 +85,19 @@ const SignIn = () => {
           }
         } else {
           // Handle API success: false case
-          const errorMessage = responseData.message || 'Login failed. Please check your credentials.';
+          const errorMessage =
+            responseData.message || 'Login failed. Please check your credentials.';
           dispatch(loginRejected({ data: responseData }));
           toastService.error(errorMessage);
         }
-      } 
+      }
       // Handle error response
       else if (responseAction.error) {
         const errorData = responseAction.error.data || {};
         const errorMessage = errorData.message || 'Login failed. Please try again.';
         dispatch(loginRejected(responseAction.error));
         toastService.error(errorMessage);
-      } 
+      }
       // Handle unexpected response format
       else {
         throw new Error('Unexpected response format from server');

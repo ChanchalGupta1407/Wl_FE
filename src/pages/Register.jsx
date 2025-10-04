@@ -21,7 +21,6 @@ import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
 
-
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const roleFromRedux = useSelector((store) => store?.currentUserData?.role);
@@ -69,16 +68,16 @@ const Register = () => {
       toastService.error(errorMessage);
     }
   }, [error]);
-  
+
   useEffect(() => {
     if (roleFromRedux) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        role: roleFromRedux
+        role: roleFromRedux,
       }));
     }
   }, [roleFromRedux]);
-  
+
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
   const handleAddressChange = (e) => {
     setFormData({
@@ -92,12 +91,12 @@ const Register = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-  
+
     if (formData.emailError || formData.contactError) {
       toastService.error('Please fix the errors before submitting.');
       return;
     }
-  
+
     let formReqBody = {
       name: formData.name,
       email: formData.email,
@@ -106,7 +105,7 @@ const Register = () => {
       role: formData.role,
       location: location || null,
     };
-  
+
     if (formData.role === 'entity_manager') {
       if (
         !formData.entity_name ||
@@ -115,10 +114,10 @@ const Register = () => {
         !formData.address.state ||
         !formData.address.pincode
       ) {
-        toastService.error("Entity Name and complete Address are required.");
+        toastService.error('Entity Name and complete Address are required.');
         return;
       }
-  
+
       formReqBody = {
         ...formReqBody,
         entity_name: formData.entity_name,
@@ -126,15 +125,15 @@ const Register = () => {
         status: formData.status,
       };
     }
-  
+
     setIsLoading(true);
     dispatch(registerPending());
-  
+
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
       toastService.success('Registration successful!');
-  
+
       // ✅ Navigate after registration
       if (formData.role === 'entity_manager') {
         navigate('/entity_manager');
@@ -261,7 +260,7 @@ const Register = () => {
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
       subtitle={
         showVerificationMessage
-          ? formData.role === 'professional' 
+          ? formData.role === 'professional'
             ? 'You can now log in to your account.'
             : 'Please check your email to verify your account.'
           : 'Sign up to get started with our platform'
@@ -278,7 +277,8 @@ const Register = () => {
             <>
               <p className="text-md text-gray-600">
                 A verification link has been sent to your email address:{' '}
-                <strong>{formData.email}</strong>. Please click on the link to activate your account.
+                <strong>{formData.email}</strong>. Please click on the link to activate your
+                account.
               </p>
               <p className="mt-4 text-md text-gray-600">
                 If you don't see the email, please check your spam folder.

@@ -29,7 +29,12 @@ const Feedback = () => {
 
   const navigate = useNavigate();
   const entityId = useSelector((store) => store.auth?.user?.entity_id || store.auth?.entity_id);
-  const { data: feedbackResponse, error, isLoading, isError } = useGetEntityFeedbackQuery(entityId, {
+  const {
+    data: feedbackResponse,
+    error,
+    isLoading,
+    isError,
+  } = useGetEntityFeedbackQuery(entityId, {
     skip: !entityId,
   });
 
@@ -71,7 +76,7 @@ const Feedback = () => {
         response: item.replies?.[0]?.message || '',
         status: item.replies?.length > 0 ? 'responded' : 'pending',
         _rawUser: user,
-        _rawItem: item
+        _rawItem: item,
       };
     });
   };
@@ -87,14 +92,18 @@ const Feedback = () => {
 
     return (
       <div className="flex items-center">
-      {[...Array(fullStars)].map((_, i) => (
-        <span key={`full-${i}`} className="text-teal-600">★</span>
-      ))}
-      {halfStar && <span className="text-teal-600">☆</span>}
-      {[...Array(emptyStars)].map((_, i) => (
-        <span key={`empty-${i}`} className="text-gray-300">★</span>
-      ))}
-    </div>
+        {[...Array(fullStars)].map((_, i) => (
+          <span key={`full-${i}`} className="text-teal-600">
+            ★
+          </span>
+        ))}
+        {halfStar && <span className="text-teal-600">☆</span>}
+        {[...Array(emptyStars)].map((_, i) => (
+          <span key={`empty-${i}`} className="text-gray-300">
+            ★
+          </span>
+        ))}
+      </div>
     );
   };
 
@@ -323,7 +332,9 @@ const Feedback = () => {
 
                               {/* Detailed Ratings */}
                               <div className="space-y-2">
-                                <h5 className="text-sm font-medium text-gray-500">Detailed Ratings</h5>
+                                <h5 className="text-sm font-medium text-gray-500">
+                                  Detailed Ratings
+                                </h5>
                                 <div className="flex items-center gap-2">
                                   <span>🍽️ Food:</span>
                                   {getRatingStars(selectedFeedback.ratings?.foodExperience)}

@@ -1,220 +1,169 @@
-// import React, { useEffect } from "react";
-// import { Link } from "react-router-dom";
-// import { IoArrowForwardSharp } from "react-icons/io5";
-// import AOS from 'aos';
-// import 'aos/dist/aos.css';
-
-// const Hero = ({ title, description, imageUrl, ctaText, ctaLink }) => {
-//     useEffect(() => {
-//       AOS.init();
-//     }, [])
-//   return (
-//     <section className="py-16 px-4 md:py-24 bg-gradient-to-r from-teal-50 to-teal-100">
-//       <div className="container mx-auto">
-//         <div className="flex flex-col md:flex-row items-center justify-between">
-//           <div className="md:w-1/2 mb-10 md:mb-0 md:pr-12" >
-//             <h1 className="text-3xl md:text-4xl font-bold text-teal-800 mb-6">
-//               {title}
-//             </h1>
-//             <p className="text-gray-700 mb-8 text-lg">
-//               {description}
-//             </p>
-//             <Link to={ctaLink}>
-//               <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-md transition-colors font-medium text-lg">
-//                 {ctaText}
-//                 <IoArrowForwardSharp className="ml-2 h-5 w-5" />
-//               </div>
-//             </Link>
-//           </div>
-//           <div className="md:w-1/2" >
-//             <div className="relative">
-//               <div className="absolute inset-0 bg-teal-600 rounded-lg transform translate-x-4 translate-y-4 opacity-20"></div>
-//               <img
-//                 src={imageUrl}
-//                 alt="WorkLeisure Space"
-//                 className="relative z-10 rounded-lg shadow-xl w-full"
-//               />
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </section>
-//   );
-// };
-
-// export default Hero;
-
-import React, { useState, useEffect } from 'react';
-import { FaArrowRight, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiWifi, FiClock, FiCoffee } from 'react-icons/fi';
+import { FaHotel, FaMusic, FaRestroom } from 'react-icons/fa';
+import { MdLaptopChromebook, MdOutlineSportsSoccer, MdPets, MdSmokingRooms } from 'react-icons/md';
+import { RiArrowDownDoubleFill, RiGobletLine } from 'react-icons/ri';
+import { RxRocket } from 'react-icons/rx';
+import { FaBottleWater } from 'react-icons/fa6';
+import { TbAirConditioning, TbParkingCircle } from 'react-icons/tb';
+import { PiPlugChargingFill, PiSpeakerSimpleXBold } from 'react-icons/pi';
+import { LiaHotelSolid } from 'react-icons/lia';
+import { IoGameController } from 'react-icons/io5';
 
-const Hero = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
+const slides = [
+  {
+    bg: '/Slider1.jpg',
+    line1: 'Your work, Anywhere',
+    line2: 'workLeisure',
+  },
+  {
+    bg: '/Slider2.jpg',
+    line1: 'Smart workspaces,',
+    line2: ' Without the lease',
+  },
+  {
+    bg: '/Slider3.jpg',
+    line1: 'Turn idle hours into',
+    line2: 'income',
+  },
+];
 
-  const slides = [
-    {
-      title: 'Your work, Anywhere workLeisure',
-      description:
-        'Ditch the distractions of home and the chaos of cafes. Discover curated work-friendly spots near you—with secure WiFi, comfort, and coffee on tap.',
-      imageUrl: ' /Heroo3.webp',
-      ctaText: 'Find a Space Near Me',
-      ctaLink: '/register',
-    },
-    {
-      title: 'Smart workspaces, Without the lease',
-      description:
-        'Skip the office overhead. Bring your team together in inspiring venues—book by the hour, day, or week. Perfect for on-demand collaboration.',
-      imageUrl: '/Heroo1.webp',
-      ctaText: ' Book a Team Space Today',
-      ctaLink: '/register',
-    },
-    {
-      title: 'Turn idle hours into income',
-      description:
-        'Join WorkLeisure to fill your off-peak tables with remote professionals. No setup cost. Just extra revenue, visibility, and repeat customers.',
-      imageUrl: '/Heroo2.webp',
-      ctaText: 'Partner With Us',
-      ctaLink: '/register',
-    },
-  ];
+const features = [
+  { icon: <FiWifi />, label: 'Highspeed WIFI' },
+  { icon: <PiPlugChargingFill />, label: 'Charging Plugs' },
+  { icon: <FaBottleWater />, label: 'Mineral Water' },
+  { icon: <TbParkingCircle />, label: 'Parking' },
+  { icon: <FiClock />, label: '24/7 Access' },
+  { icon: <LiaHotelSolid />, label: 'Hotels' },
+  { icon: <FiCoffee />, label: 'Cafe' },
+  { icon: <RiGobletLine />, label: 'Bar' },
+  { icon: <MdSmokingRooms />, label: 'Smoking zone' },
+  { icon: <IoGameController />, label: 'Game Zone' },
+  { icon: <MdOutlineSportsSoccer />, label: 'Sports' },
+  { icon: <FaMusic />, label: 'Live Music' },
+  { icon: <TbAirConditioning />, label: 'AC' },
+  { icon: <MdPets />, label: 'Pet Friendly' },
+  { icon: <FaRestroom />, label: 'Restroom' },
+  { icon: <PiSpeakerSimpleXBold />, label: 'Silent Zone' },
+];
 
-  // Auto-advance slides
+export default function Hero() {
+  const [index, setIndex] = useState(0);
+
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const goToSlide = (index) => {
-    setCurrentSlide(index);
-  };
-
-  const currentSlideData = slides[currentSlide];
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % slides.length);
+    }, 9000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <section className="relative py-28 px-2 md:px-10 md:py-2 lg:py-12 xl:py-24 bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50 overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,219,226,0.3)_0%,_transparent_50%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(16,185,129,0.3)_0%,_transparent_50%)]"></div>
+    <section className="relative pt-32 md:pt-[150px] lg:pt-[180px] pb-10 md:pb-12 overflow-hidden">
+      <div className="absolute inset-0">
+        {slides.map((s, i) => (
+          <div
+            key={s.bg}
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
+              i === index ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{ backgroundImage: `url(${s.bg})` }}
+            aria-hidden={i !== index}
+          />
+        ))}
       </div>
 
-      <div className="container mx-auto z-50 relative">
-        <div className="flex flex-col md:flex-row items-center justify-between min-h-[600px]">
-          {/* Content Section */}
-          <div className="md:w-1/2 mb-10 md:mb-0 md:pr-12 text-center md:text-start">
-            <div className="space-y-6">
-              <h1
-                key={`title-${currentSlide}`}
-                className="text-xl md:text-3xl xl:text-4xl font-bold text-teal-800 mb-6 leading-tight animate-fade-in"
-              >
-                {currentSlideData.title}
-              </h1>
+      <div className="absolute inset-0 bg-black/45" />
 
-              <p
-                key={`desc-${currentSlide}`}
-                className="text-gray-700 mb-8 text-lg animate-fade-in"
-                style={{ animationDelay: '0.2s' }}
-              >
-                {currentSlideData.description}
-              </p>
+      <div className="relative mx-auto max-w-6xl px-2 md:px-6 lg:px-8">
+        <h1
+          key={index}
+          className="text-white font-bold leading-tight tracking-normal text-3xl sm:text-4xl md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center md:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
+        >
+          {slides[index].line1}
+          <br />
+          <div className="ml-[8px]">{slides[index].line2}</div>
+        </h1>
 
-              <div
-                key={`cta-${currentSlide}`}
-                className="animate-fade-in"
-                style={{ animationDelay: '0.4s' }}
-              >
-                <Link to="/register">
-                  {' '}
-                  <div className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white lg: px-4 xl:px-8 py-2 xl:py-3 rounded-md font-medium text-base xl:text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 group">
-                    {currentSlideData.ctaText}
-                    <FaArrowRight className="ml-2 lg:h-5 lg:w-5 transition-transform group-hover:translate-x-1" />
+        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
+          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
+              {features.map((f, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 sm:py-4"
+                >
+                  <div className="text-[#20B08E] text-xl sm:text-2xl hover:translate-x-1">
+                    {f.icon}
                   </div>
-                </Link>
-              </div>
-            </div>
-
-            {/* Navigation Dots */}
-            <div className="flex space-x-3 mt-12 md:mt-2 lg:mt-12 justify-center md:justify-start md:pl-2">
-              {slides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentSlide ? 'bg-teal-600 w-8' : 'bg-teal-300 hover:bg-teal-400'
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
+                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
+                    {f.label}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
+        </div>
 
-          {/* Image Section */}
-          <div className="md:w-1/2 relative">
-            <div className="relative group">
-              {/* Shadow Effect */}
-              <div className="absolute inset-0 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-2xl transform translate-x-6 translate-y-6 opacity-20 transition-transform"></div>
-
-              {/* Main Image Container */}
-              <div className="relative z-10 overflow-hidden rounded-2xl shadow-2xl">
-                <img
-                  key={`image-${currentSlide}`}
-                  src={currentSlideData.imageUrl}
-                  alt="WorkLeisure Space"
-                  className="w-full h-[210px] md:h-[350px] lg:h-[400px] xl:h-[500px] object-cover transition-all duration-700 ease-in-out hover:scale-105"
-                />
-
-                {/* Image Overlay */}
-                {/* <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div> */}
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
+          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div className="flex items-center md:gap-4 gap-6">
+              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <MdLaptopChromebook />
               </div>
-
-              {/* Navigation Arrows */}
-              {/* <button
-                onClick={prevSlide}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 hover:bg-white text-teal-600 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 group/arrow"
-                aria-label="Previous slide"
-              >
-                <FaChevronLeft className="h-6 w-6 transition-transform group-hover/arrow:-translate-x-0.5" />
-              </button>
-              
-              <button
-                onClick={nextSlide}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 hover:bg-white text-teal-600 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 group/arrow"
-                aria-label="Next slide"
-              >
-                <FaChevronRight className="h-6 w-6 transition-transform group-hover/arrow:translate-x-0.5" />
-              </button> */}
+              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                Are you a
+                <br />
+                Working Professional ?
+              </p>
             </div>
+            <p className="text-xs md:text-[15px] mt-3 md:mt-4">
+              Freelancer, Remote Workers, Entrepreneur
+            </p>
+          </div>
 
-            {/* Slide Counter */}
-            {/* <div className="absolute top-4 right-4 z-20 bg-black/50 text-white px-3 py-1 rounded-full text-sm font-medium">
-              {currentSlide + 1} / {slides.length}
-            </div> */}
+          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div className="flex items-center md:gap-4 gap-6">
+              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <FaHotel />
+              </div>
+              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                Are you an
+                <br />
+                Entity ?
+              </p>
+            </div>
+            <p className="text-xs md:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
+          </div>
+
+          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div className="flex items-center md:gap-4 gap-6">
+              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <RxRocket />
+              </div>
+              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                Are You a
+                <br />
+                Startup ?
+              </p>
+            </div>
+            <p className="text-xs md:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
+              Organizations &amp; Corporates
+            </p>
           </div>
         </div>
-      </div>
 
-      {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-1 bg-teal-200">
-        <div
-          className="h-full bg-teal-600 transition-all duration-300 ease-out"
-          style={{
-            width: `${((currentSlide + 1) / slides.length) * 100}%`,
-          }}
-        ></div>
+        <div className="mt-7 md:mt-8 flex justify-center items-center">
+          <Link to="#more" className="group">
+            <span className="inline-flex gap-3 rounded-[20px] bg-[#20B08EE5] hover:bg-[#20B08E] text-white px-6 md:px-7 py-2.5 md:py-2 lg:py-[10px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
+              Know More
+              <span className="grid place-items-center rounded-full bg-white text-[#20B08E] w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
+                <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
+              </span>
+            </span>
+          </Link>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

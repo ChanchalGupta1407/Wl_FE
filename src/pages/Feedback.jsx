@@ -47,8 +47,6 @@ const Feedback = () => {
     return apiData.data.map((item, index) => {
       const user = item.userId || {};
       const userName = user.name || item.userName || 'Guest User';
-      // const venue = item.entityId || {};
-      // const venueName = venue.name || item.venueName || 'N/A';
       const ratings = item.ratings || {};
       const avgRating =
         (ratings.workspaceExperience || 0) +
@@ -69,7 +67,6 @@ const Feedback = () => {
         time: item.createdAt
           ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : '00:00',
-          // venue: venueName,
         category: average >= 4 ? 'positive' : average >= 2.5 ? 'neutral' : 'negative',
         response: item.replies?.[0]?.message || '',
         status: item.replies?.length > 0 ? 'responded' : 'pending',
@@ -310,10 +307,6 @@ const Feedback = () => {
                             </div>
 
                             <div className="space-y-3">
-                            {/* <div>
-                                <h5 className="text-sm font-medium text-gray-500">Venue</h5>
-                                <p className="text-gray-900">{selectedFeedback.venue}</p>
-                              </div> */}
                               <div>
                                 <h5 className="text-sm font-medium text-gray-500">Date & Time</h5>
                                 <p className="text-gray-900">

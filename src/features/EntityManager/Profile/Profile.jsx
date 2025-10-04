@@ -37,16 +37,13 @@ const Profile = () => {
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
 
   const resId = authUser?.entity_id;
-  const { 
-    data: fetchedResData, 
-    isLoading, 
-    isError: isEntityDetailsError, 
-    error: entityDetailsError, 
-    refetch 
-  } = useGetEntityDetailsQuery(
-    { id: resId },
-    { skip: !resId }
-  );
+  const {
+    data: fetchedResData,
+    isLoading,
+    isError: isEntityDetailsError,
+    error: entityDetailsError,
+    refetch,
+  } = useGetEntityDetailsQuery({ id: resId }, { skip: !resId });
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
@@ -55,29 +52,31 @@ const Profile = () => {
       if (isEntityDetailsError) console.error('Error fetching entity details:', entityDetailsError);
       return;
     }
-  
+
     if (!fetchedResData) return;
-  
+
     const responseData = fetchedResData.data || fetchedResData;
     const data = responseData?.data || responseData || {};
-  
+
     // Merge weekly availability with defaults
     setWeeklyAvailability({
       ...defaultWeeklyAvailability,
       ...(responseData.weeklyAvailability || {}),
     });
-  
+
     // Normalize keyHighlights
-    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(h => ({
-      _id: h?._id || '',
-      id: h?._id || '',
-      name: h?.name || h?.label || '',
-      label: h?.label || h?.name || '',
-      icon: h?.icon || '',
-      color: h?.color || '',
-      isCustom: Boolean(h?.isCustom),
-    }));
-  
+    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
+      (h) => ({
+        _id: h?._id || '',
+        id: h?._id || '',
+        name: h?.name || h?.label || '',
+        label: h?.label || h?.name || '',
+        icon: h?.icon || '',
+        color: h?.color || '',
+        isCustom: Boolean(h?.isCustom),
+      }),
+    );
+
     // Set entity data with defaults and unified highlights
     setEntityData({
       ...data,
@@ -88,7 +87,7 @@ const Profile = () => {
       images: Array.isArray(data?.images) ? data.images : [],
       keyHighlights: unifiedHighlights,
     });
-  
+
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
 
@@ -215,34 +214,34 @@ const Profile = () => {
       const updatePayload = {
         entityID: resId,
         body: {
-          keyHighlights: newHighlights.map(hl => ({
+          keyHighlights: newHighlights.map((hl) => ({
             _id: hl._id,
             name: hl.name || hl.label,
             label: hl.label || hl.name,
             icon: hl.icon || 'Star',
             color: hl.color || '#000000',
-            isCustom: Boolean(hl.isCustom)
-          }))
-        }
+            isCustom: Boolean(hl.isCustom),
+          })),
+        },
       };
-  
+
       // Update local state immediately for better UX
-      setEntityData(prev => ({
+      setEntityData((prev) => ({
         ...prev,
-        keyHighlights: updatePayload.body.keyHighlights
+        keyHighlights: updatePayload.body.keyHighlights,
       }));
-  
+
       // Send to backend
       const response = await updateEntityDetails(updatePayload).unwrap();
-      
+
       // If the backend returns the updated highlights, use them
       if (response?.data?.keyHighlights) {
-        setEntityData(prev => ({
+        setEntityData((prev) => ({
           ...prev,
-          keyHighlights: response.data.keyHighlights
+          keyHighlights: response.data.keyHighlights,
         }));
       }
-      
+
       toastService.success('Highlights updated successfully');
       return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
     } catch (error) {
@@ -439,12 +438,12 @@ const Profile = () => {
 
               {/* Key Highlights Section */}
               <div className="mt-6">
-  <KeyHighlights 
-    entityId={resId}
-    keyHighlights={entityData.keyHighlights || []}
-    onUpdate={handleUpdateKeyHighlight}
-  />
-</div>
+                <KeyHighlights
+                  entityId={resId}
+                  keyHighlights={entityData.keyHighlights || []}
+                  onUpdate={handleUpdateKeyHighlight}
+                />
+              </div>
 
               {/* Weekly Availability Section */}
               <div className="mt-6">

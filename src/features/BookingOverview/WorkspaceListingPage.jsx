@@ -5,14 +5,17 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Card, CardContent, CardFooter } from './ui/card';
 import { Checkbox } from './ui/checkbox';
-import { amenityIcons, workspaces } from '../../../public/dummydata';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
+import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filteredWorkspaces, setFilteredWorkspaces] = useState(workspaces);
+  const [filteredWorkspaces, setFilteredWorkspaces] = useState([]);
+  const [page, setPage] = useState(1);
+  const [itemPerPage] = useState(10);
+
   const [filters, setFilters] = useState({
     spaceType: '',
     openNow: false,
@@ -20,38 +23,85 @@ const WorkspaceListingPage = () => {
     priceRange: '',
   });
 
+  // ✅ Fetch data from API
+  const [getAllEntities, {
+    data: entitiesData,
+    isLoading,
+    isError,
+  }] = useGetAllEntityDataMutation();
+
+  // Fetch data on component mount and when filters change
   useEffect(() => {
-    let filtered = workspaces.filter((workspace) => {
+    const fetchData = async () => {
+      try {
+        await getAllEntities({
+          page,
+          limit: itemPerPage,
+          search: searchTerm,
+        });
+      } catch (error) {
+        console.error('Error fetching entities:', error);
+      }
+    };
+
+    fetchData();
+  }, [page, itemPerPage, searchTerm]);
+
+  // ✅ Update local state when API data changes
+  useEffect(() => {
+    if (entitiesData?.data) {
+      setFilteredWorkspaces(entitiesData.data);
+    }
+  }, [entitiesData]);
+
+  // Refetch function to be used elsewhere if needed
+  const refetch = async () => {
+    try {
+      await getAllEntities({
+        page,
+        limit: itemPerPage,
+        search: searchTerm,
+      });
+    } catch (error) {
+      console.error('Error refetching data:', error);
+    }
+  };
+
+  // ✅ Apply filters client-side
+  useEffect(() => {
+    if (!entitiesData?.data) return;
+
+    let filtered = entitiesData.data.filter((workspace) => {
       const matchesSearch =
-        workspace.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        workspace.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        workspace.type.toLowerCase().includes(searchTerm.toLowerCase());
+        workspace.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        workspace.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        workspace.type?.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = !filters.spaceType || workspace.type === filters.spaceType;
-
       const matchesOpenNow = !filters.openNow || workspace.isOpenNow;
 
       const matchesAmenities =
         filters.amenities.length === 0 ||
-        filters.amenities.every((amenity) => workspace.amenities.includes(amenity));
+        filters.amenities.every((amenity) => workspace.amenities?.includes(amenity));
 
-      const matchesPrice = !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
+      const matchesPrice =
+        !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
 
       return matchesSearch && matchesType && matchesOpenNow && matchesAmenities && matchesPrice;
     });
 
     setFilteredWorkspaces(filtered);
-  }, [searchTerm, filters]);
+  }, [searchTerm, filters, entitiesData]);
 
   const checkPriceRange = (workspace, range) => {
     const hourlyPrice = workspace.pricePerHour;
     switch (range) {
       case 'under15':
-        return hourlyPrice < 15;
+        return hourlyPrice < 1500;
       case '15to25':
-        return hourlyPrice >= 15 && hourlyPrice <= 25;
+        return hourlyPrice >= 1500 && hourlyPrice <= 2500;
       case 'over25':
-        return hourlyPrice > 25;
+        return hourlyPrice > 2500;
       default:
         return true;
     }
@@ -75,36 +125,56 @@ const WorkspaceListingPage = () => {
     });
   };
 
-  const renderStars = (rating) => {
+  const renderStars = (rating) => (
+    <div className="flex items-center gap-1">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`w-4 h-4 ${star <= rating ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'}`}
+        />
+      ))}
+    </div>
+  );
+
+  // Handle all amenities (if API provides amenities array)
+  const allAmenities = Array.from(
+    new Set(filteredWorkspaces.flatMap((w) => w.amenities || []))
+  );
+
+  if (isLoading)
+    return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
+
+  if (isError)
     return (
-      <div className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={`w-4 h-4 ${star <= rating ? 'star-filled fill-current' : 'star-empty'}`}
-          />
-        ))}
+      <div className="text-center p-4 text-red-500">
+        Error loading workspaces.
+        <button
+          onClick={() => refetch()}
+          className="ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+        >
+          Retry
+        </button>
       </div>
     );
-  };
-
-  const allAmenities = [...new Set(workspaces.flatMap((w) => w.amenities))];
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* 🔍 Search + Filter Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-center mb-6">
-            <h1 className="text-3xl font-bold text-gray-900">Find Your Perfect Workspace</h1>
+          <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
+            Find Your Perfect Workspace
+          </h1>
+
+          <div className="text-end text-sm text-gray-600">
+            {filteredWorkspaces.length} spaces available
           </div>
 
-          <div className="text-base text-end">{filteredWorkspaces.length} spaces available</div>
-
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 pt-4">
+            {/* Search Input */}
             <div className="relative flex-1 min-w-[220px] max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
-                data-testid="search-input"
                 placeholder="Search by name, location, or type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -112,12 +182,13 @@ const WorkspaceListingPage = () => {
               />
             </div>
 
+            {/* Space Type + Open Now + Advanced Filters */}
             <div className="flex items-center gap-3 flex-nowrap mt-3 sm:mt-0">
               <Select
                 value={filters.spaceType}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, spaceType: value }))}
               >
-                <SelectTrigger data-testid="space-type-filter" className="w-48">
+                <SelectTrigger className="w-48">
                   <SelectValue placeholder="Space Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,7 +204,6 @@ const WorkspaceListingPage = () => {
 
               <div className="flex items-center space-x-2">
                 <Checkbox
-                  data-testid="open-now-filter"
                   id="openNow"
                   checked={filters.openNow}
                   onCheckedChange={(checked) =>
@@ -145,28 +215,27 @@ const WorkspaceListingPage = () => {
                 </label>
               </div>
 
+              {/* Advanced Filter Sheet */}
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button
-                    data-testid="advanced-filters-btn"
-                    variant="outline"
-                    className="gap-2 px-6"
-                  >
+                  <Button variant="outline" className="gap-2 px-6">
                     <Filter className="w-4 h-4" />
                     Filters
                     {(filters.amenities.length > 0 || filters.priceRange) && (
-                      <Badge className="bg-teal-primary text-white ml-1">
+                      <Badge className="bg-teal-600 text-white ml-1">
                         {filters.amenities.length + (filters.priceRange ? 1 : 0)}
                       </Badge>
                     )}
                   </Button>
                 </SheetTrigger>
+
                 <SheetContent>
                   <SheetHeader>
                     <SheetTitle>Advanced Filters</SheetTitle>
                   </SheetHeader>
 
                   <div className="mt-6 space-y-6">
+                    {/* Price Filter */}
                     <div>
                       <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
                       <Select
@@ -175,7 +244,7 @@ const WorkspaceListingPage = () => {
                           setFilters((prev) => ({ ...prev, priceRange: value }))
                         }
                       >
-                        <SelectTrigger data-testid="price-range-filter">
+                        <SelectTrigger>
                           <SelectValue placeholder="Select price range" />
                         </SelectTrigger>
                         <SelectContent>
@@ -187,19 +256,18 @@ const WorkspaceListingPage = () => {
                       </Select>
                     </div>
 
+                    {/* Amenities Filter */}
                     <div>
                       <h3 className="font-semibold mb-3">Amenities</h3>
                       <div className="space-y-2 max-h-64 overflow-y-auto">
                         {allAmenities.map((amenity) => (
                           <div key={amenity} className="flex items-center space-x-2">
                             <Checkbox
-                              data-testid={`amenity-${amenity.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                               id={amenity}
                               checked={filters.amenities.includes(amenity)}
                               onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
                             />
                             <label htmlFor={amenity} className="text-sm flex items-center gap-2">
-                              <span>{amenityIcons[amenity] || '•'}</span>
                               {amenity}
                             </label>
                           </div>
@@ -207,12 +275,7 @@ const WorkspaceListingPage = () => {
                       </div>
                     </div>
 
-                    <Button
-                      data-testid="clear-filters-btn"
-                      onClick={clearFilters}
-                      variant="outline"
-                      className="w-full"
-                    >
+                    <Button onClick={clearFilters} variant="outline" className="w-full">
                       Clear All Filters
                     </Button>
                   </div>
@@ -223,6 +286,7 @@ const WorkspaceListingPage = () => {
         </div>
       </div>
 
+      {/* 💻 Workspace Cards */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {filteredWorkspaces.length === 0 ? (
           <div className="text-center py-12">
@@ -230,87 +294,94 @@ const WorkspaceListingPage = () => {
             <p className="text-gray-500">Try adjusting your filters or search terms</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredWorkspaces.map((workspace) => (
-              <Card
-                key={workspace.id}
-                data-testid={`workspace-card-${workspace.id}`}
-                className="hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              >
-                <div className="relative">
-                  <img
-                    src={workspace.images[0]}
-                    alt={workspace.name}
-                    className="w-full h-48 object-cover"
-                  />
-                  {workspace.isOpenNow && (
-                    <Badge className="absolute top-2 right-2 bg-green-500 text-white">
-                      <Clock className="w-3 h-3 mr-1" />
-                      Open Now
-                    </Badge>
-                  )}
-                  <div className="absolute top-2 left-2">
-                    <Badge variant="secondary" className="bg-white/90 text-gray-700">
-                      {workspace.type}
-                    </Badge>
-                  </div>
-                </div>
-
-                <CardContent className="p-6">
-                  <div className="flex justify-between items-start mb-2 mt-4">
-                    <h3 className="font-bold text-lg line-clamp-1 ">{workspace.name}</h3>
-                    <div className="flex items-center gap-1 text-sm">
-                      {renderStars(workspace.rating)}
-                      <span className="text-gray-600 ml-1">({workspace.reviewCount})</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center text-gray-600 mb-3">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{workspace.location}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Users className="w-4 h-4 mr-1" />
-                      <span>
-                        {workspace.availableSeats}/{workspace.totalSeats} available
-                      </span>
-                    </div>
-                    <div className="flex items-center text-lg font-bold text-teal-primary">
-                      <IndianRupee className="w-4 h-4" />
-                      <span>{workspace.pricePerHour}/hr</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1 mb-4">
-                    {workspace.highlights.slice(0, 3).map((highlight, index) => (
-                      <Badge
-                        key={index}
-                        variant="outline"
-                        className="text-xs border-teal-primary/30 text-teal-primary"
-                      >
-                        {highlight}
-                      </Badge>
-                    ))}
-                    {workspace.highlights.length > 3 && (
-                      <Badge variant="outline" className="text-xs text-gray-500">
-                        +{workspace.highlights.length - 3} more
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredWorkspaces.map((workspace) => (
+                <Card
+                  key={workspace._id}
+                  className="hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+                >
+                  <div className="relative">
+                    <img
+                      src={workspace.images?.[0] || '/placeholder.jpg'}
+                      alt={workspace.name}
+                      className="w-full h-48 object-cover"
+                    />
+                    {workspace.isOpenNow && (
+                      <Badge className="absolute top-2 right-2 bg-green-500 text-white">
+                        <Clock className="w-3 h-3 mr-1" />
+                        Open Now
                       </Badge>
                     )}
-                  </div>
-                </CardContent>
-
-                <CardFooter className="p-6 pt-0">
-                  <Link to={`/booking/workspace/${workspace.id}`} className="w-full">
-                    <div className="w-full btn-teal text-center rounded-lg">
-                      <Button>View Details & Book</Button>
+                    <div className="absolute top-2 left-2">
+                      <Badge variant="secondary" className="bg-white/90 text-gray-700">
+                        {workspace.type}
+                      </Badge>
                     </div>
-                  </Link>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+                  </div>
+
+                  <CardContent className="p-6">
+                    <div className="flex justify-between items-start mb-2 mt-4">
+                      <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
+                      <div className="flex items-center gap-1 text-sm">
+                        {renderStars(workspace.rating || 0)}
+                        <span className="text-gray-600 ml-1">
+                          ({workspace.reviewCount || 0})
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center text-gray-600 mb-3">
+                      <MapPin className="w-4 h-4 mr-1" />
+                      <span className="text-sm">{workspace.location}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center text-sm text-gray-600">
+                        <Users className="w-4 h-4 mr-1" />
+                        <span>
+                          {workspace.availableSeats}/{workspace.totalSeats} available
+                        </span>
+                      </div>
+                      <div className="flex items-center text-lg font-bold text-teal-600">
+                        <IndianRupee className="w-4 h-4" />
+                        <span>{workspace.pricePerHour}/hr</span>
+                      </div>
+                    </div>
+                  </CardContent>
+
+                  <CardFooter className="p-6 pt-0">
+                    <Link to={`/booking/workspace/${workspace._id}`} className="w-full">
+                      <Button className="w-full">View Details & Book</Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+
+            {/* ✅ Pagination Section (outside .map) */}
+            {entitiesData?.pagination && (
+              <div className="flex justify-between items-center mt-6">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {Math.ceil(entitiesData.pagination.total / itemPerPage)}
+                </span>
+                <button
+                  onClick={() => setPage((p) => p + 1)}
+                  disabled={page * itemPerPage >= entitiesData.pagination.total}
+                  className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

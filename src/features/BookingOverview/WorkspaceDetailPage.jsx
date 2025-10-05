@@ -1,46 +1,81 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
-import { amenityIcons, reviews, workspaces } from '../../../public/dummydata';
 import { Badge } from './ui/badge';
+import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
+import { toast } from 'react-toastify';
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
-  const [workspace, setWorkspace] = useState(null);
-  const [workspaceReviews, setWorkspaceReviews] = useState([]);
+  const navigate = useNavigate();
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  
+  // Fetch workspace data using the API
+  const { 
+    data: response, 
+    isLoading, 
+    isError, 
+    error 
+  } = useGetEntityDataByIdQuery(id);
+
+  const workspace = response?.data;
+  const workspaceReviews = workspace?.mockReview?.reviews || [];
 
   useEffect(() => {
-    const foundWorkspace = workspaces.find((w) => w.id === id);
-    setWorkspace(foundWorkspace);
-    setWorkspaceReviews(reviews[id] || []);
-  }, [id]);
+    if (isError) {
+      console.error('Error fetching workspace:', error);
+      toast.error('Failed to load workspace details');
+    }
+  }, [isError, error]);
 
-  if (!workspace) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+      </div>
+    );
+  }
+
+  if (isError || !workspace) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-xl text-gray-600">Workspace not found</div>
-          <Link to="/">
-            <Button className="mt-4 btn-teal">Back to Listings</Button>
-          </Link>
+          <div className="text-xl text-gray-600">
+            {error?.data?.message || 'Failed to load workspace details'}
+          </div>
+          <div className="mt-4 space-x-3">
+            <Button 
+              onClick={() => window.location.reload()} 
+              className="btn-teal"
+            >
+              Try Again
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => navigate('/')} 
+              className="ml-2"
+            >
+              Back to Home
+            </Button>
+          </div>
         </div>
       </div>
     );
   }
 
   const renderStars = (rating) => {
+    const ratingValue = typeof rating === 'number' ? rating : 0;
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${star <= rating ? 'star-filled fill-current' : 'star-empty'}`}
+            className={`w-4 h-4 ${star <= ratingValue ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
           />
         ))}
       </div>
@@ -48,37 +83,54 @@ const WorkspaceDetailPage = () => {
   };
 
   const formatHours = (hours) => {
+    if (!hours) return 'N/A';
+    // Assuming hours is in format 'HH:MM - HH:MM' or similar
+    return hours;
     return hours === '24 hours' ? '24/7' : hours;
   };
+
+  // Safely access properties with fallbacks
+  const workspaceType = workspace.type || 'Workspace';
+  const workspaceName = workspace.name || 'Unnamed Workspace';
+  const workspaceAddress = workspace.address || 'Address not available';
+  const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
+  const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
+  const workspaceSpacetypes = Array.isArray(workspace.spacetypes) ? workspace.spacetypes : [];
+  const openingTime = workspace.opening_time || '9:00 AM';
+  const closingTime = workspace.closing_time || '6:00 PM';
+  const isOpenNow = workspace.isOpenNow || false;
+  const rating = workspace.mockReview?.rating || 0;
+  const totalReviews = workspace.mockReview?.totalReviews || 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <Link
-            to="/"
-            className="inline-flex items-center text-teal-primary hover:text-teal-secondary mb-4"
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)}
+            className="pl-0 hover:bg-transparent"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Workspaces
-          </Link>
+          </Button>
 
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mt-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Badge className="bg-gray-300 text-black px-6 py-1">{workspace.type}</Badge>
-                {workspace.isOpenNow && (
+                <Badge className="bg-gray-300 text-black px-6 py-1">{workspaceType}</Badge>
+                {isOpenNow && (
                   <Badge className="bg-green-500 text-white px-4 py-1">
                     <Clock className="w-3 h-3 mr-1" />
                     Open Now
                   </Badge>
                 )}
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{workspace.name}</h1>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{workspaceName}</h1>
               <div className="flex items-center gap-4 text-gray-600">
                 <div className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4" />
-                  <span>{workspace.address}</span>
+                  <MapPin className="w-4 h-4 flex-shrink-0" />
+                  <span className="truncate">{workspaceAddress}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   {renderStars(workspace.rating)}
@@ -161,20 +213,26 @@ const WorkspaceDetailPage = () => {
                     <CardTitle>About This Space</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-700 mb-4 px-6">{workspace.description}</p>
+                    <p className="text-gray-700 mb-4 px-6">
+                      {workspace.description || 'No description available for this workspace.'}
+                    </p>
 
                     <div className="space-y-3">
                       <h4 className="font-semibold text-gray-900 px-6">Key Highlights</h4>
                       <div className="flex flex-wrap gap-2 px-6">
-                        {workspace.highlights.map((highlight, index) => (
-                          <Badge
-                            key={index}
-                            variant="outline"
-                            className="border-teal-primary/30 text-teal-primary"
-                          >
-                            {highlight}
-                          </Badge>
-                        ))}
+                        {workspace.keyHighlights?.length > 0 ? (
+                          workspace.keyHighlights.map((highlight, index) => (
+                            <Badge
+                              key={index}
+                              variant="outline"
+                              className="border-teal-primary/30 text-teal-primary"
+                            >
+                              {highlight.name || highlight.title || `Highlight ${index + 1}`}
+                            </Badge>
+                          ))
+                        ) : (
+                          <p className="text-gray-500">No highlights available</p>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -188,15 +246,32 @@ const WorkspaceDetailPage = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-6">
-                      {workspace.amenities.map((amenity, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
-                        >
-                          <span className="text-2xl">{amenityIcons[amenity] || '•'}</span>
-                          <span className="font-medium">{amenity}</span>
+                      {workspaceAmenities.length > 0 ? (
+                        workspaceAmenities.map((amenity, index) => {
+                          const amenityName = amenity.title || amenity.name || `Amenity ${index + 1}`;
+                          return (
+                            <div
+                              key={index}
+                              className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
+                            >
+                              {amenity.logo ? (
+                                <img 
+                                  src={amenity.logo} 
+                                  alt={amenityName}
+                                  className="w-6 h-6 object-contain"
+                                />
+                              ) : (
+                                <span className="text-2xl">•</span>
+                              )}
+                              <span className="font-medium">{amenityName}</span>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div className="col-span-2">
+                          <p className="text-gray-500 text-center py-4">No amenities listed for this workspace.</p>
                         </div>
-                      ))}
+                      )}
                     </div>
                   </CardContent>
                 </Card>

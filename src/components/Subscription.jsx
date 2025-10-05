@@ -550,7 +550,8 @@ export default function Subscription({ userType }) {
           ))}
         </div>
       )}
-      }{/* Upgrade Modal */}
+
+      {/* Upgrade Modal */}
       {showUpgradeModal && selectedPlan && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-slideUp">

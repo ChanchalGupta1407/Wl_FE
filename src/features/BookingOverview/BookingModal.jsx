@@ -1,6 +1,6 @@
 import { Cancel } from '@mui/icons-material';
 import React, { useEffect, useRef, useState } from 'react';
-
+import { useCreateBookingMutation } from '../../store/services/bookingApi';
 const InputCard = React.memo(function InputCard({ label, children }) {
   return (
     <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
@@ -22,8 +22,8 @@ const BookingPopup = ({ onClose, workspace }) => {
     paymentMethod: '',
   });
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
-
   const scrollRef = useRef(null);
+  const [createBooking, { isLoading, isSuccess, isError, error }] = useCreateBookingMutation();
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -46,7 +46,28 @@ const BookingPopup = ({ onClose, workspace }) => {
     }
   };
 
-  const nextStep = () => (step === 2 ? setBookingConfirmed(true) : setStep(step + 1));
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        workspaceId: workspace?._id,
+        ...formData,
+      };
+      await createBooking(payload).unwrap();
+      setBookingConfirmed(true);
+    } catch (err) {
+      console.error('Booking creation failed:', err);
+      alert('Failed to create booking. Please try again.');
+    }
+  };
+
+  const nextStep = () => {
+    if (step === 2) {
+      handleSubmit();
+    } else {
+      setStep(step + 1);
+    }
+  };
+
   const prevStep = () => setStep((s) => Math.max(1, s - 1));
 
   const handleClose = () => {
@@ -58,7 +79,7 @@ const BookingPopup = ({ onClose, workspace }) => {
   return (
     <div className="fixed inset-0 z-50 bg-white/50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl border-2 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col relative">
-        <button onClick={handleClose} className="absolute top-2 right-2 text-emerald-600   text-xl">
+        <button onClick={handleClose} className="absolute top-2 right-2 text-emerald-600 text-xl">
           <Cancel />
         </button>
 
@@ -69,7 +90,6 @@ const BookingPopup = ({ onClose, workspace }) => {
           {!bookingConfirmed ? (
             <>
               <h2 className="text-2xl font-bold text-center">Step {step} of 2</h2>
-
               <h2 className="text-2xl font-bold text-center text-emerald-600 hover:underline">
                 {workspace?.name || 'Booking'}
               </h2>
@@ -145,9 +165,10 @@ const BookingPopup = ({ onClose, workspace }) => {
                   <div className="flex justify-center">
                     <button
                       onClick={nextStep}
-                      className="bg-emerald-600 text-white font-semibold py-1.5 rounded-xl w-[50%] hover:bg-emerald-400 transition"
+                      disabled={isLoading}
+                      className="bg-emerald-600 text-white font-semibold py-1.5 rounded-xl w-[50%] hover:bg-emerald-400 transition disabled:opacity-60"
                     >
-                      Next
+                      {isLoading ? 'Processing...' : 'Next'}
                     </button>
                   </div>
                 </div>
@@ -202,9 +223,10 @@ const BookingPopup = ({ onClose, workspace }) => {
                     </button>
                     <button
                       onClick={nextStep}
-                      className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition"
+                      disabled={isLoading}
+                      className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
                     >
-                      Confirm Booking
+                      {isLoading ? 'Confirming...' : 'Confirm Booking'}
                     </button>
                   </div>
                 </div>
@@ -215,12 +237,18 @@ const BookingPopup = ({ onClose, workspace }) => {
               <h2 className="text-2xl font-bold">Booking Confirmed!</h2>
               <p>Your booking has been successfully confirmed.</p>
               <button
-                onClick={() => setBookingConfirmed(false)}
+                onClick={handleClose}
                 className="bg-emerald-600 text-white py-1.5 px-6 rounded-xl hover:bg-emerald-400 transition"
               >
                 Close
               </button>
             </div>
+          )}
+
+          {isError && (
+            <p className="text-red-600 text-center font-medium mt-2">
+              {error?.data?.message || 'Something went wrong'}
+            </p>
           )}
         </div>
       </div>

@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
-import {
-  CircularProgress,
-  Alert,
-} from '@mui/material';
+import { CircularProgress, Alert } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSyncAlt } from '@fortawesome/free-solid-svg-icons';
 import { getFontAwesomeIcon } from '../../../utils/icons';
@@ -116,7 +113,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       {error && <Alert severity="error">Error: {error.message}</Alert>}
       <div>
-        <label htmlFor="planId" className="block text-sm font-medium text-gray-700">Plan ID</label>
+        <label htmlFor="planId" className="block text-sm font-medium text-gray-700">
+          Plan ID
+        </label>
         <div className="flex items-center mt-1">
           <input
             type="text"
@@ -130,7 +129,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           />
           <button
             type="button"
-            onClick={() => setFormData(prev => ({ ...prev, planId: generateNewPlanId() }))}
+            onClick={() => setFormData((prev) => ({ ...prev, planId: generateNewPlanId() }))}
             className="px-3 py-2 border border-l-0 border-gray-300 rounded-r-md shadow-sm text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
             disabled={!!plan} // Disable button if editing an existing plan
           >
@@ -139,7 +138,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </div>
       </div>
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+        <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+          Name
+        </label>
         <input
           type="text"
           id="name"
@@ -151,7 +152,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         />
       </div>
       <div>
-        <label htmlFor="userType" className="block text-sm font-medium text-gray-700">User Type</label>
+        <label htmlFor="userType" className="block text-sm font-medium text-gray-700">
+          User Type
+        </label>
         <select
           id="userType"
           name="userType"
@@ -167,7 +170,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </select>
       </div>
       <div>
-        <label htmlFor="minPrice" className="block text-sm font-medium text-gray-700">Min Price</label>
+        <label htmlFor="minPrice" className="block text-sm font-medium text-gray-700">
+          Min Price
+        </label>
         <input
           type="number"
           id="minPrice"
@@ -179,7 +184,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         />
       </div>
       <div>
-        <label htmlFor="maxPrice" className="block text-sm font-medium text-gray-700">Max Price</label>
+        <label htmlFor="maxPrice" className="block text-sm font-medium text-gray-700">
+          Max Price
+        </label>
         <input
           type="number"
           id="maxPrice"
@@ -191,7 +198,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         />
       </div>
       <div>
-        <label htmlFor="period" className="block text-sm font-medium text-gray-700">Period</label>
+        <label htmlFor="period" className="block text-sm font-medium text-gray-700">
+          Period
+        </label>
         <select
           id="period"
           name="period"
@@ -207,7 +216,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </select>
       </div>
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
+        <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+          Description
+        </label>
         <textarea
           id="description"
           name="description"
@@ -254,10 +265,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isRecommended" className="ml-2 block text-sm text-gray-900">Is Recommended</label>
+        <label htmlFor="isRecommended" className="ml-2 block text-sm text-gray-900">
+          Is Recommended
+        </label>
       </div>
       <div>
-        <label htmlFor="displayColor" className="block text-sm font-medium text-gray-700">Display Color</label>
+        <label htmlFor="displayColor" className="block text-sm font-medium text-gray-700">
+          Display Color
+        </label>
         <div className="flex items-center mt-1">
           <input
             type="color"
@@ -282,7 +297,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">Is Active</label>
+        <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">
+          Is Active
+        </label>
       </div>
       <div className="mt-6 flex justify-end space-x-3">
         <button
@@ -297,7 +314,13 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
           disabled={isLoading}
         >
-          {isLoading ? <CircularProgress size={20} color="inherit" /> : plan ? 'Update Plan' : 'Create Plan'}
+          {isLoading ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : plan ? (
+            'Update Plan'
+          ) : (
+            'Create Plan'
+          )}
         </button>
       </div>
     </form>

@@ -20,10 +20,10 @@ const currentUserSlice = createSlice({
         contactError: '',
         contact_no: '',
       };
-      state.role = ''; 
+      state.role = '';
     },
     addRole: (state, action) => {
-      state.role = action.payload; 
+      state.role = action.payload;
     },
     removeRole: (state) => {
       state.role = '';

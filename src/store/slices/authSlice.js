@@ -41,7 +41,7 @@ const authSlice = createSlice({
     },
     registerRejected: (state, action) => {
       state.loading = false;
-      state.error = action.payload?.message || action.payload || "Registration failed";
+      state.error = action.payload?.message || action.payload || 'Registration failed';
     },
 
     logoutPending: (state) => {
@@ -57,7 +57,7 @@ const authSlice = createSlice({
     },
     logoutRejected: (state, action) => {
       state.loading = false;
-      state.error = action.payload?.message || action.payload || "Logout failed";
+      state.error = action.payload?.message || action.payload || 'Logout failed';
     },
 
     logout: (state) => {

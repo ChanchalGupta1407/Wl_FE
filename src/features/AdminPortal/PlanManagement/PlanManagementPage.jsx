@@ -69,7 +69,15 @@ const PlanManagementPage = () => {
     { key: 'planId', label: 'Plan ID' },
     { key: 'name', label: 'Name' },
     { key: 'userType', label: 'User Type' },
-    { key: 'name', label: 'Price Range', render: (value, row) => <span style={{ color: 'green' }}>₹{row.minPrice} - ₹{row.maxPrice}</span> },
+    {
+      key: 'name',
+      label: 'Price Range',
+      render: (value, row) => (
+        <span style={{ color: 'green' }}>
+          ₹{row.minPrice} - ₹{row.maxPrice}
+        </span>
+      ),
+    },
     { key: 'period', label: 'Period' },
     { key: 'description', label: 'Description' },
     {

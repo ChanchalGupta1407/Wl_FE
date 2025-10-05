@@ -484,7 +484,7 @@ export default function Subscription({ userType }) {
             </div>
           ))}
         </div>
-      )}}
+      )}
 
       {/* Upgrade Modal */}
       {showUpgradeModal && selectedPlan && (

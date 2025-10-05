@@ -269,7 +269,6 @@ const WorkspaceListingPage = () => {
                               onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
                             />
                             <label htmlFor={amenity} className="text-sm flex items-center gap-2">
-                              <span>{amenityIcons[amenity] || '•'}</span>
                               {amenity}
                             </label>
                           </div>

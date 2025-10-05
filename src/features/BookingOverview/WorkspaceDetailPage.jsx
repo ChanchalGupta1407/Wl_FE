@@ -5,7 +5,6 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
-import { amenityIcons } from '../../../public/dummydata';
 import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
@@ -24,7 +23,7 @@ const WorkspaceDetailPage = () => {
     error 
   } = useGetEntityDataByIdQuery(id);
 
-  const workspace = response?.data; // API returns { data: { ...workspaceData } }
+  const workspace = response?.data;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
 
   useEffect(() => {

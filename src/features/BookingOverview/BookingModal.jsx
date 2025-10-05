@@ -1,7 +1,6 @@
 import { Cancel } from '@mui/icons-material';
 import React, { useEffect, useRef, useState } from 'react';
-import { useCreateBookingMutation } from '../../store/services/bookingApi'; // adjust import path if needed
-
+import { useCreateBookingMutation } from '../../store/services/bookingApi';
 const InputCard = React.memo(function InputCard({ label, children }) {
   return (
     <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
@@ -24,8 +23,6 @@ const BookingPopup = ({ onClose, workspace }) => {
   });
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const scrollRef = useRef(null);
-
-  // ✅ RTK Query mutation hook
   const [createBooking, { isLoading, isSuccess, isError, error }] = useCreateBookingMutation();
 
   useEffect(() => {

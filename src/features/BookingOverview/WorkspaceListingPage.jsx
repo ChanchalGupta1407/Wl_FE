@@ -9,7 +9,6 @@ import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
-import { amenityIcons } from '../../../public/dummydata';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');

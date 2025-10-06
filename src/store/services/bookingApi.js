@@ -56,7 +56,7 @@ export const bookingApi = api.injectEndpoints({
         }),
         createBooking: builder.mutation({
             query: (bookingData) => ({
-                url: '/bookings/create_booking',
+                url: '/create_booking',
                 method: 'POST',
                 body: bookingData,
             }),

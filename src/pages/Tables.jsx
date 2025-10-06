@@ -1,23 +1,11 @@
-import { useEffect } from 'react';
+import React from 'react';
 import { TableDemo } from '../features/EntityManager/Tables/MyTables';
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import Header from '../components/Header';
 
 const Tables = () => {
   return (
-    <div className="w-full h-full min-h-screen bg-gray-100 ">
-      <div>
-        {/* <Header
-          title="Table Management"
-          zIndex={20}
-          className="shadow-xl border-b-1s border-t-2 border-r-2"
-        /> */}
-      </div>
-      <div className="">
-        <div className="">
-          <TableDemo />
-        </div>
+    <div className="w-full min-h-screen bg-gray-100">
+      <div className="p-4">
+        <TableDemo />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import toastService from './toastService';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 
 export const getCurrentDate = () => {
   const date = new Date();
@@ -25,6 +26,11 @@ export const handleLogout = () => {
     return true;
   }
   return false; // Return false if the user clicks "Cancel"
+};
+
+export const getCurrentUser = () => {
+  const { data: user } = useGetCurrentUserDetailsQuery();
+  return user?.data?.user;
 };
 
 export const handleTimeOut = () => {

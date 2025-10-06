@@ -107,8 +107,8 @@ export default function Subscription({ userType }) {
  useEffect(()=>{
      if(getCurrentUser?.user_id){
       setStatusData(useGetSubscriptionStatusQuery())
-setIsLoadingStatus(true);
-setIsLoadingPlans(true);
+      setIsLoadingStatus(true);
+      setIsLoadingPlans(true);
      }
  },[getCurrentUser?.user_id])
 

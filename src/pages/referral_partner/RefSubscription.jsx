@@ -295,7 +295,7 @@ function RefSubscription() {
             <span>→</span>
           </button>
         </div>
-        <Subscription userType="individual" />
+        <Subscription userType="Refferal_partner" />
         {showUpgradeModal && (
           <div className="fixed inset-0 bg-[#121112c9] flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg max-w-xl w-full p-6 relative">

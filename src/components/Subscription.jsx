@@ -22,17 +22,15 @@ import {
   useCreateSubscriptionMutation,
 } from '@services/entityManagerApi';
 
+import { getCurrentUser } from '../utils/helperFunctions';
+
 export default function Subscription({ userType }) {
-  const {
-    data: plansData,
-    isLoading: isLoadingPlans,
-    isError: isErrorPlans,
-  } = useGetSubscriptionPlansQuery(userType);
-  const {
-    data: statusData,
-    isLoading: isLoadingStatus,
-    isError: isErrorStatus,
-  } = useGetSubscriptionStatusQuery();
+
+ // Fetch subscription plans
+ const {
+  data: plansData,
+} = useGetSubscriptionPlansQuery(userType);
+  const [statusData, setStatusData] = useState(null);
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
 
@@ -41,6 +39,9 @@ export default function Subscription({ userType }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [showAllFeatures, setShowAllFeatures] = useState({});
+  const [isLoadingPlans, setIsLoadingPlans] = useState(false);
+  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
+  // const [isErrorPlans, setIsErrorPlans] = useState(false);
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
@@ -79,14 +80,14 @@ export default function Subscription({ userType }) {
   // Get current plan details
   const getCurrentPlan = () => {
     return (
-      plans.find((plan) => plan.planId === currentSubscription.planId) ||
+      plans.find((plan) => plan.planId === currentSubscription?.planId) ||
       plans[1] || { color: 'from-gray-400 to-gray-500', features: [] }
     );
   };
 
   // Check if expiry is near (within 7 days)
   const isExpiryNear = () => {
-    const expiryDate = new Date(currentSubscription.expiryDate);
+    const expiryDate = new Date(currentSubscription?.expiryDate);
     const today = new Date();
     const diffTime = expiryDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -96,20 +97,28 @@ export default function Subscription({ userType }) {
   // Get days until expiry
   const getDaysUntilExpiry = () => {
     if (!currentSubscription?.endDate) return 0;
-    const expiryDate = new Date(currentSubscription.endDate);
+    const expiryDate = new Date(currentSubscription?.endDate);
     const today = new Date();
     const diffTime = expiryDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
 
+ useEffect(()=>{
+     if(getCurrentUser?.user_id){
+      setStatusData(useGetSubscriptionStatusQuery())
+setIsLoadingStatus(true);
+setIsLoadingPlans(true);
+     }
+ },[getCurrentUser?.user_id])
+
   if (isLoadingPlans || isLoadingStatus) {
     return <div>Loading...</div>; // Replace with a proper spinner/skeleton component
   }
 
-  if (isErrorPlans || isErrorStatus) {
-    return <div>Error loading subscription data. Please try again later.</div>;
-  }
+  // if (isErrorPlans || isErrorStatus) {
+  //   return <div>Error loading subscription data. Please try again later.</div>;
+  // }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
@@ -127,7 +136,7 @@ export default function Subscription({ userType }) {
         </p>
       </div>
       {/* Current Subscription Card */}
-      {currentSubscription && currentSubscription.status === 'active' && (
+      {currentSubscription && currentSubscription?.status === 'active' && (
         <div className="max-w-4xl mx-auto mb-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
             Your Current Subscription
@@ -144,7 +153,7 @@ export default function Subscription({ userType }) {
               {/* Active Badge */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <div
-                  style={{ backgroundColor: currentSubscription.plan.displayColor || 'gray' }}
+                  style={{ backgroundColor: currentSubscription?.plan.displayColor || 'gray' }}
                   className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
                 >
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
@@ -156,16 +165,16 @@ export default function Subscription({ userType }) {
                 {/* Plan Details */}
                 <div>
                   <h3 className="text-3xl font-bold text-gray-900 mb-2">
-                    {currentSubscription.plan.name}
+                    {currentSubscription?.plan.name}
                   </h3>
-                  <p className="text-gray-600 mb-4">{currentSubscription.plan.description}</p>
+                  <p className="text-gray-600 mb-4">{currentSubscription?.plan.description}</p>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
                     <span className="text-4xl font-bold text-gray-900">
-                      ₹{currentSubscription.plan.minPrice} - ₹{currentSubscription.plan.maxPrice}
+                      ₹{currentSubscription?.plan.minPrice} - ₹{currentSubscription?.plan.maxPrice}
                     </span>
-                    <span className="text-gray-600">{currentSubscription.plan.period}</span>
+                    <span className="text-gray-600">{currentSubscription?.plan.period}</span>
                   </div>
 
                   {/* Expiry Info */}
@@ -191,7 +200,7 @@ export default function Subscription({ userType }) {
                     >
                       {isExpiryNear()
                         ? `Expires in ${getDaysUntilExpiry()} day${getDaysUntilExpiry() !== 1 ? 's' : ''}`
-                        : `Valid until ${new Date(currentSubscription.endDate).toLocaleDateString()}`}
+                        : `Valid until ${new Date(currentSubscription?.endDate).toLocaleDateString()}`}
                     </p>
                   </div>
                 </div>
@@ -202,7 +211,7 @@ export default function Subscription({ userType }) {
                     {/* Renew Button */}
                     <button
                       onClick={() => {
-                        setSelectedPlan(currentSubscription.plan);
+                        setSelectedPlan(currentSubscription?.plan);
                         setShowUpgradeModal(true);
                       }}
                       className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
@@ -219,7 +228,7 @@ export default function Subscription({ userType }) {
                       {plans
                         .filter((plan) => {
                           const currentIndex = plans.findIndex(
-                            (p) => p._id === currentSubscription.plan._id,
+                            (p) => p._id === currentSubscription?.plan._id,
                           );
                           const planIndex = plans.findIndex((p) => p._id === plan._id);
                           return planIndex > currentIndex;
@@ -242,14 +251,14 @@ export default function Subscription({ userType }) {
                     <div className="mt-6">
                       <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
-                        {(showAllFeatures[currentSubscription.plan.planId]
-                          ? currentSubscription.plan.features
-                          : currentSubscription.plan.features.slice(0, 3)
+                        {(showAllFeatures[currentSubscription?.plan.planId]
+                          ? currentSubscription?.plan.features
+                          : currentSubscription?.plan.features.slice(0, 3)
                         ).map((feature, idx) => (
                           <div key={idx} className="flex items-center gap-2">
                             <div
                               style={{
-                                backgroundColor: currentSubscription.plan.displayColor || 'gray',
+                                backgroundColor: currentSubscription?.plan.displayColor || 'gray',
                               }}
                               className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center`}
                             >
@@ -258,18 +267,18 @@ export default function Subscription({ userType }) {
                             <span className="text-sm text-gray-700 flex-grow">{feature}</span>
                           </div>
                         ))}
-                        {currentSubscription.plan.features.length > 3 && (
+                        {currentSubscription?.plan.features.length > 3 && (
                           <button
                             onClick={() =>
                               setShowAllFeatures((prev) => ({
                                 ...prev,
-                                [currentSubscription.plan.planId]:
-                                  !prev[currentSubscription.plan.planId],
+                                [currentSubscription?.plan.planId]:
+                                  !prev[currentSubscription?.plan.planId],
                               }))
                             }
                             className="text-xs text-blue-500 hover:underline ml-6"
                           >
-                            {showAllFeatures[currentSubscription.plan.planId]
+                            {showAllFeatures[currentSubscription?.plan.planId]
                               ? 'Show less features'
                               : 'Show all features'}
                           </button>

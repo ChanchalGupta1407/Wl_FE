@@ -229,7 +229,7 @@ export const entityManagerApi = api.injectEndpoints({
     getSubscriptionPlans: builder.query({
       query: (userType) => {
         const params = userType ? `?userType=${userType}` : '';
-        return `/subscriptions/plans${params}`;
+        return `/plans${params}`;
       },
       providesTags: ['SubscriptionPlan'],
     }),
@@ -260,30 +260,38 @@ export const entityManagerApi = api.injectEndpoints({
     }),
 
     getTables: builder.query({
-      query: () => 'entity/tables',
+      query: () => 'tables',
+      providesTags: ['Tables'],
     }),
     saveTables: builder.mutation({
       query: (tables) => ({
-        url: 'entity/tables',
+        url: 'tables',
         method: 'POST',
         body: { tables },
       }),
+      invalidatesTags: ['Tables'],
     }),
     editTable: builder.mutation({
       query: ({ id, table_no, occupancy }) => ({
-        url: `entity/table/${id}`,
+        url: `tables/${id}`,
         method: 'PUT',
         body: { table_no, occupancy },
       }),
+      invalidatesTags: ['Tables'],
     }),
     deleteTable: builder.mutation({
       query: (id) => ({
-        url: `entity/table/${id}`,
+        url: `tables/${id}`,
         method: 'DELETE',
       }),
+      invalidatesTags: ['Tables'],
     }),
     getTablesForEntity: builder.query({
-      query: () => '/entity/tables',
+      query: (entityId) => ({
+        url: '/tables',
+        params: { entity_id: entityId }
+      }),
+      providesTags: ['Tables'],
     }),
     getAmenityMasterData: builder.query({
       query: () => 'masterdata?type=Amenity',

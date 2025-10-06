@@ -10,6 +10,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  CircularProgress,
 } from '@material-ui/core';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
 import AddBoxIcon from '@material-ui/icons/AddBox';
@@ -30,21 +31,27 @@ import { useTheme } from '@emotion/react';
 import { FiPlus, FiSave, FiAlertTriangle } from 'react-icons/fi';
 import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
 import { RxCross2 } from 'react-icons/rx';
+import { useSelector } from 'react-redux';
 
 import {
   useGetTablesQuery,
+  useGetTablesForEntityQuery,
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
 } from '@/store/services/entityManagerApi';
+import { getCurrentUser } from '../../../utils/helperFunctions';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
 const theme = createTheme();
-
 export function TableDemo() {
   const theme = useTheme();
-  const { data: tableData, refetch, isLoading } = useGetTablesQuery();
+  const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
+  const entityId = currentUser?.entity_id;
+  const { data: tableData, refetch, isLoading, error } = useGetTablesForEntityQuery(entityId, {
+    skip: !entityId, // Skip the query if entityId is not available
+  });
   const [saveTables] = useSaveTablesMutation();
   const [editTable] = useEditTableMutation();
   const [deleteTable] = useDeleteTableMutation();
@@ -56,11 +63,24 @@ export function TableDemo() {
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [showActions, setShowActions] = useState(false);
   const [editableRowIndex, setEditableRowIndex] = useState(null);
-
   const [editRow, setEditRow] = useState(false);
   const [newTables, setNewTables] = useState([]);
+  const [apiError, setApiError] = useState(null);
 
-  const tableList = tableData && tableData.data.data ? tableData.data.data : [];
+  const tableList = tableData?.data || [];
+
+  // Handle API errors
+  useEffect(() => {
+    if (error) {
+      console.error('Error fetching tables:', error);
+      setApiError('Failed to load tables. Please try again.');
+      if (error.status === 401) {
+        toastService.error('Your session has expired. Please log in again.');
+      }
+    } else {
+      setApiError(null);
+    }
+  }, [error]);
 
   useEffect(() => {
     if (tableList && JSON.stringify(rows) !== JSON.stringify(tableList)) {
@@ -98,6 +118,11 @@ export function TableDemo() {
       return;
     }
 
+    if (!currentUser?.entity_id) {
+      toastService.error('No entity associated with this user. Please contact support.');
+      return;
+    }
+
     setEdit(false);
     setDisable(true);
     setOpen(true);
@@ -129,34 +154,37 @@ export function TableDemo() {
 
     // check within existing Table
     const existingTableNumbers = new Set(tableList.map((row) => String(row.table_no)));
-    const hasDuplicateInTableList = formattedTables.some((table) =>
-      existingTableNumbers.has(String(table.table_no)),
+    const hasDuplicateInTableList = formattedTables.some((table) => 
+      existingTableNumbers.has(String(table.table_no))
     );
 
     if (hasDuplicateInTableList) {
       toastService.error(
-        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.',
+        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.'
       );
-      setNewTables([]);
-      setRows(tableList);
       return;
     }
 
     // If no duplicates, proceed to save
     try {
-      await saveTables(formattedTables).unwrap();
+      console.log('Saving tables:', formattedTables); // Debug log
+      const result = await saveTables(formattedTables).unwrap();
+      console.log('Save tables response:', result); // Debug log
+      
       toastService.success('Tables saved successfully!');
       setNewTables([]);
       refetch();
     } catch (error) {
-      toastService.error('Error saving tables. Please try again.');
-      refetch();
+      console.error('Error saving tables:', error);
+      const errorMessage = error?.data?.message || 'Failed to save tables. Please try again.';
+      toastService.error(errorMessage);
     }
   };
 
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
 
+    // Table number validation
     if (name === 'table_no' && value.length > 1) {
       // Allow partial inputs, only validate when 2-3 characters are entered
       if (value.length > 2) {
@@ -184,31 +212,68 @@ export function TableDemo() {
     }
 
     const updatedRows = rows.map((row, i) =>
-      i === index ? { ...row, [name]: value.toUpperCase() } : row,
+      i === index ? { ...row, [name]: value.toUpperCase() } : row
     );
     setRows(updatedRows);
+    
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>
-        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table,
+        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table
       );
       setNewTables(updatedNewTables);
     }
   };
 
+  const handleDelete = async (index) => {
+    try {
+      const rowToDelete = rows[index];
+      if (rowToDelete._id) {
+        await deleteTable(rowToDelete._id).unwrap();
+        const updatedRows = rows.filter((_, i) => i !== index);
+        setRows(updatedRows);
+        toastService.success('Table deleted successfully');
+      } else {
+        // For newly added rows that haven't been saved yet
+        const updatedRows = rows.filter((_, i) => i !== index);
+        setRows(updatedRows);
+        setNewTables(newTables.filter((_, i) => i !== index - (rows.length - newTables.length)));
+      }
+      setShowConfirm(false);
+    } catch (error) {
+      console.error('Error deleting table:', error);
+      const errorMessage = error?.data?.message || 'Failed to delete table. Please try again.';
+      toastService.error(errorMessage);
+    }
+  };
+
   const handleEditRow = (index) => {
-    setEditRow(() => !editRow);
-    setEditableRowIndex(index);
+    if (rows[index] && rows[index]._id) {
+      setEditRow(() => !editRow);
+      setEditableRowIndex(index);
+    } else {
+      console.error('Invalid row data at index:', index);
+    }
   };
 
   const handleSaveRow = async (index) => {
-    const { _id, table_no, occupancy } = rows[index];
-    const tableNumbersArray = tableList.map((row) => String(row.table_no));
-    const indexToRemove = index;
-    tableNumbersArray.splice(indexToRemove, 1);
-    const existingTableNumbers = new Set(tableNumbersArray);
+    if (!rows[index] || !rows[index]._id) {
+      console.error('Invalid row data at index:', index);
+      toastService.error('Invalid table data. Please refresh and try again.');
+      return;
+    }
 
-    const isDuplicate = existingTableNumbers.has(table_no);
+    const { _id, table_no, occupancy } = rows[index];
+    
+    if (!table_no || !occupancy) {
+      toastService.error('Table number and occupancy are required');
+      return;
+    }
+
+    // Create a copy of table numbers for validation
+    const otherTables = rows.filter((_, i) => i !== index);
+    const existingTableNumbers = new Set(otherTables.map(row => String(row.table_no).trim().toLowerCase()));
+    const isDuplicate = existingTableNumbers.has(String(table_no).trim().toLowerCase());
 
     if (isDuplicate) {
       toastService.error('Please enter a unique table number.');
@@ -233,21 +298,8 @@ export function TableDemo() {
   };
 
   const handleRemoveClick = async () => {
-    const tableToDelete = rows[deleteIndex];
-    setShowConfirm(false);
-    setDeleteIndex(null);
-
-    try {
-      await deleteTable(tableToDelete._id).unwrap();
-      toastService.error('Table deleted');
-      refetch();
-
-      if (rows.length === 1) {
-        setRows([]);
-        setShowActions(false);
-      }
-    } catch (error) {
-      toastService.error('Failed to delete table.');
+    if (deleteIndex !== null) {
+      await handleDelete(deleteIndex);
     }
   };
 

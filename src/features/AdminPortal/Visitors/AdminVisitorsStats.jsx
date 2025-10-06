@@ -41,14 +41,17 @@ function AdminVisitorsStats() {
   });
 
   const {
-    activeUsers,
-    totalVisitors,
+    activeUsers: activeUsersString,
+    totalVisitors: totalVisitorsString,
     byCategoryData = [],
     popularActivityData,
     trendOfActiveUsers,
     mostActiveUsersData,
     realTimeUsersData,
   } = analyticsData?.body || {};
+
+  const activeUsers = parseInt(activeUsersString, 10) || 0;
+  const totalVisitors = parseInt(totalVisitorsString, 10) || 0;
 
   const CountryOptions = [
     { value: 'India', label: 'India' },
@@ -352,8 +355,7 @@ function AdminVisitorsStats() {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Line type="monotone" dataKey="total" stroke="#ff7300" />
-                    <Line type="monotone" dataKey="extra" stroke="#387908" />
+                    <Line type="monotone" dataKey="value" stroke="#ff7300" />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -371,12 +373,11 @@ function AdminVisitorsStats() {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Line type="linear" dataKey="current" stroke="#ff7300" name="Current Period" />
                     <Line
                       type="linear"
-                      dataKey="previous"
-                      stroke="#387908"
-                      name="Previous Period"
+                      dataKey="activeUsers"
+                      stroke="#ff7300"
+                      name="Active Users"
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -414,6 +415,22 @@ function AdminVisitorsStats() {
                 </div>
               </div>
             </div>
+            <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
+              <div className={title}>
+                <GoDotFill style={{ color: '#0AB3DE', width: '30px', height: '25px' }} />
+                ACQUISITION CHANNELS
+              </div>
+              <ResponsiveContainer width="95%" height={180}>
+                <BarChart data={mostActiveUsersData} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" hide />
+                  <YAxis dataKey="source" type="category" />
+                  <Tooltip />
+                  <Bar dataKey="activeUsers" fill="#0AB3DE" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
                 <GoDotFill style={{ color: '#0AB3DE', width: '30px', height: '25px' }} />

@@ -48,9 +48,9 @@ const BookingPopup = ({ onClose, workspace }) => {
   // Set entity_id when workspace is available
   useEffect(() => {
     if (workspace?._id) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        entity_id: workspace._id
+        entity_id: workspace._id,
       }));
     } else {
       console.error('No workspace ID provided to BookingPopup');
@@ -98,14 +98,14 @@ const BookingPopup = ({ onClose, workspace }) => {
         console.error('Failed to load transaction history:', error);
       }
     };
-    
+
     loadTransactionHistory();
   }, []);
 
   const handlePayment = async (bookingResponse) => {
     try {
       const res = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
-      
+
       if (!res) {
         toast.error('Razorpay SDK failed to load. Are you online?');
         return;
@@ -136,7 +136,7 @@ const BookingPopup = ({ onClose, workspace }) => {
               timestamp: new Date().toISOString(),
               workspace: workspace?.name || 'Unknown Workspace',
               bookingType: formData.bookingType,
-              durationType: formData.durationType
+              durationType: formData.durationType,
             };
 
             // Verify payment on your server
@@ -150,19 +150,19 @@ const BookingPopup = ({ onClose, workspace }) => {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_signature: response.razorpay_signature,
                 bookingId,
-                transactionData
+                transactionData,
               }),
             });
 
             const result = await verifyResponse.json();
-            
+
             if (result.success) {
               // Update transaction status to completed
               transactionData.status = 'completed';
-              
+
               // Add to local state
-              setTransactionHistory(prev => [transactionData, ...prev]);
-              
+              setTransactionHistory((prev) => [transactionData, ...prev]);
+
               setBookingConfirmed(true);
               toast.success('Payment successful! Booking confirmed.');
             } else {
@@ -171,11 +171,11 @@ const BookingPopup = ({ onClose, workspace }) => {
           } catch (error) {
             console.error('Payment verification failed:', error);
             toast.error('Payment verification failed. Please contact support.');
-            
+
             // Update transaction status to failed
             if (transactionData) {
               transactionData.status = 'failed';
-              setTransactionHistory(prev => [transactionData, ...prev]);
+              setTransactionHistory((prev) => [transactionData, ...prev]);
             }
           }
         },
@@ -203,24 +203,24 @@ const BookingPopup = ({ onClose, workspace }) => {
   // Helper function to calculate end time based on start time and duration in hours
   const calculateEndTime = (startTime, durationHours) => {
     if (!startTime) return '';
-    
+
     const [hours, minutes] = startTime.split(':').map(Number);
     const date = new Date();
     date.setHours(hours + durationHours, minutes, 0, 0);
-    
+
     // Format back to HH:MM
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   };
 
   const handleSubmit = async () => {
     try {
-        const user = getCurrentUser();
-      
+      const user = getCurrentUser();
+
       // Validate required fields
       if (!formData.entity_id) {
         throw new Error('No workspace information available. Please try again.');
       }
-      
+
       if (!user?._id) {
         throw new Error('User not authenticated. Please log in to make a booking.');
       }
@@ -233,7 +233,8 @@ const BookingPopup = ({ onClose, workspace }) => {
         booking_start_date: formData.booking_start_date,
         booking_end_date: formData.booking_end_date || formData.booking_start_date, // Same as start date if not specified
         booking_start_time: formData.booking_start_time,
-        booking_end_time: formData.booking_end_time || calculateEndTime(formData.booking_start_time, 2), // Default 2 hours duration
+        booking_end_time:
+          formData.booking_end_time || calculateEndTime(formData.booking_start_time, 2), // Default 2 hours duration
         table_no: formData.table_no || '1',
         no_of_guests: formData.no_of_guests || 1,
         booking_purpose: formData.booking_purpose || 'General',
@@ -245,7 +246,7 @@ const BookingPopup = ({ onClose, workspace }) => {
 
       // First create the booking
       const result = await createBooking(bookingData).unwrap();
-      
+
       // If payment is required, proceed with payment
       if (formData.payment_method === 'razorpay') {
         await handlePayment(result);
@@ -436,7 +437,7 @@ const BookingPopup = ({ onClose, workspace }) => {
                       <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
                       <span className="text-gray-600">Amount:</span>
-                      <span>₹{(transactionHistory[0].amount).toFixed(2)}</span>
+                      <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>
@@ -482,13 +483,13 @@ const BookingPopup = ({ onClose, workspace }) => {
                           </div>
                           <div className="text-right">
                             <p className="font-semibold">₹{txn.amount.toFixed(2)}</p>
-                            <span 
+                            <span
                               className={`text-xs px-2 py-1 rounded-full ${
-                                txn.status === 'completed' 
-                                  ? 'bg-green-100 text-green-800' 
+                                txn.status === 'completed'
+                                  ? 'bg-green-100 text-green-800'
                                   : txn.status === 'failed'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-yellow-100 text-yellow-800'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-yellow-100 text-yellow-800'
                               }`}
                             >
                               {txn.status}

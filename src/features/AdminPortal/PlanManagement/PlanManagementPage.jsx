@@ -4,6 +4,7 @@ import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/ma
 import DataTable from '../../../components/DataTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
+import { faPencilAlt } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 
@@ -109,7 +110,7 @@ const PlanManagementPage = () => {
 
   const actions = [
     {
-      icon: <FontAwesomeIcon icon={getFontAwesomeIcon('edit')} />,
+      icon: <FontAwesomeIcon icon={faPencilAlt} />,
       onClick: (row) => handleOpenModal(row),
     },
     {

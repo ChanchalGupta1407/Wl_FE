@@ -4,16 +4,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import SaveAndNextButton from '../../components/SaveAndNextButton';
 import {
   useGetCurrentUserDetailsQuery,
-  useUpdateCurrentUserDetailsMutation,
+  useUpdateUserDetailsMutation,
 } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
 
 const RefProfile = () => {
   const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
   const [userData, setUserData] = useState(userStoreData);
-  const [errorVibrate, setErrorVibrate] = useState(false);
-  const [showAlert, setShowAlert] = useState(false);
-  const [updateCurrentUserDetails] = useUpdateCurrentUserDetailsMutation();
+
+  const [updateUserDetails] = useUpdateUserDetailsMutation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
@@ -112,7 +111,7 @@ const RefProfile = () => {
         contact_no: userStoreData.contact_no,
       };
 
-      const response = await updateCurrentUserDetails(body);
+      const response = await updateUserDetails(body);
       if (response?.error?.status >= 400) {
         console.log('Some error occurred. Response from server: ', JSON.stringify(response));
       } else {

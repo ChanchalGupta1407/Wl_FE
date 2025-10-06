@@ -70,6 +70,7 @@ const ReferralEntityDetail = lazy(
   () => import('./features/AdminPortal/ReferralManage/ReferralEntityDetail.jsx'),
 );
 const AuditDetail = lazy(() => import('./features/AdminPortal/Audit/AuditDetail.jsx'));
+const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New Admin Audit Page
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
@@ -263,7 +264,8 @@ const router = createBrowserRouter([
             path: 'referralManagementDetail',
             element: <ReferralEntityDetail />,
           },
-          { path: 'AuditDetail', element: <AuditDetail /> },
+          { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
+          { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
           { path: 'BookingsOverview', element: <BookingOverview /> },
           { path: 'plans', element: <PlanManagementPage /> },
         ],

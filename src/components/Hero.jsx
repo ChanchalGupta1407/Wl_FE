@@ -50,13 +50,16 @@ const features = [
 
 // Custom hook for smooth scrolling
 export const useSmoothScroll = (targetId) => {
-  return useCallback((e) => {
-    e?.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [targetId]);
+  return useCallback(
+    (e) => {
+      e?.preventDefault();
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [targetId],
+  );
 };
 
 export default function Hero() {
@@ -166,8 +169,8 @@ export default function Hero() {
         </div>
 
         <div className="mt-7 md:mt-8 flex justify-center items-center">
-          <Link 
-            to="#whatWeDo" 
+          <Link
+            to="#whatWeDo"
             className="group"
             onClick={scrollToWhatWeDo}
             aria-label="Scroll to What We Do section"

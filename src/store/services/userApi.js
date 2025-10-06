@@ -6,12 +6,27 @@ export const userApi = api.injectEndpoints({
       query: () => 'user/profile',
       providesTags: ['User'],
     }),
-    updateCurrentUserDetails: builder.mutation({
-      query: (data) => ({
-        url: 'user',
+    getUserById: builder.query({
+      query: (userId) => `user/${userId}`,
+      providesTags: (result, error, id) => [
+        {
+          type: 'User',
+          id,
+        },
+      ],
+    }),
+    updateUserDetails: builder.mutation({
+      query: ({ userId, ...data }) => ({
+        url: userId ? `user/${userId}` : 'user',
         method: 'PUT',
         body: data,
       }),
+      invalidatesTags: (result, error, { userId }) => [
+        {
+          type: 'User',
+          id: userId,
+        },
+      ],
     }),
     forgetPassword: builder.mutation({
       query: (email) => ({
@@ -44,7 +59,8 @@ export const userApi = api.injectEndpoints({
 
 export const {
   useGetCurrentUserDetailsQuery,
-  useUpdateCurrentUserDetailsMutation,
+  useGetUserByIdQuery,
+  useUpdateUserDetailsMutation,
   useForgetPasswordMutation,
   useUpdateCurrentUserPasswordMutation,
   useUpdatePasswordOfUserMutation,

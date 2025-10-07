@@ -24,11 +24,8 @@ const WorkspaceListingPage = () => {
   });
 
   // ✅ Fetch data from API
-  const [getAllEntities, {
-    data: entitiesData,
-    isLoading,
-    isError,
-  }] = useGetAllEntityDataMutation();
+  const [getAllEntities, { data: entitiesData, isLoading, isError }] =
+    useGetAllEntityDataMutation();
 
   // Fetch data on component mount and when filters change
   useEffect(() => {
@@ -84,8 +81,7 @@ const WorkspaceListingPage = () => {
         filters.amenities.length === 0 ||
         filters.amenities.every((amenity) => workspace.amenities?.includes(amenity));
 
-      const matchesPrice =
-        !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
+      const matchesPrice = !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
 
       return matchesSearch && matchesType && matchesOpenNow && matchesAmenities && matchesPrice;
     });
@@ -137,9 +133,7 @@ const WorkspaceListingPage = () => {
   );
 
   // Handle all amenities (if API provides amenities array)
-  const allAmenities = Array.from(
-    new Set(filteredWorkspaces.flatMap((w) => w.amenities || []))
-  );
+  const allAmenities = Array.from(new Set(filteredWorkspaces.flatMap((w) => w.amenities || [])));
 
   if (isLoading)
     return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
@@ -325,9 +319,7 @@ const WorkspaceListingPage = () => {
                       <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
                       <div className="flex items-center gap-1 text-sm">
                         {renderStars(workspace.rating || 0)}
-                        <span className="text-gray-600 ml-1">
-                          ({workspace.reviewCount || 0})
-                        </span>
+                        <span className="text-gray-600 ml-1">({workspace.reviewCount || 0})</span>
                       </div>
                     </div>
 

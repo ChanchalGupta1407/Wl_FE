@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
-import { useEntityGetAuditsQuery } from '@services/adminApi';
+import { useGetPendingAuditsQuery } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 
 function EntityAudits() {
@@ -13,7 +13,7 @@ function EntityAudits() {
   const [status, setStatus] = useState('');
   const [search, setSearchValue] = useState('');
 
-  const { data: entityData, isLoading } = useEntityGetAuditsQuery({
+  const { data: entityData, isLoading } = useGetPendingAuditsQuery({
     page,
     limit,
     fromDate,

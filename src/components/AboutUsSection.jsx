@@ -1,5 +1,5 @@
 import React from 'react';
-import { LuArrowUpRight, LuGlobe, LuZap } from 'react-icons/lu';
+import { LuGlobe, LuZap } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 
 const AboutUsSection = () => {

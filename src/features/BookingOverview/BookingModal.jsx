@@ -345,7 +345,7 @@ const BookingPopup = ({ onClose, workspace }) => {
                       <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
                       <span className="text-gray-600">Amount:</span>
-                      <span>₹{(transactionHistory[0].amount).toFixed(2)}</span>
+                      <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>
@@ -389,13 +389,13 @@ const BookingPopup = ({ onClose, workspace }) => {
                           </div>
                           <div className="text-right">
                             <p className="font-semibold">₹{txn.amount.toFixed(2)}</p>
-                            <span 
+                            <span
                               className={`text-xs px-2 py-1 rounded-full ${
-                                txn.status === 'completed' 
-                                  ? 'bg-green-100 text-green-800' 
+                                txn.status === 'completed'
+                                  ? 'bg-green-100 text-green-800'
                                   : txn.status === 'failed'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-yellow-100 text-yellow-800'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-yellow-100 text-yellow-800'
                               }`}
                             >
                               {txn.status}

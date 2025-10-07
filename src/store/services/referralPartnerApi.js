@@ -3,7 +3,7 @@ import { api } from '@/store/services/api';
 export const referralPartnerApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getDashBoardDataReferral: builder.query({
-      query: () => '/dashboard',
+      query: () => '/dashboard/referral-partner',
     }),
     postActions: builder.mutation({
       query: (tables) => ({

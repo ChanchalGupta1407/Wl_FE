@@ -1,7 +1,6 @@
 import { api } from '@/store/services/api';
 import { baseUrl } from '@/utils/Constant';
-import { resetState as resetCurrentUserData } from '@/store/slices/currentUserSlice';
-import { resetState as resetAuthSlice } from '@/store/slices/authSlice';
+import { resetState as resetCurrentUserData, logout } from '@/store/slices/authSlice';
 import { userApi as currentUserApi } from '@/store/services/userApi';
 import { entityManagerApi as bookingApi } from '@/store/services/entityManagerApi';
 import { entityManagerApi as tableApi } from '@/store/services/entityManagerApi';
@@ -67,7 +66,7 @@ export const authApi = api.injectEndpoints({
 
           // Reset slices
           dispatch(resetCurrentUserData());
-          dispatch(resetAuthSlice());
+          dispatch(logout()); // Dispatch logout action directly
 
           // Redirect to home page (this part might need to be handled in the component that calls logout)
           // navigate('/'); // Cannot use navigate here directly, needs to be in a component

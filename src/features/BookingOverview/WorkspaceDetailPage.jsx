@@ -14,14 +14,9 @@ const WorkspaceDetailPage = () => {
   const navigate = useNavigate();
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  
+
   // Fetch workspace data using the API
-  const { 
-    data: response, 
-    isLoading, 
-    isError, 
-    error 
-  } = useGetEntityDataByIdQuery(id);
+  const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
 
   const workspace = response?.data;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
@@ -49,17 +44,10 @@ const WorkspaceDetailPage = () => {
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button 
-              onClick={() => window.location.reload()} 
-              className="btn-teal"
-            >
+            <Button onClick={() => window.location.reload()} className="btn-teal">
               Try Again
             </Button>
-            <Button 
-              variant="outline"
-              onClick={() => navigate('/')} 
-              className="ml-2"
-            >
+            <Button variant="outline" onClick={() => navigate('/')} className="ml-2">
               Back to Home
             </Button>
           </div>
@@ -85,7 +73,6 @@ const WorkspaceDetailPage = () => {
   const formatHours = (hours) => {
     if (!hours) return 'N/A';
     // Assuming hours is in format 'HH:MM - HH:MM' or similar
-    return hours;
     return hours === '24 hours' ? '24/7' : hours;
   };
 
@@ -249,15 +236,16 @@ const WorkspaceDetailPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-6">
                       {workspaceAmenities.length > 0 ? (
                         workspaceAmenities.map((amenity, index) => {
-                          const amenityName = amenity.title || amenity.name || `Amenity ${index + 1}`;
+                          const amenityName =
+                            amenity.title || amenity.name || `Amenity ${index + 1}`;
                           return (
                             <div
                               key={index}
                               className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
                             >
                               {amenity.logo ? (
-                                <img 
-                                  src={amenity.logo} 
+                                <img
+                                  src={amenity.logo}
                                   alt={amenityName}
                                   className="w-6 h-6 object-contain"
                                 />
@@ -270,7 +258,9 @@ const WorkspaceDetailPage = () => {
                         })
                       ) : (
                         <div className="col-span-2">
-                          <p className="text-gray-500 text-center py-4">No amenities listed for this workspace.</p>
+                          <p className="text-gray-500 text-center py-4">
+                            No amenities listed for this workspace.
+                          </p>
                         </div>
                       )}
                     </div>

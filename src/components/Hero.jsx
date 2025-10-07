@@ -50,13 +50,16 @@ const features = [
 
 // Custom hook for smooth scrolling
 export const useSmoothScroll = (targetId) => {
-  return useCallback((e) => {
-    e?.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [targetId]);
+  return useCallback(
+    (e) => {
+      e?.preventDefault();
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [targetId],
+  );
 };
 
 export default function Hero() {
@@ -119,7 +122,7 @@ export default function Hero() {
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6">
+            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
               <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
                 <MdLaptopChromebook />
               </div>
@@ -135,7 +138,7 @@ export default function Hero() {
           </div>
 
           <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6">
+            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
               <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
                 <FaHotel />
               </div>
@@ -149,7 +152,7 @@ export default function Hero() {
           </div>
 
           <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6">
+            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
               <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
                 <RxRocket />
               </div>
@@ -166,8 +169,8 @@ export default function Hero() {
         </div>
 
         <div className="mt-7 md:mt-8 flex justify-center items-center">
-          <Link 
-            to="#whatWeDo" 
+          <Link
+            to="#whatWeDo"
             className="group"
             onClick={scrollToWhatWeDo}
             aria-label="Scroll to What We Do section"

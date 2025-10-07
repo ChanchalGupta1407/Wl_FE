@@ -2,19 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck,
-  faTag,
-  faBolt,
-  faDesktop,
   faArrowLeft,
   faStar,
   faShieldHalved,
-  faCreditCard,
   faLock,
-  faChartLine,
   faUsers,
   faGift,
   faTimes,
 } from '@fortawesome/free-solid-svg-icons';
+import { useSelector } from 'react-redux';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -25,12 +21,19 @@ import {
 import { getCurrentUser } from '../utils/helperFunctions';
 
 export default function Subscription({ userType }) {
+  const { isAuthenticated, token } = useSelector((state) => state.auth);
 
- // Fetch subscription plans
- const {
-  data: plansData,
-} = useGetSubscriptionPlansQuery(userType);
-  const [statusData, setStatusData] = useState(null);
+  const {
+    data: plansData,
+    isLoading: isLoadingPlans,
+    isError: isErrorPlans,
+  } = useGetSubscriptionPlansQuery(userType);
+
+  const {
+    data: statusData,
+    isLoading: isLoadingStatus,
+    isError: isErrorStatus,
+  } = useGetSubscriptionStatusQuery({ isAuthenticated, token });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
 
@@ -39,9 +42,6 @@ export default function Subscription({ userType }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [showAllFeatures, setShowAllFeatures] = useState({});
-  const [isLoadingPlans, setIsLoadingPlans] = useState(false);
-  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
-  // const [isErrorPlans, setIsErrorPlans] = useState(false);
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
@@ -94,6 +94,13 @@ export default function Subscription({ userType }) {
     return diffDays <= 7;
   };
 
+  // helpers
+  const isProfessional = userType === 'professional';
+  const isBasicPayAsYouGo = (plan) => {
+    const n = (plan?.name || '').toLowerCase();
+    return n.includes('basic') && (n.includes('pay as you go') || n.includes('pay-as-you-go'));
+  };
+
   // Get days until expiry
   const getDaysUntilExpiry = () => {
     if (!currentSubscription?.endDate) return 0;
@@ -104,36 +111,59 @@ export default function Subscription({ userType }) {
     return diffDays;
   };
 
- useEffect(()=>{
-     if(getCurrentUser?.user_id){
-      setStatusData(useGetSubscriptionStatusQuery())
+  useEffect(() => {
+    if (getCurrentUser?.user_id) {
+      setStatusData(useGetSubscriptionStatusQuery());
       setIsLoadingStatus(true);
       setIsLoadingPlans(true);
-     }
- },[getCurrentUser?.user_id])
+    }
+  }, [getCurrentUser?.user_id]);
+
+  useEffect(() => {
+    if (isProfessional && plans?.length) {
+      const def = plans.find((p) => p.userType === 'professional' && isBasicPayAsYouGo(p));
+      if (def) setSelectedPlan(def);
+    }
+  }, [isProfessional, plans]);
 
   if (isLoadingPlans || isLoadingStatus) {
     return <div>Loading...</div>; // Replace with a proper spinner/skeleton component
   }
 
-  // if (isErrorPlans || isErrorStatus) {
-  //   return <div>Error loading subscription data. Please try again later.</div>;
-  // }
+  if (isErrorPlans) {
+    return <div>Error loading subscription data. Please try again later.</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
       {/* Hero Section */}
-      <div className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4 mt-12 md:mt-0">
+      <div className="text-center mb-6">
+        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full text-sm font-medium text-gray-700 mb-4 mt-12 md:mt-4">
           <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
-          Trusted by 10,000+ businesses
+          Your trust is our first milestone
         </div>
-        <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent mb-4">
+        <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
           Choose Your Perfect Plan
         </h1>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
           Scale your business with our powerful tools and dedicated support
         </p>
+      </div>
+      <div className="text-center text-gray-500 text-base">
+        <div className="flex justify-center items-center gap-8 flex-wrap ">
+          <div className="flex items-center gap-2">
+            <FontAwesomeIcon icon={faShieldHalved} className="w-4 h-4" />
+            <span>30-day money back guarantee</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <FontAwesomeIcon icon={faLock} className="w-4 h-4" />
+            <span>SSL secured payments</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
+            <span>Join us at the beginning of something exciting</span>
+          </div>
+        </div>
       </div>
       {/* Current Subscription Card */}
       {currentSubscription && currentSubscription?.status === 'active' && (
@@ -294,7 +324,7 @@ export default function Subscription({ userType }) {
       )}
       {/* Pricing Cards */}
       {userType ? (
-        <div className="max-w-6xl mx-auto mb-12">
+        <div className="max-w-6xl mx-auto mt-4">
           <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">All Available Plans</h2>
           <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
             {plans.map((plan, index) => (
@@ -345,7 +375,7 @@ export default function Subscription({ userType }) {
 
                   {/* Plan name and description */}
                   <div className="text-center mb-6">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{plan.name}</h3>
                     <p className="text-gray-600">{plan.desc}</p>
                   </div>
 
@@ -359,7 +389,7 @@ export default function Subscription({ userType }) {
                   {/* Pricing */}
                   <div className="text-center mb-8">
                     <div className="flex items-center justify-center gap-2 mb-2">
-                      <span className="text-4xl font-bold text-gray-900">
+                      <span className="text-2xl font-bold text-gray-900">
                         ₹{plan.minPrice} - ₹{plan.maxPrice}
                       </span>
                       <span className="text-gray-600">{plan.period}</span>
@@ -375,10 +405,10 @@ export default function Subscription({ userType }) {
                   <div className="space-y-3 mb-8">
                     {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map(
                       (feature, idx) => (
-                        <div key={idx} className="flex items-center gap-3">
+                        <div key={idx} className="flex items-center gap-3 justify-center">
                           <div
                             style={{ backgroundColor: plan.displayColor }}
-                            className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center`}
+                            className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
                           >
                             <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
                           </div>
@@ -394,7 +424,7 @@ export default function Subscription({ userType }) {
                             [plan.planId]: !prev[plan.planId],
                           }))
                         }
-                        className="text-sm text-blue-500 hover:underline"
+                        className="text-sm text-emerald-600 hover:underline"
                       >
                         {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
                       </button>
@@ -402,20 +432,22 @@ export default function Subscription({ userType }) {
                   </div>
 
                   {/* CTA Button */}
-                  <button
-                    onClick={() => {
-                      setSelectedPlan(plan);
-                      setShowUpgradeModal(true);
-                    }}
-                    className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
-                      plan.recommended
-                        ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
-                        : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
-                    }`}
-                    style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
-                  >
-                    {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
-                  </button>
+                  {!(isProfessional && isBasicPayAsYouGo(plan)) && (
+                    <button
+                      onClick={() => {
+                        setSelectedPlan(plan);
+                        setShowUpgradeModal(true);
+                      }}
+                      className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+                        plan.recommended
+                          ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                          : `border-2 border-gray-200 text-emerald-600 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+                      }`}
+                      style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+                    >
+                      {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -537,20 +569,22 @@ export default function Subscription({ userType }) {
                       </div>
 
                       {/* CTA Button */}
-                      <button
-                        onClick={() => {
-                          setSelectedPlan(plan);
-                          setShowUpgradeModal(true);
-                        }}
-                        className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
-                          plan.recommended
-                            ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
-                            : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
-                        }`}
-                        style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
-                      >
-                        {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
-                      </button>
+                      {!(isProfessional && isBasicPayAsYouGo(plan)) && (
+                        <button
+                          onClick={() => {
+                            setSelectedPlan(plan);
+                            setShowUpgradeModal(true);
+                          }}
+                          className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+                            plan.recommended
+                              ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                              : `border-2 border-gray-200 text-gray-700 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+                          }`}
+                          style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+                        >
+                          {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -661,50 +695,19 @@ export default function Subscription({ userType }) {
           </div>
         </div>
       )}
-      {/* Trust indicators */}
-      <div className="text-center text-gray-500 text-sm">
-        <div className="flex justify-center items-center gap-8 flex-wrap">
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faShieldHalved} className="w-4 h-4" />
-            <span>30-day money back guarantee</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faLock} className="w-4 h-4" />
-            <span>SSL secured payments</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
-            <span>Join 10,000+ happy customers</span>
-          </div>
-        </div>
-      </div>
       {/* Custom animations */}
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-out;
-        }
-        .animate-slideUp {
-          animation: slideUp 0.4s ease-out;
-        }
-      `}</style>
+      <style>{`
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+  .animate-slideUp { animation: slideUp 0.4s ease-out; }
+`}</style>
     </div>
   );
 }

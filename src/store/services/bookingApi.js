@@ -39,7 +39,7 @@ export const bookingApi = api.injectEndpoints({
         }),
         getEntityDataById: builder.query({
             query: (id) => ({
-                url: `entity/${id}`,  // Remove leading slash to prevent duplicate /api
+                url: `entity/${id}`,
                 method: 'GET',
             }),
             provideTags: ['allEntitiesbyId'],
@@ -86,13 +86,11 @@ export const bookingApi = api.injectEndpoints({
               method: 'POST',
               body: {
                 ...payload,
-                userId: payload.bookingData.user_id // Make sure this matches your backend expectation
+                userId: payload.bookingData.user_id 
               }
             }),
             invalidatesTags: ['Transactions'],
           }),
-      
-          // Verify payment and create booking
           verifyPaymentAndCreateBooking: builder.mutation({
             query: (payload) => ({
               url: '/verify-and-create-booking',

@@ -30,25 +30,27 @@ export default function Navbar() {
 
           <nav className="hidden md:flex items-center gap-8 text-nowrap md:px-6 lg:px-8 px-0">
             <Link
-              className="md:text-lg lg:text-lg font-medium hover:text-teal-600 hover:underline underline-offset-4"
+              className="md:text-lg lg:text-lg font-medium hover:text-teal-600  underline-offset-4"
               to="/"
             >
               Home
             </Link>
-            <a
-              className="md:text-lg lg:text-lg font-medium hover:text-teal-600 hover:underline underline-offset-4"
-              href="#about"
+            {/* Desktop */}
+            <Link
+              className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
+              to="/#about"
             >
               About Us
-            </a>
+            </Link>
+
             <Link
-              className="md:text-lg lg:text-lg font-medium hover:text-teal-600 hover:underline underline-offset-4"
+              className="md:text-lg lg:text-lg font-medium hover:text-teal-600  underline-offset-4"
               to="/contact"
             >
               Contact Us
             </Link>
             <Link
-              className="md:text-lg lg:text-lg font-medium hover:text-teal-600 hover:underline underline-offset-4 whitespace-nowrap"
+              className="md:text-lg lg:text-lg font-medium hover:text-teal-600  underline-offset-4 whitespace-nowrap"
               to="/subscription-plans"
             >
               Subscription Plan
@@ -113,13 +115,15 @@ export default function Navbar() {
               </div>
             </div>
 
-            <a
-              href="#about"
+            {/* Mobile */}
+            <Link
+              to="/#about"
               onClick={() => setOpen(false)}
-              className="block py-3 text-base font-semibold "
+              className="block py-3 text-base font-semibold"
             >
               About Us
-            </a>
+            </Link>
+
             <Link
               to="/contact"
               onClick={() => setOpen(false)}

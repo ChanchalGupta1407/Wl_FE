@@ -2,34 +2,9 @@ import { api } from '@/store/services/api';
 
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    entityGetAudits: builder.query({
-      query: ({
-        page = 1,
-        limit = 10,
-        fromDate,
-        toDate,
-        entity_name,
-        status,
-        activity_status,
-        audit_status,
-      } = {}) => {
-        const params = new URLSearchParams({
-          page,
-          limit,
-        });
 
-        if (fromDate) params.append('fromDate', fromDate);
-        if (toDate) params.append('toDate', toDate);
-        if (entity_name) params.append('entity_name', entity_name);
-        if (status) params.append('status', status);
-        if (activity_status) params.append('activity_status', activity_status);
-        if (audit_status) params.append('audit_status', audit_status);
-
-        return `/admin/entities?${params.toString()}`;
-      },
-    }),
     getDashBoardDataAdmin: builder.query({
-      query: () => '/dashboard',
+      query: () => '/dashboard/admin',
     }),
     getEntity: builder.query({
       query: ({
@@ -235,7 +210,13 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: (result, error, id) => ['MasterData'],
     }),
     getReferrals: builder.query({
-      query: (referrerId) => `/referrals?referrerId=${referrerId}`,
+      query: (referrerId) => {
+        const params = new URLSearchParams();
+        if (referrerId) {
+          params.append('referrerId', referrerId);
+        }
+        return `/referral?${params.toString()}`;
+      },
       providesTags: ['Referrals'],
     }),
     updateReferralStatus: builder.mutation({
@@ -264,11 +245,193 @@ export const adminApi = api.injectEndpoints({
     getMasterDataByEntity: builder.query({
       query: ({ entityId, type }) => `/masterdata/entity/${entityId}?type=${type}`,
     }),
+    getPendingAudits: builder.query({
+      query: ({ page = 1, limit = 10 } = {}) => {
+        const params = new URLSearchParams({
+          page,
+          limit,
+        });
+        return `/admin/audits?${params.toString()}`;
+      },
+      providesTags: ['Audit'],
+    }),
+    getEntityAuditById: builder.query({
+      query: (entityId) => `/admin/audits/${entityId}`,
+      providesTags: (result, error, entityId) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+      ],
+    }),
+    approveAmenityAudit: builder.mutation({
+      query: ({ entityId, amenityId }) => ({
+        url: `/admin/audits/amenity/${entityId}/${amenityId}/approve`,
+        method: 'PUT',
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    rejectAmenityAudit: builder.mutation({
+      query: ({ entityId, amenityId, rejectionReason }) => ({
+        url: `/admin/audits/amenity/${entityId}/${amenityId}/reject`,
+        method: 'PUT',
+        body: { rejectionReason },
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    approveSpaceTypeAudit: builder.mutation({
+      query: ({ entityId, spacetypeId }) => ({
+        url: `/admin/audits/spacetype/${entityId}/${spacetypeId}/approve`,
+        method: 'PUT',
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    rejectSpaceTypeAudit: builder.mutation({
+      query: ({ entityId, spacetypeId, rejectionReason }) => ({
+        url: `/admin/audits/spacetype/${entityId}/${spacetypeId}/reject`,
+        method: 'PUT',
+        body: { rejectionReason },
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    approveGstAudit: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/audits/gst/${entityId}/approve`,
+        method: 'PUT',
+      }),
+      invalidatesTags: (result, error, entityId) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    rejectGstAudit: builder.mutation({
+      query: ({ entityId, rejectionReason }) => ({
+        url: `/admin/audits/gst/${entityId}/reject`,
+        method: 'PUT',
+        body: { rejectionReason },
+      }),
+      invalidatesTags: (result, error, entityId) => [
+        {
+          type: 'Audit',
+          id: entityId,
+        },
+        'Audit',
+      ],
+    }),
+    getAllOrganisations: builder.query({
+      query: ({ page = 1, limit = 10 } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        return `/admin/organisations?${params.toString()}`;
+      },
+      providesTags: ['Organisations'],
+    }),
+    getPendingOrganisations: builder.query({
+      query: ({ page = 1, limit = 10 } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        return `/admin/organisations/pending?${params.toString()}`;
+      },
+      providesTags: ['Organisations'],
+    }),
+    verifyOrganisation: builder.mutation({
+      query: ({ organisationId, status }) => ({
+        url: `/admin/organisations/${organisationId}/verify`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['Organisations'],
+    }),
+    deleteOrganisation: builder.mutation({
+      query: (organisationId) => ({
+        url: `/admin/organisations/${organisationId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Organisations'],
+    }),
+    getOrganisationEmployees: builder.query({
+      query: ({ organisationId, page = 1, limit = 10, search }) => {
+        const params = new URLSearchParams({ page, limit });
+        if (search) params.append('search', search);
+        return `/admin/organisations/${organisationId}/employees?${params.toString()}`;
+      },
+      providesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
+    updateOrganisationEmployee: builder.mutation({
+      query: ({ organisationId, employeeId, role }) => ({
+        url: `/admin/organisations/${organisationId}/employees/${employeeId}`,
+        method: 'PUT',
+        body: { role },
+      }),
+      invalidatesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
+    removeOrganisationEmployee: builder.mutation({
+      query: ({ organisationId, employeeId }) => ({
+        url: `/admin/organisations/${organisationId}/employees/${employeeId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
+    adminCreateOrganisation: builder.mutation({
+      query: (organisationData) => ({
+        url: '/admin/organisations',
+        method: 'POST',
+        body: organisationData,
+      }),
+      invalidatesTags: ['Organisations'],
+    }),
+    adminAddEmployeeToOrganisation: builder.mutation({
+      query: (employeeData) => ({
+        url: '/admin/organisations/employees',
+        method: 'POST',
+        body: employeeData,
+      }),
+      invalidatesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
+    getOrganisationById: builder.query({
+      query: (organisationId) => `/admin/organisations/${organisationId}`,
+      providesTags: (result, error, organisationId) => [
+        { type: 'Organisations', id: organisationId },
+      ],
+    }),
   }),
 });
 
 export const {
-  useEntityGetAuditsQuery,
+  useGetPendingAuditsQuery,
   useGetDashBoardDataAdminQuery,
   useGetEntityQuery,
   useGetAdminAmenityMasterDataQuery,
@@ -301,5 +464,23 @@ export const {
   useDeleteReferralMutation,
   useGetVisitorAnalyticsQuery,
   useGetMasterDataByEntityQuery,
-  useGetAllMasterDataQuery,
+  useGetEntityAuditByIdQuery,
+  useApproveAmenityAuditMutation,
+  useRejectAmenityAuditMutation,
+  useApproveSpaceTypeAuditMutation,
+  useRejectSpaceTypeAuditMutation,
+  useApproveGstAuditMutation,
+  useRejectGstAuditMutation,
+  useGetAllOrganisationsQuery,
+  useGetPendingOrganisationsQuery,
+  useVerifyOrganisationMutation,
+  useDeleteOrganisationMutation,
+  useGetOrganisationEmployeesQuery,
+  useUpdateOrganisationEmployeeMutation,
+  useRemoveOrganisationEmployeeMutation,
+  useAdminCreateOrganisationMutation,
+  useAdminAddEmployeeToOrganisationMutation,
+  useGetOrganisationByIdQuery,
 } = adminApi;
+
+export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

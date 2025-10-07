@@ -77,7 +77,7 @@ const WorkspaceListingPage = () => {
     }
   };
 
-  // ✅ Apply filters client-side
+  // Apply filters client-side
   useEffect(() => {
     if (!entitiesData?.data) return;
 

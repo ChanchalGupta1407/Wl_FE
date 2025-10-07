@@ -14,7 +14,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
-import { useGetDashBoardDataAdminQuery } from '@/store/services/adminApi';
+import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
 import { FaStar } from 'react-icons/fa';
@@ -31,16 +31,17 @@ ChartJS.register(
 );
 
 function Dashboard_UI() {
-  const { data: rmDashboard } = useGetDashBoardDataAdminQuery();
-  const rmDashboardData = rmDashboard && rmDashboard?.body ? rmDashboard.body : {};
+  const { data: entityManagerDashboard } = useGetDashBoardDataEntityManagerQuery();
+  const entityManagerDashboardData =
+    entityManagerDashboard && entityManagerDashboard?.body ? entityManagerDashboard.body : {};
   const {
     total_approved_bookings,
-    total_rejected_reseravtions,
+    total_rejected_reservations,
     total_bookings,
     sales_over_time,
     sales_by_category,
     monthly_revenue,
-  } = rmDashboardData;
+  } = entityManagerDashboardData;
 
   const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();

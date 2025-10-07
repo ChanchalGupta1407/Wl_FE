@@ -1,27 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import AdminPortalHeader from '../../../components/AdminPortalHeader';
-import { FaCar, FaUserClock, FaWifi, FaHouse, FaMapPin } from 'react-icons/fa6';
-import { FiArrowLeft, FiCoffee, FiZap } from 'react-icons/fi';
-import { LuDroplets, LuUser } from 'react-icons/lu';
-import { IoAccessibility } from 'react-icons/io5';
-import { BiCoffee } from 'react-icons/bi';
+import { FiArrowLeft } from 'react-icons/fi';
+import { getFontAwesomeIcon } from '../../../utils/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  useEntityGetAuditsQuery,
+  useGetEntityAuditByIdQuery,
   useApproveRejectEntityMutation,
+  useApproveAmenityAuditMutation,
+  useRejectAmenityAuditMutation,
+  useApproveSpaceTypeAuditMutation,
+  useRejectSpaceTypeAuditMutation,
+  useApproveGstAuditMutation,
+  useRejectGstAuditMutation,
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
 } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
+import { ErrorBoundary } from 'react-error-boundary';
+import toastService from '@/utils/toastService';
+import AuditItemDetails from './AuditItemDetails';
 
-function AuditDetail() {
-  const { id: entityId } = useParams();
+export function AuditDetail() {
+  const { entityId, auditType, auditItemId } = useParams();
   const navigate = useNavigate();
+
   const {
-    data: auditsData,
+    data: entityAuditData,
     error: auditsError,
     isLoading: isAuditsLoading,
-  } = useEntityGetAuditsQuery({});
+  } = useGetEntityAuditByIdQuery(entityId);
+
+  console.log('AuditDetail - entityAuditData:', entityAuditData);
+  console.log('AuditDetail - auditsError:', auditsError);
+  console.log('AuditDetail - isAuditsLoading:', isAuditsLoading);
   const {
     data: amenitiesData,
     error: amenitiesError,
@@ -33,28 +44,16 @@ function AuditDetail() {
     isLoading: isSpaceTypesLoading,
   } = useGetAdminSpaceMasterDataQuery();
   const [approveRejectEntity, { isLoading: isUpdating }] = useApproveRejectEntityMutation();
+  const [approveAmenity] = useApproveAmenityAuditMutation();
+  const [rejectAmenity] = useRejectAmenityAuditMutation();
+  const [approveSpaceType] = useApproveSpaceTypeAuditMutation();
+  const [rejectSpaceType] = useRejectSpaceTypeAuditMutation();
+  const [approveGst] = useApproveGstAuditMutation();
+  const [rejectGst] = useRejectGstAuditMutation();
 
-  const [entityData, setEntityData] = useState(null);
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [enlargedImage, setEnlargedImage] = useState(null);
-
-  useEffect(() => {
-    if (auditsData && auditsData.data && auditsData.data.data) {
-      const entity = auditsData.data.data.find((e) => e._id === entityId);
-      setEntityData(entity);
-      if (entity && entity.amenities) {
-        setSelectedAmenities(entity.amenities.map((a) => a.amenity.value));
-      }
-    }
-  }, [auditsData, entityId]);
-
-  const toggleAmenity = (amenity) => {
-    setSelectedAmenities((prev) =>
-      prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity],
-    );
-  };
 
   const handleReject = () => setShowRejectModal(true);
   const handleCloseModal = () => {
@@ -64,15 +63,46 @@ function AuditDetail() {
 
   const handleSubmitReject = async (e) => {
     e.preventDefault();
-    await approveRejectEntity({ entityId, status: 'rejected', rejectReason });
-    setShowRejectModal(false);
-    setRejectReason('');
-    navigate('/admin/entityAudits');
+    try {
+      if (auditType === 'Amenity' && auditItemId) {
+        const amenityId = auditItemId.split('-')[2];
+        await rejectAmenity({ entityId, amenityId, rejectionReason: rejectReason }).unwrap();
+      } else if (auditType === 'SpaceType' && auditItemId) {
+        const spacetypeId = auditItemId.split('-')[2];
+        await rejectSpaceType({ entityId, spacetypeId, rejectionReason: rejectReason }).unwrap();
+      } else if (auditType === 'GST') {
+        await rejectGst({ entityId, rejectionReason: rejectReason }).unwrap();
+      }
+
+      toastService.success(`${auditType} rejected successfully!`);
+      setShowRejectModal(false);
+      setRejectReason('');
+      navigate('/admin/entityAudits');
+    } catch (error) {
+      console.error('Failed to reject audit item:', error);
+      toastService.error(error?.data?.message || `Failed to reject ${auditType}.`);
+    }
   };
 
   const handleApprove = async () => {
-    await approveRejectEntity({ entityId, status: 'approved' });
-    navigate('/admin/entityAudits');
+    try {
+      if (auditType === 'Amenity' && auditItemId) {
+        const amenityId = auditItemId.split('-')[2];
+        await approveAmenity({ entityId, amenityId }).unwrap();
+      } else if (auditType === 'SpaceType' && auditItemId) {
+        const spacetypeId = auditItemId.split('-')[2];
+        await approveSpaceType({ entityId, spacetypeId }).unwrap();
+      } else if (auditType === 'GST') {
+        await approveGst(entityId).unwrap();
+      }
+
+      toastService.success(`${auditType} approved successfully!`);
+
+      navigate('/admin/entityAudits');
+    } catch (error) {
+      console.error('Failed to approve audit item:', error);
+      toastService.error(error?.data?.message || `Failed to approve ${auditType}.`);
+    }
   };
 
   if (isAuditsLoading || isAmenitiesLoading || isSpaceTypesLoading) {
@@ -83,17 +113,30 @@ function AuditDetail() {
     return <div>Error loading data.</div>;
   }
 
-  if (!entityData) {
+  if (!entityAuditData || !entityAuditData.body) {
     return <div>Entity not found.</div>;
   }
 
-  const { name, email, contact_no, address, amenities = [], spaceTypes = [] } = entityData;
+  const {
+    name,
+    email,
+    contact_no,
+    address,
+    amenities = [],
+    spaceTypes = [],
+  } = entityAuditData.body;
   const masterAmenities = amenitiesData.data || [];
   const masterSpaceTypes = spaceTypesData.data || [];
 
+  const auditItem =
+    auditType === 'Amenity'
+      ? amenities.find((a) => a._id === auditItemId.split('-')[2])
+      : auditType === 'SpaceType'
+        ? spaceTypes.find((s) => s._id === auditItemId.split('-')[2])
+        : null;
+
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Audit Detail" />
       <Link
         to="/admin/entityAudits"
         className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
@@ -103,8 +146,6 @@ function AuditDetail() {
       </Link>
 
       <div className="min-h-screen bg-gray-50 px-2 py-4 md:p-6 space-y-8">
-        <pre>{JSON.stringify(amenities, null, 2)}</pre>
-        <pre>{JSON.stringify(spaceTypes, null, 2)}</pre>
         <div className="">
           <div className="space-y-8">
             {/* Contact Information Card */}
@@ -133,108 +174,152 @@ function AuditDetail() {
             </div>
           </div>
         </div>
-        {/* Amenities Section */}
-        <div className="bg-white border border-gray-200 rounded-[20px] p-5">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Amenities</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {masterAmenities.map((amenity) => {
-              const IconComponent = FaWifi; // Replace with dynamic icon mapping if available
-              const isSelected = amenities.some(
-                (a) => a.amenity && a.amenity.value === amenity.value,
-              );
+        {auditItem && (
+          <AuditItemDetails
+            item={auditItem}
+            masterData={auditType === 'Amenity' ? masterAmenities : masterSpaceTypes}
+            enlargedImage={enlargedImage}
+            setEnlargedImage={setEnlargedImage}
+          />
+        )}
+        {auditType === 'Amenity' && (
+          <div className="bg-white border border-gray-200 rounded-[20px] p-5">
+            <h2
+              className={`text-xl font-semibold mb-6 ${auditType === 'Amenity' ? 'text-teal-600' : 'text-gray-900'}`}
+            >
+              Amenities {auditType === 'Amenity' && '(Selected for Audit)'}
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {masterAmenities.map((amenity) => {
+                const DynamicIcon = getFontAwesomeIcon(amenity.icon);
+                const isSelected = amenities.some(
+                  (a) => a.amenity && a.amenity.value === amenity.value,
+                );
 
-              return (
-                <div
-                  key={amenity.value}
-                  onClick={() => toggleAmenity(amenity.value)}
-                  className={`group cursor-pointer rounded-xl border-2 transition-all duration-200 ${
-                    isSelected
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
-                  }`}
-                >
-                  <div className="p-4">
-                    <div
-                      className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEnlargedImage(amenity.icon);
-                      }}
-                    >
-                      <img
-                        src={amenity.icon}
-                        alt={amenity.value}
-                        className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-110"
-                      />
+                return (
+                  <div
+                    key={amenity.value}
+                    className={`group cursor-pointer rounded-xl border-2 transition-all duration-200 ${
+                      isSelected
+                        ? 'border-green-500 bg-green-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                    }`}
+                  >
+                    <div className="p-4">
                       <div
-                        className={`absolute top-3 left-3 p-2 rounded-lg ${
-                          isSelected ? 'bg-green-600' : 'bg-white'
+                        className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEnlargedImage(amenity.icon);
+                        }}
+                      >
+                        <img
+                          src={amenity.icon}
+                          alt={amenity.value}
+                          className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-110"
+                        />
+                        <div
+                          className={`absolute top-3 left-3 p-2 rounded-lg ${
+                            isSelected ? 'bg-green-600' : 'bg-white'
+                          }`}
+                        >
+                          {DynamicIcon && (
+                            <FontAwesomeIcon
+                              icon={DynamicIcon}
+                              className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                            />
+                          )}
+                        </div>
+                      </div>
+                      <h3
+                        className={`font-semibold mb-1 ${
+                          isSelected ? 'text-green-900' : 'text-gray-900'
                         }`}
                       >
-                        <IconComponent
-                          className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                        {amenity.value}
+                      </h3>
+                      <p className={`text-sm ${isSelected ? 'text-green-700' : 'text-gray-600'}`}>
+                        {amenity.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {auditType === 'SpaceType' && (
+          <div className="bg-white border border-gray-200 rounded-[20px] p-5">
+            <h2
+              className={`text-xl font-semibold mb-6 ${auditType === 'SpaceType' ? 'text-teal-600' : 'text-gray-900'}`}
+            >
+              Space Types {auditType === 'SpaceType' && '(Selected for Audit)'}
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {masterSpaceTypes.map((space) => {
+                const DynamicIcon = getFontAwesomeIcon(space.icon);
+                const isSelected = spaceTypes.some(
+                  (s) => s.spacetype && s.spacetype.value === space.value,
+                );
+                return (
+                  <div
+                    key={space.value}
+                    className={`group cursor-pointer rounded-xl border-2 transition-all duration-200 ${
+                      isSelected
+                        ? 'border-green-500 bg-green-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                    }`}
+                  >
+                    <div className="p-4">
+                      <div
+                        className="relative mb-4 cursor-zoom-in"
+                        onClick={() => setEnlargedImage(space.icon)}
+                      >
+                        <img
+                          src={space.icon}
+                          alt={space.value}
+                          className="w-full h-32 object-cover rounded-lg"
                         />
+                        <div className="absolute top-3 left-3 p-2 bg-white rounded-lg">
+                          {DynamicIcon && (
+                            <FontAwesomeIcon
+                              icon={DynamicIcon}
+                              className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                            />
+                          )}
+                        </div>
                       </div>
+                      <h3 className="font-semibold text-gray-900 mb-1">{space.value}</h3>
+                      <p className="text-sm text-gray-600">{space.description}</p>
                     </div>
-                    <h3
-                      className={`font-semibold mb-1 ${
-                        isSelected ? 'text-green-900' : 'text-gray-900'
-                      }`}
-                    >
-                      {amenity.value}
-                    </h3>
-                    <p className={`text-sm ${isSelected ? 'text-green-700' : 'text-gray-600'}`}>
-                      {amenity.description}
-                    </p>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Space Types Section */}
-        <div className="bg-white border border-gray-200 rounded-[20px] p-5">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Space Types</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {masterSpaceTypes.map((space) => {
-              const IconComponent = LuUser; // Replace with dynamic icon mapping if available
-              const isSelected = spaceTypes.some(
-                (s) => s.spacetype && s.spacetype.value === space.value,
-              );
-              return (
-                <div
-                  key={space.value}
-                  className={`group cursor-pointer rounded-xl border-2 transition-all duration-200 ${
-                    isSelected
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
-                  }`}
+        {auditType === 'GST' && entityAuditData.body.gst && (
+          <div className="bg-white border border-gray-200 rounded-[20px] p-5">
+            <h2 className="text-xl font-semibold mb-6 text-teal-600">
+              GST Verification (Selected for Audit)
+            </h2>
+            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-md mt-2">
+              <span>GST Number: {entityAuditData.body.gst.gstNumber}</span>
+              {entityAuditData.body.gst.fileUrl && (
+                <a
+                  href={entityAuditData.body.gst.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500 hover:underline text-sm"
                 >
-                  <div className="p-4">
-                    <div
-                      className="relative mb-4 cursor-zoom-in"
-                      onClick={() => setEnlargedImage(space.icon)}
-                    >
-                      <img
-                        src={space.icon}
-                        alt={space.value}
-                        className="w-full h-32 object-cover rounded-lg"
-                      />
-                      <div className="absolute top-3 left-3 p-2 bg-white rounded-lg">
-                        <IconComponent className="w-5 h-5 text-gray-600" />
-                      </div>
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{space.value}</h3>
-                    <p className="text-sm text-gray-600">{space.description}</p>
-                  </div>
-                </div>
-              );
-            })}
+                  View Certificate
+                </a>
+              )}
+            </div>
           </div>
-        </div>
-
-        {/* Action Buttons */}
+        )}
         <div className="flex gap-4 justify-end items-center">
           <button
             className="px-4 py-2 font-semibold text-red-600 border-2 border-gray-200 bg-white hover:border-gray-300 rounded-md"

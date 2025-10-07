@@ -10,6 +10,7 @@ const GSTCard = ({
   rejectionReason = '',
   approvalMessage = '',
   gstNumber = '',
+  isVerified = false,
 }) => {
   const [gstInput, setGstInput] = useState(gstNumber || '');
 
@@ -53,26 +54,32 @@ const GSTCard = ({
         {/* Upload Status */}
         {isUploading && <div className="text-blue-500 text-sm font-medium">Uploading...</div>}
 
-        {/* Success State */}
-        {gstUploaded && gstFileName && (
+        {/* Verification Status */}
+        {!isUploading && (
           <div className="text-center space-y-1">
-            <div className="text-sm font-semibold text-gray-700">{gstFileName}</div>
-            <div className="text-sm text-green-600 font-semibold">Successfully uploaded</div>
-          </div>
-        )}
+            {isVerified && (
+              <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
+                <FontAwesomeIcon icon={getFontAwesomeIcon('faCheckCircle')} />
+                {approvalMessage || 'Verified'}
+              </div>
+            )}
 
-        {/* Rejection Message */}
-        {rejectionReason && (
-          <div className="text-center">
-            <div className="text-sm text-red-600 font-semibold">{rejectionReason}</div>
-            <div className="text-xs text-red-500 mt-1">Please upload a valid GST certificate.</div>
-          </div>
-        )}
+            {rejectionReason && (
+              <div className="text-sm text-red-600 font-semibold flex items-center justify-center gap-1">
+                <FontAwesomeIcon icon={getFontAwesomeIcon('faTimesCircle')} />
+                {rejectionReason}
+              </div>
+            )}
 
-        {/* Approval Message */}
-        {approvalMessage && (
-          <div className="text-center">
-            <div className="text-sm text-green-600 font-semibold">{approvalMessage}</div>
+            {gstUploaded && !isVerified && !rejectionReason && (
+              <div className="text-sm text-yellow-600 font-semibold">
+                {gstFileName} - Pending verification
+              </div>
+            )}
+
+            {!gstUploaded && !isVerified && !rejectionReason && (
+              <div className="text-sm text-gray-500">No file uploaded</div>
+            )}
           </div>
         )}
       </div>

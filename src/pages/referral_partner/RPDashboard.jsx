@@ -17,7 +17,8 @@ const RefDashboard = () => {
   const { data: referralDashboard } = useGetDashBoardDataReferralQuery(id);
   const referralDashboardData =
     referralDashboard && referralDashboard.data ? referralDashboard.data.body : {};
-  const { total_approved_entitys, total_rejected_entitys, total_entitys } = referralDashboardData;
+  const { total_approved_entities, total_rejected_entities, total_entities } =
+    referralDashboardData;
   const showButton = false;
 
   useEffect(() => {

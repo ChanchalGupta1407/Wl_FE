@@ -192,7 +192,7 @@ export const entityManagerApi = api.injectEndpoints({
       providesTags: (result, error, { userId }) => [{ type: 'Booking', id: `UPCOMING_${userId}` }],
     }),
     getDashBoardDataEntityManager: builder.query({
-      query: () => '/dashboard',
+      query: () => '/dashboard/entity-manager',
     }),
     getEntitys: builder.query({
       query: () => 'entities',
@@ -236,7 +236,12 @@ export const entityManagerApi = api.injectEndpoints({
 
     // New endpoint to get the user's active subscription status
     getSubscriptionStatus: builder.query({
-      query: () => '/subscriptions/status',
+      queryFn: async (authStatus, _queryApi, _extraOptions, baseQuery) => {
+        if (!authStatus.isAuthenticated || !authStatus.token) {
+          return { data: null }; // Skip the query if not authenticated
+        }
+        return baseQuery('/subscriptions/status');
+      },
       providesTags: ['SubscriptionStatus'],
     }),
 

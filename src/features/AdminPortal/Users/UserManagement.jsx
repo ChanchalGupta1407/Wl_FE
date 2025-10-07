@@ -8,29 +8,80 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton } from '@mui/material';
+import { IconButton, Modal, Box, Typography } from '@mui/material';
 import { LuEye } from 'react-icons/lu';
-// import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { getFontAwesomeIcon } from '../../../utils/icons';
+import AdminUserEditForm from './AdminUserEditForm';
+import ConfirmationModal from '../../../components/common/ConfirmationModal';
+import toastService from '../../../utils/toastService';
+
+const style = {
+  position: 'absolute',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  width: 600,
+  bgcolor: 'background.paper',
+  border: '2px solid #000',
+  boxShadow: 24,
+  p: 4,
+  maxHeight: '80vh',
+  overflowY: 'auto',
+};
 
 function AdminUserManagement() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
-  // const navigate = useNavigate();
   const [role, setRole] = useState(null);
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
 
-  const { data: userManagement, isLoading } = useGetAllUsersQuery({
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [userToEditId, setUserToEditId] = useState(null);
+
+  const handleEditUser = (userId) => {
+    setUserToEditId(userId);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setUserToEditId(null);
+    refetch(); // Refetch users after closing the edit modal to show updated data
+  };
+
+  // State for confirmation modal
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [modalContent, setModalContent] = useState({
+    title: '',
+    message: '',
+    confirmButtonText: '',
+    confirmButtonClass: '',
+    action: () => {},
+  });
+  const [actionUserId, setActionUserId] = useState(null);
+  const [actionUserIsBlocked, setActionUserIsBlocked] = useState(null);
+  const [actionUserCurrentRole, setActionUserCurrentRole] = useState(null);
+  const [newRoleSelection, setNewRoleSelection] = useState(''); // State for the selected new role
+
+  const {
+    data: userManagement,
+    isLoading,
+    refetch,
+  } = useGetAllUsersQuery({
     page,
     limit: itemsPerPage,
     role,
     search,
+    status, // Added status filter
   });
 
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-  const paginatedData = userManagementData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  // Removed client-side slicing as backend handles pagination
+  // const paginatedData = userManagementData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   const [blockUser] = useBlockUserMutation();
   const [changeUserRole] = useChangeUserRoleMutation();
@@ -38,26 +89,86 @@ function AdminUserManagement() {
 
   if (isLoading) return <Loading />;
 
-  const handleBlockUser = async (userId, isBlocked) => {
-    if (window.confirm(`Are you sure you want to ${isBlocked ? 'unblock' : 'block'} this user?`)) {
-      await blockUser({ userId, isBlocked: !isBlocked });
+  const handleConfirmAction = async () => {
+    // Revert to regular function
+    setShowConfirmationModal(false); // Close the modal immediately after confirmation.
+    try {
+      await modalContent.action(); // Execute the specific action (e.g., blockUser, changeUserRole, deleteUser).
+      toastService.success('Action completed successfully!'); // Show success notification.
+      // refetch(); // Removed explicit refetch() as invalidatesTags handles cache invalidation.
+    } catch (error) {
+      console.error('Error performing action:', error); // Log the error for debugging.
+      // Show error notification with a user-friendly message extracted from the error response.
+      toastService.error(`Error: ${error.data?.message || 'Something went wrong.'}`);
     }
+  }; // Removed useCallback and its dependencies
+
+  const handleBlockUser = (userId, isBlocked) => {
+    setActionUserId(userId);
+    setActionUserIsBlocked(isBlocked);
+    setModalContent({
+      title: isBlocked ? 'Unblock User' : 'Block User',
+      message: `Are you sure you want to ${isBlocked ? 'unblock' : 'block'} this user?`,
+      confirmButtonText: isBlocked ? 'Unblock' : 'Block',
+      confirmButtonClass: isBlocked
+        ? 'bg-green-600 hover:bg-green-700'
+        : 'bg-red-600 hover:bg-red-700',
+      action: async () => {
+        console.log('Calling blockUser mutation...');
+        await blockUser({ userId, isBlocked: !isBlocked }); // Toggle the blocked status.
+        console.log('blockUser mutation completed.');
+      },
+    });
+    setShowConfirmationModal(true);
   };
 
-  const handleChangeUserRole = async (userId, currentRole) => {
-    const newRole = prompt(
-      'Enter new role (e.g., entity_manager, referral_partner, user):',
-      currentRole,
-    );
-    if (newRole && newRole !== currentRole) {
-      await changeUserRole({ userId, role: newRole });
-    }
+  const handleChangeUserRole = (userId, currentRole) => {
+    setActionUserId(userId);
+    setActionUserCurrentRole(currentRole);
+    setNewRoleSelection(currentRole); // Initialize with current role
+    setModalContent({
+      title: 'Change User Role',
+      message: `Select a new role for the user (current role: ${currentRole}):`,
+      confirmButtonText: 'Change Role',
+      confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
+      action: async () => {
+        if (newRoleSelection && newRoleSelection !== currentRole) {
+          await changeUserRole({ userId, role: newRoleSelection });
+        } else if (newRoleSelection === currentRole) {
+          toastService.info('Role is already the same.');
+        } else {
+          toastService.info('Role change cancelled.');
+        }
+      },
+      customContent: (
+        <select
+          value={newRoleSelection}
+          onChange={(e) => setNewRoleSelection(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-md mb-4"
+        >
+          {roleOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      ),
+    });
+    setShowConfirmationModal(true);
   };
 
-  const handleDeleteUser = async (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      await deleteUser(userId);
-    }
+  const handleDeleteUser = (userId) => {
+    setActionUserId(userId);
+    setModalContent({
+      title: 'Delete User',
+      message: 'Are you sure you want to delete this user? This action cannot be undone.',
+      confirmButtonText: 'Delete',
+      confirmButtonClass: 'bg-red-600 hover:bg-red-700',
+      action: async () => {
+        await deleteUser(userId);
+      },
+    });
+    setShowConfirmationModal(true);
   };
 
   const columns = [
@@ -109,21 +220,45 @@ function AdminUserManagement() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div>
-          <button onClick={() => handleBlockUser(row.id, row.isBlocked)}>
+        <div className="flex space-x-2">
+          <button
+            onClick={() => handleEditUser(row.id)}
+            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
+          >
+            <FontAwesomeIcon icon={getFontAwesomeIcon('edit')} />
+          </button>
+          <button
+            onClick={() => handleBlockUser(row.id, row.isBlocked)}
+            className={`px-3 py-1 rounded text-white text-sm ${row.isBlocked ? 'bg-green-500 hover:bg-green-600' : 'bg-yellow-500 hover:bg-yellow-600'}`}
+          >
             {row.isBlocked ? 'Unblock' : 'Block'}
           </button>
-          <button onClick={() => handleChangeUserRole(row.id, row.role)}>Change Role</button>
-          <button onClick={() => handleDeleteUser(row.id)}>Delete</button>
+          <button
+            onClick={() => handleChangeUserRole(row.id, row.role)}
+            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
+          >
+            Change Role
+          </button>
+          <button
+            onClick={() => handleDeleteUser(row.id)}
+            className="px-3 py-1 rounded bg-red-500 hover:bg-red-600 text-white text-sm"
+          >
+            Delete
+          </button>
         </div>
       ),
     },
   ];
 
+  // Predefined options for the user role filter and role change dropdown.
+  // The 'admin' role is intentionally excluded from this list for security reasons,
+  // preventing accidental or unauthorized role changes to or from 'admin' via this UI.
   const roleOptions = [
-    { value: 'user', label: 'User' },
+    { value: 'professional', label: 'Professional' }, // Corrected label from 'User' to 'Professional'
     { value: 'entity_manager', label: 'Entity Manager' },
     { value: 'referral_partner', label: 'Referral Partner' },
+    { value: 'organisation', label: 'Organisation' }, // Added missing role
+    { value: 'employee', label: 'Employee' }, // Added missing role
   ];
 
   const statusOptions = [
@@ -154,7 +289,16 @@ function AdminUserManagement() {
     },
   ];
 
-  const handleApply = () => {
+  /**
+   * Resets all filter selections and re-fetches the user data.
+   */
+  const handleClearFilters = () => {
+    setSearchValue('');
+    setRole(null);
+    setStatus(null);
+    setFromDate(null); // Also clear unused date filters for completeness
+    setToDate(null); // Also clear unused date filters for completeness
+    setPage(1); // Reset to first page after clearing filters
     refetch();
   };
 
@@ -162,20 +306,57 @@ function AdminUserManagement() {
 
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="User Management" />
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
+        <div className="flex justify-end mb-4">
+          {' '}
+          {/* Added div for button */}
+          <button
+            onClick={handleClearFilters}
+            className="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-md text-sm"
+          >
+            Clear Filters
+          </button>
+        </div>
         <DataTable
           columns={columns}
-          data={userManagementData}
+          data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          onApplyFilters={handleApply}
+          // onApplyFilters={handleApply} // Removed as filters apply automatically
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={totalCount}
+          totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response
           onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
+
+      <Modal
+        open={showEditModal}
+        onClose={handleCloseEditModal}
+        aria-labelledby="user-edit-modal-title"
+        aria-describedby="user-edit-modal-description"
+      >
+        <Box sx={style}>
+          <Typography id="user-edit-modal-title" variant="h6" component="h2">
+            Edit User
+          </Typography>
+          <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />
+        </Box>
+      </Modal>
+
+      {showConfirmationModal && (
+        <ConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={() => setShowConfirmationModal(false)}
+          onConfirm={handleConfirmAction}
+          title={modalContent.title}
+          message={modalContent.message}
+          confirmButtonText={modalContent.confirmButtonText}
+          confirmButtonClass={modalContent.confirmButtonClass}
+        >
+          {modalContent.customContent}
+        </ConfirmationModal>
+      )}
     </div>
   );
 }

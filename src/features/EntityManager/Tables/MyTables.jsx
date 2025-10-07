@@ -49,7 +49,12 @@ export function TableDemo() {
   const theme = useTheme();
   const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
   const entityId = currentUser?.entity_id;
-  const { data: tableData, refetch, isLoading, error } = useGetTablesForEntityQuery(entityId, {
+  const {
+    data: tableData,
+    refetch,
+    isLoading,
+    error,
+  } = useGetTablesForEntityQuery(entityId, {
     skip: !entityId, // Skip the query if entityId is not available
   });
   const [saveTables] = useSaveTablesMutation();
@@ -154,13 +159,13 @@ export function TableDemo() {
 
     // check within existing Table
     const existingTableNumbers = new Set(tableList.map((row) => String(row.table_no)));
-    const hasDuplicateInTableList = formattedTables.some((table) => 
-      existingTableNumbers.has(String(table.table_no))
+    const hasDuplicateInTableList = formattedTables.some((table) =>
+      existingTableNumbers.has(String(table.table_no)),
     );
 
     if (hasDuplicateInTableList) {
       toastService.error(
-        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.'
+        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.',
       );
       return;
     }
@@ -170,7 +175,7 @@ export function TableDemo() {
       console.log('Saving tables:', formattedTables); // Debug log
       const result = await saveTables(formattedTables).unwrap();
       console.log('Save tables response:', result); // Debug log
-      
+
       toastService.success('Tables saved successfully!');
       setNewTables([]);
       refetch();
@@ -212,14 +217,14 @@ export function TableDemo() {
     }
 
     const updatedRows = rows.map((row, i) =>
-      i === index ? { ...row, [name]: value.toUpperCase() } : row
+      i === index ? { ...row, [name]: value.toUpperCase() } : row,
     );
     setRows(updatedRows);
-    
+
     if (index >= rows.length - newTables.length) {
       const newTableIndex = index - (rows.length - newTables.length);
       const updatedNewTables = newTables.map((table, i) =>
-        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table
+        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table,
       );
       setNewTables(updatedNewTables);
     }
@@ -264,7 +269,7 @@ export function TableDemo() {
     }
 
     const { _id, table_no, occupancy } = rows[index];
-    
+
     if (!table_no || !occupancy) {
       toastService.error('Table number and occupancy are required');
       return;
@@ -272,7 +277,9 @@ export function TableDemo() {
 
     // Create a copy of table numbers for validation
     const otherTables = rows.filter((_, i) => i !== index);
-    const existingTableNumbers = new Set(otherTables.map(row => String(row.table_no).trim().toLowerCase()));
+    const existingTableNumbers = new Set(
+      otherTables.map((row) => String(row.table_no).trim().toLowerCase()),
+    );
     const isDuplicate = existingTableNumbers.has(String(table_no).trim().toLowerCase());
 
     if (isDuplicate) {

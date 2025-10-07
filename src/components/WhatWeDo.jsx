@@ -40,7 +40,10 @@ const WhatWeDo = () => {
   ];
 
   return (
-    <section className="py-10 px-4 bg-gradient-to-r from-teal-50 to-white overflow-hidden" id="whatWeDo">
+    <section
+      className="py-10 px-4 bg-gradient-to-r from-teal-50 to-white overflow-hidden"
+      id="whatWeDo"
+    >
       <div className="container mx-auto">
         <div className="text-center mb-16 fade-in">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-teal-800">

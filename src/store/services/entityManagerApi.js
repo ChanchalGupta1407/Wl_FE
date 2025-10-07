@@ -289,7 +289,7 @@ export const entityManagerApi = api.injectEndpoints({
     getTablesForEntity: builder.query({
       query: (entityId) => ({
         url: '/tables',
-        params: { entity_id: entityId }
+        params: { entity_id: entityId },
       }),
       providesTags: ['Tables'],
     }),

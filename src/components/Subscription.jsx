@@ -25,11 +25,8 @@ import {
 import { getCurrentUser } from '../utils/helperFunctions';
 
 export default function Subscription({ userType }) {
-
- // Fetch subscription plans
- const {
-  data: plansData,
-} = useGetSubscriptionPlansQuery(userType);
+  // Fetch subscription plans
+  const { data: plansData } = useGetSubscriptionPlansQuery(userType);
   const [statusData, setStatusData] = useState(null);
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
@@ -104,13 +101,13 @@ export default function Subscription({ userType }) {
     return diffDays;
   };
 
- useEffect(()=>{
-     if(getCurrentUser?.user_id){
-      setStatusData(useGetSubscriptionStatusQuery())
+  useEffect(() => {
+    if (getCurrentUser?.user_id) {
+      setStatusData(useGetSubscriptionStatusQuery());
       setIsLoadingStatus(true);
       setIsLoadingPlans(true);
-     }
- },[getCurrentUser?.user_id])
+    }
+  }, [getCurrentUser?.user_id]);
 
   if (isLoadingPlans || isLoadingStatus) {
     return <div>Loading...</div>; // Replace with a proper spinner/skeleton component

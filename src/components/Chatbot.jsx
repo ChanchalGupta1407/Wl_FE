@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaComments, FaTimes, FaPaperPlane, FaMinus } from 'react-icons/fa';
+import { useAskChatbotMutation } from '../store/services/chatbotApi';
 
 const BOT_GREETING = 'Hi! How can I help you today?';
 
@@ -8,12 +9,27 @@ const Chatbot = () => {
   const [minimized, setMinimized] = useState(false);
   const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
-  const [suggestedOptions, setSuggestedOptions] = useState([
-    'Tell me about your services',
-    'Show me your portfolio',
-    'I want to see the projects',
-  ]);
+  const [faqDataset, setFaqDataset] = useState({});
+  const [suggestedOptions, setSuggestedOptions] = useState([]);
   const messagesEndRef = useRef(null);
+
+  const [askChatbot, { isLoading }] = useAskChatbotMutation();
+
+  // Fetch FAQ dataset from API on mount
+  useEffect(() => {
+    async function fetchFaq() {
+      try {
+        const res = await fetch('/faq-dataset');
+        const data = await res.json();
+        setFaqDataset(data);
+        setSuggestedOptions(Object.keys(data).slice(0, 3));
+      } catch {
+        setFaqDataset({});
+        setSuggestedOptions([]);
+      }
+    }
+    fetchFaq();
+  }, []);
 
   useEffect(() => {
     if (open && messagesEndRef.current) {
@@ -21,15 +37,44 @@ const Chatbot = () => {
     }
   }, [messages, open]);
 
-  const handleSend = (msg) => {
+  const handleSend = async (msg) => {
     const messageToSend = typeof msg === 'string' ? msg : input;
     if (!messageToSend.trim()) return;
-    setMessages([...messages, { from: 'user', text: messageToSend }]);
-    setTimeout(() => {
-      setMessages((msgs) => [...msgs, { from: 'bot', text: "I'm just a demo bot!" }]);
-    }, 600);
+    setMessages((prev) => [...prev, { from: 'user', text: messageToSend }]);
     setInput('');
     setSuggestedOptions([]);
+
+    // Check if the question is in the FAQ dataset
+    if (faqDataset[messageToSend]) {
+      setMessages((prev) => [
+        ...prev,
+        { from: 'bot', text: faqDataset[messageToSend] },
+      ]);
+      return;
+    }
+
+    // Otherwise, call the API
+    try {
+      const res = await askChatbot({
+        user_id: '12345',
+        question: messageToSend,
+      }).unwrap();
+      setMessages((prev) => [
+        ...prev,
+        {
+          from: 'bot',
+          text:
+            res?.response && res.response.trim()
+              ? res.response
+              : "I'm not sure about that. Can you rephrase or provide more details?",
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        { from: 'bot', text: "Sorry, something went wrong. Please try again." },
+      ]);
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -41,7 +86,8 @@ const Chatbot = () => {
       {/*====================== Floating Button ======================*/}
       {!open && (
         <button
-          className="fixed bottom-6 right-6 z-50 bg-teal-700 hover:bg-teal-600 text-white rounded-full shadow-lg w-16 h-16 flex items-center justify-center text-3xl transition-colors"
+          className="fixed bottom-6 right-6 z-50 bg-teal-700 hover:bg-teal-600 text-white rounded-full 
+          shadow-lg w-16 h-16 flex items-center justify-center text-3xl transition-colors"
           onClick={() => {
             setOpen(true);
             setMinimized(false);
@@ -126,11 +172,13 @@ const Chatbot = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              disabled={isLoading}
             />
             <button
               className="bg-teal-600 hover:bg-teal-700 text-white rounded-full p-2 transition-colors"
               onClick={() => handleSend()}
               aria-label="Send message"
+              disabled={isLoading}
             >
               <FaPaperPlane />
             </button>

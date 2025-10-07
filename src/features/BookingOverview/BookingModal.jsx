@@ -1,36 +1,44 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Cancel } from '@mui/icons-material';
-import React, { useEffect, useRef, useState } from 'react';
-import { useCreateBookingMutation } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
-import { getCurrentUser } from '../../utils/helperFunctions';
-const InputCard = React.memo(function InputCard({ label, children }) {
-  return (
-    <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
-      <label className="font-medium">{label}</label>
-      {children}
-    </div>
-  );
-});
+import {
+  useCreateBookingMutation,
+  useGetTransactionsQuery,
+  useCreatePaymentOrderMutation,
+  useVerifyPaymentAndCreateBookingMutation,
+} from '../../store/services/bookingApi';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
+// Reusable InputCard component
+const InputCard = React.memo(({ label, children }) => (
+  <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
+    <label className="font-medium">{label}</label>
+    {children}
+  </div>
+));
 
-const loadRazorpayScript = (src) => {
-  return new Promise((resolve) => {
+//Load Razorpay script once
+const loadRazorpayScript = (src) =>
+  new Promise((resolve) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
     const script = document.createElement('script');
     script.src = src;
-    script.onload = () => {
-      resolve(true);
-    };
-    script.onerror = () => {
-      resolve(false);
-    };
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
-};
 
 const BookingPopup = ({ onClose, workspace }) => {
+  const { data: userData } = useGetCurrentUserDetailsQuery();
+  const currentUser = userData?.data?.user;
+  const userId = currentUser?._id || currentUser?.user_id;
+
   const [step, setStep] = useState(1);
+  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [transactionHistory, setTransactionHistory] = useState([]);
+
   const [formData, setFormData] = useState({
-    booking_type: 'table',
-    booking_name: '',
+    booking_type: 'Daily',
+    booking_name: 'Individual',
     booking_start_date: '',
     booking_end_date: '',
     booking_start_time: '',
@@ -38,243 +46,143 @@ const BookingPopup = ({ onClose, workspace }) => {
     table_no: '1',
     no_of_guests: '1',
     booking_purpose: '',
-    special_request: '',
+    specialRequest: '',
     payment_method: 'razorpay',
-    payment_id: '',
-    user_id: '',
-    entity_id: '',
+    entity_id: workspace?.entity_id || '',
+    durationType: '',
   });
-
-  // Set entity_id when workspace is available
-  useEffect(() => {
-    if (workspace?._id) {
-      setFormData(prev => ({
-        ...prev,
-        entity_id: workspace._id
-      }));
-    } else {
-      console.error('No workspace ID provided to BookingPopup');
-      toast.error('Error: No workspace information available. Please try again.');
-      onClose();
-    }
-  }, [workspace, onClose]);
-  const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const scrollRef = useRef(null);
-  const [createBooking, { isLoading, isSuccess, isError, error }] = useCreateBookingMutation();
+  // Mutations
+  const [createBooking, { isLoading, isError, error }] = useCreateBookingMutation();
+  const [createPaymentOrder] = useCreatePaymentOrderMutation();
+  const [verifyPaymentAndCreateBooking] = useVerifyPaymentAndCreateBookingMutation();
+  // Query (only runs at step 2)
+  const { data: transactionsData } = useGetTransactionsQuery(userId, { skip: step !== 2 });
+  // Effects
+  useEffect(() => {
+    if (!workspace?.entity_id) {
+      toast.error('Workspace info missing');
+      return onClose?.();
+    }
+    setFormData((prev) => ({ ...prev, entity_id: workspace.entity_id }));
+  }, [workspace, onClose]);
 
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+    if (Array.isArray(transactionsData)) setTransactionHistory(transactionsData);
+  }, [transactionsData]);
 
-  const handleChange = (e) => {
+  // Handlers
+  const handleChange = useCallback((e) => {
     const container = scrollRef.current;
-    const prevTop = container ? container.scrollTop : null;
-
+    const prevTop = container?.scrollTop;
     setFormData((d) => ({ ...d, [e.target.name]: e.target.value }));
-
-    if (prevTop != null) {
+    if (prevTop != null)
       requestAnimationFrame(() => {
         if (container) container.scrollTop = prevTop;
       });
-    }
-  };
-
-  const [transactionHistory, setTransactionHistory] = useState([]);
-
-  // Load transaction history on component mount
-  useEffect(() => {
-    const loadTransactionHistory = async () => {
-      try {
-        const response = await fetch('/api/transactions');
-        if (response.ok) {
-          const data = await response.json();
-          setTransactionHistory(data);
-        }
-      } catch (error) {
-        console.error('Failed to load transaction history:', error);
-      }
-    };
-    
-    loadTransactionHistory();
   }, []);
 
-  const handlePayment = async (bookingResponse) => {
-    try {
-      const res = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
-      
-      if (!res) {
-        toast.error('Razorpay SDK failed to load. Are you online?');
-        return;
-      }
+  const calculateEndTime = useCallback((startTime, durationHours = 2) => {
+    if (!startTime) return '';
+    const [hours, minutes] = startTime.split(':').map(Number);
+    const end = new Date();
+    end.setHours(hours + durationHours, minutes, 0, 0);
+    return `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
+  }, []);
 
-      // Calculate amount (you may want to calculate this based on your pricing logic)
-      const amount = 50000; // 500.00 INR (in paise)
-      const orderId = bookingResponse.data.orderId;
-      const bookingId = bookingResponse.data.bookingId;
+  const handlePayment = useCallback(async () => {
+    try {
+      if (!formData.entity_id || !userId) throw new Error('Booking info missing or user not authenticated.');
+      if (!currentUser) throw new Error('User data not loaded. Please try again.');
+
+      const amount = 500;
+
+      const { order, transactionId } = await createPaymentOrder({
+        amount,
+        workspace: workspace?.name,
+        bookingType: formData.booking_type,
+        durationType: formData.durationType,
+        bookingData: { ...formData, user_id: userId, user: currentUser },
+      }).unwrap();
+      const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+      if (!scriptLoaded) return toast.error('Razorpay SDK failed to load.');
 
       const options = {
-        key: 'YOUR_RAZORPAY_KEY', // Replace with your Razorpay key
-        amount: amount.toString(),
-        currency: 'INR',
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
         name: workspace?.name || 'Workspace Booking',
-        description: `Booking for ${formData.bookingType} (${formData.durationType})`,
-        order_id: orderId,
-        handler: async function (response) {
+        description: `Booking ${formData.booking_type}`,
+        order_id: order.id,
+        prefill: {
+          name: currentUser?.name,
+          email: currentUser?.email,
+          contact: currentUser?.contact_no,
+        },
+        theme: { color: '#10B981' },
+        method: { upi: true, card: true, netbanking: false, wallet: false },
+        handler: async (response) => {
           try {
-            // Store transaction details
-            const transactionData = {
-              bookingId,
-              orderId,
+            const result = await verifyPaymentAndCreateBooking({
+              orderId: response.razorpay_order_id,
               paymentId: response.razorpay_payment_id,
-              amount: amount / 100, // Convert back to rupees
-              currency: 'INR',
-              status: 'pending_verification',
-              timestamp: new Date().toISOString(),
-              workspace: workspace?.name || 'Unknown Workspace',
-              bookingType: formData.bookingType,
-              durationType: formData.durationType
-            };
+              signature: response.razorpay_signature,
+              transactionId,
+            }).unwrap();
 
-            // Verify payment on your server
-            const verifyResponse = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_signature: response.razorpay_signature,
-                bookingId,
-                transactionData
-              }),
-            });
-
-            const result = await verifyResponse.json();
-            
             if (result.success) {
-              // Update transaction status to completed
-              transactionData.status = 'completed';
-              
-              // Add to local state
-              setTransactionHistory(prev => [transactionData, ...prev]);
-              
               setBookingConfirmed(true);
+              setTransactionHistory((prev) => [result.transaction, ...prev]);
               toast.success('Payment successful! Booking confirmed.');
             } else {
               throw new Error(result.message || 'Payment verification failed');
             }
-          } catch (error) {
-            console.error('Payment verification failed:', error);
-            toast.error('Payment verification failed. Please contact support.');
-            
-            // Update transaction status to failed
-            if (transactionData) {
-              transactionData.status = 'failed';
-              setTransactionHistory(prev => [transactionData, ...prev]);
-            }
+          } catch (err) {
+            toast.error(err.message || 'Payment verification failed');
           }
-        },
-        prefill: {
-          name: 'Customer Name', // You might want to get this from user profile
-          email: 'customer@example.com', // You might want to get this from user profile
-          contact: '+919876543210', // You might want to get this from user profile
-        },
-        theme: {
-          color: '#10B981', // emerald-500
         },
       };
 
       const paymentObject = new window.Razorpay(options);
-      paymentObject.on('payment.failed', function (response) {
-        toast.error(`Payment failed: ${response.error.description}`);
-      });
+      paymentObject.on('payment.failed', (r) => toast.error(`Payment failed: ${r.error.description}`));
       paymentObject.open();
-    } catch (error) {
-      console.error('Payment processing error:', error);
-      toast.error('Failed to process payment. Please try again.');
+    } catch (err) {
+      toast.error(err.message || 'Payment initiation failed');
     }
-  };
-
-  // Helper function to calculate end time based on start time and duration in hours
-  const calculateEndTime = (startTime, durationHours) => {
-    if (!startTime) return '';
-    
-    const [hours, minutes] = startTime.split(':').map(Number);
-    const date = new Date();
-    date.setHours(hours + durationHours, minutes, 0, 0);
-    
-    // Format back to HH:MM
-    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-  };
+  }, [formData, userId, currentUser, workspace, createPaymentOrder, verifyPaymentAndCreateBooking]);
 
   const handleSubmit = async () => {
     try {
-        const user = getCurrentUser();
-      
-      // Validate required fields
-      if (!formData.entity_id) {
-        throw new Error('No workspace information available. Please try again.');
-      }
-      
-      if (!user?._id) {
-        throw new Error('User not authenticated. Please log in to make a booking.');
-      }
+      if (!formData.entity_id || !userId)
+        throw new Error('Booking info missing or user not authenticated.');
 
-      // Format the booking data according to backend requirements
       const bookingData = {
-        user_id: user._id,
-        entity_id: formData.entity_id,
-        booking_name: `Booking for ${workspace?.name || 'Workspace'}`,
-        booking_start_date: formData.booking_start_date,
-        booking_end_date: formData.booking_end_date || formData.booking_start_date, // Same as start date if not specified
-        booking_start_time: formData.booking_start_time,
-        booking_end_time: formData.booking_end_time || calculateEndTime(formData.booking_start_time, 2), // Default 2 hours duration
-        table_no: formData.table_no || '1',
-        no_of_guests: formData.no_of_guests || 1,
-        booking_purpose: formData.booking_purpose || 'General',
-        special_request: formData.special_request || '',
-        payment_method: formData.payment_method || 'razorpay',
-        payment_id: '', // Will be updated after successful payment
+        ...formData,
+        user_id: userId,
+        booking_end_date: formData.booking_end_date || formData.booking_start_date,
+        booking_end_time: formData.booking_end_time || calculateEndTime(formData.booking_start_time, 2),
         status: 'pending_payment',
       };
 
-      // First create the booking
-      const result = await createBooking(bookingData).unwrap();
-      
-      // If payment is required, proceed with payment
-      if (formData.payment_method === 'razorpay') {
-        await handlePayment(result);
-      } else {
-        // For other payment methods or if no payment is required
-        setBookingConfirmed(true);
-      }
+      await createBooking(bookingData).unwrap();
+      if (formData.payment_method === 'razorpay') await handlePayment();
+      else setBookingConfirmed(true);
     } catch (err) {
-      console.error('Booking creation failed:', err);
-      toast.error(err?.data?.message || 'Failed to create booking. Please try again.');
+      toast.error(err?.data?.message || err.message || 'Booking failed.');
     }
   };
-
-  const nextStep = () => {
-    if (step === 2) {
-      handleSubmit();
-    } else {
-      setStep(step + 1);
-    }
-  };
-
-  const prevStep = () => setStep((s) => Math.max(1, s - 1));
 
   const handleClose = () => {
     setStep(1);
     setBookingConfirmed(false);
-    if (onClose) onClose();
+    onClose?.();
   };
 
+  // Navigation
+  const nextStep = () => (step === 2 ? handleSubmit() : setStep(step + 1));
+  const prevStep = () => setStep((s) => Math.max(1, s - 1));
+
+  // JSX
   return (
     <div className="fixed inset-0 z-50 bg-white/50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl border-2 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col relative">
@@ -282,10 +190,7 @@ const BookingPopup = ({ onClose, workspace }) => {
           <Cancel />
         </button>
 
-        <div
-          ref={scrollRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-3"
-        >
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-3">
           {!bookingConfirmed ? (
             <>
               <h2 className="text-2xl font-bold text-center">Step {step} of 2</h2>
@@ -293,34 +198,40 @@ const BookingPopup = ({ onClose, workspace }) => {
                 {workspace?.name || 'Booking'}
               </h2>
 
-              {step === 1 && (
+              {step === 1 ? (
                 <div className="grid grid-cols-1 gap-4">
-                  <InputCard label="Booking Type">
-                    <select
-                      name="bookingType"
-                      value={formData.bookingType}
-                      onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    >
-                      <option value="">Select</option>
-                      <option value="individual">Individual</option>
-                      <option value="team">Team</option>
-                    </select>
-                  </InputCard>
-
-                  <InputCard label="Duration Type">
-                    <select
-                      name="durationType"
-                      value={formData.durationType}
-                      onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    >
-                      <option value="">Select</option>
-                      <option value="hourly">Hourly</option>
-                      <option value="daily">Daily</option>
-                      <option value="monthly">Monthly</option>
-                    </select>
-                  </InputCard>
+                  {[
+                    {
+                      label: 'Booking Type',
+                      name: 'booking_type',
+                      options: ['Daily', 'Weekly'],
+                    },
+                    {
+                      label: 'Booking Name',
+                      name: 'booking_name',
+                      options: ['Individual', 'Team'],
+                    },
+                    {
+                      label: 'Duration Type',
+                      name: 'durationType',
+                      options: ['', 'hourly', 'daily', 'monthly'],
+                    },
+                  ].map(({ label, name, options }) => (
+                    <InputCard key={name} label={label}>
+                      <select
+                        name={name}
+                        value={formData[name]}
+                        onChange={handleChange}
+                        className="w-full border rounded p-2"
+                      >
+                        {options.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt || 'Select'}
+                          </option>
+                        ))}
+                      </select>
+                    </InputCard>
+                  ))}
 
                   <InputCard label="Seats">
                     <input
@@ -361,6 +272,18 @@ const BookingPopup = ({ onClose, workspace }) => {
                     />
                   </InputCard>
 
+                  <InputCard label="Booking Purpose">
+                    <input
+                      type="text"
+                      name="booking_purpose"
+                      value={formData.booking_purpose}
+                      onChange={handleChange}
+                      placeholder="E.g. Team meeting, Client call, etc."
+                      className="w-full border rounded p-2"
+                      required
+                    />
+                  </InputCard>
+
                   <div className="flex justify-center">
                     <button
                       onClick={nextStep}
@@ -371,38 +294,24 @@ const BookingPopup = ({ onClose, workspace }) => {
                     </button>
                   </div>
                 </div>
-              )}
-
-              {step === 2 && (
+              ) : (
                 <div className="space-y-4">
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
-
                   <div className="grid grid-cols-1 gap-4">
-                    <InputCard label="Space Type" name="bookingType">
-                      <p>{formData.bookingType}</p>
-                    </InputCard>
-
-                    <InputCard label="Seats" name="no_of_guests">
-                      <p>{formData.no_of_guests}</p>
-                    </InputCard>
-
-                    <InputCard label="Duration" name="durationType">
-                      <p>{formData.durationType}</p>
-                    </InputCard>
-
-                    <InputCard label="Date" name="booking_start_date">
-                      <p>{formData.booking_start_date}</p>
-                    </InputCard>
-
-                    <InputCard label="Time" name="booking_start_time">
-                      <p>{formData.booking_start_time}</p>
-                    </InputCard>
-
+                    {[
+                      ['Booking Type', formData.booking_type],
+                      ['Booking Name', formData.booking_name],
+                      ['Seats', formData.no_of_guests],
+                      ['Duration', formData.durationType],
+                      ['Date', formData.booking_start_date],
+                      ['Time', formData.booking_start_time],
+                    ].map(([label, value]) => (
+                      <InputCard key={label} label={label}>
+                        <p>{value}</p>
+                      </InputCard>
+                    ))}
                     <InputCard label="Payment Method">
-                      <div className="w-full border rounded p-2 bg-gray-50">
-                        Razorpay (Credit/Debit Card, UPI, Netbanking)
-                        <input type="hidden" name="paymentMethod" value="razorpay" />
-                      </div>
+                      <div className="w-full border rounded p-2 bg-gray-50">Razorpay</div>
                     </InputCard>
                   </div>
 
@@ -414,11 +323,11 @@ const BookingPopup = ({ onClose, workspace }) => {
                       Previous
                     </button>
                     <button
-                      onClick={nextStep}
+                      onClick={handlePayment}
                       disabled={isLoading}
                       className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
                     >
-                      {isLoading ? 'Confirming...' : 'Confirm Booking'}
+                      {isLoading ? 'Processing...' : 'Pay Now'}
                     </button>
                   </div>
                 </div>
@@ -455,8 +364,6 @@ const BookingPopup = ({ onClose, workspace }) => {
                   </button>
                   <button
                     onClick={() => {
-                      // You can implement a function to view full transaction history
-                      // or navigate to a dedicated transactions page
                       console.log('View full transaction history');
                     }}
                     className="mt-2 text-emerald-600 hover:underline text-sm"

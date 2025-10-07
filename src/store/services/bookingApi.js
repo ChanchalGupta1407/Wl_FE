@@ -39,7 +39,7 @@ export const bookingApi = api.injectEndpoints({
         }),
         getEntityDataById: builder.query({
             query: (id) => ({
-                url: `/entity/${id}`,
+                url: `entity/${id}`,  // Remove leading slash to prevent duplicate /api
                 method: 'GET',
             }),
             provideTags: ['allEntitiesbyId'],
@@ -61,12 +61,54 @@ export const bookingApi = api.injectEndpoints({
                 body: bookingData,
             }),
             invalidatesTags: ['Bookings'],
-        })
+        }),
+        getTransactions: builder.query({
+            query: (userId) => ({
+                url: '/transactions',
+                method: 'GET',
+                params: { userId }
+            }),
+            providesTags: ['Transactions'],
+            transformResponse: (response) => {
+                if (response?.success) {
+                    return response.data || [];
+                }
+                return [];
+            },
+            // Only run the query if we have a userId
+            forceRefetch: ({ currentArg, previousArg }) => {
+                return currentArg !== previousArg;
+            }
+        }),
+        createPaymentOrder: builder.mutation({
+            query: (payload) => ({
+              url: '/create-payment-order',
+              method: 'POST',
+              body: {
+                ...payload,
+                userId: payload.bookingData.user_id // Make sure this matches your backend expectation
+              }
+            }),
+            invalidatesTags: ['Transactions'],
+          }),
+      
+          // Verify payment and create booking
+          verifyPaymentAndCreateBooking: builder.mutation({
+            query: (payload) => ({
+              url: '/verify-and-create-booking',
+              method: 'POST',
+              body: payload,
+            }),
+            invalidatesTags: ['Transactions', 'Bookings'],
+          }),
     })
 });
 
 export const {
     useGetAllEntityDataMutation,
     useGetEntityDataByIdQuery,
-    useCreateBookingMutation
+    useCreateBookingMutation,
+    useGetTransactionsQuery,
+    useCreatePaymentOrderMutation,
+    useVerifyPaymentAndCreateBookingMutation
 } = bookingApi;

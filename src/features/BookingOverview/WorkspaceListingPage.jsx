@@ -47,12 +47,22 @@ const WorkspaceListingPage = () => {
     fetchData();
   }, [page, itemPerPage, searchTerm]);
 
-  // ✅ Update local state when API data changes
+  // Update local state when API data changes
   useEffect(() => {
-    if (entitiesData?.data) {
+    if (entitiesData?.data && Array.isArray(entitiesData.data)) {
       setFilteredWorkspaces(entitiesData.data);
+    } else {
+      setFilteredWorkspaces([]);
     }
   }, [entitiesData]);
+
+  // Add error handling for the API call
+  useEffect(() => {
+    if (isError) {
+      console.error('Error fetching workspaces:', isError);
+      // You might want to show a toast or error message to the user
+    }
+  }, [isError]);
 
   // Refetch function to be used elsewhere if needed
   const refetch = async () => {
@@ -71,21 +81,26 @@ const WorkspaceListingPage = () => {
   useEffect(() => {
     if (!entitiesData?.data) return;
 
-    let filtered = entitiesData.data.filter((workspace) => {
-      const matchesSearch =
-        workspace.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        workspace.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        workspace.type?.toLowerCase().includes(searchTerm.toLowerCase());
+    const filtered = entitiesData.data.filter((workspace) => {
+      // Search term filter
+      const searchLower = searchTerm.toLowerCase();
+      const locationString = typeof workspace.location === 'object' 
+        ? workspace.location ? JSON.stringify(workspace.location) : ''
+        : String(workspace.location || '');
+      
+      const matchesSearch = 
+        workspace.name?.toLowerCase().includes(searchLower) ||
+        locationString.toLowerCase().includes(searchLower) ||
+        workspace.type?.toLowerCase().includes(searchLower);
 
+      // Other filters
       const matchesType = !filters.spaceType || workspace.type === filters.spaceType;
       const matchesOpenNow = !filters.openNow || workspace.isOpenNow;
-
-      const matchesAmenities =
-        filters.amenities.length === 0 ||
-        filters.amenities.every((amenity) => workspace.amenities?.includes(amenity));
-
-      const matchesPrice =
-        !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
+      const matchesAmenities = filters.amenities.length === 0 ||
+        (workspace.amenities && filters.amenities.every(amenity => 
+          workspace.amenities.includes(amenity)
+        ));
+      const matchesPrice = !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
 
       return matchesSearch && matchesType && matchesOpenNow && matchesAmenities && matchesPrice;
     });
@@ -332,8 +347,12 @@ const WorkspaceListingPage = () => {
                     </div>
 
                     <div className="flex items-center text-gray-600 mb-3">
-                      <MapPin className="w-4 h-4 mr-1" />
-                      <span className="text-sm">{workspace.location}</span>
+                      <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
+                      <span className="text-sm line-clamp-1">
+                        {typeof workspace.location === 'object' 
+                          ? workspace.location.address || 'Location not specified'
+                          : workspace.location || 'Location not specified'}
+                      </span>
                     </div>
 
                     <div className="flex items-center justify-between mb-3">

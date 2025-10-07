@@ -15,6 +15,7 @@ import {
   faGift,
   faTimes,
 } from '@fortawesome/free-solid-svg-icons';
+import { useSelector } from 'react-redux';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -25,9 +26,19 @@ import {
 import { getCurrentUser } from '../utils/helperFunctions';
 
 export default function Subscription({ userType }) {
-  // Fetch subscription plans
-  const { data: plansData } = useGetSubscriptionPlansQuery(userType);
-  const [statusData, setStatusData] = useState(null);
+  const { isAuthenticated, token } = useSelector((state) => state.auth);
+
+  const {
+    data: plansData,
+    isLoading: isLoadingPlans,
+    isError: isErrorPlans,
+  } = useGetSubscriptionPlansQuery(userType);
+
+  const {
+    data: statusData,
+    isLoading: isLoadingStatus,
+    isError: isErrorStatus,
+  } = useGetSubscriptionStatusQuery({ isAuthenticated, token });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
 
@@ -36,9 +47,6 @@ export default function Subscription({ userType }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [showAllFeatures, setShowAllFeatures] = useState({});
-  const [isLoadingPlans, setIsLoadingPlans] = useState(false);
-  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
-  // const [isErrorPlans, setIsErrorPlans] = useState(false);
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
@@ -101,21 +109,13 @@ export default function Subscription({ userType }) {
     return diffDays;
   };
 
-  useEffect(() => {
-    if (getCurrentUser?.user_id) {
-      setStatusData(useGetSubscriptionStatusQuery());
-      setIsLoadingStatus(true);
-      setIsLoadingPlans(true);
-    }
-  }, [getCurrentUser?.user_id]);
-
   if (isLoadingPlans || isLoadingStatus) {
     return <div>Loading...</div>; // Replace with a proper spinner/skeleton component
   }
 
-  // if (isErrorPlans || isErrorStatus) {
-  //   return <div>Error loading subscription data. Please try again later.</div>;
-  // }
+  if (isErrorPlans) {
+    return <div>Error loading subscription data. Please try again later.</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
@@ -676,7 +676,7 @@ export default function Subscription({ userType }) {
         </div>
       </div>
       {/* Custom animations */}
-      <style jsx>{`
+      <style>{`
         @keyframes fadeIn {
           from {
             opacity: 0;

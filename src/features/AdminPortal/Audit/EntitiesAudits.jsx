@@ -3,12 +3,11 @@ import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
 import { useEntityGetAuditsQuery } from '@services/adminApi';
-import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 
 function EntityAudits() {
   const [page, setPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [limit, setItemsPerPage] = useState(10);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [status, setStatus] = useState('');
@@ -16,23 +15,67 @@ function EntityAudits() {
 
   const { data: entityData, isLoading } = useEntityGetAuditsQuery({
     page,
-    limit: itemsPerPage,
+    limit,
     fromDate,
     toDate,
-    entity_name: search,
-    audit_status: status,
+    search,
+    status,
   });
 
-  const entityAuditData = entityData?.data?.data || [];
-  const totalCount = entityData?.data?.totalEntities || 0;
+  const allEntityAudits = entityData?.body || [];
+  const totalCount = entityData?.total || 0;
+
+  const transformedAudits = [];
+
+  allEntityAudits.forEach((entity) => {
+    // Add Amenity Audits
+    entity.amenities.forEach((amenity) => {
+      transformedAudits.push({
+        _id: `${entity._id}-amenity-${amenity._id}`,
+        entityId: entity._id,
+        entityName: entity.name,
+        auditType: 'Amenity',
+        auditItemName: amenity.amenity ? amenity.amenity.value : 'N/A',
+        auditStatus: amenity.status,
+        createdAt: entity.createdAt,
+      });
+    });
+
+    // Add SpaceType Audits
+    entity.spacetypes.forEach((spacetype) => {
+      transformedAudits.push({
+        _id: `${entity._id}-spacetype-${spacetype._id}`,
+        entityId: entity._id,
+        entityName: entity.name,
+        auditType: 'SpaceType',
+        auditItemName: spacetype.spacetype ? spacetype.spacetype.value : 'N/A',
+        auditStatus: spacetype.status,
+        createdAt: entity.createdAt,
+      });
+    });
+
+    // Add GST Audit
+    if (entity.gst) {
+      transformedAudits.push({
+        _id: `${entity._id}-gst`,
+        entityId: entity._id,
+        entityName: entity.name,
+        auditType: 'GST',
+        auditItemName: 'GST Certificate',
+        auditStatus: entity.gst.status,
+        createdAt: entity.createdAt,
+      });
+    }
+  });
+
+  const entityAuditData = transformedAudits;
 
   const navigate = useNavigate();
 
   const columns = [
-    { label: 'Entity Name', key: 'name' },
-    { label: 'Email', key: 'email' },
-    { label: 'Contact NO.', key: 'contact_no' },
-    { label: 'Location', key: 'address' },
+    { label: 'Entity Name', key: 'entityName' },
+    { label: 'Audit Type', key: 'auditType' },
+    { label: 'Audit Item', key: 'auditItemName' },
     {
       label: 'Submission Date',
       key: 'createdAt',
@@ -47,7 +90,7 @@ function EntityAudits() {
     },
     {
       label: 'AI Audit Report Status',
-      key: 'audit_status',
+      key: 'auditStatus',
       render: (value) => {
         let classes = 'bg-gray-100 text-gray-800';
 
@@ -105,14 +148,12 @@ function EntityAudits() {
   const actions = [
     {
       icon: <VisibilityIcon className="text-teal-600 hover:text-teal-800" />,
-      onClick: (row) => navigate(`/admin/AuditDetail/${row._id}`),
+      onClick: (row) => navigate(`/admin/AuditDetail/${row.entityId}/${row.auditType}/${row._id}`),
     },
   ];
 
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Audit Management" />
-
       {isLoading ? (
         <Loading />
       ) : (
@@ -124,7 +165,7 @@ function EntityAudits() {
             actions={actions}
             filters={filters}
             page={page}
-            itemsPerPage={itemsPerPage}
+            itemsPerPage={limit}
             totalCount={totalCount}
             onPageChange={setPage}
           />

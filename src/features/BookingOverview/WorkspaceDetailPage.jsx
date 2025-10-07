@@ -73,7 +73,6 @@ const WorkspaceDetailPage = () => {
   const formatHours = (hours) => {
     if (!hours) return 'N/A';
     // Assuming hours is in format 'HH:MM - HH:MM' or similar
-    return hours;
     return hours === '24 hours' ? '24/7' : hours;
   };
 

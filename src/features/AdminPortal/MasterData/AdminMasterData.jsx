@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Modal from '../../../components/Modal';
-import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 import AddNewMasterData from './AddNewMasterData';
 import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 import {
-  useGetMasterDataQuery,
-  useCreateMasterDataMutation,
-  useUpdateMasterDataMutation,
+  // useGetMasterDataQuery,
+  // useCreateMasterDataMutation,
+  // useUpdateMasterDataMutation,
   useDeleteMasterDataMutation,
   useGetAllMasterDataQuery,
 } from '@/store/services/adminApi';
@@ -20,7 +19,7 @@ export default function AdminMasterData() {
   const [itemToDeleteId, setItemToDeleteId] = useState(null);
   const [itemToDeleteType, setItemToDeleteType] = useState(null);
   const [itemToDeleteName, setItemToDeleteName] = useState(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false); // New state for edit modal
+  // const [isEditModalOpen, setIsEditModalOpen] = useState(false); // New state for edit modal
   const [editingMasterData, setEditingMasterData] = useState(null); // New state for editing data
 
   const { data: allMasterDataResponse, isLoading, refetch } = useGetAllMasterDataQuery();

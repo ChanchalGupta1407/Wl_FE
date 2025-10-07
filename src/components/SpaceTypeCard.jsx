@@ -13,6 +13,7 @@ const SpaceTypeCard = ({
   approvalMessage,
   icon = '',
   imageUrl = '',
+  auditStatus = 'pending',
 }) => {
   const handleFileChange = (e) => {
     if (e.target.files.length > 0 && !isUploading) {
@@ -64,30 +65,44 @@ const SpaceTypeCard = ({
             </label>
 
             <div className="flex flex-col items-end">
-              {uploaded && fileName && (
+              {auditStatus === 'approved' && (
+                <div className="text-center">
+                  <div className="text-xs md:text-sm text-green-600 font-semibold flex items-center gap-1">
+                    <FontAwesomeIcon icon={getFontAwesomeIcon('faCheckCircle')} />
+                    {approvalMessage || 'Verified'}
+                  </div>
+                </div>
+              )}
+
+              {auditStatus === 'rejected' && (
+                <div className="text-center">
+                  <div className="text-xs md:text-sm text-red-600 font-semibold flex items-center gap-1">
+                    <FontAwesomeIcon icon={getFontAwesomeIcon('faTimesCircle')} />
+                    {rejectionReason || 'Rejected. Please upload a valid image.'}
+                  </div>
+                </div>
+              )}
+
+              {auditStatus === 'pending' && isUploading && (
+                <div className="text-center">
+                  <div className="text-xs md:text-sm text-gray-600 font-semibold">Uploading...</div>
+                </div>
+              )}
+
+              {auditStatus === 'pending' && uploaded && fileName && !isUploading && (
                 <div className="text-center">
                   <div className="text-xs md:text-sm font-semibold text-gray-600 truncate max-w-32">
                     {fileName}
                   </div>
-                  <div className="text-xs md:text-sm text-green-600 font-semibold">
-                    Successfully uploaded
+                  <div className="text-xs md:text-sm text-yellow-600 font-semibold">
+                    Pending verification
                   </div>
                 </div>
               )}
 
-              {rejectionReason && (
-                <div className="mt-2 text-center">
-                  <div className="text-xs md:text-sm text-red-600 font-semibold">
-                    {rejectionReason} Please upload a valid image.
-                  </div>
-                </div>
-              )}
-
-              {approvalMessage && (
-                <div className="mt-2 text-center">
-                  <div className="text-xs md:text-sm text-green-600 font-semibold">
-                    {approvalMessage}
-                  </div>
+              {!uploaded && !isUploading && (
+                <div className="text-center">
+                  <div className="text-xs md:text-sm text-gray-500">No file uploaded</div>
                 </div>
               )}
             </div>

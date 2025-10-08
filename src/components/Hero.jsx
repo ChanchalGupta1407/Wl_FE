@@ -122,9 +122,15 @@ export default function Hero() {
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <Link to="/workingProfessionalHome">
-            <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+            >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
                   <MdLaptopChromebook />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
@@ -140,9 +146,15 @@ export default function Hero() {
           </Link>
 
           <Link to="/Entity/Home">
-            <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+            >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
                   <FaHotel />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
@@ -156,9 +168,15 @@ export default function Hero() {
           </Link>
 
           <Link to="/startupHome">
-            <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"
+            >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
                   <RxRocket />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">

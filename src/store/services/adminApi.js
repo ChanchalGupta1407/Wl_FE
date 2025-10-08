@@ -2,7 +2,6 @@ import { api } from '@/store/services/api';
 
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
-
     getDashBoardDataAdmin: builder.query({
       query: () => '/dashboard/admin',
     }),

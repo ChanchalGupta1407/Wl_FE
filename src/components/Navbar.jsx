@@ -50,7 +50,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
-                  to="/sign-in"
+                  to="/subscription-plans"
                 >
                   Subscription Plans
                 </Link>
@@ -148,7 +148,7 @@ export default function Navbar() {
                   Sign In
                 </Link>
                 <Link
-                  to="/sign-in"
+                  to="/subscription-plans"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >

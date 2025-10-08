@@ -29,7 +29,7 @@ export default function Navbar() {
         <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
           <Link
             to="/"
-            className="flex items-center gap-2 md:relative md:right-4 lg:relative lg:right-6"
+            className="flex items-center gap-2 relative right-10 md:relative md:right-4 lg:relative lg:right-6"
             aria-label="WorkLeisure Home"
           >
             <img

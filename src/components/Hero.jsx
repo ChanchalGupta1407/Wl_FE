@@ -93,7 +93,7 @@ export default function Hero() {
       <div className="relative mx-auto max-w-6xl px-2 md:px-6 lg:px-8">
         <h1
           key={index}
-          className="text-white font-bold leading-tight tracking-normal text-3xl sm:text-4xl md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center md:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
+          className="text-white font-medium lg:font-bold leading-tight tracking-normal text-[26px] md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center lg:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
         >
           {slides[index].line1}
           <br />

@@ -12,7 +12,6 @@ const Chatbot = () => {
   const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
   const [suggestedOptions, setSuggestedOptions] = useState([]);
-  const [showBack, setShowBack] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0); 
   const [showFollowUpPrompt, setShowFollowUpPrompt] = useState(true);
   const messagesEndRef = useRef(null);
@@ -45,7 +44,6 @@ const Chatbot = () => {
 
     try {
       const res = await askChatbot({
-        user_id: '12345',
         question: messageToSend,
       }).unwrap();
       setMessages((prev) => [

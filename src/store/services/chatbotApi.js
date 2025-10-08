@@ -9,7 +9,7 @@ const injectedRtkApi = api.injectEndpoints({
         headers: {
           "Content-Type": "application/json",
         },
-        body: { user_id, question },
+        body: { question },
         credentials: "omit", 
       }),
     }),

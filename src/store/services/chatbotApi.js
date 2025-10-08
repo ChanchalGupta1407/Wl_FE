@@ -10,10 +10,17 @@ const injectedRtkApi = api.injectEndpoints({
           "Content-Type": "application/json",
         },
         body: { user_id, question },
-        credentials: "omit", // Add this line
+        credentials: "omit", 
+      }),
+    }),
+    getQuestions: builder.query({
+      query: () => ({
+        url: "https://chatbot.workleisure.in/questions",
+        method: "GET",
+        credentials: "omit",
       }),
     }),
   }),
 });
 
-export const { useAskChatbotMutation } = injectedRtkApi;
+export const { useAskChatbotMutation, useGetQuestionsQuery } = injectedRtkApi;

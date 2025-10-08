@@ -1,35 +1,29 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaComments, FaTimes, FaPaperPlane, FaMinus } from 'react-icons/fa';
-import { useAskChatbotMutation } from '../store/services/chatbotApi';
+import { useAskChatbotMutation, useGetQuestionsQuery } from '../store/services/chatbotApi';
 
 const BOT_GREETING = 'Hi! How can I help you today?';
+const FOLLOW_UP_PROMPT = "Do you need more about how you can join us?";
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
-  const [faqDataset, setFaqDataset] = useState({});
   const [suggestedOptions, setSuggestedOptions] = useState([]);
+  const [showBack, setShowBack] = useState(false);
   const messagesEndRef = useRef(null);
 
   const [askChatbot, { isLoading }] = useAskChatbotMutation();
+  const { data: questionsData } = useGetQuestionsQuery();
 
-  // Fetch FAQ dataset from API on mount
+  // Set top 3 questions as suggested options when chat opens or questionsData changes
   useEffect(() => {
-    async function fetchFaq() {
-      try {
-        const res = await fetch('/faq-dataset');
-        const data = await res.json();
-        setFaqDataset(data);
-        setSuggestedOptions(Object.keys(data).slice(0, 3));
-      } catch {
-        setFaqDataset({});
-        setSuggestedOptions([]);
-      }
+    if (open && questionsData?.questions?.length) {
+      setSuggestedOptions(questionsData.questions.slice(0, 3));
+      setShowBack(false);
     }
-    fetchFaq();
-  }, []);
+  }, [open, questionsData]);
 
   useEffect(() => {
     if (open && messagesEndRef.current) {
@@ -43,17 +37,8 @@ const Chatbot = () => {
     setMessages((prev) => [...prev, { from: 'user', text: messageToSend }]);
     setInput('');
     setSuggestedOptions([]);
+    setShowBack(true);
 
-    // Check if the question is in the FAQ dataset
-    if (faqDataset[messageToSend]) {
-      setMessages((prev) => [
-        ...prev,
-        { from: 'bot', text: faqDataset[messageToSend] },
-      ]);
-      return;
-    }
-
-    // Otherwise, call the API
     try {
       const res = await askChatbot({
         user_id: '12345',
@@ -68,13 +53,24 @@ const Chatbot = () => {
               ? res.response
               : "I'm not sure about that. Can you rephrase or provide more details?",
         },
+        { from: 'bot', text: FOLLOW_UP_PROMPT },
       ]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
         { from: 'bot', text: "Sorry, something went wrong. Please try again." },
+        { from: 'bot', text: FOLLOW_UP_PROMPT },
       ]);
     }
+  };
+
+  const handleBack = () => {
+    // Remove last 3 messages (user question, bot answer, follow-up prompt)
+    setMessages((prev) => prev.slice(0, -3));
+    if (questionsData?.questions?.length) {
+      setSuggestedOptions(questionsData.questions.slice(0, 3));
+    }
+    setShowBack(false);
   };
 
   const handleKeyDown = (e) => {
@@ -113,7 +109,7 @@ const Chatbot = () => {
       )}
       {/*====================== Chat Window ======================*/}
       {open && !minimized && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 max-w-[90vw] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border border-teal-700">
+        <div className="fixed bottom-6 right-6 z-50 w-80 min-w-[320px] max-w-[90vw] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border border-teal-700">
           {/* Header */}
           <div className="bg-teal-700 text-white flex items-center justify-between px-4 py-3">
             <span className="font-bold text-lg">WorkLeisure Support</span>
@@ -128,8 +124,8 @@ const Chatbot = () => {
           </div>
           {/*====================== Messages ======================*/}
           <div
-            className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray-50"
-            style={{ minHeight: '320px' }}
+            className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray-50 scrollbar-thin scrollbar-thumb-teal-300 scrollbar-track-gray-100"
+            style={{ minHeight: '320px', maxHeight: '70vh' }}
           >
             {messages.map((msg, idx) => (
               <div
@@ -160,6 +156,17 @@ const Chatbot = () => {
                     {option}
                   </button>
                 ))}
+              </div>
+            )}
+            {/* Back button */}
+            {showBack && (
+              <div className="mt-4">
+                <button
+                  className="flex items-center gap-1 border border-gray-300 rounded-full px-3 py-1 text-xs text-gray-700 hover:bg-gray-100 transition"
+                  onClick={handleBack}
+                >
+                  <span role="img" aria-label="Back">⬅️</span> Back
+                </button>
               </div>
             )}
           </div>

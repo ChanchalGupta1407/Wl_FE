@@ -44,7 +44,7 @@ export default function Navbar() {
               <>
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
-                  to="/subscription-plans"
+                  to="/signin"
                 >
                   Sign In
                 </Link>
@@ -141,7 +141,7 @@ export default function Navbar() {
             {showMinimal ? (
               <>
                 <Link
-                  to="/subscription-plans"
+                  to="/signin"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >

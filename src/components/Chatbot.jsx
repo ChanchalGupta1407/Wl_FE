@@ -25,7 +25,6 @@ const Chatbot = () => {
     if (open && questionsData?.questions?.length) {
       setQuestionIndex(0);
       setSuggestedOptions(questionsData.questions.slice(0, 3));
-      setShowBack(false);
       setShowFollowUpPrompt(true);
     }
   }, [open, questionsData]);
@@ -42,7 +41,6 @@ const Chatbot = () => {
     setMessages((prev) => [...prev, { from: 'user', text: messageToSend }]);
     setInput('');
     setSuggestedOptions([]);
-    setShowBack(true);
     setShowFollowUpPrompt(true);
 
     try {
@@ -77,7 +75,6 @@ const Chatbot = () => {
     const nextQuestions = questionsData.questions.slice(nextIndex, nextIndex + 3);
     setQuestionIndex(nextIndex);
     setSuggestedOptions(nextQuestions);
-    setShowBack(false);
     setShowFollowUpPrompt(nextQuestions.length > 0);
     // Remove the last follow-up prompt message
     setMessages((prev) => {

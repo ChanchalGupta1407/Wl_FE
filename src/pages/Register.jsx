@@ -31,7 +31,7 @@ const Register = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [location, setLocation] = useState(null);
+  const [location, setLocation] = useState({ type: 'Point', coordinates: [0, 0] });
   const initialFormData = {
     name: '',
     email: '',
@@ -101,7 +101,7 @@ const Register = () => {
       password: formData.password,
       contact_no: formData.contact_no,
       role: formData.role,
-      location: location || null,
+      location: location?.coordinates ? location : null,
     };
 
     if (formData.role === 'entity_manager') {
@@ -246,11 +246,19 @@ const Register = () => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        setLocation({ lat: latitude, lng: longitude });
+        setLocation({
+          type: 'Point',
+          coordinates: [longitude, latitude] // GeoJSON uses [longitude, latitude] order
+        });
       },
       (error) => {
         // eslint-disable-next-line no-console
         console.error('Error getting location:', error);
+        // Set default coordinates if location access is denied
+        setLocation({
+          type: 'Point',
+          coordinates: [0, 0]
+        });
       },
       {
         enableHighAccuracy: true,

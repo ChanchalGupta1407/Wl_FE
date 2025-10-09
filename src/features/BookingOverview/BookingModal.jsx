@@ -1,36 +1,47 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Cancel } from '@mui/icons-material';
-import React, { useEffect, useRef, useState } from 'react';
-import { useCreateBookingMutation } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
-import { getCurrentUser } from '../../utils/helperFunctions';
-const InputCard = React.memo(function InputCard({ label, children }) {
-  return (
-    <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
-      <label className="font-medium">{label}</label>
-      {children}
-    </div>
-  );
-});
+import {
+  useCreateBookingMutation,
+  useCreatePaymentOrderMutation,
+  useVerifyPaymentAndCreateBookingMutation,
+} from '../../store/services/bookingApi';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
+import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 
-const loadRazorpayScript = (src) => {
-  return new Promise((resolve) => {
+// Reusable InputCard component for consistent styling
+const InputCard = React.memo(({ label, children }) => (
+  <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
+    <label className="font-medium">{label}</label>
+    {children}
+  </div>
+));
+
+// Load Razorpay script dynamically
+const loadRazorpayScript = (src) =>
+  new Promise((resolve) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
     const script = document.createElement('script');
     script.src = src;
-    script.onload = () => {
-      resolve(true);
-    };
-    script.onerror = () => {
-      resolve(false);
-    };
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
-};
 
 const BookingPopup = ({ onClose, workspace }) => {
+  const navigate = useNavigate();
+  // User data fetching
+  const { data: userData } = useGetCurrentUserDetailsQuery();
+  const currentUser = userData?.data?.user;
+  const userId = currentUser?._id || currentUser?.user_id;
+  // State management
   const [step, setStep] = useState(1);
+  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [transactionHistory, setTransactionHistory] = useState([]);
   const [formData, setFormData] = useState({
-    booking_type: 'table',
-    booking_name: '',
+    booking_type: 'Daily',
+    booking_name: 'Individual',
     booking_start_date: '',
     booking_end_date: '',
     booking_start_time: '',
@@ -38,375 +49,480 @@ const BookingPopup = ({ onClose, workspace }) => {
     table_no: '1',
     no_of_guests: '1',
     booking_purpose: '',
-    special_request: '',
+    specialRequest: '',
     payment_method: 'razorpay',
-    payment_id: '',
-    user_id: '',
-    entity_id: '',
+    entity_id: workspace?.entity_id || '',
+    durationType: '',
   });
 
-  // Set entity_id when workspace is available
+  const scrollRef = useRef(null);
+  const [errors, setErrors] = useState({});
+  // API mutations
+  const [createBooking, { isLoading, isError, error }] = useCreateBookingMutation();
+  const [createPaymentOrder] = useCreatePaymentOrderMutation();
+  const [verifyPaymentAndCreateBooking] = useVerifyPaymentAndCreateBookingMutation();
+
+  // Fetch tables for the selected entity
+  const { data: tablesData } = useGetTablesForEntityQuery(formData.entity_id);
+  const tables = tablesData?.data || [];
+
+  // Filter available tables based on number of guests and availability
+  const availableTables = tables.filter(
+    (table) => table.isAvailable && table.available_seats >= Number(formData.no_of_guests),
+  );
+
+  // Auto-select first available table when guests change or tables are loaded
   useEffect(() => {
-    if (workspace?._id) {
+    if (availableTables.length > 0) {
+      const currentTableExists = availableTables.some(
+        (table) => table.table_no === formData.table_no,
+      );
+
+      if (!currentTableExists) {
+        const defaultTable = availableTables[0]?.table_no || '';
+        setFormData((prev) => ({
+          ...prev,
+          table_no: defaultTable,
+        }));
+      }
+    }
+  }, [formData.no_of_guests, availableTables, formData.table_no]);
+
+  // Set entity_id from workspace prop
+  useEffect(() => {
+    if (!workspace?.entity_id) {
+      toast.error('Workspace info missing');
+      return onClose?.();
+    }
+    setFormData((prev) => ({ ...prev, entity_id: workspace.entity_id }));
+  }, [workspace, onClose]);
+
+  // Auto-calculate end date based on booking type
+  useEffect(() => {
+    const today = new Date();
+    const formattedToday = today.toISOString().split('T')[0];
+
+    if (formData.booking_type === 'Daily') {
       setFormData((prev) => ({
         ...prev,
-        entity_id: workspace._id,
+        booking_start_date: prev.booking_start_date || formattedToday,
+        booking_end_date: prev.booking_end_date || '',
       }));
-    } else {
-      console.error('No workspace ID provided to BookingPopup');
-      toast.error('Error: No workspace information available. Please try again.');
-      onClose();
+    } else if (formData.booking_type === 'Weekly') {
+      const startDate = formData.booking_start_date ? new Date(formData.booking_start_date) : today;
+
+      // Prevent selecting past dates
+      if (startDate < today) {
+        startDate.setDate(today.getDate());
+      }
+
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + 6);
+
+      setFormData((prev) => ({
+        ...prev,
+        booking_start_date: startDate.toISOString().split('T')[0],
+        booking_end_date: endDate.toISOString().split('T')[0],
+      }));
     }
-  }, [workspace, onClose]);
-  const [bookingConfirmed, setBookingConfirmed] = useState(false);
-  const scrollRef = useRef(null);
-  const [createBooking, { isLoading, isSuccess, isError, error }] = useCreateBookingMutation();
+  }, [formData.booking_type, formData.booking_start_date]);
 
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  // Form validation function
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.booking_type) newErrors.booking_type = 'Booking type is required.';
+    if (!formData.booking_name) newErrors.booking_name = 'Booking name is required.';
+    if (!formData.booking_start_date) newErrors.booking_start_date = 'Start date is required.';
+    if (formData.booking_type === 'Daily' && !formData.booking_end_date) {
+      newErrors.booking_end_date = 'End date is required for Daily bookings.';
+    }
+    if (!formData.booking_start_time) newErrors.booking_start_time = 'Start time is required.';
+    if (!formData.booking_end_time) newErrors.booking_end_time = 'End time is required.';
+    if (!formData.durationType) newErrors.durationType = 'Duration type is required.';
+    if (!formData.no_of_guests || formData.no_of_guests < 1) {
+      newErrors.no_of_guests = 'Please enter a valid number of seats.';
+    }
+    if (formData.specialRequest?.length > 200) {
+      newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
-  const handleChange = (e) => {
+  // Handle form input changes with scroll position preservation
+  const handleChange = useCallback((e) => {
+    const { name, value } = e.target;
     const container = scrollRef.current;
-    const prevTop = container ? container.scrollTop : null;
+    const prevTop = container?.scrollTop;
 
-    setFormData((d) => ({ ...d, [e.target.name]: e.target.value }));
+    setFormData((prev) => {
+      if (prev[name] === value) return prev;
+      return { ...prev, [name]: value };
+    });
 
+    // Clear error for this field if it exists
+    setErrors((prev) => {
+      if (!prev[name]) return prev;
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+
+    // Maintain scroll position after state update
     if (prevTop != null) {
       requestAnimationFrame(() => {
         if (container) container.scrollTop = prevTop;
       });
     }
-  };
-
-  const [transactionHistory, setTransactionHistory] = useState([]);
-
-  // Load transaction history on component mount
-  useEffect(() => {
-    const loadTransactionHistory = async () => {
-      try {
-        const response = await fetch('/api/transactions');
-        if (response.ok) {
-          const data = await response.json();
-          setTransactionHistory(data);
-        }
-      } catch (error) {
-        console.error('Failed to load transaction history:', error);
-      }
-    };
-
-    loadTransactionHistory();
   }, []);
 
-  const handlePayment = async (bookingResponse) => {
-    try {
-      const res = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
-
-      if (!res) {
-        toast.error('Razorpay SDK failed to load. Are you online?');
-        return;
-      }
-
-      // Calculate amount (you may want to calculate this based on your pricing logic)
-      const amount = 50000; // 500.00 INR (in paise)
-      const orderId = bookingResponse.data.orderId;
-      const bookingId = bookingResponse.data.bookingId;
-
-      const options = {
-        key: 'YOUR_RAZORPAY_KEY', // Replace with your Razorpay key
-        amount: amount.toString(),
-        currency: 'INR',
-        name: workspace?.name || 'Workspace Booking',
-        description: `Booking for ${formData.bookingType} (${formData.durationType})`,
-        order_id: orderId,
-        handler: async function (response) {
-          try {
-            // Store transaction details
-            const transactionData = {
-              bookingId,
-              orderId,
-              paymentId: response.razorpay_payment_id,
-              amount: amount / 100, // Convert back to rupees
-              currency: 'INR',
-              status: 'pending_verification',
-              timestamp: new Date().toISOString(),
-              workspace: workspace?.name || 'Unknown Workspace',
-              bookingType: formData.bookingType,
-              durationType: formData.durationType,
-            };
-
-            // Verify payment on your server
-            const verifyResponse = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_signature: response.razorpay_signature,
-                bookingId,
-                transactionData,
-              }),
-            });
-
-            const result = await verifyResponse.json();
-
-            if (result.success) {
-              // Update transaction status to completed
-              transactionData.status = 'completed';
-
-              // Add to local state
-              setTransactionHistory((prev) => [transactionData, ...prev]);
-
-              setBookingConfirmed(true);
-              toast.success('Payment successful! Booking confirmed.');
-            } else {
-              throw new Error(result.message || 'Payment verification failed');
-            }
-          } catch (error) {
-            console.error('Payment verification failed:', error);
-            toast.error('Payment verification failed. Please contact support.');
-
-            // Update transaction status to failed
-            if (transactionData) {
-              transactionData.status = 'failed';
-              setTransactionHistory((prev) => [transactionData, ...prev]);
-            }
-          }
-        },
-        prefill: {
-          name: 'Customer Name', // You might want to get this from user profile
-          email: 'customer@example.com', // You might want to get this from user profile
-          contact: '+919876543210', // You might want to get this from user profile
-        },
-        theme: {
-          color: '#10B981', // emerald-500
-        },
-      };
-
-      const paymentObject = new window.Razorpay(options);
-      paymentObject.on('payment.failed', function (response) {
-        toast.error(`Payment failed: ${response.error.description}`);
-      });
-      paymentObject.open();
-    } catch (error) {
-      console.error('Payment processing error:', error);
-      toast.error('Failed to process payment. Please try again.');
-    }
-  };
-
-  // Helper function to calculate end time based on start time and duration in hours
-  const calculateEndTime = (startTime, durationHours) => {
-    if (!startTime) return '';
-
-    const [hours, minutes] = startTime.split(':').map(Number);
-    const date = new Date();
-    date.setHours(hours + durationHours, minutes, 0, 0);
-
-    // Format back to HH:MM
-    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const user = getCurrentUser();
-
-      // Validate required fields
-      if (!formData.entity_id) {
-        throw new Error('No workspace information available. Please try again.');
-      }
-
-      if (!user?._id) {
-        throw new Error('User not authenticated. Please log in to make a booking.');
-      }
-
-      // Format the booking data according to backend requirements
-      const bookingData = {
-        user_id: user._id,
-        entity_id: formData.entity_id,
-        booking_name: `Booking for ${workspace?.name || 'Workspace'}`,
-        booking_start_date: formData.booking_start_date,
-        booking_end_date: formData.booking_end_date || formData.booking_start_date, // Same as start date if not specified
-        booking_start_time: formData.booking_start_time,
-        booking_end_time:
-          formData.booking_end_time || calculateEndTime(formData.booking_start_time, 2), // Default 2 hours duration
-        table_no: formData.table_no || '1',
-        no_of_guests: formData.no_of_guests || 1,
-        booking_purpose: formData.booking_purpose || 'General',
-        special_request: formData.special_request || '',
-        payment_method: formData.payment_method || 'razorpay',
-        payment_id: '', // Will be updated after successful payment
-        status: 'pending_payment',
-      };
-
-      // First create the booking
-      const result = await createBooking(bookingData).unwrap();
-
-      // If payment is required, proceed with payment
-      if (formData.payment_method === 'razorpay') {
-        await handlePayment(result);
-      } else {
-        // For other payment methods or if no payment is required
-        setBookingConfirmed(true);
-      }
-    } catch (err) {
-      console.error('Booking creation failed:', err);
-      toast.error(err?.data?.message || 'Failed to create booking. Please try again.');
-    }
-  };
-
+  // Navigation between steps
   const nextStep = () => {
-    if (step === 2) {
-      handleSubmit();
-    } else {
-      setStep(step + 1);
-    }
+    if (!validateForm()) return;
+    if (step === 2) handleSubmit();
+    else setStep(step + 1);
   };
 
   const prevStep = () => setStep((s) => Math.max(1, s - 1));
 
+  // Payment processing with Razorpay
+  const handlePayment = async () => {
+    try {
+      if (!formData.entity_id || !userId)
+        throw new Error('Booking info missing or user not authenticated.');
+      if (!currentUser) throw new Error('User data not loaded. Please try again.');
+
+      const amount = 500;
+
+      // Create payment order
+      const { order, transactionId } = await createPaymentOrder({
+        amount,
+        workspace: workspace?.name,
+        bookingType: formData.booking_type,
+        durationType: formData.durationType,
+        user_id: userId,
+      }).unwrap();
+
+      // Load Razorpay script
+      const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+      if (!scriptLoaded) return toast.error('Razorpay SDK failed to load.');
+
+      // Razorpay configuration
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: workspace?.name || 'Workspace Booking',
+        description: `Booking ${formData.booking_type}`,
+        order_id: order.id,
+        prefill: {
+          name: currentUser?.name,
+          email: currentUser?.email,
+          contact: currentUser?.contact_no,
+        },
+        theme: { color: '#10B981' },
+        method: { upi: true, card: true, netbanking: false, wallet: true },
+        handler: async (response) => {
+          try {
+            // Verify payment and create booking
+            const result = await verifyPaymentAndCreateBooking({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+              transactionId,
+              user_id: userId,
+              bookingData: { ...formData },
+            }).unwrap();
+
+            if (result.success) {
+              setBookingConfirmed(true);
+              setTransactionHistory((prev) => [result.transaction, ...prev]);
+              toast.success('Payment successful! Booking confirmed.');
+            } else {
+              throw new Error(result.message || 'Payment verification failed');
+            }
+          } catch (err) {
+            toast.error(err.message || 'Payment verification failed');
+          }
+        },
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', (r) =>
+        toast.error(`Payment failed: ${r.error.description}`),
+      );
+      paymentObject.open();
+    } catch (err) {
+      toast.error(err.message || 'Payment initiation failed');
+    }
+  };
+
+  // Handle form submission
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+    try {
+      if (!formData.entity_id || !userId)
+        throw new Error('Booking info missing or user not authenticated.');
+
+      const bookingData = {
+        ...formData,
+        user_id: userId,
+        booking_end_date: formData.booking_end_date || formData.booking_start_date,
+        booking_end_time: formData.booking_end_time,
+        status: 'pending_payment',
+      };
+
+      await createBooking(bookingData).unwrap();
+      if (formData.payment_method === 'razorpay') await handlePayment();
+      else {
+        toast.success('Booking confirmed!');
+        navigate('/booking/Mybookings');
+        onClose?.();
+      }
+    } catch (err) {
+      toast.error(err?.data?.message || err.message || 'Booking failed.');
+    }
+  };
+
+  // Close popup and reset state
   const handleClose = () => {
     setStep(1);
     setBookingConfirmed(false);
-    if (onClose) onClose();
+    onClose?.();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border-2 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col relative">
-        <button onClick={handleClose} className="absolute top-2 right-2 text-emerald-600 text-xl">
-          <Cancel />
-        </button>
+    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4 sm:backdrop-blur-sm" >
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
+        {/* Header with close button */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <button onClick={handleClose} className="text-emerald-600">
+            <Cancel />
+          </button>
+          <h1 className="text-xl font-semibold">Book Workspace</h1>
+          <div className="w-6" /> {/* Spacer for balance */}
+        </div>
 
-        <div
-          ref={scrollRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-3"
-        >
+        {/* Scrollable form content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-5">
           {!bookingConfirmed ? (
             <>
-              <h2 className="text-2xl font-bold text-center">Step {step} of 2</h2>
-              <h2 className="text-2xl font-bold text-center text-emerald-600 hover:underline">
-                {workspace?.name || 'Booking'}
-              </h2>
+              {/* Step 1: Booking Details Form */}
+              {step === 1 ? (
+                <div className="space-y-5">
+                  {/* Booking Name Selection */}
+                  <div className="flex gap-3">
+                    {['Individual', 'Team'].map((name) => (
+                      <button
+                        key={name}
+                        onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
+                        className={`flex-1 py-2.5 rounded-lg font-medium transition ${
+                          formData.booking_name === name
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-white border-2 border-gray-200 text-gray-700'
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                    {errors.booking_name && (
+                      <p className="text-red-500 text-sm">{errors.booking_name}</p>
+                    )}
+                  </div>
 
-              {step === 1 && (
-                <div className="grid grid-cols-1 gap-4">
-                  <InputCard label="Booking Type">
-                    <select
-                      name="bookingType"
-                      value={formData.bookingType}
+                  {/* Booking Type Selection */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Booking Type</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {['Weekly', 'Daily'].map((type) => (
+                        <button
+                          key={type}
+                          onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
+                          className={`py-3 rounded-lg font-medium transition ${
+                            formData.booking_type === type
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-white border-2 border-gray-200 text-gray-600'
+                          }`}
+                        >
+                          {type}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.booking_type && (
+                      <p className="text-red-500 text-sm">{errors.booking_type}</p>
+                    )}
+                  </div>
+
+                  {/* Date Selection */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Start Date</label>
+                    <input
+                      type="date"
+                      name="booking_start_date"
+                      value={formData.booking_start_date || ''}
                       onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    >
-                      <option value="">Select</option>
-                      <option value="individual">Individual</option>
-                      <option value="team">Team</option>
-                    </select>
-                  </InputCard>
+                      min={new Date().toISOString().split('T')[0]}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.booking_start_date ? 'border-red-500' : 'border-gray-200'
+                      }`}
+                    />
+                  </div>
 
-                  <InputCard label="Duration Type">
-                    <select
-                      name="durationType"
-                      value={formData.durationType}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">End Date</label>
+                    <input
+                      type="date"
+                      name="booking_end_date"
+                      value={formData.booking_end_date || ''}
                       onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    >
-                      <option value="">Select</option>
-                      <option value="hourly">Hourly</option>
-                      <option value="daily">Daily</option>
-                      <option value="monthly">Monthly</option>
-                    </select>
-                  </InputCard>
+                      disabled={formData.booking_type === 'Weekly'}
+                      min={formData.booking_start_date || new Date().toISOString().split('T')[0]}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.booking_end_date ? 'border-red-500' : 'border-gray-200'
+                      } ${formData.booking_type === 'Weekly' ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                    />
+                  </div>
 
-                  <InputCard label="Seats">
+                  {/* Time Selection */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Working Hours</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="time"
+                        name="booking_start_time"
+                        value={formData.booking_start_time}
+                        onChange={handleChange}
+                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                          errors.booking_start_time ? 'border-red-500' : 'border-gray-200'
+                        }`}
+                      />
+                      <input
+                        type="time"
+                        name="booking_end_time"
+                        value={formData.booking_end_time}
+                        onChange={handleChange}
+                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                          errors.booking_end_time ? 'border-red-500' : 'border-gray-200'
+                        }`}
+                      />
+                    </div>
+                    {(errors.booking_start_time || errors.booking_end_time) && (
+                      <p className="text-red-500 text-sm">
+                        {errors.booking_start_time || errors.booking_end_time}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Duration Type Selection */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Duration Type</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {['hourly', 'daily', 'monthly'].map((type) => (
+                        <button
+                          key={type}
+                          onClick={() => setFormData((d) => ({ ...d, durationType: type }))}
+                          className={`py-2.5 rounded-lg font-medium transition capitalize ${
+                            formData.durationType === type
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-white border-2 border-gray-200 text-gray-600'
+                          }`}
+                        >
+                          {type}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.durationType && (
+                      <p className="text-red-500 text-sm">{errors.durationType}</p>
+                    )}
+                  </div>
+
+                  {/* Number of Guests Input */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Number of Seats</label>
                     <input
                       type="number"
                       name="no_of_guests"
                       value={formData.no_of_guests}
                       onChange={handleChange}
-                      className="w-full border rounded p-2"
+                      min="1"
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.no_of_guests ? 'border-red-500' : 'border-gray-200'
+                      }`}
                     />
-                  </InputCard>
+                    {errors.no_of_guests && (
+                      <p className="text-red-500 text-sm">{errors.no_of_guests}</p>
+                    )}
+                  </div>
 
-                  <InputCard label="Date">
-                    <input
-                      type="date"
-                      name="booking_start_date"
-                      value={formData.booking_start_date}
+                  {/* Table Selection */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Select Table</label>
+                    <select
+                      name="table_no"
+                      value={formData.table_no}
                       onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    />
-                  </InputCard>
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.table_no ? 'border-red-500' : 'border-gray-200'
+                      }`}
+                      disabled={availableTables.length === 0}
+                    >
+                      {availableTables.length > 0 ? (
+                        availableTables.map((table) => (
+                          <option key={table._id} value={table.table_no}>
+                            Table {table.table_no} ({table.available_seats} seats available)
+                          </option>
+                        ))
+                      ) : (
+                        <option value="">
+                          {tables.length === 0
+                            ? 'Loading tables...'
+                            : 'No available tables for the selected number of guests'}
+                        </option>
+                      )}
+                    </select>
+                    {availableTables.length > 0 && (
+                      <p className="text-sm text-gray-500">
+                        {availableTables.length} table{availableTables.length !== 1 ? 's' : ''}{' '}
+                        available
+                      </p>
+                    )}
+                    {errors.table_no && <p className="text-red-500 text-sm">{errors.table_no}</p>}
+                  </div>
 
-                  <InputCard label="Time">
-                    <input
-                      type="time"
-                      name="booking_start_time"
-                      value={formData.booking_start_time}
-                      onChange={handleChange}
-                      className="w-full border rounded p-2"
-                    />
-                  </InputCard>
-
-                  <InputCard label="Special Request">
-                    <textarea
-                      name="specialRequest"
-                      value={formData.specialRequest}
-                      onChange={handleChange}
-                      className="w-full border rounded p-2 resize-none h-16"
-                    />
-                  </InputCard>
-
-                  <div className="flex justify-center">
+                  {/* Next Step Button */}
+                  <div className="flex justify-center pt-2">
                     <button
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-emerald-600 text-white font-semibold py-1.5 rounded-xl w-[50%] hover:bg-emerald-400 transition disabled:opacity-60"
+                      className="bg-emerald-500 text-white font-semibold py-3 rounded-full w-full hover:bg-emerald-600 transition disabled:opacity-60 shadow-lg"
                     >
                       {isLoading ? 'Processing...' : 'Next'}
                     </button>
                   </div>
                 </div>
-              )}
-
-              {step === 2 && (
+              ) : (
+                /* Step 2: Booking Summary & Payment */
                 <div className="space-y-4">
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
-
                   <div className="grid grid-cols-1 gap-4">
-                    <InputCard label="Space Type" name="bookingType">
-                      <p>{formData.bookingType}</p>
-                    </InputCard>
-
-                    <InputCard label="Seats" name="no_of_guests">
-                      <p>{formData.no_of_guests}</p>
-                    </InputCard>
-
-                    <InputCard label="Duration" name="durationType">
-                      <p>{formData.durationType}</p>
-                    </InputCard>
-
-                    <InputCard label="Date" name="booking_start_date">
-                      <p>{formData.booking_start_date}</p>
-                    </InputCard>
-
-                    <InputCard label="Time" name="booking_start_time">
-                      <p>{formData.booking_start_time}</p>
-                    </InputCard>
-
+                    {[
+                      ['Booking Type', formData.booking_type],
+                      ['Booking Name', formData.booking_name],
+                      ['Seats', formData.no_of_guests],
+                      ['Duration', formData.durationType],
+                      ['Date', formData.booking_start_date],
+                      ['Time', formData.booking_start_time],
+                    ].map(([label, value]) => (
+                      <InputCard key={label} label={label}>
+                        <p>{value}</p>
+                      </InputCard>
+                    ))}
                     <InputCard label="Payment Method">
-                      <div className="w-full border rounded p-2 bg-gray-50">
-                        Razorpay (Credit/Debit Card, UPI, Netbanking)
-                        <input type="hidden" name="paymentMethod" value="razorpay" />
-                      </div>
+                      <div className="w-full border rounded p-2 bg-gray-50">Razorpay</div>
                     </InputCard>
                   </div>
 
+                  {/* Navigation Buttons */}
                   <div className="flex justify-between mt-4">
                     <button
                       onClick={prevStep}
@@ -415,21 +531,24 @@ const BookingPopup = ({ onClose, workspace }) => {
                       Previous
                     </button>
                     <button
-                      onClick={nextStep}
+                      onClick={handlePayment}
                       disabled={isLoading}
                       className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
                     >
-                      {isLoading ? 'Confirming...' : 'Confirm Booking'}
+                      {isLoading ? 'Processing...' : 'Pay Now'}
                     </button>
                   </div>
                 </div>
               )}
             </>
           ) : (
+            /* Booking Confirmation Screen */
             <div className="space-y-6 p-4">
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold text-emerald-600">Booking Confirmed!</h2>
                 <p className="text-gray-600">Your booking has been successfully confirmed.</p>
+
+                {/* Payment Details */}
                 {transactionHistory[0] && (
                   <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-100">
                     <h3 className="font-semibold mb-2">Payment Details</h3>
@@ -447,6 +566,8 @@ const BookingPopup = ({ onClose, workspace }) => {
                     </div>
                   </div>
                 )}
+
+                {/* Action Buttons */}
                 <div className="mt-6">
                   <button
                     onClick={handleClose}
@@ -456,8 +577,6 @@ const BookingPopup = ({ onClose, workspace }) => {
                   </button>
                   <button
                     onClick={() => {
-                      // You can implement a function to view full transaction history
-                      // or navigate to a dedicated transactions page
                       console.log('View full transaction history');
                     }}
                     className="mt-2 text-emerald-600 hover:underline text-sm"
@@ -504,6 +623,7 @@ const BookingPopup = ({ onClose, workspace }) => {
             </div>
           )}
 
+          {/* Error Display */}
           {isError && (
             <p className="text-red-600 text-center font-medium mt-2">
               {error?.data?.message || 'Something went wrong'}

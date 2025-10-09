@@ -7,7 +7,6 @@ import Loading from '../../../components/Loading';
 
 function EntityAudits() {
   const [page, setPage] = useState(1);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [limit, setItemsPerPage] = useState(10);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');

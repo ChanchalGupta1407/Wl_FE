@@ -288,7 +288,6 @@ const Audit = () => {
       });
     }
 
-    console.log('Audit.jsx - Request Body Verifications:', verifications);
     return {
       entityId: entity_id,
       verifications: verifications,

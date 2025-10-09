@@ -25,8 +25,8 @@ const DataTable = ({
           <FilterComponent filters={filters} onApply={onApplyFilters} />
         </div>
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
-          <table className="min-w-full text-left text-sm bg-[#f5f8fc]">
-            <thead className="background text-[#047857] uppercase text-xs border-b text-nowrap">
+          <table className="min-w-full text-left text-sm bg-[#f5f8fc] table-fixed">
+            <thead className="background text-[#047857] uppercase text-xs border-b">
               <tr>
                 {columns.map((col, index) => (
                   <th key={index} className="py-3 px-6">
@@ -53,7 +53,11 @@ const DataTable = ({
                     className={`hover:bg-gray-100 transition duration-300 ${
                       rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
                     }`}
-                    onClick={() => onRowClick && onRowClick(row[keyField])}
+                    onClick={
+                      actions && actions.length > 0
+                        ? undefined
+                        : () => onRowClick && onRowClick(row[keyField])
+                    }
                   >
                     {columns.map((col, colIndex) => {
                       const columnKey = col.key || col.field;

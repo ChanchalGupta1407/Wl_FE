@@ -9,6 +9,7 @@ import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 import { IconButton } from '@mui/material';
 import { LuEye } from 'react-icons/lu';
+import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
@@ -134,31 +135,35 @@ function AdminPortalEntity() {
         </span>
       ),
     },
+  ];
+
+  const actions = [
     {
-      label: 'Actions',
-      field: 'action',
-      render: (value, row) => (
-        <div className="flex items-center space-x-2">
-          <IconButton
-            onClick={() => navigate(`/admin/entities/${row._id}`)}
-            aria-label="view details"
-          >
-            <LuEye className="text-blue-600 hover:text-blue-800" />
-          </IconButton>
-          <button
-            onClick={() => handleApproveReject(row._id, row.status)}
-            className="px-2 py-1 text-sm font-medium text-blue-600 bg-blue-100 rounded-md hover:bg-blue-200"
-          >
-            Change Status
-          </button>
-          <button
-            onClick={() => handleDeleteEntity(row._id)}
-            className="px-2 py-1 text-sm font-medium text-red-600 bg-red-100 rounded-md hover:bg-red-200"
-          >
-            Delete
-          </button>
-        </div>
+      icon: (
+        <IconButton color="primary" aria-label="view details">
+          <LuEye />
+        </IconButton>
       ),
+      onClick: (row) => navigate(`/admin/entities/${row._id}`),
+      tooltip: 'View Details',
+    },
+    {
+      icon: (
+        <IconButton color="info" aria-label="change status">
+          <FaEdit />
+        </IconButton>
+      ),
+      onClick: (row) => handleApproveReject(row._id, row.status),
+      tooltip: 'Change Status',
+    },
+    {
+      icon: (
+        <IconButton color="error" aria-label="delete entity">
+          <FaTrash />
+        </IconButton>
+      ),
+      onClick: (row) => handleDeleteEntity(row._id),
+      tooltip: 'Delete',
     },
   ];
 
@@ -198,17 +203,17 @@ function AdminPortalEntity() {
 
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="Entity Management" />
       <div className="lg:grid gap-6 px-2 py-4 md:p-6">
         <DataTable
           columns={columns}
           data={entityStatusData.data}
-          keyField="id"
+          keyField="_id"
           filters={filters}
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={totalCount}
           onPageChange={(newPage) => setPage(newPage)}
+          actions={actions}
         />
       </div>
 

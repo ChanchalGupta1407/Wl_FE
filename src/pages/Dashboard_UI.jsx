@@ -127,7 +127,7 @@ function Dashboard_UI() {
           />
           <StatsCardDashboard
             title="Rejected Reservations"
-            value={total_rejected_reseravtions}
+            value={total_rejected_reservations}
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           />

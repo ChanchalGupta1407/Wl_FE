@@ -125,8 +125,8 @@ export function AuditDetail() {
     amenities = [],
     spaceTypes = [],
   } = entityAuditData.body;
-  const masterAmenities = amenitiesData.data || [];
-  const masterSpaceTypes = spaceTypesData.data || [];
+  const masterAmenities = amenitiesData.data?.masterData || [];
+  const masterSpaceTypes = spaceTypesData.data?.masterData || [];
 
   const auditItem =
     auditType === 'Amenity'
@@ -192,9 +192,7 @@ export function AuditDetail() {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterAmenities.map((amenity) => {
                 const DynamicIcon = getFontAwesomeIcon(amenity.icon);
-                const isSelected = amenities.some(
-                  (a) => a.amenity && a.amenity.value === amenity.value,
-                );
+                const isSelected = amenities.some((a) => a.value === amenity.value);
 
                 return (
                   <div
@@ -259,9 +257,7 @@ export function AuditDetail() {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterSpaceTypes.map((space) => {
                 const DynamicIcon = getFontAwesomeIcon(space.icon);
-                const isSelected = spaceTypes.some(
-                  (s) => s.spacetype && s.spacetype.value === space.value,
-                );
+                const isSelected = spaceTypes.some((s) => s.value === space.value);
                 return (
                   <div
                     key={space.value}

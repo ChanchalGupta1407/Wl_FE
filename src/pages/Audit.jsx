@@ -48,8 +48,13 @@ const Audit = () => {
   const { data: fetchedResData = {}, refetch } = useGetEntityDetailsQuery({
     id: entity_id,
   });
+
+  const [uploadDocument] = useUploadDocumentMutation();
+
+  const [isAmenityUploading, setIsAmenityUploading] = useState({});
+  const [isSpaceTypeUploading, setIsSpaceTypeUploading] = useState({});
+  const [isGstUploading, setIsGstUploading] = useState(false);
   const [getVerified] = useGetVerifiedMutation();
-  const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
   useEffect(() => {
     if (fetchedResData?.data) {
       // GST Data
@@ -110,19 +115,23 @@ const Audit = () => {
       toastService.error('Please upload only JPEG, JPG, or PNG images');
       return;
     }
+    setIsAmenityUploading((prev) => ({ ...prev, [amenityId]: true }));
     const toastId = toastService.loading('Uploading amenity image...');
 
     try {
       const response = await handleDocumentUpload(file, amenityId, 'amenity');
 
-      setUploadedAmenities((prev) => ({
-        ...prev,
-        [amenityId]: {
-          url: response.imageUrl || response.fileUrl,
-          uploaded: true,
-          fileName: file.name,
-        },
-      }));
+      setUploadedAmenities((prev) => {
+        const newState = {
+          ...prev,
+          [amenityId]: {
+            url: response.imageUrl || response.fileUrl,
+            uploaded: true,
+            fileName: file.name,
+          },
+        };
+        return newState;
+      });
 
       setDisplayAmenities((prev) =>
         prev.map((a) =>
@@ -144,6 +153,8 @@ const Audit = () => {
         isLoading: false,
         autoClose: 5000,
       });
+    } finally {
+      setIsAmenityUploading((prev) => ({ ...prev, [amenityId]: false }));
     }
   };
 
@@ -156,19 +167,23 @@ const Audit = () => {
       toastService.error('Please upload only JPEG, JPG, or PNG images');
       return;
     }
+    setIsSpaceTypeUploading((prev) => ({ ...prev, [spaceTypeId]: true }));
     const toastId = toastService.loading('Uploading space type image...');
 
     try {
       const response = await handleDocumentUpload(file, spaceTypeId, 'spaceType');
 
-      setUploadedSpaceTypes((prev) => ({
-        ...prev,
-        [spaceTypeId]: {
-          url: response.imageUrl || response.fileUrl,
-          uploaded: true,
-          fileName: file.name,
-        },
-      }));
+      setUploadedSpaceTypes((prev) => {
+        const newState = {
+          ...prev,
+          [spaceTypeId]: {
+            url: response.imageUrl || response.fileUrl,
+            uploaded: true,
+            fileName: file.name,
+          },
+        };
+        return newState;
+      });
 
       setDisplaySpaceTypes((prev) =>
         prev.map((s) =>
@@ -190,6 +205,8 @@ const Audit = () => {
         isLoading: false,
         autoClose: 5000,
       });
+    } finally {
+      setIsSpaceTypeUploading((prev) => ({ ...prev, [spaceTypeId]: false }));
     }
   };
 
@@ -210,6 +227,7 @@ const Audit = () => {
       );
       return;
     }
+    setIsGstUploading(true);
     const toastId = toastService.loading('Uploading GST certificate...');
 
     try {
@@ -231,6 +249,8 @@ const Audit = () => {
         isLoading: false,
         autoClose: 5000,
       });
+    } finally {
+      setIsGstUploading(false);
     }
   };
 
@@ -352,6 +372,11 @@ const Audit = () => {
     }
   };
 
+  const isAnyUploading =
+    isGstUploading ||
+    Object.values(isAmenityUploading).some(Boolean) ||
+    Object.values(isSpaceTypeUploading).some(Boolean);
+
   return (
     <>
       <DashboardHeader title="Audit" />
@@ -387,6 +412,7 @@ const Audit = () => {
                   rejectionReason={rejectionReason}
                   approvalMessage={approvalMessage}
                   onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
+                  isUploading={isAmenityUploading[amenity.id]}
                 />
               );
             })}
@@ -424,7 +450,7 @@ const Audit = () => {
                   approvalMessage={approvalMessage}
                   icon={spaceType.icon}
                   imageUrl={spaceType.imageUrl}
-                  isUploading={isUploading}
+                  isUploading={isSpaceTypeUploading[spaceType.id]}
                 />
               );
             })}
@@ -443,7 +469,7 @@ const Audit = () => {
               handleGstUpload={handleGSTUpload}
               gstUploaded={uploadedGST}
               gstFileName={gstFileName}
-              isUploading={isUploading}
+              isUploading={isGstUploading}
               rejectionReason={
                 verificationResponse?.gst_verification?.status === 'REJECTED'
                   ? verificationResponse?.gst_verification?.statusReason
@@ -464,9 +490,9 @@ const Audit = () => {
             onClick={handleSubmit}
             variant="contained"
             sx={{ bgcolor: '#20b08e' }}
-            disabled={isUploading}
+            disabled={isAnyUploading}
           >
-            {isUploading ? 'Uploading...' : 'Submit for Verification'}
+            {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}
           </Button>
         </div>
       </div>

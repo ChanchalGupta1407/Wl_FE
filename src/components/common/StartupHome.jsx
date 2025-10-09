@@ -4,7 +4,7 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import SU from '/public/SU.png';
-import { startupCards } from '../../../public/contentjs';
+import { startupCards } from '../../../public/content';
 
 const StartupHome = () => {
   const dispatch = useDispatch();

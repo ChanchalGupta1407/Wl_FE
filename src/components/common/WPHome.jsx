@@ -4,7 +4,7 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import WP from '/public/Working Professional.jpeg';
-import { workingCards } from '../../../public/contentjs';
+import { workingCards } from '../../../public/content';
 
 const WPHome = () => {
   const dispatch = useDispatch();

@@ -4,7 +4,7 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import EO from '/public/EO.png';
-import { entityCards } from '../../../public/contentjs';
+import { entityCards } from '../../../public/content';
 
 const EntityHome = () => {
   const dispatch = useDispatch();

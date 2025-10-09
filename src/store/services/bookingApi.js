@@ -86,21 +86,33 @@ export const bookingApi = api.injectEndpoints({
               method: 'POST',
               body: {
                 ...payload,
-                userId: payload.bookingData.user_id 
               }
             }),
-            invalidatesTags: ['Transactions'],
-          }),
-          verifyPaymentAndCreateBooking: builder.mutation({
+            invalidatesTags: ['Transactions']
+        }),
+        verifyPaymentAndCreateBooking: builder.mutation({
             query: (payload) => ({
               url: '/verify-and-create-booking',
               method: 'POST',
-              body: payload,
+              body: payload
             }),
-            invalidatesTags: ['Transactions', 'Bookings'],
-          }),
-    })
-});
+            invalidatesTags: ['Transactions', 'Bookings', 'UserBookings']
+        }),
+        getUserBookings: builder.query({
+            query: (userId) => ({
+              url: `/users/${userId}/bookings/all`,
+              method: 'GET'
+            }),
+            providesTags: ['UserBookings'],
+            transformResponse: (response) => {
+              if (response?.success) {
+                return response.data || [];
+              }
+              return [];
+            }
+        })
+        })
+    });
 
 export const {
     useGetAllEntityDataMutation,
@@ -108,5 +120,6 @@ export const {
     useCreateBookingMutation,
     useGetTransactionsQuery,
     useCreatePaymentOrderMutation,
-    useVerifyPaymentAndCreateBookingMutation
+    useVerifyPaymentAndCreateBookingMutation,
+    useGetUserBookingsQuery
 } = bookingApi;

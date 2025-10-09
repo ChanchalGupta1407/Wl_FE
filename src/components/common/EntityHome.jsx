@@ -1,37 +1,13 @@
-import React from 'react';
-import { PiShareFatLight } from 'react-icons/pi';
-import { IoTrophyOutline } from 'react-icons/io5';
-import { ImGift } from 'react-icons/im';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import EO from '/public/EO.png';
+import { entityCards } from '../../../public/content';
 
 const EntityHome = () => {
   const dispatch = useDispatch();
-
-  const referralCards = [
-    {
-      Icon: PiShareFatLight,
-      title: 'SHARE WITH FRIENDS',
-      description:
-        'Share your unique referral code with anyone — post it in Facebook groups, send emails, text, or WhatsApp.',
-    },
-    {
-      Icon: IoTrophyOutline,
-      title: 'YOU EARN REWARDS',
-      description:
-        "For every sign-up on WorkLeisure from your link, you'll get a $10 credit on your account.",
-    },
-    {
-      Icon: ImGift,
-      title: 'THEY GET REWARDS TOO',
-      description:
-        'As a welcome gift, the new user you referred also gets $10 credit for a free upgrade of their account.',
-    },
-  ];
 
   return (
     <div className="bg-white">
@@ -82,17 +58,16 @@ const EntityHome = () => {
       </section>
 
       <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center mb-12">
+        <div className="flex items-center justify-center mb-8">
           <div className="border-t-2 border-black flex-grow mx-4"></div>
           <h2 className="text-2xl md:text-3xl font-bold text-center">How it works</h2>
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
-
-        <div className="flex flex-col md:flex-row items-center justify-evenly gap-8 flex-wrap">
-          {referralCards.map((card, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 justify-center items-center ml-6">
+          {entityCards.map((card, index) => (
             <ReferralCard
               key={index}
-              Icon={card.Icon}
+              number={index + 1}
               title={card.title}
               description={card.description}
             />

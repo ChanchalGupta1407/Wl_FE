@@ -1,7 +1,3 @@
-import React from 'react';
-import { PiShareFatLight } from 'react-icons/pi';
-import { IoTrophyOutline } from 'react-icons/io5';
-import { ImGift } from 'react-icons/im';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -14,22 +10,39 @@ const EntityHome = () => {
 
   const referralCards = [
     {
-      Icon: PiShareFatLight,
-      title: 'SHARE WITH FRIENDS',
+      title: 'Venue Registration',
       description:
-        'Share your unique referral code with anyone — post it in Facebook groups, send emails, text, or WhatsApp.',
+        'Sign up on WorkLeisure Partner Portal, submit venue details (location, seating capacity, amenities, images, and F&B menu).',
     },
     {
-      Icon: IoTrophyOutline,
-      title: 'YOU EARN REWARDS',
+      title: 'Admin Verification & Setup',
       description:
-        "For every sign-up on WorkLeisure from your link, you'll get a $10 credit on your account.",
+        'WorkLeisure verifies your venue, activates it on the platform, and helps set pricing and available slots.',
     },
     {
-      Icon: ImGift,
-      title: 'THEY GET REWARDS TOO',
+      title: 'Receive Bookings',
       description:
-        'As a welcome gift, the new user you referred also gets $10 credit for a free upgrade of their account.',
+        'Users and corporates discover and book your venue for hourly or monthly workspace access.',
+    },
+    {
+      title: 'Host Professionals',
+      description:
+        'On booking confirmation, your staff verifies check-ins via the Partner App dashboard.',
+    },
+    {
+      title: 'Redeem Credits & Process Orders',
+      description:
+        'Users redeem credits on food & drinks, increasing your F&B sales during work hours.',
+    },
+    {
+      title: 'Track Analytics & Earnings',
+      description:
+        'Monitor bookings, peak hours, revenue, and customer feedback through your Partner Dashboard.',
+    },
+    {
+      title: 'Promotions & Loyalty Programs',
+      description:
+        'Get featured on premium listings, run offers, and host sponsored networking events through WorkLeisure.',
     },
   ];
 
@@ -82,17 +95,16 @@ const EntityHome = () => {
       </section>
 
       <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center mb-12">
+        <div className="flex items-center justify-center mb-8">
           <div className="border-t-2 border-black flex-grow mx-4"></div>
           <h2 className="text-2xl md:text-3xl font-bold text-center">How it works</h2>
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
-
-        <div className="flex flex-col md:flex-row items-center justify-evenly gap-8 flex-wrap">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 justify-center items-center ml-6">
           {referralCards.map((card, index) => (
             <ReferralCard
               key={index}
-              Icon={card.Icon}
+              number={index + 1}
               title={card.title}
               description={card.description}
             />

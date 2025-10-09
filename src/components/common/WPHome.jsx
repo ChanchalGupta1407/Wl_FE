@@ -1,7 +1,3 @@
-import React from 'react';
-import { PiShareFatLight } from 'react-icons/pi';
-import { IoTrophyOutline } from 'react-icons/io5';
-import { ImGift } from 'react-icons/im';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -13,22 +9,43 @@ const WPHome = () => {
   const dispatch = useDispatch();
   const referralCards = [
     {
-      Icon: PiShareFatLight,
-      title: 'SHARE WITH FRIENDS',
+      title: 'Sign Up & Create Profile',
       description:
-        'Share your unique referral code with anyone — post it in Facebook groups, send emails, text, or WhatsApp.',
+        'Register on WorkLeisure using email or social login, then set your preferences (location, type of space, amenities, etc.).',
     },
     {
-      Icon: IoTrophyOutline,
-      title: 'YOU EARN REWARDS',
+      title: 'Discover Work-Friendly Venues',
       description:
-        "For every sign-up on WorkLeisure from your link, you'll get a $10 credit on your account.",
+        'Browse curated cafés, restaurants, and lounges with detailed info — Wi-Fi speed, seating type, ambiance, food menu, and reviews.',
     },
     {
-      Icon: ImGift,
-      title: 'THEY GET REWARDS TOO',
+      title: 'Book Instantly (Hourly or Monthly)',
       description:
-        'As a welcome gift, the new user you referred also gets $10 credit for a free upgrade of their account.',
+        'Choose between hourly booking or a flexible monthly subscription. Complete secure payment right in the app.',
+    },
+    {
+      title: 'Earn Credits Back',
+      description:
+        'Your booking amount converts to WorkLeisure Credits, redeemable on food and beverages at the same venue.',
+    },
+    {
+      title: 'Check In & Work Comfortably',
+      description:
+        'Show your booking QR code at the venue, get your workspace, connect to Wi-Fi, and enjoy your session.',
+    },
+    {
+      title: 'Access Amenities & Events',
+      description:
+        'Use available amenities (charging, meeting pods, etc.) and join exclusive WorkLeisure events or networking sessions.',
+    },
+    {
+      title: 'Rate & Earn Rewards',
+      description:
+        'Share feedback, earn loyalty points, and redeem them on future bookings or dining.',
+    },
+    {
+      title: 'Hurry Up',
+      // description: 'Register Now',
     },
   ];
 
@@ -81,21 +98,48 @@ const WPHome = () => {
       </section>
 
       <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center mb-12">
+        <div className="flex items-center justify-center mb-8">
           <div className="border-t-2 border-black flex-grow mx-4"></div>
           <h2 className="text-2xl md:text-3xl font-bold text-center">How it works</h2>
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 justify-items-center">
+          {referralCards.map((card, index) => {
+            const isLast = index === referralCards.length - 1;
 
-        <div className="flex flex-col md:flex-row items-center justify-evenly gap-8 flex-wrap">
-          {referralCards.map((card, index) => (
-            <ReferralCard
-              key={index}
-              Icon={card.Icon}
-              title={card.title}
-              description={card.description}
-            />
-          ))}
+            if (!isLast) {
+              return (
+                <ReferralCard
+                  key={index}
+                  number={index + 1}
+                  title={card.title}
+                  description={card.description}
+                />
+              );
+            }
+
+            return (
+              <div key={index} className="relative">
+                <ReferralCard
+                  number={index + 1}
+                  title={card.title}
+                  description={card.description}
+                />
+
+                <div className="absolute inset-0 flex items-center mt-14 justify-center pointer-events-none">
+                  <Link
+                    to="/register"
+                    onClick={() => dispatch(addRole('professional'))}
+                    className="pointer-events-auto"
+                  >
+                    <button className="bg-emerald-600 hover:bg-[#20B08EB2] text-white font-semibold px-6 py-2 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-teal-300 tracking-wider text-lg">
+                      Register Now
+                    </button>
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

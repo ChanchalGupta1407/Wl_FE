@@ -1,7 +1,3 @@
-import React from 'react';
-import { PiShareFatLight } from 'react-icons/pi';
-import { IoTrophyOutline } from 'react-icons/io5';
-import { ImGift } from 'react-icons/im';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -14,22 +10,34 @@ const StartupHome = () => {
 
   const referralCards = [
     {
-      Icon: PiShareFatLight,
-      title: 'SHARE WITH FRIENDS',
+      title: 'Corporate Onboarding',
       description:
-        'Share your unique referral code with anyone — post it in Facebook groups, send emails, text, or WhatsApp.',
+        'Register your organization on WorkLeisure’s business dashboard. Add employee list or invite team members via email.',
     },
     {
-      Icon: IoTrophyOutline,
-      title: 'YOU EARN REWARDS',
+      title: 'Allocate Credits or Subscriptions',
       description:
-        "For every sign-up on WorkLeisure from your link, you'll get a $10 credit on your account.",
+        'Assign workspace credits, passes, or budgets to employees (hourly, daily, or monthly).',
     },
     {
-      Icon: ImGift,
-      title: 'THEY GET REWARDS TOO',
+      title: 'Team Booking & Workspace Access',
       description:
-        'As a welcome gift, the new user you referred also gets $10 credit for a free upgrade of their account.',
+        'Employees use their WorkLeisure app to book nearby partner venues for individual or team sessions.',
+    },
+    {
+      title: 'Monitor Usage & Productivity',
+      description:
+        'The organization dashboard provides reports on bookings, hours worked, venue preferences, and engagement.',
+    },
+    {
+      title: 'Centralized Billing & Insights',
+      description:
+        'Get consolidated monthly invoices, cost breakdown, and insights into workspace utilization vs office rent savings.',
+    },
+    {
+      title: 'Employee Wellness & Perks',
+      description:
+        'Offer employees flexible workspaces + dining perks, boosting morale and work-life balance.',
     },
   ];
 
@@ -81,17 +89,16 @@ const StartupHome = () => {
       </section>
 
       <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center mb-12">
+        <div className="flex items-center justify-center mb-8">
           <div className="border-t-2 border-black flex-grow mx-4"></div>
           <h2 className="text-2xl md:text-3xl font-bold text-center">How it works</h2>
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
-
-        <div className="flex flex-col md:flex-row items-center justify-evenly gap-8 flex-wrap">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 justify-center items-center ml-24">
           {referralCards.map((card, index) => (
             <ReferralCard
               key={index}
-              Icon={card.Icon}
+              number={index + 1}
               title={card.title}
               description={card.description}
             />

@@ -134,12 +134,8 @@ const Sidebar = () => {
 
   const adminMenus = [
     { title: 'Dashboard', icon: <IoHome />, path: '/admin/dashboard' },
-    {
-      title: 'Audit',
-      icon: <GrDocumentVerified />,
-      path: '/admin/entityAudits',
-    },
     { title: 'Entities', icon: <IoRestaurant />, path: '/admin/entities' },
+    { title: 'Organisations', icon: <FaPeopleGroup />, path: '/admin/organisations' },
     { title: 'Users', icon: <FaUserGroup />, path: '/admin/usersManagement' },
     { title: 'Master Data', icon: <TbSpaces />, path: '/admin/masterData' },
     { title: 'Visitors', icon: <FaPeopleGroup />, path: '/admin/visitors' },

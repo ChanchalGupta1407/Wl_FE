@@ -6,7 +6,7 @@ const AuditItemDetails = ({ item, masterData, enlargedImage, setEnlargedImage })
   }
 
   const { imageUrl, bedrock_response, amenity, spacetype } = item;
-  const masterDataItem = masterData.find((md) => md.value === (amenity?.value || spacetype?.value));
+  const masterDataItem = masterData.find((md) => md.value === item.value);
 
   return (
     <div className="bg-white border border-gray-200 rounded-[20px] p-5 mt-8">

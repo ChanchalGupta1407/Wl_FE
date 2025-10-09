@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
+import { Button } from '@mui/material';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheckCircle, faTimesCircle, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 
 const GSTCard = ({
   setGstNumber = () => {},
@@ -11,6 +14,9 @@ const GSTCard = ({
   approvalMessage = '',
   gstNumber = '',
   isVerified = false,
+  onManualVerify = null, // New prop for manual verification (optional)
+  auditStatus = 'pending', // New prop for current audit status
+  entityId = '',
 }) => {
   const [gstInput, setGstInput] = useState(gstNumber || '');
 
@@ -22,6 +28,28 @@ const GSTCard = ({
   useEffect(() => {
     setGstInput(gstNumber);
   }, [gstNumber]);
+
+  const getStatusIcon = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        return <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 mr-1" />;
+      case 'rejected':
+        return <FontAwesomeIcon icon={faTimesCircle} className="text-red-500 mr-1" />;
+      default:
+        return <FontAwesomeIcon icon={faQuestionCircle} className="text-yellow-500 mr-1" />;
+    }
+  };
+
+  const getStatusText = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      default:
+        return 'Pending';
+    }
+  };
 
   return (
     <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 p-6 border-2 border-gray-200 rounded-lg">
@@ -57,29 +85,61 @@ const GSTCard = ({
         {/* Verification Status */}
         {!isUploading && (
           <div className="text-center space-y-1">
-            {isVerified && (
-              <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
-                <FontAwesomeIcon icon={getFontAwesomeIcon('faCheckCircle')} />
-                {approvalMessage || 'Verified'}
+            {onManualVerify ? (
+              <div className="flex items-center text-sm text-gray-700 mb-2 justify-center">
+                {getStatusIcon(auditStatus)}
+                <span>Status: {getStatusText(auditStatus)}</span>
               </div>
-            )}
+            ) : (
+              <>
+                {isVerified && (
+                  <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                    {approvalMessage || 'Verified'}
+                  </div>
+                )}
 
-            {rejectionReason && (
-              <div className="text-sm text-red-600 font-semibold flex items-center justify-center gap-1">
-                <FontAwesomeIcon icon={getFontAwesomeIcon('faTimesCircle')} />
-                {rejectionReason}
-              </div>
-            )}
+                {rejectionReason && (
+                  <div className="text-sm text-red-600 font-semibold flex items-center justify-center gap-1">
+                    <FontAwesomeIcon icon={faTimesCircle} />
+                    {rejectionReason}
+                  </div>
+                )}
 
-            {gstUploaded && !isVerified && !rejectionReason && (
-              <div className="text-sm text-yellow-600 font-semibold">
-                {gstFileName} - Pending verification
-              </div>
-            )}
+                {gstUploaded && !isVerified && !rejectionReason && (
+                  <div className="text-sm text-yellow-600 font-semibold">
+                    {gstFileName} - Pending verification
+                  </div>
+                )}
 
-            {!gstUploaded && !isVerified && !rejectionReason && (
-              <div className="text-sm text-gray-500">No file uploaded</div>
+                {!gstUploaded && !isVerified && !rejectionReason && (
+                  <div className="text-sm text-gray-500">No file uploaded</div>
+                )}
+              </>
             )}
+          </div>
+        )}
+
+        {onManualVerify && (
+          <div className="flex space-x-2 mt-2">
+            <Button
+              variant="contained"
+              color="success"
+              size="small"
+              onClick={() => onManualVerify('Approved')}
+              disabled={auditStatus.toLowerCase() !== 'pending'}
+            >
+              Approve
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              size="small"
+              onClick={() => onManualVerify('Rejected')}
+              disabled={auditStatus.toLowerCase() !== 'pending'}
+            >
+              Reject
+            </Button>
           </div>
         )}
       </div>

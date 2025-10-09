@@ -4,50 +4,10 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import WP from '/public/Working Professional.jpeg';
+import { workingCards } from '../../../public/contentjs';
 
 const WPHome = () => {
   const dispatch = useDispatch();
-  const referralCards = [
-    {
-      title: 'Sign Up & Create Profile',
-      description:
-        'Register on WorkLeisure using email or social login, then set your preferences (location, type of space, amenities, etc.).',
-    },
-    {
-      title: 'Discover Work-Friendly Venues',
-      description:
-        'Browse curated cafés, restaurants, and lounges with detailed info — Wi-Fi speed, seating type, ambiance, food menu, and reviews.',
-    },
-    {
-      title: 'Book Instantly (Hourly or Monthly)',
-      description:
-        'Choose between hourly booking or a flexible monthly subscription. Complete secure payment right in the app.',
-    },
-    {
-      title: 'Earn Credits Back',
-      description:
-        'Your booking amount converts to WorkLeisure Credits, redeemable on food and beverages at the same venue.',
-    },
-    {
-      title: 'Check In & Work Comfortably',
-      description:
-        'Show your booking QR code at the venue, get your workspace, connect to Wi-Fi, and enjoy your session.',
-    },
-    {
-      title: 'Access Amenities & Events',
-      description:
-        'Use available amenities (charging, meeting pods, etc.) and join exclusive WorkLeisure events or networking sessions.',
-    },
-    {
-      title: 'Rate & Earn Rewards',
-      description:
-        'Share feedback, earn loyalty points, and redeem them on future bookings or dining.',
-    },
-    {
-      title: 'Hurry Up',
-      // description: 'Register Now',
-    },
-  ];
 
   return (
     <div className="bg-white">
@@ -104,8 +64,8 @@ const WPHome = () => {
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 justify-items-center">
-          {referralCards.map((card, index) => {
-            const isLast = index === referralCards.length - 1;
+          {workingCards.map((card, index) => {
+            const isLast = index === workingCards.length - 1;
 
             if (!isLast) {
               return (

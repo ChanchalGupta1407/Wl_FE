@@ -4,42 +4,10 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import SU from '/public/SU.png';
+import { startupCards } from '../../../public/contentjs';
 
 const StartupHome = () => {
   const dispatch = useDispatch();
-
-  const referralCards = [
-    {
-      title: 'Corporate Onboarding',
-      description:
-        'Register your organization on WorkLeisure’s business dashboard. Add employee list or invite team members via email.',
-    },
-    {
-      title: 'Allocate Credits or Subscriptions',
-      description:
-        'Assign workspace credits, passes, or budgets to employees (hourly, daily, or monthly).',
-    },
-    {
-      title: 'Team Booking & Workspace Access',
-      description:
-        'Employees use their WorkLeisure app to book nearby partner venues for individual or team sessions.',
-    },
-    {
-      title: 'Monitor Usage & Productivity',
-      description:
-        'The organization dashboard provides reports on bookings, hours worked, venue preferences, and engagement.',
-    },
-    {
-      title: 'Centralized Billing & Insights',
-      description:
-        'Get consolidated monthly invoices, cost breakdown, and insights into workspace utilization vs office rent savings.',
-    },
-    {
-      title: 'Employee Wellness & Perks',
-      description:
-        'Offer employees flexible workspaces + dining perks, boosting morale and work-life balance.',
-    },
-  ];
 
   return (
     <div className="bg-white">
@@ -95,7 +63,7 @@ const StartupHome = () => {
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 justify-center items-center ml-24">
-          {referralCards.map((card, index) => (
+          {startupCards.map((card, index) => (
             <ReferralCard
               key={index}
               number={index + 1}

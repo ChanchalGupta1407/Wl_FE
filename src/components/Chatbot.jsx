@@ -4,7 +4,7 @@ import { useAskChatbotMutation, useGetQuestionsQuery } from '../store/services/c
 import Logo from '../assets/WL-chatbot.png';
 
 const BOT_GREETING = 'Hi! How can I help you today?';
-const FOLLOW_UP_PROMPT = "Would you like additional information ?";
+const FOLLOW_UP_PROMPT = 'Would you like additional information ?';
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
@@ -12,7 +12,7 @@ const Chatbot = () => {
   const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
   const [suggestedOptions, setSuggestedOptions] = useState([]);
-  const [questionIndex, setQuestionIndex] = useState(0); 
+  const [questionIndex, setQuestionIndex] = useState(0);
   const [showFollowUpPrompt, setShowFollowUpPrompt] = useState(true);
   const messagesEndRef = useRef(null);
 
@@ -60,12 +60,11 @@ const Chatbot = () => {
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { from: 'bot', text: "Sorry, something went wrong. Please try again." },
+        { from: 'bot', text: 'Sorry, something went wrong. Please try again.' },
         { from: 'bot', text: FOLLOW_UP_PROMPT, isFollowUp: true },
       ]);
     }
   };
-
 
   const handleFollowUpPrompt = () => {
     if (!questionsData?.questions?.length) return;
@@ -152,10 +151,11 @@ const Chatbot = () => {
                 className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] ${msg.from === 'user'
+                  className={`px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] ${
+                    msg.from === 'user'
                       ? 'bg-teal-600 text-white rounded-br-none'
                       : 'bg-white text-gray-800 border border-teal-200 rounded-bl-none'
-                    }`}
+                  }`}
                 >
                   {msg.text}
                   {/* Show follow-up prompt as a button */}

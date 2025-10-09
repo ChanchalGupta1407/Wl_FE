@@ -4,47 +4,10 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import EO from '/public/EO.png';
+import { entityCards } from '../../../public/contentjs';
 
 const EntityHome = () => {
   const dispatch = useDispatch();
-
-  const referralCards = [
-    {
-      title: 'Venue Registration',
-      description:
-        'Sign up on WorkLeisure Partner Portal, submit venue details (location, seating capacity, amenities, images, and F&B menu).',
-    },
-    {
-      title: 'Admin Verification & Setup',
-      description:
-        'WorkLeisure verifies your venue, activates it on the platform, and helps set pricing and available slots.',
-    },
-    {
-      title: 'Receive Bookings',
-      description:
-        'Users and corporates discover and book your venue for hourly or monthly workspace access.',
-    },
-    {
-      title: 'Host Professionals',
-      description:
-        'On booking confirmation, your staff verifies check-ins via the Partner App dashboard.',
-    },
-    {
-      title: 'Redeem Credits & Process Orders',
-      description:
-        'Users redeem credits on food & drinks, increasing your F&B sales during work hours.',
-    },
-    {
-      title: 'Track Analytics & Earnings',
-      description:
-        'Monitor bookings, peak hours, revenue, and customer feedback through your Partner Dashboard.',
-    },
-    {
-      title: 'Promotions & Loyalty Programs',
-      description:
-        'Get featured on premium listings, run offers, and host sponsored networking events through WorkLeisure.',
-    },
-  ];
 
   return (
     <div className="bg-white">
@@ -101,7 +64,7 @@ const EntityHome = () => {
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 justify-center items-center ml-6">
-          {referralCards.map((card, index) => (
+          {entityCards.map((card, index) => (
             <ReferralCard
               key={index}
               number={index + 1}

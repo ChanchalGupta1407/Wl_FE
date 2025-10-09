@@ -2,9 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
-import { RiHomeSmileLine } from 'react-icons/ri';
-import { addRole } from '../../src/store/slices/currentUserSlice';
-import { motion } from 'framer-motion';
 import {
   registerPending,
   registerFulfilled,
@@ -31,6 +28,7 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [location, setLocation] = useState({ type: 'Point', coordinates: [0, 0] });
@@ -124,6 +122,15 @@ const Register = () => {
         address: formData.address,
         status: formData.status,
       };
+    } else if (formData.role === 'startup') {
+      if (!formData.entity_name) {
+        toastService.error('Organization Name is required.');
+        return;
+      }
+      formReqBody = {
+        ...formReqBody,
+        entity_name: formData.entity_name, // using same field name for backend compatibility
+      };
     }
 
     setIsLoading(true);
@@ -143,6 +150,8 @@ const Register = () => {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
         navigate('/signin');
+      } else if (formData.role === 'startup') {
+        navigate('/startup/dashboard');
       }
     } catch (err) {
       setError(err);
@@ -214,15 +223,17 @@ const Register = () => {
     }
   };
   useEffect(() => {
-    if (window.localStorage.getItem('auth')) {
-      if (role === 'entity_manager') {
+    if (window.localStorage.getItem('auth') && roleFromAuth) {
+      if (roleFromAuth === 'entity_manager') {
         navigate('/entity_manager');
-      } else if (role === 'referral_partner') {
+      } else if (roleFromAuth === 'referral_partner') {
         navigate('/referral_partner/dashboard');
-      } else if (role === 'admin') {
+      } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
-      } else if (role === 'professional') {
+      } else if (roleFromAuth === 'professional') {
         navigate('/professional/dashboard');
+      } else if (roleFromAuth === 'startup') {
+        navigate('/startup/dashboard');
       }
     }
   }, []);
@@ -241,6 +252,7 @@ const Register = () => {
         });
       },
       (error) => {
+        // eslint-disable-next-line no-console
         console.error('Error getting location:', error);
         // Set default coordinates if location access is denied
         setLocation({
@@ -289,7 +301,7 @@ const Register = () => {
                 account.
               </p>
               <p className="mt-4 text-md text-gray-600">
-                If you don't see the email, please check your spam folder.
+                If you dont see the email, please check your spam folder.
               </p>
             </>
           )}
@@ -302,21 +314,24 @@ const Register = () => {
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4" autoComplete="off">
-          <div>
-            <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
-              <FiUser /> User Name
-            </label>
-            <input
-              type="text"
-              placeholder="Name"
-              name="name"
-              value={formData.name}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              required
-              autoComplete="off"
-            />
-          </div>
+          {roleFromRedux !== 'startup' && (
+            <div>
+              <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
+                <FiUser /> User Name
+              </label>
+              <input
+                type="text"
+                placeholder="Name"
+                name="name"
+                value={formData.name}
+                onChange={onChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                required
+                autoComplete="off"
+              />
+            </div>
+          )}
+
           <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
             <div className="w-full">
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
@@ -388,6 +403,25 @@ const Register = () => {
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
+
+          {roleFromRedux === 'startup' && (
+            <div>
+              <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
+                <MdOutlinePermIdentity /> Organization Name
+              </label>
+              <input
+                type="text"
+                placeholder="Organization Name"
+                name="entity_name"
+                value={formData.entity_name}
+                onChange={onChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                required
+                autoComplete="off"
+              />
+            </div>
+          )}
+
           {roleFromRedux === 'entity_manager' && (
             <>
               <div>

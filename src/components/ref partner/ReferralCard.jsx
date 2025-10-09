@@ -8,7 +8,7 @@ const ReferralCard = ({ Icon, title, description }) => {
         <h3 className="text-base font-semibold ml-2">{title}</h3>
       </div>
 
-      <div className="w-64 h-56 p-10  leading-relaxed bg-white border-2 shadow-2xl border-teal-400 rounded-xl ">
+      <div className="w-64 h-56 p-10  leading-relaxed bg-white border-2 shadow-2xl border-emerald-600 rounded-xl ">
         <p className="text-base">{description}</p>
       </div>
     </div>

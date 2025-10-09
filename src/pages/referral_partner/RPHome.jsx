@@ -4,7 +4,7 @@ import { IoTrophyOutline } from 'react-icons/io5';
 import { ImGift } from 'react-icons/im';
 import Ref from '../../assets/ref.png';
 import Navbar from '../../components/Navbar';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 
 const RefHome = () => {

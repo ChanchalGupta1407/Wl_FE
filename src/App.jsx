@@ -12,6 +12,9 @@ import BookingLayout from './features/BookingOverview/BookingLayout.jsx';
 import MyBooking from './features/BookingOverview/MyBooking.jsx';
 import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
 import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
+import WPHome from './components/common/WPHome.jsx';
+import EntityHome from './components/common/EntityHome.jsx';
+import StartupHome from './components/common/StartupHome.jsx';
 
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -162,6 +165,21 @@ const router = createBrowserRouter([
   {
     path: '/referralPartnerHome',
     element: <RefHome />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/workingProfessionalHome',
+    element: <WPHome />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: 'Entity/Home',
+    element: <EntityHome />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/startupHome',
+    element: <StartupHome />,
     errorElement: <ErrorPage />,
   },
   {

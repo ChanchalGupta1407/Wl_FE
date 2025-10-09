@@ -93,7 +93,7 @@ export default function Hero() {
       <div className="relative mx-auto max-w-6xl px-2 md:px-6 lg:px-8">
         <h1
           key={index}
-          className="text-white font-bold leading-tight tracking-normal text-3xl sm:text-4xl md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center md:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
+          className="text-white font-medium lg:font-bold leading-tight tracking-normal text-[26px] md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center lg:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
         >
           {slides[index].line1}
           <br />
@@ -121,51 +121,75 @@ export default function Hero() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
-          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
-                <MdLaptopChromebook />
+          <Link to="/workingProfessionalHome">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+            >
+              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
+                  <MdLaptopChromebook />
+                </div>
+                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                  Are you a
+                  <br />
+                  Working Professional ?
+                </p>
               </div>
-              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
-                Are you a
-                <br />
-                Working Professional ?
+              <p className="text-xs md:text-[15px] mt-3 md:mt-4">
+                Freelancer, Remote Workers, Entrepreneur
               </p>
             </div>
-            <p className="text-xs md:text-[15px] mt-3 md:mt-4">
-              Freelancer, Remote Workers, Entrepreneur
-            </p>
-          </div>
+          </Link>
 
-          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
-                <FaHotel />
+          <Link to="/Entity/Home">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+            >
+              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
+                  <FaHotel />
+                </div>
+                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                  Are you an
+                  <br />
+                  Entity ?
+                </p>
               </div>
-              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
-                Are you an
-                <br />
-                Entity ?
-              </p>
+              <p className="text-xs md:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
             </div>
-            <p className="text-xs md:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
-          </div>
+          </Link>
 
-          <div className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between">
-            <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-              <div className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl">
-                <RxRocket />
+          <Link to="/startupHome">
+            <div
+              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"
+            >
+              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
+                <div
+                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
+          transition-colors duration-300 hover:bg-[#169a78]"
+                >
+                  <RxRocket />
+                </div>
+                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                  Are You a
+                  <br />
+                  Startup ?
+                </p>
               </div>
-              <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
-                Are You a
-                <br />
-                Startup ?
+              <p className="text-xs md:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
+                Organizations &amp; Corporates
               </p>
             </div>
-            <p className="text-xs md:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
-              Organizations &amp; Corporates
-            </p>
-          </div>
+          </Link>
         </div>
 
         <div className="mt-7 md:mt-8 flex justify-center items-center">

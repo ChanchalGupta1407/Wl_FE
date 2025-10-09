@@ -9,6 +9,7 @@ import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
+import toastService from '../../utils/toastService';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -60,7 +61,7 @@ const WorkspaceListingPage = () => {
   useEffect(() => {
     if (isError) {
       console.error('Error fetching workspaces:', isError);
-      // You might want to show a toast or error message to the user
+      toastService.error('Failed to load workspaces. Please try again later.');
     }
   }, [isError]);
 

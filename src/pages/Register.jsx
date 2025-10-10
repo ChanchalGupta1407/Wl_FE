@@ -248,7 +248,7 @@ const Register = () => {
         const { latitude, longitude } = position.coords;
         setLocation({
           type: 'Point',
-          coordinates: [longitude, latitude] // GeoJSON uses [longitude, latitude] order
+          coordinates: [longitude, latitude], // GeoJSON uses [longitude, latitude] order
         });
       },
       (error) => {
@@ -257,7 +257,7 @@ const Register = () => {
         // Set default coordinates if location access is denied
         setLocation({
           type: 'Point',
-          coordinates: [0, 0]
+          coordinates: [0, 0],
         });
       },
       {

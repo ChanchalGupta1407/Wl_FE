@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -9,11 +10,19 @@ import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
 
+import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
+
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
+  const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
+  const postLoginBooking = useSelector((s) => s?.booking?.postLoginBooking);
 
   // Fetch workspace data using the API
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
@@ -27,6 +36,20 @@ const WorkspaceDetailPage = () => {
       toast.error('Failed to load workspace details');
     }
   }, [isError, error]);
+
+  useEffect(() => {
+    if (
+      isAuthenticated &&
+      userRole === 'professional' &&
+      postLoginBooking?.openBooking &&
+      postLoginBooking?.workspaceId &&
+      workspace?._id &&
+      String(postLoginBooking.workspaceId) === String(workspace._id)
+    ) {
+      setShowBookingModal(true);
+      dispatch(clearPostLoginBooking());
+    }
+  }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
   if (isLoading) {
     return (
@@ -72,7 +95,6 @@ const WorkspaceDetailPage = () => {
 
   const formatHours = (hours) => {
     if (!hours) return 'N/A';
-    // Assuming hours is in format 'HH:MM - HH:MM' or similar
     return hours === '24 hours' ? '24/7' : hours;
   };
 
@@ -89,17 +111,44 @@ const WorkspaceDetailPage = () => {
   const rating = workspace.mockReview?.rating || 0;
   const totalReviews = workspace.mockReview?.totalReviews || 0;
 
+  const handleBookClick = () => {
+    if (!isAuthenticated) {
+      dispatch(
+        setRedirectIntent({
+          path: `/booking/dashboard`,
+          openBooking: true,
+          workspaceId: workspace._id,
+          fallback: `/booking/dashboard`,
+        }),
+      );
+      navigate('/signin');
+      return;
+    }
+
+    if (userRole !== 'professional') {
+      toast.error('Booking is only available for Professional accounts.');
+      return;
+    }
+
+    setShowBookingModal(true);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <Button 
-             onClick={() => navigate(-1)} // This will go back to the previous page
+          <Button
+            onClick={() => navigate(-1)}
             className="flex items-center text-gray-600 hover:text-gray-900"
           >
             <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-           </svg>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
             Back to Workspaces
           </Button>
 
@@ -361,7 +410,7 @@ const WorkspaceDetailPage = () => {
 
                   <Button
                     data-testid="book-workspace-btn"
-                    onClick={() => setShowBookingModal(true)}
+                    onClick={handleBookClick}
                     className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
                     disabled={workspace.availableSeats === 0}
                   >

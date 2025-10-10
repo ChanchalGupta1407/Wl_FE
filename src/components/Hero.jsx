@@ -64,7 +64,6 @@ export const useSmoothScroll = (targetId) => {
 
 export default function Hero() {
   const [index, setIndex] = useState(0);
-  const scrollToWhatWeDo = useSmoothScroll('whatWeDo');
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -193,14 +192,9 @@ export default function Hero() {
         </div>
 
         <div className="mt-7 md:mt-8 flex justify-center items-center">
-          <Link
-            to="#whatWeDo"
-            className="group"
-            onClick={scrollToWhatWeDo}
-            aria-label="Scroll to What We Do section"
-          >
-            <span className="inline-flex gap-3 rounded-[20px] bg-[#20B08EE5] hover:bg-[#20B08E] text-white px-6 md:px-7 py-2.5 md:py-2 lg:py-[10px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
-              Know More
+          <Link to="/workspace" className="group" aria-label="Go to Workspace">
+            <span className="inline-flex gap-3 rounded-[20px] bg-[#20B08EE5] hover:bg-[#20B08E] text-white px-6 md:px-7 py-2.5 md:py-2 lg:py-[8px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
+              Explore Now
               <span className="grid place-items-center rounded-full bg-white text-[#20B08E] w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
                 <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
               </span>

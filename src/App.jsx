@@ -180,7 +180,7 @@ const router = createBrowserRouter([
   },
   {
   path: '/workingProfessionalHome/subscription-plans',
-  element: <SubscriptionLanding userType="workingProfessional" />,
+  element: <SubscriptionLanding userType="professional" />,
   errorElement: <ErrorPage />,
   },
   {
@@ -200,7 +200,7 @@ const router = createBrowserRouter([
   },
   {
      path: '/startupHome/subscription-plans',
-     element: <SubscriptionLanding userType="startup" />,
+     element: <SubscriptionLanding userType="corporate" />,
      errorElement: <ErrorPage />,
   },
   {

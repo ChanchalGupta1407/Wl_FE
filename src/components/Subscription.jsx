@@ -11,6 +11,7 @@ import {
   faTimes,
 } from '@fortawesome/free-solid-svg-icons';
 import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -45,6 +46,14 @@ export default function Subscription({ userType }) {
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
+
+  const location = useLocation();
+  const pathname = location.pathname;
+
+  const showMinimal =
+    pathname === '/workingProfessionalHome' ||
+    pathname === '/Entity/Home' ||
+    pathname === '/startupHome';
 
   const groupedPlans = React.useMemo(() => {
     if (!plans || plans.length === 0) return {};
@@ -125,6 +134,10 @@ export default function Subscription({ userType }) {
       if (def) setSelectedPlan(def);
     }
   }, [isProfessional, plans]);
+
+  if (showMinimal) {
+    return null;
+  }
 
   if (isLoadingPlans || isLoadingStatus) {
     return <div>Loading...</div>; // Replace with a proper spinner/skeleton component

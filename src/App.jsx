@@ -179,14 +179,29 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
+  path: '/workingProfessionalHome/subscription-plans',
+  element: <SubscriptionLanding />,
+  errorElement: <ErrorPage />,
+  },
+  {
     path: 'Entity/Home',
     element: <EntityHome />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/Entity/Home/subscription-plans',
+    element: <SubscriptionLanding />,
     errorElement: <ErrorPage />,
   },
   {
     path: '/startupHome',
     element: <StartupHome />,
     errorElement: <ErrorPage />,
+  },
+  {
+     path: '/startupHome/subscription-plans',
+     element: <SubscriptionLanding />,
+     errorElement: <ErrorPage />,
   },
   {
     path: '/privacy_policy',
@@ -265,7 +280,6 @@ const router = createBrowserRouter([
       },
     ],
   },
-
   {
     path: '/admin',
     element: <AdminPortalLayout />,
@@ -335,7 +349,6 @@ const router = createBrowserRouter([
       },
     ],
   },
-
   {
     path: '/booking',
     element: <BookingLayout />,

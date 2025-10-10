@@ -204,6 +204,8 @@ const router = createBrowserRouter([
     path: '/unauthorized',
     element: <Unauthorized />,
   },
+  { path: '/workspace', element: <WorkspaceListingPage /> },
+  { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
   {
     path: '/entity_manager',
     element: <EntityManagerLayout />,
@@ -346,8 +348,6 @@ const router = createBrowserRouter([
       { path: '/booking/Mybookings', element: <MyBooking /> },
       { path: '/booking/credits', element: <BookingCredits /> },
       { path: '/booking/subscription', element: <BookingSubscription /> },
-      { path: 'workspace', element: <WorkspaceListingPage /> },
-      { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
     ],
   },
 ]);

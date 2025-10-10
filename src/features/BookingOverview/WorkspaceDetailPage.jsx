@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -12,8 +13,12 @@ import { toast } from 'react-toastify';
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
+  const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
 
   // Fetch workspace data using the API
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
@@ -23,10 +28,15 @@ const WorkspaceDetailPage = () => {
 
   useEffect(() => {
     if (isError) {
-      console.error('Error fetching workspace:', error);
       toast.error('Failed to load workspace details');
     }
   }, [isError, error]);
+
+  useEffect(() => {
+    if (location.state?.openBooking && isAuthenticated && userRole === 'professional') {
+      setShowBookingModal(true);
+    }
+  }, [location.state, isAuthenticated, userRole]);
 
   if (isLoading) {
     return (
@@ -72,7 +82,6 @@ const WorkspaceDetailPage = () => {
 
   const formatHours = (hours) => {
     if (!hours) return 'N/A';
-    // Assuming hours is in format 'HH:MM - HH:MM' or similar
     return hours === '24 hours' ? '24/7' : hours;
   };
 
@@ -80,26 +89,53 @@ const WorkspaceDetailPage = () => {
   const workspaceType = workspace.type || 'Workspace';
   const workspaceName = workspace.name || 'Unnamed Workspace';
   const workspaceAddress = workspace.address || 'Address not available';
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const workspaceSpacetypes = Array.isArray(workspace.spacetypes) ? workspace.spacetypes : [];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openingTime = workspace.opening_time || '9:00 AM';
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const closingTime = workspace.closing_time || '6:00 PM';
   const isOpenNow = workspace.isOpenNow || false;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const rating = workspace.mockReview?.rating || 0;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const totalReviews = workspace.mockReview?.totalReviews || 0;
+
+  const handleBookClick = () => {
+    if (!isAuthenticated || userRole !== 'professional') {
+      navigate('/signin', {
+        state: {
+          from: location.pathname,
+          openBooking: true,
+          workspaceId: id,
+          fallback: '/booking/dashboard',
+        },
+        replace: false,
+      });
+      return;
+    }
+    setShowBookingModal(true);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <Button 
-             onClick={() => navigate(-1)} // This will go back to the previous page
+          <Button
+            onClick={() => navigate(-1)}
             className="flex items-center text-gray-600 hover:text-gray-900"
           >
             <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-           </svg>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
             Back to Workspaces
           </Button>
 
@@ -361,7 +397,7 @@ const WorkspaceDetailPage = () => {
 
                   <Button
                     data-testid="book-workspace-btn"
-                    onClick={() => setShowBookingModal(true)}
+                    onClick={handleBookClick}
                     className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
                     disabled={workspace.availableSeats === 0}
                   >

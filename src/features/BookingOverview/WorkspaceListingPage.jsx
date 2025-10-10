@@ -25,11 +25,8 @@ const WorkspaceListingPage = () => {
   });
 
   // ✅ Fetch data from API
-  const [getAllEntities, {
-    data: entitiesData,
-    isLoading,
-    isError,
-  }] = useGetAllEntityDataMutation();
+  const [getAllEntities, { data: entitiesData, isLoading, isError }] =
+    useGetAllEntityDataMutation();
 
   // Fetch data on component mount and when filters change
   useEffect(() => {
@@ -85,11 +82,14 @@ const WorkspaceListingPage = () => {
     const filtered = entitiesData.data.filter((workspace) => {
       // Search term filter
       const searchLower = searchTerm.toLowerCase();
-      const locationString = typeof workspace.location === 'object' 
-        ? workspace.location ? JSON.stringify(workspace.location) : ''
-        : String(workspace.location || '');
-      
-      const matchesSearch = 
+      const locationString =
+        typeof workspace.location === 'object'
+          ? workspace.location
+            ? JSON.stringify(workspace.location)
+            : ''
+          : String(workspace.location || '');
+
+      const matchesSearch =
         workspace.name?.toLowerCase().includes(searchLower) ||
         locationString.toLowerCase().includes(searchLower) ||
         workspace.type?.toLowerCase().includes(searchLower);
@@ -97,10 +97,10 @@ const WorkspaceListingPage = () => {
       // Other filters
       const matchesType = !filters.spaceType || workspace.type === filters.spaceType;
       const matchesOpenNow = !filters.openNow || workspace.isOpenNow;
-      const matchesAmenities = filters.amenities.length === 0 ||
-        (workspace.amenities && filters.amenities.every(amenity => 
-          workspace.amenities.includes(amenity)
-        ));
+      const matchesAmenities =
+        filters.amenities.length === 0 ||
+        (workspace.amenities &&
+          filters.amenities.every((amenity) => workspace.amenities.includes(amenity)));
       const matchesPrice = !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
 
       return matchesSearch && matchesType && matchesOpenNow && matchesAmenities && matchesPrice;
@@ -153,9 +153,7 @@ const WorkspaceListingPage = () => {
   );
 
   // Handle all amenities (if API provides amenities array)
-  const allAmenities = Array.from(
-    new Set(filteredWorkspaces.flatMap((w) => w.amenities || []))
-  );
+  const allAmenities = Array.from(new Set(filteredWorkspaces.flatMap((w) => w.amenities || [])));
 
   if (isLoading)
     return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
@@ -178,9 +176,18 @@ const WorkspaceListingPage = () => {
       {/* 🔍 Search + Filter Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
-            Find Your Perfect Workspace
-          </h1>
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              onClick={() => window.history.back()}
+              className="flex items-center gap-2 text-sm font-medium  transition"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
+              Find Your Perfect Workspace
+            </h1>
+            <div className="w-[60px]" />
+          </div>
 
           <div className="text-end text-sm text-gray-600">
             {filteredWorkspaces.length} spaces available
@@ -341,16 +348,14 @@ const WorkspaceListingPage = () => {
                       <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
                       <div className="flex items-center gap-1 text-sm">
                         {renderStars(workspace.rating || 0)}
-                        <span className="text-gray-600 ml-1">
-                          ({workspace.reviewCount || 0})
-                        </span>
+                        <span className="text-gray-600 ml-1">({workspace.reviewCount || 0})</span>
                       </div>
                     </div>
 
                     <div className="flex items-center text-gray-600 mb-3">
                       <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
                       <span className="text-sm line-clamp-1">
-                        {typeof workspace.location === 'object' 
+                        {typeof workspace.location === 'object'
                           ? workspace.location.address || 'Location not specified'
                           : workspace.location || 'Location not specified'}
                       </span>
@@ -371,8 +376,8 @@ const WorkspaceListingPage = () => {
                   </CardContent>
 
                   <CardFooter className="p-6 pt-0">
-                    <Link to={`/booking/workspace/${workspace._id}`} className="w-full">
-                      <Button className="w-full">View Details & Book</Button>
+                    <Link to={`/workspace/${workspace._id}`} className="w-full">
+                      <Button className="w-full">View Details</Button>
                     </Link>
                   </CardFooter>
                 </Card>

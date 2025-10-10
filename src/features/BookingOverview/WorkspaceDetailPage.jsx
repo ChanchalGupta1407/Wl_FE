@@ -28,6 +28,7 @@ const WorkspaceDetailPage = () => {
 
   useEffect(() => {
     if (isError) {
+      console.error('Error fetching workspace:', error);
       toast.error('Failed to load workspace details');
     }
   }, [isError, error]);
@@ -89,19 +90,13 @@ const WorkspaceDetailPage = () => {
   const workspaceType = workspace.type || 'Workspace';
   const workspaceName = workspace.name || 'Unnamed Workspace';
   const workspaceAddress = workspace.address || 'Address not available';
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const workspaceSpacetypes = Array.isArray(workspace.spacetypes) ? workspace.spacetypes : [];
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openingTime = workspace.opening_time || '9:00 AM';
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const closingTime = workspace.closing_time || '6:00 PM';
   const isOpenNow = workspace.isOpenNow || false;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const rating = workspace.mockReview?.rating || 0;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const totalReviews = workspace.mockReview?.totalReviews || 0;
 
   const handleBookClick = () => {

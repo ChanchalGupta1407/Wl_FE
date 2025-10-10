@@ -89,12 +89,12 @@ export default function Navbar() {
                 >
                   Contact Us
                 </Link>
-                <Link
+                {/* <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
                   to="/subscription-plans"
                 >
                   Subscription Plan
-                </Link>
+                </Link> */}
               </>
             )}
           </nav>

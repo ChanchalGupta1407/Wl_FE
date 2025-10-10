@@ -11,7 +11,7 @@ const Footer = () => {
       <Chatbot />
 
       <footer className="bg-teal-800 text-white">
-        <div className="container mx-auto p-12">
+        <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
             {/* About Section */}
             <div className="lg:w-1/3">
@@ -57,7 +57,7 @@ const Footer = () => {
             </div>
 
             {/* Contact Information */}
-            <div className="w-[90%]  lg:w-1/6 ">
+            <div className="w-[90%]  lg:w-1/6 ml-2 lg:pl-0">
               <h3 className="text-xl font-bold mb-4">Quick Links</h3>
               <ul className="space-y-3">
                 <li>
@@ -89,7 +89,7 @@ const Footer = () => {
             </div>
 
             {/* Social Media */}
-            <div className="lg:w-1/3">
+            <div className="lg:w-1/3 ml-2 lg:pl-0">
               <h3 className="text-xl font-bold mb-4">Contact Us</h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-4">

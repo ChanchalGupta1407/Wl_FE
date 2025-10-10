@@ -4,10 +4,10 @@ const ReferralCard = ({ number, title, description }) => {
   return (
     <div>
       <div className="flex items-center gap-2 mb-3 min-h-[48px]">
-        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-base">
+        <div className="flex items-center justify-center h-6 w-6 lg:w-8 lg:h-8 rounded-full bg-emerald-600 text-white lg:font-bold lg:text-base">
           {number}
         </div>
-        <h3 className="text-base font-semibold ml-1 leading-snug">{title}</h3>
+        <h3 className="lg:text-base lg:font-semibold ml-1 leading-snug text-left">{title}</h3>
       </div>
 
       <div className="w-64 h-56 p-10 leading-relaxed bg-white border-2 shadow-2xl border-emerald-600 rounded-xl">

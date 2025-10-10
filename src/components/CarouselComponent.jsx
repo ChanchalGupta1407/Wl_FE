@@ -192,7 +192,7 @@ const CarouselNext = forwardRef(
         variant={variant}
         size={size}
         className={cn(
-          'absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap',
+          'absolute h-8 w-8 rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer',
           orientation === 'horizontal'
             ? '-right-12 top-1/2 -translate-y-1/2'
             : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',

@@ -76,7 +76,7 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
             </AnimatePresence>
           </div>
         </div>
-        <div className="flex flex-col justify-between md:py-4">
+        <div className="flex flex-col justify-between md:justify-normal md:py-4">
           <motion.div
             key={active}
             initial={{
@@ -102,7 +102,7 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
             <p className="text-base md:text-base text-gray-500 dark:text-neutral-500">
               {testimonials[active].designation}
             </p>
-            <motion.p className="mt-8 md:text-lg text-gray-700 dark:text-neutral-600">
+            <motion.p className="mt-8 md:mt-4 md:text-lg text-gray-700 dark:text-neutral-600">
               {testimonials[active].quote.split(' ').map((word, index) => (
                 <motion.span
                   key={index}
@@ -128,18 +128,18 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
               ))}
             </motion.p>
           </motion.div>
-          <div className="flex gap-4 pt-12 md:pt-0 justify-center md:justify-start ml-0 md:ml-2 lg:ml-2">
+          <div className="flex gap-4 pt-12 md:pt-6 lg:pt-8 justify-center md:justify-start ml-0 md:ml-2 lg:ml-2">
             <button
               onClick={handlePrev}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800 cursor-pointer"
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600  cursor-pointer "
             >
-              <IoArrowBack className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:rotate-12 dark:text-neutral-400 " />
+              <IoArrowBack className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:rotate-12 text-white " />
             </button>
             <button
               onClick={handleNext}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800 cursor-pointer"
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 cursor-pointer"
             >
-              <IoArrowForward className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:-rotate-12 dark:text-neutral-400" />
+              <IoArrowForward className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:-rotate-12 text-white" />
             </button>
           </div>
         </div>

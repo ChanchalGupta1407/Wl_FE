@@ -23,17 +23,17 @@ export default function Navbar() {
     pathname === '/Entity/Home' ||
     pathname === '/startupHome';
 
-     // 🧠 Dynamic subscription path
+  // 🧠 Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
-      case "/workingProfessionalHome":
-        return "/workingProfessionalHome/subscription-plans";
-      case "/Entity/Home":
-        return "/Entity/Home/subscription-plans";
-      case "/startupHome":
-        return "/startupHome/subscription-plans";
+      case '/workingProfessionalHome':
+        return '/workingProfessionalHome/subscription-plans';
+      case '/Entity/Home':
+        return '/Entity/Home/subscription-plans';
+      case '/startupHome':
+        return '/startupHome/subscription-plans';
       default:
-        return "/subscription-plans";
+        return '/subscription-plans';
     }
   })();
 

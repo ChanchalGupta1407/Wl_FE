@@ -25,11 +25,8 @@ const WorkspaceListingPage = () => {
   });
 
   // ✅ Fetch data from API
-  const [getAllEntities, {
-    data: entitiesData,
-    isLoading,
-    isError,
-  }] = useGetAllEntityDataMutation();
+  const [getAllEntities, { data: entitiesData, isLoading, isError }] =
+    useGetAllEntityDataMutation();
 
   // Fetch data on component mount and when filters change
   useEffect(() => {
@@ -85,11 +82,14 @@ const WorkspaceListingPage = () => {
     const filtered = entitiesData.data.filter((workspace) => {
       // Search term filter
       const searchLower = searchTerm.toLowerCase();
-      const locationString = typeof workspace.location === 'object' 
-        ? workspace.location ? JSON.stringify(workspace.location) : ''
-        : String(workspace.location || '');
-      
-      const matchesSearch = 
+      const locationString =
+        typeof workspace.location === 'object'
+          ? workspace.location
+            ? JSON.stringify(workspace.location)
+            : ''
+          : String(workspace.location || '');
+
+      const matchesSearch =
         workspace.name?.toLowerCase().includes(searchLower) ||
         locationString.toLowerCase().includes(searchLower) ||
         workspace.type?.toLowerCase().includes(searchLower);
@@ -97,10 +97,10 @@ const WorkspaceListingPage = () => {
       // Other filters
       const matchesType = !filters.spaceType || workspace.type === filters.spaceType;
       const matchesOpenNow = !filters.openNow || workspace.isOpenNow;
-      const matchesAmenities = filters.amenities.length === 0 ||
-        (workspace.amenities && filters.amenities.every(amenity => 
-          workspace.amenities.includes(amenity)
-        ));
+      const matchesAmenities =
+        filters.amenities.length === 0 ||
+        (workspace.amenities &&
+          filters.amenities.every((amenity) => workspace.amenities.includes(amenity)));
       const matchesPrice = !filters.priceRange || checkPriceRange(workspace, filters.priceRange);
 
       return matchesSearch && matchesType && matchesOpenNow && matchesAmenities && matchesPrice;
@@ -153,9 +153,7 @@ const WorkspaceListingPage = () => {
   );
 
   // Handle all amenities (if API provides amenities array)
-  const allAmenities = Array.from(
-    new Set(filteredWorkspaces.flatMap((w) => w.amenities || []))
-  );
+  const allAmenities = Array.from(new Set(filteredWorkspaces.flatMap((w) => w.amenities || [])));
 
   if (isLoading)
     return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
@@ -341,16 +339,14 @@ const WorkspaceListingPage = () => {
                       <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
                       <div className="flex items-center gap-1 text-sm">
                         {renderStars(workspace.rating || 0)}
-                        <span className="text-gray-600 ml-1">
-                          ({workspace.reviewCount || 0})
-                        </span>
+                        <span className="text-gray-600 ml-1">({workspace.reviewCount || 0})</span>
                       </div>
                     </div>
 
                     <div className="flex items-center text-gray-600 mb-3">
                       <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
                       <span className="text-sm line-clamp-1">
-                        {typeof workspace.location === 'object' 
+                        {typeof workspace.location === 'object'
                           ? workspace.location.address || 'Location not specified'
                           : workspace.location || 'Location not specified'}
                       </span>

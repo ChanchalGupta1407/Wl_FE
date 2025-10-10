@@ -181,7 +181,6 @@ const Sidebar = () => {
     { title: 'My Booking', icon: <Book />, path: '/booking/Mybookings' },
     { title: 'My Credits', icon: <Coins />, path: '/booking/credits' },
     { title: 'My Subscription', icon: <BiSolidSelectMultiple />, path: '/booking/subscription' },
-    { title: 'Explore', icon: <FaCircleUser />, path: '/booking/workspace' },
   ];
 
   const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];

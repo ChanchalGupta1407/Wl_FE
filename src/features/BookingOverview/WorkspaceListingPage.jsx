@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Star, Clock, Users, IndianRupee } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -16,6 +16,7 @@ const WorkspaceListingPage = () => {
   const [filteredWorkspaces, setFilteredWorkspaces] = useState([]);
   const [page, setPage] = useState(1);
   const [itemPerPage] = useState(10);
+  const navigate = useNavigate();
 
   const [filters, setFilters] = useState({
     spaceType: '',
@@ -141,6 +142,10 @@ const WorkspaceListingPage = () => {
     });
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   const renderStars = (rating) => (
     <div className="flex items-center gap-1">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -178,8 +183,8 @@ const WorkspaceListingPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-4">
             <Button
-              onClick={() => window.history.back()}
-              className="flex items-center gap-2 text-sm font-medium  transition"
+              onClick={handleBack}
+              className="flex items-center gap-2 text-sm font-medium transition"
             >
               ← Back
             </Button>

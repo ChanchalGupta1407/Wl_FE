@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
 import { Button } from './ui/button';
@@ -13,7 +13,6 @@ import { toast } from 'react-toastify';
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -34,10 +33,22 @@ const WorkspaceDetailPage = () => {
   }, [isError, error]);
 
   useEffect(() => {
-    if (location.state?.openBooking && isAuthenticated && userRole === 'professional') {
+    let payload = null;
+    try {
+      payload = JSON.parse(localStorage.getItem('postLoginBooking') || 'null');
+    } catch {}
+    if (
+      isAuthenticated &&
+      userRole === 'professional' &&
+      payload?.openBooking &&
+      payload?.workspaceId &&
+      workspace?._id &&
+      String(payload.workspaceId) === String(workspace._id)
+    ) {
       setShowBookingModal(true);
     }
-  }, [location.state, isAuthenticated, userRole]);
+    localStorage.removeItem('postLoginBooking');
+  }, [isAuthenticated, userRole, workspace?._id]);
 
   if (isLoading) {
     return (
@@ -100,18 +111,27 @@ const WorkspaceDetailPage = () => {
   const totalReviews = workspace.mockReview?.totalReviews || 0;
 
   const handleBookClick = () => {
-    if (!isAuthenticated || userRole !== 'professional') {
-      navigate('/signin', {
-        state: {
-          from: location.pathname,
+    if (!isAuthenticated) {
+      localStorage.setItem(
+        'redirectIntent',
+        JSON.stringify({
+          // path: `/workspace/${workspace._id}`,
+          path: `/booking/dashboard`,
           openBooking: true,
-          workspaceId: id,
-          fallback: '/booking/dashboard',
-        },
-        replace: false,
-      });
+          workspaceId: workspace._id,
+          // fallback: `/workspace/${workspace._id}`,
+          fallback: `/booking/dashboard`,
+        }),
+      );
+      navigate('/signin');
       return;
     }
+
+    if (userRole !== 'professional') {
+      toast.error('Booking is only available for Professional accounts.');
+      return;
+    }
+
     setShowBookingModal(true);
   };
 

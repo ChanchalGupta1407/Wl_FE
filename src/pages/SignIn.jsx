@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
@@ -20,7 +20,6 @@ const SignIn = () => {
   const role = useSelector((store) => store?.auth?.user?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
@@ -29,9 +28,15 @@ const SignIn = () => {
     if (isAuthenticated && role) {
       const lowerCaseRole = role.toLowerCase().trim();
 
-      const openBooking = location.state?.openBooking === true;
-      const workspaceId = location.state?.workspaceId;
-      const fallback = location.state?.fallback || '/booking/dashboard';
+      let intent = null;
+      try {
+        intent = JSON.parse(localStorage.getItem('redirectIntent') || 'null');
+      } catch {}
+      if (intent) localStorage.removeItem('redirectIntent');
+
+      const openBooking = intent?.openBooking === true;
+      const workspaceId = intent?.workspaceId;
+      const fallback = intent?.fallback || '/booking/dashboard';
 
       if (lowerCaseRole === 'entity_manager') {
         navigate('/entity_manager');
@@ -40,13 +45,16 @@ const SignIn = () => {
       } else if (lowerCaseRole === 'admin') {
         navigate('/admin');
       } else if (lowerCaseRole === 'professional') {
-        navigate(fallback, {
-          state: openBooking ? { openBooking: true, workspaceId } : undefined,
-          replace: true,
-        });
+        if (openBooking && workspaceId) {
+          localStorage.setItem(
+            'postLoginBooking',
+            JSON.stringify({ openBooking: true, workspaceId }),
+          );
+        }
+        navigate(fallback, { replace: true });
       }
     }
-  }, [isAuthenticated, role, navigate, location.state]);
+  }, [isAuthenticated, role, navigate]);
 
   const onHandleClick = () => {
     navigate('/forgotPassword');
@@ -79,9 +87,15 @@ const SignIn = () => {
             throw new Error('User role is missing');
           }
 
-          const openBooking = location.state?.openBooking === true;
-          const workspaceId = location.state?.workspaceId;
-          const fallback = location.state?.fallback || '/booking/dashboard';
+          let intent = null;
+          try {
+            intent = JSON.parse(localStorage.getItem('redirectIntent') || 'null');
+          } catch {}
+          if (intent) localStorage.removeItem('redirectIntent');
+
+          const openBooking = intent?.openBooking === true;
+          const workspaceId = intent?.workspaceId;
+          const fallback = intent?.fallback || '/booking/dashboard';
 
           // Handle navigation based on user role
           if (userRole === 'entity_manager') {
@@ -91,12 +105,14 @@ const SignIn = () => {
           } else if (userRole === 'admin') {
             navigate('/admin');
           } else if (userRole === 'professional') {
-            navigate(fallback, {
-              state: openBooking ? { openBooking: true, workspaceId } : undefined,
-              replace: true,
-            });
+            if (openBooking && workspaceId) {
+              localStorage.setItem(
+                'postLoginBooking',
+                JSON.stringify({ openBooking: true, workspaceId }),
+              );
+            }
+            navigate(fallback, { replace: true });
           } else {
-            // console.error('Unrecognized role:', userRole);
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {

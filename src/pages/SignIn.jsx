@@ -10,6 +10,7 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { loginPending, loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
+import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -17,22 +18,21 @@ const SignIn = () => {
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
-  const role = useSelector((store) => store?.auth?.user?.role);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
+
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
+  const role = useSelector((store) => store?.auth?.user?.role);
+  const redirectIntent = useSelector((store) => store?.booking?.redirectIntent);
 
   useEffect(() => {
     if (isAuthenticated && role) {
       const lowerCaseRole = role.toLowerCase().trim();
 
-      let intent = null;
-      try {
-        intent = JSON.parse(localStorage.getItem('redirectIntent') || 'null');
-      } catch {}
-      if (intent) localStorage.removeItem('redirectIntent');
+      const intent = redirectIntent || null;
+      if (intent) dispatch(clearRedirectIntent());
 
       const openBooking = intent?.openBooking === true;
       const workspaceId = intent?.workspaceId;
@@ -46,15 +46,12 @@ const SignIn = () => {
         navigate('/admin');
       } else if (lowerCaseRole === 'professional') {
         if (openBooking && workspaceId) {
-          localStorage.setItem(
-            'postLoginBooking',
-            JSON.stringify({ openBooking: true, workspaceId }),
-          );
+          dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
         }
         navigate(fallback, { replace: true });
       }
     }
-  }, [isAuthenticated, role, navigate]);
+  }, [isAuthenticated, role, redirectIntent, navigate, dispatch]);
 
   const onHandleClick = () => {
     navigate('/forgotPassword');
@@ -68,7 +65,6 @@ const SignIn = () => {
     dispatch(loginPending());
     try {
       const responseAction = await login(formData);
-
       // Handle successful response
       if (responseAction.data) {
         const responseData = responseAction.data;
@@ -87,16 +83,12 @@ const SignIn = () => {
             throw new Error('User role is missing');
           }
 
-          let intent = null;
-          try {
-            intent = JSON.parse(localStorage.getItem('redirectIntent') || 'null');
-          } catch {}
-          if (intent) localStorage.removeItem('redirectIntent');
+          const intent = redirectIntent || null;
+          if (intent) dispatch(clearRedirectIntent());
 
           const openBooking = intent?.openBooking === true;
           const workspaceId = intent?.workspaceId;
           const fallback = intent?.fallback || '/booking/dashboard';
-
           // Handle navigation based on user role
           if (userRole === 'entity_manager') {
             navigate(isNewUser ? '/entity_manager/profile' : '/entity_manager');
@@ -106,32 +98,24 @@ const SignIn = () => {
             navigate('/admin');
           } else if (userRole === 'professional') {
             if (openBooking && workspaceId) {
-              localStorage.setItem(
-                'postLoginBooking',
-                JSON.stringify({ openBooking: true, workspaceId }),
-              );
+              dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
             }
             navigate(fallback, { replace: true });
           } else {
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
         } else {
-          // Handle API success: false case
           const errorMessage =
             responseData.message || 'Login failed. Please check your credentials.';
           dispatch(loginRejected({ data: responseData }));
           toastService.error(errorMessage);
         }
-      }
-      // Handle error response
-      else if (responseAction.error) {
+      } else if (responseAction.error) {
         const errorData = responseAction.error.data || {};
         const errorMessage = errorData.message || 'Login failed. Please try again.';
         dispatch(loginRejected(responseAction.error));
         toastService.error(errorMessage);
-      }
-      // Handle unexpected response format
-      else {
+      } else {
         throw new Error('Unexpected response format from server');
       }
     } catch (err) {
@@ -140,7 +124,7 @@ const SignIn = () => {
       dispatch(loginRejected(errorToDispatch));
       toastService.error(errorMessage);
     } finally {
-      setIsLoading(false); // Set loading state to false
+      setIsLoading(false);
     }
   };
 

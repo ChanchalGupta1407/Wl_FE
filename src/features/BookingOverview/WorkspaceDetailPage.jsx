@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -10,14 +10,19 @@ import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
 
+import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
+
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
+  const postLoginBooking = useSelector((s) => s?.booking?.postLoginBooking);
 
   // Fetch workspace data using the API
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
@@ -33,22 +38,18 @@ const WorkspaceDetailPage = () => {
   }, [isError, error]);
 
   useEffect(() => {
-    let payload = null;
-    try {
-      payload = JSON.parse(localStorage.getItem('postLoginBooking') || 'null');
-    } catch {}
     if (
       isAuthenticated &&
       userRole === 'professional' &&
-      payload?.openBooking &&
-      payload?.workspaceId &&
+      postLoginBooking?.openBooking &&
+      postLoginBooking?.workspaceId &&
       workspace?._id &&
-      String(payload.workspaceId) === String(workspace._id)
+      String(postLoginBooking.workspaceId) === String(workspace._id)
     ) {
       setShowBookingModal(true);
+      dispatch(clearPostLoginBooking());
     }
-    localStorage.removeItem('postLoginBooking');
-  }, [isAuthenticated, userRole, workspace?._id]);
+  }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
   if (isLoading) {
     return (
@@ -112,14 +113,11 @@ const WorkspaceDetailPage = () => {
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
-      localStorage.setItem(
-        'redirectIntent',
-        JSON.stringify({
-          // path: `/workspace/${workspace._id}`,
+      dispatch(
+        setRedirectIntent({
           path: `/booking/dashboard`,
           openBooking: true,
           workspaceId: workspace._id,
-          // fallback: `/workspace/${workspace._id}`,
           fallback: `/booking/dashboard`,
         }),
       );

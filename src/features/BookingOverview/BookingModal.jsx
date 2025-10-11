@@ -292,7 +292,7 @@ const BookingPopup = ({ onClose, workspace }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4 sm:backdrop-blur-sm" >
+    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4 sm:backdrop-blur-sm">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">

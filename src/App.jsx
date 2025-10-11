@@ -179,9 +179,9 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-  path: '/workingProfessionalHome/subscription-plans',
-  element: <SubscriptionLanding userType="professional" />,
-  errorElement: <ErrorPage />,
+    path: '/workingProfessionalHome/subscription-plans',
+    element: <SubscriptionLanding userType="professional" />,
+    errorElement: <ErrorPage />,
   },
   {
     path: 'Entity/Home',
@@ -199,9 +199,9 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-     path: '/startupHome/subscription-plans',
-     element: <SubscriptionLanding userType="corporate" />,
-     errorElement: <ErrorPage />,
+    path: '/startupHome/subscription-plans',
+    element: <SubscriptionLanding userType="corporate" />,
+    errorElement: <ErrorPage />,
   },
   {
     path: '/privacy_policy',

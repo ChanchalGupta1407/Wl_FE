@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Choose environment"
+        description: 'Choose environment'
         required: true
         type: choice
         options:
@@ -24,9 +24,9 @@ jobs:
 
     #Auto-pick GitHub environment based on branch or manual selection
     environment: ${{ inputs.environment || (
-        github.ref_name == 'dev' && 'dev' ||
-        github.ref_name == 'stage' && 'staging' ||
-        github.ref_name == 'main' && 'production'
+      github.ref_name == 'dev' && 'dev' ||
+      github.ref_name == 'stage' && 'staging' ||
+      github.ref_name == 'main' && 'production'
       ) }}
 
     steps:

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from '../assets/WL.png';
+import { HashLink } from 'react-router-hash-link';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -77,12 +78,14 @@ export default function Navbar() {
                 >
                   Home
                 </Link>
-                <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
+                <HashLink
+                  smooth
                   to="/#about"
+                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
                 >
                   About Us
-                </Link>
+                </HashLink>
+
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
                   to="/contact"
@@ -128,14 +131,16 @@ export default function Navbar() {
 
       <aside
         id="mobile-sheet"
-        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[78%] max-w-[320px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[65%] max-w-[320px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
         role="dialog"
         aria-modal="true"
       >
         <div className="h-full bg-black opacity-85 text-white shadow-2xl flex flex-col">
           <div className="flex flex-col px-6 py-6">
             <div className="flex items-center justify-between">
-              <span className="text-base font-semibold">Menu</span>
+              <Link to="/" onClick={() => setOpen(false)} className="text-base font-semibold">
+                Home
+              </Link>
               <button
                 onClick={() => setOpen(false)}
                 className="h-10 w-10 inline-flex items-center justify-center rounded focus:outline-none"
@@ -171,20 +176,15 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link
-                  to="/"
-                  onClick={() => setOpen(false)}
-                  className="block py-3 text-base font-semibold"
-                >
-                  Home
-                </Link>
-                <Link
+                <HashLink
+                  smooth
                   to="/#about"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >
                   About Us
-                </Link>
+                </HashLink>
+
                 <Link
                   to="/contact"
                   onClick={() => setOpen(false)}
@@ -192,13 +192,13 @@ export default function Navbar() {
                 >
                   Contact Us
                 </Link>
-                <Link
+                {/* <Link
                   to="/subscription-plans"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >
                   Subscription Plans
-                </Link>
+                </Link> */}
               </>
             )}
           </div>

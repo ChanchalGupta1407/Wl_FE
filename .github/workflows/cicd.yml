@@ -73,7 +73,7 @@ jobs:
         run: |
           echo "Deploying to $ENVIRONMENT..."
           echo "Target S3: $AWS_S3_URI"
-          aws s3 sync dist/ $AWS_S3_URI --recursive
+          aws s3 sync dist/ $AWS_S3_URI --delete --exact-timestamps
           echo "Files uploaded to $ENVIRONMENT S3 bucket successfully!"
 
       - name: Invalidate CloudFront cache

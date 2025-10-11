@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Star, Clock, Users, IndianRupee } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -16,6 +16,7 @@ const WorkspaceListingPage = () => {
   const [filteredWorkspaces, setFilteredWorkspaces] = useState([]);
   const [page, setPage] = useState(1);
   const [itemPerPage] = useState(10);
+  const navigate = useNavigate();
 
   const [filters, setFilters] = useState({
     spaceType: '',
@@ -141,6 +142,10 @@ const WorkspaceListingPage = () => {
     });
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   const renderStars = (rating) => (
     <div className="flex items-center gap-1">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -176,9 +181,18 @@ const WorkspaceListingPage = () => {
       {/* 🔍 Search + Filter Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
-            Find Your Perfect Workspace
-          </h1>
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              onClick={handleBack}
+              className="flex items-center gap-2 text-sm font-medium transition"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
+              Find Your Perfect Workspace
+            </h1>
+            <div className="w-[60px]" />
+          </div>
 
           <div className="text-end text-sm text-gray-600">
             {filteredWorkspaces.length} spaces available
@@ -367,8 +381,8 @@ const WorkspaceListingPage = () => {
                   </CardContent>
 
                   <CardFooter className="p-6 pt-0">
-                    <Link to={`/booking/workspace/${workspace._id}`} className="w-full">
-                      <Button className="w-full">View Details & Book</Button>
+                    <Link to={`/workspace/${workspace._id}`} className="w-full">
+                      <Button className="w-full">View Details</Button>
                     </Link>
                   </CardFooter>
                 </Card>

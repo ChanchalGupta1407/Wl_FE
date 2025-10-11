@@ -4,6 +4,7 @@ import storage from 'redux-persist/lib/storage';
 import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
 import authReducer from './slices/authSlice';
+import bookingReducer from './slices/bookingSlice';
 
 import { api } from './services/api';
 import { adminEntityApi } from './services/apiAdminEntity';
@@ -17,6 +18,7 @@ const persistConfig = {
 const rootReducer = combineReducers({
   entities: entitysReducer,
   auth: authReducer,
+  booking: bookingReducer,
   currentUserData: currentUserReducer,
   [api.reducerPath]: api.reducer,
   [adminEntityApi.reducerPath]: adminEntityApi.reducer,

@@ -1,28 +1,42 @@
-name: Deploy to S3 and CloudFront
+name: Frontend CI/CD Pipeline
 
 on:
   push:
     branches:
+      - dev
+      - stage
       - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Choose environment'
+        required: true
+        type: choice
+        options:
+          - Development
+          - Staging
+          - Production
 
 jobs:
   deploy:
+    name: Deploy Frontend
     runs-on: ubuntu-latest
+
+    #Auto-pick GitHub environment based on branch or manual selection
+    environment: ${{ inputs.environment || (
+      github.ref_name == 'dev' && 'dev' ||
+      github.ref_name == 'stage' && 'staging' ||
+      github.ref_name == 'main' && 'production'
+      ) }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-
-      - name: Cache Node.js dependencies
-        uses: actions/cache@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
+          node-version: 20
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
@@ -30,29 +44,45 @@ jobs:
       - name: Build project
         run: NODE_OPTIONS=--max-old-space-size=8192 npm run build
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
+      # Fetch environment secrets directly from GitHub Environments
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Upload to S3
-        env:
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - name: Set deployment variables
+        id: vars
         run: |
-          aws s3 cp dist/ s3://workleisure-restaurant-fe --recursive
-          echo "Files uploaded to S3 successfully!"
+          if [ "${{ github.ref_name }}" = "dev" ]; then
+            echo "ENVIRONMENT=Dev" >> $GITHUB_ENV
+            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID}}" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" = "stage" ]; then
+            echo "ENVIRONMENT=Staging" >> $GITHUB_ENV
+            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            echo "ENVIRONMENT=Production" >> $GITHUB_ENV
+            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+          fi
+
+      - name: Deploy to S3
+        run: |
+          echo "Deploying to $ENVIRONMENT..."
+          echo "Target S3: $AWS_S3_URI"
+          aws s3 sync dist/ $AWS_S3_URI --delete
+          echo "Files uploaded to $ENVIRONMENT S3 bucket successfully!"
 
       - name: Invalidate CloudFront cache
-        env:
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        if: env.AWS_DISTRIBUTION_ID != ''
         run: |
-          ID=$(aws cloudfront create-invalidation \
-              --distribution-id ${{ secrets.AWS_DISTRIBUTION_ID }} \
-              --paths "/*" --query 'Invalidation.Id' --output text)
-          echo "Invalidation ID: $ID"
+          echo "Invalidating CloudFront cache for $ENVIRONMENT..."
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id $AWS_DISTRIBUTION_ID \
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
+          echo "Invalidation ID: $INVALIDATION_ID"

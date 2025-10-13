@@ -137,7 +137,11 @@ const Register = () => {
     }
 
     // Always include address for employee roles, or if it's an entity_manager
-    if (formData.role === 'employee' || formData.role === 'professional' || formData.role === 'entity_manager') {
+    if (
+      formData.role === 'employee' ||
+      formData.role === 'professional' ||
+      formData.role === 'entity_manager'
+    ) {
       if (
         !formData.address.street ||
         !formData.address.city ||
@@ -371,7 +375,9 @@ const Register = () => {
           )}
 
           <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
-            <div className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}>
+            <div
+              className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
+            >
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
                 <HiOutlineMail /> Email
               </label>

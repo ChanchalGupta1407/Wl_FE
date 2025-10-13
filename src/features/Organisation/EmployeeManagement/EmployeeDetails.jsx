@@ -55,10 +55,16 @@ const EmployeeDetails = () => {
     <>
       <OrganisationHeader title="Employee Details" />
       <div className="pb-8 min-h-screen">
-        <button onClick={handleclick} className="mt-4 pl-6 text-base font-medium hover:underline text-teal-600">
+        <button
+          onClick={handleclick}
+          className="mt-4 pl-6 text-base font-medium hover:underline text-teal-600"
+        >
           ← Back
         </button>
-        <form onSubmit={handleSubmit} className="p-3 md:p-6 border border-gray-300 rounded-lg max-w-5xl mx-auto mt-6 bg-white">
+        <form
+          onSubmit={handleSubmit}
+          className="p-3 md:p-6 border border-gray-300 rounded-lg max-w-5xl mx-auto mt-6 bg-white"
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
               <div className="relative">
@@ -79,53 +85,120 @@ const EmployeeDetails = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm mb-1 block px-2">Name</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Designation</label>
-                  <input type="text" name="designation" value={formData.designation} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="designation"
+                    value={formData.designation}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Employee ID</label>
-                  <input type="text" name="employeeId" value={formData.employeeId} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="employeeId"
+                    value={formData.employeeId}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">DOB</label>
-                  <input type="date" name="dob" value={formData.dob} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="date"
+                    name="dob"
+                    value={formData.dob}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Email</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Mobile Number</label>
-                  <input type="text" name="mobileNumber" value={formData.mobileNumber} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="mobileNumber"
+                    value={formData.mobileNumber}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Address</label>
-                  <input type="text" name="address" value={formData.address} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Work Location</label>
-                  <input type="text" name="workLocation" value={formData.workLocation} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="workLocation"
+                    value={formData.workLocation}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Monthly Credit Points</label>
-                  <input type="text" name="monthlyCreditPoints" value={formData.monthlyCreditPoints} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                  <input
+                    type="text"
+                    name="monthlyCreditPoints"
+                    value={formData.monthlyCreditPoints}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Status</label>
-                  <select name="status" value={formData.status} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full bg-white focus:ring-2 focus:ring-teal-500">
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full bg-white focus:ring-2 focus:ring-teal-500"
+                  >
                     <option value="active">Active</option>
                     <option value="deactive">Deactive</option>
                   </select>
                 </div>
               </div>
               <div className="flex justify-center gap-4">
-                <button type="button" onClick={handleclick} className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md">
+                <button
+                  type="button"
+                  onClick={handleclick}
+                  className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md"
+                >
                   Cancel
                 </button>
-                <button type="submit" disabled={isLoading} className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700"
+                >
                   {isLoading ? 'Submitting...' : 'Submit'}
                 </button>
               </div>

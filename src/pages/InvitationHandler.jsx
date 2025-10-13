@@ -7,7 +7,8 @@ import Loading from '../components/Loading';
 const InvitationHandler = () => {
   const { token } = useParams();
   const navigate = useNavigate();
-  const [respondToInvitation, { isLoading, isSuccess, isError, error }] = useRespondToInvitationMutation();
+  const [respondToInvitation, { isLoading, isSuccess, isError, error }] =
+    useRespondToInvitationMutation();
   const hasHandledInvitation = useRef(false);
 
   useEffect(() => {
@@ -25,7 +26,13 @@ const InvitationHandler = () => {
             const invitationEmail = err.data?.error?.email; // Extract email from error body
             const invitationRole = err.data?.error?.role; // Extract role from error body
             const invitationCompanyName = err.data?.error?.companyName; // Extract company name from error body
-            navigate('/register', { state: { email: invitationEmail, role: invitationRole, companyName: invitationCompanyName } }); // Pass email, role, and company name as state
+            navigate('/register', {
+              state: {
+                email: invitationEmail,
+                role: invitationRole,
+                companyName: invitationCompanyName,
+              },
+            }); // Pass email, role, and company name as state
           } else {
             toastService.error(errorMessage);
             navigate('/error'); // Redirect to error page

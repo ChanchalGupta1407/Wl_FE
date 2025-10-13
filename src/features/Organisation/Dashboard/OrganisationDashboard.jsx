@@ -37,7 +37,11 @@ const OrganisationDashboard = () => {
   const { user } = useSelector((state) => state.auth);
   const organisationId = user?.organisation_id;
 
-  const { data: dashboardData, isLoading, isError } = useGetOrganisationDashboardStatsQuery(organisationId);
+  const {
+    data: dashboardData,
+    isLoading,
+    isError,
+  } = useGetOrganisationDashboardStatsQuery(organisationId);
 
   if (isLoading) {
     return <div>Loading dashboard...</div>;
@@ -48,18 +52,34 @@ const OrganisationDashboard = () => {
   }
 
   const stats = [
-    { label: 'Total Employees', value: dashboardData?.totalEmployees || 0, icon: <FaUsers size={28} /> },
+    {
+      label: 'Total Employees',
+      value: dashboardData?.totalEmployees || 0,
+      icon: <FaUsers size={28} />,
+    },
     {
       label: 'Total Booking',
       value: dashboardData?.totalBookings || 0,
       icon: <BsJournalBookmarkFill size={28} />,
     },
-    { label: 'Total Time', value: dashboardData?.totalTime || '0 Hrs', icon: <MdAccessTime size={28} /> },
-    { label: 'Daily Booking', value: dashboardData?.dailyBookings || 0, icon: <MdDateRange size={28} /> },
+    {
+      label: 'Total Time',
+      value: dashboardData?.totalTime || '0 Hrs',
+      icon: <MdAccessTime size={28} />,
+    },
+    {
+      label: 'Daily Booking',
+      value: dashboardData?.dailyBookings || 0,
+      icon: <MdDateRange size={28} />,
+    },
   ];
 
   const infoCards = [
-    { label: 'Daily Booking', value: dashboardData?.dailyBookings || 0, icon: <MdDateRange size={28} /> },
+    {
+      label: 'Daily Booking',
+      value: dashboardData?.dailyBookings || 0,
+      icon: <MdDateRange size={28} />,
+    },
     {
       label: 'Live Booking Tracker',
       value: dashboardData?.liveBookingStatus || 'Booking Status',
@@ -67,7 +87,8 @@ const OrganisationDashboard = () => {
     },
     {
       label: 'Credit Usage Overview',
-      value: dashboardData?.creditUsageOverview || 'Track how much of the allocated credits are used',
+      value:
+        dashboardData?.creditUsageOverview || 'Track how much of the allocated credits are used',
       icon: <FaCreditCard size={28} />,
     },
   ];
@@ -77,9 +98,10 @@ const OrganisationDashboard = () => {
       'Total Booking',
       'Credit Usage Overview',
       'Total Employees',
-             'Daily Booking',
-             'Live Booking tracker',
-             'Total Time'    ],
+      'Daily Booking',
+      'Live Booking tracker',
+      'Total Time',
+    ],
     datasets: [
       {
         label: 'Analytics',
@@ -98,7 +120,18 @@ const OrganisationDashboard = () => {
   };
 
   const lineData = {
-    labels: dashboardData?.lineChartData?.labels || ['10am', '11am', '12am', '01am', '02am', '03am', '04am', '05am', '06am', '07am'],
+    labels: dashboardData?.lineChartData?.labels || [
+      '10am',
+      '11am',
+      '12am',
+      '01am',
+      '02am',
+      '03am',
+      '04am',
+      '05am',
+      '06am',
+      '07am',
+    ],
     datasets: [
       {
         label: 'Seat',

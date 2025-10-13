@@ -18,12 +18,7 @@ const useDocumentUpload = () => {
     }
   };
 
-  const uploadFile = async ({
-    file,
-    successMessage,
-    errorMessage,
-    onUploadSuccess,
-  }) => {
+  const uploadFile = async ({ file, successMessage, errorMessage, onUploadSuccess }) => {
     const toastId = toastService.loading('Uploading...');
 
     try {

@@ -108,7 +108,9 @@ const OrganisationProfile = () => {
   }
 
   if (isError) {
-    return <div className="text-center py-8 text-red-500">Error fetching organisation profile.</div>;
+    return (
+      <div className="text-center py-8 text-red-500">Error fetching organisation profile.</div>
+    );
   }
 
   return (

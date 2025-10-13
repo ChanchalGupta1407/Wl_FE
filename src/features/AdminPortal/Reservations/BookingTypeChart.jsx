@@ -1,7 +1,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const data = [
-  { name: 'Startups', value: 40, color: '#059669' },
+  { name: 'Organisations', value: 40, color: '#059669' },
   { name: 'Individual', value: 20, color: '#7AC7FF' },
   { name: 'Teams', value: 40, color: '#FEF9C3' },
 ];

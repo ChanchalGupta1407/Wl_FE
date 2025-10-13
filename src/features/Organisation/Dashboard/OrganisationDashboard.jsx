@@ -6,35 +6,68 @@ import { PiChartLine } from 'react-icons/pi';
 import { RiDashboard3Line } from 'react-icons/ri';
 import { FaCreditCard } from 'react-icons/fa6';
 import { Doughnut, Line } from 'react-chartjs-2';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
-import StartUpHeader from '../../../components/StartUpHeader';
+import {
+  Chart as ChartJS,
+  ArcElement,
+  Tooltip,
+  Legend,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+} from 'chart.js';
+import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
 
-ChartJS.register(annotationPlugin);
-ChartJS.register(ArcElement, Tooltip, Legend);
+ChartJS.register(
+  annotationPlugin,
+  ArcElement,
+  Tooltip,
+  Legend,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+);
 
-const StartUpDashboard = () => {
+import { useSelector } from 'react-redux';
+import { useGetOrganisationDashboardStatsQuery } from '../../../store/services/organisationApi';
+
+const OrganisationDashboard = () => {
+  const { user } = useSelector((state) => state.auth);
+  const organisationId = user?.organisation_id;
+
+  const { data: dashboardData, isLoading, isError } = useGetOrganisationDashboardStatsQuery(organisationId);
+
+  if (isLoading) {
+    return <div>Loading dashboard...</div>;
+  }
+
+  if (isError) {
+    return <div>Error loading dashboard data.</div>;
+  }
+
   const stats = [
-    { label: 'Total Employees', value: 50, icon: <FaUsers size={28} /> },
+    { label: 'Total Employees', value: dashboardData?.totalEmployees || 0, icon: <FaUsers size={28} /> },
     {
       label: 'Total Booking',
-      value: 500,
+      value: dashboardData?.totalBookings || 0,
       icon: <BsJournalBookmarkFill size={28} />,
     },
-    { label: 'Total Time', value: '6 Hrs', icon: <MdAccessTime size={28} /> },
-    { label: 'Daily Booking', value: 100, icon: <MdDateRange size={28} /> },
+    { label: 'Total Time', value: dashboardData?.totalTime || '0 Hrs', icon: <MdAccessTime size={28} /> },
+    { label: 'Daily Booking', value: dashboardData?.dailyBookings || 0, icon: <MdDateRange size={28} /> },
   ];
 
   const infoCards = [
-    { label: 'Daily Booking', value: 100, icon: <MdDateRange size={28} /> },
+    { label: 'Daily Booking', value: dashboardData?.dailyBookings || 0, icon: <MdDateRange size={28} /> },
     {
       label: 'Live Booking Tracker',
-      value: 'Booking Status',
+      value: dashboardData?.liveBookingStatus || 'Booking Status',
       icon: <PiChartLine size={28} />,
     },
     {
       label: 'Credit Usage Overview',
-      value: 'Track how much of the allocated credits are used',
+      value: dashboardData?.creditUsageOverview || 'Track how much of the allocated credits are used',
       icon: <FaCreditCard size={28} />,
     },
   ];
@@ -44,14 +77,20 @@ const StartUpDashboard = () => {
       'Total Booking',
       'Credit Usage Overview',
       'Total Employees',
-      'Daily Booking',
-      'Live Booking tracker',
-      'Total Time',
-    ],
+             'Daily Booking',
+             'Live Booking tracker',
+             'Total Time'    ],
     datasets: [
       {
         label: 'Analytics',
-        data: [25, 20, 20, 10, 15, 15],
+        data: [
+          dashboardData?.doughnutChartData?.totalBooking || 0,
+          dashboardData?.doughnutChartData?.creditUsageOverview || 0,
+          dashboardData?.doughnutChartData?.totalEmployees || 0,
+          dashboardData?.doughnutChartData?.dailyBooking || 0,
+          dashboardData?.doughnutChartData?.liveBookingTracker || 0,
+          dashboardData?.doughnutChartData?.totalTime || 0,
+        ],
         backgroundColor: ['#047E5B', '#8884D8', '#FEF9C3', '#FF8F6B', '#DCFCE7', '#7AC7FF'],
         borderWidth: 1,
       },
@@ -59,11 +98,11 @@ const StartUpDashboard = () => {
   };
 
   const lineData = {
-    labels: ['10am', '11am', '12am', '01am', '02am', '03am', '04am', '05am', '06am', '07am'],
+    labels: dashboardData?.lineChartData?.labels || ['10am', '11am', '12am', '01am', '02am', '03am', '04am', '05am', '06am', '07am'],
     datasets: [
       {
         label: 'Seat',
-        data: [54, 30, 56, 34, 25, 50, 13, 32, 68, 50],
+        data: dashboardData?.lineChartData?.data || [54, 30, 56, 34, 25, 50, 13, 32, 68, 50],
         fill: true,
         borderColor: (context) => {
           const ctx = context.chart.ctx;
@@ -137,7 +176,7 @@ const StartUpDashboard = () => {
 
   return (
     <div className="">
-      <StartUpHeader title="Dashboard" />
+      <OrganisationHeader title="Dashboard" />
       <div className="pb-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 mx-4">
           {stats.map((item, idx) => (
@@ -221,4 +260,4 @@ const StartUpDashboard = () => {
   );
 };
 
-export default StartUpDashboard;
+export default OrganisationDashboard;

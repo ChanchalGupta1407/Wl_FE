@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
 import {
@@ -28,15 +28,19 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+  const invitedEmail = location.state?.email; // Get email from navigation state
+  const invitedCompanyName = location.state?.companyName; // Get company name from navigation state
+  const invitedRole = location.state?.role; // Get role from navigation state
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [location, setLocation] = useState({ type: 'Point', coordinates: [0, 0] });
+  const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
   const initialFormData = {
     name: '',
-    email: '',
+    email: invitedEmail || '',
     password: '',
-    entity_name: '',
+    entity_name: invitedCompanyName || '',
     address: {
       street: '',
       city: '',
@@ -47,7 +51,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: roleFromRedux,
+    role: invitedRole || roleFromRedux,
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -55,11 +59,31 @@ const Register = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
+
+  useEffect(() => {
+    if (invitedEmail) {
+      setFormData((prev) => ({
+        ...prev,
+        email: invitedEmail,
+      }));
+    }
+  }, [invitedEmail]);
+
+  useEffect(() => {
+    if (invitedCompanyName) {
+      setFormData((prev) => ({
+        ...prev,
+        entity_name: invitedCompanyName,
+      }));
+    }
+  }, [invitedCompanyName]);
+
   useEffect(() => {
     return () => {
       dispatch(authResetState());
     };
   }, [dispatch]);
+
   useEffect(() => {
     if (error) {
       const errorMessage = error?.data?.message || 'Registration failed';
@@ -68,13 +92,13 @@ const Register = () => {
   }, [error]);
 
   useEffect(() => {
-    if (roleFromRedux) {
+    if (roleFromRedux && !invitedRole) {
       setFormData((prev) => ({
         ...prev,
         role: roleFromRedux,
       }));
     }
-  }, [roleFromRedux]);
+  }, [roleFromRedux, invitedRole]);
 
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
   const handleAddressChange = (e) => {
@@ -100,37 +124,46 @@ const Register = () => {
       email: formData.email,
       password: formData.password,
       contact_no: formData.contact_no,
-      role: formData.role,
-      location: location?.coordinates ? location : null,
+      role: formData.role.toLowerCase(), // Convert role to lowercase
+      location: userLocation?.coordinates ? userLocation : null,
     };
 
-    if (formData.role === 'entity_manager') {
+    if (invitedCompanyName) {
+      formReqBody = {
+        ...formReqBody,
+        entity_name: formData.entity_name,
+        invitedCompanyName: invitedCompanyName, // Pass invitedCompanyName to backend
+      };
+    }
+
+    // Always include address for employee roles, or if it's an entity_manager
+    if (formData.role === 'employee' || formData.role === 'professional' || formData.role === 'entity_manager') {
       if (
-        !formData.entity_name ||
         !formData.address.street ||
         !formData.address.city ||
         !formData.address.state ||
         !formData.address.pincode
       ) {
-        toastService.error('Entity Name and complete Address are required.');
+        toastService.error('Complete Address is required.');
         return;
       }
-
       formReqBody = {
         ...formReqBody,
-        entity_name: formData.entity_name,
         address: formData.address,
+      };
+    }
+
+    if (formData.role === 'entity_manager') {
+      if (!formData.entity_name) {
+        toastService.error('Entity Name is required.');
+        return;
+      }
+      formReqBody = {
+        ...formReqBody,
         status: formData.status,
       };
-    } else if (formData.role === 'startup') {
-      if (!formData.entity_name) {
-        toastService.error('Organization Name is required.');
-        return;
-      }
-      formReqBody = {
-        ...formReqBody,
-        entity_name: formData.entity_name, // using same field name for backend compatibility
-      };
+    } else if (formData.role === 'organisation') {
+      // No additional fields needed for organisation if entity_name is already handled by invitedCompanyName
     }
 
     setIsLoading(true);
@@ -150,8 +183,10 @@ const Register = () => {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
         navigate('/signin');
-      } else if (formData.role === 'startup') {
-        navigate('/startup/dashboard');
+      } else if (formData.role === 'employee') {
+        navigate('/employee/dashboard');
+      } else if (formData.role === 'organisation') {
+        navigate('/organisation/dashboard');
       }
     } catch (err) {
       setError(err);
@@ -232,8 +267,8 @@ const Register = () => {
         navigate('/admin/dashboard');
       } else if (roleFromAuth === 'professional') {
         navigate('/professional/dashboard');
-      } else if (roleFromAuth === 'startup') {
-        navigate('/startup/dashboard');
+      } else if (roleFromAuth === 'organisation') {
+        navigate('/organisation/dashboard');
       }
     }
   }, []);
@@ -246,7 +281,7 @@ const Register = () => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        setLocation({
+        setUserLocation({
           type: 'Point',
           coordinates: [longitude, latitude], // GeoJSON uses [longitude, latitude] order
         });
@@ -255,7 +290,7 @@ const Register = () => {
         // eslint-disable-next-line no-console
         console.error('Error getting location:', error);
         // Set default coordinates if location access is denied
-        setLocation({
+        setUserLocation({
           type: 'Point',
           coordinates: [0, 0],
         });
@@ -314,7 +349,10 @@ const Register = () => {
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4" autoComplete="off">
-          {roleFromRedux !== 'startup' && (
+          {invitedCompanyName && (
+            <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
+          )}
+          {roleFromRedux !== 'organisation' && (
             <div>
               <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
                 <FiUser /> User Name
@@ -333,7 +371,7 @@ const Register = () => {
           )}
 
           <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
-            <div className="w-full">
+            <div className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
                 <HiOutlineMail /> Email
               </label>
@@ -342,11 +380,12 @@ const Register = () => {
                 placeholder="Email"
                 name="email"
                 value={formData.email}
-                onChange={handleEmailChange}
+                onChange={invitedEmail ? undefined : handleEmailChange}
                 onBlur={validateEmail}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 required
                 autoComplete="off"
+                readOnly={!!invitedEmail}
               />
               {formData.emailError && (
                 <p className="text-red-500 text-sm mt-1">{formData.emailError}</p>
@@ -372,6 +411,7 @@ const Register = () => {
               )}
             </div>
           </div>
+
           <div>
             <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
               <RiLockPasswordLine /> Password
@@ -404,123 +444,87 @@ const Register = () => {
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
 
-          {roleFromRedux === 'startup' && (
-            <div>
-              <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
-                <MdOutlinePermIdentity /> Organization Name
-              </label>
-              <input
-                type="text"
-                placeholder="Organization Name"
-                name="entity_name"
-                value={formData.entity_name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-                autoComplete="off"
-              />
-            </div>
-          )}
-
-          {roleFromRedux === 'entity_manager' && (
-            <>
+          <div>
+            <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
-                  <MdOutlinePermIdentity /> Entity Name
+                <label htmlFor="street" className="flex items-center gap-1 text-m font-bold">
+                  <PiAddressBook /> Street
                 </label>
                 <input
                   type="text"
-                  placeholder="Entity Name"
-                  name="entity_name"
-                  value={formData.entity_name}
-                  onChange={onChange}
+                  placeholder="Street"
+                  name="street"
+                  value={formData.address.street}
+                  onChange={handleAddressChange}
                   className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   required
                   autoComplete="off"
                 />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-700 mb-2">Address Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="street" className="flex items-center gap-1 text-m font-bold">
-                      <PiAddressBook /> Street
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Street"
-                      name="street"
-                      value={formData.address.street}
-                      onChange={handleAddressChange}
-                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      required
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="city" className="flex items-center gap-1 text-m font-bold">
-                      <PiAddressBook /> City
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="City"
-                      name="city"
-                      value={formData.address.city}
-                      onChange={handleAddressChange}
-                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      required
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
-                      <PiAddressBook /> State
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="State"
-                      name="state"
-                      value={formData.address.state}
-                      onChange={handleAddressChange}
-                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      required
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="pincode" className="flex items-center gap-1 text-m font-bold">
-                      <PiAddressBook /> Pincode
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Pincode"
-                      name="pincode"
-                      value={formData.address.pincode}
-                      onChange={handleAddressChange}
-                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      required
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="country" className="flex items-center gap-1 text-m font-bold">
-                      <PiAddressBook /> Country
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Country"
-                      name="country"
-                      value={formData.address.country}
-                      onChange={handleAddressChange}
-                      className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      required
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
+                <label htmlFor="city" className="flex items-center gap-1 text-m font-bold">
+                  <PiAddressBook /> City
+                </label>
+                <input
+                  type="text"
+                  placeholder="City"
+                  name="city"
+                  value={formData.address.city}
+                  onChange={handleAddressChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                  autoComplete="off"
+                />
               </div>
-            </>
-          )}
+              <div>
+                <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
+                  <PiAddressBook /> State
+                </label>
+                <input
+                  type="text"
+                  placeholder="State"
+                  name="state"
+                  value={formData.address.state}
+                  onChange={handleAddressChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label htmlFor="pincode" className="flex items-center gap-1 text-m font-bold">
+                  <PiAddressBook /> Pincode
+                </label>
+                <input
+                  type="text"
+                  placeholder="Pincode"
+                  name="pincode"
+                  value={formData.address.pincode}
+                  onChange={handleAddressChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-500 focus:border-transparent"
+                  required
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label htmlFor="country" className="flex items-center gap-1 text-m font-bold">
+                  <PiAddressBook /> Country
+                </label>
+                <input
+                  type="text"
+                  placeholder="Country"
+                  name="country"
+                  value={formData.address.country}
+                  onChange={handleAddressChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  required
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+          </div>
+
           <button
             type="submit"
             className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"

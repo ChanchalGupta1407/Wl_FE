@@ -3,45 +3,16 @@ import React, { useState } from 'react';
 const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
     email: '',
-    role: 'Employee',
-    employeeName: '',
-    employeeEmail: '',
-    employeePassword: '',
+    role: 'employee',
   });
-  const [createNewEmployee, setCreateNewEmployee] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleCheckboxChange = (e) => {
-    setCreateNewEmployee(e.target.checked);
-    // Clear relevant fields when toggling
-    setFormData({
-      ...formData,
-      email: e.target.checked ? '' : formData.email, // Clear existing email if creating new
-      employeeName: e.target.checked ? formData.employeeName : '',
-      employeeEmail: e.target.checked ? formData.employeeEmail : '',
-      employeePassword: e.target.checked ? formData.employeePassword : '',
-    });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    const dataToSend = { ...formData };
-
-    if (!createNewEmployee) {
-      // If not creating new employee, only send existing email and role
-      delete dataToSend.employeeName;
-      delete dataToSend.employeeEmail;
-      delete dataToSend.employeePassword;
-    } else {
-      // If creating new employee, send new employee details and role
-      // The backend will use employeeEmail for the email field
-      dataToSend.email = formData.employeeEmail; // Map new employee email to 'email' for backend
-      delete dataToSend.employeeEmail;
-    }
-    onSubmit(dataToSend);
+    onSubmit(formData);
   };
 
   if (!isOpen) return null;
@@ -58,85 +29,38 @@ const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
         <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <form onSubmit={handleSubmit}>
             <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">Add New Employee</h3>
+              <h3 className="text-lg leading-6 font-medium text-gray-900">Invite Employee</h3>
 
-              <div className="mt-4 flex items-center">
-                <input
-                  id="createNewEmployee"
-                  name="createNewEmployee"
-                  type="checkbox"
-                  checked={createNewEmployee}
-                  onChange={handleCheckboxChange}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <label htmlFor="createNewEmployee" className="ml-2 block text-sm text-gray-900">
-                  Create New Employee
+              <div className="mt-4">
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                  Email
                 </label>
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  placeholder="Employee Email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  required
+                />
               </div>
 
-              {createNewEmployee ? (
-                <>
-                  <div className="mt-2">
-                    <input
-                      type="text"
-                      name="employeeName"
-                      placeholder="Employee Name"
-                      value={formData.employeeName}
-                      onChange={handleChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                      required
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <input
-                      type="email"
-                      name="employeeEmail"
-                      placeholder="Employee Email"
-                      value={formData.employeeEmail}
-                      onChange={handleChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                      required
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <input
-                      type="password"
-                      name="employeePassword"
-                      placeholder="Employee Password"
-                      value={formData.employeePassword}
-                      onChange={handleChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                      required
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="mt-2">
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Existing Employee Email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    required
-                  />
-                </div>
-              )}
-
-              <div className="mt-2">
+              <div className="mt-4">
+                <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+                  Role
+                </label>
                 <select
                   name="role"
+                  id="role"
                   value={formData.role}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   required
                 >
-                  <option value="">Select Role</option>
                   <option value="employee">Employee</option>
-                  {/* <option value="organisation">Organisation</option> */}
                   <option value="org_admin">Organisation Admin</option>
-                  {/* Add other relevant roles as needed */}
                 </select>
               </div>
             </div>
@@ -145,7 +69,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
                 type="submit"
                 className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 sm:ml-3 sm:w-auto sm:text-sm"
               >
-                Add
+                Send Invitation
               </button>
               <button
                 type="button"

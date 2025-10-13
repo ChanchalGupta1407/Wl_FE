@@ -1,92 +1,13 @@
 import { useState } from 'react';
-import StartUpHeader from '../../../components/StartUpHeader';
+import OrganisationHeader from '../../../components/OrganisationHeader';
 import { ChevronLeft, ChevronRight, Plus, UploadCloud } from 'lucide-react';
 import { RiCoinsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
-const employeeData = [
-  {
-    name: 'Aryan Sharma',
-    id: 'WKLS774455',
-    email: 'Aryan@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 1000,
-    status: 'Active',
-  },
-  {
-    name: 'Akshay Jain',
-    id: 'DE0774455',
-    email: 'Akshay@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 1000,
-    status: 'Active',
-  },
-  {
-    name: 'Aryan Sharma',
-    id: 'WKLS774455',
-    email: 'Aryan@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 5000,
-    status: 'Deactivate',
-  },
-  {
-    name: 'Aryan Sharma',
-    id: 'WKLS774455',
-    email: 'Aryan@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 1000,
-    status: 'Active',
-  },
-  {
-    name: 'Akshay Jain',
-    id: 'DE0774455',
-    email: 'Akshay@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 2000,
-    status: 'Deactivate',
-  },
-  {
-    name: 'Aryan Sharma',
-    id: 'WKLS774455',
-    email: 'Aryan@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 1000,
-    status: 'Active',
-  },
-  {
-    name: 'Akshay Jain',
-    id: 'DE0774455',
-    email: 'Akshay@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 500,
-    status: 'Active',
-  },
-  {
-    name: 'Akshay Jain',
-    id: 'DE0774455',
-    email: 'Akshay@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 1000,
-    status: 'Active',
-  },
-  {
-    name: 'Aryan Sharma',
-    id: 'WKLS774455',
-    email: 'Aryan@gmail.com',
-    phone: '9988774455',
-    location: 'Jaipur',
-    balance: 0,
-    status: 'Deactivate',
-  },
-];
-const StartupEmployee = () => {
+import { useGetOrganisationEmployeesQuery } from '../../../store/services/organisationApi';
+
+import { useSelector } from 'react-redux';
+
+const OrganisationEmployee = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -94,6 +15,18 @@ const StartupEmployee = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 5;
+
+  const { user } = useSelector((state) => state.auth);
+  const organisationId = user?.organisation_id; // Assuming organisationId is in the user object
+
+  const {
+    data: employeesData,
+    isLoading,
+    isError,
+  } = useGetOrganisationEmployeesQuery({ organisationId });
+
+  const employeeData = employeesData?.data || [];
+
   const filteredData = employeeData.filter((employe) => {
     const matchesSearch =
       employe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -103,9 +36,18 @@ const StartupEmployee = () => {
     return matchesSearch && matchesStatus;
   });
   const paginatedData = filteredData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+
+  if (isLoading) {
+    return <div>Loading employees...</div>;
+  }
+
+  if (isError) {
+    return <div>Error loading employees.</div>;
+  }
+
   return (
     <>
-      <StartUpHeader title="Employee Management" />
+      <OrganisationHeader title="Employee Management" />
       <div className="p-3 md:p-4 max-w-6xl mx-auto mt-0">
         <div className="py-2 px-3 border rounded-lg bg-white">
           <div className="mt-0 flex flex-col lg:flex-row gap-3 justify-between items-center">
@@ -159,7 +101,7 @@ const StartupEmployee = () => {
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
               <button
-                onClick={() => navigate('/startup/employee/Details')}
+                onClick={() => navigate('/organisation/employee/add')}
                 className="text-sm lg:text-base bg-teal-600 hover:bg-teal-700 text-white lg:font-medium rounded-lg px-6 py-2 flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 Add Employee
@@ -285,4 +227,4 @@ const StartupEmployee = () => {
     </>
   );
 };
-export default StartupEmployee;
+export default OrganisationEmployee;

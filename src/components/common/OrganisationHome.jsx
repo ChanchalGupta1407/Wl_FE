@@ -4,9 +4,9 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import SU from '/public/SU.png';
-import { startupCards } from '../../../public/content';
+import { organisationCards } from '../../../public/content';
 
-const StartupHome = () => {
+const OrganisationHome = () => {
   const dispatch = useDispatch();
 
   return (
@@ -59,14 +59,14 @@ const StartupHome = () => {
                   ml-0 md:ml-[70px] lg:ml-9 xl:ml-28
                 `}
               >
-                WorkLeisure helps startups access creative, cost-effective spaces for work and
+                WorkLeisure helps organisations access creative, cost-effective spaces for work and
                 collaboration.
                 <br className="hidden lg:block" />
                 Plan meetings, conduct team sessions, or work remotely with complete flexibility.
               </p>
 
               <div className="flex justify-center md:justify-start lg:justify-start md:ml-[70px] lg:ml-0 xl:ml-0 xl:justify-start">
-                <Link to="/register" onClick={() => dispatch(addRole('startup'))}>
+                <Link to="/register" onClick={() => dispatch(addRole('organisation'))}>
                   <button
                     className={`
                       bg-[#20B08EB2] hover:bg-[#20B08E] text-white font-semibold
@@ -97,7 +97,7 @@ const StartupHome = () => {
             grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ml-0 lg:ml-0 xl:ml-24 gap-8 justify-items-center
           `}
         >
-          {startupCards.map((card, index) => (
+          {organisationCards.map((card, index) => (
             <ReferralCard
               key={index}
               number={index + 1}
@@ -111,4 +111,4 @@ const StartupHome = () => {
   );
 };
 
-export default StartupHome;
+export default OrganisationHome;

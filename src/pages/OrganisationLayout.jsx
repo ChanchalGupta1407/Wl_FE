@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import DashboardHeader from '../components/DashboardHeader';
 
-const StartUpLayout = () => {
+const OrganisationLayout = () => {
   const [open, setOpen] = useState(true);
 
   return (
@@ -25,4 +25,4 @@ const StartUpLayout = () => {
   );
 };
 
-export default StartUpLayout;
+export default OrganisationLayout;

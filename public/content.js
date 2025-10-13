@@ -78,7 +78,7 @@ export const entityCards = [
   },
 ];
 
-export const startupCards = [
+export const organisationCards = [
   {
     title: 'Corporate Onboarding',
     description:

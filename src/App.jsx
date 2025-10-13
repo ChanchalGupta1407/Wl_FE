@@ -14,7 +14,7 @@ import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
 import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
 import WPHome from './components/common/WPHome.jsx';
 import EntityHome from './components/common/EntityHome.jsx';
-import StartupHome from './components/common/StartupHome.jsx';
+import OrganisationHome from './components/common/OrganisationHome.jsx';
 
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -78,17 +78,24 @@ const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
-const StartUpLayout = lazy(() => import('./pages/StartUpLayout.jsx'));
-const StartUpDashboard = lazy(() => import('./features/StartUp/Dashboard/StartUpDashboard.jsx'));
-const StartUpProfile = lazy(() => import('./features/StartUp/Profile/StartUpProfile.jsx'));
-const StartUpSubscription = lazy(
-  () => import('./features/StartUp/Subscription/StartUpSubscription.jsx'),
+const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
+const OrganisationDashboard = lazy(
+  () => import('./features/Organisation/Dashboard/OrganisationDashboard.jsx'),
 );
-const StartupEmployee = lazy(
-  () => import('./features/StartUp/EmployeeManagement/StartUpEmployee.jsx'),
+const OrganisationProfile = lazy(
+  () => import('./features/Organisation/Profile/OrganisationProfile.jsx'),
+);
+const OrganisationSubscription = lazy(
+  () => import('./features/Organisation/Subscription/OrganisationSubscription.jsx'),
+);
+const OrganisationEmployee = lazy(
+  () => import('./features/Organisation/EmployeeManagement/OrganisationEmployee.jsx'),
 );
 const EmployeeDetails = lazy(
-  () => import('./features/StartUp/EmployeeManagement/EmployeeDetails.jsx'),
+  () => import('./features/Organisation/EmployeeManagement/EmployeeDetails.jsx'),
+);
+const AddEmployeeForm = lazy(
+  () => import('./features/Organisation/EmployeeManagement/AddEmployeeForm.jsx'),
 );
 const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
@@ -101,6 +108,12 @@ const OrganisationManagement = lazy(
 const OrganisationDetail = lazy(
   () => import('./features/AdminPortal/Organisations/OrganisationDetail'),
 );
+const OrganisationPage = lazy(
+  () => import('./features/Organisation/Organisation/OrganisationPage.jsx'),
+);
+const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
+const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
+const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 
 const router = createBrowserRouter([
   {
@@ -158,6 +171,11 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
+    path: '/invitations/:token',
+    element: <InvitationHandler />,
+    errorElement: <ErrorPage />,
+  },
+  {
     path: '/change-profile-password',
     element: <ChangeProfilePassword />,
     errorElement: <ErrorPage />,
@@ -194,12 +212,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/startupHome',
-    element: <StartupHome />,
+    path: '/organisationHome',
+    element: <OrganisationHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/startupHome/subscription-plans',
+    path: '/organisationHome/subscription-plans',
     element: <SubscriptionLanding userType="corporate" />,
     errorElement: <ErrorPage />,
   },
@@ -221,6 +239,22 @@ const router = createBrowserRouter([
   },
   { path: '/workspace', element: <WorkspaceListingPage /> },
   { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
+  {
+    path: '/employee',
+    element: <EmployeeLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        element: <ProtectedRoute allowedRoles={['employee']} />,
+        children: [
+          {
+            path: 'dashboard',
+            element: <EmployeeOverview />,
+          },
+        ],
+      },
+    ],
+  },
   {
     path: '/entity_manager',
     element: <EntityManagerLayout />,
@@ -334,19 +368,21 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: '/startup',
-    element: <StartUpLayout />,
+    path: '/organisation',
+    element: <OrganisationLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
-        element: <ProtectedRoute allowedRoles={['startup']} />,
+        element: <ProtectedRoute allowedRoles={['organisation']} />,
         children: [
-          { path: '', element: <Navigate to="/startup/dashboard" /> },
-          { path: 'dashboard', element: <StartUpDashboard /> },
-          { path: 'profile', element: <StartUpProfile /> },
-          { path: 'employee', element: <StartupEmployee /> },
-          { path: '/startup/employee/Details', element: <EmployeeDetails /> },
-          { path: 'subscription', element: <StartUpSubscription /> },
+          { path: '', element: <Navigate to="/organisation/dashboard" /> },
+          { path: 'dashboard', element: <OrganisationDashboard /> },
+          { path: 'profile', element: <OrganisationProfile /> },
+          { path: 'employee', element: <OrganisationEmployee /> },
+          { path: 'my-organisation', element: <OrganisationPage /> },
+          { path: '/organisation/employee/Details', element: <EmployeeDetails /> },
+          { path: 'employee/add', element: <AddEmployeeForm /> },
+          { path: 'subscription', element: <OrganisationSubscription /> },
         ],
       },
     ],

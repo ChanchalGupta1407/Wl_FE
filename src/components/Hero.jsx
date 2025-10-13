@@ -166,7 +166,7 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/startupHome">
+          <Link to="/organisationHome">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"
@@ -181,7 +181,7 @@ export default function Hero() {
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are You a
                   <br />
-                  Startup ?
+                  Organisation ?
                 </p>
               </div>
               <p className="text-xs md:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">

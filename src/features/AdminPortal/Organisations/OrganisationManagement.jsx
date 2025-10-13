@@ -49,65 +49,69 @@ const OrganisationManagement = () => {
       : pendingOrganisations?.body || [];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
-      <div className="flex justify-between items-center mb-4">
-        <div className="flex border-b">
-          <button
-            className={`py-2 px-4 ${activeTab === 'all' ? 'border-b-2 border-blue-500' : ''}`}
-            onClick={() => setActiveTab('all')}
-          >
-            All Organisations
-          </button>
-          <button
-            className={`py-2 px-4 ${activeTab === 'pending' ? 'border-b-2 border-blue-500' : ''}`}
-            onClick={() => setActiveTab('pending')}
-          >
-            Pending Organisations
-          </button>
+    <>
+      <AdminPortalHeader title="Organisation" />
+
+      <div className="p-4 sm:p-6 lg:p-8">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex border-b">
+            <button
+              className={`py-2 px-4 ${activeTab === 'all' ? 'border-b-2 border-blue-500' : ''}`}
+              onClick={() => setActiveTab('all')}
+            >
+              All Organisations
+            </button>
+            <button
+              className={`py-2 px-4 ${activeTab === 'pending' ? 'border-b-2 border-blue-500' : ''}`}
+              onClick={() => setActiveTab('pending')}
+            >
+              Pending Organisations
+            </button>
+          </div>
+          <div className="flex items-center space-x-4">
+            <input
+              type="text"
+              placeholder="Search organisations..."
+              className="form-input px-4 py-2 border rounded-md"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <select
+              className="form-select px-4 py-2 border rounded-md"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="all">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+              <option value="Active">Active</option>
+              <option value="Deactive">Deactive</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button
+              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              onClick={() => setIsModalOpen(true)}
+            >
+              Add Organisation
+            </button>
+          </div>
         </div>
-        <div className="flex items-center space-x-4">
-          <input
-            type="text"
-            placeholder="Search organisations..."
-            className="form-input px-4 py-2 border rounded-md"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+        <div className="mt-4">
+          <OrganisationTable
+            organisations={organisationsToDisplay}
+            onDelete={handleDelete}
+            onVerify={handleVerify}
           />
-          <select
-            className="form-select px-4 py-2 border rounded-md"
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-          >
-            <option value="all">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Closed">Closed</option>
-            <option value="Active">Active</option>
-            <option value="Deactive">Deactive</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-          <button
-            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Add Organisation
-          </button>
         </div>
-      </div>
-      <div className="mt-4">
-        <OrganisationTable
-          organisations={organisationsToDisplay}
-          onDelete={handleDelete}
-          onVerify={handleVerify}
+        <AddOrganisationModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleAddOrganisation}
         />
       </div>
-      <AddOrganisationModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleAddOrganisation}
-      />
-    </div>
+    </>
   );
 };
 

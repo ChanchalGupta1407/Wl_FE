@@ -1,0 +1,384 @@
+import { useState, useEffect } from 'react';
+import {
+  useGetMyOrganisationQuery,
+  useUpdateMyOrganisationMutation,
+} from '@/store/services/organisationApi';
+import OrganisationHeader from '../../../components/OrganisationHeader';
+import { FaUser, FaCamera } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import useDocumentUpload from '@/hooks/useDocumentUpload';
+
+import { useNavigate } from 'react-router-dom';
+import { BsPencil } from 'react-icons/bs';
+const OrganisationProfile = () => {
+  const navigate = useNavigate();
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [profileImage, setProfileImage] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    companyName: '',
+    companyType: '',
+    email: '',
+    contact_no: '',
+    gstNumber: '',
+    website: '',
+    linkedin: '',
+    instagram: '',
+    address: {
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+    },
+    profileImage: '',
+  });
+
+  const { data: organisationData, isLoading, isError } = useGetMyOrganisationQuery();
+  const [updateMyOrganisation, { isLoading: isUpdating }] = useUpdateMyOrganisationMutation();
+  const { uploadFile, isUploading } = useDocumentUpload();
+  const organisation = organisationData?.body;
+
+  useEffect(() => {
+    if (organisation) {
+      setFormData({
+        name: organisation.owner?.name || '',
+        companyName: organisation.companyName || '',
+        companyType: organisation.companyType || '',
+        email: organisation.email || '',
+        contact_no: organisation.contact_no || '',
+        gstNumber: organisation.gstNumber || '',
+        website: organisation.website || '',
+        linkedin: organisation.linkedin || '',
+        instagram: organisation.instagram || '',
+        address: {
+          street: organisation.address?.street || '',
+          city: organisation.address?.city || '',
+          state: organisation.address?.state || '',
+          pincode: organisation.address?.pincode || '',
+        },
+        profileImage: organisation.profileImage || '',
+      });
+      setProfileImage(organisation.profileImage);
+    }
+  }, [organisation]);
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const response = await uploadFile({
+        file,
+        successMessage: 'Profile image uploaded successfully',
+        errorMessage: 'Failed to upload profile image',
+      });
+      if (response.url) {
+        setProfileImage(response.url);
+        setFormData({ ...formData, profileImage: response.url });
+      }
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name.startsWith('address.')) {
+      const addressField = name.split('.')[1];
+      setFormData({
+        ...formData,
+        address: {
+          ...formData.address,
+          [addressField]: value,
+        },
+      });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      await updateMyOrganisation({ organisationId: organisation._id, ...formData }).unwrap();
+      toast.success('Profile updated successfully');
+      setIsEditMode(false);
+    } catch (error) {
+      toast.error('Failed to update profile');
+    }
+  };
+
+  if (isLoading) {
+    return <div className="text-center py-8">Loading organisation profile...</div>;
+  }
+
+  if (isError) {
+    return <div className="text-center py-8 text-red-500">Error fetching organisation profile.</div>;
+  }
+
+  return (
+    <>
+      <OrganisationHeader title="Profile" />
+      <div className="pb-8  min-h-screen">
+        <div className=" p-3 md:p-6 rounded-md shadow-md max-w-6xl mx-auto">
+          <h2 className="text-xl font-semibold mb-4 md:ml-2 text-center md:text-left">
+            Organisation Profile
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
+              <div className="relative">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                  {profileImage ? (
+                    <img
+                      src={profileImage}
+                      alt="Profile Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-600" />
+                  )}
+                </div>
+
+                <label
+                  htmlFor="profile-upload"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
+                >
+                  <FaCamera />
+                </label>
+                <input
+                  id="profile-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  disabled={isUploading}
+                />
+              </div>
+              <div className="mt-4 text-center">
+                <p className="font-semibold">{organisation.owner?.name}</p>
+                <p className="text-sm text-gray-500 ">{organisation?.companyName}</p>
+                <p className="text-sm text-gray-500">{organisation?.email}</p>
+              </div>
+              {profileImage && (
+                <button
+                  onClick={() => setProfileImage(null)}
+                  className="text-xs text-red-500 mt-2 hover:underline"
+                >
+                  Remove Profile Image
+                </button>
+              )}
+
+              <button
+                onClick={() => navigate('/change-password')}
+                className="mt-20 text-teal-600 font-medium hover:underline"
+              >
+                Change Password
+              </button>
+            </div>
+            <div className="md:col-span-2 space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="md:text-lg font-medium">Organisation Information</h3>
+                <button
+                  onClick={() => setIsEditMode(!isEditMode)}
+                  className="text-base hover:underline text-teal-600 "
+                >
+                  <span className="flex items-center gap-1">
+                    <BsPencil /> Edit
+                  </span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm mb-1 block px-2">Owner's Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Company Name</label>
+                  <input
+                    type="text"
+                    name="companyName"
+                    value={formData.companyName}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Company Type</label>
+                  <select
+                    name="companyType"
+                    value={formData.companyType}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  >
+                    <option>Pvt. Ltd.</option>
+                    <option>LLP</option>
+                    <option>OPC</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Company Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Mobile Number</label>
+                  <input
+                    type="text"
+                    name="contact_no"
+                    value={formData.contact_no}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Company GST Number</label>
+                  <input
+                    type="text"
+                    name="gstNumber"
+                    value={formData.gstNumber}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Website</label>
+                  <input
+                    type="text"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">LinkedIn Profile URL</label>
+                  <input
+                    type="text"
+                    name="linkedin"
+                    value={formData.linkedin}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm  mb-1 block px-2">Instagram Profile URL</label>
+                  <input
+                    type="text"
+                    name="instagram"
+                    value={formData.instagram}
+                    onChange={handleChange}
+                    disabled={!isEditMode}
+                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <h3 className="md:text-lg font-medium">Address</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="text-sm mb-1 block px-2">Street</label>
+                    <input
+                      type="text"
+                      name="address.street"
+                      value={formData.address.street}
+                      onChange={handleChange}
+                      disabled={!isEditMode}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm mb-1 block px-2">City</label>
+                    <input
+                      type="text"
+                      name="address.city"
+                      value={formData.address.city}
+                      onChange={handleChange}
+                      disabled={!isEditMode}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm mb-1 block px-2">State</label>
+                    <input
+                      type="text"
+                      name="address.state"
+                      value={formData.address.state}
+                      onChange={handleChange}
+                      disabled={!isEditMode}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm mb-1 block px-2">Pincode</label>
+                    <input
+                      type="text"
+                      name="address.pincode"
+                      value={formData.address.pincode}
+                      onChange={handleChange}
+                      disabled={!isEditMode}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end mt-4">
+                <button
+                  onClick={handleSave}
+                  className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${
+                    !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                  disabled={!isEditMode || isUpdating}
+                >
+                  {isUpdating ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+export default OrganisationProfile;

@@ -1,32 +1,25 @@
-import { useState } from 'react';
-import { useUploadDocumentMutation } from '@services/entityManagerApi';
+import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../utils/toastService';
 
 const useDocumentUpload = () => {
-  const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
+  const [uploadFileMutation, { isLoading: isUploading }] = useUploadFileMutation();
 
-  const handleDocumentUpload = async (file, entityId, entityType, documentType = null) => {
+  const handleDocumentUpload = async (file) => {
     if (!file) return null;
 
     try {
-      const response = await uploadDocument({
-        file,
-        entityId,
-        entityType,
-        documentType,
-      }).unwrap();
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await uploadFileMutation(formData).unwrap();
       return response;
     } catch (err) {
-      console.error(`${entityType} upload failed:`, err);
+      console.error(`File upload failed:`, err);
       throw err;
     }
   };
 
   const uploadFile = async ({
     file,
-    entityId,
-    entityType,
-    documentType,
     successMessage,
     errorMessage,
     onUploadSuccess,
@@ -34,7 +27,7 @@ const useDocumentUpload = () => {
     const toastId = toastService.loading('Uploading...');
 
     try {
-      const response = await handleDocumentUpload(file, entityId, entityType, documentType);
+      const response = await handleDocumentUpload(file);
       toastService.update(toastId, {
         render: successMessage || 'Upload successful!',
         type: 'success',

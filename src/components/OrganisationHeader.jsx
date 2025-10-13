@@ -8,7 +8,7 @@ import { useDispatch } from 'react-redux';
 import { useLogoutMutation } from '@/store/services/authApi';
 import Notification from './Notifications';
 
-const StartUpHeader = ({ title }) => {
+const OrganisationHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -85,4 +85,4 @@ const StartUpHeader = ({ title }) => {
   );
 };
 
-export default StartUpHeader;
+export default OrganisationHeader;

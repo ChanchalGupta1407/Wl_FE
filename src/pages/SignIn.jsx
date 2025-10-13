@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/store/services/authApi';
@@ -7,7 +7,7 @@ import { TbDeviceMobileMessage } from 'react-icons/tb';
 import { HiOutlineMail } from 'react-icons/hi';
 import { RiLockPasswordLine } from 'react-icons/ri';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { loginPending, loginFulfilled, loginRejected } from '@/store/slices/authSlice';
+import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
@@ -49,6 +49,8 @@ const SignIn = () => {
           dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
         }
         navigate(fallback, { replace: true });
+      } else if (lowerCaseRole === 'employee') {
+        navigate('/employee/dashboard');
       }
     }
   }, [isAuthenticated, role, redirectIntent, navigate, dispatch]);
@@ -61,8 +63,6 @@ const SignIn = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    dispatch(loginPending());
     try {
       const responseAction = await login(formData);
       // Handle successful response
@@ -101,6 +101,10 @@ const SignIn = () => {
               dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
             }
             navigate(fallback, { replace: true });
+          } else if (userRole === 'organisation') {
+            navigate('/organisation/dashboard');
+          } else if (userRole === 'employee') {
+            navigate('/employee/dashboard');
           } else {
             toastService.error('Login successful, but role is invalid or not recognized.');
           }
@@ -119,9 +123,8 @@ const SignIn = () => {
         throw new Error('Unexpected response format from server');
       }
     } catch (err) {
-      const errorMessage = err.message || 'A critical unexpected error occurred.';
-      const errorToDispatch = err.data ? err : { message: errorMessage, originalError: err };
-      dispatch(loginRejected(errorToDispatch));
+      const errorMessage = err.data?.message || 'Login failed. Please check your credentials.';
+      dispatch(loginRejected(err.data));
       toastService.error(errorMessage);
     } finally {
       setIsLoading(false);

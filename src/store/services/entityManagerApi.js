@@ -4,57 +4,6 @@ import { transformResponse, handleApiError } from '@/utils/responseHelpers';
 
 export const entityManagerApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    uploadDocument: builder.mutation({
-      query: ({ file, entityId, entityType, documentType }) => {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        if (entityType === 'amenity') {
-          formData.append('amenityId', entityId);
-        } else if (entityType === 'spaceType') {
-          formData.append('spaceTypeId', entityId);
-        } else if (entityType === 'gst') {
-          formData.append('id', entityId);
-        } else {
-          formData.append('id', entityId);
-        }
-
-        if (documentType) {
-          formData.append('type', documentType);
-        }
-
-        return {
-          url: '/upload-document',
-          method: 'POST',
-          body: formData,
-        };
-      },
-      transformResponse: (response) => {
-        if (response.success) {
-          return {
-            ...response.data,
-            fileUrl: response.data?.fileUrl,
-            imageUrl: response.data?.imageUrl || response.data?.fileUrl,
-            fileName: response.data?.fileName,
-            fileType: response.data?.fileType,
-            fileSize: response.data?.fileSize,
-            entityType: response.data?.entityType,
-            documentType: response.data?.documentType,
-          };
-        }
-        throw new Error(response.message || 'Upload failed');
-      },
-      transformErrorResponse: (response) => {
-        return handleApiError(response, 'Failed to upload document');
-      },
-      invalidatesTags: (result, error, { entityType }) => {
-        const tags = ['UploadDoc'];
-        if (entityType === 'amenity') tags.push('Amenity');
-        if (entityType === 'spaceType') tags.push('SpaceType');
-        if (entityType === 'gst') tags.push('GST');
-        return tags;
-      },
-    }),
     uploadAmenityFile: builder.mutation({
       query: ({ file, amenityId }) => {
         const formData = new FormData();
@@ -381,14 +330,30 @@ export const entityManagerApi = api.injectEndpoints({
         body: data,
       }),
     }),
+    uploadDocument: builder.mutation({
+      query: ({ file, id, type, documentType }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        if (id) formData.append('id', id);
+        if (type) formData.append('type', type);
+        if (documentType) formData.append('documentType', documentType);
+
+        return {
+          url: '/api/upload-document',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['UploadDoc'], // Generic tag for any document upload
+    }),
   }),
 });
 
 export const {
-  useUploadDocumentMutation,
   useUploadAmenityFileMutation,
   useUploadSpaceTypeFileMutation,
   useUploadGSTFileMutation,
+  useUploadDocumentMutation,
   useGetBookingsQuery,
   useGetBookingByIdQuery,
   useFilterByDateForEntityQuery,

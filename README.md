@@ -23,7 +23,7 @@ The project is a "Workleisure" platform that connects organizations, restaurants
 The application is structured by features, which is a good practice. The main directories are:
 
 - `src/components`: Contains reusable UI components.
-- `src/features`: Houses application features, separated by user roles (Admin, EntityManager, StartUp).
+- `src/features`: Houses application features, separated by user roles (Admin, EntityManager, Organisation).
 - `src/pages`: Defines the application's routes.
 - `src/services`: Manages API interactions.
 - `src/store`: Redux store configuration.

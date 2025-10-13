@@ -669,7 +669,7 @@ export const workspaces = [
     availableSeats: 23,
     isOpenNow: true,
     description:
-      'A modern co-working space in the heart of downtown San Francisco. Perfect for freelancers, startups, and remote workers.',
+      'A modern co-working space in the heart of downtown San Francisco. Perfect for freelancers, organisations, and remote workers.',
     coordinates: { lat: 37.7749, lng: -122.4194 },
   },
   {
@@ -730,7 +730,7 @@ export const workspaces = [
       'https://images.unsplash.com/photo-1541746972996-4e0b0f93e586?w=800',
       'https://images.unsplash.com/photo-1515378960530-7c0da6231fb1?w=800',
     ],
-    highlights: ['Startup Community', 'Mentor Network', 'Event Space', 'Premium Facilities'],
+    highlights: ['Organisation Community', 'Mentor Network', 'Event Space', 'Premium Facilities'],
     amenities: [
       'WiFi',
       'Conference Rooms',
@@ -755,7 +755,7 @@ export const workspaces = [
     availableSeats: 35,
     isOpenNow: true,
     description:
-      'Premium tech hub designed for startups and established companies. Features state-of-the-art facilities and a vibrant community.',
+      'Premium tech hub designed for organisations and established companies. Features state-of-the-art facilities and a vibrant community.',
     coordinates: { lat: 37.7749, lng: -122.4094 },
   },
   {
@@ -913,7 +913,7 @@ export const reviews = {
       rating: 5,
       date: '2024-01-08',
       comment:
-        'Perfect for my startup team. The meeting rooms are well-equipped and booking is easy.',
+        'Perfect for my organisation team. The meeting rooms are well-equipped and booking is easy.',
     },
   ],
   2: [
@@ -938,7 +938,7 @@ export const reviews = {
       name: 'Alex Thompson',
       rating: 5,
       date: '2024-01-14',
-      comment: 'Top-notch facilities and amazing startup community. Worth every penny!',
+      comment: 'Top-notch facilities and amazing organisation community. Worth every penny!',
     },
     {
       id: 7,

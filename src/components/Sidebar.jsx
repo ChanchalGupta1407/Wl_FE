@@ -24,8 +24,8 @@ const Sidebar = () => {
   // Detect role from user, with fallbacks based on path
   const role =
     user?.role?.toLowerCase() ||
-    (location.pathname.startsWith('/startup')
-      ? 'startup'
+    (location.pathname.startsWith('/organisation')
+      ? 'organisation'
       : location.pathname.startsWith('/booking')
         ? 'booking'
         : null);
@@ -157,22 +157,27 @@ const Sidebar = () => {
     // },
   ];
 
-  const startUpMenus = [
-    { title: 'Dashboard', icon: <IoHome />, path: '/startup/dashboard' },
+  const organisationMenus = [
+    { title: 'Dashboard', icon: <IoHome />, path: '/organisation/dashboard' },
     {
       title: 'Profile',
       icon: <FaCircleUser />,
-      path: '/startup/profile',
+      path: '/organisation/profile',
+    },
+    {
+      title: 'My Organisation',
+      icon: <FaPeopleGroup />,
+      path: '/organisation/my-organisation',
     },
     {
       title: 'Employee Management',
       icon: <FaUserGroup />,
-      path: '/startup/employee',
+      path: '/organisation/employee',
     },
     {
       title: 'Subscription',
       icon: <BiSolidSelectMultiple />,
-      path: '/startup/subscription',
+      path: '/organisation/subscription',
     },
   ];
 
@@ -212,7 +217,7 @@ const Sidebar = () => {
             {role === 'entity_manager' && renderMenu(entityManagerMenus)}
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}
-            {role === 'startup' && renderMenu(startUpMenus)}
+            {role === 'organisation' && renderMenu(organisationMenus)}
             {role === 'professional' && renderMenu(bookingMenus)}
           </ul>
         </nav>

@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import OrganisationHeader from '../../../components/OrganisationHeader';
+import { FaUser } from 'react-icons/fa';
+import { CameraAltOutlined } from '@material-ui/icons';
+import { useNavigate } from 'react-router-dom';
+import { useAdminAddEmployeeToOrganisationMutation } from '../../../store/services/organisationApi';
+import { useSelector } from 'react-redux';
+import toastService from '../../../utils/toastService';
+
+const EmployeeDetails = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: '',
+    designation: '',
+    employeeId: '',
+    dob: '',
+    email: '',
+    mobileNumber: '',
+    address: '',
+    workLocation: '',
+    monthlyCreditPoints: '',
+    status: 'active',
+  });
+
+  const { user } = useSelector((state) => state.auth);
+  const organisationId = user?.organisation_id;
+
+  const [adminAddEmployee, { isLoading }] = useAdminAddEmployeeToOrganisationMutation();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!organisationId) {
+      toastService.error('Organisation ID not found.');
+      return;
+    }
+    try {
+      await adminAddEmployee({ ...formData, organisationId }).unwrap();
+      toastService.success('Employee added successfully!');
+      navigate('/organisation/employee');
+    } catch (error) {
+      toastService.error(error.data?.message || 'Failed to add employee.');
+    }
+  };
+
+  const handleclick = () => {
+    navigate('/organisation/employee');
+  };
+
+  return (
+    <>
+      <OrganisationHeader title="Employee Details" />
+      <div className="pb-8 min-h-screen">
+        <button onClick={handleclick} className="mt-4 pl-6 text-base font-medium hover:underline text-teal-600">
+          ← Back
+        </button>
+        <form onSubmit={handleSubmit} className="p-3 md:p-6 border border-gray-300 rounded-lg max-w-5xl mx-auto mt-6 bg-white">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
+              <div className="relative">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full bg-gray-200 flex items-center justify-center text-3xl text-teal-600">
+                  <FaUser className="text-4xl md:text-5xl xl:text-7xl" />
+                </div>
+                <div className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md">
+                  <CameraAltOutlined />
+                </div>
+              </div>
+              <div className="mt-4 text-center">
+                <p className="font-semibold">{formData.name || 'Employee Name'}</p>
+                <p className="text-sm text-gray-500">WorkLeisure Pvt. Ltd.</p>
+                <p className="text-sm text-gray-500">{formData.email || 'employee@example.com'}</p>
+              </div>
+            </div>
+            <div className="md:col-span-2 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm mb-1 block px-2">Name</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Designation</label>
+                  <input type="text" name="designation" value={formData.designation} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Employee ID</label>
+                  <input type="text" name="employeeId" value={formData.employeeId} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">DOB</label>
+                  <input type="date" name="dob" value={formData.dob} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Email</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Mobile Number</label>
+                  <input type="text" name="mobileNumber" value={formData.mobileNumber} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Address</label>
+                  <input type="text" name="address" value={formData.address} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Work Location</label>
+                  <input type="text" name="workLocation" value={formData.workLocation} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Monthly Credit Points</label>
+                  <input type="text" name="monthlyCreditPoints" value={formData.monthlyCreditPoints} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Status</label>
+                  <select name="status" value={formData.status} onChange={handleChange} className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full bg-white focus:ring-2 focus:ring-teal-500">
+                    <option value="active">Active</option>
+                    <option value="deactive">Deactive</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-center gap-4">
+                <button type="button" onClick={handleclick} className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md">
+                  Cancel
+                </button>
+                <button type="submit" disabled={isLoading} className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700">
+                  {isLoading ? 'Submitting...' : 'Submit'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+};
+
+export default EmployeeDetails;

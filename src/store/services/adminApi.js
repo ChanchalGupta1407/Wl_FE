@@ -98,17 +98,18 @@ export const adminApi = api.injectEndpoints({
       }),
     }),
     getAllUsers: builder.query({
-      query: ({ page = 1, limit = 10, role, search }) => {
-        const params = new URLSearchParams({
-          page,
-          limit,
-        });
+      query: ({ page = 1, limit = 10, role, search, status } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+
         if (role) params.append('role', role);
         if (search) params.append('search', search);
+        if (status) params.append('status', status);
+
         return `/user/all?${params.toString()}`;
       },
       providesTags: ['Users'],
     }),
+
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
         url: `/user/block/${userId}`,

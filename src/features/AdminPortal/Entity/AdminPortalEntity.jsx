@@ -176,19 +176,19 @@ function AdminPortalEntity() {
   const filters = [
     {
       type: 'date',
-      value: fromDate,
-      onChange: setFromDate,
+      value: fromDate || '',
+      onChange: (val) => setFromDate(val),
       placeholder: 'From',
     },
     {
       type: 'date',
-      value: toDate,
-      onChange: setToDate,
+      value: toDate || '',
+      onChange: (val) => setToDate(val),
       placeholder: 'To',
     },
     {
       type: 'select',
-      value: status,
+      value: status || '',
       onChange: setStatus,
       placeholder: 'Filter by Status',
       options: statusOptions,
@@ -203,6 +203,7 @@ function AdminPortalEntity() {
 
   return (
     <div className="w-full h-full min-h-screen">
+      <AdminPortalHeader title="Entities" />
       <div className="lg:grid gap-6 px-2 py-4 md:p-6">
         <DataTable
           columns={columns}

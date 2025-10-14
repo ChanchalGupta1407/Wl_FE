@@ -306,6 +306,8 @@ function AdminUserManagement() {
 
   return (
     <div className="w-full h-full min-h-screen">
+      <AdminPortalHeader title="User" />
+
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <div className="flex justify-end mb-4">
           {' '}

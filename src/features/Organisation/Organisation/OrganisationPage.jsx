@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
@@ -33,7 +32,11 @@ const OrganisationPage = () => {
     if (!organisationId) return;
     try {
       // The inviteEmployee mutation expects email and role directly
-      const result = await inviteEmployee({ organisationId, email: formData.email, role: formData.role }).unwrap();
+      const result = await inviteEmployee({
+        organisationId,
+        email: formData.email,
+        role: formData.role,
+      }).unwrap();
       toastService.success('Invitation sent successfully!');
       setIsModalOpen(false);
     } catch (error) {
@@ -96,9 +99,7 @@ const OrganisationPage = () => {
             {organisation.owner && (
               <div className="flex items-center space-x-2">
                 <FontAwesomeIcon icon={fas.faUserTie} className="text-indigo-500" />
-                <span>
-                  Owner: {organisation.owner.name}
-                </span>
+                <span>Owner: {organisation.owner.name}</span>
               </div>
             )}
           </div>

@@ -103,6 +103,8 @@ function AdminReferralManageData() {
 
   return (
     <div className="w-full h-full min-h-screen">
+      <AdminPortalHeader title="Referral" />
+
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <DataTable
           columns={columns}

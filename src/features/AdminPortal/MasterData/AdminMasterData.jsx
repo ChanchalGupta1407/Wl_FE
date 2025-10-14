@@ -11,6 +11,7 @@ import {
   useDeleteMasterDataMutation,
   useGetAllMasterDataQuery,
 } from '@/store/services/adminApi';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 export default function AdminMasterData() {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -61,8 +62,7 @@ export default function AdminMasterData() {
   if (isLoading) return <Loading />;
   return (
     <div className="w-full h-full min-h-screen">
-      {/* <AdminPortalHeader title="Master Data Management" /> */}
-
+      <AdminPortalHeader title="Master Data Management" />
       <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray-100">
         <div className="flex rounded-lg">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">

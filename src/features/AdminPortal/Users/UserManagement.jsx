@@ -163,6 +163,7 @@ function AdminUserManagement() {
     confirmButtonClass: '',
     action: () => {},
   });
+
   const [actionUserId, setActionUserId] = useState(null);
   const [actionUserIsBlocked, setActionUserIsBlocked] = useState(null);
   const [actionUserCurrentRole, setActionUserCurrentRole] = useState(null);
@@ -181,9 +182,6 @@ function AdminUserManagement() {
   });
 
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-  // Removed client-side slicing as backend handles pagination
-  // const paginatedData = userManagementData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
-
   const [blockUser] = useBlockUserMutation();
   const [changeUserRole] = useChangeUserRoleMutation();
   const [deleteUser] = useDeleteUserMutation();
@@ -191,18 +189,15 @@ function AdminUserManagement() {
   if (isLoading) return <Loading />;
 
   const handleConfirmAction = async () => {
-    // Revert to regular function
-    setShowConfirmationModal(false); // Close the modal immediately after confirmation.
+    setShowConfirmationModal(false);
     try {
-      await modalContent.action(); // Execute the specific action (e.g., blockUser, changeUserRole, deleteUser).
-      toastService.success('Action completed successfully!'); // Show success notification.
-      // refetch(); // Removed explicit refetch() as invalidatesTags handles cache invalidation.
+      await modalContent.action();
+      toastService.success('Action completed successfully!');
     } catch (error) {
-      console.error('Error performing action:', error); // Log the error for debugging.
-      // Show error notification with a user-friendly message extracted from the error response.
+      console.error('Error performing action:', error);
       toastService.error(`Error: ${error.data?.message || 'Something went wrong.'}`);
     }
-  }; // Removed useCallback and its dependencies
+  };
 
   const handleBlockUser = (userId, isBlocked) => {
     setActionUserId(userId);
@@ -215,9 +210,7 @@ function AdminUserManagement() {
         ? 'bg-green-600 hover:bg-green-700'
         : 'bg-red-600 hover:bg-red-700',
       action: async () => {
-        console.log('Calling blockUser mutation...');
         await blockUser({ userId, isBlocked: !isBlocked }); // Toggle the blocked status.
-        console.log('blockUser mutation completed.');
       },
     });
     setShowConfirmationModal(true);
@@ -273,14 +266,8 @@ function AdminUserManagement() {
   };
 
   const columns = [
-    {
-      label: 'User Name',
-      field: 'name',
-    },
-    {
-      label: 'Email',
-      field: 'email',
-    },
+    { label: 'User Name', field: 'name' },
+    { label: 'Email', field: 'email' },
     {
       label: 'Referred By',
       field: 'referredBy',
@@ -311,10 +298,21 @@ function AdminUserManagement() {
     {
       label: 'Status',
       field: 'isBlocked',
-      render: (value) => (
-        <span className={`${value ? 'text-red-500' : 'text-green-500'}`}>
+      render: (value, row) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleBlockUser(row.id, value);
+          }}
+          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
+            value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
+          }`}
+          title={value ? 'Click to Unblock' : 'Click to Block'}
+          aria-label={value ? 'Unblock user' : 'Block user'}
+        >
           {value ? 'Blocked' : 'Active'}
-        </span>
+        </button>
       ),
     },
     {
@@ -348,24 +346,37 @@ function AdminUserManagement() {
     { value: 'blocked', label: 'Blocked' },
   ];
 
+  const setRoleAndReset = (v) => {
+    setRole(v);
+    setPage(1);
+  };
+  const setStatusAndReset = (v) => {
+    setStatus(v);
+    setPage(1);
+  };
+  const setSearchAndReset = (v) => {
+    setSearchValue(v);
+    setPage(1);
+  };
+
   const filters = [
     {
       type: 'text',
       value: search,
-      onChange: setSearchValue,
+      onChange: setSearchAndReset,
       placeholder: 'Search Name or Email',
     },
     {
       type: 'select',
       value: role,
-      onChange: setRole,
+      onChange: setRoleAndReset,
       placeholder: 'Filter By Role',
       options: roleOptions,
     },
     {
       type: 'select',
       value: status,
-      onChange: setStatus,
+      onChange: setStatusAndReset,
       placeholder: 'Filter By Status',
       options: statusOptions,
     },
@@ -392,7 +403,6 @@ function AdminUserManagement() {
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <div className="flex justify-end mb-4">
-          {' '}
           {/* Added div for button */}
           <button
             onClick={handleClearFilters}

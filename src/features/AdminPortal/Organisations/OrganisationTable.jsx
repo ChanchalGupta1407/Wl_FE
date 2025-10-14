@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import { IconButton } from '@mui/material';
-import { FaEye, FaCheck, FaTimes, FaTrash } from 'react-icons/fa'; // Assuming these icons are available
+import { FaEye, FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
 
 const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
   const navigate = useNavigate();
@@ -11,10 +11,41 @@ const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
     navigate(`/admin/organisations/${organisationId}`);
   };
 
+  const renderStatusBadge = (status) => {
+    let badgeClass = '';
+    let text = status;
+
+    switch (status) {
+      case 'Pending':
+        badgeClass = 'bg-yellow-100 text-yellow-700';
+        break;
+      case 'Verified':
+        badgeClass = 'bg-green-100 text-green-700';
+        break;
+      case 'Rejected':
+        badgeClass = 'bg-red-100 text-red-700';
+        break;
+      case 'Deleted':
+        badgeClass = 'bg-gray-200 text-gray-700';
+        break;
+      default:
+        badgeClass = 'bg-gray-100 text-gray-600';
+        break;
+    }
+
+    return (
+      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}`}>{text}</span>
+    );
+  };
+
   const columns = [
     { label: 'Name', key: 'companyName' },
     { label: 'Email', key: 'email' },
-    { label: 'Status', key: 'status' },
+    {
+      label: 'Status',
+      key: 'status',
+      render: (value) => renderStatusBadge(value),
+    },
   ];
 
   const actions = [
@@ -34,7 +65,7 @@ const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Verified'),
-      tooltip: 'Approve Organisation',
+      tooltip: 'Verify Organisation',
     },
     onVerify && {
       icon: (
@@ -54,9 +85,17 @@ const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
       onClick: (row) => onDelete(row._id),
       tooltip: 'Delete Organisation',
     },
-  ].filter(Boolean); // Filter out null/undefined actions if onVerify or onDelete are not provided
+  ].filter(Boolean);
 
-  return <DataTable columns={columns} data={organisations} keyField="_id" actions={actions} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={organisations}
+      keyField="_id"
+      actions={actions}
+      actionsMenu
+    />
+  );
 };
 
 export default OrganisationTable;

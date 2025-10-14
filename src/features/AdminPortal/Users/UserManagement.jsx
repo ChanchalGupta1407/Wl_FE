@@ -8,7 +8,22 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton, Modal, Box, Typography } from '@mui/material';
+import {
+  IconButton,
+  Modal,
+  Box,
+  Typography,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+} from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import EditIcon from '@mui/icons-material/Edit';
+import BlockIcon from '@mui/icons-material/Block';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
+import SecurityIcon from '@mui/icons-material/Security';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { LuEye } from 'react-icons/lu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
@@ -28,6 +43,92 @@ const style = {
   p: 4,
   maxHeight: '80vh',
   overflowY: 'auto',
+};
+
+const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+
+  const handleOpen = (e) => {
+    e.stopPropagation();
+    setAnchorEl(e.currentTarget);
+  };
+
+  const handleClose = (e) => {
+    if (e) e.stopPropagation();
+    setAnchorEl(null);
+  };
+
+  return (
+    <>
+      <IconButton aria-label="more actions" onClick={handleOpen}>
+        <MoreVertIcon />
+      </IconButton>
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(row.id);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <EditIcon sx={{ color: 'blue' }} />
+          </ListItemIcon>
+          <ListItemText primary="Edit" />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onBlock(row.id, row.isBlocked);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            {row.isBlocked ? (
+              <LockOpenIcon sx={{ color: 'green' }} />
+            ) : (
+              <BlockIcon sx={{ color: 'orange' }} />
+            )}
+          </ListItemIcon>
+          <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onChangeRole(row.id, row.role);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <SecurityIcon sx={{ color: 'purple' }} />
+          </ListItemIcon>
+          <ListItemText primary="Change Role" />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(row.id);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <DeleteIcon sx={{ color: 'red' }} />
+          </ListItemIcon>
+          <ListItemText primary="Delete" />
+        </MenuItem>
+      </Menu>
+    </>
+  );
 };
 
 function AdminUserManagement() {
@@ -220,32 +321,13 @@ function AdminUserManagement() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div className="flex space-x-2">
-          <button
-            onClick={() => handleEditUser(row.id)}
-            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
-          >
-            <FontAwesomeIcon icon={getFontAwesomeIcon('edit')} />
-          </button>
-          <button
-            onClick={() => handleBlockUser(row.id, row.isBlocked)}
-            className={`px-3 py-1 rounded text-white text-sm ${row.isBlocked ? 'bg-green-500 hover:bg-green-600' : 'bg-yellow-500 hover:bg-yellow-600'}`}
-          >
-            {row.isBlocked ? 'Unblock' : 'Block'}
-          </button>
-          <button
-            onClick={() => handleChangeUserRole(row.id, row.role)}
-            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
-          >
-            Change Role
-          </button>
-          <button
-            onClick={() => handleDeleteUser(row.id)}
-            className="px-3 py-1 rounded bg-red-500 hover:bg-red-600 text-white text-sm"
-          >
-            Delete
-          </button>
-        </div>
+        <RowActionsMenu
+          row={row}
+          onEdit={handleEditUser}
+          onBlock={handleBlockUser}
+          onChangeRole={handleChangeUserRole}
+          onDelete={handleDeleteUser}
+        />
       ),
     },
   ];

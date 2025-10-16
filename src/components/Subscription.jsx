@@ -567,7 +567,7 @@ export default function Subscription({ userType }) {
                           <>
                             <div className="flex items-center justify-center gap-2 mb-2">
                               <span className="text-4xl font-bold text-gray-900">
-                                ₹{plan.minPrice} - ₹{plan.maxPrice}
+                                ₹{plan.planPrice}
                               </span>
                               <span className="text-gray-600">{plan.period}</span>
                             </div>

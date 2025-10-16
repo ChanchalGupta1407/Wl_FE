@@ -984,3 +984,13 @@ export const amenityIcons = {
   Catering: '🍴',
   Concierge: '🎩',
 };
+
+export const creditHistory = [
+  { id: 1, title: 'Booking #1111', date: 'July 14, 2025', points: 10, type: 'credit' },
+  { id: 2, title: 'Booking #1112', date: 'July 14, 2025', points: 10, type: 'credit' },
+  { id: 3, title: 'Redeemed Wallet Money', date: 'July 14, 2025', points: -100, type: 'debit' },
+  { id: 4, title: 'Booking #1113', date: 'July 15, 2025', points: 15, type: 'credit' },
+  { id: 5, title: 'Booking #1114', date: 'July 16, 2025', points: 20, type: 'credit' },
+  { id: 6, title: 'Booking #1115', date: 'July 17, 2025', points: 10, type: 'credit' },
+  { id: 7, title: 'Redeemed Wallet Money', date: 'July 18, 2025', points: -50, type: 'debit' },
+];

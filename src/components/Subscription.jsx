@@ -401,17 +401,27 @@ export default function Subscription({ userType }) {
 
                   {/* Pricing */}
                   <div className="text-center mb-8">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                      <span className="text-2xl font-bold text-gray-900">
-                        ₹{plan.minPrice} - ₹{plan.maxPrice}
-                      </span>
-                      <span className="text-gray-600">{plan.period}</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="text-lg text-gray-400 line-through">
-                        {plan.originalPrice}
-                      </span>
-                    </div>
+                    {plan.isCustomPricing ? (
+                      <div className="flex items-center justify-center gap-2 mb-2">
+                        <span className="text-2xl font-bold text-gray-900">
+                          Contact Us for Pricing
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                          <span className="text-2xl font-bold text-gray-900">
+                            ₹{plan.minPrice} - ₹{plan.maxPrice}
+                          </span>
+                          <span className="text-gray-600">{plan.period}</span>
+                        </div>
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="text-lg text-gray-400 line-through">
+                            {plan.originalPrice}
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Key features */}
@@ -448,8 +458,16 @@ export default function Subscription({ userType }) {
                   {!(isProfessional && isBasicPayAsYouGo(plan)) && (
                     <button
                       onClick={() => {
-                        setSelectedPlan(plan);
-                        setShowUpgradeModal(true);
+                        if (plan.isCustomPricing) {
+                          // Handle contact us action, e.g., navigate to contact page or open a form
+                          // For now, let's just log it and prevent modal from opening
+                          console.log('Contact us for custom pricing for plan:', plan.name);
+                          // Optionally, navigate to a contact page:
+                          // navigate('/contact');
+                        } else {
+                          setSelectedPlan(plan);
+                          setShowUpgradeModal(true);
+                        }
                       }}
                       className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
                         plan.recommended
@@ -458,7 +476,11 @@ export default function Subscription({ userType }) {
                       }`}
                       style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
                     >
-                      {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                      {plan.isCustomPricing
+                        ? 'Contact Us'
+                        : plan.recommended
+                          ? '🚀 Get Started Now'
+                          : 'Choose Plan'}
                     </button>
                   )}
                 </div>
@@ -535,17 +557,27 @@ export default function Subscription({ userType }) {
 
                       {/* Pricing */}
                       <div className="text-center mb-8">
-                        <div className="flex items-center justify-center gap-2 mb-2">
-                          <span className="text-4xl font-bold text-gray-900">
-                            ₹{plan.minPrice} - ₹{plan.maxPrice}
-                          </span>
-                          <span className="text-gray-600">{plan.period}</span>
-                        </div>
-                        <div className="flex items-center justify-center gap-2">
-                          <span className="text-lg text-gray-400 line-through">
-                            {plan.originalPrice}
-                          </span>
-                        </div>
+                        {plan.isCustomPricing ? (
+                          <div className="flex items-center justify-center gap-2 mb-2">
+                            <span className="text-4xl font-bold text-gray-900">
+                              Contact Us for Pricing
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center justify-center gap-2 mb-2">
+                              <span className="text-4xl font-bold text-gray-900">
+                                ₹{plan.minPrice} - ₹{plan.maxPrice}
+                              </span>
+                              <span className="text-gray-600">{plan.period}</span>
+                            </div>
+                            <div className="flex items-center justify-center gap-2">
+                              <span className="text-lg text-gray-400 line-through">
+                                {plan.originalPrice}
+                              </span>
+                            </div>
+                          </>
+                        )}
                       </div>
 
                       {/* Key features */}
@@ -585,8 +617,14 @@ export default function Subscription({ userType }) {
                       {!(isProfessional && isBasicPayAsYouGo(plan)) && (
                         <button
                           onClick={() => {
-                            setSelectedPlan(plan);
-                            setShowUpgradeModal(true);
+                            if (plan.isCustomPricing) {
+                              // Handle contact us action, e.g., navigate to contact page or open a form
+                              console.log('Contact us for custom pricing for plan:', plan.name);
+                              // navigate('/contact');
+                            } else {
+                              setSelectedPlan(plan);
+                              setShowUpgradeModal(true);
+                            }
                           }}
                           className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
                             plan.recommended
@@ -595,7 +633,11 @@ export default function Subscription({ userType }) {
                           }`}
                           style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
                         >
-                          {plan.recommended ? '🚀 Get Started Now' : 'Choose Plan'}
+                          {plan.isCustomPricing
+                            ? 'Contact Us'
+                            : plan.recommended
+                              ? '🚀 Get Started Now'
+                              : 'Choose Plan'}
                         </button>
                       )}
                     </div>

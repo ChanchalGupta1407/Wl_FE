@@ -19,6 +19,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     isRecommended: false,
     displayColor: '#FFFFFF',
     isActive: true,
+    isCustomPricing: false, // New field
   });
 
   const [createPlan, { isLoading: isCreating, error: createError }] = useCreatePlanMutation();
@@ -46,6 +47,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         isRecommended: plan.isRecommended || false,
         displayColor: plan.displayColor || '#FFFFFF',
         isActive: plan.isActive || true,
+        isCustomPricing: plan.isCustomPricing || false, // New field
       });
     } else {
       setFormData((prev) => ({
@@ -299,6 +301,19 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         />
         <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">
           Is Active
+        </label>
+      </div>
+      <div className="flex items-center">
+        <input
+          id="isCustomPricing"
+          name="isCustomPricing"
+          type="checkbox"
+          checked={formData.isCustomPricing}
+          onChange={handleChange}
+          className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+        />
+        <label htmlFor="isCustomPricing" className="ml-2 block text-sm text-gray-900">
+          Is Custom Pricing (Quote Based)
         </label>
       </div>
       <div className="mt-6 flex justify-end space-x-3">

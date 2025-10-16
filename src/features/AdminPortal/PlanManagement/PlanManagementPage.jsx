@@ -71,11 +71,11 @@ const PlanManagementPage = () => {
     { key: 'name', label: 'Name' },
     { key: 'userType', label: 'User Type' },
     {
-      key: 'name',
-      label: 'Price Range',
+      key: 'planPrice',
+      label: 'Plan Price',
       render: (value, row) => (
         <span style={{ color: 'green' }}>
-          ₹{row.minPrice} - ₹{row.maxPrice}
+          ₹{row.planPrice}
         </span>
       ),
     },

@@ -215,7 +215,7 @@ export default function Subscription({ userType }) {
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
                     <span className="text-4xl font-bold text-gray-900">
-                      ₹{currentSubscription?.plan.minPrice} - ₹{currentSubscription?.plan.maxPrice}
+                      ₹{currentSubscription?.plan.planPrice}
                     </span>
                     <span className="text-gray-600">{currentSubscription?.plan.period}</span>
                   </div>
@@ -411,7 +411,7 @@ export default function Subscription({ userType }) {
                       <>
                         <div className="flex items-center justify-center gap-2 mb-2">
                           <span className="text-2xl font-bold text-gray-900">
-                            ₹{plan.minPrice} - ₹{plan.maxPrice}
+                            ₹{plan.planPrice}
                           </span>
                           <span className="text-gray-600">{plan.period}</span>
                         </div>
@@ -691,18 +691,34 @@ export default function Subscription({ userType }) {
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-gray-700">{selectedPlan.name} Plan</span>
                     <div className="text-right">
-                      <div className="text-2xl font-bold text-gray-900">
-                        ₹{selectedPlan.minPrice} - ₹{selectedPlan.maxPrice}
-                      </div>
-                      <div className="text-gray-400 line-through">{selectedPlan.originalPrice}</div>
+                      {selectedPlan.isCustomPricing ? (
+                        <div className="text-2xl font-bold text-gray-900">
+                          Contact Us for Pricing
+                        </div>
+                      ) : (
+                        <>
+                          <div className="text-2xl font-bold text-gray-900">
+                            ₹{selectedPlan.planPrice}
+                          </div>
+                          <div className="text-gray-400 line-through">
+                            {selectedPlan.originalPrice}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="border-t border-gray-200 pt-4">
                     <div className="flex justify-between items-center">
                       <span className="text-lg font-semibold text-gray-900">Total Today</span>
-                      <span className="text-2xl font-bold text-green-600">
-                        ₹{selectedPlan.minPrice} - ₹{selectedPlan.maxPrice}
-                      </span>
+                      {selectedPlan.isCustomPricing ? (
+                        <span className="text-2xl font-bold text-green-600">
+                          Contact Us
+                        </span>
+                      ) : (
+                        <span className="text-2xl font-bold text-green-600">
+                          ₹{selectedPlan.planPrice}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-gray-600 mt-2">
                       ✨ {selectedPlan.savings} limited time offer

@@ -10,8 +10,8 @@ const AmenityAndSpaceCard = ({
   isAmenitiesOrSpace,
   icon,
   title,
-  handleClickAmenityOrSpace,
-  selected,
+  onToggleActive, // Renamed from handleClickAmenityOrSpace
+  isActive, // Renamed from selected
   status,
   isNew,
   onDelete,
@@ -27,7 +27,7 @@ const AmenityAndSpaceCard = ({
   };
 
   const handleConfirm = () => {
-    handleClickAmenityOrSpace();
+    onToggleActive(); // Changed to onToggleActive
     setShowConfirm(false);
   };
 
@@ -35,7 +35,7 @@ const AmenityAndSpaceCard = ({
     setShowConfirm(false);
   };
 
-  const confirmationMessage = selected
+  const confirmationMessage = isActive
     ? 'Are you sure you want to deactivate this?'
     : 'Are you sure you want to activate this?';
 
@@ -43,18 +43,18 @@ const AmenityAndSpaceCard = ({
     <>
       <div
         className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
-          selected
+          isActive
             ? 'border-primary shadow-lg'
             : 'hover:border-primary hover:shadow-md border-gray-200'
         }`}
-        onClick={handleClickAmenityOrSpace}
+        onClick={onToggleActive} // Changed to onToggleActive
       >
         <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
                 className={`p-3 rounded-lg ${
-                  selected ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
+                  isActive ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
                 } transition-colors duration-300`}
               >
                 {getFontAwesomeIcon(icon) ? (
@@ -73,7 +73,7 @@ const AmenityAndSpaceCard = ({
 
             <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-2">
               <Switch
-                checked={selected}
+                checked={isActive}
                 onChange={handleToggle}
                 disabled={showConfirm}
                 size="medium"

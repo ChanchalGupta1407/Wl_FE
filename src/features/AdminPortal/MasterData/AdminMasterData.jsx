@@ -10,6 +10,7 @@ import {
   // useUpdateMasterDataMutation,
   useDeleteMasterDataMutation,
   useGetAllMasterDataQuery,
+  useUpdateMasterDataMutation, // Import useUpdateMasterDataMutation
 } from '@/store/services/adminApi';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
@@ -32,6 +33,17 @@ export default function AdminMasterData() {
   const highlightDataList = allMasterData.filter((item) => item.type === 'Highlight');
 
   const [deleteMasterData] = useDeleteMasterDataMutation();
+  const [updateMasterData] = useUpdateMasterDataMutation(); // Initialize update mutation
+
+  const handleToggleActive = async (id, currentStatus) => {
+    try {
+      await updateMasterData({ id, isActive: !currentStatus }).unwrap();
+      refetch(); // Refetch data to update the UI
+    } catch (error) {
+      console.error('Error toggling master data status:', error);
+      // Optionally, show an error toast
+    }
+  };
 
   const handleDeleteMasterData = (id, type, name) => {
     setItemToDeleteId(id);
@@ -81,6 +93,8 @@ export default function AdminMasterData() {
                   onDelete={() => handleDeleteMasterData(amenity._id, 'Amenity', amenity.value)}
                   onEdit={handleEditMasterData} // Pass handleEditMasterData
                   type={'Amenity'}
+                  isActive={amenity.isActive} // Pass isActive prop
+                  onToggleActive={() => handleToggleActive(amenity._id, amenity.isActive)} // Pass toggle handler
                 />
               ))}
             </div>
@@ -117,6 +131,8 @@ export default function AdminMasterData() {
                     onDelete={() => handleDeleteMasterData(space._id, 'Space Type', space.value)}
                     onEdit={handleEditMasterData} // Pass handleEditMasterData
                     type={'SpaceType'}
+                    isActive={space.isActive} // Pass isActive prop
+                    onToggleActive={() => handleToggleActive(space._id, space.isActive)} // Pass toggle handler
                   />
                 ))}
             </div>
@@ -144,20 +160,21 @@ export default function AdminMasterData() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {highlightDataList &&
               highlightDataList.map((highlight) => (
-                <AmenityAndSpaceCard
-                  key={highlight._id}
-                  id={highlight._id}
-                  isAmenitiesOrSpace="highlights"
-                  icon={highlight.icon}
-                  title={highlight.value}
-                  description={highlight.description}
-                  onDelete={() =>
-                    handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
-                  }
-                  onEdit={handleEditMasterData} // Pass handleEditMasterData
-                  type={'highlight'}
-                />
-              ))}
+                                  <AmenityAndSpaceCard
+                                    key={highlight._id}
+                                    id={highlight._id}
+                                    isAmenitiesOrSpace="highlights"
+                                    icon={highlight.icon}
+                                    title={highlight.value}
+                                    description={highlight.description}
+                                    onDelete={() =>
+                                      handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
+                                    }
+                                    onEdit={handleEditMasterData} // Pass handleEditMasterData
+                                    type={'highlight'}
+                                    isActive={highlight.isActive} // Pass isActive prop
+                                    onToggleActive={() => handleToggleActive(highlight._id, highlight.isActive)} // Pass toggle handler
+                                  />              ))}
           </div>
           <div className="flex justify-center mx-10 md:justify-end">
             <button

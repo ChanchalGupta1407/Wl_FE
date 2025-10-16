@@ -11,8 +11,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     planId: '',
     name: '',
     userType: '',
-    minPrice: '',
-    maxPrice: '',
+    planPrice: '', // Replaced minPrice and maxPrice
     period: 'month',
     description: '',
     features: [],
@@ -39,8 +38,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         planId: plan.planId || '',
         name: plan.name || '',
         userType: plan.userType || '',
-        minPrice: plan.minPrice || '',
-        maxPrice: plan.maxPrice || '',
+        planPrice: plan.planPrice || '', // Replaced minPrice and maxPrice
         period: plan.period || 'month',
         description: plan.description || '',
         features: plan.features || [],
@@ -90,8 +88,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     e.preventDefault();
     const planData = {
       ...formData,
-      minPrice: parseFloat(formData.minPrice),
-      maxPrice: parseFloat(formData.maxPrice),
+      planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
     };
 
@@ -172,28 +169,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </select>
       </div>
       <div>
-        <label htmlFor="minPrice" className="block text-sm font-medium text-gray-700">
-          Min Price
+        <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
+          Plan Price
         </label>
         <input
           type="number"
-          id="minPrice"
-          name="minPrice"
-          value={formData.minPrice}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
-        />
-      </div>
-      <div>
-        <label htmlFor="maxPrice" className="block text-sm font-medium text-gray-700">
-          Max Price
-        </label>
-        <input
-          type="number"
-          id="maxPrice"
-          name="maxPrice"
-          value={formData.maxPrice}
+          id="planPrice"
+          name="planPrice"
+          value={formData.planPrice}
           onChange={handleChange}
           className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
           required

@@ -58,6 +58,7 @@ const AdminEntityDetail = () => {
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
   const [isSpaceTypeOpen, setIsSpaceTypeOpen] = useState(true);
   const [isGSTOpen, setIsGSTOpen] = useState(true);
+  const [isAuditVerificationOpen, setIsAuditVerificationOpen] = useState(false);
   const [uploadedAmenities, setUploadedAmenities] = useState({});
   const [uploadedSpaceTypes, setUploadedSpaceTypes] = useState({});
   const [uploadedGST, setUploadedGST] = useState(false);
@@ -253,67 +254,30 @@ const AdminEntityDetail = () => {
       });
 
       // Populate audit-related states
-      if (entity.gst_number) {
-        setGstNumber(entity.gst_number);
+      if (entity.gst?.gstNumber) {
+        setGstNumber(entity.gst.gstNumber);
       }
-      if (entity.gst_certificate_url) {
-        setUploadedGstUrl(entity.gst_certificate_url);
+      if (entity.gst?.fileUrl) {
+        setUploadedGstUrl(entity.gst.fileUrl);
         setUploadedGST(true);
-        if (entity.gst_certificate_filename) {
-          setGstFileName(entity.gst_certificate_filename);
+        if (entity.gst?.fileName) {
+          setGstFileName(entity.gst.fileName);
         } else {
-          const urlParts = entity.gst_certificate_url.split('/');
+          const urlParts = entity.gst.fileUrl.split('/');
           const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
           setGstFileName(filename);
         }
       }
 
-      // Directly use entity.amenities and entity.spacetypes for display
-      setDisplayAmenities(
-        entity.amenities.map((a) => ({
-          id: a._id,
-          title: a.value,
-          icon: a.icon,
-          imageUrl: a.imageUrl,
-          status: a.status,
-          verificationResult: a.verificationResult, // Corrected property name
-        })),
-      );
-
-      setDisplaySpaceTypes(
-        entity.spacetypes.map((s) => ({
-          id: s._id,
-          title: s.value,
-          icon: s.icon,
-          imageUrl: s.imageUrl,
-          status: s.status,
-          verificationResult: s.verificationResult, // Corrected property name
-        })),
-      );
-
-      // Initialize uploaded states for audit section
-      const initialUploadedAmenities = {};
-      entity.amenities.forEach((a) => {
-        if (a.imageUrl) {
-          initialUploadedAmenities[a._id] = {
-            url: a.imageUrl,
-            uploaded: true,
-            fileName: a.imageUrl.split('/').pop(),
-          };
-        }
-      });
+      // Use processEntityData for consistent display data
+      const { displayData: processedAmenities, existingUploads: initialUploadedAmenities } =
+        processEntityData(entity.amenities, masterDataAmenities.masterData || [], 'amenity');
+      setDisplayAmenities(processedAmenities);
       setUploadedAmenities(initialUploadedAmenities);
 
-      const initialUploadedSpaceTypes = {};
-      entity.spacetypes.forEach((s) => {
-        if (s.imageUrl) {
-          initialUploadedSpaceTypes[s._id] = {
-            url: s.imageUrl,
-            uploaded: true,
-            fileName: s.imageUrl.split('/').pop(),
-          };
-        }
-      });
+      const { displayData: processedSpaceTypes, existingUploads: initialUploadedSpaceTypes } =
+        processEntityData(entity.spacetypes, masterDataSpaceTypes.masterData || [], 'spacetype');
+      setDisplaySpaceTypes(processedSpaceTypes);
       setUploadedSpaceTypes(initialUploadedSpaceTypes);
     }
   }, [entityData, masterDataAmenities, masterDataSpaceTypes]);
@@ -557,33 +521,44 @@ const AdminEntityDetail = () => {
     const verifications = [];
 
     displayAmenities.forEach((amenity) => {
-      const imageUrl = uploadedAmenities[amenity.id]?.url || amenity.imageUrl;
-      if (imageUrl) {
+      const isPendingOrRejected = amenity.status !== 'Approved';
+      const hasNewUpload = !!uploadedAmenities[amenity.id]?.url;
+      const imageUrlToSend = uploadedAmenities[amenity.id]?.url || amenity.imageUrl;
+
+      if (isPendingOrRejected && hasNewUpload && imageUrlToSend) {
         verifications.push({
           type: 'amenity',
           id: amenity.id,
-          imageUrl: imageUrl,
+          imageUrl: imageUrlToSend,
         });
       }
     });
 
     displaySpaceTypes.forEach((spaceType) => {
-      const imageUrl = uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl;
-      if (imageUrl) {
+      const isPendingOrRejected = spaceType.status !== 'Approved';
+      const hasNewUpload = !!uploadedSpaceTypes[spaceType.id]?.url;
+      const imageUrlToSend = uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl;
+
+      if (isPendingOrRejected && hasNewUpload && imageUrlToSend) {
         verifications.push({
           type: 'spaceType',
           id: spaceType.id,
-          imageUrl: imageUrl,
+          imageUrl: imageUrlToSend,
         });
       }
     });
 
     if (gstNumber && uploadedGstUrl) {
-      verifications.push({
-        type: 'gst',
-        gstNumber: gstNumber,
-        imageUrl: uploadedGstUrl,
-      });
+      const isGstPendingOrRejected = entityData?.data?.gst?.status?.toLowerCase() !== 'approved';
+      const hasNewGstUpload = uploadedGST;
+
+      if (isGstPendingOrRejected && hasNewGstUpload) {
+        verifications.push({
+          type: 'gst',
+          gstNumber: gstNumber,
+          imageUrl: uploadedGstUrl,
+        });
+      }
     }
 
     return {
@@ -597,20 +572,23 @@ const AdminEntityDetail = () => {
     const requestBody = createRequestBody();
 
     const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
-    if (!gstVerification || !gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
-      toastService.error('Please enter GST number.');
-      return;
-    }
 
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    if (!gstRegex.test(gstVerification.gstNumber)) {
-      toastService.error('Invalid GST number format.');
-      return;
-    }
+    if (gstVerification) {
+      if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
+        toastService.error('Please enter GST number.');
+        return;
+      }
 
-    if (!gstVerification.imageUrl) {
-      toastService.error('Please upload GST certificate.');
-      return;
+      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+      if (!gstRegex.test(gstVerification.gstNumber)) {
+        toastService.error('Invalid GST number format.');
+        return;
+      }
+
+      if (!gstVerification.imageUrl) {
+        toastService.error('Please upload GST certificate.');
+        return;
+      }
     }
 
     const missingAmenityImage = requestBody.verifications.find(
@@ -646,18 +624,18 @@ const AdminEntityDetail = () => {
           processedResponse.verifiedAmenities.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationResults,
+            description: item.verificationDetails, // Corrected from verificationResults
           });
         } else if (item.type === 'spaceType') {
           processedResponse.verifiedSpaceType.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationResults,
+            description: item.verificationDetails, // Corrected from verificationResults
           });
         } else if (item.type === 'gst') {
           processedResponse.gst_verification = {
             status: item.status.toUpperCase(),
-            statusReason: item.verificationResults,
+            statusReason: item.verificationDetails, // Corrected from verificationResults
           };
         }
       });
@@ -922,127 +900,130 @@ const AdminEntityDetail = () => {
 
           {/* Audit Verification Section Card */}
           <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Audit Verification
-            </h2>
-            <div className="space-y-6">
-              {/* Amenities */}
-              <SectionHeader
-                title="Amenities"
-                isOpen={isAmenitiesOpen}
-                onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
-                infoText="Upload valid images to get each of your selected amenities verified"
-              />
-              {isAmenitiesOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                  {displayAmenities.map((amenity) => {
-                    const rejectionReason =
-                      amenity.status === 'Rejected' ? amenity.verificationResult : null;
-                    const approvalMessage =
-                      amenity.status === 'Approved' ? amenity.verificationResult : null;
-                    const uploaded = uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
-                    const fileName = uploadedAmenities[amenity.id]?.fileName;
+            <SectionHeader
+              title="Audit Verification"
+              isOpen={isAuditVerificationOpen}
+              onToggle={() => setIsAuditVerificationOpen(!isAuditVerificationOpen)}
+              infoText="Manage verification status of amenities, space types, and GST"
+            />
+            {isAuditVerificationOpen && (
+              <div className="space-y-6 mt-6">
+                {/* Amenities */}
+                <SectionHeader
+                  title="Amenities"
+                  isOpen={isAmenitiesOpen}
+                  onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
+                  infoText="Upload valid images to get each of your selected amenities verified"
+                />
+                {isAmenitiesOpen && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    {displayAmenities.map((amenity) => {
+                      const rejectionReason =
+                        amenity.status === 'Rejected' ? amenity.verificationResult : null;
+                      const approvalMessage =
+                        amenity.status === 'Approved' ? amenity.verificationResult : null;
+                      const uploaded = uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
+                      const fileName = uploadedAmenities[amenity.id]?.fileName;
 
-                    return (
-                      <AdminAmenityCard
-                        key={amenity.id}
-                        title={amenity.title}
-                        description={amenity.description} // Pass description
-                        uploaded={uploaded}
-                        icon={amenity.icon}
-                        imageUrl={amenity.imageUrl}
-                        fileName={fileName}
-                        rejectionReason={rejectionReason}
-                        approvalMessage={approvalMessage}
-                        auditStatus={amenity.status} // Pass the actual audit status
-                        amenityId={amenity.id}
-                        onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
-                      />
-                    );
-                  })}
-                </div>
-              )}
+                      return (
+                        <AdminAmenityCard
+                          key={amenity.id}
+                          title={amenity.title}
+                          description={amenity.description} // Pass description
+                          uploaded={uploaded}
+                          icon={amenity.icon}
+                          imageUrl={amenity.imageUrl}
+                          fileName={fileName}
+                          rejectionReason={rejectionReason}
+                          approvalMessage={approvalMessage}
+                          auditStatus={amenity.status} // Pass the actual audit status
+                          amenityId={amenity.id}
+                          onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
+                        />
+                      );
+                    })}
+                  </div>
+                )}
 
-              {/* Space Types */}
-              <SectionHeader
-                title="Space Types"
-                isOpen={isSpaceTypeOpen}
-                onToggle={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
-                infoText="Upload valid images to get each of your selected space types verified"
-              />
-              {isSpaceTypeOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                  {displaySpaceTypes.map((spaceType) => {
-                    const rejectionReason =
-                      spaceType.status === 'Rejected' ? spaceType.verificationResult : null;
-                    const approvalMessage =
-                      spaceType.status === 'Approved' ? spaceType.verificationResult : null;
-                    const uploaded =
-                      uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
-                    const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
+                {/* Space Types */}
+                <SectionHeader
+                  title="Space Types"
+                  isOpen={isSpaceTypeOpen}
+                  onToggle={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
+                  infoText="Upload valid images to get each of your selected space types verified"
+                />
+                {isSpaceTypeOpen && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    {displaySpaceTypes.map((spaceType) => {
+                      const rejectionReason =
+                        spaceType.status === 'Rejected' ? spaceType.verificationResult : null;
+                      const approvalMessage =
+                        spaceType.status === 'Approved' ? spaceType.verificationResult : null;
+                      const uploaded =
+                        uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
+                      const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
 
-                    return (
-                      <AdminSpaceTypeCard
-                        key={`spacetype-${spaceType.id}`}
-                        title={spaceType.title}
-                        description={spaceType.description} // Pass description
-                        uploaded={uploaded}
-                        fileName={fileName}
-                        rejectionReason={rejectionReason}
-                        approvalMessage={approvalMessage}
-                        icon={spaceType.icon}
-                        imageUrl={spaceType.imageUrl}
-                        auditStatus={spaceType.status} // Pass the actual audit status
-                        spaceTypeId={spaceType.id}
-                        onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
-                      />
-                    );
-                  })}
+                      return (
+                        <AdminSpaceTypeCard
+                          key={`spacetype-${spaceType.id}`}
+                          title={spaceType.title}
+                          description={spaceType.description} // Pass description
+                          uploaded={uploaded}
+                          fileName={fileName}
+                          rejectionReason={rejectionReason}
+                          approvalMessage={approvalMessage}
+                          icon={spaceType.icon}
+                          imageUrl={spaceType.imageUrl}
+                          auditStatus={spaceType.status} // Pass the actual audit status
+                          spaceTypeId={spaceType.id}
+                          onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+                {/* GST Section */}
+                <SectionHeader
+                  title="GST Certificate"
+                  isOpen={isGSTOpen}
+                  onToggle={() => setIsGSTOpen(!isGSTOpen)}
+                  infoText="Upload your GST certificate for verification"
+                />
+                {isGSTOpen && (
+                  <div className="mb-8">
+                    <GSTCard
+                      handleGstUpload={handleGSTUpload}
+                      gstUploaded={uploadedGST}
+                      gstFileName={gstFileName}
+                      isUploading={isUploading}
+                      rejectionReason={entityData?.data?.gst?.status?.toLowerCase() === 'rejected'
+                          ? entityData?.data?.gst?.verificationResult
+                          : null
+                      }
+                      approvalMessage={entityData?.data?.gst?.status?.toLowerCase() === 'approved'
+                          ? 'Successfully approved'
+                          : null
+                      }
+                      setGstNumber={setGstNumber}
+                      gstNumber={gstNumber}
+                      onManualVerify={handleManualVerifyGst} // Pass manual verification handler
+                      auditStatus={entityData?.data?.gst?.status} // Pass GST audit status
+                      entityId={entityId} // Pass entityId
+                    />
+                  </div>
+                )}
+                <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
+                  <Button
+                    onClick={handleSubmitAudit}
+                    variant="contained"
+                    sx={{ bgcolor: '#4F46E5', '&:hover': { bgcolor: '#4338CA' } }}
+                    disabled={isUploading}
+                  >
+                    {isUploading ? 'Uploading...' : 'Submit for Verification'}
+                  </Button>
                 </div>
-              )}
-              {/* GST Section */}
-              <SectionHeader
-                title="GST Certificate"
-                isOpen={isGSTOpen}
-                onToggle={() => setIsGSTOpen(!isGSTOpen)}
-                infoText="Upload your GST certificate for verification"
-              />
-              {isGSTOpen && (
-                <div className="mb-8">
-                  <GSTCard
-                    handleGstUpload={handleGSTUpload}
-                    gstUploaded={uploadedGST}
-                    gstFileName={gstFileName}
-                    isUploading={isUploading}
-                    rejectionReason={
-                      verificationResponse?.gst_verification?.status === 'REJECTED'
-                        ? verificationResponse?.gst_verification?.statusReason
-                        : null
-                    }
-                    approvalMessage={
-                      verificationResponse?.gst_verification?.status === 'APPROVED'
-                        ? 'Successfully approved'
-                        : null
-                    }
-                    setGstNumber={setGstNumber}
-                    gstNumber={gstNumber}
-                    onManualVerify={handleManualVerifyGst} // Pass manual verification handler
-                    auditStatus={entityData?.data?.gst_verification_status} // Pass GST audit status
-                    entityId={entityId} // Pass entityId
-                  />
-                </div>
-              )}
-              <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
-                <Button
-                  onClick={handleSubmitAudit}
-                  variant="contained"
-                  sx={{ bgcolor: '#4F46E5', '&:hover': { bgcolor: '#4338CA' } }}
-                  disabled={isUploading}
-                >
-                  {isUploading ? 'Uploading...' : 'Submit for Verification'}
-                </Button>
               </div>
-            </div>
+            )}
           </div>
 
           <Button

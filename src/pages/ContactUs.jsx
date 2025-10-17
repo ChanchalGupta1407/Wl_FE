@@ -1,10 +1,57 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { FaMapPin, FaPhone } from 'react-icons/fa6';
 import { FiMail } from 'react-icons/fi';
+import { useSendEnquiryMutation } from '../store/services/enquiryApi';
+import toastService from '../utils/toastService';
 
 const ContactUs = () => {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    message: '',
+  });
+
+  const [sendEnquiry, { isLoading, isError, error, isSuccess }] = useSendEnquiryMutation();
+
+  const handleChange = (e) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [id]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await sendEnquiry({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phoneNumber: formData.phone,
+        message: formData.message,
+      }).unwrap();
+
+      toastService.success('Your enquiry has been sent successfully.');
+
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        message: '',
+      });
+    } catch (err) {
+      const msg =
+        err?.data?.message || err?.error || 'Failed to send enquiry. Please try again later.';
+      toastService.error(msg);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-30">
       <Navbar />
@@ -20,15 +67,11 @@ const ContactUs = () => {
       </div>
       <section className="py-10 px-4">
         <div className="container mx-auto max-w-6xl">
-          {/* <h1 className="text-4xl md:text-5xl font-bold text-teal-600 text-center mb-16">
-            CONTACT US
-          </h1> */}
-
           <div className="grid md:grid-cols-2 gap-6">
             <div className="bg-white rounded-xl shadow-lg p-6 border border-emerald-100">
               <h2 className="text-2xl font-bold mb-6">Send us a Message</h2>
 
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label
@@ -40,6 +83,8 @@ const ContactUs = () => {
                     <input
                       type="text"
                       id="firstName"
+                      value={formData.firstName}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
                     />
                   </div>
@@ -53,6 +98,8 @@ const ContactUs = () => {
                     <input
                       type="text"
                       id="lastName"
+                      value={formData.lastName}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
                     />
                   </div>
@@ -65,6 +112,8 @@ const ContactUs = () => {
                   <input
                     type="email"
                     id="email"
+                    value={formData.email}
+                    onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
                   />
                 </div>
@@ -76,6 +125,8 @@ const ContactUs = () => {
                   <input
                     type="tel"
                     id="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
                   />
                 </div>
@@ -87,13 +138,26 @@ const ContactUs = () => {
                   <textarea
                     id="message"
                     rows={4}
+                    value={formData.message}
+                    onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
                   ></textarea>
                 </div>
 
-                <div className="py-2 rounded-md text-white inline-flex items-center justify-center whitespace-nowrap w-full bg-teal-600 hover:bg-teal-700">
-                  Send Message
-                </div>
+                <button
+                  type="submit"
+                  className="py-2 rounded-md text-white inline-flex items-center justify-center whitespace-nowrap w-full bg-teal-600 hover:bg-teal-700"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Sending...' : 'Send Message'}
+                </button>
+
+                {isError && (
+                  <p className="text-red-500 text-sm">
+                    {error?.data?.message || 'Failed to send message'}
+                  </p>
+                )}
+                {isSuccess && <p className="text-green-500 text-sm">Message sent successfully!</p>}
               </form>
             </div>
 
@@ -102,7 +166,6 @@ const ContactUs = () => {
                 <h2 className="text-2xl font-bold text-gray-800 mb-6">Contact Information</h2>
 
                 <div className="space-y-6">
-                  {/* Address */}
                   <div className="flex items-start gap-4">
                     <div className="bg-emerald-100 p-3 rounded-lg">
                       <FaMapPin className="text-emerald-600" size={24} />
@@ -119,7 +182,6 @@ const ContactUs = () => {
                     </div>
                   </div>
 
-                  {/* Phone */}
                   <div className="flex items-start gap-4">
                     <div className="bg-emerald-100 p-3 rounded-lg">
                       <FaPhone className="text-emerald-600" size={24} />
@@ -130,7 +192,6 @@ const ContactUs = () => {
                     </div>
                   </div>
 
-                  {/* Email */}
                   <div className="flex items-start gap-4">
                     <div className="bg-emerald-100 p-3 rounded-lg">
                       <FiMail className="text-emerald-600" size={24} />
@@ -149,7 +210,7 @@ const ContactUs = () => {
                   width="100%"
                   height="100%"
                   loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
+                  referrerPolicy="no-referrer-when-downgrade"
                 ></iframe>
               </div>
             </div>

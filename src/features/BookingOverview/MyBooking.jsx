@@ -149,7 +149,7 @@ const MyBooking = () => {
               <p className="text-gray-500 mb-4">
                 You currently have no {tab === 'active' ? 'active' : 'past'} bookings.
               </p>
-              <Button onClick={() => navigate('/booking/workspace')} variant="default">
+              <Button onClick={() => navigate('/workspace')} variant="default">
                 Create a Booking
               </Button>
             </div>

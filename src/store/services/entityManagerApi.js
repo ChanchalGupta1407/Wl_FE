@@ -10,7 +10,7 @@ export const entityManagerApi = api.injectEndpoints({
         formData.append('file', file);
         formData.append('amenityId', amenityId);
         return {
-          url: '/api/upload-document',
+          url: '/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -34,9 +34,8 @@ export const entityManagerApi = api.injectEndpoints({
       query: ({ file, spaceTypeId }) => {
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('spaceTypeId', spaceTypeId);
         return {
-          url: '/api/upload-document',
+          url: '/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -64,7 +63,7 @@ export const entityManagerApi = api.injectEndpoints({
         formData.append('id', entityId);
         formData.append('type', 'gst_certificate');
         return {
-          url: '/api/upload-document',
+          url: '/upload-document',
           method: 'POST',
           body: formData,
         };
@@ -331,18 +330,28 @@ export const entityManagerApi = api.injectEndpoints({
       }),
     }),
     uploadDocument: builder.mutation({
-      query: ({ file, id, type, documentType }) => {
+      query: ({ file }) => {
         const formData = new FormData();
         formData.append('file', file);
-        if (id) formData.append('id', id);
-        if (type) formData.append('type', type);
-        if (documentType) formData.append('documentType', documentType);
 
         return {
-          url: '/api/upload-document',
+          url: '/upload-document',
           method: 'POST',
           body: formData,
         };
+      },
+      transformResponse: (response) => {
+        if (response.success) {
+          return {
+            ...response.data,
+            fileUrl: response.data?.fileUrl,
+            imageUrl: response.data?.imageUrl || response.data?.fileUrl,
+          };
+        }
+        throw new Error(response.message || 'Failed to upload document');
+      },
+      transformErrorResponse: (response) => {
+        return handleApiError(response, 'Failed to upload document');
       },
       invalidatesTags: ['UploadDoc'], // Generic tag for any document upload
     }),

@@ -125,6 +125,7 @@ const Profile = () => {
           ...prev,
           images: updatedImages,
         }));
+        refetch();
 
         setFileName('');
         toastService.dismiss(toastId);

@@ -92,28 +92,11 @@ const GSTCard = ({
               </div>
             ) : (
               <>
-                {isVerified && (
+                {auditStatus === 'approved' && (
                   <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
                     <FontAwesomeIcon icon={faCheckCircle} />
                     {approvalMessage || 'Verified'}
                   </div>
-                )}
-
-                {rejectionReason && (
-                  <div className="text-sm text-red-600 font-semibold flex items-center justify-center gap-1">
-                    <FontAwesomeIcon icon={faTimesCircle} />
-                    {rejectionReason}
-                  </div>
-                )}
-
-                {gstUploaded && !isVerified && !rejectionReason && (
-                  <div className="text-sm text-yellow-600 font-semibold">
-                    {gstFileName} - Pending verification
-                  </div>
-                )}
-
-                {!gstUploaded && !isVerified && !rejectionReason && (
-                  <div className="text-sm text-gray-500">No file uploaded</div>
                 )}
               </>
             )}
@@ -127,7 +110,7 @@ const GSTCard = ({
               color="success"
               size="small"
               onClick={() => onManualVerify('Approved')}
-              disabled={auditStatus.toLowerCase() !== 'pending'}
+              disabled={auditStatus.toLowerCase() === 'approved'}
             >
               Approve
             </Button>
@@ -136,7 +119,7 @@ const GSTCard = ({
               color="error"
               size="small"
               onClick={() => onManualVerify('Rejected')}
-              disabled={auditStatus.toLowerCase() !== 'pending'}
+              disabled={auditStatus.toLowerCase() === 'rejected'}
             >
               Reject
             </Button>

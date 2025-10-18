@@ -18,6 +18,7 @@ import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
 
 const Audit = () => {
   // Collapse/Expand states
@@ -29,10 +30,14 @@ const Audit = () => {
   // Uploaded states
   const [uploadedAmenities, setUploadedAmenities] = useState({});
   const [uploadedSpaceTypes, setUploadedSpaceTypes] = useState({});
-  const [uploadedGST, setUploadedGST] = useState(false);
+  const [isNewGstUploadPending, setIsNewGstUploadPending] = useState(false);
   const [gstFileName, setGstFileName] = useState('');
   const [uploadedGstUrl, setUploadedGstUrl] = useState('');
   const [verificationResponse, setVerificationResponse] = useState(null);
+  const [pendingAmenityUploads, setPendingAmenityUploads] = useState({}); // New state for pending amenity uploads
+  const [pendingSpaceTypeUploads, setPendingSpaceTypeUploads] = useState({}); // New state for pending space type uploads
+  const [isGstVerified, setIsGstVerified] = useState(false); // New state for GST verification status
+  const [gstAuditStatus, setGstAuditStatus] = useState('pending'); // Make gstAuditStatus a state variable
 
   // Data states
   const [displayAmenities, setDisplayAmenities] = useState([]);
@@ -58,34 +63,50 @@ const Audit = () => {
   useEffect(() => {
     if (fetchedResData?.data) {
       // GST Data
-      if (fetchedResData.data.gst_number) {
-        setGstNumber(fetchedResData.data.gst_number);
+      if (fetchedResData.data.gst?.gstNumber) {
+        setGstNumber(fetchedResData.data.gst.gstNumber);
       }
-      if (fetchedResData.data.gst_certificate_url) {
-        setUploadedGstUrl(fetchedResData.data.gst_certificate_url);
-        setUploadedGST(true);
-        if (fetchedResData.data.gst_certificate_filename) {
-          setGstFileName(fetchedResData.data.gst_certificate_filename);
-        } else {
-          const urlParts = fetchedResData.data.gst_certificate_url.split('/');
+      // Only set uploadedGstUrl from fetchedData if it hasn't been set by a local upload
+      if (!uploadedGstUrl && fetchedResData.data.gst?.fileUrl) {
+        setUploadedGstUrl(fetchedResData.data.gst.fileUrl);
+        // Do not set isNewGstUploadPending here, as it's for existing files
+        // setUploadedGST(true); // Removed
+        // Extract filename from fileUrl if gst_certificate_filename is not available
+        if (fetchedResData.data.gst?.fileUrl) {
+          const urlParts = fetchedResData.data.gst.fileUrl.split('/');
           const filename = urlParts[urlParts.length - 1] || 'gst_certificate.pdf';
           setGstFileName(filename);
         }
       }
+      setIsGstVerified(fetchedResData.data.gst?.status === 'Approved');
+      setGstAuditStatus(fetchedResData.data.gst?.status?.toLowerCase() || 'pending');
+
 
       // Amenities Data
-      const { displayData: amenityDisplayData, existingUploads: amenityExistingUploads } =
-        processEntityData(fetchedResData.data.amenities, masterDataAmenities.masterData, 'amenity');
-      setDisplayAmenities(amenityDisplayData);
-      setUploadedAmenities(amenityExistingUploads);
+      console.log('Raw Amenities Data:', fetchedResData.data.amenities);
+      const { displayData: amenityDisplayData } =
+        processEntityData(fetchedResData.data.amenities, masterDataAmenities.masterData || [], 'amenity');
+
+      // Merge fetched data with locally uploaded amenities
+      const mergedAmenities = amenityDisplayData.map((amenity) => ({
+        ...amenity,
+        imageUrl: pendingAmenityUploads[amenity.id]?.url || amenity.imageUrl,
+      }));
+      setDisplayAmenities(mergedAmenities);
 
       // Space Types Data
-      const { displayData: spaceTypeDisplayData, existingUploads: spaceTypeExistingUploads } =
-        processEntityData(fetchedResData.data.spacetypes, masterDataSpace.masterData, 'spacetype');
-      setDisplaySpaceTypes(spaceTypeDisplayData);
-      setUploadedSpaceTypes(spaceTypeExistingUploads);
+      console.log('Raw Space Types Data:', fetchedResData.data.spacetypes);
+      const { displayData: spaceTypeDisplayData } =
+        processEntityData(fetchedResData.data.spacetypes, masterDataSpace.masterData || [], 'spacetype');
+
+      // Merge fetched data with locally uploaded space types
+      const mergedSpaceTypes = spaceTypeDisplayData.map((spaceType) => ({
+        ...spaceType,
+        imageUrl: pendingSpaceTypeUploads[spaceType.id]?.url || spaceType.imageUrl,
+      }));
+      setDisplaySpaceTypes(mergedSpaceTypes);
     }
-  }, [fetchedResData, masterDataAmenities, masterDataSpace]);
+  }, [fetchedResData, masterDataAmenities, masterDataSpace, uploadedAmenities, uploadedSpaceTypes]);
 
   // Generic upload handler
   const handleDocumentUpload = async (file, entityId, entityType, documentType = null) => {
@@ -98,7 +119,6 @@ const Audit = () => {
         entityType,
         documentType,
       }).unwrap();
-      refetch();
       return response;
     } catch (err) {
       console.error(`${entityType} upload failed:`, err);
@@ -118,26 +138,30 @@ const Audit = () => {
     setIsAmenityUploading((prev) => ({ ...prev, [amenityId]: true }));
     const toastId = toastService.loading('Uploading amenity image...');
 
+
+
     try {
       const response = await handleDocumentUpload(file, amenityId, 'amenity');
+
+      setPendingAmenityUploads((prev) => ({
+        ...prev,
+        [amenityId]: {
+          url: response.imageUrl || response.fileUrl,
+          uploaded: true,
+          fileName: file.name,
+        },
+      }));
 
       setUploadedAmenities((prev) => {
         const newState = {
           ...prev,
           [amenityId]: {
-            url: response.imageUrl || response.fileUrl,
             uploaded: true,
             fileName: file.name,
           },
         };
         return newState;
       });
-
-      setDisplayAmenities((prev) =>
-        prev.map((a) =>
-          a.id === amenityId ? { ...a, imageUrl: response.imageUrl || response.fileUrl } : a,
-        ),
-      );
 
       toastService.update(toastId, {
         render: 'Amenity image uploaded successfully!',
@@ -170,26 +194,30 @@ const Audit = () => {
     setIsSpaceTypeUploading((prev) => ({ ...prev, [spaceTypeId]: true }));
     const toastId = toastService.loading('Uploading space type image...');
 
+
+
     try {
       const response = await handleDocumentUpload(file, spaceTypeId, 'spaceType');
+
+      setPendingSpaceTypeUploads((prev) => ({
+        ...prev,
+        [spaceTypeId]: {
+          url: response.imageUrl || response.fileUrl,
+          uploaded: true,
+          fileName: file.name,
+        },
+      }));
 
       setUploadedSpaceTypes((prev) => {
         const newState = {
           ...prev,
           [spaceTypeId]: {
-            url: response.imageUrl || response.fileUrl,
             uploaded: true,
             fileName: file.name,
           },
         };
         return newState;
       });
-
-      setDisplaySpaceTypes((prev) =>
-        prev.map((s) =>
-          s.id === spaceTypeId ? { ...s, imageUrl: response.imageUrl || response.fileUrl } : s,
-        ),
-      );
 
       toastService.update(toastId, {
         render: 'Space type image uploaded successfully!',
@@ -230,9 +258,11 @@ const Audit = () => {
     setIsGstUploading(true);
     const toastId = toastService.loading('Uploading GST certificate...');
 
+
+
     try {
       const response = await handleDocumentUpload(file, entity_id, 'gst', 'gst_certificate');
-      setUploadedGST(true);
+      setIsNewGstUploadPending(true);
       setGstFileName(response.fileName || file.name);
       setUploadedGstUrl(response.fileUrl);
       toastService.update(toastId, {
@@ -259,33 +289,44 @@ const Audit = () => {
     const verifications = [];
 
     displayAmenities.forEach((amenity) => {
-      const imageUrl = uploadedAmenities[amenity.id]?.url || amenity.imageUrl;
-      if (imageUrl) {
+      const isPendingOrRejected = amenity.status !== 'Approved';
+      const hasNewUpload = !!pendingAmenityUploads[amenity.id]?.url;
+      const imageUrlToSend = pendingAmenityUploads[amenity.id]?.url || amenity.imageUrl;
+
+      if (isPendingOrRejected && hasNewUpload && imageUrlToSend) {
         verifications.push({
           type: 'amenity',
           id: amenity.id,
-          imageUrl: imageUrl,
+          imageUrl: imageUrlToSend,
         });
       }
     });
 
     displaySpaceTypes.forEach((spaceType) => {
-      const imageUrl = uploadedSpaceTypes[spaceType.id]?.url || spaceType.imageUrl;
-      if (imageUrl) {
+      const isPendingOrRejected = spaceType.status !== 'Approved';
+      const hasNewUpload = !!pendingSpaceTypeUploads[spaceType.id]?.url;
+      const imageUrlToSend = pendingSpaceTypeUploads[spaceType.id]?.url || spaceType.imageUrl;
+
+      if (isPendingOrRejected && hasNewUpload && imageUrlToSend) {
         verifications.push({
           type: 'spaceType',
           id: spaceType.id,
-          imageUrl: imageUrl,
+          imageUrl: imageUrlToSend,
         });
       }
     });
 
     if (gstNumber && uploadedGstUrl) {
-      verifications.push({
-        type: 'gst',
-        gstNumber: gstNumber,
-        imageUrl: uploadedGstUrl,
-      });
+      const isGstPendingOrRejected = gstAuditStatus !== 'approved';
+      const hasNewGstUpload = isNewGstUploadPending;
+
+      if (isGstPendingOrRejected && hasNewGstUpload) {
+        verifications.push({
+          type: 'gst',
+          gstNumber: gstNumber,
+          imageUrl: uploadedGstUrl,
+        });
+      }
     }
 
     return {
@@ -296,23 +337,27 @@ const Audit = () => {
 
   // Submit for verification
   const handleSubmit = async () => {
+
     const requestBody = createRequestBody();
 
     const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
-    if (!gstVerification || !gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
-      toastService.error('Please enter GST number.');
-      return;
-    }
 
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    if (!gstRegex.test(gstVerification.gstNumber)) {
-      toastService.error('Invalid GST number format.');
-      return;
-    }
+    if (gstVerification) {
+      if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
+        toastService.error('Please enter GST number.');
+        return;
+      }
 
-    if (!gstVerification.imageUrl) {
-      toastService.error('Please upload GST certificate.');
-      return;
+      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+      if (!gstRegex.test(gstVerification.gstNumber)) {
+        toastService.error('Invalid GST number format.');
+        return;
+      }
+
+      if (!gstVerification.imageUrl) {
+        toastService.error('Please upload GST certificate.');
+        return;
+      }
     }
 
     const missingAmenityImage = requestBody.verifications.find(
@@ -348,24 +393,48 @@ const Audit = () => {
           processedResponse.verifiedAmenities.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationResults,
+            description: item.verificationDetails, // Corrected from verificationResults
+            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
           });
+          setDisplayAmenities((prev) =>
+            prev.map((amenity) =>
+              amenity.id === item.id
+                ? { ...amenity, imageUrl: item.imageUrl, bedrockResponse: item.verificationDetails, status: item.status }
+                : amenity,
+            ),
+          );
         } else if (item.type === 'spaceType') {
           processedResponse.verifiedSpaceType.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationResults,
+            description: item.verificationDetails, // Corrected from verificationResults
+            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
           });
+          setDisplaySpaceTypes((prev) =>
+            prev.map((spaceType) =>
+              spaceType.id === item.id
+                ? { ...spaceType, imageUrl: item.imageUrl, bedrockResponse: item.verificationDetails, status: item.status }
+                : spaceType,
+            ),
+          );
         } else if (item.type === 'gst') {
           processedResponse.gst_verification = {
             status: item.status.toUpperCase(),
-            statusReason: item.verificationResults,
+            statusReason: item.verificationDetails, // Corrected from verificationResults
+            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
           };
+          setUploadedGstUrl(item.imageUrl); // Update GST URL with verified one
+          setGstNumber(item.gstNumber); // Update GST Number with verified one
+          setIsNewGstUploadPending(false); // Reset isNewGstUploadPending to false after successful verification
         }
       });
 
+      setPendingAmenityUploads({}); // Clear pending amenity uploads
+      setPendingSpaceTypeUploads({}); // Clear pending space type uploads
       setVerificationResponse(processedResponse);
+      setGstAuditStatus(processedResponse.gst_verification?.status?.toLowerCase() || 'pending'); // Update gstAuditStatus
       toastService.success('Verification request submitted successfully!');
+      refetch(); // Add this line to refetch entity details
     } catch (error) {
       console.error('Verification error:', error);
       toastService.error('Failed to submit verification request. Please try again.');
@@ -390,32 +459,41 @@ const Audit = () => {
         />
         {isAmenitiesOpen && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {displayAmenities.map((amenity) => {
-              const verificationResult = verificationResponse?.verifiedAmenities?.find(
-                (a) => a.id === amenity.id,
-              );
-              const rejectionReason =
-                verificationResult?.status === 'REJECTED' ? verificationResult?.description : null;
-              const approvalMessage =
-                verificationResult?.status === 'APPROVED' ? 'Successfully approved' : null;
-              const uploaded = uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
-              const fileName = uploadedAmenities[amenity.id]?.fileName;
+            {displayAmenities.length > 0 ? (
+              displayAmenities.map((amenity) => {
+                const rejectionReason =
+                  amenity.status === 'Rejected' ? amenity.verificationResult : null;
+                const approvalMessage =
+                  amenity.status === 'Approved' ? 'Successfully approved' : null;
+                const uploaded = pendingAmenityUploads[amenity.id]?.uploaded || !!amenity.imageUrl;
+                const fileName = pendingAmenityUploads[amenity.id]?.fileName;
+                const currentImageUrl =
+                  amenity.status === 'Approved' && amenity.imageUrl
+                    ? amenity.imageUrl
+                    : pendingAmenityUploads[amenity.id]?.url || amenity.imageUrl;
 
-              return (
-                <AmenityCard
-                  key={amenity.id}
-                  title={amenity.title}
-                  uploaded={uploaded}
-                  icon={amenity.icon}
-                  imageUrl={amenity.imageUrl}
-                  fileName={fileName}
-                  rejectionReason={rejectionReason}
-                  approvalMessage={approvalMessage}
-                  onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
-                  isUploading={isAmenityUploading[amenity.id]}
-                />
-              );
-            })}
+
+
+                return (
+                  <AmenityCard
+                    key={amenity.id}
+                    title={amenity.title}
+                    uploaded={uploaded}
+                    icon={amenity.icon}
+                    imageUrl={currentImageUrl}
+                    fileName={fileName}
+                    rejectionReason={rejectionReason}
+                    approvalMessage={approvalMessage}
+                    onUpload={(e) => handleAmenitiesUpload(e, amenity.id)}
+                    isUploading={isAmenityUploading[amenity.id]}
+                    auditStatus={amenity.status}
+                    bedrockResponse={amenity.verificationResult} // Pass bedrockResponse
+                  />
+                );
+              })
+            ) : (
+              <p className="text-gray-600">No pending amenities to display.</p>
+            )}
           </div>
         )}
 
@@ -428,32 +506,41 @@ const Audit = () => {
         />
         {isSpaceTypeOpen && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {displaySpaceTypes.map((spaceType) => {
-              const verificationResult = verificationResponse?.verifiedSpaceType?.find(
-                (s) => s.id === spaceType.id,
-              );
-              const rejectionReason =
-                verificationResult?.status === 'REJECTED' ? verificationResult?.description : null;
-              const approvalMessage =
-                verificationResult?.status === 'APPROVED' ? 'Successfully approved' : null;
-              const uploaded = uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
-              const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
+            {displaySpaceTypes.length > 0 ? (
+              displaySpaceTypes.map((spaceType) => {
+                const rejectionReason =
+                  spaceType.status === 'Rejected' ? spaceType.verificationResult : null;
+                const approvalMessage =
+                  spaceType.status === 'Approved' ? 'Successfully approved' : null;
+                const uploaded = pendingSpaceTypeUploads[spaceType.id]?.uploaded || !!spaceType.imageUrl;
+                const fileName = pendingSpaceTypeUploads[spaceType.id]?.fileName;
+                const currentImageUrl =
+                  spaceType.status === 'Approved' && spaceType.imageUrl
+                    ? spaceType.imageUrl
+                    : pendingSpaceTypeUploads[spaceType.id]?.url || spaceType.imageUrl;
 
-              return (
-                <SpaceTypeCard
-                  key={`spacetype-${spaceType.id}`}
-                  title={spaceType.title}
-                  uploaded={uploaded}
-                  fileName={fileName}
-                  onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
-                  rejectionReason={rejectionReason}
-                  approvalMessage={approvalMessage}
-                  icon={spaceType.icon}
-                  imageUrl={spaceType.imageUrl}
-                  isUploading={isSpaceTypeUploading[spaceType.id]}
-                />
-              );
-            })}
+
+
+                return (
+                  <SpaceTypeCard
+                    key={`spacetype-${spaceType.id}`}
+                    title={spaceType.title}
+                    uploaded={uploaded}
+                    fileName={fileName}
+                    onUpload={(e) => handleSpaceTypesUpload(e, spaceType.id)}
+                    rejectionReason={rejectionReason}
+                    approvalMessage={approvalMessage}
+                    icon={spaceType.icon}
+                    imageUrl={currentImageUrl}
+                    isUploading={isSpaceTypeUploading[spaceType.id]}
+                    auditStatus={spaceType.status}
+                    bedrockResponse={spaceType.verificationResult} // Pass bedrockResponse
+                  />
+                );
+              })
+            ) : (
+              <p className="text-gray-600">No pending space types to display.</p>
+            )}
           </div>
         )}
         {/* GST Section */}
@@ -463,28 +550,47 @@ const Audit = () => {
           onToggle={() => setIsGSTOpen(!isGSTOpen)}
           infoText="Upload your GST certificate for verification"
         />
-        {isGSTOpen && (
-          <div className="mb-8">
-            <GSTCard
-              handleGstUpload={handleGSTUpload}
-              gstUploaded={uploadedGST}
-              gstFileName={gstFileName}
-              isUploading={isGstUploading}
-              rejectionReason={
-                verificationResponse?.gst_verification?.status === 'REJECTED'
-                  ? verificationResponse?.gst_verification?.statusReason
-                  : null
-              }
-              approvalMessage={
-                verificationResponse?.gst_verification?.status === 'APPROVED'
-                  ? 'Successfully approved'
-                  : null
-              }
-              setGstNumber={setGstNumber}
-              gstNumber={gstNumber}
-            />
-          </div>
-        )}
+                {isGSTOpen && (
+                  <div className="mb-8">
+                    {isGstVerified && !isNewGstUploadPending ? (
+                      <div className="p-6 border-2 border-gray-200 rounded-lg flex flex-col md:flex-row items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 text-xl" />
+                          <span className="text-lg font-semibold text-green-700">GST Verified</span>
+                        </div>
+                        <a
+                          href={fetchedResData.data.gst?.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline text-sm"
+                        >
+                          View Certificate
+                        </a>
+                      </div>
+                    ) : (
+                      <GSTCard
+                        handleGstUpload={handleGSTUpload}
+                        gstUploaded={isNewGstUploadPending}
+                        gstFileName={gstFileName}
+                        isUploading={isGstUploading}
+                        rejectionReason={
+                          verificationResponse?.gst_verification?.status === 'REJECTED'
+                            ? verificationResponse?.gst_verification?.statusReason
+                            : null
+                        }
+                        approvalMessage={
+                          verificationResponse?.gst_verification?.status === 'APPROVED'
+                            ? 'Successfully approved'
+                            : null
+                        }
+                        setGstNumber={setGstNumber}
+                        gstNumber={gstNumber}
+                        auditStatus={gstAuditStatus} // Pass the determined audit status
+                        isVerified={isGstVerified} // Pass isGstVerified to GSTCard
+                      />
+                    )}
+                  </div>
+                )}
         <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
           <Button
             onClick={handleSubmit}

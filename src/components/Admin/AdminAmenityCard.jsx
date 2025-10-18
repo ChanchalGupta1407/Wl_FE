@@ -5,18 +5,14 @@ import { Button } from '@mui/material';
 
 const AdminAmenityCard = ({
   title = '',
-  description = '', // New prop for feature detail
-  uploaded = false,
-  isUploading = false,
-  fileName = '',
-  onUpload = () => {},
+  description = '',
   icon = '',
   imageUrl = '',
   rejectionReason = '',
   approvalMessage = '',
   amenityId = '',
-  auditStatus = 'pending', // Status from entity.amenities
-  onManualVerify = () => {}, // New prop for manual verification
+  auditStatus = 'pending',
+  onManualVerify = () => {},
 }) => {
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
@@ -42,16 +38,18 @@ const AdminAmenityCard = ({
 
   return (
     <div className="flex flex-col items-center p-4 border border-gray-200 rounded-lg shadow-sm bg-gray-50 hover:shadow-md transition-shadow duration-200">
-      <div className="flex items-center mb-3">
-        {icon && <FontAwesomeIcon icon={icon} className="text-indigo-600 text-xl mr-2" />}
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-      </div>
-
-      {description && <p className="text-sm text-gray-600 text-center mb-2">{description}</p>}
-
-      {imageUrl ? (
-        <div className="relative w-full h-32 mb-3 rounded-md overflow-hidden">
+      <div className="relative w-full h-32 mb-3 rounded-md overflow-hidden">
+        {imageUrl ? (
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500">
+            No Image Uploaded
+          </div>
+        )}
+        <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
+          {icon && <FontAwesomeIcon icon={icon} className="h-6 w-6" />}
+        </div>
+        {imageUrl && (
           <a
             href={imageUrl}
             target="_blank"
@@ -60,12 +58,14 @@ const AdminAmenityCard = ({
           >
             &#x1F50D; {/* Magnifying Glass Icon */}
           </a>
-        </div>
-      ) : (
-        <div className="w-full h-32 mb-3 flex items-center justify-center bg-gray-200 text-gray-500 rounded-md">
-          No Image Uploaded
-        </div>
-      )}
+        )}
+      </div>
+
+      <div className="flex items-center mb-3">
+        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+      </div>
+
+      {description && <p className="text-sm text-gray-600 text-center mb-2">{description}</p>}
 
       <div className="flex items-center text-sm text-gray-700 mb-2">
         {getStatusIcon(auditStatus)}
@@ -85,7 +85,7 @@ const AdminAmenityCard = ({
           color="success"
           size="small"
           onClick={() => onManualVerify(amenityId, 'Approved')}
-          disabled={auditStatus.toLowerCase() !== 'pending'}
+          disabled={auditStatus.toLowerCase() === 'approved'}
         >
           Approve
         </Button>
@@ -94,7 +94,7 @@ const AdminAmenityCard = ({
           color="error"
           size="small"
           onClick={() => onManualVerify(amenityId, 'Rejected')}
-          disabled={auditStatus.toLowerCase() !== 'pending'}
+          disabled={auditStatus.toLowerCase() === 'rejected'}
         >
           Reject
         </Button>

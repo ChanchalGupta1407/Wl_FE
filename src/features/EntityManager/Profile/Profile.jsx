@@ -170,6 +170,16 @@ const Profile = () => {
       contactError: '',
     });
   };
+  const handlePricePerHourChange = (e) => {
+    const value = e.target.value;
+    // Only allow numbers and one decimal point
+    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+      setEntityData({
+        ...entityData,
+        pricePerHour: value,
+      });
+    }
+  };
 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
@@ -272,6 +282,15 @@ const Profile = () => {
       return;
     }
 
+    // Validate pricePerHour if provided
+    if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {
+      const price = parseFloat(entityData.pricePerHour);
+      if (isNaN(price) || price < 0) {
+        toastService.error('Please enter a valid price per hour (must be a positive number)');
+        return;
+      }
+    }
+
     try {
       // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
@@ -291,6 +310,7 @@ const Profile = () => {
         images: entityData.images,
         weeklyAvailability,
         keyHighlights: keyHighlights,
+        pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
@@ -410,6 +430,23 @@ const Profile = () => {
                       required
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Price Per Hour (₹)
+                      <span className="text-xs text-gray-500 ml-1">(optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="pricePerHour"
+                      value={entityData.pricePerHour ?? ''}
+                      onChange={handlePricePerHourChange}
+                      placeholder="e.g., 250.00"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Leave empty if you don't want to charge per hour
+                    </p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">Contact No.</label>

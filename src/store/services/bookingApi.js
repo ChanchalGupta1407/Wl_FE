@@ -17,6 +17,7 @@ export const bookingApi = api.injectEndpoints({
               serialNo: index + 1,
               referredOn: item.createdAt,
               status: item.audit_status,
+              pricePerHour: item.pricePerHour || 0, 
             })),
             pagination: response.pagination || {
               total: response.total || 0,
@@ -47,7 +48,10 @@ export const bookingApi = api.injectEndpoints({
       transformResponse: (response) => {
         if (response && response.data) {
           return {
-            data: response.data,
+            data: {
+              ...response.data,
+              pricePerHour: response.data.pricePerHour || 0,
+            },
           };
         }
         return {
@@ -152,6 +156,14 @@ export const bookingApi = api.injectEndpoints({
               return { bookings: [], totalCreditPoints: 0 };
             },
           }),
+          redeemPoints : builder.mutation({
+            query: (payload) =>({
+              url: `/redeem`,
+              method: 'POST',
+              body: payload
+            }),
+            invalidatesTags: ['UserBookings']
+          })
         })
     });
 
@@ -166,4 +178,5 @@ export const {
     useSubmitFeedbackMutation,
     useAddCreditMutation,
     useGetUserCreditPointsQuery,
+    useRedeemPointsMutation,
 } = bookingApi;

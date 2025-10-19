@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -6,6 +6,7 @@ import {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
+  useRedeemPointsMutation,
 } from '../../store/services/bookingApi';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -20,6 +21,12 @@ const MyBooking = () => {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
   const [feedbackBooking, setFeedbackBooking] = useState(null);
+
+  const [redeemModalBooking, setRedeemModalBooking] = useState(null); 
+  const [availablePoints, setAvailablePoints] = useState(0);
+  const [redeeming, setRedeeming] = useState(false);
+  const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
+
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
 
@@ -29,11 +36,12 @@ const MyBooking = () => {
   const { data: bookings = [], error, isLoading } = useGetUserBookingsQuery(userId, {
     skip: !userId,
   });
-  const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
-  const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] =
-    useSubmitFeedbackMutation();
 
-  //  Helpers Functions 
+  const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
+  const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
+  const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
+
+  // Booking Type Helper
   const getBookingType = useCallback((booking) => {
     const today = new Date();
     const endDate = new Date(booking.booking_end_date);
@@ -41,30 +49,29 @@ const MyBooking = () => {
 
     if (['COMPLETED', 'CANCELLED', 'CURRENT', 'UPCOMING'].includes(booking_status))
       return booking_status.toLowerCase();
-
     if (endDate < today) return 'past';
     if (endDate > today) return 'upcoming';
     return 'active';
   }, []);
 
+  // Filtered Bookings
   const filteredBookings = useMemo(
     () =>
       bookings.filter((b) => {
         const type = getBookingType(b);
-        return (
-          type === tab &&
-          (filter === 'all' || b.booking_name?.toLowerCase() === filter.toLowerCase())
-        );
+        return type === tab && (filter === 'all' || b.booking_name?.toLowerCase() === filter.toLowerCase());
       }),
     [bookings, tab, filter, getBookingType]
   );
 
+  // Feedback
   const handleSubmitFeedback = async () => {
     try {
       await submitFeedbackMutation({
+        userId, 
         bookingId: feedbackBooking._id,
-        rating,
-        feedback,
+        feedbackText: feedback, 
+        ratings: { overallExperience: rating }, 
       }).unwrap();
       toast.success('Feedback submitted successfully!');
       setFeedbackBooking(null);
@@ -75,6 +82,31 @@ const MyBooking = () => {
     }
   };
 
+  // Redeem Points
+  const handleRedeem = async () => {
+    if (!redeemModalBooking || availablePoints === 0) return;
+
+    try {
+      setRedeeming(true);
+      const res = await redeemPointsMutation({
+        userId,
+        bookingId: redeemModalBooking._id,
+        pointsToUse: availablePoints,
+        totalAmount: bookingTotalAmount,
+      }).unwrap();
+
+      toast.success('Points redeemed successfully!');
+      setBookingTotalAmount(res.cashToPay);
+      setAvailablePoints(res.remainingCreditPoints);
+      setRedeemModalBooking(null);
+    } catch (err) {
+      console.error('Redeem failed:', err);
+      toast.error(err?.data?.message || 'Redeem failed');
+    } finally {
+      setRedeeming(false);
+    }
+  };
+  // Cancel Booking
   const handleCancelBooking = async () => {
     try {
       await cancelBookingMutation(cancelBooking._id).unwrap();
@@ -85,10 +117,10 @@ const MyBooking = () => {
     }
   };
 
+  // Download Receipt
   const handleDownloadReceipt = (booking) => downloadReceipt(booking);
 
   // UI Components
-
   const TabButton = ({ label }) => (
     <Button
       variant={tab === label ? 'default' : 'outline'}
@@ -110,58 +142,44 @@ const MyBooking = () => {
     </Button>
   );
 
-  const BookingCard = ({ b }) => {
-    const bookingType = getBookingType(b);
-    const typeClasses = {
-      upcoming: 'bg-green-100 text-green-600',
-      active: 'bg-blue-100 text-blue-600',
-      past: 'bg-red-100 text-red-600',
-      cancelled: 'bg-gray-200 text-gray-600 line-through',
-    };
+const BookingCard = ({ b }) => {
+  const bookingType = getBookingType(b);
+  const typeClasses = {
+    upcoming: 'bg-green-100 text-green-600',
+    active: 'bg-blue-100 text-blue-600',
+    past: 'bg-red-100 text-red-600',
+    cancelled: 'bg-gray-200 text-gray-600 line-through',
+  };
 
     return (
       <Card key={b._id} className="shadow-sm border rounded-lg hover:shadow-md">
-        <CardContent className="p-4 space-y-2">
-          <div className="flex justify-between items-center">
-            <p className="text-sm">
-              Booking ID: <span className="font-medium">{b._id}</span>
-            </p>
-            <span className={`text-xs px-2 py-1 rounded-full capitalize ${typeClasses[bookingType]}`}>
-              {bookingType}
-            </span>
-          </div>
+      <CardContent className="p-4 space-y-2">
+        <div className="flex justify-between items-center">
+          <p className="text-sm">Booking ID: <span className="font-medium">{b._id}</span></p>
+          <span className={`text-xs px-2 py-1 rounded-full capitalize ${typeClasses[bookingType]}`}>
+            {bookingType}
+          </span>
+        </div>
 
-          <h3 className="font-bold text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
-          <div className="flex items-center gap-2 text-sm">
-            <MapPin size={14} /> {b.entity_id?.address || 'No address available'}
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Calendar size={14} /> {new Date(b.booking_start_date).toLocaleDateString()}
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Clock size={14} /> {b.booking_start_time} - {b.booking_end_time}
-          </div>
+        <h3 className="font-bold text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
+        <div className="flex items-center gap-2 text-sm"><MapPin size={14} /> {b.entity_id?.address || 'No address available'}</div>
+        <div className="flex items-center gap-2 text-sm"><Calendar size={14} /> {new Date(b.booking_start_date).toLocaleDateString()}</div>
+        <div className="flex items-center gap-2 text-sm"><Clock size={14} /> {b.booking_start_time} - {b.booking_end_time}</div>
 
-          <div className="flex justify-between items-center mt-3">
-            <p className="text-sm">
-              {b.booking_name} | {b.booking_type} | {b.no_of_guests} guests
-            </p>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={() => setSelectedBooking(b)}>
-                View Receipt
-              </Button>
-              {bookingType === 'active' ? (
-                <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
-                  Cancel
-                </Button>
-              ) : (
-                <Button size="sm" variant="outline" onClick={() => setFeedbackBooking(b)}>
-                  Feedback
-                </Button>
-              )}
-            </div>
+        <div className="flex justify-between items-center mt-3">
+          <p className="text-sm">{b.booking_name} | {b.booking_type} | {b.no_of_guests} guests</p>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => setSelectedBooking(b)}>View Receipt</Button>
+
+            {/* Updated condition - removed Redeem Points button */}
+            {bookingType === 'active' ? (
+              <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>Cancel</Button>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setFeedbackBooking(b)}>Feedback</Button>
+            )}
           </div>
-        </CardContent>
+        </div>
+      </CardContent>
       </Card>
     );
   };
@@ -174,52 +192,38 @@ const MyBooking = () => {
         You currently have no {tab} bookings.
         {filter !== 'all' && ` for ${filter}`}
       </p>
-      <Button onClick={() => navigate('/booking/workspace')}>Create a Booking</Button>
+      <Button onClick={() => navigate('/workspace')}>Create a Booking</Button>
     </div>
   );
 
-  // Render 
   return (
     <>
       <BookingHeader title="Bookings" />
       <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
         <div className="p-4 flex justify-end items-center gap-3">
-          {['active', 'past', 'upcoming', 'cancelled'].map((status) => (
-            <TabButton key={status} label={status} />
-          ))}
+          {['active', 'past', 'upcoming', 'cancelled'].map((status) => <TabButton key={status} label={status} />)}
         </div>
 
         {/* Filter */}
         <div className="p-4 flex gap-2">
-          {['all', 'team', 'individual'].map((type) => (
-            <FilterButton key={type} label={type} />
-          ))}
+          {['all', 'team', 'individual'].map((type) => <FilterButton key={type} label={type} />)}
         </div>
 
         {/* Bookings */}
         <div className="grid md:grid-cols-2 gap-4 p-4">
-          {isLoading ? (
-            <p>Loading bookings...</p>
-          ) : error ? (
-            <p>Error fetching bookings.</p>
-          ) : filteredBookings.length ? (
-            filteredBookings.map((b) => <BookingCard key={b._id} b={b} />)
-          ) : (
-            <NoData />
-          )}
+          {isLoading ? <p>Loading bookings...</p> : error ? <p>Error fetching bookings.</p> :
+            filteredBookings.length ? filteredBookings.map((b) => <BookingCard key={b._id} b={b} />) : <NoData />}
         </div>
 
         {/* Cancel Modal */}
         {cancelBooking && (
-          <Modal onClose={() => setCancelBooking(null)} title="Cancel Booking?">
+          <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
             <p className="text-sm text-gray-600">
               Are you sure you want to cancel booking <strong>{cancelBooking._id}</strong>?
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setCancelBooking(null)}>
-                No
-              </Button>
+              <Button variant="outline" onClick={() => setCancelBooking(null)}>No</Button>
               <Button variant="destructive" disabled={isCancelling} onClick={handleCancelBooking}>
                 {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
               </Button>
@@ -229,39 +233,27 @@ const MyBooking = () => {
 
         {/* Feedback Modal */}
         {feedbackBooking && (
-          <Modal onClose={() => setFeedbackBooking(null)} title="Share Your Feedback">
-            <p>
-              How was your experience with{' '}
-              <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
-            </p>
+          <Modal title="Share Your Feedback" onClose={() => setFeedbackBooking(null)}>
+            <p>How was your experience with <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?</p>
             <div className="flex gap-2 justify-center my-2">
               {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  className={`cursor-pointer text-2xl ${
-                    star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                  }`}
-                  onClick={() => setRating(star)}
-                >
-                  ★
-                </span>
+                <span key={star} className={`cursor-pointer text-2xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`} onClick={() => setRating(star)}>★</span>
               ))}
             </div>
-            <textarea
-              className="w-full border p-2 rounded-md text-sm"
-              rows="3"
-              placeholder="Write your feedback..."
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-            />
+            <textarea className="w-full border p-2 rounded-md text-sm" rows="3" placeholder="Write your feedback..." value={feedback} onChange={(e) => setFeedback(e.target.value)} />
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setFeedbackBooking(null)}>
-                Cancel
-              </Button>
-              <Button disabled={isSubmittingFeedback} onClick={handleSubmitFeedback}>
-                {isSubmittingFeedback ? 'Submitting...' : 'Submit'}
-              </Button>
+              <Button variant="outline" onClick={() => setFeedbackBooking(null)}>Cancel</Button>
+              <Button disabled={isSubmittingFeedback} onClick={handleSubmitFeedback}>{isSubmittingFeedback ? 'Submitting...' : 'Submit'}</Button>
             </div>
+          </Modal>
+        )}
+
+        {/* Redeem Points Modal */}
+        {redeemModalBooking && (
+          <Modal title="Redeem Points" onClose={() => setRedeemModalBooking(null)}>
+            <p>You have {availablePoints} points available.</p>
+            <p>Total Amount: ₹{bookingTotalAmount}</p>
+            <Button onClick={handleRedeem} disabled={redeeming}>{redeeming ? 'Redeeming...' : 'Redeem Points'}</Button>
           </Modal>
         )}
 

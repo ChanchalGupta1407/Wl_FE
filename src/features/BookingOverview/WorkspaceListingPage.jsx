@@ -111,7 +111,9 @@ const WorkspaceListingPage = () => {
   }, [searchTerm, filters, entitiesData]);
 
   const checkPriceRange = (workspace, range) => {
-    const hourlyPrice = workspace.pricePerHour;
+    const hourlyPrice = workspace.pricePerHour || 0;
+    if (hourlyPrice === 0) return false; 
+    
     switch (range) {
       case 'under15':
         return hourlyPrice < 1500;
@@ -178,7 +180,7 @@ const WorkspaceListingPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* 🔍 Search + Filter Header */}
+      {/* Search + Filter Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-4">
@@ -314,7 +316,7 @@ const WorkspaceListingPage = () => {
         </div>
       </div>
 
-      {/* 💻 Workspace Cards */}
+      {/* Workspace Cards */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {filteredWorkspaces.length === 0 ? (
           <div className="text-center py-12">
@@ -360,9 +362,9 @@ const WorkspaceListingPage = () => {
                     <div className="flex items-center text-gray-600 mb-3">
                       <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
                       <span className="text-sm line-clamp-1">
-                        {typeof workspace.location === 'object'
-                          ? workspace.location.address || 'Location not specified'
-                          : workspace.location || 'Location not specified'}
+                        {typeof workspace.address === 'object'
+                          ? workspace.address.city || 'Location not specified'
+                          : workspace.address.street|| 'Location not specified'}
                       </span>
                     </div>
 
@@ -373,10 +375,14 @@ const WorkspaceListingPage = () => {
                           {workspace.availableSeats}/{workspace.totalSeats} available
                         </span>
                       </div>
-                      <div className="flex items-center text-lg font-bold text-teal-600">
-                        <IndianRupee className="w-4 h-4" />
-                        <span>{workspace.pricePerHour}/hr</span>
-                      </div>
+                      {workspace.pricePerHour > 0 ? (
+                        <div className="flex items-center text-lg font-bold text-teal-600">
+                          <IndianRupee className="w-4 h-4" />
+                          <span>{workspace.pricePerHour.toLocaleString('en-IN')}/hr</span>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-gray-500">Price on request</span>
+                      )}
                     </div>
                   </CardContent>
 

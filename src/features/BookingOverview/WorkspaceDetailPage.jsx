@@ -27,18 +27,16 @@ const WorkspaceDetailPage = () => {
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
 
   const workspace = response?.data;
+  
+  //Using backend-provided rating and reviews directly
+  const averageRating = workspace?.mockReview?.rating || 0;
+  const totalReviews = workspace?.mockReview?.totalReviews || 0;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
   // Calculate total available seats from tables
-  const totalAvailableSeats = workspace?.tables?.reduce(
-    (total, table) => total + (table.isAvailable ? table.occupancy : 0),
-    0
-  ) || 0;
+  const totalAvailableSeats = workspace?.totalAvailableSeats || 0;
+  const totalSeats = workspace?.totalSeats || 0;
+  const pricePerHour = workspace?.pricePerHour ?? 0; 
   
-  // Calculate total seats
-  const totalSeats = workspace?.tables?.reduce(
-    (total, table) => total + table.occupancy,
-    0
-  ) || 0;
   //address for display
   const workspaceAddress = workspace?.address
     ? [
@@ -101,14 +99,20 @@ const WorkspaceDetailPage = () => {
     );
   }
 
+  //Render Stars with proper rating
   const renderStars = (rating) => {
     const ratingValue = typeof rating === 'number' ? rating : 0;
+    const rounded = Math.round(ratingValue);
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${star <= ratingValue ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+            className={`w-4 h-4 ${
+              star <= rounded
+                ? 'fill-yellow-500 text-yellow-500'
+                : 'text-gray-300'
+            }`}
           />
         ))}
       </div>
@@ -128,8 +132,6 @@ const WorkspaceDetailPage = () => {
   const openingTime = workspace.opening_time || '9:00 AM';
   const closingTime = workspace.closing_time || '6:00 PM';
   const isOpenNow = workspace.isOpenNow || false;
-  const rating = workspace.mockReview?.rating || 0;
-  const totalReviews = workspace.mockReview?.totalReviews || 0;
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
@@ -185,8 +187,8 @@ const WorkspaceDetailPage = () => {
                   <span className="truncate">{workspaceAddress}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  {renderStars(workspace.rating)}
-                  <span className="ml-1">({workspace.reviewCount} reviews)</span>
+                  {renderStars(averageRating)}
+                  <span className="ml-1">({totalReviews} reviews)</span>
                 </div>
               </div>
             </div>
@@ -201,7 +203,7 @@ const WorkspaceDetailPage = () => {
               <div className="flex items-center justify-end gap-2 mt-2 text-sm">
                 <Users className="w-4 h-4 text-gray-500" />
                 <span className="text-gray-600">
-                  {workspace.availableSeats} of {workspace.totalSeats} seats available
+                  {totalAvailableSeats} of {totalSeats} seats available
                 </span>
               </div>
             </div>
@@ -216,12 +218,12 @@ const WorkspaceDetailPage = () => {
               <CardContent className="p-0">
                 <div className="relative">
                   <img
-                    src={workspace.images[selectedImageIndex]}
-                    alt={workspace.name}
+                    src={workspaceImages[selectedImageIndex]}
+                    alt={workspaceName}
                     className="w-full h-96 object-cover rounded-t-lg"
                   />
                   <div className="absolute bottom-4 left-4 flex gap-2">
-                    {workspace.images.map((_, index) => (
+                    {workspaceImages.map((_, index) => (
                       <button
                         key={index}
                         data-testid={`image-thumbnail-${index}`}
@@ -234,11 +236,11 @@ const WorkspaceDetailPage = () => {
                   </div>
                 </div>
                 <div className="flex gap-2 p-4 overflow-x-auto">
-                  {workspace.images.map((image, index) => (
+                  {workspaceImages.map((image, index) => (
                     <img
                       key={index}
                       src={image}
-                      alt={`${workspace.name} ${index + 1}`}
+                      alt={`${workspaceName} ${index + 1}`}
                       onClick={() => setSelectedImageIndex(index)}
                       className={`w-20 h-20 object-cover rounded cursor-pointer ${
                         selectedImageIndex === index ? 'ring-2 ring-teal-primary' : 'hover:opacity-75'
@@ -357,10 +359,10 @@ const WorkspaceDetailPage = () => {
                 <Card className="py-6">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
-                      <span>Reviews ({workspaceReviews.length})</span>
+                      <span>Reviews ({totalReviews})</span>
                       <div className="flex items-center gap-2">
-                        {renderStars(workspace.rating)}
-                        <span className="text-lg font-bold">{workspace.rating}</span>
+                        {renderStars(averageRating)}
+                        <span className="text-lg font-bold">{averageRating}</span>
                       </div>
                     </CardTitle>
                   </CardHeader>
@@ -372,7 +374,7 @@ const WorkspaceDetailPage = () => {
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center text-white font-bold">
-                                  {review.name.charAt(0)}
+                                  {review.userId?.name?.charAt(0) || 'A'}
                                 </div>
                                 <div>
                                   <div className="font-medium">{review.userId?.name || 'Anonymous'}</div>
@@ -385,9 +387,9 @@ const WorkspaceDetailPage = () => {
                                   </div>
                                 </div>
                               </div>
-                              {renderStars(review.rating)}
+                              {renderStars(review.ratings?.overall || review.ratings)}
                             </div>
-                            <p className="text-gray-700">{review.comment}</p>
+                            <p className="text-gray-700">{review.feedbackText}</p>
                           </div>
                         ))
                       ) : (
@@ -436,7 +438,7 @@ const WorkspaceDetailPage = () => {
                     className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
                     disabled={totalAvailableSeats === 0}
                   >
-                    {workspace.availableSeats === 0 ? 'Fully Booked' : 'Book Workspace'}
+                    {totalAvailableSeats === 0 ? 'Fully Booked' : 'Book Workspace'}
                   </Button>
 
                   <div className="text-xs text-gray-500 text-center">

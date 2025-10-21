@@ -50,7 +50,6 @@ export const bookingApi = api.injectEndpoints({
           return {
             data: {
               ...response.data,
-              pricePerHour: response.data.pricePerHour || 0,
             },
           };
         }

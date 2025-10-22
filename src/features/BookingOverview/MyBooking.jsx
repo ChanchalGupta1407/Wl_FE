@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -6,6 +6,7 @@ import {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
+  useRedeemPointsMutation,
 } from '../../store/services/bookingApi';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -20,6 +21,12 @@ const MyBooking = () => {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
   const [feedbackBooking, setFeedbackBooking] = useState(null);
+
+  const [redeemModalBooking, setRedeemModalBooking] = useState(null);
+  const [availablePoints, setAvailablePoints] = useState(0);
+  const [redeeming, setRedeeming] = useState(false);
+  const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
+
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
 
@@ -33,10 +40,12 @@ const MyBooking = () => {
   } = useGetUserBookingsQuery(userId, {
     skip: !userId,
   });
+
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
+  const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
 
-  //  Helpers Functions
+  // Booking Type Helper
   const getBookingType = useCallback((booking) => {
     const today = new Date();
     const endDate = new Date(booking.booking_end_date);
@@ -44,12 +53,12 @@ const MyBooking = () => {
 
     if (['COMPLETED', 'CANCELLED', 'CURRENT', 'UPCOMING'].includes(booking_status))
       return booking_status.toLowerCase();
-
     if (endDate < today) return 'past';
     if (endDate > today) return 'upcoming';
     return 'active';
   }, []);
 
+  // Filtered Bookings
   const filteredBookings = useMemo(
     () =>
       bookings.filter((b) => {
@@ -62,12 +71,14 @@ const MyBooking = () => {
     [bookings, tab, filter, getBookingType],
   );
 
+  // Feedback
   const handleSubmitFeedback = async () => {
     try {
       await submitFeedbackMutation({
+        userId,
         bookingId: feedbackBooking._id,
-        rating,
-        feedback,
+        feedbackText: feedback,
+        ratings: { overallExperience: rating },
       }).unwrap();
       toast.success('Feedback submitted successfully!');
       setFeedbackBooking(null);
@@ -78,6 +89,31 @@ const MyBooking = () => {
     }
   };
 
+  // Redeem Points
+  const handleRedeem = async () => {
+    if (!redeemModalBooking || availablePoints === 0) return;
+
+    try {
+      setRedeeming(true);
+      const res = await redeemPointsMutation({
+        userId,
+        bookingId: redeemModalBooking._id,
+        pointsToUse: availablePoints,
+        totalAmount: bookingTotalAmount,
+      }).unwrap();
+
+      toast.success('Points redeemed successfully!');
+      setBookingTotalAmount(res.cashToPay);
+      setAvailablePoints(res.remainingCreditPoints);
+      setRedeemModalBooking(null);
+    } catch (err) {
+      console.error('Redeem failed:', err);
+      toast.error(err?.data?.message || 'Redeem failed');
+    } finally {
+      setRedeeming(false);
+    }
+  };
+  // Cancel Booking
   const handleCancelBooking = async () => {
     try {
       await cancelBookingMutation(cancelBooking._id).unwrap();
@@ -88,10 +124,10 @@ const MyBooking = () => {
     }
   };
 
+  // Download Receipt
   const handleDownloadReceipt = (booking) => downloadReceipt(booking);
 
   // UI Components
-
   const TabButton = ({ label }) => (
     <Button
       variant={tab === label ? 'default' : 'outline'}
@@ -155,6 +191,8 @@ const MyBooking = () => {
               <Button size="sm" onClick={() => setSelectedBooking(b)}>
                 View Receipt
               </Button>
+
+              {/* Updated condition - removed Redeem Points button */}
               {bookingType === 'active' ? (
                 <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
                   Cancel
@@ -179,11 +217,10 @@ const MyBooking = () => {
         You currently have no {tab} bookings.
         {filter !== 'all' && ` for ${filter}`}
       </p>
-      <Button onClick={() => navigate('/booking/workspace')}>Create a Booking</Button>
+      <Button onClick={() => navigate('/workspace')}>Create a Booking</Button>
     </div>
   );
 
-  // Render
   return (
     <>
       <BookingHeader title="Bookings" />
@@ -217,7 +254,7 @@ const MyBooking = () => {
 
         {/* Cancel Modal */}
         {cancelBooking && (
-          <Modal onClose={() => setCancelBooking(null)} title="Cancel Booking?">
+          <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
             <p className="text-sm text-gray-600">
               Are you sure you want to cancel booking <strong>{cancelBooking._id}</strong>?
             </p>
@@ -234,7 +271,7 @@ const MyBooking = () => {
 
         {/* Feedback Modal */}
         {feedbackBooking && (
-          <Modal onClose={() => setFeedbackBooking(null)} title="Share Your Feedback">
+          <Modal title="Share Your Feedback" onClose={() => setFeedbackBooking(null)}>
             <p>
               How was your experience with{' '}
               <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
@@ -243,9 +280,7 @@ const MyBooking = () => {
               {[1, 2, 3, 4, 5].map((star) => (
                 <span
                   key={star}
-                  className={`cursor-pointer text-2xl ${
-                    star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                  }`}
+                  className={`cursor-pointer text-2xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
                   onClick={() => setRating(star)}
                 >
                   ★
@@ -267,6 +302,17 @@ const MyBooking = () => {
                 {isSubmittingFeedback ? 'Submitting...' : 'Submit'}
               </Button>
             </div>
+          </Modal>
+        )}
+
+        {/* Redeem Points Modal */}
+        {redeemModalBooking && (
+          <Modal title="Redeem Points" onClose={() => setRedeemModalBooking(null)}>
+            <p>You have {availablePoints} points available.</p>
+            <p>Total Amount: ₹{bookingTotalAmount}</p>
+            <Button onClick={handleRedeem} disabled={redeeming}>
+              {redeeming ? 'Redeeming...' : 'Redeem Points'}
+            </Button>
           </Modal>
         )}
 

@@ -51,7 +51,7 @@ const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
   const actions = [
     {
       icon: (
-        <IconButton color="primary">
+        <IconButton className="text-primary">
           <FaEye />
         </IconButton>
       ),

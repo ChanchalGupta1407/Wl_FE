@@ -111,59 +111,59 @@ export const bookingApi = api.injectEndpoints({
           return response.data || [];
         }
         return [];
-            }
-          }),
-        cancelBooking: builder.mutation({
-            query: (bookingId) => ({
-              url: `/cancel/${bookingId}`,
-              method: 'PUT', 
-            }),
-            invalidatesTags: ['UserBookings'],
-          }),
-        submitFeedback: builder.mutation({
-            query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
-              url: '/feedback',
-              method: 'POST',
-              body: { bookingId, feedbackText, ratings, isAnonymous },
-            }),
-            invalidatesTags: ['UserBookings'], 
-          }),
-          addCredit: builder.mutation({
-            query: (payload) => ({
-              url: '/add-credit',
-              method: 'POST',
-              body: payload
-            }),
-            invalidatesTags: ['UserBookings']
-          }),
-          getUserCreditPoints: builder.query({
-            query: (userId) => ({
-              url: `/creditpoints/${userId}`,
-              method: 'GET',
-            }),
-            providesTags: ['UserBookings'],
-            transformResponse: (response) => {
-              if (response?.success) {
-                return {
-                  bookings: response.bookings || [],
-                  totalCreditPoints: response.totalCreditPoints || 0,
-                };
-              }
-              return { bookings: [], totalCreditPoints: 0 };
-            },
-          }),
-        })
-    });
+      },
+    }),
+    cancelBooking: builder.mutation({
+      query: (bookingId) => ({
+        url: `/cancel/${bookingId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    submitFeedback: builder.mutation({
+      query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
+        url: '/feedback',
+        method: 'POST',
+        body: { bookingId, feedbackText, ratings, isAnonymous },
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    addCredit: builder.mutation({
+      query: (payload) => ({
+        url: '/add-credit',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    getUserCreditPoints: builder.query({
+      query: (userId) => ({
+        url: `/creditpoints/${userId}`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+      transformResponse: (response) => {
+        if (response?.success) {
+          return {
+            bookings: response.bookings || [],
+            totalCreditPoints: response.totalCreditPoints || 0,
+          };
+        }
+        return { bookings: [], totalCreditPoints: 0 };
+      },
+    }),
+  }),
+});
 
 export const {
-    useGetAllEntityDataMutation,
-    useGetEntityDataByIdQuery,
-    useCreateBookingMutation,
-    useCreatePaymentOrderMutation,
-    useVerifyPaymentAndCreateBookingMutation,
-    useGetUserBookingsQuery,
-    useCancelBookingMutation,
-    useSubmitFeedbackMutation,
-    useAddCreditMutation,
-    useGetUserCreditPointsQuery,
+  useGetAllEntityDataMutation,
+  useGetEntityDataByIdQuery,
+  useCreateBookingMutation,
+  useCreatePaymentOrderMutation,
+  useVerifyPaymentAndCreateBookingMutation,
+  useGetUserBookingsQuery,
+  useCancelBookingMutation,
+  useSubmitFeedbackMutation,
+  useAddCreditMutation,
+  useGetUserCreditPointsQuery,
 } = bookingApi;

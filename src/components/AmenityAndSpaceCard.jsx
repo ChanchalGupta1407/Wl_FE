@@ -84,7 +84,7 @@ const AmenityAndSpaceCard = ({
               {onEdit && (
                 <button
                   onClick={() => onEdit(id, type, title, icon, masterDataDescription)}
-                  className="text-blue-500 hover:text-blue-700 focus:outline-none"
+                  className="text-primary hover:text-blue-700 focus:outline-none"
                   aria-label="Edit"
                 >
                   <FontAwesomeIcon icon={faEdit} className="h-5 w-5" />

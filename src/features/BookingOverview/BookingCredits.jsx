@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpDown, Coins } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import BookingHeader from '../../components/BookingHeader';
-import {
-  useAddCreditMutation,
-  useGetUserCreditPointsQuery,
-} from '../../store/services/bookingApi';
+import { useAddCreditMutation, useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
 
 const BookingCredits = () => {
   const [showAll, setShowAll] = useState(false);
@@ -40,7 +37,7 @@ const BookingCredits = () => {
     try {
       // Loop through bookings and redeem only uncredited ones
       const redeemable = creditHistoryData.filter(
-        (item) => item.creditPoints > 0 && !item.creditedAt
+        (item) => item.creditPoints > 0 && !item.creditedAt,
       );
       for (const item of redeemable) {
         await addCredit({
@@ -96,9 +93,7 @@ const BookingCredits = () => {
                         {new Date(item.bookingStartDate).toLocaleDateString()} -{' '}
                         {new Date(item.bookingEndDate).toLocaleDateString()}
                       </p>
-                      <p className="text-gray-500 text-xs">
-                        Amount: ₹{item.bookingAmount}
-                      </p>
+                      <p className="text-gray-500 text-xs">Amount: ₹{item.bookingAmount}</p>
                     </div>
                     <div className="text-right max-sm:text-center">
                       <span
@@ -106,9 +101,7 @@ const BookingCredits = () => {
                           item.creditPoints > 0 ? 'text-emerald-500' : 'text-gray-500'
                         } max-sm:text-base`}
                       >
-                        {item.creditPoints > 0
-                          ? `+${item.creditPoints} Points`
-                          : '0 Points'}
+                        {item.creditPoints > 0 ? `+${item.creditPoints} Points` : '0 Points'}
                       </span>
                       {item.creditedAt && (
                         <p className="text-green-600 text-xs">
@@ -124,9 +117,7 @@ const BookingCredits = () => {
                   </div>
                 ))
               ) : (
-                <p className="text-center py-4 text-gray-500">
-                  No credit history found
-                </p>
+                <p className="text-center py-4 text-gray-500">No credit history found</p>
               )}
             </div>
           </section>

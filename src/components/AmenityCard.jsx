@@ -26,8 +26,6 @@ const AmenityCard = ({
 
   const DynamicIcon = getFontAwesomeIcon(icon);
 
-
-
   const getBorderClass = () => {
     switch (auditStatus?.toLowerCase()) {
       case 'approved':
@@ -173,7 +171,6 @@ const AmenityCard = ({
                   </div>
                 )}
               </div>
-              )
             </div>
           )}
         </div>

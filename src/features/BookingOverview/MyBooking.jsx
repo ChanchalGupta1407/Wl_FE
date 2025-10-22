@@ -26,14 +26,17 @@ const MyBooking = () => {
   const navigate = useNavigate();
   const userId = useSelector((store) => store.auth.user?.id);
 
-  const { data: bookings = [], error, isLoading } = useGetUserBookingsQuery(userId, {
+  const {
+    data: bookings = [],
+    error,
+    isLoading,
+  } = useGetUserBookingsQuery(userId, {
     skip: !userId,
   });
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
-  const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] =
-    useSubmitFeedbackMutation();
+  const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
 
-  //  Helpers Functions 
+  //  Helpers Functions
   const getBookingType = useCallback((booking) => {
     const today = new Date();
     const endDate = new Date(booking.booking_end_date);
@@ -56,7 +59,7 @@ const MyBooking = () => {
           (filter === 'all' || b.booking_name?.toLowerCase() === filter.toLowerCase())
         );
       }),
-    [bookings, tab, filter, getBookingType]
+    [bookings, tab, filter, getBookingType],
   );
 
   const handleSubmitFeedback = async () => {
@@ -126,7 +129,9 @@ const MyBooking = () => {
             <p className="text-sm">
               Booking ID: <span className="font-medium">{b._id}</span>
             </p>
-            <span className={`text-xs px-2 py-1 rounded-full capitalize ${typeClasses[bookingType]}`}>
+            <span
+              className={`text-xs px-2 py-1 rounded-full capitalize ${typeClasses[bookingType]}`}
+            >
               {bookingType}
             </span>
           </div>
@@ -178,7 +183,7 @@ const MyBooking = () => {
     </div>
   );
 
-  // Render 
+  // Render
   return (
     <>
       <BookingHeader title="Bookings" />
@@ -278,7 +283,7 @@ const MyBooking = () => {
   );
 };
 
-//  Reusable Modals 
+//  Reusable Modals
 
 const Modal = ({ children, onClose, title }) => (
   <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -297,7 +302,11 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
       </button>
       <div className="flex justify-start gap-8 items-center border-b border-gray-200 pb-3 mb-4">
         <h2 className="text-xl font-bold">Booking Receipt</h2>
-        <Button className="bg-green-600 text-white gap-2" size="sm" onClick={() => onDownload(booking)}>
+        <Button
+          className="bg-green-600 text-white gap-2"
+          size="sm"
+          onClick={() => onDownload(booking)}
+        >
           Download <Download />
         </Button>
       </div>
@@ -326,10 +335,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
         <Section title="Payment Details">
           <ReceiptItem label="Total Amount" value={`₹${booking.total_price || 0}`} />
           <ReceiptItem label="Payment Status" value={booking.payment_status} />
-          <ReceiptItem
-            label="Payment Method"
-            value={booking.payment_id ? 'Online' : 'N/A'}
-          />
+          <ReceiptItem label="Payment Method" value={booking.payment_id ? 'Online' : 'N/A'} />
           <ReceiptItem label="Transaction ID" value={booking.payment_id || 'N/A'} />
         </Section>
       </div>

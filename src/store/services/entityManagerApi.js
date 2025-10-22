@@ -151,6 +151,15 @@ export const entityManagerApi = api.injectEndpoints({
         url: `/entity/${id}`,
         params: unverified ? { unverified: true } : {},
       }),
+      transformResponse: (response) => {
+        if (response && response.data) {
+          // Ensure pricePerHour is included with a default of 0 if not present
+          if (response.data.pricePerHour === undefined) {
+            response.data.pricePerHour = 0;
+          }
+        }
+        return response;
+      },
       providesTags: (result, error, { id }) => [{ type: 'Entity', id }],
     }),
     updateEntityDetails: builder.mutation({
@@ -160,6 +169,15 @@ export const entityManagerApi = api.injectEndpoints({
           method: 'PUT',
           body,
         };
+      },
+      transformResponse: (response, meta, arg) => {
+        if (response && response.data) {
+          // Ensure pricePerHour is included in the response
+          if (arg.body.pricePerHour !== undefined) {
+            response.data.pricePerHour = arg.body.pricePerHour;
+          }
+        }
+        return response;
       },
       invalidatesTags: ['ResProfile'],
     }),

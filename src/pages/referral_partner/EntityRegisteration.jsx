@@ -388,7 +388,7 @@ const EntityRegistration = () => {
                 placeholder="Enter country"
               />
             </div>
-            {/* <div>
+            <div>
               <label
                 htmlFor="opening_time"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -400,11 +400,11 @@ const EntityRegistration = () => {
                 id="opening_time"
                 name="opening_time"
                 value={formData.opening_time}
-                onChange={handleChange}
+                onChange={(e) => handleChange('opening_time', e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               />
-            </div> */}
-            {/* <div>
+            </div>
+            <div>
               <label
                 htmlFor="closing_time"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -416,11 +416,11 @@ const EntityRegistration = () => {
                 id="closing_time"
                 name="closing_time"
                 value={formData.closing_time}
-                onChange={handleChange}
+                onChange={(e) => handleChange('closing_time', e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               />
-            </div> */}
-            {/* <div className="col-span-1 sm:col-span-2">
+            </div>
+            <div className="col-span-1 sm:col-span-2">
               <label
                 htmlFor="status"
                 className="block text-gray-600 text-sm sm:text-base font-medium"
@@ -431,13 +431,13 @@ const EntityRegistration = () => {
                 id="status"
                 name="status"
                 value={formData.status}
-                onChange={handleChange}
+                onChange={(e) => handleChange('status', e.target.value)}
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               >
                 <option value="Open">Open</option>
                 <option value="Closed">Closed</option>
               </select>
-            </div> */}
+            </div>
             <div className="col-span-1 sm:col-span-2">
               <label className="block text-gray-600 text-sm sm:text-base font-medium">
                 Upload Images

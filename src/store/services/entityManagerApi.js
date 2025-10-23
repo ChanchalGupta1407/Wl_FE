@@ -85,8 +85,7 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     getBookings: builder.query({
       query: ({ status, limit = 10, page = 1, userId } = {}) => ({
-        url: `users/${userId}/bookings/all`,
-        params: { ...(status && { status }), limit, page },
+        url: `users/${userId}/all`,        params: { ...(status && { status }), limit, page },
       }),
       providesTags: ['Booking'],
     }),
@@ -119,8 +118,7 @@ export const entityManagerApi = api.injectEndpoints({
         }
 
         return {
-          url: `/filter`,
-          params,
+          url: `/`,          params,
         };
       },
       providesTags: ['Booking'],
@@ -142,14 +140,17 @@ export const entityManagerApi = api.injectEndpoints({
     getDashBoardDataEntityManager: builder.query({
       query: () => '/dashboard/entity-manager',
     }),
-    getEntitys: builder.query({
-      query: () => 'entities',
-      providesTags: ['ResProfile'],
+    getEntities: builder.mutation({
+      query: (body) => ({
+        url: 'entities',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['ResProfile'],
     }),
     getEntityDetails: builder.query({
       query: ({ id, unverified = false }) => ({
-        url: `/entity/${id}`,
-        params: unverified ? { unverified: true } : {},
+        url: `/entities/${id}`,        params: unverified ? { unverified: true } : {},
       }),
       transformResponse: (response) => {
         if (response && response.data) {
@@ -259,8 +260,7 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     getTablesForEntity: builder.query({
       query: (entityId) => ({
-        url: '/tables',
-        params: { entity_id: entityId },
+        url: `/tables/${entityId}`,
       }),
       providesTags: ['Tables'],
     }),

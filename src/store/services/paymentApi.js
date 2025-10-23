@@ -7,7 +7,7 @@ export const paymentApi = api.injectEndpoints({
     }),
     checkout: builder.mutation({
       query: (amount) => ({
-        url: 'checkout',
+        url: 'create-payment-order',
         method: 'POST',
         body: {
           amount,

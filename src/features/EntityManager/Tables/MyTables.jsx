@@ -204,9 +204,7 @@ export function TableDemo() {
 
     // If no duplicates, proceed to save
     try {
-      console.log('Saving tables:', formattedTables); // Debug log
       const result = await saveTables(formattedTables).unwrap();
-      console.log('Save tables response:', result); // Debug log
 
       toastService.success('Tables saved successfully!');
       setNewTables([]);

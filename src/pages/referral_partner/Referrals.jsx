@@ -113,7 +113,6 @@ const Referrals = () => {
     // setReferrals((prevReferrals) =>
     //   prevReferrals.map((entity) => (entity.id === updatedEntity.id ? updatedEntity : entity)),
     // );
-    console.log('Edit functionality needs RTK Query mutation integration:', updatedEntity);
   };
 
   const handlePageChange = (newPage) => {

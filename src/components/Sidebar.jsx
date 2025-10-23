@@ -174,6 +174,11 @@ const Sidebar = () => {
       path: '/organisation/my-organisation',
     },
     {
+      title: 'Employee Management',
+      icon: <FaUserGroup />,
+      path: '/organisation/employee',
+    },
+    {
       title: 'Subscription',
       icon: <BiSolidSelectMultiple />,
       path: '/organisation/subscription',

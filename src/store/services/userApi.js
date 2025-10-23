@@ -54,6 +54,23 @@ export const userApi = api.injectEndpoints({
         },
       }),
     }),
+    changePassword: builder.mutation({
+      query: (payload) => {
+        const { oldPassword, newPassword, confirmPassword, token, ...rest } = payload || {};
+        return {
+          url: 'change_password',
+          method: 'POST',
+          body: {
+            oldPassword,
+            newPassword,
+            confirmPassword,
+            ...rest, // optional additional fields if needed
+          },
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        };
+      },
+      invalidatesTags: ['User'],
+    }),
   }),
 });
 
@@ -64,4 +81,5 @@ export const {
   useForgetPasswordMutation,
   useUpdateCurrentUserPasswordMutation,
   useUpdatePasswordOfUserMutation,
+  useChangePasswordMutation,
 } = userApi;

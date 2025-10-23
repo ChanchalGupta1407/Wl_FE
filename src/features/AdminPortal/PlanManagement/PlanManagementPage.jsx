@@ -74,11 +74,7 @@ const PlanManagementPage = () => {
     {
       key: 'planPrice',
       label: 'Plan Price',
-      render: (value, row) => (
-        <span style={{ color: 'green' }}>
-          ₹{row.planPrice}
-        </span>
-      ),
+      render: (value, row) => <span style={{ color: 'green' }}>₹{row.planPrice}</span>,
     },
     { key: 'period', label: 'Period' },
     { key: 'description', label: 'Description' },

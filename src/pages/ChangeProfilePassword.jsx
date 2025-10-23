@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useUpdateCurrentUserPasswordMutation } from '@/store/services/userApi';
+import { useChangePasswordMutation } from '../store/services/userApi';
 import toastService from '../utils/toastService';
 
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [updatePassword, { isLoading }] = useUpdateCurrentUserPasswordMutation();
+  const [changePassword, { isLoading }] = useChangePasswordMutation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -28,7 +28,11 @@ const ChangeProfilePassword = () => {
     }
 
     try {
-      const response = await updatePassword(newPassword).unwrap();
+      const response = await changePassword({
+        oldPassword: currentPassword,
+        newPassword,
+        confirmPassword,
+      }).unwrap();
       toastService.success(response.message || 'Password updated successfully!');
       setCurrentPassword('');
       setNewPassword('');

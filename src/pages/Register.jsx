@@ -40,7 +40,8 @@ const Register = () => {
     name: '',
     email: invitedEmail || '',
     password: '',
-    entity_name: invitedCompanyName || '',
+    entity_name: '',
+    companyName: invitedCompanyName || '', 
     address: {
       street: '',
       city: '',
@@ -73,7 +74,7 @@ const Register = () => {
     if (invitedCompanyName) {
       setFormData((prev) => ({
         ...prev,
-        entity_name: invitedCompanyName,
+        companyName: invitedCompanyName,
       }));
     }
   }, [invitedCompanyName]);
@@ -119,20 +120,31 @@ const Register = () => {
       return;
     }
 
+    // Ensure name is provided (fallback to companyName) and avoid sending default [0,0] location
+    const hasRealLocation =
+      userLocation &&
+      Array.isArray(userLocation.coordinates) &&
+      !(userLocation.coordinates[0] === 0 && userLocation.coordinates[1] === 0);
+
+    // Base payload
     let formReqBody = {
-      name: formData.name,
+      name: formData.name || formData.companyName || '',
       email: formData.email,
       password: formData.password,
       contact_no: formData.contact_no,
-      role: formData.role.toLowerCase(), // Convert role to lowercase
-      location: userLocation?.coordinates ? userLocation : null,
+      role: (formData.role || '').toLowerCase(),
     };
 
-    if (invitedCompanyName) {
+    // include location only when real coords exist AND not an organisation signup
+    if (hasRealLocation && formReqBody.role !== 'organisation') {
+      formReqBody.location = userLocation;
+    }
+
+    // If invited to a company and role is entity_manager, map to entity_name
+    if (invitedCompanyName && formReqBody.role === 'entity_manager') {
       formReqBody = {
         ...formReqBody,
-        entity_name: formData.entity_name,
-        invitedCompanyName: invitedCompanyName, // Pass invitedCompanyName to backend
+        entity_name: invitedCompanyName,
       };
     }
 
@@ -170,7 +182,21 @@ const Register = () => {
         status: formData.status,
       };
     } else if (formData.role === 'organisation') {
-      // No additional fields needed for organisation if entity_name is already handled by invitedCompanyName
+      // For organisation signup backend expects companyName and name (no location)
+      if (!formData.companyName) {
+        toastService.error('Company / Organization Name is required.');
+        return;
+      }
+      if (!formData.name) {
+        toastService.error('Contact Name is required.');
+        return;
+      }
+      formReqBody = {
+        ...formReqBody,
+        companyName: formData.companyName,
+      };
+      // ensure we don't send location for organisation
+      if (formReqBody.location) delete formReqBody.location;
     }
 
     setIsLoading(true);
@@ -360,38 +386,39 @@ const Register = () => {
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
-          {roleFromRedux !== 'organisation' && (
-            <div>
-              <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
-                <FiUser /> User Name
-              </label>
-              <input
-                type="text"
-                placeholder="Name"
-                name="name"
-                value={formData.name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-                autoComplete="off"
-              />
-            </div>
-          )}
+          {/* always show Name (backend expects a name) */}
+          <div>
+            <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
+              <FiUser /> User Name
+            </label>
+            <input
+              type="text"
+              placeholder="Name"
+              name="name"
+              value={formData.name}
+              onChange={onChange}
+              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              required
+              autoComplete="off"
+            />
+          </div>
 
-          {formData.role === 'entity_manager' && (
+          {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
+          {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
-              <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
-                <MdOutlinePermIdentity /> Entity Name
+              <label htmlFor="companyName" className="flex items-center gap-1 text-m font-bold">
+                <MdOutlinePermIdentity /> Company / Organization Name
               </label>
               <input
                 type="text"
-                placeholder="Entity Name"
-                name="entity_name"
-                value={formData.entity_name}
+                placeholder="Company / Organization Name"
+                name="companyName"
+                value={formData.companyName}
                 onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className={`mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                 required
                 autoComplete="off"
+                readOnly={!!invitedCompanyName}
               />
             </div>
           )}

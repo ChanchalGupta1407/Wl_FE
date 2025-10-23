@@ -64,9 +64,8 @@ export const userApi = api.injectEndpoints({
             oldPassword,
             newPassword,
             confirmPassword,
-            ...rest, // optional additional fields if needed
+            ...rest, 
           },
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         };
       },
       invalidatesTags: ['User'],

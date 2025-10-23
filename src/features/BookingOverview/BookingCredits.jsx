@@ -3,10 +3,7 @@ import { ArrowUpDown, Coins, X, Check, AlertCircle, RefreshCw, ArrowRight } from
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import BookingHeader from '../../components/BookingHeader';
-import {
-  useAddCreditMutation,
-  useGetUserCreditPointsQuery,
-} from '../../store/services/bookingApi';
+import { useAddCreditMutation, useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
 
 // Confirmation Modal Component
 const RedeemConfirmation = ({ isOpen, onClose, points, onConfirm, isLoading }) => {
@@ -229,9 +226,7 @@ const BookingCredits = () => {
                         {new Date(item.bookingStartDate).toLocaleDateString()} -{' '}
                         {new Date(item.bookingEndDate).toLocaleDateString()}
                       </p>
-                      <p className="text-gray-500 text-xs">
-                        Amount: ₹{item.bookingAmount}
-                      </p>
+                      <p className="text-gray-500 text-xs">Amount: ₹{item.bookingAmount}</p>
                     </div>
 
                     <div className="text-right max-sm:text-center">

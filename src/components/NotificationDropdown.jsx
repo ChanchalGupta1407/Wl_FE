@@ -155,7 +155,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                       if (fallback) fallback.style.display = 'flex';
                     }}
                   />
-                  <div className="hidden w-full h-full bg-blue-500 text-white text-sm font-medium items-center justify-center">
+                  <div className="hidden w-full h-full bg-primary text-white text-sm font-medium items-center justify-center">
                     {notification.user.name
                       .split(' ')
                       .map((n) => n[0])

@@ -27,7 +27,7 @@ const WorkspaceDetailPage = () => {
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
 
   const workspace = response?.data;
-  
+
   //Using backend-provided rating and reviews directly
   const averageRating = workspace?.mockReview?.rating || 0;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
@@ -35,8 +35,8 @@ const WorkspaceDetailPage = () => {
   // Calculate total available seats from tables
   const totalAvailableSeats = workspace?.totalAvailableSeats || 0;
   const totalSeats = workspace?.totalSeats || 0;
-  const pricePerHour = workspace?.pricePerHour ?? 0; 
-  
+  const pricePerHour = workspace?.pricePerHour ?? 0;
+
   //address for display
   const workspaceAddress = workspace?.address
     ? [
@@ -109,9 +109,7 @@ const WorkspaceDetailPage = () => {
           <Star
             key={star}
             className={`w-4 h-4 ${
-              star <= rounded
-                ? 'fill-yellow-500 text-yellow-500'
-                : 'text-gray-300'
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}
           />
         ))}
@@ -164,7 +162,12 @@ const WorkspaceDetailPage = () => {
             className="flex items-center text-gray-600 hover:text-gray-900"
           >
             <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
             </svg>
             Back to Workspaces
           </Button>
@@ -243,7 +246,9 @@ const WorkspaceDetailPage = () => {
                       alt={`${workspaceName} ${index + 1}`}
                       onClick={() => setSelectedImageIndex(index)}
                       className={`w-20 h-20 object-cover rounded cursor-pointer ${
-                        selectedImageIndex === index ? 'ring-2 ring-teal-primary' : 'hover:opacity-75'
+                        selectedImageIndex === index
+                          ? 'ring-2 ring-teal-primary'
+                          : 'hover:opacity-75'
                       }`}
                     />
                   ))}
@@ -303,14 +308,19 @@ const WorkspaceDetailPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-6">
                       {workspaceAmenities.length > 0 ? (
                         workspaceAmenities.map((amenity, index) => {
-                          const amenityName = amenity.title || amenity.name || `Amenity ${index + 1}`;
+                          const amenityName =
+                            amenity.title || amenity.name || `Amenity ${index + 1}`;
                           return (
                             <div
                               key={index}
                               className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
                             >
                               {amenity.logo ? (
-                                <img src={amenity.logo} alt={amenityName} className="w-6 h-6 object-contain" />
+                                <img
+                                  src={amenity.logo}
+                                  alt={amenityName}
+                                  className="w-6 h-6 object-contain"
+                                />
                               ) : (
                                 <span className="text-2xl">•</span>
                               )}
@@ -344,8 +354,12 @@ const WorkspaceDetailPage = () => {
                           className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0"
                         >
                           <span className="font-medium capitalize">{day}</span>
-                          <span className={hours.status === 'Closed' ? 'text-red-500' : 'text-gray-700'}>
-                            {hours.status === 'Closed' ? 'Closed' : `${hours.open} - ${hours.close}`}
+                          <span
+                            className={hours.status === 'Closed' ? 'text-red-500' : 'text-gray-700'}
+                          >
+                            {hours.status === 'Closed'
+                              ? 'Closed'
+                              : `${hours.open} - ${hours.close}`}
                           </span>
                         </div>
                       ))}
@@ -370,19 +384,24 @@ const WorkspaceDetailPage = () => {
                     <div className="space-y-4 px-6">
                       {workspaceReviews.length > 0 ? (
                         workspaceReviews.map((review) => (
-                          <div key={review.id} className="border-b border-gray-100 last:border-0 pb-4 last:pb-0">
+                          <div
+                            key={review.id}
+                            className="border-b border-gray-100 last:border-0 pb-4 last:pb-0"
+                          >
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center text-white font-bold">
                                   {review.userId?.name?.charAt(0) || 'A'}
                                 </div>
                                 <div>
-                                  <div className="font-medium">{review.userId?.name || 'Anonymous'}</div>
+                                  <div className="font-medium">
+                                    {review.userId?.name || 'Anonymous'}
+                                  </div>
                                   <div className="text-sm text-gray-500">
                                     {new Date(review.createdAt).toLocaleDateString('en-US', {
                                       year: 'numeric',
                                       month: 'short',
-                                      day: 'numeric'
+                                      day: 'numeric',
                                     })}
                                   </div>
                                 </div>
@@ -424,7 +443,9 @@ const WorkspaceDetailPage = () => {
                       <span className="text-gray-700">Available Seats:</span>
                       <div className="font-bold">
                         {totalAvailableSeats > 0 ? (
-                          <span className="text-teal-600">{totalAvailableSeats} / {totalSeats}</span>
+                          <span className="text-teal-600">
+                            {totalAvailableSeats} / {totalSeats}
+                          </span>
                         ) : (
                           <span className="text-red-500">No seats available</span>
                         )}

@@ -6,20 +6,8 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardFooter } from './ui/card';
 import { Checkbox } from './ui/checkbox';
 import { Badge } from './ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from './ui/sheet';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import toastService from '../../utils/toastService';
 
@@ -124,8 +112,8 @@ const WorkspaceListingPage = () => {
 
   const checkPriceRange = (workspace, range) => {
     const hourlyPrice = workspace.pricePerHour || 0;
-    if (hourlyPrice === 0) return false; 
-    
+    if (hourlyPrice === 0) return false;
+
     switch (range) {
       case 'under15':
         return hourlyPrice < 1500;
@@ -167,9 +155,7 @@ const WorkspaceListingPage = () => {
           <Star
             key={star}
             className={`w-4 h-4 ${
-              star <= rounded
-                ? 'fill-yellow-500 text-yellow-500'
-                : 'text-gray-300'
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}
           />
         ))}
@@ -177,16 +163,10 @@ const WorkspaceListingPage = () => {
     );
   };
 
-  const allAmenities = Array.from(
-    new Set(filteredWorkspaces.flatMap((w) => w.amenities || []))
-  );
+  const allAmenities = Array.from(new Set(filteredWorkspaces.flatMap((w) => w.amenities || [])));
 
   if (isLoading)
-    return (
-      <div className="flex justify-center items-center h-64">
-        Loading workspaces...
-      </div>
-    );
+    return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
 
   if (isError)
     return (
@@ -207,10 +187,7 @@ const WorkspaceListingPage = () => {
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-4">
-            <Button
-              onClick={handleBack}
-              className="flex items-center gap-2 text-sm font-medium"
-            >
+            <Button onClick={handleBack} className="flex items-center gap-2 text-sm font-medium">
               ← Back
             </Button>
             <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
@@ -238,9 +215,7 @@ const WorkspaceListingPage = () => {
             <div className="flex items-center gap-3 mt-3 sm:mt-0">
               <Select
                 value={filters.spaceType}
-                onValueChange={(value) =>
-                  setFilters((prev) => ({ ...prev, spaceType: value }))
-                }
+                onValueChange={(value) => setFilters((prev) => ({ ...prev, spaceType: value }))}
               >
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Space Type" />
@@ -379,14 +354,10 @@ const WorkspaceListingPage = () => {
 
                     <CardContent className="p-6">
                       <div className="flex justify-between items-start mb-2 mt-4">
-                        <h3 className="font-bold text-lg line-clamp-1">
-                          {workspace.name}
-                        </h3>
+                        <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
                         <div className="flex items-center gap-1 text-sm">
                           {renderStars(averageRating)}
-                          <span className="text-gray-600 ml-1">
-                            ({reviewCount})
-                          </span>
+                          <span className="text-gray-600 ml-1">({reviewCount})</span>
                         </div>
                       </div>
 
@@ -409,14 +380,10 @@ const WorkspaceListingPage = () => {
                         {workspace.pricePerHour > 0 ? (
                           <div className="flex items-center text-lg font-bold text-teal-600">
                             <IndianRupee className="w-4 h-4" />
-                            <span>
-                              {workspace.pricePerHour.toLocaleString('en-IN')}/hr
-                            </span>
+                            <span>{workspace.pricePerHour.toLocaleString('en-IN')}/hr</span>
                           </div>
                         ) : (
-                          <span className="text-sm text-gray-500">
-                            Price on request
-                          </span>
+                          <span className="text-sm text-gray-500">Price on request</span>
                         )}
                       </div>
                     </CardContent>

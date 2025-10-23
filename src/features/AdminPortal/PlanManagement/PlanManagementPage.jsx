@@ -7,6 +7,7 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import { faPencilAlt } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 const style = {
   position: 'absolute',
@@ -123,37 +124,50 @@ const PlanManagementPage = () => {
   if (error) return <Alert severity="error">Error loading plans: {error.message}</Alert>;
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
+    <div className="w-full h-full min-h-screen">
+      {/* <Typography variant="h4" component="h1" gutterBottom>
         Plan Management
-      </Typography>
-      <Button variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }}>
-        Add New Plan
-      </Button>
-      <DataTable
-        columns={columns}
-        data={plans.data || []}
-        actions={actions}
-        keyField="_id"
-        page={page}
-        itemsPerPage={itemsPerPage}
-        totalCount={plans.data ? plans.data.length : 0}
-        onPageChange={(newPage) => setPage(newPage)}
-      />
+      </Typography> */}
 
-      <Modal
-        open={openModal}
-        onClose={handleCloseModal}
-        aria-labelledby="plan-modal-title"
-        aria-describedby="plan-modal-description"
-      >
-        <Box sx={style}>
-          <Typography id="plan-modal-title" variant="h6" component="h2">
-            {currentPlan ? 'Edit Plan' : 'Add New Plan'}
-          </Typography>
-          <PlanForm plan={currentPlan} onClose={handleCloseModal} refetchPlans={refetch} />
-        </Box>
-      </Modal>
+      <AdminPortalHeader
+        title="
+      Plan Management
+      "
+      />
+      <div className="px-6 py-6">
+        <Button
+          className="bg-primary"
+          variant="contained"
+          onClick={() => handleOpenModal()}
+          sx={{ mb: 2 }}
+        >
+          Add New Plan
+        </Button>
+        <DataTable
+          columns={columns}
+          data={plans.data || []}
+          actions={actions}
+          keyField="_id"
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={plans.data ? plans.data.length : 0}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
+
+        <Modal
+          open={openModal}
+          onClose={handleCloseModal}
+          aria-labelledby="plan-modal-title"
+          aria-describedby="plan-modal-description"
+        >
+          <Box sx={style}>
+            <Typography id="plan-modal-title" variant="h6" component="h2">
+              {currentPlan ? 'Edit Plan' : 'Add New Plan'}
+            </Typography>
+            <PlanForm plan={currentPlan} onClose={handleCloseModal} refetchPlans={refetch} />
+          </Box>
+        </Modal>
+      </div>
 
       <ConfirmationModal
         isOpen={isDeleteModalOpen}
@@ -162,7 +176,7 @@ const PlanManagementPage = () => {
         title="Confirm Deletion"
         text="Are you sure you want to delete this plan? This action cannot be undone."
       />
-    </Box>
+    </div>
   );
 };
 

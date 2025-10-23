@@ -12,7 +12,7 @@ export const processEntityData = (entityItems, masterData, type) => {
     // } else if (!populatedItem.value) {
     //   console.warn(`Warning: 'value' is missing for populated item of type '${type}':`, populatedItem);
     // }
-    
+
     displayData.push({
       id: populatedItem?._id || item._id,
       title: populatedItem?.value || `Unknown ${type}`,

@@ -80,7 +80,6 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-
     addCredit: builder.mutation({
       query: (payload) => ({
         url: '/add-credit',
@@ -89,7 +88,6 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-
     getUserCreditPoints: builder.query({
       query: (userId) => ({
         url: `/creditpoints/${userId}`,

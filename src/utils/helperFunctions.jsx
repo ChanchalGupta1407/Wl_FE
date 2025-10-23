@@ -1,25 +1,25 @@
 import toastService from './toastService';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
-import { jsPDF } from "jspdf";
+import { jsPDF } from 'jspdf';
 
 /**
  * Generates and downloads a booking receipt as a PDF file.
  * @param {Object} booking - Booking details object.
  */
 export const downloadReceipt = (booking) => {
-  if (!booking) return console.error("Booking data is missing.");
+  if (!booking) return console.error('Booking data is missing.');
   const doc = new jsPDF();
   // Title
   doc.setFontSize(16);
-  doc.text("Booking Receipt", 20, 20);
+  doc.text('Booking Receipt', 20, 20);
   // Booking details
   doc.setFontSize(12);
   const details = [
-    `Booking Name: ${booking.bookingName || "N/A"}`,
-    `Booking Type: ${booking.bookingType || "N/A"}`,
-    `Start Date: ${booking.bookingStartDate ? new Date(booking.bookingStartDate).toLocaleDateString() : "N/A"}`,
-    `End Date: ${booking.bookingEndDate ? new Date(booking.bookingEndDate).toLocaleDateString() : "N/A"}`,
-    `Amount: ₹${booking.bookingAmount || "0.00"}`,
+    `Booking Name: ${booking.bookingName || 'N/A'}`,
+    `Booking Type: ${booking.bookingType || 'N/A'}`,
+    `Start Date: ${booking.bookingStartDate ? new Date(booking.bookingStartDate).toLocaleDateString() : 'N/A'}`,
+    `End Date: ${booking.bookingEndDate ? new Date(booking.bookingEndDate).toLocaleDateString() : 'N/A'}`,
+    `Amount: ₹${booking.bookingAmount || '0.00'}`,
   ];
 
   let y = 40;
@@ -30,12 +30,11 @@ export const downloadReceipt = (booking) => {
 
   // Footer
   doc.setFontSize(10);
-  doc.text("Thank you for booking with us!", 20, y + 10);
+  doc.text('Thank you for booking with us!', 20, y + 10);
   // Save file
-  const fileName = `Booking_${booking.bookingName || "Receipt"}.pdf`;
+  const fileName = `Booking_${booking.bookingName || 'Receipt'}.pdf`;
   doc.save(fileName);
 };
-
 
 export const getCurrentDate = () => {
   const date = new Date();

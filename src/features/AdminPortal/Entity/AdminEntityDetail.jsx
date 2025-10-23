@@ -922,7 +922,8 @@ const AdminEntityDetail = () => {
                         amenity.status === 'Rejected' ? amenity.verificationResult : null;
                       const approvalMessage =
                         amenity.status === 'Approved' ? amenity.verificationResult : null;
-                      const uploaded = uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
+                      const uploaded =
+                        uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
                       const fileName = uploadedAmenities[amenity.id]?.fileName;
 
                       return (
@@ -996,11 +997,13 @@ const AdminEntityDetail = () => {
                       gstUploaded={uploadedGST}
                       gstFileName={gstFileName}
                       isUploading={isUploading}
-                      rejectionReason={entityData?.data?.gst?.status?.toLowerCase() === 'rejected'
+                      rejectionReason={
+                        entityData?.data?.gst?.status?.toLowerCase() === 'rejected'
                           ? entityData?.data?.gst?.verificationResult
                           : null
                       }
-                      approvalMessage={entityData?.data?.gst?.status?.toLowerCase() === 'approved'
+                      approvalMessage={
+                        entityData?.data?.gst?.status?.toLowerCase() === 'approved'
                           ? 'Successfully approved'
                           : null
                       }

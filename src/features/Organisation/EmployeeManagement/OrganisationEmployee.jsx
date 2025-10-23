@@ -3,9 +3,19 @@ import OrganisationHeader from '../../../components/OrganisationHeader';
 import { ChevronLeft, ChevronRight, Plus, UploadCloud } from 'lucide-react';
 import { RiCoinsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
-import { useGetOrganisationEmployeesQuery } from '../../../store/services/organisationApi';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { useCreateConversationMutation } from '../../../store/services/api';
+import {
+  useGetOrganisationEmployeesQuery,
+  useUpdateOrganisationEmployeeMutation,
+  useRemoveOrganisationEmployeeMutation,
+  useResendEmployeeVerificationMutation,
+} from '../../../store/services/organisationApi';
 
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chatSlice';
+import toastService from '@/utils/toastService';
 
 const OrganisationEmployee = () => {
   const navigate = useNavigate();
@@ -14,28 +24,74 @@ const OrganisationEmployee = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
   const [page, setPage] = useState(1);
-  const itemsPerPage = 5;
-
+  const itemsPerPage = 20;
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const organisationId = user?.organisation_id; // Assuming organisationId is in the user object
-
   const {
     data: employeesData,
     isLoading,
     isError,
-  } = useGetOrganisationEmployeesQuery({ organisationId });
+  } = useGetOrganisationEmployeesQuery(
+    { organisationId, page, limit: itemsPerPage, search: searchTerm, status: statusFilter },
+    { skip: !organisationId }
+  );
 
-  const employeeData = employeesData?.data || [];
+  const employeeData = employeesData?.employees || [];
 
-  const filteredData = employeeData.filter((employe) => {
-    const matchesSearch =
-      employe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employe.id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      !statusFilter || employe.status.toLowerCase() === statusFilter.toLowerCase();
-    return matchesSearch && matchesStatus;
-  });
-  const paginatedData = filteredData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  // Frontend filtering and pagination removed, now handled by backend
+
+  const totalPages = employeesData?.totalPages || 1;
+  const totalCount = employeesData?.totalCount || 0;
+  const [createConversation] = useCreateConversationMutation();
+  const [updateEmployee] = useUpdateOrganisationEmployeeMutation();
+  const [removeEmployee] = useRemoveOrganisationEmployeeMutation();
+  const [resendVerification] = useResendEmployeeVerificationMutation();
+
+  const handleUpdateEmployee = async (employeeId, role) => {
+    if (!organisationId) return;
+    try {
+      await updateEmployee({ organisationId, employeeId, role }).unwrap();
+      toastService.success('Employee role updated!');
+    } catch (error) {
+      toastService.error(error.data?.message || 'Failed to update employee role.');
+    }
+  };
+
+  const handleRemoveEmployee = async (employeeId) => {
+    if (!organisationId) return;
+    try {
+      await removeEmployee({ organisationId, employeeId }).unwrap();
+      toastService.success('Employee removed successfully!');
+    } catch (error) {
+      toastService.error(error.data?.message || 'Failed to remove employee.');
+    }
+  };
+
+  const handleResendVerification = async (employeeId) => {
+    if (!organisationId) return;
+    try {
+      await resendVerification({ organisationId, employeeId }).unwrap();
+      toastService.success('Verification email resent successfully!');
+    } catch (error) {
+      toastService.error(error.data?.message || 'Failed to resend verification email.');
+    }
+  };
+
+  const handleStartChat = async (employeeId) => {
+    try {
+      const response = await createConversation({
+        participantIds: [employeeId],
+        type: 'individual',
+      }).unwrap();
+      dispatch(setActiveConversation(response.body._id));
+      dispatch(setWidgetOpen(true));
+    } catch (err) {
+      console.error('Failed to create conversation:', err);
+      // Optionally show a toast error
+      toastService.error(err.data?.message || 'Failed to start chat.');
+    }
+  };
 
   if (isLoading) {
     return <div>Loading employees...</div>;
@@ -48,7 +104,7 @@ const OrganisationEmployee = () => {
   return (
     <>
       <OrganisationHeader title="Employee Management" />
-      <div className="p-3 md:p-4 max-w-6xl mx-auto mt-0">
+      <div className="p-3 md:p-4 mx-auto mt-0">
         <div className="py-2 px-3 border rounded-lg bg-white">
           <div className="mt-0 flex flex-col lg:flex-row gap-3 justify-between items-center">
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -84,7 +140,7 @@ const OrganisationEmployee = () => {
                 >
                   <option value="">Filter by Status</option>
                   <option value="Active">Active</option>
-                  <option value="Deactivate">Deactivate</option>
+                  <option value="Blocked">Blocked</option>
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                   <svg
@@ -118,45 +174,122 @@ const OrganisationEmployee = () => {
           <table className="min-w-full text-sm text-left">
             <thead className="bg-gray-100 text-nowrap">
               <tr>
-                <th className="px-4 py-2">Employee Name</th>
-                <th className="px-4 py-2">Employee Id</th>
-                <th className="px-0 py-2  pr-4 lg:pr-8 text-center xl:pr-14">Email</th>
-                <th className="px-4 py-2">Mobile Number</th>
-                <th className="px-4 py-2">Location</th>
-                <th className="px-4 py-2 text-center">Credit Balance</th>
-                <th className="px-4 py-2">Status</th>
+                <th className="px-4 py-2 text-left">Employee Name</th>
+                <th className="px-4 py-2 text-left">Employee ID</th>
+                <th className="px-4 py-2 text-left">Email</th>
+                <th className="px-4 py-2 text-left">Mobile Number</th>
+                <th className="px-4 py-2 text-left">Designation</th>
+                <th className="px-4 py-2 text-left">Work Location</th>
+                <th className="px-4 py-2 text-left">Date of Birth</th>
+
+                <th className="px-4 py-2 text-left">Monthly Credits</th>
+                <th className="px-4 py-2 text-left">Status</th>
+                <th className="px-4 py-2 text-left">Created At</th>
+                <th className="px-4 py-2 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {paginatedData.map((employe, index) => (
+              {employeeData.map((employe, index) => (
                 <tr key={index} className="border-t hover:bg-gray-50">
-                  <td className="px-4 py-3 whitespace-nowrap">{employe.name}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{employe.id}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{employe.email}</td>
-                  <td className="px-0 py-3 text-center pr-0 lg:pr-2 xl:pr-10 whitespace-nowrap">
-                    {employe.phone}
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.name}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.employeeId}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.email}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.contact_no}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.designation}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.workLocation}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">
+                    {employe.dob ? new Date(employe.dob).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="px-0 py-3 text-center lg:pr-2 xl:pr-6 whitespace-nowrap">
-                    {employe.location}
+
+                  <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
+                    <RiCoinsLine size={16} className="text-teal-600 inline-block mr-1" />
+                    {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
                   </td>
-                  <td className="px-0 py-3 text-teal-500 font-medium text-center lg:pr-1 xl:pr-2 flex items-center justify-center gap-1 whitespace-nowrap">
-                    <RiCoinsLine size={16} className="text-teal-600" />
-                    {employe.balance.toString().padStart(3, '0')}
-                  </td>
-                  <td className="px-4 py-3 pl-3">
+                  <td className="px-4 py-3 text-left">
                     <button
                       onClick={() => {
                         setSelectedEmployee(employe);
                         setShowPopup(true);
                       }}
                       className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
-                        employe.status === 'Active'
+                        !employe.isBlocked
                           ? 'bg-green-100 text-green-700'
                           : 'bg-red-100 text-red-700'
                       }`}
                     >
-                      {employe.status}
+                      {!employe.isBlocked ? 'Active' : 'Blocked'}
                     </button>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left">
+                    {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left relative">
+                    <button
+                      onClick={() => setSelectedEmployee(employe)}
+                      className="text-gray-600 hover:text-gray-900 focus:outline-none"
+                      title="More Actions"
+                    >
+                      <FontAwesomeIcon icon={fas.faEllipsisV} />
+                    </button>
+
+                    {selectedEmployee?._id === employe._id && (
+                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                        <div className="py-1">
+                          {/* Update Role */}
+                          <div className="block px-4 py-2 text-sm text-gray-700">
+                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">Update Role</label>
+                            <select
+                              id={`role-select-${employe._id}`}
+                              value={employe.role}
+                              onChange={(e) => {
+                                handleUpdateEmployee(employe._id, e.target.value);
+                                setSelectedEmployee(null); // Close menu after action
+                              }}
+                              className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                            >
+                              <option value="employee">Employee</option>
+                              <option value="manager">Manager</option>
+                            </select>
+                          </div>
+
+                          {/* Chat */}
+                          <button
+                            onClick={() => {
+                              handleStartChat(employe._id);
+                              setSelectedEmployee(null); // Close menu after action
+                            }}
+                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          >
+                            <FontAwesomeIcon icon={fas.faComment} className="mr-2" />
+                            Chat
+                          </button>
+
+                          {/* Resend Verification */}
+                          <button
+                            onClick={() => {
+                              handleResendVerification(employe._id);
+                              setSelectedEmployee(null); // Close menu after action
+                            }}
+                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          >
+                            <FontAwesomeIcon icon={fas.faEnvelope} className="mr-2" />
+                            Resend Verification
+                          </button>
+
+                          {/* Remove */}
+                          <button
+                            onClick={() => {
+                              handleRemoveEmployee(employe._id);
+                              setSelectedEmployee(null); // Close menu after action
+                            }}
+                            className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
+                          >
+                            <FontAwesomeIcon icon={fas.faTrash} className="mr-2" />
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -173,8 +306,7 @@ const OrganisationEmployee = () => {
                 <button
                   onClick={() => {
                     if (selectedEmployee) {
-                      selectedEmployee.status =
-                        selectedEmployee.status === 'Active' ? 'Deactivate' : 'Active';
+                      selectedEmployee.isBlocked = !selectedEmployee.isBlocked;
                     }
                     setShowPopup(false);
                   }}
@@ -199,23 +331,23 @@ const OrganisationEmployee = () => {
           >
             <ChevronLeft size={16} />
           </button>
-          {[1, 2].map((n, idx) => (
+          {[...Array(totalPages)].map((_, n) => (
             <button
-              key={idx}
-              onClick={() => setPage(n)}
+              key={n + 1}
+              onClick={() => setPage(n + 1)}
               className={`w-8 h-8 rounded text-sm ${
-                page === n
+                page === n + 1
                   ? 'bg-teal-600 text-white'
                   : 'border border-gray-300 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              {n}
+              {n + 1}
             </button>
           ))}
           <button
             onClick={() =>
               setPage((prev) =>
-                prev < Math.ceil(employeeData.length / itemsPerPage) ? prev + 1 : prev,
+                prev < totalPages ? prev + 1 : prev,
               )
             }
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"

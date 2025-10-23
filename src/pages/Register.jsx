@@ -180,6 +180,7 @@ const Register = () => {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
       toastService.success('Registration successful!');
+      toastService.info('Please verify your email to activate your account.');
 
       // ✅ Navigate after registration
       if (formData.role === 'entity_manager') {

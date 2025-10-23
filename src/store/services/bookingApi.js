@@ -63,7 +63,14 @@ export const bookingApi = api.injectEndpoints({
         includes: 'credentials',
       }),
       providesTags: ['UserBookings'],
-    }),
+       transformResponse: (response) => {
+        if (response?.success) {
+          return response.data || [];
+        }
+        return [];
+            }
+          }),
+          
 
     cancelBooking: builder.mutation({
       query: (bookingId) => ({

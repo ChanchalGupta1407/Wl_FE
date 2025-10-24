@@ -1,115 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUpDown, Coins, X, Check, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
+import { ArrowUpDown, Coins, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import BookingHeader from '../../components/BookingHeader';
-import { useAddCreditMutation, useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
-
-// Confirmation Modal Component
-const RedeemConfirmation = ({ isOpen, onClose, points, onConfirm, isLoading }) => {
-  const [pointsToRedeem, setPointsToRedeem] = useState(points);
-  
-  if (!isOpen) return null;
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (pointsToRedeem > 0 && pointsToRedeem <= points) {
-      onConfirm(pointsToRedeem);
-    }
-  };
-s
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold">Redeem Points</h3>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-            <X className="w-6 h-6" />
-          </button>
-        </div>
-        
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <AlertCircle className="h-5 w-5 text-yellow-400" />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-yellow-700">
-                    2 points = ₹1 wallet money. Minimum 100 points required to redeem.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="points" className="block text-sm font-medium text-gray-700 mb-1">
-                Points to Redeem (Max: {points})
-              </label>
-              <input
-                type="number"
-                id="points"
-                min="100"
-                max={points}
-                step="1"
-                value={pointsToRedeem}
-                onChange={(e) => setPointsToRedeem(Number(e.target.value))}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                required
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                You'll get: ₹{pointsToRedeem} wallet money (1 point = ₹1)
-              </p>
-            </div>
-
-            <div className="flex justify-end space-x-3 pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isLoading}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading || pointsToRedeem < 1 || pointsToRedeem > points}
-                className={`px-4 py-2 border border-transparent rounded-md shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 ${
-                  (isLoading || pointsToRedeem < 1 || pointsToRedeem > points) ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-              >
-                {isLoading ? 'Processing...' : 'Redeem Points'}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
+import { useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
 
 const BookingCredits = () => {
   const [showAll, setShowAll] = useState(false);
-  const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const userId = useSelector((store) => store.auth.user?.id);
 
-  // Fetch user's total credits and credit history
   const {
     data: creditData,
     isLoading: isFetching,
     error,
     refetch,
-  } = useGetUserCreditPointsQuery(userId, { 
+  } = useGetUserCreditPointsQuery(userId, {
     skip: !userId,
-    refetchOnMountOrArgChange: true
+    refetchOnMountOrArgChange: true,
   });
 
-  const [addCredit, { isLoading: isRedeeming }] = useAddCreditMutation();
-
   useEffect(() => {
-    // Add a small delay to prevent flash of loading state
     const timer = setTimeout(() => {
       setIsLoading(isFetching);
     }, 300);
@@ -153,7 +64,7 @@ const BookingCredits = () => {
   }
 
   const creditHistoryData = creditData?.bookings || [];
-  const totalAvailablePoints = creditData?.totalAvailablePoints || 0;
+  const totalAvailablePoints = creditData?.totalCreditPoints || 0;
   const displayedHistory = showAll ? creditHistoryData : creditHistoryData.slice(0, 3);
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));
@@ -199,7 +110,7 @@ const BookingCredits = () => {
               <button
                 onClick={() => setShowAll(!showAll)}
                 className="text-white text-sm font-medium hover:underline bg-emerald-600 rounded-md 
-                px-3 py-1 shadow-lg max-sm:w-36"
+                 px-3 py-1 shadow-lg max-sm:w-36"
               >
                 {showAll ? 'Show Less' : 'View All'}
               </button>
@@ -315,57 +226,12 @@ const BookingCredits = () => {
               <p className="text-emerald-100 text-lg font-medium mt-3">
                 ₹{totalAvailablePoints} Wallet Money
               </p>
-              <p className="text-emerald-100 text-sm mt-1 mb-4">
-                (1 point = ₹1)
-              </p>
-              
-              {/* Points Progress */}
-              <div className="mt-6 mb-4">
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-emerald-100">Progress</span>
-                  <span className="font-medium">{totalAvailablePoints % 100 || 0}/100 points</span>
-                </div>
-                <div className="w-full bg-white/30 rounded-full h-2.5">
-                  <div 
-                    className="bg-white h-2.5 rounded-full transition-all duration-500 ease-in-out" 
-                    style={{ width: `${progressPercentage}%` }}
-                  ></div>
-                </div>
-                <p className="text-xs text-emerald-100 mt-2">
-                  {pointsToNextReward > 0 
-                    ? `${pointsToNextReward} points to next reward`
-                    : 'Eligible for reward!'}
-                </p>
-              </div>
-              <button
-                onClick={() => setShowRedeemModal(true)}
-                disabled={totalAvailablePoints < 100 || isRedeeming}
-                className={`px-5 py-2 rounded-lg font-semibold mt-4 transition max-sm:w-full ${
-                  totalAvailablePoints < 100 || isRedeeming
-                    ? 'bg-gray-300 cursor-not-allowed'
-                    : 'bg-emerald-600 text-white hover:bg-emerald-500 hover:shadow-md transform hover:-translate-y-0.5'
-                }`}
-              >
-                {totalAvailablePoints < 100
-                  ? `Minimum 100 points required`
-                  : isRedeeming
-                  ? 'Processing...'
-                  : 'Redeem Points'}
-              </button>
-              
-              {/* Redemption Confirmation Modal */}
-              <RedeemConfirmation
-                isOpen={showRedeemModal}
-                onClose={() => setShowRedeemModal(false)}
-                points={totalAvailablePoints}
-                onConfirm={handleRedeem}
-                isLoading={isRedeeming}
-              />
+              <p className="text-emerald-100 text-sm mt-1 mb-4">(1 point = ₹1)</p>
             </div>
 
             {/* Rewards Info */}
             <div className="bg-emerald-100 text-black rounded-xl p-6 shadow space-y-2 max-sm:p-4">
-              <h3 className="font-semibold text-2xl max-sm:text-lg">How Rewards Work</h3>
+              <h3 className="font-semibold text-2xl max-sm:text-lg">How Credits Work</h3>
               <ul className="list-disc list-inside space-y-2 text-base max-sm:text-sm text-left max-sm:mx-2">
                 <li>Earn 1 point for every ₹1 spent</li>
                 <li>1 point = ₹1 wallet money</li>

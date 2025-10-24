@@ -220,19 +220,13 @@ useEffect(() => {
   const prevStep = () => setStep((s) => Math.max(1, s - 1));
 
   // Payment processing with Razorpay
-  const handlePayment = async () => {
+ const handlePayment = async () => {
   try {
-    if (!formData.entity_id || !userId) {
-      throw new Error('Booking info missing or user not authenticated.');
-    }
-    if (!userId) {
-      throw new Error('User data not loaded. Please try again.');
-    }
+    if (!formData.entity_id || !userId) throw new Error('Booking info missing or user not authenticated.');
 
-    const amount = payableAmount;
-
-    // If amount is 0 after credit points, create booking directly without payment
-    if (amount === 0) {
+    const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
+    //fully paid with credits
+    if (amountToPay === 0) {
       const bookingData = {
         ...formData,
         user_id: userId,
@@ -242,18 +236,17 @@ useEffect(() => {
         payment_status: 'paid_with_credits',
         amount_paid: 0,
         credit_points_used: creditPointsToUse,
-        pointsToRedeem: creditPointsToUse, // Add this line
+        pointsToRedeem: creditPointsToUse,
       };
-
       await createBooking(bookingData).unwrap();
       setBookingConfirmed(true);
       toast.success('Booking confirmed using credit points!');
       return;
     }
 
-    // Create payment order for non-zero amount
+    // Case: payment via Razorpay
     const { order, transactionId } = await createPaymentOrder({
-      amount,
+      amount: amountToPay,
       workspace: workspace?.name,
       bookingType: formData.booking_type,
       durationType: formData.durationType,
@@ -308,32 +301,35 @@ useEffect(() => {
           toast.error(err.message || 'Payment verification failed');
         }
       },
+      modal: {
+        ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+      },
     };
 
     const paymentObject = new window.Razorpay(options);
-    paymentObject.on('payment.failed', (r) =>
-      toast.error(`Payment failed: ${r.error.description}`),
+    paymentObject.on('payment.failed', (err) =>
+      toast.error(`Payment failed: ${err.error.description}`),
     );
     paymentObject.open();
   } catch (err) {
-    toast.error(err.message || 'Payment initiation failed');
+    toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
   }
 };
 
   // Handle form submission
- const handleSubmit = async () => {
+const handleSubmit = async () => {
   if (!validateForm()) return;
   try {
-    if (!formData.entity_id || !userId) {
-      throw new Error('Booking info missing or user not authenticated.');
-    }
+    if (!formData.entity_id || !userId) throw new Error('Booking info missing or user not authenticated.');
 
-    // If using credit points and amount is 0, handle directly in handlePayment
-    if (useCreditPoints && payableAmount === 0) {
+    const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
+    // If fully paid with credits, handle directly
+    if (useCreditPoints && amountToPay === 0) {
       await handlePayment();
       return;
     }
 
+    // Prepare booking data for pending payment
     const bookingData = {
       ...formData,
       user_id: userId,

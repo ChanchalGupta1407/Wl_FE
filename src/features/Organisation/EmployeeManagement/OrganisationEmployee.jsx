@@ -34,7 +34,7 @@ const OrganisationEmployee = () => {
     isError,
   } = useGetOrganisationEmployeesQuery(
     { organisationId, page, limit: itemsPerPage, search: searchTerm, status: statusFilter },
-    { skip: !organisationId }
+    { skip: !organisationId },
   );
 
   const employeeData = employeesData?.employees || [];
@@ -237,7 +237,9 @@ const OrganisationEmployee = () => {
                         <div className="py-1">
                           {/* Update Role */}
                           <div className="block px-4 py-2 text-sm text-gray-700">
-                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">Update Role</label>
+                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">
+                              Update Role
+                            </label>
                             <select
                               id={`role-select-${employe._id}`}
                               value={employe.role}
@@ -345,11 +347,7 @@ const OrganisationEmployee = () => {
             </button>
           ))}
           <button
-            onClick={() =>
-              setPage((prev) =>
-                prev < totalPages ? prev + 1 : prev,
-              )
-            }
+            onClick={() => setPage((prev) => (prev < totalPages ? prev + 1 : prev))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
             <ChevronRight size={16} />

@@ -28,7 +28,7 @@ const BookingCredits = () => {
   }, [isFetching]);
 
   if (!userId) return <p className="text-center p-4">Please log in to view your credits</p>;
-  
+
   // Error state with retry button
   if (error) {
     return (
@@ -68,7 +68,7 @@ const BookingCredits = () => {
   const displayedHistory = showAll ? creditHistoryData : creditHistoryData.slice(0, 3);
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));
-  const progressPercentage = Math.min(100, (totalAvailablePoints % 100) || 0);
+  const progressPercentage = Math.min(100, totalAvailablePoints % 100 || 0);
 
   // Handle points redemption
   const handleRedeem = async (points) => {
@@ -79,7 +79,7 @@ const BookingCredits = () => {
         userId,
         amount: points,
       }).unwrap();
-      
+
       toast.success(`Successfully redeemed ${points} points!`);
       setShowRedeemModal(false);
       refetch();
@@ -176,11 +176,14 @@ const BookingCredits = () => {
                   <div className="bg-white p-5 rounded-full inline-flex items-center justify-center shadow-sm border border-gray-100">
                     <Coins className="w-10 h-10 text-emerald-500" />
                   </div>
-                  <h4 className="text-xl font-semibold text-gray-800 mt-4">No Credit History Yet</h4>
+                  <h4 className="text-xl font-semibold text-gray-800 mt-4">
+                    No Credit History Yet
+                  </h4>
                   <p className="text-gray-600 mt-2 max-w-md mx-auto">
-                    Start earning points with your first booking! Every ₹1 spent = 1 point (1 point = ₹1).
+                    Start earning points with your first booking! Every ₹1 spent = 1 point (1 point
+                    = ₹1).
                   </p>
-                  
+
                   <div className="mt-6 bg-white p-4 rounded-lg border border-gray-100 max-w-sm mx-auto">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700">Your Progress</span>
@@ -189,20 +192,20 @@ const BookingCredits = () => {
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2.5">
-                      <div 
-                        className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500 ease-in-out" 
+                      <div
+                        className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500 ease-in-out"
                         style={{ width: `${progressPercentage}%` }}
                       ></div>
                     </div>
                     <p className="text-xs text-gray-500 mt-2 text-center">
-                      {pointsToNextReward > 0 
+                      {pointsToNextReward > 0
                         ? `${pointsToNextReward} more points to earn your first reward!`
                         : 'You can redeem your points now!'}
                     </p>
                   </div>
 
                   <button
-                    onClick={() => window.location.href = '/bookings'}
+                    onClick={() => (window.location.href = '/bookings')}
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points
@@ -216,7 +219,9 @@ const BookingCredits = () => {
           {/* Sidebar: Available Points */}
           <section className="sm:col-span-4 sm:space-y-6 max-sm:mt-4 max-sm:space-y-4">
             <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-xl p-6 shadow-lg text-center max-sm:p-4">
-              <p className="text-lg font-medium max-sm:text-base text-emerald-100">Available Points</p>
+              <p className="text-lg font-medium max-sm:text-base text-emerald-100">
+                Available Points
+              </p>
               <p className="text-5xl font-bold flex items-center justify-center gap-3 mt-2 max-sm:text-4xl">
                 <div className="bg-white/20 p-3 rounded-full">
                   <Coins className="w-8 h-8 text-white" />

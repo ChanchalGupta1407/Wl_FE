@@ -13,7 +13,8 @@ export const bookingApi = api.injectEndpoints({
 
     getEntityDataById: builder.query({
       query: (id) => ({
-        url: `entities/${id}`,        method: 'GET',
+        url: `entities/${id}`,
+        method: 'GET',
       }),
       provideTags: ['allEntitiesbyId'],
     }),
@@ -57,18 +58,18 @@ export const bookingApi = api.injectEndpoints({
     }),
     getUserBookings: builder.query({
       query: (userId) => ({
-        url: `users/${userId}/all`,        method: 'GET',
+        url: `users/${userId}/all`,
+        method: 'GET',
         includes: 'credentials',
       }),
       providesTags: ['UserBookings'],
-       transformResponse: (response) => {
+      transformResponse: (response) => {
         if (response?.success) {
           return response.data || [];
         }
         return [];
-            }
-          }),
-          
+      },
+    }),
 
     cancelBooking: builder.mutation({
       query: (bookingId) => ({

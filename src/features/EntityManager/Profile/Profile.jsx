@@ -13,6 +13,7 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import toastService from '../../../utils/toastService';
+import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -35,6 +36,24 @@ const Profile = () => {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
+
+  const handleEditAddressClick = () => {
+    setIsEditingAddress(true);
+  };
+
+  const handleAddressModalClose = () => {
+    setIsEditingAddress(false);
+  };
+
+  const handleAddressModalSave = (updatedAddress) => {
+    setEntityData((prevEntityData) => ({
+      ...prevEntityData,
+      address: updatedAddress,
+    }));
+    setIsEditingAddress(false);
+    // For now, we'll rely on the main form submission (handleNextClick)
+  };
 
   const resId = authUser?.entity_id;
   const {
@@ -81,7 +100,14 @@ const Profile = () => {
     setEntityData({
       ...data,
       name: data?.name || '',
-      address: data?.address || '',
+      address: {
+        street: data?.address?.street || '',
+        city: data?.address?.city || '',
+        state: data?.address?.state || '',
+        pincode: data?.address?.pincode || '',
+        country: data?.address?.country || '',
+        formattedAddress: data?.address?.formattedAddress || '',
+      },
       contact_no: data?.contact_no || '',
       email: data?.email || '',
       images: Array.isArray(data?.images) ? data.images : [],
@@ -157,10 +183,13 @@ const Profile = () => {
   };
 
   const handleAddressChange = (e) => {
-    setEntityData({
-      ...entityData,
-      address: e.target.value,
-    });
+    setEntityData((prevEntityData) => ({
+      ...prevEntityData,
+      address: {
+        ...prevEntityData.address,
+        formattedAddress: e.target.value,
+      },
+    }));
   };
 
   const handleContactChange = (e) => {
@@ -305,7 +334,7 @@ const Profile = () => {
       const body = {
         name: entityData.name,
         description: entityData.description,
-        address: entityData.address,
+        address: entityData.address, // Send the entire address object
         contact_no: entityData.contact_no,
         images: entityData.images,
         weeklyAvailability,
@@ -422,14 +451,22 @@ const Profile = () => {
                 <div className="space-y-5">
                   <div>
                     <label className="text-sm font-medium text-gray-600">Address</label>
-                    <input
-                      type="text"
-                      name="address"
-                      value={entityData.address || ''}
-                      onChange={handleAddressChange}
-                      required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="text"
+                        name="formattedAddress"
+                        value={entityData.address.formattedAddress || ''}
+                        readOnly
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray-100 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleEditAddressClick}
+                        className="mt-1 px-4 py-2 bg-[#20B08E] text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      >
+                        Edit
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">
@@ -609,6 +646,16 @@ const Profile = () => {
           entityData={entityData}
           setEntityData={setEntityData}
         />
+
+        {/* Address Edit Modal */}
+        {isEditingAddress && (
+          <AddressEditModal
+            isOpen={isEditingAddress}
+            onClose={handleAddressModalClose}
+            onSave={handleAddressModalSave}
+            initialAddress={entityData.address}
+          />
+        )}
       </div>
     </>
   );

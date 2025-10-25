@@ -92,7 +92,7 @@ const tables = tablesData?.data || [];
 
 // Filter available tables based on number of guests
 const availableTables = tables.filter(
-  (table) => table.isAvailable && table.available_seats >= Number(formData.no_of_guests)
+  (table) => table.isAvailable && table.occupancy >= Number(formData.no_of_guests)
 );
 
 // Auto-select first available table when guests change or tables are loaded
@@ -222,11 +222,26 @@ useEffect(() => {
   // Payment processing with Razorpay
  const handlePayment = async () => {
   try {
-    if (!formData.entity_id || !userId) throw new Error('Booking info missing or user not authenticated.');
+    if (!formData.entity_id || !userId) {
+      throw new Error('Booking info missing or user not authenticated.');
+    }
 
-    const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
-    //fully paid with credits
-    if (amountToPay === 0) {
+    // Decide how many points user wants to redeem
+    const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
+
+    // Step 1: Create payment order (backend calculates finalAmount)
+    const { order, transactionId, finalAmount, redeemPointsValue } =
+      await createPaymentOrder({
+        amount: baseAmount,          // original booking amount
+        workspace: workspace?.name,
+        bookingType: formData.booking_type,
+        durationType: formData.durationType,
+        bookingData: formData,       // all booking details
+        pointsToRedeem,              // points user wants to redeem
+      }).unwrap();
+
+    // Step 2: If full amount is covered by points
+    if (finalAmount === 0) {
       const bookingData = {
         ...formData,
         user_id: userId,
@@ -235,8 +250,8 @@ useEffect(() => {
         status: 'confirmed',
         payment_status: 'paid_with_credits',
         amount_paid: 0,
-        credit_points_used: creditPointsToUse,
-        pointsToRedeem: creditPointsToUse,
+        credit_points_used: pointsToRedeem,
+        pointsToRedeem: pointsToRedeem,
       };
       await createBooking(bookingData).unwrap();
       setBookingConfirmed(true);
@@ -244,22 +259,13 @@ useEffect(() => {
       return;
     }
 
-    // Case: payment via Razorpay
-    const { order, transactionId } = await createPaymentOrder({
-      amount: amountToPay,
-      workspace: workspace?.name,
-      bookingType: formData.booking_type,
-      durationType: formData.durationType,
-      user_id: userId,
-    }).unwrap();
-
-    // Load Razorpay script
+    // Step 3: Load Razorpay script
     const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
     if (!scriptLoaded) {
       return toast.error('Razorpay SDK failed to load.');
     }
 
-    // Razorpay configuration
+    // Step 4: Razorpay checkout
     const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: order.amount,
@@ -273,23 +279,22 @@ useEffect(() => {
         contact: userId?.contact_no,
       },
       theme: { color: '#10B981' },
-      method: { upi: true, card: true, netbanking: false, wallet: true },
       handler: async (response) => {
         try {
-          // Verify payment and create booking
+          // Step 5: Verify payment and create booking
           const result = await verifyPaymentAndCreateBooking({
             orderId: response.razorpay_order_id,
             paymentId: response.razorpay_payment_id,
             signature: response.razorpay_signature,
             transactionId,
-            user_id: userId,
-            bookingData: { 
+            bookingData: {
               ...formData,
-              credit_points_used: useCreditPoints ? creditPointsToUse : 0,
-              pointsToRedeem: useCreditPoints ? creditPointsToUse : 0, // Add this line
+              credit_points_used: pointsToRedeem,
+              pointsToRedeem, // pass this so backend redeems properly
             },
           }).unwrap();
 
+          // Step 6: Update frontend state
           if (result.success) {
             setBookingConfirmed(true);
             setTransactionHistory((prev) => [result.transaction, ...prev]);
@@ -544,7 +549,7 @@ const handleSubmit = async () => {
                       {availableTables.length > 0 ? (
                         availableTables.map((table) => (
                           <option key={table._id} value={table.table_no}>
-                            Table {table.table_no} ({table.available_seats} seats available)
+                            Table {table.table_no} ({table.occupancy} seats available)
                           </option>
                         ))
                       ) : (

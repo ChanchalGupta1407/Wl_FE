@@ -5,9 +5,12 @@ import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
 import authReducer from './slices/authSlice';
 import bookingReducer from './slices/bookingSlice';
+import chatReducer from './slices/chatSlice'; // Import chatReducer
+import notificationReducer from './slices/notificationSlice';
 
 import { api } from './services/api';
-import { adminEntityApi } from './services/apiAdminEntity';
+import { entityManagerApi } from './services/entityManagerApi';
+
 
 const persistConfig = {
   key: 'root',
@@ -20,8 +23,10 @@ const rootReducer = combineReducers({
   auth: authReducer,
   booking: bookingReducer,
   currentUserData: currentUserReducer,
+  chat: chatReducer, // Add chatReducer
+  notifications: notificationReducer, // Add notificationReducer
   [api.reducerPath]: api.reducer,
-  [adminEntityApi.reducerPath]: adminEntityApi.reducer,
+
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -34,7 +39,7 @@ const store = configureStore({
         // Ignore these action types
         ignoredActions: ['persist/PERSIST'],
       },
-    }).concat(api.middleware, adminEntityApi.middleware),
+    }).concat(api.middleware),
 });
 
 export const persistor = persistStore(store);

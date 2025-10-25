@@ -26,7 +26,7 @@ export const referralPartnerApi = api.injectEndpoints({
         });
 
         return {
-          url: `entities/filter?${params.toString()}`,
+          url: `entities/search?${params.toString()}`,
           method: 'GET',
         };
       },
@@ -48,15 +48,18 @@ export const referralPartnerApi = api.injectEndpoints({
     }),
     editReferralActions: builder.mutation({
       query: (updatedData) => ({
-        url: `/entity/${updatedData.entity_id}`,
+        url: `entities/${updatedData.entity_id}/profile`,
         method: 'PUT',
         body: updatedData,
       }),
       invalidatesTags: ['referralTables'],
     }),
     getAllSubscriptions: builder.query({
-      query: () => '/subscription',
+      query: () => '/plans',
       method: 'GET',
+    }),
+    getReferrerEarnings: builder.query({
+      query: (referrerId) => `/referral/${referrerId}/earnings`,
     }),
     selectSubscription: builder.mutation({
       query: (id) => ({
@@ -73,5 +76,6 @@ export const {
   useGetReferralTableDataQuery,
   useEditReferralActionsMutation,
   useGetAllSubscriptionsQuery,
+  useGetReferrerEarningsQuery,
   useSelectSubscriptionMutation,
 } = referralPartnerApi;

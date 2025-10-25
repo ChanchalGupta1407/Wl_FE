@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { IconButton } from '@mui/material';
-import { FaEdit, FaTrash } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaCommentDots, FaEnvelopeOpenText } from 'react-icons/fa';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 
 const formatRole = (role) => {
@@ -17,7 +17,7 @@ const formatRole = (role) => {
   }
 };
 
-const EmployeeTable = ({ employees, onUpdate, onDelete }) => {
+const EmployeeTable = ({ employees, onUpdate, onDelete, onChat, onResendVerification }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [employeeToDeleteId, setEmployeeToDeleteId] = useState(null);
 
@@ -69,6 +69,19 @@ const EmployeeTable = ({ employees, onUpdate, onDelete }) => {
     { label: 'Email', key: 'email' },
     { label: 'Role', key: 'role', render: (role) => formatRole(role) },
     {
+      label: 'Verification Status',
+      key: 'isVerified',
+      render: (isVerified) => (
+        <span
+          className={`px-2 py-1 rounded-full text-xs font-medium ${
+            isVerified ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+          }`}
+        >
+          {isVerified ? 'Verified' : 'Unverified'}
+        </span>
+      ),
+    },
+    {
       label: 'Last Login',
       key: 'lastLogin',
       render: (lastLogin) => (lastLogin ? new Date(lastLogin).toLocaleString() : 'N/A'),
@@ -85,6 +98,17 @@ const EmployeeTable = ({ employees, onUpdate, onDelete }) => {
       icon: <FaTrash />,
       onClick: (row) => handleDeleteClick(row._id),
       tooltip: 'Remove Employee',
+    },
+    {
+      icon: <FaCommentDots />,
+      onClick: (row) => onChat(row._id),
+      tooltip: 'Chat with Employee',
+    },
+    {
+      icon: <FaEnvelopeOpenText />,
+      onClick: (row) => onResendVerification(row._id),
+      tooltip: 'Resend Verification Email',
+      hide: (row) => row.isVerified, // Hide if already verified
     },
   ];
 

@@ -13,14 +13,13 @@ export const bookingApi = api.injectEndpoints({
 
     getEntityDataById: builder.query({
       query: (id) => ({
-        url: `entity/${id}`,
-        method: 'GET',
+        url: `entities/${id}`,        method: 'GET',
       }),
       provideTags: ['allEntitiesbyId'],
     }),
     createBooking: builder.mutation({
       query: (bookingData) => ({
-        url: '/create_booking',
+        url: '/',
         method: 'POST',
         body: bookingData,
       }),
@@ -58,8 +57,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     getUserBookings: builder.query({
       query: (userId) => ({
-        url: `users/${userId}/bookings/all`,
-        method: 'GET',
+        url: `users/${userId}/all`,        method: 'GET',
         includes: 'credentials',
       }),
       providesTags: ['UserBookings'],

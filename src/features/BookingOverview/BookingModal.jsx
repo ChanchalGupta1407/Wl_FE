@@ -759,9 +759,7 @@ const handleSubmit = async () => {
                     Close
                   </button>
                   <button
-                    onClick={() => {
-                      console.log('View full transaction history');
-                    }}
+                    onClick={() => {}}
                     className="mt-2 text-emerald-600 hover:underline text-sm"
                   >
                     View Transaction History

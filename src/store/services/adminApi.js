@@ -105,34 +105,12 @@ export const adminApi = api.injectEndpoints({
         if (search) params.append('search', search);
         if (status) params.append('status', status);
 
-        return `/user/all?${params.toString()}`;
+        return `/admin/users?${params.toString()}`;
       },
       providesTags: ['Users'],
     }),
 
-    blockUser: builder.mutation({
-      query: ({ userId, isBlocked }) => ({
-        url: `/user/block/${userId}`,
-        method: 'PUT',
-        body: { isBlocked },
-      }),
-      invalidatesTags: ['Users'],
-    }),
-    changeUserRole: builder.mutation({
-      query: ({ userId, role }) => ({
-        url: `/user/role/${userId}`,
-        method: 'PUT',
-        body: { role },
-      }),
-      invalidatesTags: ['Users'],
-    }),
-    deleteUser: builder.mutation({
-      query: (userId) => ({
-        url: `/user/${userId}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['Users'],
-    }),
+
     approveRejectEntity: builder.mutation({
       query: ({ entityId, status }) => ({
         url: `/admin/entity/status/${entityId}`,
@@ -165,7 +143,7 @@ export const adminApi = api.injectEndpoints({
     }),
     updateBookingStatus: builder.mutation({
       query: ({ bookingId, status }) => ({
-        url: `/admin/booking/status/${bookingId}`,
+        url: `/admin/bookings/${bookingId}/status`,
         method: 'PUT',
         body: { status },
       }),
@@ -173,8 +151,7 @@ export const adminApi = api.injectEndpoints({
     }),
     deleteBooking: builder.mutation({
       query: (bookingId) => ({
-        url: `/admin/booking/${bookingId}`,
-        method: 'DELETE',
+        url: `/admin/bookings/${bookingId}`,        method: 'DELETE',
       }),
       invalidatesTags: ['Bookings'],
     }),
@@ -221,7 +198,7 @@ export const adminApi = api.injectEndpoints({
     }),
     updateReferralStatus: builder.mutation({
       query: ({ id, ...data }) => ({
-        url: `/referrals/${id}`,
+        url: `/referral/${id}`,
         method: 'PUT',
         body: data,
       }),
@@ -229,8 +206,7 @@ export const adminApi = api.injectEndpoints({
     }),
     deleteReferral: builder.mutation({
       query: (id) => ({
-        url: `/referrals/${id}`,
-        method: 'DELETE',
+        url: `/referral/${id}`,        method: 'DELETE',
       }),
       invalidatesTags: ['Referrals'],
     }),
@@ -345,6 +321,20 @@ export const adminApi = api.injectEndpoints({
         'Audit',
       ],
     }),
+    sendNotificationToUser: builder.mutation({
+      query: (body) => ({
+        url: '/admin/notifications/send-to-user',
+        method: 'POST',
+        body,
+      }),
+    }),
+    sendNotificationToAllProfessionals: builder.mutation({
+      query: (body) => ({
+        url: '/admin/notifications/send-to-all-professionals',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -363,11 +353,7 @@ export const {
   useUpdateHighlightMutation,
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
-  useGetUserManagementQuery,
   useGetAllUsersQuery,
-  useBlockUserMutation,
-  useChangeUserRoleMutation,
-  useDeleteUserMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
   useGetAllBookingsQuery,
@@ -389,6 +375,8 @@ export const {
   useRejectSpaceTypeAuditMutation,
   useApproveGstAuditMutation,
   useRejectGstAuditMutation,
+  useSendNotificationToUserMutation,
+  useSendNotificationToAllProfessionalsMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

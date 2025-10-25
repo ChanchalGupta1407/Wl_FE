@@ -10,14 +10,14 @@ import { entityManagerApi as feedbackApi } from '@/store/services/entityManagerA
 import { entityManagerApi as entityApi } from '@/store/services/entityManagerApi';
 import { entityManagerApi as tableManagementApi } from '@/store/services/entityManagerApi';
 import { adminApi as entityAuditApi } from '@/store/services/adminApi';
-import { adminApi as adminEntityApi } from '@/store/services/adminApi';
+
 import { adminApi as userManagementApi } from '@/store/services/adminApi';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
     verifyAndSignIn: builder.mutation({
       query: (body) => ({
-        url: `${baseUrl}/verify_user_and_login`,
+        url: '/verify_user_and_login',
         method: 'POST',
         body,
       }),
@@ -61,7 +61,7 @@ export const authApi = api.injectEndpoints({
           dispatch(entityApi.util.resetApiState());
           dispatch(tableManagementApi.util.resetApiState());
           dispatch(entityAuditApi.util.resetApiState());
-          dispatch(adminEntityApi.util.resetApiState());
+
           dispatch(userManagementApi.util.resetApiState());
 
           // Reset slices

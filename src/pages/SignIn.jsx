@@ -23,7 +23,8 @@ const SignIn = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectFrom = location?.state?.from || new URLSearchParams(location.search).get('from') || null;
+  const redirectFrom =
+    location?.state?.from || new URLSearchParams(location.search).get('from') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -71,7 +72,7 @@ const SignIn = () => {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      
+
       toastService.success('Google Sign-In successful!');
 
       dispatch(loginFulfilled({ user: { email: user.email, role: 'professional' } })); // Mocking role for navigation
@@ -81,7 +82,6 @@ const SignIn = () => {
       } else {
         navigate('/booking/dashboard');
       }
-
     } catch (error) {
       console.error('Error during Google Sign-In:', error);
       toastService.error(error.message || 'Google Sign-In failed.');
@@ -254,7 +254,11 @@ const SignIn = () => {
           onClick={handleGoogleSignIn}
           disabled={isLoading}
         >
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" className="w-6 h-6" />
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google logo"
+            className="w-6 h-6"
+          />
           <span>Sign in with Google</span>
         </button>
       </div>

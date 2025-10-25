@@ -520,9 +520,7 @@ export default function App() {
         <RouterProvider router={router} />
       </Suspense>
 
-      {(user?.role === 'organisation' || user?.role === 'employee') && (
-        <ChatWidget />
-      )}
+      {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
 
       <ToastContainer
         position="top-right"

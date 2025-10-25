@@ -7,9 +7,7 @@ import Loading from '@/components/Loading';
 import toastService from '@/utils/toastService';
 import { useDispatch } from 'react-redux';
 import { setActiveConversation, setWidgetOpen } from '@/store/slices/chatSlice';
-import {
-  useGetMyOrganisationQuery,
-} from '@/store/services/organisationApi';
+import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
 import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
 
@@ -20,8 +18,6 @@ const OrganisationPage = () => {
   const { data: orgData, isLoading: isLoadingOrganisation } = useGetMyOrganisationQuery();
   const organisation = orgData?.body;
   const organisationId = organisation?._id;
-
-
 
   if (isLoadingOrganisation) {
     return <Loading />;
@@ -77,7 +73,9 @@ const OrganisationPage = () => {
           </button>
         </div>
         {/* Employee list moved to Employee Management Page */}
-        <p className="text-gray-600">Employee list and management features are now available on the Employee Management page.</p>
+        <p className="text-gray-600">
+          Employee list and management features are now available on the Employee Management page.
+        </p>
       </div>
     </div>
   );

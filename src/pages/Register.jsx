@@ -41,7 +41,7 @@ const Register = () => {
     email: invitedEmail || '',
     password: '',
     entity_name: '',
-    companyName: invitedCompanyName || '', 
+    companyName: invitedCompanyName || '',
     address: {
       street: '',
       city: '',

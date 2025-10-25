@@ -196,4 +196,5 @@ export const {
   useRespondToInvitationMutation,
   useResendEmployeeVerificationMutation,
   useUpdateEmployeeBlockStatusMutation,
+  useGetOrganisationByIdQuery,
 } = organisationApi;

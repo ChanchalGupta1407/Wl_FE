@@ -6,11 +6,10 @@ import {
   useGetOrganisationEmployeesQuery,
   useUpdateOrganisationEmployeeMutation,
   useRemoveOrganisationEmployeeMutation,
-  useAdminAddEmployeeToOrganisationMutation,
 } from '@/store/services/organisationApi';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import AdminPortalHeader from '@/components/AdminPortalHeader';
+// import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const OrganisationDetail = () => {
   const { organisationId } = useParams();
@@ -24,7 +23,6 @@ const OrganisationDetail = () => {
 
   const [updateOrganisationEmployee] = useUpdateOrganisationEmployeeMutation();
   const [removeOrganisationEmployee] = useRemoveOrganisationEmployeeMutation();
-  const [adminAddEmployeeToOrganisation] = useAdminAddEmployeeToOrganisationMutation();
 
   const handleUpdateEmployee = (employeeId, role) => {
     if (role) {

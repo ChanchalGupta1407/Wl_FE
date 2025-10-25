@@ -6,7 +6,7 @@
 }
 
 .chat-toggle-button {
-  background-color: #4CAF50; /* Muted green */
+  background-color: #4caf50; /* Muted green */
   color: white;
   border: none;
   border-radius: 50%;
@@ -64,7 +64,7 @@
   button {
     background: none;
     border: none;
-    color: #4CAF50; /* Muted green */
+    color: #4caf50; /* Muted green */
     cursor: pointer;
     padding: 5px;
     border-radius: 50%;
@@ -98,7 +98,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: #4CAF50; /* Muted green */
+    background-color: #4caf50; /* Muted green */
     color: white;
     display: flex;
     align-items: center;
@@ -162,7 +162,7 @@
 
   &.sent {
     align-self: flex-end;
-    background-color: #4CAF50; /* Muted green */
+    background-color: #4caf50; /* Muted green */
     color: white;
     border-bottom-right-radius: 4px;
   }
@@ -215,13 +215,13 @@
     font-size: 0.9rem;
     &:focus {
       outline: none;
-      border-color: #4CAF50; /* Muted green */
+      border-color: #4caf50; /* Muted green */
       box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25); /* Muted green with transparency */
     }
   }
 
   button {
-    background-color: #4CAF50; /* Muted green */
+    background-color: #4caf50; /* Muted green */
     color: white;
     border: none;
     border-radius: 50%;
@@ -268,7 +268,7 @@
     margin-top: 10px;
     .participant-tag {
       background-color: #e8f5e9; /* Light green for tag background */
-      color: #4CAF50; /* Muted green for text */
+      color: #4caf50; /* Muted green for text */
       padding: 5px 10px;
       border-radius: 15px;
       font-size: 0.85rem;
@@ -277,7 +277,7 @@
       .remove-participant {
         margin-left: 5px;
         cursor: pointer;
-        color: #4CAF50; /* Muted green for remove icon */
+        color: #4caf50; /* Muted green for remove icon */
         &:hover {
           color: #45a049; /* Slightly darker green for hover */
         }

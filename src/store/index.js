@@ -11,7 +11,6 @@ import notificationReducer from './slices/notificationSlice';
 import { api } from './services/api';
 import { entityManagerApi } from './services/entityManagerApi';
 
-
 const persistConfig = {
   key: 'root',
   storage,
@@ -26,7 +25,6 @@ const rootReducer = combineReducers({
   chat: chatReducer, // Add chatReducer
   notifications: notificationReducer, // Add notificationReducer
   [api.reducerPath]: api.reducer,
-
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

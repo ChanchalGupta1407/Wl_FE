@@ -205,7 +205,7 @@ const BookingCredits = () => {
                   </div>
 
                   <button
-                    onClick={() => (window.location.href = '/bookings')}
+                    onClick={() => window.location.href = '/workspace'}
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points

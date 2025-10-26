@@ -152,7 +152,8 @@ const Register = () => {
     if (
       formData.role === 'employee' ||
       formData.role === 'professional' ||
-      formData.role === 'entity_manager'
+      formData.role === 'entity_manager' ||
+      formData.role === 'organisation' // Add organisation role here
     ) {
       if (
         !formData.address.street ||

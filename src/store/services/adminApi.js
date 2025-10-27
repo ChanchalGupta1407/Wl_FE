@@ -98,28 +98,28 @@ export const adminApi = api.injectEndpoints({
       }),
     }),
     getAllUsers: builder.query({
-      query: ({ page = 1, limit = 10, role, search }) => {
-        const params = new URLSearchParams({
-          page,
-          limit,
-        });
+      query: ({ page = 1, limit = 10, role, search, status } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+
         if (role) params.append('role', role);
         if (search) params.append('search', search);
-        return `/user/all?${params.toString()}`;
+        if (status) params.append('status', status);
+
+        return `/admin/users?${params.toString()}`;
       },
       providesTags: ['Users'],
     }),
     blockUser: builder.mutation({
-      query: ({ userId, isBlocked }) => ({
-        url: `/user/block/${userId}`,
+      query: ({ userId, status }) => ({
+        url: `/admin/users/${userId}/block`,
         method: 'PUT',
-        body: { isBlocked },
+        body: { status },
       }),
       invalidatesTags: ['Users'],
     }),
     changeUserRole: builder.mutation({
       query: ({ userId, role }) => ({
-        url: `/user/role/${userId}`,
+        url: `/admin/users/${userId}/role`,
         method: 'PUT',
         body: { role },
       }),
@@ -127,11 +127,12 @@ export const adminApi = api.injectEndpoints({
     }),
     deleteUser: builder.mutation({
       query: (userId) => ({
-        url: `/user/${userId}`,
+        url: `/admin/users/${userId}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Users'],
     }),
+
     approveRejectEntity: builder.mutation({
       query: ({ entityId, status }) => ({
         url: `/admin/entity/status/${entityId}`,
@@ -164,7 +165,7 @@ export const adminApi = api.injectEndpoints({
     }),
     updateBookingStatus: builder.mutation({
       query: ({ bookingId, status }) => ({
-        url: `/admin/booking/status/${bookingId}`,
+        url: `/admin/bookings/${bookingId}/status`,
         method: 'PUT',
         body: { status },
       }),
@@ -172,7 +173,7 @@ export const adminApi = api.injectEndpoints({
     }),
     deleteBooking: builder.mutation({
       query: (bookingId) => ({
-        url: `/admin/booking/${bookingId}`,
+        url: `/admin/bookings/${bookingId}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Bookings'],
@@ -220,7 +221,7 @@ export const adminApi = api.injectEndpoints({
     }),
     updateReferralStatus: builder.mutation({
       query: ({ id, ...data }) => ({
-        url: `/referrals/${id}`,
+        url: `/referral/${id}`,
         method: 'PUT',
         body: data,
       }),
@@ -228,7 +229,7 @@ export const adminApi = api.injectEndpoints({
     }),
     deleteReferral: builder.mutation({
       query: (id) => ({
-        url: `/referrals/${id}`,
+        url: `/referral/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Referrals'],
@@ -344,6 +345,20 @@ export const adminApi = api.injectEndpoints({
         'Audit',
       ],
     }),
+    sendNotificationToUser: builder.mutation({
+      query: (body) => ({
+        url: '/admin/notifications/send-to-user',
+        method: 'POST',
+        body,
+      }),
+    }),
+    sendNotificationToAllProfessionals: builder.mutation({
+      query: (body) => ({
+        url: '/admin/notifications/send-to-all-professionals',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -362,11 +377,7 @@ export const {
   useUpdateHighlightMutation,
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
-  useGetUserManagementQuery,
   useGetAllUsersQuery,
-  useBlockUserMutation,
-  useChangeUserRoleMutation,
-  useDeleteUserMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
   useGetAllBookingsQuery,
@@ -388,6 +399,11 @@ export const {
   useRejectSpaceTypeAuditMutation,
   useApproveGstAuditMutation,
   useRejectGstAuditMutation,
+  useSendNotificationToUserMutation,
+  useSendNotificationToAllProfessionalsMutation,
+  useBlockUserMutation,
+  useChangeUserRoleMutation,
+  useDeleteUserMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

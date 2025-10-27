@@ -2,19 +2,19 @@ import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
-import ConfirmationModal from './ConfirmationModal';
+// import ConfirmationModal from './ConfirmationModal';
 import { IoHome, IoWalletOutline, IoRestaurant, IoCalendarSharp } from 'react-icons/io5';
 import { BiSolidCool, BiSolidSelectMultiple } from 'react-icons/bi';
 import { TbSpaces } from 'react-icons/tb';
 import { FaCircleUser, FaPeopleGroup, FaUserGroup } from 'react-icons/fa6';
-import { CiLogout } from 'react-icons/ci';
-import { GrDocumentVerified } from 'react-icons/gr';
+// import { CiLogout } from 'react-icons/ci';
+// import { GrDocumentVerified } from 'react-icons/gr';
 import { SiTablecheck } from 'react-icons/si';
 import { PiListStarBold } from 'react-icons/pi';
 import { AiOutlineAudit } from 'react-icons/ai';
 import { VscFeedback } from 'react-icons/vsc';
 import { useNavigate } from 'react-router-dom';
-import useHandleLogout from '../hooks/useHandleLogout';
+// import useHandleLogout from '../hooks/useHandleLogout';
 import { Book, Coins } from 'lucide-react';
 
 const Sidebar = () => {
@@ -31,10 +31,10 @@ const Sidebar = () => {
         : null);
 
   // const role = user?.role; // Use optional chaining
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // const [isModalOpen, setIsModalOpen] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const dispatch = useDispatch();
-  const handleLogout = useHandleLogout();
+  // const handleLogout = useHandleLogout();
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const navigate = useNavigate(); // Add useNavigate
 
@@ -42,18 +42,18 @@ const Sidebar = () => {
     setCollapsed(!collapsed);
   };
 
-  const handleLogoutClick = async () => {
-    setIsModalOpen(true);
-  };
+  // const handleLogoutClick = async () => {
+  //   setIsModalOpen(true);
+  // };
 
-  const handleConfirmLogout = async () => {
-    setIsModalOpen(false);
-    await handleLogout();
-  };
+  // const handleConfirmLogout = async () => {
+  //   setIsModalOpen(false);
+  //   await handleLogout();
+  // };
 
-  const handleLogoutClose = () => {
-    setIsModalOpen(false);
-  };
+  // const handleLogoutClose = () => {
+  //   setIsModalOpen(false);
+  // };
 
   const commonClass = 'flex items-center py-3 px-4 transition-all';
   const activeClass = 'bg-white/20 border-r-4 border-white';
@@ -135,7 +135,11 @@ const Sidebar = () => {
   const adminMenus = [
     { title: 'Dashboard', icon: <IoHome />, path: '/admin/dashboard' },
     { title: 'Entities', icon: <IoRestaurant />, path: '/admin/entities' },
-    { title: 'Organisations', icon: <FaPeopleGroup />, path: '/admin/organisations' },
+    {
+      title: 'Organisations',
+      icon: <FaPeopleGroup />,
+      path: '/admin/organisations',
+    },
     { title: 'Users', icon: <FaUserGroup />, path: '/admin/usersManagement' },
     { title: 'Master Data', icon: <TbSpaces />, path: '/admin/masterData' },
     { title: 'Visitors', icon: <FaPeopleGroup />, path: '/admin/visitors' },
@@ -185,10 +189,14 @@ const Sidebar = () => {
     { title: 'Dashboard', icon: <IoHome />, path: '/booking/dashboard' },
     { title: 'My Booking', icon: <Book />, path: '/booking/Mybookings' },
     { title: 'My Credits', icon: <Coins />, path: '/booking/credits' },
-    { title: 'My Subscription', icon: <BiSolidSelectMultiple />, path: '/booking/subscription' },
+    {
+      title: 'My Subscription',
+      icon: <BiSolidSelectMultiple />,
+      path: '/booking/subscription',
+    },
   ];
 
-  const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
+  // const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
 
   return (
     <div
@@ -224,7 +232,7 @@ const Sidebar = () => {
       </div>
 
       <div className="py-0">
-        <ul>
+        {/* <ul>
           {logoutMenu.map((item, index) => (
             <li key={index}>
               <button
@@ -238,10 +246,10 @@ const Sidebar = () => {
               </button>
             </li>
           ))}
-        </ul>
+        </ul> */}
       </div>
 
-      {isModalOpen && (
+      {/* {isModalOpen && (
         <ConfirmationModal
           text={'Are you sure you want to log out?'}
           isOpen={isModalOpen}
@@ -249,7 +257,7 @@ const Sidebar = () => {
           onConfirm={handleConfirmLogout}
           title="Logout"
         />
-      )}
+      )} */}
     </div>
   );
 };

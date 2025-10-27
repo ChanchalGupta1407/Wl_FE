@@ -13,6 +13,7 @@ import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import toastService from '../../../utils/toastService';
+import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -35,6 +36,24 @@ const Profile = () => {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
+
+  const handleEditAddressClick = () => {
+    setIsEditingAddress(true);
+  };
+
+  const handleAddressModalClose = () => {
+    setIsEditingAddress(false);
+  };
+
+  const handleAddressModalSave = (updatedAddress) => {
+    setEntityData((prevEntityData) => ({
+      ...prevEntityData,
+      address: updatedAddress,
+    }));
+    setIsEditingAddress(false);
+    // For now, we'll rely on the main form submission (handleNextClick)
+  };
 
   const resId = authUser?.entity_id;
   const {
@@ -81,7 +100,14 @@ const Profile = () => {
     setEntityData({
       ...data,
       name: data?.name || '',
-      address: data?.address || '',
+      address: {
+        street: data?.address?.street || '',
+        city: data?.address?.city || '',
+        state: data?.address?.state || '',
+        pincode: data?.address?.pincode || '',
+        country: data?.address?.country || '',
+        formattedAddress: data?.address?.formattedAddress || '',
+      },
       contact_no: data?.contact_no || '',
       email: data?.email || '',
       images: Array.isArray(data?.images) ? data.images : [],
@@ -125,6 +151,7 @@ const Profile = () => {
           ...prev,
           images: updatedImages,
         }));
+        refetch();
 
         setFileName('');
         toastService.dismiss(toastId);
@@ -156,10 +183,13 @@ const Profile = () => {
   };
 
   const handleAddressChange = (e) => {
-    setEntityData({
-      ...entityData,
-      address: e.target.value,
-    });
+    setEntityData((prevEntityData) => ({
+      ...prevEntityData,
+      address: {
+        ...prevEntityData.address,
+        formattedAddress: e.target.value,
+      },
+    }));
   };
 
   const handleContactChange = (e) => {
@@ -168,6 +198,16 @@ const Profile = () => {
       contact_no: e.target.value,
       contactError: '',
     });
+  };
+  const handlePricePerHourChange = (e) => {
+    const value = e.target.value;
+    // Only allow numbers and one decimal point
+    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+      setEntityData({
+        ...entityData,
+        pricePerHour: value,
+      });
+    }
   };
 
   const validatePhoneNumber = () => {
@@ -271,6 +311,15 @@ const Profile = () => {
       return;
     }
 
+    // Validate pricePerHour if provided
+    if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {
+      const price = parseFloat(entityData.pricePerHour);
+      if (isNaN(price) || price < 0) {
+        toastService.error('Please enter a valid price per hour (must be a positive number)');
+        return;
+      }
+    }
+
     try {
       // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
@@ -285,11 +334,12 @@ const Profile = () => {
       const body = {
         name: entityData.name,
         description: entityData.description,
-        address: entityData.address,
+        address: entityData.address, // Send the entire address object
         contact_no: entityData.contact_no,
         images: entityData.images,
         weeklyAvailability,
         keyHighlights: keyHighlights,
+        pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
@@ -401,14 +451,39 @@ const Profile = () => {
                 <div className="space-y-5">
                   <div>
                     <label className="text-sm font-medium text-gray-600">Address</label>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="text"
+                        name="formattedAddress"
+                        value={entityData.address.formattedAddress || ''}
+                        readOnly
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray-100 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleEditAddressClick}
+                        className="mt-1 px-4 py-2 bg-[#20B08E] text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Price Per Hour (₹)
+                      <span className="text-xs text-gray-500 ml-1">(optional)</span>
+                    </label>
                     <input
                       type="text"
-                      name="address"
-                      value={entityData.address || ''}
-                      onChange={handleAddressChange}
-                      required
+                      name="pricePerHour"
+                      value={entityData.pricePerHour ?? ''}
+                      onChange={handlePricePerHourChange}
+                      placeholder="e.g., 250.00"
                       className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                     />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Leave empty if you don't want to charge per hour
+                    </p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">Contact No.</label>
@@ -571,6 +646,16 @@ const Profile = () => {
           entityData={entityData}
           setEntityData={setEntityData}
         />
+
+        {/* Address Edit Modal */}
+        {isEditingAddress && (
+          <AddressEditModal
+            isOpen={isEditingAddress}
+            onClose={handleAddressModalClose}
+            onSave={handleAddressModalSave}
+            initialAddress={entityData.address}
+          />
+        )}
       </div>
     </>
   );

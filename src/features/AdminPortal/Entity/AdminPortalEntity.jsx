@@ -7,8 +7,8 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton } from '@mui/material';
-import { LuEye } from 'react-icons/lu';
+import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
+import { LuEye, LuEllipsisVertical as LuMoreVertical } from 'react-icons/lu';
 import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import toastService from '../../../utils/toastService';
@@ -29,6 +29,10 @@ function AdminPortalEntity() {
   const [approveRejectEntity] = useApproveRejectEntityMutation();
   const [deleteEntity] = useDeleteEntityMutation();
 
+  const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+  const [menuRow, setMenuRow] = useState(null);
+  const isMenuOpen = Boolean(menuAnchorEl);
+
   const itemsPerPage = 10;
 
   const { data: entityData, isLoading } = useGetEntityQuery({
@@ -44,6 +48,16 @@ function AdminPortalEntity() {
   const totalCount = entityData?.pagination?.total || 0;
 
   if (isLoading) return <Loading />;
+
+  const openActionsMenu = (row, event) => {
+    setMenuAnchorEl(event?.currentTarget || event?.target || null);
+    setMenuRow(row);
+  };
+
+  const closeActionsMenu = () => {
+    setMenuAnchorEl(null);
+    setMenuRow(null);
+  };
 
   const handleApproveReject = (entityId, currentStatus) => {
     setSelectedEntityForStatusChange(entityId);
@@ -140,30 +154,13 @@ function AdminPortalEntity() {
   const actions = [
     {
       icon: (
-        <IconButton color="primary" aria-label="view details">
-          <LuEye />
+        <IconButton color="default" aria-label="more actions">
+          <LuMoreVertical />
         </IconButton>
       ),
-      onClick: (row) => navigate(`/admin/entities/${row._id}`),
-      tooltip: 'View Details',
-    },
-    {
-      icon: (
-        <IconButton color="info" aria-label="change status">
-          <FaEdit />
-        </IconButton>
-      ),
-      onClick: (row) => handleApproveReject(row._id, row.status),
-      tooltip: 'Change Status',
-    },
-    {
-      icon: (
-        <IconButton color="error" aria-label="delete entity">
-          <FaTrash />
-        </IconButton>
-      ),
-      onClick: (row) => handleDeleteEntity(row._id),
-      tooltip: 'Delete',
+
+      onClick: (row, event) => openActionsMenu(row, event),
+      tooltip: 'More',
     },
   ];
 
@@ -218,6 +215,50 @@ function AdminPortalEntity() {
         />
       </div>
 
+      <Menu
+        anchorEl={menuAnchorEl}
+        open={isMenuOpen}
+        onClose={closeActionsMenu}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <LuEye />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.status);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <FaEdit />
+          </ListItemIcon>
+          <ListItemText>Change Status</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) handleDeleteEntity(menuRow._id);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <FaTrash />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
           <div className="p-6">
@@ -250,7 +291,7 @@ function AdminPortalEntity() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>

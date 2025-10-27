@@ -1,6 +1,8 @@
-import { IconButton } from '@mui/material';
+import React, { useState } from 'react';
+import { HiDotsVertical } from 'react-icons/hi';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
+import DataTableRow from './DataTableRow.jsx';
 
 const DataTable = ({
   columns,
@@ -14,9 +16,12 @@ const DataTable = ({
   itemsPerPage = 10,
   totalCount = 0,
   onPageChange,
+  actionsMenu = false,
 }) => {
   const totalCountNum = Number(totalCount) || 0;
   const itemsPerPageNum = Number(itemsPerPage) || 10;
+
+  const [openRowId, setOpenRowId] = useState(null);
 
   return (
     <>
@@ -24,6 +29,7 @@ const DataTable = ({
         <div className="justify-between items-center pb-3 w-full h-fit">
           <FilterComponent filters={filters} onApply={onApplyFilters} />
         </div>
+
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
           <table className="min-w-full text-left text-sm bg-[#f5f8fc] table-fixed">
             <thead className="background text-[#047857] uppercase text-xs border-b">
@@ -36,6 +42,7 @@ const DataTable = ({
                 {actions && actions.length > 0 && <th className="py-3 px-4">Actions</th>}
               </tr>
             </thead>
+
             <tbody className="bg-white">
               {data.length === 0 ? (
                 <tr>
@@ -48,48 +55,25 @@ const DataTable = ({
                 </tr>
               ) : (
                 data.map((row, rowIndex) => (
-                  <tr
-                    key={row[keyField] || rowIndex}
-                    className={`hover:bg-gray-100 transition duration-300 ${
-                      rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
-                    }`}
-                    onClick={
-                      actions && actions.length > 0
-                        ? undefined
-                        : () => onRowClick && onRowClick(row[keyField])
-                    }
-                  >
-                    {columns.map((col, colIndex) => {
-                      const columnKey = col.key || col.field;
-                      return (
-                        <td key={colIndex} className="py-4 px-6">
-                          {col.render ? col.render(row[columnKey], row) : row[columnKey]}
-                        </td>
-                      );
-                    })}
-
-                    {actions && (
-                      <td className="py-4 px-6">
-                        {actions.map((action, actionIndex) => (
-                          <IconButton
-                            key={actionIndex}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              action.onClick(row);
-                            }}
-                          >
-                            {action.icon}
-                          </IconButton>
-                        ))}
-                      </td>
-                    )}
-                  </tr>
+                  <DataTableRow
+                    key={row[keyField] ?? rowIndex}
+                    row={row}
+                    rowIndex={rowIndex}
+                    columns={columns}
+                    keyField={keyField}
+                    actions={actions}
+                    actionsMenu={actionsMenu}
+                    onRowClick={onRowClick}
+                    openRowId={openRowId}
+                    setOpenRowId={setOpenRowId}
+                  />
                 ))
               )}
             </tbody>
           </table>
         </div>
       </div>
+
       <div className="mt-4">
         <TablePagination
           page={Number(page) || 1}

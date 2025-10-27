@@ -1,22 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import EmployeeTable from './EmployeeTable';
-import AddEmployeeModal from './AddEmployeeModal';
 import {
   useGetOrganisationByIdQuery,
   useGetOrganisationEmployeesQuery,
   useUpdateOrganisationEmployeeMutation,
   useRemoveOrganisationEmployeeMutation,
-  useAdminAddEmployeeToOrganisationMutation,
 } from '@/store/services/organisationApi';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import AdminPortalHeader from '@/components/AdminPortalHeader';
+// import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const OrganisationDetail = () => {
   const { organisationId } = useParams();
   const navigate = useNavigate();
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: organisationData, isLoading: isLoadingOrganisation } =
     useGetOrganisationByIdQuery(organisationId);
@@ -26,7 +23,6 @@ const OrganisationDetail = () => {
 
   const [updateOrganisationEmployee] = useUpdateOrganisationEmployeeMutation();
   const [removeOrganisationEmployee] = useRemoveOrganisationEmployeeMutation();
-  const [adminAddEmployeeToOrganisation] = useAdminAddEmployeeToOrganisationMutation();
 
   const handleUpdateEmployee = (employeeId, role) => {
     if (role) {
@@ -36,11 +32,6 @@ const OrganisationDetail = () => {
 
   const handleRemoveEmployee = (employeeId) => {
     removeOrganisationEmployee({ organisationId, employeeId });
-  };
-
-  const handleAddEmployee = (formData) => {
-    adminAddEmployeeToOrganisation({ ...formData, organisationId });
-    setIsModalOpen(false);
   };
 
   if (isLoadingOrganisation || isLoadingEmployees) {
@@ -172,8 +163,8 @@ const OrganisationDetail = () => {
       </div>
       <div className="flex justify-end items-center mb-4">
         <button
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-          onClick={() => setIsModalOpen(true)}
+          className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+          onClick={() => navigate('/organisation/employee/add')}
         >
           Add Employee
         </button>
@@ -186,11 +177,6 @@ const OrganisationDetail = () => {
           onDelete={handleRemoveEmployee}
         />
       </div>
-      <AddEmployeeModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleAddEmployee}
-      />
     </div>
   );
 };

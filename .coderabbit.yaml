@@ -1,0 +1,55 @@
+# .coderabbit.free.yaml
+# Comprehensive free configuration for CodeRabbit AI
+
+# Branches to ignore for code reviews.
+ignored_branches:
+  - 'dependabot/**'
+  - 'renovate/**'
+  - 'feature/experimental-*'
+
+# Titles of pull requests to ignore.
+ignored_titles:
+  - 'WIP:*'
+  - 'Draft:*'
+  - 'chore(deps):*'
+
+# Path filters to include or exclude specific files or directories from reviews.
+path_filters:
+  - '**/*.js'
+  - '**/*.jsx'
+  - '!**/node_modules/**'
+  - '!**/dist/**'
+  - '!**/*.test.js'
+  - '!**/*.spec.js'
+  - '!**/__tests__/**'
+  - '!package-lock.json'
+
+# Specific instructions for CodeRabbit based on file paths.
+file_path_instructions:
+  - path: 'src/components/**/*.jsx'
+    instructions: |
+      Ensure all components are functional and use hooks correctly.
+      Check for proper state management and data flow.
+      Verify that components are reusable and modular.
+      Ensure all components use Font Awesome icons where applicable.
+  - path: 'src/pages/**/*.jsx'
+    instructions: |
+      Page components should be responsible for layout and data fetching.
+      Ensure that all pages use the toastService for notifications.
+  - path: 'src/utils/**/*.js'
+    instructions: |
+      Utility functions should be pure and well-tested. Avoid side effects where possible.
+      Ensure comprehensive JSDoc comments for all public functions.
+  - path: 'src/hooks/**/*.js'
+    instructions: |
+      Custom hooks should be well-documented and follow the rules of hooks.
+      Ensure that hooks are generic and reusable.
+
+# Enables or disables the generation of release notes in the review summary.
+release_notes: true
+
+# Specifies whether to ignore draft pull requests.
+ignore_draft_pr: true
+
+# Enables or disables the generation of poems in the review comments.
+disable_poem: false

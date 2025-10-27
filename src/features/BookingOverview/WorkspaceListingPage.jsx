@@ -111,7 +111,9 @@ const WorkspaceListingPage = () => {
   }, [searchTerm, filters, entitiesData]);
 
   const checkPriceRange = (workspace, range) => {
-    const hourlyPrice = workspace.pricePerHour;
+    const hourlyPrice = workspace.pricePerHour || 0;
+    if (hourlyPrice === 0) return false;
+
     switch (range) {
       case 'under15':
         return hourlyPrice < 1500;
@@ -142,22 +144,25 @@ const WorkspaceListingPage = () => {
     });
   };
 
-  const handleBack = () => {
-    navigate(-1);
+  const handleBack = () => navigate(-1);
+
+  // Render Stars with proper rating
+  const renderStars = (rating) => {
+    const rounded = Math.round(rating || 0);
+    return (
+      <div className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star
+            key={star}
+            className={`w-4 h-4 ${
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+            }`}
+          />
+        ))}
+      </div>
+    );
   };
 
-  const renderStars = (rating) => (
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={`w-4 h-4 ${star <= rating ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'}`}
-        />
-      ))}
-    </div>
-  );
-
-  // Handle all amenities (if API provides amenities array)
   const allAmenities = Array.from(new Set(filteredWorkspaces.flatMap((w) => w.amenities || [])));
 
   if (isLoading)
@@ -168,7 +173,7 @@ const WorkspaceListingPage = () => {
       <div className="text-center p-4 text-red-500">
         Error loading workspaces.
         <button
-          onClick={() => refetch()}
+          onClick={refetch}
           className="ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
           Retry
@@ -178,14 +183,11 @@ const WorkspaceListingPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* 🔍 Search + Filter Header */}
+      {/* Header Section */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-4">
-            <Button
-              onClick={handleBack}
-              className="flex items-center gap-2 text-sm font-medium transition"
-            >
+            <Button onClick={handleBack} className="flex items-center gap-2 text-sm font-medium">
               ← Back
             </Button>
             <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">
@@ -198,8 +200,8 @@ const WorkspaceListingPage = () => {
             {filteredWorkspaces.length} spaces available
           </div>
 
+          {/* Search & Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 pt-4">
-            {/* Search Input */}
             <div className="relative flex-1 min-w-[220px] max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
@@ -210,8 +212,7 @@ const WorkspaceListingPage = () => {
               />
             </div>
 
-            {/* Space Type + Open Now + Advanced Filters */}
-            <div className="flex items-center gap-3 flex-nowrap mt-3 sm:mt-0">
+            <div className="flex items-center gap-3 mt-3 sm:mt-0">
               <Select
                 value={filters.spaceType}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, spaceType: value }))}
@@ -314,7 +315,7 @@ const WorkspaceListingPage = () => {
         </div>
       </div>
 
-      {/* 💻 Workspace Cards */}
+      {/* Workspace Cards */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {filteredWorkspaces.length === 0 ? (
           <div className="text-center py-12">
@@ -324,72 +325,79 @@ const WorkspaceListingPage = () => {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredWorkspaces.map((workspace) => (
-                <Card
-                  key={workspace._id}
-                  className="hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-                >
-                  <div className="relative">
-                    <img
-                      src={workspace.images?.[0] || '/placeholder.jpg'}
-                      alt={workspace.name}
-                      className="w-full h-48 object-cover"
-                    />
-                    {workspace.isOpenNow && (
-                      <Badge className="absolute top-2 right-2 bg-green-500 text-white">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Open Now
-                      </Badge>
-                    )}
-                    <div className="absolute top-2 left-2">
-                      <Badge variant="secondary" className="bg-white/90 text-gray-700">
-                        {workspace.type}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start mb-2 mt-4">
-                      <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
-                      <div className="flex items-center gap-1 text-sm">
-                        {renderStars(workspace.rating || 0)}
-                        <span className="text-gray-600 ml-1">({workspace.reviewCount || 0})</span>
+              {filteredWorkspaces.map((workspace) => {
+                const averageRating = workspace.mockReview?.rating || 0;
+                const reviewCount = workspace.mockReview?.totalReviews || 0;
+                return (
+                  <Card
+                    key={workspace._id}
+                    className="hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+                  >
+                    <div className="relative">
+                      <img
+                        src={workspace.images?.[0] || '/placeholder.jpg'}
+                        alt={workspace.name}
+                        className="w-full h-48 object-cover"
+                      />
+                      {workspace.isOpenNow && (
+                        <Badge className="absolute top-2 right-2 bg-green-500 text-white">
+                          <Clock className="w-3 h-3 mr-1" />
+                          Open Now
+                        </Badge>
+                      )}
+                      <div className="absolute top-2 left-2">
+                        <Badge variant="secondary" className="bg-white/90 text-gray-700">
+                          {workspace.type}
+                        </Badge>
                       </div>
                     </div>
 
-                    <div className="flex items-center text-gray-600 mb-3">
-                      <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
-                      <span className="text-sm line-clamp-1">
-                        {typeof workspace.location === 'object'
-                          ? workspace.location.address || 'Location not specified'
-                          : workspace.location || 'Location not specified'}
-                      </span>
-                    </div>
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start mb-2 mt-4">
+                        <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
+                        <div className="flex items-center gap-1 text-sm">
+                          {renderStars(averageRating)}
+                          <span className="text-gray-600 ml-1">({reviewCount})</span>
+                        </div>
+                      </div>
 
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Users className="w-4 h-4 mr-1" />
-                        <span>
-                          {workspace.availableSeats}/{workspace.totalSeats} available
+                      <div className="flex items-center text-gray-600 mb-3">
+                        <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
+                        <span className="text-sm line-clamp-1">
+                          {typeof workspace.address === 'object'
+                            ? workspace.address.city || 'Location not specified'
+                            : workspace.address || 'Location not specified'}
                         </span>
                       </div>
-                      <div className="flex items-center text-lg font-bold text-teal-600">
-                        <IndianRupee className="w-4 h-4" />
-                        <span>{workspace.pricePerHour}/hr</span>
-                      </div>
-                    </div>
-                  </CardContent>
 
-                  <CardFooter className="p-6 pt-0">
-                    <Link to={`/workspace/${workspace._id}`} className="w-full">
-                      <Button className="w-full">View Details</Button>
-                    </Link>
-                  </CardFooter>
-                </Card>
-              ))}
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center text-sm text-gray-600">
+                          <Users className="w-4 h-4 mr-1" />
+                          <span>
+                            {workspace.availableSeats}/{workspace.totalSeats} available
+                          </span>
+                        </div>
+                        {workspace.pricePerHour > 0 ? (
+                          <div className="flex items-center text-lg font-bold text-teal-600">
+                            <IndianRupee className="w-4 h-4" />
+                            <span>{workspace.pricePerHour.toLocaleString('en-IN')}/hr</span>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-gray-500">Price on request</span>
+                        )}
+                      </div>
+                    </CardContent>
+
+                    <CardFooter className="p-6 pt-0">
+                      <Link to={`/workspace/${workspace._id}`} className="w-full">
+                        <Button className="w-full">View Details</Button>
+                      </Link>
+                    </CardFooter>
+                  </Card>
+                );
+              })}
             </div>
 
-            {/* ✅ Pagination Section (outside .map) */}
             {entitiesData?.pagination && (
               <div className="flex justify-between items-center mt-6">
                 <button

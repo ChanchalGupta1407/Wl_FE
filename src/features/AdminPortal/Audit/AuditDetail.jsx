@@ -30,9 +30,6 @@ export function AuditDetail() {
     isLoading: isAuditsLoading,
   } = useGetEntityAuditByIdQuery(entityId);
 
-  console.log('AuditDetail - entityAuditData:', entityAuditData);
-  console.log('AuditDetail - auditsError:', auditsError);
-  console.log('AuditDetail - isAuditsLoading:', isAuditsLoading);
   const {
     data: amenitiesData,
     error: amenitiesError,

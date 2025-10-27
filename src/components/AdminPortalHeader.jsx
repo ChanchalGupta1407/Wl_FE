@@ -1,5 +1,5 @@
 import { Divider } from '@mui/material';
-import { LuBell } from 'react-icons/lu';
+import { LuBell, LuLogOut } from 'react-icons/lu';
 import { useState } from 'react';
 import { FaRegUser } from 'react-icons/fa6';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
@@ -80,12 +80,12 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                   >
                     <RiLockPasswordLine /> Change Password
                   </li>
-                  {/* <li
+                  <li
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => logoutClick()}
                   >
                     <LuLogOut /> Logout
-                  </li> */}
+                  </li>
                 </ul>
               </div>
             )}

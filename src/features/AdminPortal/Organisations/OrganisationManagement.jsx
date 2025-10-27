@@ -14,12 +14,13 @@ const OrganisationManagement = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'Open', 'Closed', 'Active', 'Deactive', 'Pending', 'Approved', 'Rejected'
+  const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
 
   const { data: allOrganisations, isLoading: isLoadingAll } = useGetAllOrganisationsQuery({
     search: searchTerm,
     status: filterStatus === 'all' ? '' : filterStatus,
   });
+
   const { data: pendingOrganisations, isLoading: isLoadingPending } =
     useGetPendingOrganisationsQuery({
       search: searchTerm,
@@ -68,6 +69,7 @@ const OrganisationManagement = () => {
               Pending Organisations
             </button>
           </div>
+
           <div className="flex items-center space-x-4">
             <input
               type="text"
@@ -76,28 +78,28 @@ const OrganisationManagement = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+
             <select
               className="form-select px-4 py-2 border rounded-md"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
               <option value="all">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-              <option value="Active">Active</option>
-              <option value="Deactive">Deactive</option>
               <option value="Pending">Pending</option>
-              <option value="Approved">Approved</option>
+              <option value="Verified">Verified</option>
               <option value="Rejected">Rejected</option>
+              <option value="Deleted">Deleted</option>
             </select>
+
             <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
               onClick={() => setIsModalOpen(true)}
             >
               Add Organisation
             </button>
           </div>
         </div>
+
         <div className="mt-4">
           <OrganisationTable
             organisations={organisationsToDisplay}
@@ -105,6 +107,7 @@ const OrganisationManagement = () => {
             onVerify={handleVerify}
           />
         </div>
+
         <AddOrganisationModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

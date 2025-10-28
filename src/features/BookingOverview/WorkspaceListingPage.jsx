@@ -51,15 +51,6 @@ const WorkspaceListingPage = () => {
     debouncedFetch(searchTerm);
   }, [searchTerm, debouncedFetch]);
 
-  // Also call API when page changes
-  useEffect(() => {
-    getAllEntities({
-      page,
-      limit: itemPerPage,
-      search: searchTerm,
-    });
-  }, [page]);
-
   useEffect(() => {
     if (entitiesData?.data && Array.isArray(entitiesData.data)) {
       setFilteredWorkspaces(entitiesData.data);

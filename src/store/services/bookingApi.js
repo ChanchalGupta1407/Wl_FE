@@ -58,7 +58,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     getUserBookings: builder.query({
       query: (userId) => ({
-        url: `users/${userId}/all`,
+        url: `/users/${userId}/users/${userId}/all`,
         method: 'GET',
         includes: 'credentials',
       }),

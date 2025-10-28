@@ -2,6 +2,16 @@ import toastService from './toastService';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import { jsPDF } from 'jspdf';
 
+
+// Utility debounce function
+export const debounce = (func, delay) => {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => func(...args), delay);
+  };
+};
+
 /**
  * Generates and downloads a booking receipt as a PDF file.
  * @param {Object} booking - Booking details object.

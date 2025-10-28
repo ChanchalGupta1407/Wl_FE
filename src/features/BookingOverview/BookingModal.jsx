@@ -742,8 +742,25 @@ const handleSubmit = async () => {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
-                      <span className="text-gray-600">Amount:</span>
+                      {/* Show original amount and final amount for transparency */}
+                      <span className="text-gray-600">Original Amount:</span>
                       <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
+                      <span className="text-gray-600">Amount Paid:</span>
+                      <span className="font-semibold text-green-600">
+                        ₹{transactionHistory[0].finalAmount?.toFixed(2) || transactionHistory[0].amount.toFixed(2)}
+                      </span>
+                      {/* Show points discount if applicable */}
+                      {transactionHistory[0].points && (
+                        <>
+                          <span className="text-gray-600">Points Used:</span>
+                          <span>{transactionHistory[0].points.redeemed} points</span>
+                          <span className="text-gray-600">Points Discount:</span>
+                          <span className="text-green-600">-₹{transactionHistory[0].points.discount?.toFixed(2)}</span>
+                          <span className="text-gray-600">Points Earned:</span>
+                          <span className="text-blue-600">+{transactionHistory[0].points.earned} points</span>
+                        </>
+                      )}
+                      
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>
@@ -786,7 +803,20 @@ const handleSubmit = async () => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold">₹{txn.amount.toFixed(2)}</p>
+                            {/* Show final amount instead of original amount */}
+                            <p className="font-semibold">
+                              ₹{(txn.finalAmount || txn.amount).toFixed(2)}
+                            </p>
+                            {txn.finalAmount && txn.finalAmount !== txn.amount && (
+                              <p className="text-xs text-gray-500 line-through">
+                                ₹{txn.amount.toFixed(2)}
+                              </p>
+                            )}
+                            {txn.points && (
+                              <p className="text-xs text-blue-600">
+                                {txn.points.redeemed} pts used
+                              </p>
+                            )}
                             <span
                               className={`text-xs px-2 py-1 rounded-full ${
                                 txn.status === 'completed'

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Star, Clock, Users, IndianRupee } from 'lucide-react';
 import { Input } from './ui/input';
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import toastService from '../../utils/toastService';
+import { debounce } from '../../utils/helperFunctions';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,24 +30,27 @@ const WorkspaceListingPage = () => {
   const [getAllEntities, { data: entitiesData, isLoading, isError }] =
     useGetAllEntityDataMutation();
 
-  // Fetch data on component mount and when filters change
-  useEffect(() => {
-    const fetchData = async () => {
+  // Debounced fetch
+  const debouncedFetch = useCallback(
+    debounce(async (query) => {
       try {
         await getAllEntities({
           page,
           limit: itemPerPage,
-          search: searchTerm,
+          search: query,
         });
       } catch (error) {
         console.error('Error fetching entities:', error);
       }
-    };
+    }, 1000),
+    [page, itemPerPage]
+  );
 
-    fetchData();
-  }, [page, itemPerPage, searchTerm]);
+  // Trigger API call only after user stops typing
+  useEffect(() => {
+    debouncedFetch(searchTerm);
+  }, [searchTerm, debouncedFetch]);
 
-  // Update local state when API data changes
   useEffect(() => {
     if (entitiesData?.data && Array.isArray(entitiesData.data)) {
       setFilteredWorkspaces(entitiesData.data);

@@ -248,7 +248,7 @@ const Profile = () => {
     }));
   };
 
-  const handleUpdateKeyHighlight = async (newHighlights) => {
+  const handleUpdateKeyHighlight = async (newHighlights, closePopup) => {
     try {
       // Prepare the update payload
       const updatePayload = {
@@ -283,6 +283,12 @@ const Profile = () => {
       }
 
       toastService.success('Highlights updated successfully');
+      
+      // Close the popup if provided
+      if (closePopup && typeof closePopup === 'function') {
+        closePopup();
+      }
+
       return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
     } catch (error) {
       console.error('Error updating highlights:', error);

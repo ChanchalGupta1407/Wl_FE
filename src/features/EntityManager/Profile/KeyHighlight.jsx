@@ -62,7 +62,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
       const newCustomHighlight = {
         _id: result._id,
-        name: result.name || customHighlight.trim(), // fallback
+        name: result.name || customHighlight.trim(),
         label: result.name || customHighlight.trim(),
         icon: result.icon || 'Star',
         color: result.color || '#000000',
@@ -71,11 +71,12 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
       const newHighlights = [...highlights, newCustomHighlight];
       setHighlights(newHighlights);
-      if (onUpdate) onUpdate(newHighlights);
+      if (onUpdate) await onUpdate(newHighlights);
 
       setCustomHighlight('');
       toastService.success('Custom highlight added successfully!');
       refetchAllMasterData();
+      setIsModalOpen(false); // Close modal after successful addition
     } catch (err) {
       console.error(err);
       toastService.error('Failed to add custom highlight');
@@ -105,9 +106,10 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       const newHighlights = [...highlights, newHighlight];
       setHighlights(newHighlights);
 
-      if (onUpdate) onUpdate(newHighlights);
+      if (onUpdate) await onUpdate(newHighlights);
 
       refetchAllMasterData();
+      setIsModalOpen(false); // Close modal after successful selection
     } catch (err) {
       console.error('Failed to select admin highlight:', err);
       toastService.error('Failed to select admin highlight');
@@ -145,24 +147,10 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
     }
   };
 
-  const handleDoneClick = async () => {
-    if (!userId) {
-      toastService.error('User not logged in');
-      return;
-    }
-
-    if (onUpdate) {
-      try {
-        // Pass userId along with highlights
-        await onUpdate({ highlights, userId }, true);
-        setIsModalOpen(false);
-      } catch (err) {
-        toastService.error('Failed to save highlights');
-      }
-    } else {
-      setIsModalOpen(false);
-    }
+  const handleDoneClick = () => {
+    setIsModalOpen(false);
   };
+
   return (
     <div className="mb-10">
       <label className="text-sm font-medium text-gray-600 mb-4 block">Key Highlights</label>

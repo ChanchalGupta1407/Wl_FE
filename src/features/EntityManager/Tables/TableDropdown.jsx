@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Dropdown } from 'primereact/dropdown';
-import { tableBookings } from '../../../../public/dummydata';
 import 'primereact/resources/themes/saga-blue/theme.css'; // or any other theme
 import 'primereact/resources/primereact.min.css';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';

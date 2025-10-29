@@ -144,18 +144,11 @@ const Profile = () => {
 
       const result = await uploadFile(formData).unwrap();
 
-      if (result && result.url) {
-        const updatedImages = [...(entityData.images || []), result.url];
-        // dispatch(addUserImages(result.url));
-        setEntityData((prev) => ({
-          ...prev,
-          images: updatedImages,
-        }));
-        refetch();
-
-        setFileName('');
+      if (result && result.data && result.data.fileUrl) {
+        // ...
         toastService.dismiss(toastId);
         toastService.success('Image uploaded successfully!', { autoClose: 3000 });
+        return result.data.fileUrl; // Return the URL for EditImagesOverlay to handle
       } else {
         throw new Error('No URL returned from upload API');
       }

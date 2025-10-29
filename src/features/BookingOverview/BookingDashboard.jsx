@@ -11,70 +11,75 @@ import BookingHeader from "../../components/BookingHeader";
 import {
   useGetUserBookingsQuery,
   useGetUserCreditPointsQuery,
+  useGetProfessionalDashboardQuery,
 } from "../../store/services/bookingApi";
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
 
-  // 🔹 Fetch user bookings
+  // 🔹 Fetch professional dashboard data
   const {
-    data: bookingsData = [],
-    isLoading: isBookingsLoading,
-    isError: isBookingsError,
-  } = useGetUserBookingsQuery(userId);
+    data: professionalDashboardData,
+    isLoading: isProfessionalDashboardLoading,
+    isError: isProfessionalDashboardError,
+  } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
 
-  // Fetch user credit points
-  const {
-    data: creditPointsData,
-    isLoading: isCreditLoading,
-    isError: isCreditError,
-  } = useGetUserCreditPointsQuery(userId);
-
-  // Extract booking data safely
-  const totalBookings = bookingsData?.length || 0;
-
-  // Count cancelled bookings
-  const cancelledBookings = bookingsData?.filter(
-    (b) => b.booking_status?.toUpperCase() === "CANCELLED"
-  ).length || 0;
-
-  // Total spent: sum of total_price for completed bookings
-  const totalPrice = bookingsData?.filter(booking => 
-    booking.booking_status !== "CANCELLED" && 
-    booking.payment_status !== "PAID"
-  )
-  .reduce((sum, booking) => sum + booking.total_price, 0);
-  // Credit points
-  const totalCreditPoints = creditPointsData?.totalCreditPoints || 0;
+  // Extract data safely
+  const totalBookings = professionalDashboardData?.body?.total_bookings || 0;
+  const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || 0;
+  const completedBookings = professionalDashboardData?.body?.completed_bookings || 0;
+  const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || 0;
+  const totalCreditPoints = professionalDashboardData?.body?.total_credit_points || 0;
+  const totalSpent = professionalDashboardData?.body?.total_spent || 0;
 
   // Dashboard stats
   const stats = useMemo(
     () => [
       {
         icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
-        value: isBookingsLoading
+        value: isProfessionalDashboardLoading
           ? "Loading..."
-          : isBookingsError
+          : isProfessionalDashboardError
           ? "Error"
           : totalBookings,
-        label: "My Bookings",
+        label: "Total Bookings",
+        accentColor: "bg-[#4361ee]",
+      },
+      {
+        icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
+        value: isProfessionalDashboardLoading
+          ? "Loading..."
+          : isProfessionalDashboardError
+          ? "Error"
+          : upcomingBookings,
+        label: "Upcoming Bookings",
+        accentColor: "bg-[#4361ee]",
+      },
+      {
+        icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
+        value: isProfessionalDashboardLoading
+          ? "Loading..."
+          : isProfessionalDashboardError
+          ? "Error"
+          : completedBookings,
+        label: "Completed Bookings",
         accentColor: "bg-[#4361ee]",
       },
       {
         icon: <FaTimesCircle className="h-5 w-5 text-[#ef4444]" />,
-        value: isBookingsLoading
+        value: isProfessionalDashboardLoading
           ? "Loading..."
-          : isBookingsError
+          : isProfessionalDashboardError
           ? "Error"
           : cancelledBookings,
-        label: "Cancelled",
+        label: "Cancelled Bookings",
         accentColor: "bg-[#ef4444]",
       },
       {
         icon: <FaCoins className="h-5 w-5 text-[#f59e0b]" />,
-        value: isCreditLoading
+        value: isProfessionalDashboardLoading
           ? "Loading..."
-          : isCreditError
+          : isProfessionalDashboardError
           ? "Error"
           : totalCreditPoints,
         label: "My Credit Points",
@@ -82,24 +87,24 @@ const BookingDashboardForUser = () => {
       },
       {
         icon: <FaMoneyBillWave className="h-5 w-5 text-[#10b981]" />,
-        value: isBookingsLoading
+        value: isProfessionalDashboardLoading
           ? "Loading..."
-          : isBookingsError
+          : isProfessionalDashboardError
           ? "Error"
-          : `₹${totalPrice}`,
+          : `₹${totalSpent}`,
         label: "Total Spent",
         accentColor: "bg-[#10b981]",
       },
     ],
     [
       totalBookings,
+      upcomingBookings,
+      completedBookings,
       cancelledBookings,
       totalCreditPoints,
-      totalPrice,
-      isBookingsLoading,
-      isCreditLoading,
-      isBookingsError,
-      isCreditError,
+      totalSpent,
+      isProfessionalDashboardLoading,
+      isProfessionalDashboardError,
     ]
   );
 

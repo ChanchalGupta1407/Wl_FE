@@ -28,7 +28,7 @@ export const api = createApi({
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
       query: (fileData) => ({
-        url: '/api/upload-document',
+        url: '/upload-document',
         method: 'POST',
         body: fileData, // fileData should be a FormData object
         // No need to set Content-Type header for FormData, browser handles it

@@ -119,7 +119,7 @@ export const entityManagerApi = api.injectEndpoints({
         }
 
         return {
-          url: `/`,
+          url: `/bookings`,
           params,
         };
       },
@@ -239,8 +239,8 @@ export const entityManagerApi = api.injectEndpoints({
       providesTags: ['Tables'],
     }),
     saveTables: builder.mutation({
-      query: (tables) => ({
-        url: 'tables',
+      query: ({ tables, entity_id }) => ({
+        url: `/tables/${entity_id}`,
         method: 'POST',
         body: { tables },
       }),

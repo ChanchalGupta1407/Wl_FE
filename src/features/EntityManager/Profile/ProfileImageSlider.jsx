@@ -5,9 +5,12 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
 const ProfileImageSlider = ({ images, togglePopup }) => {
+  const maxImages = 10;
+  const displayImages = images.slice(0, maxImages);
+
   const settings = {
     dots: true,
-    infinite: images.length > 1,
+    infinite: displayImages.length > 1,
     speed: 400,
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -15,13 +18,13 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
     cssEase: 'linear',
     arrows: false,
     autoplay: true,
-    appendDots: (dots) => <ul style={{ margin: '0px' }}> {dots.slice(0, 3)} </ul>,
+    appendDots: (dots) => <ul style={{ margin: '0px' }}> {dots} </ul>,
   };
 
   return (
     <div className="absolute " style={{ width: 'calc(100% - 35px)' }}>
       <Slider {...settings}>
-        {images.map((image, index) => (
+        {displayImages.map((image, index) => (
           <div key={index} className="h-[306px] w-[100px]">
             <img
               src={image}

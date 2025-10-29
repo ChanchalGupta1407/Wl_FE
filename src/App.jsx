@@ -94,6 +94,7 @@ const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New 
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
+const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
@@ -412,6 +413,7 @@ const router = createBrowserRouter([
       { path: '', element: <Navigate to="/booking/dashboard" /> },
       { path: 'dashboard', element: <BookingDashboard /> },
       { path: '/booking/Mybookings', element: <MyBooking /> },
+      { path: '/booking/profile', element: <ProfessionalProfile /> },
       { path: '/booking/credits', element: <BookingCredits /> },
       { path: '/booking/subscription', element: <BookingSubscription /> },
     ],

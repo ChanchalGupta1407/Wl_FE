@@ -187,6 +187,11 @@ const Sidebar = () => {
 
   const bookingMenus = [
     { title: 'Dashboard', icon: <IoHome />, path: '/booking/dashboard' },
+    {
+      title: 'Profile',
+      icon: <FaCircleUser />,
+      path: '/booking/profile',
+    },
     { title: 'My Booking', icon: <Book />, path: '/booking/Mybookings' },
     { title: 'My Credits', icon: <Coins />, path: '/booking/credits' },
     {

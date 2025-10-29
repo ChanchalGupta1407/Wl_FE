@@ -17,6 +17,8 @@ const BookingCard = ({ booking }) => {
 
   // Calculate duration in hours
   const calculateDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return 'N/A'; // Handle undefined times
+
     const [startH, startM] = startTime.split(':').map(Number);
     const [endH, endM] = endTime.split(':').map(Number);
 

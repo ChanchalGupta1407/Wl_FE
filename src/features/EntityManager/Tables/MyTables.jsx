@@ -204,7 +204,7 @@ export function TableDemo() {
 
     // If no duplicates, proceed to save
     try {
-      const result = await saveTables(formattedTables).unwrap();
+      const result = await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
 
       toastService.success('Tables saved successfully!');
       setNewTables([]);

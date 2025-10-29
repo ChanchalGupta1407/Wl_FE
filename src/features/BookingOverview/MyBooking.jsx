@@ -13,7 +13,7 @@ import { Card, CardContent } from './ui/card';
 import { X, MapPin, Calendar, Clock, Download } from 'lucide-react';
 import BookingHeader from '../../components/BookingHeader';
 import { downloadReceipt } from '../../utils/helperFunctions';
-import nodata from '../../../public/nodata.jpg';
+import nodata from '/nodata.jpg';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('past');
@@ -163,7 +163,7 @@ const MyBooking = () => {
         <CardContent className="p-4 space-y-2">
           <div className="flex justify-between items-center">
             <p className="text-sm">
-              Booking ID: <span className="font-medium">{b._id}</span>
+              Booking ID: <span className="font-medium">{String(b._id)}</span>
             </p>
             <span
               className={`text-xs px-2 py-1 rounded-full capitalize ${typeClasses[bookingType]}`}
@@ -177,10 +177,10 @@ const MyBooking = () => {
             <MapPin size={14} /> {b.entity_id?.address || 'No address available'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Calendar size={14} /> {new Date(b.booking_start_date).toLocaleDateString()}
+            <Calendar size={14} /> {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Clock size={14} /> {b.booking_start_time} - {b.booking_end_time}
+            <Clock size={14} /> {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'} - {b.booking_end_time}
           </div>
 
           <div className="flex justify-between items-center mt-3">

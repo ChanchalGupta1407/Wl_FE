@@ -204,7 +204,7 @@ export function TableDemo() {
 
     // If no duplicates, proceed to save
     try {
-      const result = await saveTables(formattedTables).unwrap();
+      const result = await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
 
       toastService.success('Tables saved successfully!');
       setNewTables([]);
@@ -374,17 +374,28 @@ export function TableDemo() {
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-              <Button onClick={handleAdd} variant="contained" color="primary">
-                <FiPlus size={18} className="mr-2" /> Add Table
+
+
+              <Button
+                onClick={handleAdd}
+                variant="contained"
+                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !text-white"
+                style={{
+                  background: 'linear-gradient(to bottom, #059669, #047857)',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                }}
+              >
+                <FiPlus size={18} className="mr-2" color="#fff" /> Add Table
               </Button>
+
+
               <div className="flex flex-wrap items-center gap-2">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                      disable ? 'text-gray-400' : 'text-green-500'
-                    }`}
+                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500'
+                      }`}
                   >
                     <FiSave className={disable ? 'text-gray-400 mr-1' : 'text-green-500'} />
                     <span>Save</span>
@@ -405,16 +416,28 @@ export function TableDemo() {
               <div className="min-w-full inline-block align-middle">
                 <div className="overflow-hidden border rounded-lg">
                   <Table className="min-w-full divide-y divide-gray-200 ">
-                    <TableHead className="bg-gray-100 text-nowrap">
-                      <TableRow className="background text-white">
-                        <TableCell align="center" className="text-white font-semibold">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell
+                          align="center"
+                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          style={{ color: 'white !important' }}
+                        >
                           Table Number
                         </TableCell>
-                        <TableCell align="center" className="text-white font-semibold">
+                        <TableCell
+                          align="center"
+                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          style={{ color: 'white !important' }}
+                        >
                           Seat Count
                         </TableCell>
                         {showActions && (
-                          <TableCell align="center" className="text-white font-semibold ">
+                          <TableCell
+                            align="center"
+                            className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                            style={{ color: 'white !important' }}
+                          >
                             Actions
                           </TableCell>
                         )}

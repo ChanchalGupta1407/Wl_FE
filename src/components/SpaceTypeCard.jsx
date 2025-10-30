@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../utils/icons';
+import { FaEye } from 'react-icons/fa';
+import { IoImagesOutline } from "react-icons/io5";
+
 const SpaceTypeCard = ({
   title,
   uploaded,
@@ -16,6 +19,8 @@ const SpaceTypeCard = ({
   auditStatus = 'pending',
   bedrockResponse = '', // New prop for bedrock response
 }) => {
+  const [showRejectionPopup, setShowRejectionPopup] = useState(false);
+
   const handleFileChange = (e) => {
     if (e.target.files.length > 0 && !isUploading) {
       onUpload(e);
@@ -82,7 +87,7 @@ const SpaceTypeCard = ({
                 />
               ) : (
                 <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                  <img src="/placeholder-icon.png" className="h-16 w-16" alt="Placeholder" />
+                  <IoImagesOutline className="h-16 w-16 text-gray-400" />
                 </div>
               )}
               <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
@@ -137,8 +142,32 @@ const SpaceTypeCard = ({
                   <div className="text-center">
                     <div className="text-xs md:text-sm text-red-600 font-semibold flex items-center gap-1">
                       <FontAwesomeIcon icon={getFontAwesomeIcon('faTimesCircle')} />
-                      {rejectionReason || 'Rejected. Please upload a valid image.'}
+                      <button
+                        type="button"
+                        className="ml-1 text-red-500 hover:text-red-800"
+                        onClick={() => setShowRejectionPopup(true)}
+                        title="View rejection reason"
+                      >
+                        <FaEye className='w-5 h-5' />
+                      </button>
                     </div>
+                    {showRejectionPopup && (
+                      <div className="fixed inset-0 z-50 flex items-center justify-center bg-blur-smoke">
+                        <div className="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full relative">
+                          <button
+                            className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl"
+                            onClick={() => setShowRejectionPopup(false)}
+                            aria-label="Close"
+                          >
+                            &times;
+                          </button>
+                          <h3 className="text-lg font-bold mb-2 text-red-600">Rejection Reason</h3>
+                          <p className="text-gray-700 text-sm">
+                            {rejectionReason || 'Rejected. Please upload a valid image.'}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

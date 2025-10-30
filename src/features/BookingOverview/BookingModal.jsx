@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cancel } from '@mui/icons-material';
 import { toast } from 'react-toastify';
@@ -13,6 +13,7 @@ import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
 
 // Reusable InputCard component for consistent styling
+// eslint-disable-next-line react/display-name
 const InputCard = React.memo(({ label, children }) => (
   <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
     <label className="font-medium">{label}</label>
@@ -50,7 +51,7 @@ const BookingPopup = ({ onClose, workspace }) => {
     booking_end_date: '',
     booking_start_time: '',
     booking_end_time: '',
-    table_no: '1',
+    table_no: [], // Changed to an empty array for multiple selections
     no_of_guests: '1',
     booking_purpose: '',
     specialRequest: '',
@@ -74,7 +75,47 @@ const BookingPopup = ({ onClose, workspace }) => {
   });
 
   const userCreditPoints = creditPointsData?.totalCreditPoints || 0;
-  const baseAmount = 500; // Base booking amount
+
+  const baseAmount = useMemo(() => {
+    const { booking_type, durationType, booking_start_date, booking_end_date, booking_start_time, booking_end_time } = formData;
+    let calculatedAmount = 0;
+
+    if (!workspace) return 0;
+
+    const hourlyRate = workspace.pricePerHour || 0;
+    const dailyRate = workspace.pricePerDay || 0;
+    const monthlyRate = workspace.pricePerMonth || 0;
+
+    // Helper to parse time to minutes
+    const parseTime = (time) => {
+      if (!time) return 0;
+      const [hours, minutes] = time.split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+
+    const startDateTime = new Date(`${booking_start_date}T${booking_start_time}:00`);
+    const endDateTime = new Date(`${booking_end_date || booking_start_date}T${booking_end_time}:00`);
+
+    if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) return 0;
+
+    const durationMs = endDateTime.getTime() - startDateTime.getTime();
+    const durationHours = durationMs / (1000 * 60 * 60);
+    const durationDays = durationMs / (1000 * 60 * 60 * 24);
+
+    if (durationType === 'hourly') {
+      calculatedAmount = hourlyRate * Math.ceil(durationHours);
+    } else if (durationType === 'daily') {
+      calculatedAmount = dailyRate * Math.ceil(durationDays);
+    } else if (durationType === 'monthly') {
+      // Assuming monthly rate is for a fixed period, or needs more complex calculation
+      // For simplicity, if booking_type is Weekly, it's 7 days, if Daily, it's less than 7 days.
+      // Monthly rate might apply if duration is close to a month.
+      // This part might need further refinement based on business logic.
+      calculatedAmount = monthlyRate; // Placeholder, needs actual logic for monthly duration
+    }
+
+    return Math.max(0, calculatedAmount);
+  }, [formData, workspace]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {
@@ -98,15 +139,14 @@ const availableTables = tables.filter(
   // Auto-select first available table when guests change or tables are loaded
   useEffect(() => {
     if (availableTables.length > 0) {
-      const currentTableExists = availableTables.some(
-        (table) => table.table_no === formData.table_no,
-      );
+      const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
+      const currentTableExists = availableTables.some(table => currentSelectedTableIds.includes(table._id));
 
-      if (!currentTableExists) {
-        const defaultTable = availableTables[0]?.table_no || '';
+      if (!currentTableExists && currentSelectedTableIds.length === 0) { // Only auto-select if nothing is selected
+        const defaultTableId = availableTables[0]?._id;
         setFormData((prev) => ({
           ...prev,
-          table_no: defaultTable,
+          table_no: defaultTableId ? [defaultTableId] : [], // Ensure it's always an array of IDs
         }));
       }
     }
@@ -185,13 +225,25 @@ const availableTables = tables.filter(
     setCreditPointsToUse(maxUsable);
   };
   const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
+    const { name, value, options } = e.target;
+    console.log(`Input changed: Name - ${name}, Value - ${value}`);
     const container = scrollRef.current;
     const prevTop = container?.scrollTop;
 
     setFormData((prev) => {
-      if (prev[name] === value) return prev;
-      return { ...prev, [name]: value };
+      let newValue = value;
+      if (name === 'table_no' && options) {
+        newValue = Array.from(options)
+          .filter(option => option.selected)
+          .map(option => option.value);
+      }
+
+      // Deep compare for arrays to prevent unnecessary re-renders
+      if (name === 'table_no') {
+        if (JSON.stringify(prev[name]) === JSON.stringify(newValue)) return prev;
+      } else if (prev[name] === newValue) return prev;
+
+      return { ...prev, [name]: newValue };
     });
 
     // Clear error for this field if it exists
@@ -227,10 +279,11 @@ const handlePayment = async () => {
     }
 
     const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
+    const amountToPay = payableAmount; // Use payableAmount after redemption
 
     const { order, transactionId, finalAmount, redeemPointsValue } =
       await createPaymentOrder({
-        amount: baseAmount,
+        amount: amountToPay, // Pass the payableAmount
         workspace: workspace?.name,
         bookingType: formData.booking_type,
         durationType: formData.durationType,
@@ -247,20 +300,16 @@ const handlePayment = async () => {
         booking_end_time: formData.booking_end_time,
         status: 'confirmed',
         payment_status: 'paid_with_credits',
-        amount_paid: 0,
-        credit_points_used: pointsToRedeem,
-        pointsToRedeem: pointsToRedeem,
+        paid_amount: 0, // Actual amount paid is 0
+        points_redeemed: pointsToRedeem, // Points redeemed
+        total_price: 0, // Total price after redemption is 0
       };
 
-      if (formData.payment_method === 'razorpay') {
-        // Maybe you want to skip Razorpay if finalAmount is 0
-      } else {
-        await createBooking(bookingData).unwrap();
-        toast.success('Booking confirmed!');
-        navigate('/booking/Mybookings');
-        onClose?.();
-        return; 
-      }
+      await createBooking(bookingData).unwrap();
+      toast.success('Booking confirmed!');
+      navigate('/booking/Mybookings');
+      onClose?.();
+      return;
     }
 
     // Load Razorpay script
@@ -292,8 +341,9 @@ const handlePayment = async () => {
             transactionId,
             bookingData: {
               ...formData,
-              credit_points_used: pointsToRedeem,
-              pointsToRedeem,
+              points_redeemed: pointsToRedeem, // Pass points redeemed
+              paid_amount: finalAmount, // Pass the final amount paid
+              total_price: finalAmount, // Ensure total_price in booking is the paid amount
             },
           }).unwrap();
 
@@ -353,6 +403,17 @@ const handleSubmit = async () => {
     if (formData.payment_method === 'razorpay') {
       await handlePayment();
     } else {
+      const bookingData = {
+        ...formData,
+        user_id: userId,
+        booking_end_date: formData.booking_end_date || formData.booking_start_date,
+        booking_end_time: formData.booking_end_time,
+        status: 'confirmed',
+        payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID', // Determine payment_status
+        paid_amount: amountToPay, // Actual amount paid
+        points_redeemed: useCreditPoints ? creditPointsToUse : 0, // Points redeemed
+        total_price: amountToPay, // Total price after redemption
+      };
       await createBooking(bookingData).unwrap();
       toast.success('Booking confirmed!');
       navigate('/booking/Mybookings');
@@ -545,10 +606,11 @@ const handleSubmit = async () => {
                         errors.table_no ? 'border-red-500' : 'border-gray-200'
                       }`}
                       disabled={availableTables.length === 0}
+                      multiple // Added multiple attribute
                     >
                       {availableTables.length > 0 ? (
                         availableTables.map((table) => (
-                          <option key={table._id} value={table.table_no}>
+                          <option key={table._id} value={table._id}>
                             Table {table.table_no} ({table.occupancy} seats available)
                           </option>
                         ))
@@ -742,8 +804,25 @@ const handleSubmit = async () => {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
-                      <span className="text-gray-600">Amount:</span>
+                      {/* Show original amount and final amount for transparency */}
+                      <span className="text-gray-600">Original Amount:</span>
                       <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
+                      <span className="text-gray-600">Amount Paid:</span>
+                      <span className="font-semibold text-green-600">
+                        ₹{transactionHistory[0].finalAmount?.toFixed(2) || transactionHistory[0].amount.toFixed(2)}
+                      </span>
+                      {/* Show points discount if applicable */}
+                      {transactionHistory[0].points && (
+                        <>
+                          <span className="text-gray-600">Points Used:</span>
+                          <span>{transactionHistory[0].points.redeemed} points</span>
+                          <span className="text-gray-600">Points Discount:</span>
+                          <span className="text-green-600">-₹{transactionHistory[0].points.discount?.toFixed(2)}</span>
+                          <span className="text-gray-600">Points Earned:</span>
+                          <span className="text-blue-600">+{transactionHistory[0].points.earned} points</span>
+                        </>
+                      )}
+                      
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>
@@ -786,7 +865,20 @@ const handleSubmit = async () => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold">₹{txn.amount.toFixed(2)}</p>
+                            {/* Show final amount instead of original amount */}
+                            <p className="font-semibold">
+                              ₹{(txn.finalAmount || txn.amount).toFixed(2)}
+                            </p>
+                            {txn.finalAmount && txn.finalAmount !== txn.amount && (
+                              <p className="text-xs text-gray-500 line-through">
+                                ₹{txn.amount.toFixed(2)}
+                              </p>
+                            )}
+                            {txn.points && (
+                              <p className="text-xs text-blue-600">
+                                {txn.points.redeemed} pts used
+                              </p>
+                            )}
                             <span
                               className={`text-xs px-2 py-1 rounded-full ${
                                 txn.status === 'completed'

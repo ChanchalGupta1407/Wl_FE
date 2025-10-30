@@ -1,11 +1,12 @@
 import { useDispatch } from 'react-redux';
+import React, { useState, useEffect } from 'react';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
 import { useUpdateEntityDetailsMutation } from '@/store/services/entityManagerApi';
 import toastService from '../../../utils/toastService';
 
 const EditImagesOverlay = ({
-  images,
+  images: propImages, // Rename prop to avoid conflict with local state
   togglePopup,
   handleFileUpload,
   fileName,
@@ -17,29 +18,41 @@ const EditImagesOverlay = ({
 }) => {
   const dispatch = useDispatch();
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
+  const [localImages, setLocalImages] = useState([]);
 
-  const handleRemoveImage = async (imageUrl) => {
-    try {
-      // dispatch(removeUserImage(imageUrl));
-      const updatedImages = images.filter((img) => img !== imageUrl);
-      setEntityData((prev) => ({ ...prev, images: updatedImages }));
-      await updateEntityDetails({ entityID: entityId, body: { images: updatedImages } }).unwrap();
-      toastService.success('Image removed successfully!');
-      handleNoImages(updatedImages.length === 0);
-    } catch (error) {
-      console.error('Error removing image:', error);
-      toastService.error('Failed to remove image');
+  useEffect(() => {
+    if (isOpen) {
+      setLocalImages(propImages);
     }
+  }, [isOpen, propImages]);
+
+  const handleRemoveImage = (imageUrl) => {
+    const updatedImages = localImages.filter((img) => img !== imageUrl);
+    setLocalImages(updatedImages);
   };
 
   const handleSave = async () => {
-    togglePopup();
-    await updateEntityDetails({ entityID: entityId, body: { images: entityData.images } }).unwrap();
+    try {
+      await updateEntityDetails({ entityID: entityId, body: { images: localImages } }).unwrap();
+      setEntityData((prev) => ({ ...prev, images: localImages })); // Update parent state on successful save
+      toastService.success('Images updated successfully!');
+      handleNoImages(localImages.length === 0);
+      togglePopup();
+    } catch (error) {
+      console.error('Error updating images:', error);
+      toastService.error('Failed to update images');
+    }
   };
 
   const handleCancel = () => {
     togglePopup();
-    handleNoImages(entityData.images.length > 0);
+    // Discard local changes by not updating parent state
+    handleNoImages(propImages.length === 0);
+  };
+
+  // This function will be called from Profile.jsx after a successful upload
+  const handleImageUploadSuccess = (newImageUrl) => {
+    setLocalImages((prev) => [...prev, newImageUrl]);
   };
 
   return (
@@ -52,10 +65,10 @@ const EditImagesOverlay = ({
       >
         <div>
           <div className="flex flex-wrap justify-center gap-4">
-            {images.map((image, index) => (
+            {localImages.map((image, index) => (
               <ImageCard key={index} imageUrl={image} onRemove={handleRemoveImage} />
             ))}
-            <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} />
+            <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} onImageUploadSuccess={handleImageUploadSuccess} />
           </div>
           <div className="flex justify-end mt-6 space-x-4 temp">
             <button onClick={handleCancel} className="button font-bold py-2 px-4 rounded">

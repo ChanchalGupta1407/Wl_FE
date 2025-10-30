@@ -144,18 +144,11 @@ const Profile = () => {
 
       const result = await uploadFile(formData).unwrap();
 
-      if (result && result.url) {
-        const updatedImages = [...(entityData.images || []), result.url];
-        // dispatch(addUserImages(result.url));
-        setEntityData((prev) => ({
-          ...prev,
-          images: updatedImages,
-        }));
-        refetch();
-
-        setFileName('');
+      if (result && result.data && result.data.fileUrl) {
+        // ...
         toastService.dismiss(toastId);
         toastService.success('Image uploaded successfully!', { autoClose: 3000 });
+        return result.data.fileUrl; // Return the URL for EditImagesOverlay to handle
       } else {
         throw new Error('No URL returned from upload API');
       }
@@ -248,7 +241,7 @@ const Profile = () => {
     }));
   };
 
-  const handleUpdateKeyHighlight = async (newHighlights) => {
+  const handleUpdateKeyHighlight = async (newHighlights, closePopup) => {
     try {
       // Prepare the update payload
       const updatePayload = {
@@ -283,6 +276,12 @@ const Profile = () => {
       }
 
       toastService.success('Highlights updated successfully');
+      
+      // Close the popup if provided
+      if (closePopup && typeof closePopup === 'function') {
+        closePopup();
+      }
+
       return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
     } catch (error) {
       console.error('Error updating highlights:', error);

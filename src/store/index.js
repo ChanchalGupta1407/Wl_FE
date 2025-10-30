@@ -7,6 +7,8 @@ import authReducer from './slices/authSlice';
 import bookingReducer from './slices/bookingSlice';
 import chatReducer from './slices/chatSlice'; // Import chatReducer
 import notificationReducer from './slices/notificationSlice';
+import workspaceFilterReducer from './slices/workspaceFilterSlice';
+import employeeFormReducer from './slices/employeeFormSlice';
 
 import { api } from './services/api';
 import { entityManagerApi } from './services/entityManagerApi';
@@ -14,7 +16,7 @@ import { entityManagerApi } from './services/entityManagerApi';
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'currentUserData'], // Persist both auth and currentUserData
+  whitelist: ['auth', 'currentUserData', 'workspaceFilter','employeeForm'], // Persist both auth and currentUserData
 };
 
 const rootReducer = combineReducers({
@@ -24,6 +26,8 @@ const rootReducer = combineReducers({
   currentUserData: currentUserReducer,
   chat: chatReducer, // Add chatReducer
   notifications: notificationReducer, // Add notificationReducer
+  workspaceFilter: workspaceFilterReducer, // Add workspaceFilterReducer
+  employeeForm: employeeFormReducer,
   [api.reducerPath]: api.reducer,
 });
 

@@ -70,14 +70,22 @@ const OrganisationProfile = () => {
         successMessage: 'Profile image uploaded successfully',
         errorMessage: 'Failed to upload profile image',
       });
-      if (response.url) {
-        setProfileImage(response.url);
-        setFormData({ ...formData, profileImage: response.url });
+      const imageUrl = response?.data?.imageUrl || response?.data?.fileurl;
+      if (imageUrl) {
+        setProfileImage(imageUrl);
+        setFormData((prev) => ({ ...prev, profileImage: imageUrl }));
+        try {
+          const payload = { ...formData, profileImage: imageUrl };
+          await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
+          toast.success('Profile updated successfully');
+        } catch (err) {
+          toast.error('Failed to update profile');
+        }
       }
     }
   };
 
-  const handleChange = (e) => {
+const handleChange = (e) => {
     const { name, value } = e.target;
     if (name.startsWith('address.')) {
       const addressField = name.split('.')[1];
@@ -166,7 +174,7 @@ const OrganisationProfile = () => {
               )}
 
               <button
-                onClick={() => navigate('/change-password')}
+                onClick={() => navigate('/change-profile-password')}
                 className="mt-20 text-teal-600 font-medium hover:underline"
               >
                 Change Password

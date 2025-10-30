@@ -58,7 +58,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     getUserBookings: builder.query({
       query: (userId) => ({
-        url: `users/${userId}/all`,
+        url: `/users/${userId}/all`,
         method: 'GET',
         includes: 'credentials',
       }),
@@ -110,6 +110,14 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
+    getProfessionalDashboard: builder.query({
+      query: (userId) => ({
+        url: `/dashboard/professional`,
+        method: 'GET',
+        params: { userId },
+      }),
+      providesTags: ['ProfessionalDashboard'],
+    }),
   }),
 });
 
@@ -125,4 +133,5 @@ export const {
   useAddCreditMutation,
   useGetUserCreditPointsQuery,
   useRedeemPointsMutation,
+  useGetProfessionalDashboardQuery,
 } = bookingApi;

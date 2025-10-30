@@ -211,7 +211,7 @@ const AddEmployeeForm = () => {
                     className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
-                <div>
+                <div className="md:col-span-2">
                   <label className="text-sm mb-1 block px-2">Address</label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <input
@@ -220,7 +220,7 @@ const AddEmployeeForm = () => {
                       placeholder="Street"
                       value={formData.address.street}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 md:col-span-2"
                     />
                     <input
                       type="text"
@@ -252,7 +252,7 @@ const AddEmployeeForm = () => {
                       placeholder="Country"
                       value={formData.address.country}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 md:col-span-2"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>

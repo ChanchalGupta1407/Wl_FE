@@ -18,7 +18,13 @@ const AddEmployeeForm = () => {
     dob: '',
     email: '',
     contact_no: '',
-    address: '',
+    address: {
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: 'India',
+    },
     workLocation: '',
     monthlyCreditPoints: '',
     status: 'active',
@@ -41,6 +47,17 @@ const AddEmployeeForm = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddressChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      address: {
+        ...prev.address,
+        [name]: value,
+      },
+    }));
   };
 
   const handleImageUpload = async (e) => {
@@ -196,13 +213,48 @@ const AddEmployeeForm = () => {
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Address</label>
-                  <input
-                    type="text"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
-                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      name="street"
+                      placeholder="Street"
+                      value={formData.address.street}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="city"
+                      placeholder="City"
+                      value={formData.address.city}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="state"
+                      placeholder="State"
+                      value={formData.address.state}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="pincode"
+                      placeholder="Pincode"
+                      value={formData.address.pincode}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="country"
+                      placeholder="Country"
+                      value={formData.address.country}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 md:col-span-2"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="text-sm mb-1 block px-2">Work Location</label>
@@ -223,18 +275,6 @@ const AddEmployeeForm = () => {
                     onChange={handleChange}
                     className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
                   />
-                </div>
-                <div>
-                  <label className="text-sm mb-1 block px-2">Status</label>
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full bg-white focus:ring-2 focus:ring-teal-500"
-                  >
-                    <option value="active">Active</option>
-                    <option value="deactive">Deactive</option>
-                  </select>
                 </div>
               </div>
               <div className="flex justify-center gap-4">

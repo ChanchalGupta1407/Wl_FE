@@ -404,6 +404,25 @@ const Register = () => {
             />
           </div>
 
+          {/* Entity Name field for entity_manager role */}
+          {formData.role === 'entity_manager' && (
+            <div>
+              <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
+                <MdOutlinePermIdentity /> Entity Name
+              </label>
+              <input
+                type="text"
+                placeholder="Entity Name"
+                name="entity_name"
+                value={formData.entity_name}
+                onChange={onChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                required
+                autoComplete="off"
+              />
+            </div>
+          )}
+
           {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>

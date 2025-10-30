@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import { FaUser } from 'react-icons/fa';
 import { CameraAltOutlined } from '@material-ui/icons';
 import { useNavigate } from 'react-router-dom';
 import { useAddEmployeeToOrganisationMutation } from '../../../store/services/organisationApi';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import toastService from '../../../utils/toastService';
+import useDocumentUpload from '@/hooks/useDocumentUpload';
+import { setProfileImage as setProfileImageAction, clearProfileImage } from '@/store/slices/employeeFormSlice';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -20,16 +22,44 @@ const AddEmployeeForm = () => {
     workLocation: '',
     monthlyCreditPoints: '',
     status: 'active',
+    profileImage: '',
   });
 
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const ProfileImage = useSelector((state) => state.employeeForm.profileImage);
   const organisationId = user?.organisation_id;
 
   const [addEmployeeToOrganisation, { isLoading }] = useAddEmployeeToOrganisationMutation();
+  const { uploadFile, isUploading } = useDocumentUpload();
+  useEffect(() => {
+    if (ProfileImage) {
+      setFormData((prev) => ({ ...prev, profileImage: ProfileImage }));
+    }
+  }, [ProfileImage]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const response = await uploadFile({
+        file,
+        successMessage: 'Profile image uploaded successfully',
+        errorMessage: 'Failed to upload profile image',
+      });
+      const imageUrl = response?.data?.imageUrl || response?.data?.fileurl;
+      if (imageUrl) {
+        dispatch(setProfileImageAction(imageUrl));
+        setFormData((prev) => ({ ...prev, profileImage: imageUrl }));
+      }
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to upload profile image');
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -41,6 +71,7 @@ const AddEmployeeForm = () => {
     try {
       await addEmployeeToOrganisation({ ...formData, organisationId }).unwrap();
       toastService.success('Employee added successfully!');
+      dispatch(clearProfileImage());
       navigate('/organisation/employee');
     } catch (error) {
       toastService.error(error.data?.message || 'Failed to add employee.');
@@ -48,6 +79,7 @@ const AddEmployeeForm = () => {
   };
 
   const handleclick = () => {
+    dispatch(clearProfileImage());
     navigate('/organisation/employee');
   };
 
@@ -68,12 +100,31 @@ const AddEmployeeForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
               <div className="relative">
-                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full bg-gray-200 flex items-center justify-center text-3xl text-teal-600">
-                  <FaUser className="text-4xl md:text-5xl xl:text-7xl" />
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                  {ProfileImage ? (
+                    <img
+                      src={ProfileImage}
+                      alt="Profile Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-600" />
+                  )}
                 </div>
-                <div className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md">
+                <label
+                  htmlFor="employee-profile-upload"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
+                >
                   <CameraAltOutlined />
-                </div>
+                </label>
+                <input
+                  id="employee-profile-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  disabled={isUploading}
+                />
               </div>
               <div className="mt-4 text-center">
                 <p className="font-semibold">{formData.name || 'Employee Name'}</p>

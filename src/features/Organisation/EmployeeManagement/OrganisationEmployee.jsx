@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import { ChevronLeft, ChevronRight, Plus, UploadCloud } from 'lucide-react';
 import { RiCoinsLine } from 'react-icons/ri';
@@ -16,10 +16,12 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chatSlice';
 import toastService from '@/utils/toastService';
+import { debounce } from '@/utils/helperFunctions';
 
 const OrganisationEmployee = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -38,7 +40,7 @@ const OrganisationEmployee = () => {
   );
 
   const employeeData = employeesData?.employees || [];
-
+  
   // Frontend filtering and pagination removed, now handled by backend
 
   const totalPages = employeesData?.totalPages || 1;
@@ -47,6 +49,16 @@ const OrganisationEmployee = () => {
   const [updateEmployee] = useUpdateOrganisationEmployeeMutation();
   const [removeEmployee] = useRemoveOrganisationEmployeeMutation();
   const [resendVerification] = useResendEmployeeVerificationMutation();
+  const Search = useCallback(
+    debounce((q) => {
+      setSearchTerm(q);
+    }, 1000),
+    [],
+  );
+
+  useEffect(() => {
+    Search(searchInput);
+  }, [searchInput, Search]);
 
   const handleUpdateEmployee = async (employeeId, role) => {
     if (!organisationId) return;
@@ -128,20 +140,20 @@ const OrganisationEmployee = () => {
                   type="text"
                   placeholder="Search by Name or ID"
                   className="text-sm border border-gray-300 rounded-lg pl-3 pr-3 py-2 w-full"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                 />
               </div>
               <div className="relative w-full md:w-64 xl:w-72">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none border border-gray-300 rounded-lg px-3 py-2 text-sm w-full pr-10"
-                >
-                  <option value="">Filter by Status</option>
-                  <option value="Active">Active</option>
-                  <option value="Blocked">Blocked</option>
-                </select>
+               <select
+  value={statusFilter}
+  onChange={(e) => setStatusFilter(e.target.value)}
+  className="appearance-none border border-gray-300 rounded-lg px-3 py-2 text-sm w-full pr-10"
+>
+  <option value="">Filter by Status</option>
+  <option value="Active">Active</option>
+  <option value="Blocked">Blocked</option>
+</select>
                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                   <svg
                     className="w-4 h-4 text-gray-500 transform -translate-x-2"
@@ -190,111 +202,111 @@ const OrganisationEmployee = () => {
             </thead>
             <tbody>
               {employeeData.map((employe, index) => (
-                <tr key={index} className="border-t hover:bg-gray-50">
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.name}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.employeeId}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.email}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.contact_no}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.designation}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">{employe.workLocation}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">
-                    {employe.dob ? new Date(employe.dob).toLocaleDateString() : 'N/A'}
-                  </td>
+                  <tr key={index} className="border-t hover:bg-gray-50">
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.name}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.employeeId}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.email}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.contact_no}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.designation}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">{employe.workLocation}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">
+                      {employe.dob ? new Date(employe.dob).toLocaleDateString() : 'N/A'}
+                    </td>
 
-                  <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
-                    <RiCoinsLine size={16} className="text-teal-600 inline-block mr-1" />
-                    {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
-                  </td>
-                  <td className="px-4 py-3 text-left">
-                    <button
-                      onClick={() => {
-                        setSelectedEmployee(employe);
-                        setShowPopup(true);
-                      }}
-                      className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
-                        !employe.isBlocked
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {!employe.isBlocked ? 'Active' : 'Blocked'}
-                    </button>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left">
-                    {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left relative">
-                    <button
-                      onClick={() => setSelectedEmployee(employe)}
-                      className="text-gray-600 hover:text-gray-900 focus:outline-none"
-                      title="More Actions"
-                    >
-                      <FontAwesomeIcon icon={fas.faEllipsisV} />
-                    </button>
+                    <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
+                      <RiCoinsLine size={16} className="text-teal-600 inline-block mr-1" />
+                      {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
+                    </td>
+                    <td className="px-4 py-3 text-left">
+                      <button
+                        onClick={() => {
+                          setSelectedEmployee(employe);
+                          setShowPopup(true);
+                        }}
+                        className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
+                          !employe.isBlocked
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {!employe.isBlocked ? 'Active' : 'Blocked'}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left">
+                      {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-left relative">
+                      <button
+                        onClick={() => setSelectedEmployee(employe)}
+                        className="text-gray-600 hover:text-gray-900 focus:outline-none"
+                        title="More Actions"
+                      >
+                        <FontAwesomeIcon icon={fas.faEllipsisV} />
+                      </button>
 
-                    {selectedEmployee?._id === employe._id && (
-                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-                        <div className="py-1">
-                          {/* Update Role */}
-                          <div className="block px-4 py-2 text-sm text-gray-700">
-                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">
-                              Update Role
-                            </label>
-                            <select
-                              id={`role-select-${employe._id}`}
-                              value={employe.role}
-                              onChange={(e) => {
-                                handleUpdateEmployee(employe._id, e.target.value);
+                      {selectedEmployee?._id === employe._id && (
+                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                          <div className="py-1">
+                            {/* Update Role */}
+                            <div className="block px-4 py-2 text-sm text-gray-700">
+                              <label htmlFor={`role-select-${employe._id}`} className="sr-only">
+                                Update Role
+                              </label>
+                              <select
+                                id={`role-select-${employe._id}`}
+                                value={employe.role}
+                                onChange={(e) => {
+                                  handleUpdateEmployee(employe._id, e.target.value);
+                                  setSelectedEmployee(null); // Close menu after action
+                                }}
+                                className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                              >
+                                <option value="employee">Employee</option>
+                                <option value="manager">Manager</option>
+                              </select>
+                            </div>
+
+                            {/* Chat */}
+                            <button
+                              onClick={() => {
+                                handleStartChat(employe._id);
                                 setSelectedEmployee(null); // Close menu after action
                               }}
-                              className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                              className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                             >
-                              <option value="employee">Employee</option>
-                              <option value="manager">Manager</option>
-                            </select>
+                              <FontAwesomeIcon icon={fas.faComment} className="mr-2" />
+                              Chat
+                            </button>
+
+                            {/* Resend Verification */}
+                            <button
+                              onClick={() => {
+                                handleResendVerification(employe._id);
+                                setSelectedEmployee(null); // Close menu after action
+                              }}
+                              className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              <FontAwesomeIcon icon={fas.faEnvelope} className="mr-2" />
+                              Resend Verification
+                            </button>
+
+                            {/* Remove */}
+                            <button
+                              onClick={() => {
+                                handleRemoveEmployee(employe._id);
+                                setSelectedEmployee(null); // Close menu after action
+                              }}
+                              className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
+                            >
+                              <FontAwesomeIcon icon={fas.faTrash} className="mr-2" />
+                              Remove
+                            </button>
                           </div>
-
-                          {/* Chat */}
-                          <button
-                            onClick={() => {
-                              handleStartChat(employe._id);
-                              setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <FontAwesomeIcon icon={fas.faComment} className="mr-2" />
-                            Chat
-                          </button>
-
-                          {/* Resend Verification */}
-                          <button
-                            onClick={() => {
-                              handleResendVerification(employe._id);
-                              setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <FontAwesomeIcon icon={fas.faEnvelope} className="mr-2" />
-                            Resend Verification
-                          </button>
-
-                          {/* Remove */}
-                          <button
-                            onClick={() => {
-                              handleRemoveEmployee(employe._id);
-                              setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
-                          >
-                            <FontAwesomeIcon icon={fas.faTrash} className="mr-2" />
-                            Remove
-                          </button>
                         </div>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                      )}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

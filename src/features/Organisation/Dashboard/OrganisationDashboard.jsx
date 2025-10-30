@@ -50,26 +50,27 @@ const OrganisationDashboard = () => {
   if (isError) {
     return <div>Error loading dashboard data.</div>;
   }
+  const dashboard= dashboardData?.body ?? dashboardData;
 
   const stats = [
     {
       label: 'Total Employees',
-      value: dashboardData?.totalEmployees || 0,
+      value: dashboard?.totalEmployees || 0,
       icon: <FaUsers size={28} />,
     },
     {
       label: 'Total Booking',
-      value: dashboardData?.totalBookings || 0,
+      value: dashboard?.totalBookings || 0,
       icon: <BsJournalBookmarkFill size={28} />,
     },
     {
       label: 'Total Time',
-      value: dashboardData?.totalTime || '0 Hrs',
+      value: dashboard?.totalTime || '0 Hrs',
       icon: <MdAccessTime size={28} />,
     },
     {
       label: 'Daily Booking',
-      value: dashboardData?.dailyBookings || 0,
+      value: dashboard?.dailyBookings || 0,
       icon: <MdDateRange size={28} />,
     },
   ];
@@ -77,18 +78,17 @@ const OrganisationDashboard = () => {
   const infoCards = [
     {
       label: 'Daily Booking',
-      value: dashboardData?.dailyBookings || 0,
+      value: dashboard?.dailyBookings || 0,
       icon: <MdDateRange size={28} />,
     },
     {
       label: 'Live Booking Tracker',
-      value: dashboardData?.liveBookingStatus || 'Booking Status',
+      value: dashboard?.liveBookingStatus || 'Booking Status',
       icon: <PiChartLine size={28} />,
     },
     {
       label: 'Credit Usage Overview',
-      value:
-        dashboardData?.creditUsageOverview || 'Track how much of the allocated credits are used',
+      value: dashboard?.creditUsageOverview || 'Track how much of the allocated credits are used',
       icon: <FaCreditCard size={28} />,
     },
   ];
@@ -106,12 +106,12 @@ const OrganisationDashboard = () => {
       {
         label: 'Analytics',
         data: [
-          dashboardData?.doughnutChartData?.totalBooking || 0,
-          dashboardData?.doughnutChartData?.creditUsageOverview || 0,
-          dashboardData?.doughnutChartData?.totalEmployees || 0,
-          dashboardData?.doughnutChartData?.dailyBooking || 0,
-          dashboardData?.doughnutChartData?.liveBookingTracker || 0,
-          dashboardData?.doughnutChartData?.totalTime || 0,
+          dashboard?.doughnutChartData?.totalBooking || 0,
+          dashboard?.doughnutChartData?.creditUsageOverview || 0,
+          dashboard?.doughnutChartData?.totalEmployees || 0,
+          dashboard?.doughnutChartData?.dailyBooking || 0,
+          dashboard?.doughnutChartData?.liveBookingTracker || 0,
+          dashboard?.doughnutChartData?.totalTime || 0,
         ],
         backgroundColor: ['#047E5B', '#8884D8', '#FEF9C3', '#FF8F6B', '#DCFCE7', '#7AC7FF'],
         borderWidth: 1,
@@ -120,7 +120,7 @@ const OrganisationDashboard = () => {
   };
 
   const lineData = {
-    labels: dashboardData?.lineChartData?.labels || [
+    labels: dashboard?.lineChartData?.labels || [
       '10am',
       '11am',
       '12am',
@@ -135,7 +135,7 @@ const OrganisationDashboard = () => {
     datasets: [
       {
         label: 'Seat',
-        data: dashboardData?.lineChartData?.data || [54, 30, 56, 34, 25, 50, 13, 32, 68, 50],
+        data: dashboard?.lineChartData?.data || [54, 30, 56, 34, 25, 50, 13, 32, 68, 50],
         fill: true,
         borderColor: (context) => {
           const ctx = context.chart.ctx;

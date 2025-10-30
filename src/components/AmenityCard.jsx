@@ -144,11 +144,11 @@ const AmenityCard = ({
                       <FontAwesomeIcon icon={getFontAwesomeIcon('faTimesCircle')} />
                       <button
                         type="button"
-                        className="ml-1 text-gray-500 hover:text-gray-800"
+                        className="ml-1 text-red-500 hover:text-red-800"
                         onClick={() => setShowRejectionPopup(true)}
                         title="View rejection reason"
                       >
-                        <FaEye />
+                        <FaEye className='w-5 h-5' />
                       </button>
                     </div>
                     {showRejectionPopup && (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
   useGetEntityQuery,
@@ -20,6 +20,7 @@ function AdminPortalEntity() {
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState(''); // New debounced state
   const [page, setPage] = useState(1);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [entityToDeleteId, setEntityToDeleteId] = useState(null);
@@ -35,12 +36,23 @@ function AdminPortalEntity() {
 
   const itemsPerPage = 10;
 
+  // Debounce effect
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500); // 500ms delay
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
+
   const { data: entityData, isLoading } = useGetEntityQuery({
     page,
     limit: itemsPerPage,
     fromDate,
     toDate,
-    entity_name: search,
+    entity_name: debouncedSearch, // Use debounced search value
     status,
   });
 

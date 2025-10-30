@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react';
-import CreateIcon from '@material-ui/icons/Create';
-import {
-  Box,
-  Button,
-  createTheme,
-  Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  CircularProgress,
-} from '@material-ui/core';
+import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow } from '@material-ui/core';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import AddBoxIcon from '@material-ui/icons/AddBox';
-import DoneIcon from '@material-ui/icons/Done';
-import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import WarningIcon from '@mui/icons-material/Warning';
-import InfoIcon from '@mui/icons-material/Info';
 import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
 import Dialog from '@material-ui/core/Dialog';
@@ -27,10 +10,8 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@emotion/react';
-import { FiPlus, FiSave, FiAlertTriangle } from 'react-icons/fi';
+import { FiPlus, FiSave } from 'react-icons/fi';
 import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
-import { RxCross2 } from 'react-icons/rx';
 import { useSelector } from 'react-redux';
 
 import {
@@ -44,9 +25,7 @@ import { getCurrentUser } from '../../../utils/helperFunctions';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
-const theme = createTheme();
 export function TableDemo() {
-  const theme = useTheme();
   const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
   const entityId = currentUser?.entity_id;
   const {
@@ -204,7 +183,7 @@ export function TableDemo() {
 
     // If no duplicates, proceed to save
     try {
-      const result = await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
+      await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
 
       toastService.success('Tables saved successfully!');
       setNewTables([]);
@@ -374,8 +353,6 @@ export function TableDemo() {
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-
-
               <Button
                 onClick={handleAdd}
                 variant="contained"
@@ -388,14 +365,14 @@ export function TableDemo() {
                 <FiPlus size={18} className="mr-2" color="#fff" /> Add Table
               </Button>
 
-
               <div className="flex flex-wrap items-center gap-2">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500'
-                      }`}
+                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
+                      disable ? 'text-gray-400' : 'text-green-500'
+                    }`}
                   >
                     <FiSave className={disable ? 'text-gray-400 mr-1' : 'text-green-500'} />
                     <span>Save</span>

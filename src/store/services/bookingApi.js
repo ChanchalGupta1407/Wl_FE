@@ -80,9 +80,9 @@ export const bookingApi = api.injectEndpoints({
     }),
     submitFeedback: builder.mutation({
       query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
-        url: '/feedback',
+        url: `/feedback/booking/${bookingId}`,
         method: 'POST',
-        body: { bookingId, feedbackText, ratings, isAnonymous },
+        body: { feedbackText, ratings, isAnonymous },
       }),
       invalidatesTags: ['UserBookings'],
     }),

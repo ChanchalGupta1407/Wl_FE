@@ -194,7 +194,18 @@ export const entityManagerApi = api.injectEndpoints({
       invalidatesTags: ['ResProfile'],
     }),
     getEntityFeedback: builder.query({
-      query: (id) => `entity/${id}/feedback`,
+      query: ({ id, search = '', filters = {} }) => {
+        const params = new URLSearchParams();
+        if (search) {
+          params.append('search', search);
+        }
+        for (const key in filters) {
+          if (filters[key]) {
+            params.append(key, filters[key]);
+          }
+        }
+        return `feedback/entity/${id}?${params.toString()}`;
+      },
     }),
     getSubscriptionPlans: builder.query({
       query: (userType) => {

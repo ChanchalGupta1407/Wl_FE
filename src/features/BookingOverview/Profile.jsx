@@ -315,7 +315,6 @@ const ProfessionalProfile = () => {
           </div>
           </div>
         </div>
-        </div>
 
         <div className="pt-4">
           <button

@@ -139,15 +139,14 @@ const availableTables = tables.filter(
   // Auto-select first available table when guests change or tables are loaded
   useEffect(() => {
     if (availableTables.length > 0) {
-      const currentTableExists = availableTables.some(
-        (table) => table.table_no === formData.table_no,
-      );
+      const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
+      const currentTableExists = availableTables.some(table => currentSelectedTableIds.includes(table._id));
 
-      if (!currentTableExists) {
-        const defaultTable = availableTables[0]?.table_no || '';
+      if (!currentTableExists && currentSelectedTableIds.length === 0) { // Only auto-select if nothing is selected
+        const defaultTableId = availableTables[0]?._id;
         setFormData((prev) => ({
           ...prev,
-          table_no: defaultTable,
+          table_no: defaultTableId ? [defaultTableId] : [], // Ensure it's always an array of IDs
         }));
       }
     }
@@ -227,6 +226,7 @@ const availableTables = tables.filter(
   };
   const handleChange = useCallback((e) => {
     const { name, value, options } = e.target;
+    console.log(`Input changed: Name - ${name}, Value - ${value}`);
     const container = scrollRef.current;
     const prevTop = container?.scrollTop;
 
@@ -610,7 +610,7 @@ const handleSubmit = async () => {
                     >
                       {availableTables.length > 0 ? (
                         availableTables.map((table) => (
-                          <option key={table._id} value={table.table_no}>
+                          <option key={table._id} value={table._id}>
                             Table {table.table_no} ({table.occupancy} seats available)
                           </option>
                         ))

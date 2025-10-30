@@ -56,7 +56,7 @@ const ProfessionalProfile = () => {
         const uploadResult = await uploadFile(formData);
         console.log('Full Upload Result:', uploadResult);
 
-        if (uploadResult.data && uploadResult.data.fileUrl) {
+        if (uploadResult?.data?.fileUrl) {
           profilePictureUrl = uploadResult.data.fileUrl;
           toastService.success('Profile picture uploaded successfully!');
         } else if (uploadResult.error) {
@@ -106,14 +106,21 @@ const ProfessionalProfile = () => {
         pincode: user?.address?.pincode || '',
         country: user?.address?.country || 'India',
       });
-      // For workAddress, assuming workLocation is a string in backend, we'll let user fill structured fields
-      setWorkAddress({
-        street: '',
-        city: '',
-        state: '',
-        pincode: '',
-        country: 'India',
-      });
+      // Parse workLocation string into structured workAddress fields
+      const workLocationString = user?.workLocation || '';
+      const parts = workLocationString.split(', ').map(p => p.trim());
+      setWorkAddress(prev => ({
+        ...prev,
+        street: parts[0] || '',
+        city: parts[1] || '',
+        state: parts[2] || '',
+        pincode: parts[3] || '',
+        // Country is often the last part, but might be missing or different
+        // If country is always 'India' as a default, we can keep it.
+        // Otherwise, we might need more robust parsing or a separate field in the backend.
+        // For now, assume it's always India if not explicitly parsed.
+        country: parts[4] || 'India',
+      }));
     }
   }, [fetchedUserData]);
 
@@ -200,8 +207,8 @@ const ProfessionalProfile = () => {
           ></textarea>
         </div>
 
-        <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-800 mt-4">Address</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
           <div>
             <label htmlFor="addressStreet" className="block text-sm font-medium text-gray-700">Street</label>
             <input
@@ -306,11 +313,13 @@ const ProfessionalProfile = () => {
               onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
             />
           </div>
+          </div>
+        </div>
         </div>
 
         <div className="pt-4">
           <button
-            type="button"
+            type="submit"
             onClick={handleSave}
             className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
           >

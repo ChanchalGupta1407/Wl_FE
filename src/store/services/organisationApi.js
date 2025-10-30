@@ -48,19 +48,19 @@ export const organisationApi = api.injectEndpoints({
     return `/organisations/${organisationId}/employees?${params.toString()}`;
   },
   providesTags: (result, error, { organisationId }) => [
-    { type: 'Employees', id: organisationId },
+          { type: 'Employees', id: organisationId },
   ],
 }),
     updateOrganisationEmployee: builder.mutation({
-      query: ({ organisationId, employeeId, role }) => ({
-        url: `/organisations/${organisationId}/employees/${employeeId}`,
-        method: 'PUT',
-        body: { role },
-      }),
+      query: ({ organisationId, employeeId, body }) => ({
+    url: `/organisations/${organisationId}/employees/${employeeId}`,
+    method: 'PUT',
+    body: body,
+  }),
       invalidatesTags: (result, error, { organisationId }) => [
-        { type: 'Employees', id: organisationId },
-      ],
-    }),
+    { type: 'Employees', id: organisationId },
+  ],
+}),
     removeOrganisationEmployee: builder.mutation({
       query: ({ organisationId, employeeId }) => ({
         url: `/organisations/${organisationId}/employees/${employeeId}`,

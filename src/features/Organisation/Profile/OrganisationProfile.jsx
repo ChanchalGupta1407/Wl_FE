@@ -241,11 +241,9 @@ const handleChange = (e) => {
                     type="email"
                     name="email"
                     value={formData.email}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    readOnly
+                    tabIndex={-1}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 bg-gray-100 text-gray-500 cursor-not-allowed"
                   />
                 </div>
                 <div>

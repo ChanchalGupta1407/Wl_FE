@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import { ChevronLeft, ChevronRight, Plus, UploadCloud, X } from 'lucide-react';
 import { RiCoinsLine } from 'react-icons/ri';
@@ -183,6 +183,8 @@ const OrganisationEmployee = () => {
     }
   };
 
+  const fileInputRef = useRef(null);
+
   if (isLoading) {
     return <div>Loading employees...</div>;
   }
@@ -244,6 +246,18 @@ const OrganisationEmployee = () => {
                   </svg>
                 </div>
               </div>
+              {/* Reset Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput('');
+                  setSearchTerm('');
+                  setStatusFilter('');
+                }}
+                className="text-sm border border-gray-300 rounded-lg px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white hover:bg-gray-100 text-gray-700"
+              >
+                Reset
+              </button>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
               <button
@@ -253,7 +267,18 @@ const OrganisationEmployee = () => {
                 Add Employee
                 <Plus size={22} />
               </button>
-              <button className="text-sm lg:text-base border border-teal-600 hover:bg-gray-100 rounded px-6 py-2 text-teal-600 flex items-center gap-2 lg:font-medium w-full sm:w-auto justify-center">
+              {/* Hidden file input for upload */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                style={{ display: 'none' }}
+                onChange={() => {/* handle file upload here if needed */}}
+              />
+              <button
+                className="text-sm lg:text-base border border-teal-600 hover:bg-gray-100 rounded px-6 py-2 text-teal-600 flex items-center gap-2 lg:font-medium w-full sm:w-auto justify-center"
+                onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                type="button"
+              >
                 Upload
                 <UploadCloud size={22} />
               </button>
@@ -365,7 +390,7 @@ const OrganisationEmployee = () => {
                           </div>
 
                           {/* Chat */}
-                          <button
+                          {/* <button
                             onClick={() => {
                               handleStartChat(employe._id);
                                 setSelectedEmployee(null); // Close menu after action
@@ -374,7 +399,7 @@ const OrganisationEmployee = () => {
                           >
                             <FontAwesomeIcon icon={fas.faComment} className="mr-2" />
                             Chat
-                          </button>
+                          </button> */}
 
                           {/* Resend Verification */}
                           <button

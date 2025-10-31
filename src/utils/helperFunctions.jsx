@@ -2,7 +2,6 @@ import toastService from './toastService';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import { jsPDF } from 'jspdf';
 
-
 // Utility debounce function
 export const debounce = (func, delay) => {
   let timer;
@@ -18,31 +17,90 @@ export const debounce = (func, delay) => {
  */
 export const downloadReceipt = (booking) => {
   if (!booking) return console.error('Booking data is missing.');
-  const doc = new jsPDF();
-  // Title
-  doc.setFontSize(16);
-  doc.text('Booking Receipt', 20, 20);
-  // Booking details
-  doc.setFontSize(12);
-  const details = [
-    `Booking Name: ${booking.bookingName || 'N/A'}`,
-    `Booking Type: ${booking.bookingType || 'N/A'}`,
-    `Start Date: ${booking.bookingStartDate ? new Date(booking.bookingStartDate).toLocaleDateString() : 'N/A'}`,
-    `End Date: ${booking.bookingEndDate ? new Date(booking.bookingEndDate).toLocaleDateString() : 'N/A'}`,
-    `Amount: ₹${booking.bookingAmount || '0.00'}`,
-  ];
 
-  let y = 40;
-  details.forEach((text) => {
-    doc.text(text, 20, y);
-    y += 10;
-  });
+  const doc = new jsPDF();
+  let y = 15; // Initial Y position
+
+  // Add Logo
+  const img = new Image();
+  img.src = '/latestLogo.png'; // Path to your logo in the public folder
+  doc.addImage(img, 'PNG', 15, y, 40, 20); // x, y, width, height
+  y += 25; // Adjust y position after logo
+
+  // Title
+  doc.setFontSize(24);
+  doc.setTextColor(40, 40, 40); // Dark gray color
+  doc.text('Booking Receipt', 105, y, null, null, 'center');
+  y += 15;
+
+  // Booking Details Section
+  doc.setFontSize(14);
+  doc.setTextColor(60, 60, 60);
+  doc.text('Booking Details', 20, y);
+  doc.setDrawColor(200, 200, 200); // Light gray line
+  doc.setLineWidth(0.5);
+  doc.line(20, y + 2, 190, y + 2);
+  y += 10;
+
+  const addDetailRow = (label, value) => {
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+    doc.text(`${label}:`, 25, y);
+    doc.setTextColor(40, 40, 40);
+    doc.text(String(value), 100, y);
+    y += 6;
+  };
+
+  addDetailRow('Booking ID', booking._id || 'N/A');
+  addDetailRow('Entity', booking.entity_id?.name || 'N/A');
+  addDetailRow('Location', booking.entity_id?.address?.formattedAddress || 'N/A');
+  addDetailRow('Start Date', new Date(booking.booking_start_date).toLocaleDateString() || 'N/A');
+  addDetailRow('Start Time', booking.booking_start_time || 'N/A');
+  addDetailRow('End Date', new Date(booking.booking_end_date).toLocaleDateString() || 'N/A');
+  addDetailRow('End Time', booking.booking_end_time || 'N/A');
+  addDetailRow('Duration', booking.booking_type || 'N/A');
+  addDetailRow('Booking Type', booking.booking_name || 'N/A');
+  addDetailRow('Guests', booking.no_of_guests || 'N/A');
+  addDetailRow('Status', booking.booking_status || 'N/A');
+  y += 10;
+
+  // User Information Section
+  doc.setFontSize(14);
+  doc.setTextColor(60, 60, 60);
+  doc.text('User Information', 20, y);
+  doc.line(20, y + 2, 190, y + 2);
+  y += 10;
+  addDetailRow('Name', booking.user_id?.name || 'N/A');
+  addDetailRow('Email', booking.user_id?.email || 'N/A');
+  addDetailRow('Contact', booking.user_id?.contact_no || 'N/A');
+  y += 10;
+
+  // Payment Details Section
+  doc.setFontSize(14);
+  doc.setTextColor(60, 60, 60);
+  doc.text('Payment Details', 20, y);
+  doc.line(20, y + 2, 190, y + 2);
+  y += 10;
+  addDetailRow('Total Amount', `₹${booking.total_price || 0}`);
+  addDetailRow('Payment Status', booking.payment_status || 'N/A');
+  addDetailRow('Payment Method', booking.payment_id ? 'Online' : 'N/A');
+  addDetailRow('Transaction ID', booking.payment_id || 'N/A');
+  y += 20;
 
   // Footer
   doc.setFontSize(10);
-  doc.text('Thank you for booking with us!', 20, y + 10);
+  doc.setTextColor(100, 100, 100);
+  doc.text(
+    'Thank you for booking with us! Visit our website at www.workleisure.com',
+    105,
+    doc.internal.pageSize.height - 15,
+    null,
+    null,
+    'center',
+  );
+
   // Save file
-  const fileName = `Booking_${booking.bookingName || 'Receipt'}.pdf`;
+  const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
   doc.save(fileName);
 };
 

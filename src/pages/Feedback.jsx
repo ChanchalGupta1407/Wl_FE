@@ -23,6 +23,9 @@ const Feedback = () => {
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [feedbacks, setFeedbacks] = useState([]);
+  const [ratingFilter, setRatingFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [userTypeFilter, setUserTypeFilter] = useState('');
 
   const navigate = useNavigate();
   const entityId = useSelector((store) => store.auth?.user?.entity_id || store.auth?.entity_id);
@@ -31,9 +34,20 @@ const Feedback = () => {
     error,
     isLoading,
     isError,
-  } = useGetEntityFeedbackQuery(entityId, {
-    skip: !entityId,
-  });
+  } = useGetEntityFeedbackQuery(
+    {
+      id: entityId,
+      search: searchTerm,
+      filters: {
+        rating: ratingFilter,
+        category: categoryFilter,
+        userType: userTypeFilter,
+      },
+    },
+    {
+      skip: !entityId,
+    },
+  );
 
   useEffect(() => {
     if (!entityId) {
@@ -148,15 +162,6 @@ const Feedback = () => {
     );
   }
 
-  if (!feedbacks || feedbacks.length === 0) {
-    return (
-      <div className="text-center p-6">
-        <h2 className="text-xl font-semibold text-gray-700 mb-2">No Feedback Yet</h2>
-        <p className="text-gray-500">You don't have any feedback yet. Check back later!</p>
-      </div>
-    );
-  }
-
   return (
     <div>
       <DashboardHeader title="Feedback Management" />
@@ -181,73 +186,178 @@ const Feedback = () => {
               <FaFilter /> Filters
             </button>
           </div>
-        </div>
 
-        {/* Feedback List */}
-        <div className="space-y-4">
-          {feedbacks.map((feedback) => (
-            <motion.div
-              key={feedback.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
-            >
-              <div className="p-4 md:p-6">
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
-                        <FaUser className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-gray-900">
-                          {feedback.userName}
-                          <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
-                            {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
-                          </span>
-                        </h3>
-                        <div className="flex items-center gap-1">
-                          {getRatingStars(feedback.avgRating)}
-                          <span className="text-sm text-teal-600 ml-1">
-                            {feedback.avgRating.toFixed(1)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-gray-700 mt-2">{feedback.feedback}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(
-                          feedback.category,
-                        )}`}
-                      >
-                        {getCategoryIcon(feedback.category)}
-                        {feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        <FaCalendarAlt className="w-3 h-3" />
-                        {feedback.date}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {feedback.venue}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleViewFeedback(feedback)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors"
+          {/* Filter Modal */}
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Rating Filter */}
+                  <div>
+                    <label
+                      htmlFor="ratingFilter"
+                      className="block text-sm font-medium text-gray-700"
                     >
-                      <FaEye className="w-3.5 h-3.5" /> <span>View</span>
-                    </button>
+                      Rating
+                    </label>
+                    <select
+                      id="ratingFilter"
+                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md"
+                      value={ratingFilter}
+                      onChange={(e) => setRatingFilter(e.target.value)}
+                    >
+                      <option value="">All</option>
+                      <option value="5">5 Stars & Up</option>
+                      <option value="4">4 Stars & Up</option>
+                      <option value="3">3 Stars & Up</option>
+                      <option value="2">2 Stars & Up</option>
+                      <option value="1">1 Star & Up</option>
+                    </select>
+                  </div>
+
+                  {/* Category Filter */}
+                  <div>
+                    <label
+                      htmlFor="categoryFilter"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Category
+                    </label>
+                    <select
+                      id="categoryFilter"
+                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md"
+                      value={categoryFilter}
+                      onChange={(e) => setCategoryFilter(e.target.value)}
+                    >
+                      <option value="">All</option>
+                      <option value="positive">Positive</option>
+                      <option value="neutral">Neutral</option>
+                      <option value="negative">Negative</option>
+                    </select>
+                  </div>
+
+                  {/* User Type Filter */}
+                  <div>
+                    <label
+                      htmlFor="userTypeFilter"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      User Type
+                    </label>
+                    <select
+                      id="userTypeFilter"
+                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md"
+                      value={userTypeFilter}
+                      onChange={(e) => setUserTypeFilter(e.target.value)}
+                    >
+                      <option value="">All</option>
+                      <option value="customer">Customer</option>
+                      <option value="partner">Partner</option>
+                    </select>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+
+                <div className="mt-4 flex justify-end gap-2">
+                  <button
+                    onClick={() => {
+                      setRatingFilter('');
+                      setCategoryFilter('');
+                      setUserTypeFilter('');
+                      setShowFilters(false);
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+                  >
+                    Clear Filters
+                  </button>
+                  <button
+                    onClick={() => setShowFilters(false)}
+                    className="px-4 py-2 text-sm font-medium text-white bg-teal-600 border border-transparent rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+                  >
+                    Apply Filters
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
+
+        {/* Feedback List or No Feedback Message */}
+        {feedbacks.length === 0 ? (
+          <div className="text-center p-6">
+            <h2 className="text-xl font-semibold text-gray-700 mb-2">No Feedback Yet</h2>
+            <p className="text-gray-500">You don't have any feedback yet. Check back later!</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {feedbacks.map((feedback) => (
+              <motion.div
+                key={feedback.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+              >
+                <div className="p-4 md:p-6">
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
+                          <FaUser className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-gray-900">
+                            {feedback.userName}
+                            <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
+                              {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
+                            </span>
+                          </h3>
+                          <div className="flex items-center gap-1">
+                            {getRatingStars(feedback.avgRating)}
+                            <span className="text-sm text-teal-600 ml-1">
+                              {feedback.avgRating.toFixed(1)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-gray-700 mt-2">{feedback.feedback}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(
+                            feedback.category,
+                          )}`}
+                        >
+                          {getCategoryIcon(feedback.category)}
+                          {feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          <FaCalendarAlt className="w-3 h-3" />
+                          {feedback.date}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          {feedback.venue}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleViewFeedback(feedback)}
+                        className="flex items-center gap-1 px-3 py-1.5 text-sm text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors"
+                      >
+                        <FaEye className="w-3.5 h-3.5" /> <span>View</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
 
         {/* Feedback Detail Modal */}
         <AnimatePresence>

@@ -81,6 +81,14 @@ const AddEmployeeForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.name.trim()) {
+      toastService.error('Employee name is required.');
+      return;
+    }
+    if (!formData.email.trim()) {
+      toastService.error('Employee email is required.');
+      return;
+    }
     if (!organisationId) {
       toastService.error('Organisation ID not found.');
       return;

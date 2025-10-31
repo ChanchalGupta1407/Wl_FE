@@ -191,8 +191,20 @@ function AdminUserManagement() {
   const handleConfirmAction = async () => {
     setShowConfirmationModal(false);
     try {
-      await modalContent.action();
-      toastService.success('Action completed successfully!');
+      if (modalContent.type === 'changeRole') {
+        if (newRoleSelection && newRoleSelection !== actionUserCurrentRole) {
+          await changeUserRole({ userId: actionUserId, role: newRoleSelection }).unwrap();
+          toastService.success('User role updated successfully!');
+        } else if (newRoleSelection === actionUserCurrentRole) {
+          toastService.info('Role is already the same.');
+        } else {
+          toastService.info('Role change cancelled.');
+        }
+      } else {
+        await modalContent.action();
+        toastService.success('Action completed successfully!');
+      }
+      refetch(); // Refetch users after any action
     } catch (error) {
       console.error('Error performing action:', error);
       toastService.error(`Error: ${error.data?.message || 'Something went wrong.'}`);
@@ -225,15 +237,8 @@ function AdminUserManagement() {
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
       confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
-      action: async () => {
-        if (newRoleSelection && newRoleSelection !== currentRole) {
-          await changeUserRole({ userId, role: newRoleSelection });
-        } else if (newRoleSelection === currentRole) {
-          toastService.info('Role is already the same.');
-        } else {
-          toastService.info('Role change cancelled.');
-        }
-      },
+      type: 'changeRole', // Add a type to identify the action
+      action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
         <select
           value={newRoleSelection}

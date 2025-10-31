@@ -48,6 +48,8 @@ export default function TablePagination({
         onChange={(_, newPage) => onPageChange(newPage)}
         variant="outlined"
         shape="rounded"
+        siblingCount={0}
+        boundaryCount={1}
       />
     </Stack>
   );

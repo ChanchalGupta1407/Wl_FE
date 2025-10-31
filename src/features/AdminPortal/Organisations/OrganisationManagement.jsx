@@ -15,16 +15,22 @@ const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
+  const [page, setPage] = useState(1);
+  const [itemsPerPage] = useState(10); // Assuming a fixed number of items per page for now
 
   const { data: allOrganisations, isLoading: isLoadingAll } = useGetAllOrganisationsQuery({
     search: searchTerm,
     status: filterStatus === 'all' ? '' : filterStatus,
+    page,
+    limit: itemsPerPage,
   });
 
   const { data: pendingOrganisations, isLoading: isLoadingPending } =
     useGetPendingOrganisationsQuery({
       search: searchTerm,
       status: filterStatus === 'all' ? '' : filterStatus,
+      page,
+      limit: itemsPerPage,
     });
 
   const [verifyOrganisation] = useVerifyOrganisationMutation();
@@ -45,17 +51,27 @@ const OrganisationManagement = () => {
   };
 
   const organisationsToDisplay =
-    activeTab === 'all'
+    (activeTab === 'all'
       ? allOrganisations?.body?.organisations || []
-      : pendingOrganisations?.body || [];
+      : pendingOrganisations?.body?.organisations || []
+    ).filter(org => org.status !== 'Deleted');
+
+  const totalCount =
+    activeTab === 'all'
+      ? allOrganisations?.body?.pagination?.total || 0
+      : pendingOrganisations?.body?.pagination?.total || 0;
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+  };
 
   return (
     <>
       <AdminPortalHeader title="Organisation" />
 
       <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex border-b">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-4 sm:space-y-0">
+          <div className="flex border-b w-full sm:w-auto justify-around sm:justify-start">
             <button
               className={`py-2 px-4 ${activeTab === 'all' ? 'border-b-2 border-blue-500' : ''}`}
               onClick={() => setActiveTab('all')}
@@ -70,17 +86,17 @@ const OrganisationManagement = () => {
             </button>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <input
               type="text"
               placeholder="Search organisations..."
-              className="form-input px-4 py-2 border rounded-md"
+              className="form-input px-4 py-2 border rounded-md w-full sm:w-auto"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
 
             <select
-              className="form-select px-4 py-2 border rounded-md"
+              className="form-select px-4 py-2 border rounded-md w-full sm:w-auto"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
@@ -92,7 +108,7 @@ const OrganisationManagement = () => {
             </select>
 
             <button
-              className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => setIsModalOpen(true)}
             >
               Add Organisation
@@ -105,6 +121,10 @@ const OrganisationManagement = () => {
             organisations={organisationsToDisplay}
             onDelete={handleDelete}
             onVerify={handleVerify}
+            page={page}
+            itemsPerPage={itemsPerPage}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
           />
         </div>
 

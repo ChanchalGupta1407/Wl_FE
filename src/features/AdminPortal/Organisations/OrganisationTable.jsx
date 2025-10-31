@@ -4,7 +4,15 @@ import DataTable from '../../../components/DataTable';
 import { IconButton } from '@mui/material';
 import { FaEye, FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
 
-const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
+const OrganisationTable = ({
+  organisations,
+  onVerify,
+  onDelete,
+  page,
+  itemsPerPage,
+  totalCount,
+  onPageChange,
+}) => {
   const navigate = useNavigate();
 
   const handleView = (organisationId) => {
@@ -94,6 +102,10 @@ const OrganisationTable = ({ organisations, onVerify, onDelete }) => {
       keyField="_id"
       actions={actions}
       actionsMenu
+      page={page}
+      itemsPerPage={itemsPerPage}
+      totalCount={totalCount}
+      onPageChange={onPageChange}
     />
   );
 };

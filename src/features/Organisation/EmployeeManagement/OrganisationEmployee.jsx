@@ -123,8 +123,7 @@ const OrganisationEmployee = () => {
       toastService.error(err.data?.message || 'Failed to start chat.');
   }
 };
-
-  // Edit Employee: open modal with selected employee prefilled
+  // Edit Employee
   const handleEditClick = (employee) => {
     setEditFormData({
       _id: employee._id,

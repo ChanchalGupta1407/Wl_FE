@@ -33,7 +33,12 @@ const BookingCard = ({ booking }) => {
   };
 
   const customerName = user_id?.name || 'N/A';
-  const tableNo = Array.isArray(table_no) ? table_no.join(', ') : table_no;
+  const tableNo = Array.isArray(table_no)
+    ? table_no
+      .map((t) => (typeof t === 'string' ? t : t?.table_no))
+      .filter(Boolean)
+      .join(', ')
+    : (typeof table_no === 'string' ? table_no : table_no?.table_no || '');
   const duration = calculateDuration(booking_start_time, booking_end_time);
   const status = booking_status;
 
@@ -67,13 +72,12 @@ const BookingCard = ({ booking }) => {
               </div>
             </div>
             <div
-              className={`flex justify-center -mt-2 font-bold lg:ml-[13px] ml-[30px] ${
-                status === 'PENDING'
+              className={`flex justify-center -mt-2 font-bold lg:ml-[13px] ml-[30px] ${status === 'PENDING'
                   ? 'text-yellow-500'
                   : status === 'ACCEPTED' || status === 'CONFIRMED'
                     ? 'text-green-500'
                     : 'text-red-500'
-              }`}
+                }`}
             >
               {status}
             </div>
@@ -82,23 +86,24 @@ const BookingCard = ({ booking }) => {
 
         <div className="w-[10%]"></div>
 
-        <div className="flex flex-col justify-around align-middle w-[50%]">
-          <div className="text-gray-800">
-            <span className="font-semibold text-black">Table:</span> {tableNo}
+        <div className="flex flex-col justify-between align-middle w-[50%] break-words">
+          <div className="text-gray-800 flex flex-wrap">
+            <span className="font-semibold text-black text-nowrap">Table:</span>&nbsp;
+            <span className="break-all">{tableNo}</span>
           </div>
           <div className="text-gray-800">
             <span className="font-semibold text-black">Persons:</span> {no_of_guests}
           </div>
           <div className="text-gray-800">
-            <span className="font-semibold text-black">Time:</span> {booking_start_time} -{' '}
-            {booking_end_time}
+            <span className="font-semibold text-black">Time:</span> {booking_start_time} - {booking_end_time}
           </div>
           <div className="text-gray-800">
             <span className="font-semibold text-black">Duration:</span> {duration} hrs
           </div>
           {booking_purpose && (
-            <div className="text-gray-800 truncate">
-              <span className="font-semibold text-black">Purpose:</span> {booking_purpose}
+            <div className="text-gray-800 flex flex-wrap break-words">
+              <span className="font-semibold text-black text-nowrap">Purpose:</span>&nbsp;
+              <span className="break-all">{booking_purpose}</span>
             </div>
           )}
         </div>

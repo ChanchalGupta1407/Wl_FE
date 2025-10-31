@@ -286,9 +286,9 @@ const ChatWidget = () => {
 
   return (
     <div className="chat-widget-container">
-      <button className="chat-toggle-button" onClick={toggleChat}>
+      {/* <button className="chat-toggle-button" onClick={toggleChat}>
         <FontAwesomeIcon icon={isWidgetOpen ? faTimes : faCommentDots} />
-      </button>
+      </button> */}
 
       {isWidgetOpen && (
         <div className="chat-window">

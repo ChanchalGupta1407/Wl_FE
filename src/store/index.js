@@ -11,12 +11,11 @@ import workspaceFilterReducer from './slices/workspaceFilterSlice';
 import employeeFormReducer from './slices/employeeFormSlice';
 
 import { api } from './services/api';
-import { entityManagerApi } from './services/entityManagerApi';
 
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'currentUserData', 'workspaceFilter','employeeForm'], // Persist both auth and currentUserData
+  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm'], // Persist both auth and currentUserData
 };
 
 const rootReducer = combineReducers({

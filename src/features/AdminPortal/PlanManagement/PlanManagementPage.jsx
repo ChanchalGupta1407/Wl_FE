@@ -4,7 +4,7 @@ import { Box, Button, Typography, Modal, CircularProgress, Alert, Pagination } f
 import DataTable from '../../../components/DataTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
-import { faPencilAlt } from '@fortawesome/free-solid-svg-icons';
+import { faPencilAlt, faPlus } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -123,7 +123,7 @@ const PlanManagementPage = () => {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
-        <Button className="bg-primary" variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }}>
+        <Button className="bg-primary" variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }} startIcon={<FontAwesomeIcon icon={faPlus} />}>
           Add New Plan
         </Button>
         <DataTable

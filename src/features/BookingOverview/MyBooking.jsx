@@ -20,7 +20,7 @@ import { Button } from './ui/button'; // Re-import Button for NoData component
 import nodata from '/nodata.jpg';
 
 const MyBooking = () => {
-  const [tab, setTab] = useState('past');
+  const [tab, setTab] = useState('upcoming');
   const [filter, setFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
@@ -41,9 +41,13 @@ const MyBooking = () => {
     data: bookings = [],
     error,
     isLoading,
-  } = useGetUserBookingsQuery(userId, {
-    skip: !userId,
-  });
+  } = useGetUserBookingsQuery(
+    { userId, status: tab.toUpperCase() },
+    {
+      // Pass userId and status
+      skip: !userId,
+    },
+  );
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
@@ -51,15 +55,29 @@ const MyBooking = () => {
 
   // Booking Type Helper
   const getBookingType = useCallback((booking) => {
-    const today = new Date();
-    const endDate = new Date(booking.booking_end_date);
+    const now = new Date();
+    const bookingStartDate = new Date(booking.booking_start_date);
+    const [startHour, startMinute] = booking.booking_start_time.split(':').map(Number);
+    bookingStartDate.setHours(startHour, startMinute, 0, 0);
+
+    const bookingEndDate = new Date(booking.booking_end_date);
+    const [endHour, endMinute] = booking.booking_end_time.split(':').map(Number);
+    bookingEndDate.setHours(endHour, endMinute, 0, 0);
+
     const { booking_status } = booking;
 
-    if (['COMPLETED', 'CANCELLED', 'CURRENT', 'UPCOMING'].includes(booking_status))
-      return booking_status.toLowerCase();
-    if (endDate < today) return 'past';
-    if (endDate > today) return 'upcoming';
-    return 'active';
+    if (booking_status === 'COMPLETED') return 'completed';
+    if (booking_status === 'CANCELLED') return 'cancelled';
+    if (booking_status === 'PENDING') return 'pending';
+    if (booking_status === 'CONFIRMED') return 'confirmed';
+
+    // If the booking is 'ACCEPTED' and not yet active or completed by date
+    if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'accepted';
+
+    if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
+    if (now > bookingEndDate) return 'completed';
+
+    return 'upcoming'; // All other statuses are considered upcoming
   }, []);
 
   // Filtered Bookings
@@ -129,6 +147,24 @@ const MyBooking = () => {
   // Download Receipt
   const handleDownloadReceipt = (booking) => downloadReceipt(booking);
 
+  // Placeholder for Complete Payment
+  const handleCompletePayment = (booking) => {
+    toast.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
+    // In a real scenario, this would navigate to a payment page or open a payment modal
+  };
+
+  // Placeholder for Extend Booking
+  const handleExtendBooking = (booking) => {
+    toast.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
+    // In a real scenario, this would open a modal to select extension duration and process payment
+  };
+
+  // Placeholder for Rebook
+  const handleRebook = (booking) => {
+    toast.info(`Rebook booking ${booking._id} - functionality not yet implemented.`);
+    // In a real scenario, this would navigate to the booking creation page with pre-filled details
+  };
+
   const NoData = () => (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
@@ -174,6 +210,10 @@ const MyBooking = () => {
                 setSelectedBooking={setSelectedBooking}
                 setCancelBooking={setCancelBooking}
                 setFeedbackBooking={setFeedbackBooking}
+                handleDownloadReceipt={handleDownloadReceipt}
+                handleCompletePayment={handleCompletePayment}
+                handleExtendBooking={handleExtendBooking}
+                handleRebook={handleRebook}
               />
             ))
           ) : (

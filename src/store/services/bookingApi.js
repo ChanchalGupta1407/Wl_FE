@@ -20,7 +20,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     createBooking: builder.mutation({
       query: (bookingData) => ({
-        url: '/',
+        url: '/bookings',
         method: 'POST',
         body: bookingData,
       }),
@@ -57,9 +57,10 @@ export const bookingApi = api.injectEndpoints({
       invalidatesTags: ['Transactions', 'Bookings', 'UserBookings'],
     }),
     getUserBookings: builder.query({
-      query: (userId) => ({
+      query: ({ userId, status }) => ({
         url: `/users/${userId}/all`,
         method: 'GET',
+        params: { status }, // Pass status as a query parameter
         includes: 'credentials',
       }),
       providesTags: ['UserBookings'],

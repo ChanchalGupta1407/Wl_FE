@@ -49,7 +49,7 @@ export default function TablePagination({
         variant="outlined"
         shape="rounded"
         siblingCount={0}
-        boundaryCount={1}
+        boundaryCount={2}
       />
     </Stack>
   );
@@ -59,5 +59,5 @@ TablePagination.propTypes = {
   page: PropTypes.number,
   totalCount: PropTypes.number,
   itemsPerPage: PropTypes.number,
-  onChange: PropTypes.func,
+  onPageChange: PropTypes.func,
 };

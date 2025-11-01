@@ -143,7 +143,7 @@ const Chatbot = () => {
           {/*====================== Messages ======================*/}
           <div
             className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray-50 scrollbar-thin scrollbar-thumb-teal-300 scrollbar-track-gray-100"
-            style={{ minHeight: '320px', maxHeight: '70vh' }}
+            style={{ minHeight: '320px', maxHeight: '60vh' }}
           >
             {messages.map((msg, idx) => (
               <div

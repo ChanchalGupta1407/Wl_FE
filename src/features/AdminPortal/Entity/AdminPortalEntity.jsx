@@ -222,6 +222,12 @@ function AdminPortalEntity() {
       placeholder: 'Search by Name',
     },
   ];
+  const handleResetFilters = () => {
+    setFromDate(null);
+    setToDate(null);
+    setStatus(null);
+    setSearchValue('');
+  };
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -237,6 +243,7 @@ function AdminPortalEntity() {
           totalCount={totalCount}
           onPageChange={(newPage) => setPage(newPage)}
           actions={actions}
+          onResetFilters={handleResetFilters}
         />
       </div>
 

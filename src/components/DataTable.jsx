@@ -12,6 +12,7 @@ const DataTable = ({
   keyField = 'id',
   filters = [],
   onApplyFilters,
+  onResetFilters, // Add this prop
   page = 1,
   itemsPerPage = 10,
   totalCount = 0,
@@ -27,7 +28,11 @@ const DataTable = ({
     <>
       <div className="w-full h-full">
         <div className="justify-between items-center pb-3 w-full h-fit">
-          <FilterComponent filters={filters} onApply={onApplyFilters} />
+          <FilterComponent
+            filters={filters}
+            onApply={onApplyFilters}
+            onReset={onResetFilters} // Add this prop
+          />
         </div>
 
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
@@ -35,7 +40,7 @@ const DataTable = ({
             <thead className="background text-[#047857] uppercase text-xs border-b">
               <tr>
                 {columns.map((col, index) => (
-                  <th key={index} className="py-3 px-6">
+                  <th key={index} className="py-3 px-6 text-wrap-nowrap">
                     {col.label}
                   </th>
                 ))}

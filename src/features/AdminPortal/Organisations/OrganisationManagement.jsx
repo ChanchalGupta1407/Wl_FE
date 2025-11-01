@@ -5,13 +5,12 @@ import {
   useDeleteOrganisationMutation,
   useAdminCreateOrganisationMutation,
   useGetAllOrganisationsQuery,
-  useGetPendingOrganisationsQuery,
   useVerifyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
+import { Plus } from 'lucide-react';
 
 const OrganisationManagement = () => {
-  const [activeTab, setActiveTab] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
@@ -24,14 +23,6 @@ const OrganisationManagement = () => {
     page,
     limit: itemsPerPage,
   });
-
-  const { data: pendingOrganisations, isLoading: isLoadingPending } =
-    useGetPendingOrganisationsQuery({
-      search: searchTerm,
-      status: filterStatus === 'all' ? '' : filterStatus,
-      page,
-      limit: itemsPerPage,
-    });
 
   const [verifyOrganisation] = useVerifyOrganisationMutation();
   const [deleteOrganisation] = useDeleteOrganisationMutation();
@@ -50,16 +41,9 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  const organisationsToDisplay =
-    (activeTab === 'all'
-      ? allOrganisations?.body?.organisations || []
-      : pendingOrganisations?.body?.organisations || []
-    ).filter(org => org.status !== 'Deleted');
+  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(org => org.status !== 'Deleted');
 
-  const totalCount =
-    activeTab === 'all'
-      ? allOrganisations?.body?.pagination?.total || 0
-      : pendingOrganisations?.body?.pagination?.total || 0;
+  const totalCount = allOrganisations?.body?.pagination?.total || 0;
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
@@ -69,23 +53,8 @@ const OrganisationManagement = () => {
     <>
       <AdminPortalHeader title="Organisation" />
 
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-4 sm:space-y-0">
-          <div className="flex border-b w-full sm:w-auto justify-around sm:justify-start">
-            <button
-              className={`py-2 px-4 ${activeTab === 'all' ? 'border-b-2 border-blue-500' : ''}`}
-              onClick={() => setActiveTab('all')}
-            >
-              All Organisations
-            </button>
-            <button
-              className={`py-2 px-4 ${activeTab === 'pending' ? 'border-b-2 border-blue-500' : ''}`}
-              onClick={() => setActiveTab('pending')}
-            >
-              Pending Organisations
-            </button>
-          </div>
-
+      <div className="p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+        <div className="flex flex-col sm:flex-row sm:justify-end sm:items-center mb-4 space-y-4 sm:space-y-0 ">
           <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <input
               type="text"
@@ -104,14 +73,24 @@ const OrganisationManagement = () => {
               <option value="Pending">Pending</option>
               <option value="Verified">Verified</option>
               <option value="Rejected">Rejected</option>
-              <option value="Deleted">Deleted</option>
+            
             </select>
 
             <button
-              className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-primary text-white  py-2 px-4 rounded w-full sm:w-auto"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterStatus('all');
+              }}
+            >
+              Reset
+            </button>
+
+            <button
+              className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => setIsModalOpen(true)}
             >
-              Add Organisation
+             <Plus/>  Add Organisation
             </button>
           </div>
         </div>

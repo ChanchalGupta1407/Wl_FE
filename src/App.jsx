@@ -474,7 +474,6 @@ export default function App() {
 
       socket.on('connect_error', (err) => {
         console.error('Socket connection error:', err);
-        toastService.error(`Socket connection error: ${err.message}`);
       });
 
       socket.on('messageError', (data) => {

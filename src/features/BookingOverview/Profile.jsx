@@ -12,12 +12,14 @@ import { useUploadFileMutation } from '@/store/services/api';
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
-  const [updateUserDetails] = useUpdateUserDetailsMutation();
+  const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
+  const [isEditing, setIsEditing] = useState(false);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [contactNo, setContactNo] = useState('');
   const [profilePicture, setProfilePicture] = useState('https://via.placeholder.com/150'); // Placeholder image
+  const [selectedFile, setSelectedFile] = useState(null); // To store the actual file object
   const [bio, setBio] = useState('');
   const [address, setAddress] = useState({
     street: '',
@@ -38,29 +40,35 @@ const ProfessionalProfile = () => {
 
   const handleProfilePictureChange = (e) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setSelectedFile(file); // Store the file object
+
       const reader = new FileReader();
       reader.onload = (event) => {
-        setProfilePicture(e.target.files[0]); // Store the File object
+        setProfilePicture(event.target.result); // Store the Base64 URL for immediate display
       };
-      reader.readAsDataURL(e.target.files[0]);
+      reader.readAsDataURL(file);
     }
   };
 
-  const handleSave = async () => {
-    let profilePictureUrl = profilePicture;
+  const handleAddressChange = (field, value) => {
+    setAddress((prevAddress) => ({ ...prevAddress, [field]: value }));
+  };
 
-    if (profilePicture instanceof File) {
+  const handleSave = async () => {
+    let profilePictureUrl = profilePicture; // Start with the current profilePicture (which could be an existing URL or a new Base64 for display)
+
+    if (selectedFile) {
       const formData = new FormData();
-      formData.append('file', profilePicture);
+      formData.append('file', selectedFile);
       try {
-        const uploadResult = await uploadFile(formData);
+        const uploadResult = await uploadFile(formData).unwrap(); // Use unwrap to handle errors directly
         console.log('Full Upload Result:', uploadResult);
 
         if (uploadResult?.data?.fileUrl) {
           profilePictureUrl = uploadResult.data.fileUrl;
           toastService.success('Profile picture uploaded successfully!');
-        } else if (uploadResult.error) {
-          throw new Error(uploadResult.error.message || 'Failed to upload file.');
+          setSelectedFile(null); // Clear the selected file after successful upload
         } else {
           throw new Error('No fileUrl found in upload response data.');
         }
@@ -78,13 +86,14 @@ const ProfessionalProfile = () => {
       profile_picture: profilePictureUrl,
       bio,
       address: address, // Send structured address object
-      workLocation: `${workAddress.street}, ${workAddress.city}, ${workAddress.state}, ${workAddress.pincode}, ${workAddress.country}`, // Concatenate work address fields
+      workLocation: workAddress, // Send structured workAddress object
     };
 
     try {
       await updateUserDetails(body).unwrap();
       toastService.success('Profile updated successfully!');
       refetch(); // Refetch user data to update the UI
+      setIsEditing(false); // Exit editing mode
     } catch (error) {
       toastService.error('Failed to update profile.');
       console.error('Update error:', error);
@@ -99,28 +108,25 @@ const ProfessionalProfile = () => {
       setContactNo(user?.contact_no || '');
       setProfilePicture(user?.profile_picture || 'https://via.placeholder.com/150');
       setBio(user?.bio || '');
-      setAddress({
-        street: user?.address?.street || '',
-        city: user?.address?.city || '',
-        state: user?.address?.state || '',
-        pincode: user?.address?.pincode || '',
-        country: user?.address?.country || 'India',
-      });
-      // Parse workLocation string into structured workAddress fields
-      const workLocationString = user?.workLocation || '';
-      const parts = workLocationString.split(', ').map(p => p.trim());
-      setWorkAddress(prev => ({
-        ...prev,
-        street: parts[0] || '',
-        city: parts[1] || '',
-        state: parts[2] || '',
-        pincode: parts[3] || '',
-        // Country is often the last part, but might be missing or different
-        // If country is always 'India' as a default, we can keep it.
-        // Otherwise, we might need more robust parsing or a separate field in the backend.
-        // For now, assume it's always India if not explicitly parsed.
-        country: parts[4] || 'India',
-      }));
+      setSelectedFile(null); // Reset selected file on data fetch
+      setAddress(
+        user?.address || {
+          street: '',
+          city: '',
+          state: '',
+          pincode: '',
+          country: 'India',
+        },
+      );
+      setWorkAddress(
+        user?.workLocation || {
+          street: '',
+          city: '',
+          state: '',
+          pincode: '',
+          country: 'India',
+        },
+      );
     }
   }, [fetchedUserData]);
 
@@ -130,200 +136,332 @@ const ProfessionalProfile = () => {
 
   return (
     <div className="p-6 bg-white shadow-md rounded-lg">
-      <h1 className="text-2xl font-bold mb-6 text-gray-800">Professional Profile</h1>
+      <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-8 text-white rounded-t-lg -mx-6 -mt-6 mb-6">
+        <div className="text-center ">
+          <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+            <FaUser className="text-3xl lg:text-4xl" />
+          </div>
+          <h1 className="lg:text-3xl font-bold mb-1">Professional Profile</h1>
+          <p className="text-emerald-100 text-sm">Manage your account information</p>
+        </div>
+      </div>
 
-      <div className="flex flex-col items-center mb-6">
-        <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center mb-4">
+      <div className="flex flex-col items-center mb-6 relative">
+        <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center mb-4 relative group">
           {profilePicture && typeof profilePicture === 'string' ? (
             <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
           ) : (
             <FaUser className="text-5xl text-gray-400" />
           )}
+          {isEditing && (
+            <label
+              htmlFor="profile-picture-upload"
+              className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+            >
+              <FaUser className="text-2xl" />
+            </label>
+          )}
         </div>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleProfilePictureChange}
-          className="block w-full text-sm text-gray-500
-            file:mr-4 file:py-2 file:px-4
-            file:rounded-full file:border-0
-            file:text-sm file:font-semibold
-            file:bg-emerald-50 file:text-emerald-700
-            hover:file:bg-emerald-100"
-        />
+        {isEditing && (
+          <input
+            id="profile-picture-upload"
+            type="file"
+            accept="image/*"
+            onChange={handleProfilePictureChange}
+            className="hidden"
+          />
+        )}
+        {!isEditing && profilePicture && typeof profilePicture === 'string' && (
+          <p className="text-sm text-gray-500">Click edit to change profile picture</p>
+        )}
       </div>
 
       <div className="space-y-4">
         <div>
-          <label htmlFor="name" className="flex items-center gap-2 text-sm font-medium text-gray-700">
+          <label
+            htmlFor="name"
+            className="flex items-center gap-2 text-sm font-medium text-gray-700"
+          >
             <FaUser size={16} className="text-emerald-600" />
             Name
           </label>
           <input
             type="text"
             id="name"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+            className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            disabled={!isEditing}
           />
         </div>
 
         <div>
-          <label htmlFor="email" className="flex items-center gap-2 text-sm font-medium text-gray-700">
+          <label
+            htmlFor="email"
+            className="flex items-center gap-2 text-sm font-medium text-gray-700"
+          >
             <LuMail size={16} className="text-emerald-600" />
             Email
           </label>
           <input
             type="email"
             id="email"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+            className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={!isEditing}
           />
         </div>
 
         <div>
-          <label htmlFor="contactNo" className="flex items-center gap-2 text-sm font-medium text-gray-700">
+          <label
+            htmlFor="contactNo"
+            className="flex items-center gap-2 text-sm font-medium text-gray-700"
+          >
             <FaPhone size={16} className="text-emerald-600" />
             Contact Number
           </label>
           <input
             type="text"
             id="contactNo"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+            className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
             value={contactNo}
             onChange={(e) => setContactNo(e.target.value)}
+            disabled={!isEditing}
           />
         </div>
 
         <div>
-          <label htmlFor="bio" className="block text-sm font-medium text-gray-700">Bio</label>
+          <label htmlFor="bio" className="block text-sm font-medium text-gray-700">
+            Bio
+          </label>
           <textarea
             id="bio"
             rows="4"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+            className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
+            disabled={!isEditing}
           ></textarea>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-          <div>
-            <label htmlFor="addressStreet" className="block text-sm font-medium text-gray-700">Street</label>
-            <input
-              type="text"
-              id="addressStreet"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={address.street}
-              onChange={(e) => setAddress({ ...address, street: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="addressCity" className="block text-sm font-medium text-gray-700">City</label>
-            <input
-              type="text"
-              id="addressCity"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={address.city}
-              onChange={(e) => setAddress({ ...address, city: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="addressState" className="block text-sm font-medium text-gray-700">State</label>
-            <input
-              type="text"
-              id="addressState"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={address.state}
-              onChange={(e) => setAddress({ ...address, state: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="addressPincode" className="block text-sm font-medium text-gray-700">Pincode</label>
-            <input
-              type="text"
-              id="addressPincode"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={address.pincode}
-              onChange={(e) => setAddress({ ...address, pincode: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="addressCountry" className="block text-sm font-medium text-gray-700">Country</label>
-            <input
-              type="text"
-              id="addressCountry"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={address.country}
-              onChange={(e) => setAddress({ ...address, country: e.target.value })}
-            />
-          </div>
-        </div>
+        <div className="space-y-4">
+          <div className="mt-6">
+            <h3 className="text-lg font-medium leading-6 text-gray-900">Residential Address</h3>
+            <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 mt-2">
+              <div className="sm:col-span-3">
+                <label htmlFor="address-street" className="block text-sm font-medium text-gray-700">
+                  Street
+                </label>
+                <input
+                  type="text"
+                  id="address-street"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  value={address.street || ''}
+                  onChange={(e) => handleAddressChange('street', e.target.value)}
+                  disabled={!isEditing}
+                />
+              </div>
 
-        <div className="space-y-2">
+              <div className="sm:col-span-3">
+                <label htmlFor="address-city" className="block text-sm font-medium text-gray-700">
+                  City
+                </label>
+                <input
+                  type="text"
+                  id="address-city"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  value={address.city || ''}
+                  onChange={(e) => handleAddressChange('city', e.target.value)}
+                  disabled={!isEditing}
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label htmlFor="address-state" className="block text-sm font-medium text-gray-700">
+                  State
+                </label>
+                <input
+                  type="text"
+                  id="address-state"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  value={address.state || ''}
+                  onChange={(e) => handleAddressChange('state', e.target.value)}
+                  disabled={!isEditing}
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="address-pincode"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Pincode
+                </label>
+                <input
+                  type="text"
+                  id="address-pincode"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  value={address.pincode || ''}
+                  onChange={(e) => handleAddressChange('pincode', e.target.value)}
+                  disabled={!isEditing}
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="address-country"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Country
+                </label>
+                <input
+                  type="text"
+                  id="address-country"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  value={address.country || 'India'}
+                  onChange={(e) => handleAddressChange('country', e.target.value)}
+                  disabled={!isEditing}
+                />
+              </div>
+            </div>
+          </div>
+
           <h3 className="text-lg font-semibold text-gray-800 mt-4">Work Address</h3>
-          <div>
-            <label htmlFor="workAddressStreet" className="block text-sm font-medium text-gray-700">Street</label>
-            <input
-              type="text"
-              id="workAddressStreet"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={workAddress.street}
-              onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray-700">City</label>
-            <input
-              type="text"
-              id="workAddressCity"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={workAddress.city}
-              onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="workAddressState" className="block text-sm font-medium text-gray-700">State</label>
-            <input
-              type="text"
-              id="workAddressState"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={workAddress.state}
-              onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="workAddressPincode" className="block text-sm font-medium text-gray-700">Pincode</label>
-            <input
-              type="text"
-              id="workAddressPincode"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={workAddress.pincode}
-              onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
-            />
-          </div>
-          <div>
-            <label htmlFor="workAddressCountry" className="block text-sm font-medium text-gray-700">Country</label>
-            <input
-              type="text"
-              id="workAddressCountry"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              value={workAddress.country}
-              onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="workAddressStreet"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Street
+              </label>
+              <input
+                type="text"
+                id="workAddressStreet"
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                value={workAddress.street}
+                onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
+                disabled={!isEditing}
+              />
+            </div>
+            <div>
+              <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray-700">
+                City
+              </label>
+              <input
+                type="text"
+                id="workAddressCity"
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                value={workAddress.city}
+                onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
+                disabled={!isEditing}
+              />
+            </div>
+            <div>
+              <label htmlFor="workAddressState" className="block text-sm font-medium text-gray-700">
+                State
+              </label>
+              <input
+                type="text"
+                id="workAddressState"
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                value={workAddress.state}
+                onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
+                disabled={!isEditing}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="workAddressPincode"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Pincode
+              </label>
+              <input
+                type="text"
+                id="workAddressPincode"
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                value={workAddress.pincode}
+                onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
+                disabled={!isEditing}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="workAddressCountry"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Country
+              </label>
+              <input
+                type="text"
+                id="workAddressCountry"
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                value={workAddress.country}
+                onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
+                disabled={!isEditing}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="pt-4">
-          <button
-            type="submit"
-            onClick={handleSave}
-            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
-          >
-            Save Profile
-          </button>
+        <div className="pt-4 flex justify-end space-x-2">
+          {!isEditing ? (
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+            >
+              Edit Profile
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  // Reset form fields to original fetched data
+                  if (fetchedUserData) {
+                    const user = fetchedUserData?.data?.user;
+                    setName(user?.name || '');
+                    setEmail(user?.email || '');
+                    setContactNo(user?.contact_no || '');
+                    setProfilePicture(user?.profile_picture || 'https://via.placeholder.com/150');
+                    setBio(user?.bio || '');
+                    setAddress({
+                      street: user?.address?.street || '',
+                      city: user?.address?.city || '',
+                      state: user?.address?.state || '',
+                      pincode: user?.address?.pincode || '',
+                      country: user?.address?.country || 'India',
+                    });
+                    const workLocationString = user?.workLocation || '';
+                    const parts = workLocationString.split(', ').map((p) => p.trim());
+                    setWorkAddress((prev) => ({
+                      ...prev,
+                      street: parts[0] || '',
+                      city: parts[1] || '',
+                      state: parts[2] || '',
+                      pincode: parts[3] || '',
+                      country: parts[4] || 'India',
+                    }));
+                  }
+                  setIsEditing(false);
+                }}
+                className="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                onClick={handleSave}
+                disabled={isUpdating}
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isUpdating ? 'Saving...' : 'Save Profile'}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

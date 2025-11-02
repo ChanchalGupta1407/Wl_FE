@@ -106,7 +106,7 @@ const chatSlice = createSlice({
         );
         state.messages = [...uniqueNewMessages, ...state.messages];
       }
-      console.log('setMessages reducer: state.messages AFTER', state.messages);
+      // console.log('setMessages reducer: state.messages AFTER', state.messages);
     },
     // Action to update conversation status (e.g., last message, unread count)
     updateConversation: (state, action) => {

@@ -3,7 +3,7 @@ import { api } from './api'; // Import the main API service
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getAllPlans: builder.query({
-      query: () => '/admin/plans',
+      query: ({ page = 1, limit = 10 } = {}) => `/admin/plans?page=${page}&limit=${limit}`,
       providesTags: ['Plan'],
     }),
     getPlanById: builder.query({

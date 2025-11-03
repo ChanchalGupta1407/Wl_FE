@@ -57,7 +57,7 @@ const BookingPopup = ({ onClose, workspace }) => {
     specialRequest: '',
     payment_method: 'razorpay',
     entity_id: workspace?.entity_id || '',
-    durationType: '',
+    durationType: 'hourly',
   });
 
   const scrollRef = useRef(null);
@@ -77,7 +77,14 @@ const BookingPopup = ({ onClose, workspace }) => {
   const userCreditPoints = creditPointsData?.totalCreditPoints || 0;
 
   const baseAmount = useMemo(() => {
-    const { booking_type, durationType, booking_start_date, booking_end_date, booking_start_time, booking_end_time } = formData;
+    const {
+      booking_type,
+      durationType,
+      booking_start_date,
+      booking_end_date,
+      booking_start_time,
+      booking_end_time,
+    } = formData;
     let calculatedAmount = 0;
 
     if (!workspace) return 0;
@@ -94,7 +101,9 @@ const BookingPopup = ({ onClose, workspace }) => {
     };
 
     const startDateTime = new Date(`${booking_start_date}T${booking_start_time}:00`);
-    const endDateTime = new Date(`${booking_end_date || booking_start_date}T${booking_end_time}:00`);
+    const endDateTime = new Date(
+      `${booking_end_date || booking_start_date}T${booking_end_time}:00`,
+    );
 
     if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) return 0;
 
@@ -131,18 +140,23 @@ const BookingPopup = ({ onClose, workspace }) => {
   const { data: tablesData } = useGetTablesForEntityQuery(formData.entity_id);
   const tables = tablesData?.data || [];
 
-// Filter available tables based on number of guests
-const availableTables = tables.filter(
-  (table) => table.isAvailable && table.occupancy >= Number(formData.no_of_guests)
-);
+  // Filter available tables based on number of guests
+  const availableTables = tables.filter(
+    (table) => table.isAvailable && table.occupancy >= Number(formData.no_of_guests),
+  );
 
   // Auto-select first available table when guests change or tables are loaded
   useEffect(() => {
     if (availableTables.length > 0) {
-      const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
-      const currentTableExists = availableTables.some(table => currentSelectedTableIds.includes(table._id));
+      const currentSelectedTableIds = Array.isArray(formData.table_no)
+        ? formData.table_no
+        : [formData.table_no];
+      const currentTableExists = availableTables.some((table) =>
+        currentSelectedTableIds.includes(table._id),
+      );
 
-      if (!currentTableExists && currentSelectedTableIds.length === 0) { // Only auto-select if nothing is selected
+      if (!currentTableExists && currentSelectedTableIds.length === 0) {
+        // Only auto-select if nothing is selected
         const defaultTableId = availableTables[0]?._id;
         setFormData((prev) => ({
           ...prev,
@@ -209,6 +223,7 @@ const availableTables = tables.filter(
     if (formData.specialRequest?.length > 200) {
       newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
     }
+    if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -234,8 +249,8 @@ const availableTables = tables.filter(
       let newValue = value;
       if (name === 'table_no' && options) {
         newValue = Array.from(options)
-          .filter(option => option.selected)
-          .map(option => option.value);
+          .filter((option) => option.selected)
+          .map((option) => option.value);
       }
 
       // Deep compare for arrays to prevent unnecessary re-renders
@@ -272,18 +287,18 @@ const availableTables = tables.filter(
   const prevStep = () => setStep((s) => Math.max(1, s - 1));
 
   // Payment processing with Razorpay
-const handlePayment = async () => {
-  try {
-    if (!formData.entity_id || !userId) {
-      throw new Error('Booking info missing or user not authenticated.');
-    }
+  const handlePayment = async () => {
+    try {
+      if (!formData.entity_id || !userId) {
+        throw new Error('Booking info missing or user not authenticated.');
+      }
 
-    const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
-    const amountToPay = payableAmount; // Use payableAmount after redemption
+      const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
+      const amountToPay = payableAmount; // Use payableAmount after redemption
 
-    const { order, transactionId, finalAmount, redeemPointsValue } =
-      await createPaymentOrder({
+      const { order, transactionId, finalAmount, redeemPointsValue } = await createPaymentOrder({
         amount: amountToPay, // Pass the payableAmount
+        originalAmount: baseAmount, // Pass the original base amount
         workspace: workspace?.name,
         bookingType: formData.booking_type,
         durationType: formData.durationType,
@@ -291,138 +306,151 @@ const handlePayment = async () => {
         pointsToRedeem,
       }).unwrap();
 
-    // If full amount is covered by points
-    if (finalAmount === 0) {
-      const bookingData = {
-        ...formData,
-        user_id: userId,
-        booking_end_date: formData.booking_end_date || formData.booking_start_date,
-        booking_end_time: formData.booking_end_time,
-        status: 'confirmed',
-        payment_status: 'paid_with_credits',
-        paid_amount: 0, // Actual amount paid is 0
-        points_redeemed: pointsToRedeem, // Points redeemed
-        total_price: 0, // Total price after redemption is 0
+      // If full amount is covered by points, directly verify and create booking
+      if (finalAmount === 0) {
+        const result = await verifyPaymentAndCreateBooking({
+          orderId: order.id,
+          paymentId: 'CREDIT_ONLY', // Indicate credit-only payment
+          signature: 'N/A', // No signature for credit-only
+          transactionId,
+          bookingData: {
+            ...formData,
+            payment_id: 'CREDIT_ONLY', // Indicate credit-only payment
+            points_redeemed: pointsToRedeem,
+            paid_amount: 0,
+            total_price: baseAmount,
+          },
+        }).unwrap();
+
+        if (result.success) {
+          setBookingConfirmed(true);
+          setTransactionHistory((prev) => [result.transaction, ...prev]);
+          toast.success('Booking confirmed with credits!');
+          navigate('/booking/Mybookings');
+          onClose?.();
+        } else {
+          throw new Error(result.message || 'Credit-only booking failed');
+        }
+        return;
+      }
+
+      // Load Razorpay script
+      const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+      if (!scriptLoaded) {
+        return toast.error('Razorpay SDK failed to load.');
+      }
+
+      // Razorpay checkout options
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: workspace?.name || 'Workspace Booking',
+        description: `Booking ${formData.booking_type}`,
+        order_id: order.id,
+        prefill: {
+          name: userId?.name,
+          email: userId?.email,
+          contact: userId?.contact_no,
+        },
+        theme: { color: '#10B981' },
+        handler: async (response) => {
+          console.log('Razorpay response:', response);
+          console.log('Transaction ID from createPaymentOrder:', transactionId);
+          try {
+            const result = await verifyPaymentAndCreateBooking({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id, // Send paymentId at top level
+              signature: response.razorpay_signature,
+              transactionId,
+              bookingData: {
+                ...formData,
+                payment_id: response.razorpay_payment_id, // Keep it here for the Booking model
+                points_redeemed: pointsToRedeem,
+                paid_amount: finalAmount,
+                total_price: finalAmount,
+              },
+            }).unwrap();
+
+            if (result.success) {
+              setBookingConfirmed(true);
+              setTransactionHistory((prev) => [result.transaction, ...prev]);
+              toast.success('Payment successful! Booking confirmed.');
+              navigate('/booking/Mybookings'); // Navigate to MyBookings page
+              onClose?.(); // Close the modal
+            } else {
+              throw new Error(result.message || 'Payment verification failed');
+            }
+          } catch (err) {
+            toast.error(err.message || 'Payment verification failed');
+          }
+        },
+        modal: {
+          ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+        },
       };
 
-      await createBooking(bookingData).unwrap();
-      toast.success('Booking confirmed!');
-      navigate('/booking/Mybookings');
-      onClose?.();
-      return;
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', (err) =>
+        toast.error(`Payment failed: ${err.error.description}`),
+      );
+      paymentObject.open();
+    } catch (err) {
+      toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
     }
-
-    // Load Razorpay script
-    const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
-    if (!scriptLoaded) {
-      return toast.error('Razorpay SDK failed to load.');
-    }
-
-    // Razorpay checkout options
-    const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: order.amount,
-      currency: order.currency,
-      name: workspace?.name || 'Workspace Booking',
-      description: `Booking ${formData.booking_type}`,
-      order_id: order.id,
-      prefill: {
-        name: userId?.name,
-        email: userId?.email,
-        contact: userId?.contact_no,
-      },
-      theme: { color: '#10B981' },
-      handler: async (response) => {
-        try {
-          const result = await verifyPaymentAndCreateBooking({
-            orderId: response.razorpay_order_id,
-            paymentId: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-            transactionId,
-            bookingData: {
-              ...formData,
-              points_redeemed: pointsToRedeem, // Pass points redeemed
-              paid_amount: finalAmount, // Pass the final amount paid
-              total_price: finalAmount, // Ensure total_price in booking is the paid amount
-            },
-          }).unwrap();
-
-          if (result.success) {
-            setBookingConfirmed(true);
-            setTransactionHistory((prev) => [result.transaction, ...prev]);
-            toast.success('Payment successful! Booking confirmed.');
-          } else {
-            throw new Error(result.message || 'Payment verification failed');
-          }
-        } catch (err) {
-          toast.error(err.message || 'Payment verification failed');
-        }
-      },
-      modal: {
-        ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
-      },
-    };
-
-    const paymentObject = new window.Razorpay(options);
-    paymentObject.on('payment.failed', (err) =>
-      toast.error(`Payment failed: ${err.error.description}`),
-    );
-    paymentObject.open();
-  } catch (err) {
-    toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
-  }
-};
+  };
 
   // Handle form submission
-const handleSubmit = async () => {
-  if (!validateForm()) return;
-  try {
-    if (!formData.entity_id || !userId) throw new Error('Booking info missing or user not authenticated.');
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+    try {
+      if (!formData.entity_id || !userId)
+        throw new Error('Booking info missing or user not authenticated.');
 
-    const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
-    // If fully paid with credits, handle directly
-    if (useCreditPoints && amountToPay === 0) {
-      await handlePayment();
-      return;
-    }
+      const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
+      // If fully paid with credits, handle directly
+      if (useCreditPoints && amountToPay === 0) {
+        await handlePayment();
+        return;
+      }
 
-    // Prepare booking data for pending payment
-    const bookingData = {
-      ...formData,
-      user_id: userId,
-      booking_end_date: formData.booking_end_date || formData.booking_start_date,
-      booking_end_time: formData.booking_end_time,
-      status: 'pending_payment',
-      // Add credit points info if using them
-      ...(useCreditPoints && {
-        credit_points_used: creditPointsToUse,
-        pointsToRedeem: creditPointsToUse,
-      }),
-    };
-
-    if (formData.payment_method === 'razorpay') {
-      await handlePayment();
-    } else {
+      // Prepare booking data for pending payment
       const bookingData = {
         ...formData,
         user_id: userId,
         booking_end_date: formData.booking_end_date || formData.booking_start_date,
         booking_end_time: formData.booking_end_time,
-        status: 'confirmed',
-        payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID', // Determine payment_status
-        paid_amount: amountToPay, // Actual amount paid
-        points_redeemed: useCreditPoints ? creditPointsToUse : 0, // Points redeemed
-        total_price: amountToPay, // Total price after redemption
+        status: 'pending_payment',
+        // Add credit points info if using them
+        ...(useCreditPoints && {
+          credit_points_used: creditPointsToUse,
+          pointsToRedeem: creditPointsToUse,
+        }),
       };
-      await createBooking(bookingData).unwrap();
-      toast.success('Booking confirmed!');
-      navigate('/booking/Mybookings');
-      onClose?.();
+
+      if (formData.payment_method === 'razorpay') {
+        await handlePayment();
+      } else {
+        const bookingData = {
+          ...formData,
+          user_id: userId,
+          booking_end_date: formData.booking_end_date || formData.booking_start_date,
+          booking_end_time: formData.booking_end_time,
+          status: 'confirmed',
+          payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID', // Determine payment_status
+          paid_amount: amountToPay, // Actual amount paid
+          points_redeemed: useCreditPoints ? creditPointsToUse : 0, // Points redeemed
+          total_price: amountToPay, // Total price after redemption
+        };
+        await createBooking(bookingData).unwrap();
+        toast.success('Booking confirmed!');
+        navigate('/booking/Mybookings');
+        onClose?.();
+      }
+    } catch (err) {
+      toast.error(err?.data?.message || err.message || 'Booking failed.');
     }
-  } catch (err) {
-    toast.error(err?.data?.message || err.message || 'Booking failed.');
-  }
-};
+  };
   // Close popup and reset state
   const handleClose = () => {
     setStep(1);
@@ -592,6 +620,24 @@ const handleSubmit = async () => {
                     />
                     {errors.no_of_guests && (
                       <p className="text-red-500 text-sm">{errors.no_of_guests}</p>
+                    )}
+                  </div>
+
+                  {/* Booking Purpose Input */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Booking Purpose</label>
+                    <textarea
+                      name="booking_purpose"
+                      value={formData.booking_purpose}
+                      onChange={handleChange}
+                      rows="3"
+                      placeholder="e.g., Team meeting, client presentation, individual work"
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.booking_purpose ? 'border-red-500' : 'border-gray-200'
+                      }`}
+                    ></textarea>
+                    {errors.booking_purpose && (
+                      <p className="text-red-500 text-sm">{errors.booking_purpose}</p>
                     )}
                   </div>
 
@@ -809,7 +855,9 @@ const handleSubmit = async () => {
                       <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
                       <span className="text-gray-600">Amount Paid:</span>
                       <span className="font-semibold text-green-600">
-                        ₹{transactionHistory[0].finalAmount?.toFixed(2) || transactionHistory[0].amount.toFixed(2)}
+                        ₹
+                        {transactionHistory[0].finalAmount?.toFixed(2) ||
+                          transactionHistory[0].amount.toFixed(2)}
                       </span>
                       {/* Show points discount if applicable */}
                       {transactionHistory[0].points && (
@@ -817,12 +865,16 @@ const handleSubmit = async () => {
                           <span className="text-gray-600">Points Used:</span>
                           <span>{transactionHistory[0].points.redeemed} points</span>
                           <span className="text-gray-600">Points Discount:</span>
-                          <span className="text-green-600">-₹{transactionHistory[0].points.discount?.toFixed(2)}</span>
+                          <span className="text-green-600">
+                            -₹{transactionHistory[0].points.discount?.toFixed(2)}
+                          </span>
                           <span className="text-gray-600">Points Earned:</span>
-                          <span className="text-blue-600">+{transactionHistory[0].points.earned} points</span>
+                          <span className="text-blue-600">
+                            +{transactionHistory[0].points.earned} points
+                          </span>
                         </>
                       )}
-                      
+
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>

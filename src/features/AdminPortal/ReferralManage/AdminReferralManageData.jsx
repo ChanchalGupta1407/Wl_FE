@@ -96,6 +96,14 @@ function AdminReferralManageData() {
     },
   ];
 
+  const handleResetFilters = () => {
+    setFromDate(null);
+    setToDate(null);
+    setStatus(null);
+    setSearchValue('');
+    setReferrerId('');
+  };
+
   if (isLoading) return <Loading />;
 
   const paginatedData =
@@ -115,6 +123,7 @@ function AdminReferralManageData() {
           itemsPerPage={itemsPerPage}
           totalCount={referralsData?.referrals.length || 0}
           onPageChange={(newPage) => setPage(newPage)}
+          onResetFilters={handleResetFilters}
         />
       </div>
     </div>

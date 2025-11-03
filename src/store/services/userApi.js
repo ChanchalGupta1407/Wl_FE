@@ -17,7 +17,7 @@ export const userApi = api.injectEndpoints({
     }),
     updateUserDetails: builder.mutation({
       query: ({ userId, ...data }) => ({
-        url: userId ? `user/${userId}` : 'user',
+        url: userId ? `user/${userId}` : 'user/profile',
         method: 'PUT',
         body: data,
       }),

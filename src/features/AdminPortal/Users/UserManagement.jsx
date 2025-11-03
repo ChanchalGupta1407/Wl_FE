@@ -191,8 +191,20 @@ function AdminUserManagement() {
   const handleConfirmAction = async () => {
     setShowConfirmationModal(false);
     try {
-      await modalContent.action();
-      toastService.success('Action completed successfully!');
+      if (modalContent.type === 'changeRole') {
+        if (newRoleSelection && newRoleSelection !== actionUserCurrentRole) {
+          await changeUserRole({ userId: actionUserId, role: newRoleSelection }).unwrap();
+          toastService.success('User role updated successfully!');
+        } else if (newRoleSelection === actionUserCurrentRole) {
+          toastService.info('Role is already the same.');
+        } else {
+          toastService.info('Role change cancelled.');
+        }
+      } else {
+        await modalContent.action();
+        toastService.success('Action completed successfully!');
+      }
+      refetch(); // Refetch users after any action
     } catch (error) {
       console.error('Error performing action:', error);
       toastService.error(`Error: ${error.data?.message || 'Something went wrong.'}`);
@@ -210,7 +222,7 @@ function AdminUserManagement() {
         ? 'bg-green-600 hover:bg-green-700'
         : 'bg-red-600 hover:bg-red-700',
       action: async () => {
-        await blockUser({ userId, isBlocked: !isBlocked }); // Toggle the blocked status.
+        await blockUser({ userId, isBlocked: !isBlocked }).unwrap(); // Toggle the blocked status.
       },
     });
     setShowConfirmationModal(true);
@@ -225,15 +237,8 @@ function AdminUserManagement() {
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
       confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
-      action: async () => {
-        if (newRoleSelection && newRoleSelection !== currentRole) {
-          await changeUserRole({ userId, role: newRoleSelection });
-        } else if (newRoleSelection === currentRole) {
-          toastService.info('Role is already the same.');
-        } else {
-          toastService.info('Role change cancelled.');
-        }
-      },
+      type: 'changeRole', // Add a type to identify the action
+      action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
         <select
           value={newRoleSelection}
@@ -402,21 +407,12 @@ function AdminUserManagement() {
       <AdminPortalHeader title="User" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
-        <div className="flex justify-end mb-4">
-          {/* Added div for button */}
-          <button
-            onClick={handleClearFilters}
-            className="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-md text-sm"
-          >
-            Clear Filters
-          </button>
-        </div>
         <DataTable
           columns={columns}
           data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          // onApplyFilters={handleApply} // Removed as filters apply automatically
+          onResetFilters={handleClearFilters} // Pass the clear filters function
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response

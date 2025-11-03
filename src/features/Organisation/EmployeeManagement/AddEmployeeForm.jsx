@@ -7,7 +7,10 @@ import { useAddEmployeeToOrganisationMutation } from '../../../store/services/or
 import { useSelector, useDispatch } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
-import { setProfileImage as setProfileImageAction, clearProfileImage } from '@/store/slices/employeeFormSlice';
+import {
+  setProfileImage as setProfileImageAction,
+  clearProfileImage,
+} from '@/store/slices/employeeFormSlice';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -81,6 +84,14 @@ const AddEmployeeForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.name.trim()) {
+      toastService.error('Employee name is required.');
+      return;
+    }
+    if (!formData.email.trim()) {
+      toastService.error('Employee email is required.');
+      return;
+    }
     if (!organisationId) {
       toastService.error('Organisation ID not found.');
       return;
@@ -91,7 +102,17 @@ const AddEmployeeForm = () => {
       dispatch(clearProfileImage());
       navigate('/organisation/employee');
     } catch (error) {
-      toastService.error(error.data?.message || 'Failed to add employee.');
+      let errorMessage = 'Failed to add employee.';
+      if (
+        error.data?.message &&
+        error.data.message.includes('duplicate key error') &&
+        error.data.message.includes('employeeId')
+      ) {
+        errorMessage = 'Employee ID already exists. Please use a different Employee ID.';
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      }
+      toastService.error(errorMessage);
     }
   };
 

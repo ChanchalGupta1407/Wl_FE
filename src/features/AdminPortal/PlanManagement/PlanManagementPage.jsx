@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
+import { Box, Button, Typography, Modal, CircularProgress, Alert, Pagination } from '@mui/material';
 import DataTable from '../../../components/DataTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
-import { faPencilAlt } from '@fortawesome/free-solid-svg-icons';
+import { faPencilAlt, faPlus } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -24,15 +24,19 @@ const style = {
 };
 
 const PlanManagementPage = () => {
-  const { data: plans, error, isLoading, refetch } = useGetAllPlansQuery();
+  const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const { data: plansData, error, isLoading, refetch } = useGetAllPlansQuery({ page, limit: itemsPerPage });
   const [deletePlan] = useDeletePlanMutation();
+
+  const plans = plansData?.data || [];
+  const totalPages = plansData?.totalPages || 1;
+  const totalPlans = plansData?.totalPlans || 0;
 
   const [openModal, setOpenModal] = useState(false);
   const [currentPlan, setCurrentPlan] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [planToDeleteId, setPlanToDeleteId] = useState(null);
-  const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const handleOpenModal = (plan = null) => {
     setCurrentPlan(plan);
@@ -67,6 +71,10 @@ const PlanManagementPage = () => {
     setPlanToDeleteId(null);
   };
 
+  const handlePageChange = (event, value) => {
+    setPage(value);
+  };
+
   const columns = [
     { key: 'planId', label: 'Plan ID' },
     { key: 'name', label: 'Name' },
@@ -93,16 +101,8 @@ const PlanManagementPage = () => {
         ></div>
       ),
     },
-    {
-      key: 'features',
-      label: 'Features',
-      render: (features) => (Array.isArray(features) ? features.join(', ') : ''),
-    },
-    {
-      key: 'isActive',
-      label: 'Active',
-      render: (isActive) => (isActive ? 'Yes' : 'No'),
-    },
+    { key: 'features', label: 'Features', render: (features) => (Array.isArray(features) ? features.join(', ') : '') },
+    { key: 'isActive', label: 'Active', render: (isActive) => (isActive ? 'Yes' : 'No') },
   ];
 
   const actions = [
@@ -121,34 +121,22 @@ const PlanManagementPage = () => {
 
   return (
     <div className="w-full h-full min-h-screen">
-      {/* <Typography variant="h4" component="h1" gutterBottom>
-        Plan Management
-      </Typography> */}
-
-      <AdminPortalHeader
-        title="
-      Plan Management
-      "
-      />
+      <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
-        <Button
-          className="bg-primary"
-          variant="contained"
-          onClick={() => handleOpenModal()}
-          sx={{ mb: 2 }}
-        >
+        <Button className="bg-primary" variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }} startIcon={<FontAwesomeIcon icon={faPlus} />}>
           Add New Plan
         </Button>
         <DataTable
           columns={columns}
-          data={plans.data || []}
+          data={plans}
           actions={actions}
           keyField="_id"
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={plans.data ? plans.data.length : 0}
+          totalCount={totalPlans}
           onPageChange={(newPage) => setPage(newPage)}
         />
+
 
         <Modal
           open={openModal}

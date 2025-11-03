@@ -36,6 +36,8 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showTermsError, setShowTermsError] = useState(false);
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
@@ -115,8 +117,32 @@ const Register = () => {
   const onSubmit = async (e) => {
     e.preventDefault();
 
+    // Basic required fields validation before other checks
+    const missingFields = [];
+    if (!formData.name) missingFields.push('Name');
+    if (!formData.email) missingFields.push('Email');
+    if (!formData.password) missingFields.push('Password');
+    if (!formData.contact_no) missingFields.push('Contact No');
+    if (formData.role === 'entity_manager' && !formData.entity_name) missingFields.push('Entity Name');
+    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName)
+      missingFields.push('Company / Organization Name');
+
+    if (missingFields.length > 0) {
+      toastService.error(`Please fill these details: ${missingFields.join(', ')}`);
+      return;
+    }
+
     if (formData.emailError || formData.contactError) {
       toastService.error('Please fix the errors before submitting.');
+      return;
+    }
+
+    const termsAcceptedFromDom = e.currentTarget?.querySelector('#agree_terms')?.checked;
+    const termsAccepted = agreedToTerms || termsAcceptedFromDom;
+
+    if (!termsAccepted) {
+      setShowTermsError(true);
+      toastService.error('You must agree to the Terms and Conditions to continue.');
       return;
     }
 
@@ -134,6 +160,12 @@ const Register = () => {
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
     };
+
+    // terms acceptance flags for backend
+    if (termsAccepted) {
+      formReqBody.termsAccepted = true;
+      formReqBody.termsAcceptedAt = new Date().toISOString();
+    }
 
     // include location only when real coords exist AND not an organisation signup
     if (hasRealLocation && formReqBody.role !== 'organisation') {
@@ -383,7 +415,7 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4" autoComplete="off">
+        <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" noValidate>
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
@@ -600,10 +632,34 @@ const Register = () => {
             </div>
           </div>
 
+          <div className="flex items-start gap-2">
+            <input
+              id="agree_terms"
+              type="checkbox"
+              className="mt-1"
+              checked={agreedToTerms}
+              onChange={(e) => {
+                setAgreedToTerms(e.target.checked);
+                if (e.target.checked) setShowTermsError(false);
+              }}
+            />
+            <label htmlFor="agree_terms" className="text-sm text-gray-700">
+              I agree to terms and conditions{' '}
+              <a
+                href="/WorkLeisure – Terms & Conditions for Partner Entities.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-teal-600 hover:underline"
+              >
+                Click here to view details
+              </a>
+            </label>
+          </div>
+
           <button
             type="submit"
             className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
-            disabled={!isFormValid || isLoading}
+            disabled={isLoading}
           >
             {isLoading ? 'Registering...' : 'Register'}
           </button>

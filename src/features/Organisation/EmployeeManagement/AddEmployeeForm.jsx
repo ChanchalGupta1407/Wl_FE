@@ -103,15 +103,15 @@ const AddEmployeeForm = () => {
       navigate('/organisation/employee');
     } catch (error) {
       let errorMessage = 'Failed to add employee.';
-      if (
-        error.data?.message &&
-        error.data.message.includes('duplicate key error') &&
-        error.data.message.includes('employeeId')
-      ) {
-        errorMessage = 'Employee ID already exists. Please use a different Employee ID.';
+      let suggestions = [];
+
+      if (error.data?.error) {
+        errorMessage = error.data.error.message || errorMessage;
+        suggestions = error.data.error.details?.suggestions || [];
       } else if (error.data?.message) {
-        errorMessage = error.data.message;
+        errorMessage = error.data.message.message || errorMessage;
       }
+
       toastService.error(errorMessage);
     }
   };
@@ -166,7 +166,7 @@ const AddEmployeeForm = () => {
               </div>
               <div className="mt-4 text-center">
                 <p className="font-semibold">{formData.name || 'Employee Name'}</p>
-                <p className="text-sm text-gray-500">WorkLeisure Pvt. Ltd.</p>
+               
                 <p className="text-sm text-gray-500">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
               </div>
             </div>

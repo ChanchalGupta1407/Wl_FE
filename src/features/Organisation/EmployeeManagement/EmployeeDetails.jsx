@@ -67,7 +67,6 @@ const EmployeeDetails = () => {
               </div>
               <div className="mt-4 text-center">
                 <p className="font-semibold">{employee.name || 'Employee Name'}</p>
-                <p className="text-sm text-gray-500">WorkLeisure Pvt. Ltd.</p>
                 <p className="text-sm text-gray-500">{employee.email || 'employee@example.com'}</p>
               </div>
             </div>
@@ -131,9 +130,8 @@ const EmployeeDetails = () => {
                 <div>
                   <label className="text-sm mb-1 block px-2">Status</label>
                   <p
-                    className={`border text-sm rounded-md px-3 py-2 w-full bg-gray-50 ${
-                      !employee.isBlocked ? 'text-green-700' : 'text-red-700'
-                    }`}
+                    className={`border text-sm rounded-md px-3 py-2 w-full bg-gray-50 ${!employee.isBlocked ? 'text-green-700' : 'text-red-700'
+                      }`}
                   >
                     {!employee.isBlocked ? 'Active' : 'Blocked'}
                   </p>

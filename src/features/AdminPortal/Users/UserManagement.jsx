@@ -8,7 +8,22 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton, Modal, Box, Typography } from '@mui/material';
+import {
+  IconButton,
+  Modal,
+  Box,
+  Typography,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+} from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import EditIcon from '@mui/icons-material/Edit';
+import BlockIcon from '@mui/icons-material/Block';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
+import SecurityIcon from '@mui/icons-material/Security';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { LuEye } from 'react-icons/lu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
@@ -28,6 +43,92 @@ const style = {
   p: 4,
   maxHeight: '80vh',
   overflowY: 'auto',
+};
+
+const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+
+  const handleOpen = (e) => {
+    e.stopPropagation();
+    setAnchorEl(e.currentTarget);
+  };
+
+  const handleClose = (e) => {
+    if (e) e.stopPropagation();
+    setAnchorEl(null);
+  };
+
+  return (
+    <>
+      <IconButton aria-label="more actions" onClick={handleOpen}>
+        <MoreVertIcon />
+      </IconButton>
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(row.id);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <EditIcon sx={{ color: 'blue' }} />
+          </ListItemIcon>
+          <ListItemText primary="Edit" />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onBlock(row.id, row.isBlocked);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            {row.isBlocked ? (
+              <LockOpenIcon sx={{ color: 'green' }} />
+            ) : (
+              <BlockIcon sx={{ color: 'orange' }} />
+            )}
+          </ListItemIcon>
+          <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onChangeRole(row.id, row.role);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <SecurityIcon sx={{ color: 'purple' }} />
+          </ListItemIcon>
+          <ListItemText primary="Change Role" />
+        </MenuItem>
+
+        <MenuItem
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(row.id);
+            handleClose(e);
+          }}
+        >
+          <ListItemIcon>
+            <DeleteIcon sx={{ color: 'red' }} />
+          </ListItemIcon>
+          <ListItemText primary="Delete" />
+        </MenuItem>
+      </Menu>
+    </>
+  );
 };
 
 function AdminUserManagement() {
@@ -62,6 +163,7 @@ function AdminUserManagement() {
     confirmButtonClass: '',
     action: () => {},
   });
+
   const [actionUserId, setActionUserId] = useState(null);
   const [actionUserIsBlocked, setActionUserIsBlocked] = useState(null);
   const [actionUserCurrentRole, setActionUserCurrentRole] = useState(null);
@@ -80,9 +182,6 @@ function AdminUserManagement() {
   });
 
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
-  // Removed client-side slicing as backend handles pagination
-  // const paginatedData = userManagementData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
-
   const [blockUser] = useBlockUserMutation();
   const [changeUserRole] = useChangeUserRoleMutation();
   const [deleteUser] = useDeleteUserMutation();
@@ -90,18 +189,27 @@ function AdminUserManagement() {
   if (isLoading) return <Loading />;
 
   const handleConfirmAction = async () => {
-    // Revert to regular function
-    setShowConfirmationModal(false); // Close the modal immediately after confirmation.
+    setShowConfirmationModal(false);
     try {
-      await modalContent.action(); // Execute the specific action (e.g., blockUser, changeUserRole, deleteUser).
-      toastService.success('Action completed successfully!'); // Show success notification.
-      // refetch(); // Removed explicit refetch() as invalidatesTags handles cache invalidation.
+      if (modalContent.type === 'changeRole') {
+        if (newRoleSelection && newRoleSelection !== actionUserCurrentRole) {
+          await changeUserRole({ userId: actionUserId, role: newRoleSelection }).unwrap();
+          toastService.success('User role updated successfully!');
+        } else if (newRoleSelection === actionUserCurrentRole) {
+          toastService.info('Role is already the same.');
+        } else {
+          toastService.info('Role change cancelled.');
+        }
+      } else {
+        await modalContent.action();
+        toastService.success('Action completed successfully!');
+      }
+      refetch(); // Refetch users after any action
     } catch (error) {
-      console.error('Error performing action:', error); // Log the error for debugging.
-      // Show error notification with a user-friendly message extracted from the error response.
+      console.error('Error performing action:', error);
       toastService.error(`Error: ${error.data?.message || 'Something went wrong.'}`);
     }
-  }; // Removed useCallback and its dependencies
+  };
 
   const handleBlockUser = (userId, isBlocked) => {
     setActionUserId(userId);
@@ -114,9 +222,7 @@ function AdminUserManagement() {
         ? 'bg-green-600 hover:bg-green-700'
         : 'bg-red-600 hover:bg-red-700',
       action: async () => {
-        console.log('Calling blockUser mutation...');
-        await blockUser({ userId, isBlocked: !isBlocked }); // Toggle the blocked status.
-        console.log('blockUser mutation completed.');
+        await blockUser({ userId, isBlocked: !isBlocked }).unwrap(); // Toggle the blocked status.
       },
     });
     setShowConfirmationModal(true);
@@ -131,15 +237,8 @@ function AdminUserManagement() {
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
       confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
-      action: async () => {
-        if (newRoleSelection && newRoleSelection !== currentRole) {
-          await changeUserRole({ userId, role: newRoleSelection });
-        } else if (newRoleSelection === currentRole) {
-          toastService.info('Role is already the same.');
-        } else {
-          toastService.info('Role change cancelled.');
-        }
-      },
+      type: 'changeRole', // Add a type to identify the action
+      action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
         <select
           value={newRoleSelection}
@@ -172,14 +271,8 @@ function AdminUserManagement() {
   };
 
   const columns = [
-    {
-      label: 'User Name',
-      field: 'name',
-    },
-    {
-      label: 'Email',
-      field: 'email',
-    },
+    { label: 'User Name', field: 'name' },
+    { label: 'Email', field: 'email' },
     {
       label: 'Referred By',
       field: 'referredBy',
@@ -210,42 +303,34 @@ function AdminUserManagement() {
     {
       label: 'Status',
       field: 'isBlocked',
-      render: (value) => (
-        <span className={`${value ? 'text-red-500' : 'text-green-500'}`}>
+      render: (value, row) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleBlockUser(row.id, value);
+          }}
+          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
+            value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
+          }`}
+          title={value ? 'Click to Unblock' : 'Click to Block'}
+          aria-label={value ? 'Unblock user' : 'Block user'}
+        >
           {value ? 'Blocked' : 'Active'}
-        </span>
+        </button>
       ),
     },
     {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div className="flex space-x-2">
-          <button
-            onClick={() => handleEditUser(row.id)}
-            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
-          >
-            <FontAwesomeIcon icon={getFontAwesomeIcon('edit')} />
-          </button>
-          <button
-            onClick={() => handleBlockUser(row.id, row.isBlocked)}
-            className={`px-3 py-1 rounded text-white text-sm ${row.isBlocked ? 'bg-green-500 hover:bg-green-600' : 'bg-yellow-500 hover:bg-yellow-600'}`}
-          >
-            {row.isBlocked ? 'Unblock' : 'Block'}
-          </button>
-          <button
-            onClick={() => handleChangeUserRole(row.id, row.role)}
-            className="px-3 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-sm"
-          >
-            Change Role
-          </button>
-          <button
-            onClick={() => handleDeleteUser(row.id)}
-            className="px-3 py-1 rounded bg-red-500 hover:bg-red-600 text-white text-sm"
-          >
-            Delete
-          </button>
-        </div>
+        <RowActionsMenu
+          row={row}
+          onEdit={handleEditUser}
+          onBlock={handleBlockUser}
+          onChangeRole={handleChangeUserRole}
+          onDelete={handleDeleteUser}
+        />
       ),
     },
   ];
@@ -266,24 +351,37 @@ function AdminUserManagement() {
     { value: 'blocked', label: 'Blocked' },
   ];
 
+  const setRoleAndReset = (v) => {
+    setRole(v);
+    setPage(1);
+  };
+  const setStatusAndReset = (v) => {
+    setStatus(v);
+    setPage(1);
+  };
+  const setSearchAndReset = (v) => {
+    setSearchValue(v);
+    setPage(1);
+  };
+
   const filters = [
     {
       type: 'text',
       value: search,
-      onChange: setSearchValue,
+      onChange: setSearchAndReset,
       placeholder: 'Search Name or Email',
     },
     {
       type: 'select',
       value: role,
-      onChange: setRole,
+      onChange: setRoleAndReset,
       placeholder: 'Filter By Role',
       options: roleOptions,
     },
     {
       type: 'select',
       value: status,
-      onChange: setStatus,
+      onChange: setStatusAndReset,
       placeholder: 'Filter By Status',
       options: statusOptions,
     },
@@ -309,22 +407,12 @@ function AdminUserManagement() {
       <AdminPortalHeader title="User" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
-        <div className="flex justify-end mb-4">
-          {' '}
-          {/* Added div for button */}
-          <button
-            onClick={handleClearFilters}
-            className="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-md text-sm"
-          >
-            Clear Filters
-          </button>
-        </div>
         <DataTable
           columns={columns}
           data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          // onApplyFilters={handleApply} // Removed as filters apply automatically
+          onResetFilters={handleClearFilters} // Pass the clear filters function
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response

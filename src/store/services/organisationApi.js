@@ -41,25 +41,26 @@ export const organisationApi = api.injectEndpoints({
       providesTags: ['OrganisationDashboard'],
     }),
     getOrganisationEmployees: builder.query({
-      query: ({ organisationId, page = 1, limit = 10, search }) => {
-        const params = new URLSearchParams({ page, limit });
-        if (search) params.append('search', search);
-        return `/organisations/${organisationId}/employees?${params.toString()}`;
-      },
-      providesTags: (result, error, { organisationId }) => [
-        { type: 'Employees', id: organisationId },
-      ],
-    }),
+  query: ({ organisationId, page = 1, limit = 10, search, status }) => {
+    const params = new URLSearchParams({ page, limit });
+    if (search) params.append('search', search);
+    if (status) params.append('status', status);
+    return `/organisations/${organisationId}/employees?${params.toString()}`;
+  },
+  providesTags: (result, error, { organisationId }) => [
+          { type: 'Employees', id: organisationId },
+  ],
+}),
     updateOrganisationEmployee: builder.mutation({
-      query: ({ organisationId, employeeId, role }) => ({
-        url: `/organisations/${organisationId}/employees/${employeeId}`,
-        method: 'PUT',
-        body: { role },
-      }),
+      query: ({ organisationId, employeeId, body }) => ({
+    url: `/organisations/${organisationId}/employees/${employeeId}`,
+    method: 'PUT',
+    body: body,
+  }),
       invalidatesTags: (result, error, { organisationId }) => [
-        { type: 'Employees', id: organisationId },
-      ],
-    }),
+    { type: 'Employees', id: organisationId },
+  ],
+}),
     removeOrganisationEmployee: builder.mutation({
       query: ({ organisationId, employeeId }) => ({
         url: `/organisations/${organisationId}/employees/${employeeId}`,
@@ -77,21 +78,11 @@ export const organisationApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Organisations'],
     }),
-    adminAddEmployeeToOrganisation: builder.mutation({
-      query: (employeeData) => ({
-        url: '/admin/organisations/employees',
+    addEmployeeToOrganisation: builder.mutation({
+      query: ({ organisationId, ...employeeData }) => ({
+        url: `/organisations/${organisationId}/employees`,
         method: 'POST',
         body: employeeData,
-      }),
-      invalidatesTags: (result, error, { organisationId }) => [
-        { type: 'Employees', id: organisationId },
-      ],
-    }),
-    inviteEmployee: builder.mutation({
-      query: ({ organisationId, email, role }) => ({
-        url: `/organisations/${organisationId}/employees/invite`,
-        method: 'POST',
-        body: { email, role },
       }),
       invalidatesTags: (result, error, { organisationId }) => [
         { type: 'Employees', id: organisationId },
@@ -162,6 +153,25 @@ export const organisationApi = api.injectEndpoints({
       }),
       invalidatesTags: ['OrganisationEmployee'], // Invalidate employee list after response
     }),
+    resendEmployeeVerification: builder.mutation({
+      query: ({ organisationId, employeeId }) => ({
+        url: `/organisations/${organisationId}/employees/${employeeId}/resend-verification`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
+    updateEmployeeBlockStatus: builder.mutation({
+      query: ({ organisationId, employeeId, isBlocked }) => ({
+        url: `/organisations/${organisationId}/employees/${employeeId}/block-status`,
+        method: 'PUT',
+        body: { isBlocked },
+      }),
+      invalidatesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
   }),
 });
 
@@ -174,9 +184,7 @@ export const {
   useUpdateOrganisationEmployeeMutation,
   useRemoveOrganisationEmployeeMutation,
   useAdminCreateOrganisationMutation,
-  useAdminAddEmployeeToOrganisationMutation,
-  useGetOrganisationByIdQuery,
-  useInviteEmployeeMutation,
+  useAddEmployeeToOrganisationMutation,
   useCreateShiftMutation,
   useGetAllShiftsQuery,
   useGetShiftByIdQuery,
@@ -187,4 +195,7 @@ export const {
   useGetMyOrganisationQuery,
   useUpdateMyOrganisationMutation,
   useRespondToInvitationMutation,
+  useResendEmployeeVerificationMutation,
+  useUpdateEmployeeBlockStatusMutation,
+  useGetOrganisationByIdQuery,
 } = organisationApi;

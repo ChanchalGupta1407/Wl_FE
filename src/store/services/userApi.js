@@ -17,7 +17,7 @@ export const userApi = api.injectEndpoints({
     }),
     updateUserDetails: builder.mutation({
       query: ({ userId, ...data }) => ({
-        url: userId ? `user/${userId}` : 'user',
+        url: userId ? `user/${userId}` : 'user/profile',
         method: 'PUT',
         body: data,
       }),
@@ -54,6 +54,25 @@ export const userApi = api.injectEndpoints({
         },
       }),
     }),
+    searchUsers: builder.query({
+      query: (searchTerm) => `/users/search?q=${searchTerm}`,
+    }),
+    changePassword: builder.mutation({
+      query: (payload) => {
+        const { oldPassword, newPassword, confirmPassword, ...rest } = payload || {};
+        return {
+          url: 'change_password',
+          method: 'POST',
+          body: {
+            oldPassword,
+            newPassword,
+            confirmPassword,
+            ...rest,
+          },
+        };
+      },
+      invalidatesTags: ['User'],
+    }),
   }),
 });
 
@@ -64,4 +83,6 @@ export const {
   useForgetPasswordMutation,
   useUpdateCurrentUserPasswordMutation,
   useUpdatePasswordOfUserMutation,
+  useSearchUsersQuery,
+  useChangePasswordMutation,
 } = userApi;

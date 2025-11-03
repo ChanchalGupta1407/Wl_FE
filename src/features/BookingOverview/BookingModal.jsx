@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cancel } from '@mui/icons-material';
 import { toast } from 'react-toastify';
@@ -6,11 +6,14 @@ import {
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
+  useGetUserCreditPointsQuery,
+  useRedeemPointsMutation,
 } from '../../store/services/bookingApi';
-import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
+import { useSelector } from 'react-redux';
 
 // Reusable InputCard component for consistent styling
+// eslint-disable-next-line react/display-name
 const InputCard = React.memo(({ label, children }) => (
   <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-28 justify-between shadow-sm">
     <label className="font-medium">{label}</label>
@@ -32,13 +35,15 @@ const loadRazorpayScript = (src) =>
 const BookingPopup = ({ onClose, workspace }) => {
   const navigate = useNavigate();
   // User data fetching
-  const { data: userData } = useGetCurrentUserDetailsQuery();
-  const currentUser = userData?.data?.user;
-  const userId = currentUser?._id || currentUser?.user_id;
+  const userId = useSelector((store) => store.auth.user?.id);
+
   // State management
   const [step, setStep] = useState(1);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [transactionHistory, setTransactionHistory] = useState([]);
+  const [useCreditPoints, setUseCreditPoints] = useState(false);
+  const [creditPointsToUse, setCreditPointsToUse] = useState(0);
+  const [payableAmount, setPayableAmount] = useState(500); // Default amount
   const [formData, setFormData] = useState({
     booking_type: 'Daily',
     booking_name: 'Individual',
@@ -46,43 +51,116 @@ const BookingPopup = ({ onClose, workspace }) => {
     booking_end_date: '',
     booking_start_time: '',
     booking_end_time: '',
-    table_no: '1',
+    table_no: [], // Changed to an empty array for multiple selections
     no_of_guests: '1',
     booking_purpose: '',
     specialRequest: '',
     payment_method: 'razorpay',
     entity_id: workspace?.entity_id || '',
-    durationType: '',
+    durationType: 'hourly',
   });
 
   const scrollRef = useRef(null);
   const [errors, setErrors] = useState({});
-  // API mutations
+
+  // API mutations and queries
   const [createBooking, { isLoading, isError, error }] = useCreateBookingMutation();
   const [createPaymentOrder] = useCreatePaymentOrderMutation();
   const [verifyPaymentAndCreateBooking] = useVerifyPaymentAndCreateBookingMutation();
+  const [redeemPoints] = useRedeemPointsMutation();
 
-  // Fetch tables for the selected entity
+  // Fetch user credit points
+  const { data: creditPointsData } = useGetUserCreditPointsQuery(userId, {
+    skip: !userId,
+  });
+
+  const userCreditPoints = creditPointsData?.totalCreditPoints || 0;
+
+  const baseAmount = useMemo(() => {
+    const {
+      booking_type,
+      durationType,
+      booking_start_date,
+      booking_end_date,
+      booking_start_time,
+      booking_end_time,
+    } = formData;
+    let calculatedAmount = 0;
+
+    if (!workspace) return 0;
+
+    const hourlyRate = workspace.pricePerHour || 0;
+    const dailyRate = workspace.pricePerDay || 0;
+    const monthlyRate = workspace.pricePerMonth || 0;
+
+    // Helper to parse time to minutes
+    const parseTime = (time) => {
+      if (!time) return 0;
+      const [hours, minutes] = time.split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+
+    const startDateTime = new Date(`${booking_start_date}T${booking_start_time}:00`);
+    const endDateTime = new Date(
+      `${booking_end_date || booking_start_date}T${booking_end_time}:00`,
+    );
+
+    if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) return 0;
+
+    const durationMs = endDateTime.getTime() - startDateTime.getTime();
+    const durationHours = durationMs / (1000 * 60 * 60);
+    const durationDays = durationMs / (1000 * 60 * 60 * 24);
+
+    if (durationType === 'hourly') {
+      calculatedAmount = hourlyRate * Math.ceil(durationHours);
+    } else if (durationType === 'daily') {
+      calculatedAmount = dailyRate * Math.ceil(durationDays);
+    } else if (durationType === 'monthly') {
+      // Assuming monthly rate is for a fixed period, or needs more complex calculation
+      // For simplicity, if booking_type is Weekly, it's 7 days, if Daily, it's less than 7 days.
+      // Monthly rate might apply if duration is close to a month.
+      // This part might need further refinement based on business logic.
+      calculatedAmount = monthlyRate; // Placeholder, needs actual logic for monthly duration
+    }
+
+    return Math.max(0, calculatedAmount);
+  }, [formData, workspace]);
+
+  // Calculate payable amount when credit points usage changes
+  useEffect(() => {
+    if (useCreditPoints && creditPointsToUse > 0) {
+      const amountAfterCredit = Math.max(0, baseAmount - creditPointsToUse);
+      setPayableAmount(amountAfterCredit);
+    } else {
+      setPayableAmount(baseAmount);
+      setCreditPointsToUse(0);
+    }
+  }, [useCreditPoints, creditPointsToUse, baseAmount]);
+
   const { data: tablesData } = useGetTablesForEntityQuery(formData.entity_id);
   const tables = tablesData?.data || [];
 
-  // Filter available tables based on number of guests and availability
+  // Filter available tables based on number of guests
   const availableTables = tables.filter(
-    (table) => table.isAvailable && table.available_seats >= Number(formData.no_of_guests),
+    (table) => table.isAvailable && table.occupancy >= Number(formData.no_of_guests),
   );
 
   // Auto-select first available table when guests change or tables are loaded
   useEffect(() => {
     if (availableTables.length > 0) {
-      const currentTableExists = availableTables.some(
-        (table) => table.table_no === formData.table_no,
+      const currentSelectedTableIds = Array.isArray(formData.table_no)
+        ? formData.table_no
+        : [formData.table_no];
+      const currentTableExists = availableTables.some((table) =>
+        currentSelectedTableIds.includes(table._id),
       );
 
-      if (!currentTableExists) {
-        const defaultTable = availableTables[0]?.table_no || '';
+      if (!currentTableExists && currentSelectedTableIds.length === 0) {
+        // Only auto-select if nothing is selected
+        const defaultTableId = availableTables[0]?._id;
         setFormData((prev) => ({
           ...prev,
-          table_no: defaultTable,
+          table_no: defaultTableId ? [defaultTableId] : [], // Ensure it's always an array of IDs
         }));
       }
     }
@@ -145,19 +223,42 @@ const BookingPopup = ({ onClose, workspace }) => {
     if (formData.specialRequest?.length > 200) {
       newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
     }
+    if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // Handle form input changes with scroll position preservation
+  // Handle credit points input change
+  const handleCreditPointsChange = (e) => {
+    const value = Math.max(0, Math.min(userCreditPoints, parseInt(e.target.value) || 0));
+    setCreditPointsToUse(value);
+  };
+
+  // Handle use all credit points
+  const handleUseAllCreditPoints = () => {
+    const maxUsable = Math.min(userCreditPoints, baseAmount);
+    setCreditPointsToUse(maxUsable);
+  };
   const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
+    const { name, value, options } = e.target;
+    console.log(`Input changed: Name - ${name}, Value - ${value}`);
     const container = scrollRef.current;
     const prevTop = container?.scrollTop;
 
     setFormData((prev) => {
-      if (prev[name] === value) return prev;
-      return { ...prev, [name]: value };
+      let newValue = value;
+      if (name === 'table_no' && options) {
+        newValue = Array.from(options)
+          .filter((option) => option.selected)
+          .map((option) => option.value);
+      }
+
+      // Deep compare for arrays to prevent unnecessary re-renders
+      if (name === 'table_no') {
+        if (JSON.stringify(prev[name]) === JSON.stringify(newValue)) return prev;
+      } else if (prev[name] === newValue) return prev;
+
+      return { ...prev, [name]: newValue };
     });
 
     // Clear error for this field if it exists
@@ -188,26 +289,58 @@ const BookingPopup = ({ onClose, workspace }) => {
   // Payment processing with Razorpay
   const handlePayment = async () => {
     try {
-      if (!formData.entity_id || !userId)
+      if (!formData.entity_id || !userId) {
         throw new Error('Booking info missing or user not authenticated.');
-      if (!currentUser) throw new Error('User data not loaded. Please try again.');
+      }
 
-      const amount = 500;
+      const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
+      const amountToPay = payableAmount; // Use payableAmount after redemption
 
-      // Create payment order
-      const { order, transactionId } = await createPaymentOrder({
-        amount,
+      const { order, transactionId, finalAmount, redeemPointsValue } = await createPaymentOrder({
+        amount: amountToPay, // Pass the payableAmount
+        originalAmount: baseAmount, // Pass the original base amount
         workspace: workspace?.name,
         bookingType: formData.booking_type,
         durationType: formData.durationType,
-        user_id: userId,
+        bookingData: formData,
+        pointsToRedeem,
       }).unwrap();
+
+      // If full amount is covered by points, directly verify and create booking
+      if (finalAmount === 0) {
+        const result = await verifyPaymentAndCreateBooking({
+          orderId: order.id,
+          paymentId: 'CREDIT_ONLY', // Indicate credit-only payment
+          signature: 'N/A', // No signature for credit-only
+          transactionId,
+          bookingData: {
+            ...formData,
+            payment_id: 'CREDIT_ONLY', // Indicate credit-only payment
+            points_redeemed: pointsToRedeem,
+            paid_amount: 0,
+            total_price: baseAmount,
+          },
+        }).unwrap();
+
+        if (result.success) {
+          setBookingConfirmed(true);
+          setTransactionHistory((prev) => [result.transaction, ...prev]);
+          toast.success('Booking confirmed with credits!');
+          navigate('/booking/Mybookings');
+          onClose?.();
+        } else {
+          throw new Error(result.message || 'Credit-only booking failed');
+        }
+        return;
+      }
 
       // Load Razorpay script
       const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
-      if (!scriptLoaded) return toast.error('Razorpay SDK failed to load.');
+      if (!scriptLoaded) {
+        return toast.error('Razorpay SDK failed to load.');
+      }
 
-      // Razorpay configuration
+      // Razorpay checkout options
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
@@ -216,28 +349,35 @@ const BookingPopup = ({ onClose, workspace }) => {
         description: `Booking ${formData.booking_type}`,
         order_id: order.id,
         prefill: {
-          name: currentUser?.name,
-          email: currentUser?.email,
-          contact: currentUser?.contact_no,
+          name: userId?.name,
+          email: userId?.email,
+          contact: userId?.contact_no,
         },
         theme: { color: '#10B981' },
-        method: { upi: true, card: true, netbanking: false, wallet: true },
         handler: async (response) => {
+          console.log('Razorpay response:', response);
+          console.log('Transaction ID from createPaymentOrder:', transactionId);
           try {
-            // Verify payment and create booking
             const result = await verifyPaymentAndCreateBooking({
               orderId: response.razorpay_order_id,
-              paymentId: response.razorpay_payment_id,
+              paymentId: response.razorpay_payment_id, // Send paymentId at top level
               signature: response.razorpay_signature,
               transactionId,
-              user_id: userId,
-              bookingData: { ...formData },
+              bookingData: {
+                ...formData,
+                payment_id: response.razorpay_payment_id, // Keep it here for the Booking model
+                points_redeemed: pointsToRedeem,
+                paid_amount: finalAmount,
+                total_price: finalAmount,
+              },
             }).unwrap();
 
             if (result.success) {
               setBookingConfirmed(true);
               setTransactionHistory((prev) => [result.transaction, ...prev]);
               toast.success('Payment successful! Booking confirmed.');
+              navigate('/booking/Mybookings'); // Navigate to MyBookings page
+              onClose?.(); // Close the modal
             } else {
               throw new Error(result.message || 'Payment verification failed');
             }
@@ -245,15 +385,18 @@ const BookingPopup = ({ onClose, workspace }) => {
             toast.error(err.message || 'Payment verification failed');
           }
         },
+        modal: {
+          ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+        },
       };
 
       const paymentObject = new window.Razorpay(options);
-      paymentObject.on('payment.failed', (r) =>
-        toast.error(`Payment failed: ${r.error.description}`),
+      paymentObject.on('payment.failed', (err) =>
+        toast.error(`Payment failed: ${err.error.description}`),
       );
       paymentObject.open();
     } catch (err) {
-      toast.error(err.message || 'Payment initiation failed');
+      toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
     }
   };
 
@@ -264,17 +407,42 @@ const BookingPopup = ({ onClose, workspace }) => {
       if (!formData.entity_id || !userId)
         throw new Error('Booking info missing or user not authenticated.');
 
+      const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
+      // If fully paid with credits, handle directly
+      if (useCreditPoints && amountToPay === 0) {
+        await handlePayment();
+        return;
+      }
+
+      // Prepare booking data for pending payment
       const bookingData = {
         ...formData,
         user_id: userId,
         booking_end_date: formData.booking_end_date || formData.booking_start_date,
         booking_end_time: formData.booking_end_time,
         status: 'pending_payment',
+        // Add credit points info if using them
+        ...(useCreditPoints && {
+          credit_points_used: creditPointsToUse,
+          pointsToRedeem: creditPointsToUse,
+        }),
       };
 
-      await createBooking(bookingData).unwrap();
-      if (formData.payment_method === 'razorpay') await handlePayment();
-      else {
+      if (formData.payment_method === 'razorpay') {
+        await handlePayment();
+      } else {
+        const bookingData = {
+          ...formData,
+          user_id: userId,
+          booking_end_date: formData.booking_end_date || formData.booking_start_date,
+          booking_end_time: formData.booking_end_time,
+          status: 'confirmed',
+          payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID', // Determine payment_status
+          paid_amount: amountToPay, // Actual amount paid
+          points_redeemed: useCreditPoints ? creditPointsToUse : 0, // Points redeemed
+          total_price: amountToPay, // Total price after redemption
+        };
+        await createBooking(bookingData).unwrap();
         toast.success('Booking confirmed!');
         navigate('/booking/Mybookings');
         onClose?.();
@@ -283,11 +451,12 @@ const BookingPopup = ({ onClose, workspace }) => {
       toast.error(err?.data?.message || err.message || 'Booking failed.');
     }
   };
-
   // Close popup and reset state
   const handleClose = () => {
     setStep(1);
     setBookingConfirmed(false);
+    setUseCreditPoints(false);
+    setCreditPointsToUse(0);
     onClose?.();
   };
 
@@ -454,6 +623,24 @@ const BookingPopup = ({ onClose, workspace }) => {
                     )}
                   </div>
 
+                  {/* Booking Purpose Input */}
+                  <div className="space-y-2">
+                    <label className="text-emerald-600 font-medium">Booking Purpose</label>
+                    <textarea
+                      name="booking_purpose"
+                      value={formData.booking_purpose}
+                      onChange={handleChange}
+                      rows="3"
+                      placeholder="e.g., Team meeting, client presentation, individual work"
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.booking_purpose ? 'border-red-500' : 'border-gray-200'
+                      }`}
+                    ></textarea>
+                    {errors.booking_purpose && (
+                      <p className="text-red-500 text-sm">{errors.booking_purpose}</p>
+                    )}
+                  </div>
+
                   {/* Table Selection */}
                   <div className="space-y-2">
                     <label className="text-emerald-600 font-medium">Select Table</label>
@@ -465,11 +652,12 @@ const BookingPopup = ({ onClose, workspace }) => {
                         errors.table_no ? 'border-red-500' : 'border-gray-200'
                       }`}
                       disabled={availableTables.length === 0}
+                      multiple // Added multiple attribute
                     >
                       {availableTables.length > 0 ? (
                         availableTables.map((table) => (
-                          <option key={table._id} value={table.table_no}>
-                            Table {table.table_no} ({table.available_seats} seats available)
+                          <option key={table._id} value={table._id}>
+                            Table {table.table_no} ({table.occupancy} seats available)
                           </option>
                         ))
                       ) : (
@@ -501,9 +689,83 @@ const BookingPopup = ({ onClose, workspace }) => {
                   </div>
                 </div>
               ) : (
-                /* Step 2: Booking Summary & Payment */
+                /* Step 2: Booking Summary & Payment with Credit Points */
                 <div className="space-y-4">
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
+
+                  {/* Credit Points Redemption Section */}
+                  {userCreditPoints > 0 && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h4 className="font-semibold text-blue-800">Credit Points Available</h4>
+                          <p className="text-blue-600 text-sm">
+                            You have {userCreditPoints} points (₹{userCreditPoints})
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setUseCreditPoints(!useCreditPoints);
+                            if (!useCreditPoints) {
+                              setCreditPointsToUse(Math.min(userCreditPoints, baseAmount));
+                            } else {
+                              setCreditPointsToUse(0);
+                            }
+                          }}
+                          className={`px-4 py-2 rounded-lg font-medium transition ${
+                            useCreditPoints
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-white border border-blue-300 text-blue-600'
+                          }`}
+                        >
+                          {useCreditPoints ? 'Using Credits' : 'Use Credits'}
+                        </button>
+                      </div>
+
+                      {useCreditPoints && (
+                        <div className="mt-3 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <label className="text-sm font-medium text-gray-700">
+                              Points to use:
+                            </label>
+                            <button
+                              onClick={handleUseAllCreditPoints}
+                              className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition"
+                            >
+                              Use Max
+                            </button>
+                          </div>
+
+                          <div className="flex items-center space-x-3">
+                            <input
+                              type="range"
+                              min="0"
+                              max={Math.min(userCreditPoints, baseAmount)}
+                              value={creditPointsToUse}
+                              onChange={handleCreditPointsChange}
+                              className="flex-1 h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
+                            />
+                            <div className="w-20">
+                              <input
+                                type="number"
+                                min="0"
+                                max={Math.min(userCreditPoints, baseAmount)}
+                                value={creditPointsToUse}
+                                onChange={handleCreditPointsChange}
+                                className="w-full p-2 border border-gray-300 rounded text-center text-sm"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex justify-between text-sm pt-2 border-t border-blue-200">
+                            <span className="text-gray-600">Points value:</span>
+                            <span className="font-semibold">₹{creditPointsToUse}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 gap-4">
                     {[
                       ['Booking Type', formData.booking_type],
@@ -517,8 +779,37 @@ const BookingPopup = ({ onClose, workspace }) => {
                         <p>{value}</p>
                       </InputCard>
                     ))}
+
+                    {/* Amount Breakdown */}
+                    <InputCard label="Amount Breakdown">
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Base Amount:</span>
+                          <span>₹{baseAmount}</span>
+                        </div>
+                        {useCreditPoints && creditPointsToUse > 0 && (
+                          <>
+                            <div className="flex justify-between text-green-600">
+                              <span>Credit Points Discount:</span>
+                              <span>-₹{creditPointsToUse}</span>
+                            </div>
+                            <div className="flex justify-between text-blue-600 text-xs">
+                              <span>Points used:</span>
+                              <span>{creditPointsToUse} points</span>
+                            </div>
+                          </>
+                        )}
+                        <div className="flex justify-between font-semibold border-t pt-2">
+                          <span>Payable Amount:</span>
+                          <span className="text-lg">₹{payableAmount}</span>
+                        </div>
+                      </div>
+                    </InputCard>
+
                     <InputCard label="Payment Method">
-                      <div className="w-full border rounded p-2 bg-gray-50">Razorpay</div>
+                      <div className="w-full border rounded p-2 bg-gray-50">
+                        {payableAmount === 0 ? 'Paid with Credit Points' : 'Razorpay'}
+                      </div>
                     </InputCard>
                   </div>
 
@@ -535,14 +826,18 @@ const BookingPopup = ({ onClose, workspace }) => {
                       disabled={isLoading}
                       className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
                     >
-                      {isLoading ? 'Processing...' : 'Pay Now'}
+                      {isLoading
+                        ? 'Processing...'
+                        : payableAmount === 0
+                          ? 'Confirm Booking'
+                          : 'Pay Now'}
                     </button>
                   </div>
                 </div>
               )}
             </>
           ) : (
-            /* Booking Confirmation Screen */
+            /* Booking Confirmation Screen (remains the same) */
             <div className="space-y-6 p-4">
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold text-emerald-600">Booking Confirmed!</h2>
@@ -555,8 +850,31 @@ const BookingPopup = ({ onClose, workspace }) => {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
-                      <span className="text-gray-600">Amount:</span>
+                      {/* Show original amount and final amount for transparency */}
+                      <span className="text-gray-600">Original Amount:</span>
                       <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
+                      <span className="text-gray-600">Amount Paid:</span>
+                      <span className="font-semibold text-green-600">
+                        ₹
+                        {transactionHistory[0].finalAmount?.toFixed(2) ||
+                          transactionHistory[0].amount.toFixed(2)}
+                      </span>
+                      {/* Show points discount if applicable */}
+                      {transactionHistory[0].points && (
+                        <>
+                          <span className="text-gray-600">Points Used:</span>
+                          <span>{transactionHistory[0].points.redeemed} points</span>
+                          <span className="text-gray-600">Points Discount:</span>
+                          <span className="text-green-600">
+                            -₹{transactionHistory[0].points.discount?.toFixed(2)}
+                          </span>
+                          <span className="text-gray-600">Points Earned:</span>
+                          <span className="text-blue-600">
+                            +{transactionHistory[0].points.earned} points
+                          </span>
+                        </>
+                      )}
+
                       <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
                       <span className="text-gray-600">Status:</span>
@@ -576,9 +894,7 @@ const BookingPopup = ({ onClose, workspace }) => {
                     Close
                   </button>
                   <button
-                    onClick={() => {
-                      console.log('View full transaction history');
-                    }}
+                    onClick={() => {}}
                     className="mt-2 text-emerald-600 hover:underline text-sm"
                   >
                     View Transaction History
@@ -601,7 +917,20 @@ const BookingPopup = ({ onClose, workspace }) => {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold">₹{txn.amount.toFixed(2)}</p>
+                            {/* Show final amount instead of original amount */}
+                            <p className="font-semibold">
+                              ₹{(txn.finalAmount || txn.amount).toFixed(2)}
+                            </p>
+                            {txn.finalAmount && txn.finalAmount !== txn.amount && (
+                              <p className="text-xs text-gray-500 line-through">
+                                ₹{txn.amount.toFixed(2)}
+                              </p>
+                            )}
+                            {txn.points && (
+                              <p className="text-xs text-blue-600">
+                                {txn.points.redeemed} pts used
+                              </p>
+                            )}
                             <span
                               className={`text-xs px-2 py-1 rounded-full ${
                                 txn.status === 'completed'

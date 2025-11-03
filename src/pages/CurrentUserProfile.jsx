@@ -99,7 +99,6 @@ const CurrentUserProfile = () => {
 
       const response = await updateUserDetails(body);
       if (response?.error?.status >= 400) {
-        console.log('Some error occurred. Response from server: ', JSON.stringify(response));
       } else {
         refetch();
         setShowAlert(true);

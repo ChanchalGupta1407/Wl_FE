@@ -9,55 +9,18 @@ export const bookingApi = api.injectEndpoints({
         body,
       }),
       provideTags: ['allEntities'],
-      transformResponse: (response) => {
-        if (response && response.data) {
-          return {
-            data: response.data.map((item, index) => ({
-              ...item,
-              serialNo: index + 1,
-              referredOn: item.createdAt,
-              status: item.audit_status,
-            })),
-            pagination: response.pagination || {
-              total: response.total || 0,
-              page: response.page || 1,
-              limit: response.limit || 10,
-              totalPages:
-                response.totalPages || Math.ceil((response.total || 0) / (response.limit || 10)),
-            },
-          };
-        }
-        return {
-          data: [],
-          pagination: {
-            total: 0,
-            page: 1,
-            limit: 10,
-            totalPages: 0,
-          },
-        };
-      },
     }),
+
     getEntityDataById: builder.query({
       query: (id) => ({
-        url: `entity/${id}`,
+        url: `entities/${id}`,
         method: 'GET',
       }),
       provideTags: ['allEntitiesbyId'],
-      transformResponse: (response) => {
-        if (response && response.data) {
-          return {
-            data: response.data,
-          };
-        }
-        return {
-          data: [],
-        };
-      },
     }),
     createBooking: builder.mutation({
       query: (bookingData) => ({
-        url: '/create_booking',
+        url: '/bookings',
         method: 'POST',
         body: bookingData,
       }),
@@ -70,13 +33,7 @@ export const bookingApi = api.injectEndpoints({
         params: { userId },
       }),
       providesTags: ['Transactions'],
-      transformResponse: (response) => {
-        if (response?.success) {
-          return response.data || [];
-        }
-        return [];
-      },
-      // Only run the query if we have a userId
+      // Only refetch if userId changes
       forceRefetch: ({ currentArg, previousArg }) => {
         return currentArg !== previousArg;
       },
@@ -99,10 +56,12 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Transactions', 'Bookings', 'UserBookings'],
     }),
-    getUserBookings: builder.query({
-      query: (userId) => ({
-        url: `/users/${userId}/bookings/all`,
+    getUserBookingsByType: builder.query({
+      query: ({ userId, type }) => ({
+        url: `/users/${userId}/type`,
         method: 'GET',
+        params: { type: type.toLowerCase() },
+        includes: 'credentials',
       }),
       providesTags: ['UserBookings'],
       transformResponse: (response) => {
@@ -112,6 +71,70 @@ export const bookingApi = api.injectEndpoints({
         return [];
       },
     }),
+
+    getUserBookings: builder.query({
+      query: ({ userId, status }) => ({
+        url: `/users/${userId}/all`,
+        method: 'GET',
+        params: { status }, // Pass status as a query parameter
+        includes: 'credentials',
+      }),
+      providesTags: ['UserBookings'],
+      transformResponse: (response) => {
+        if (response?.success) {
+          return response.data || [];
+        }
+        return [];
+      },
+    }),
+
+    cancelBooking: builder.mutation({
+      query: (bookingId) => ({
+        url: `/cancel/${bookingId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    submitFeedback: builder.mutation({
+      query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
+        url: `/feedback/booking/${bookingId}`,
+        method: 'POST',
+        body: { feedbackText, ratings, isAnonymous },
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    addCredit: builder.mutation({
+      query: (payload) => ({
+        url: '/add-credit',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    getUserCreditPoints: builder.query({
+      query: (userId) => ({
+        url: `/creditpoints/${userId}`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+    }),
+
+    redeemPoints: builder.mutation({
+      query: (payload) => ({
+        url: `/redeem`,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
+    getProfessionalDashboard: builder.query({
+      query: (userId) => ({
+        url: `/dashboard/professional`,
+        method: 'GET',
+        params: { userId },
+      }),
+      providesTags: ['ProfessionalDashboard'],
+    }),
   }),
 });
 
@@ -119,8 +142,14 @@ export const {
   useGetAllEntityDataMutation,
   useGetEntityDataByIdQuery,
   useCreateBookingMutation,
-  useGetTransactionsQuery,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
   useGetUserBookingsQuery,
+  useCancelBookingMutation,
+  useSubmitFeedbackMutation,
+  useAddCreditMutation,
+  useGetUserCreditPointsQuery,
+  useRedeemPointsMutation,
+  useGetProfessionalDashboardQuery,
+  useGetUserBookingsByTypeQuery,
 } = bookingApi;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
@@ -11,6 +11,8 @@ import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth } from '../firebase';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -20,6 +22,9 @@ const SignIn = () => {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectFrom =
+    location?.state?.from || new URLSearchParams(location.search).get('from') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -61,6 +66,30 @@ const SignIn = () => {
 
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      toastService.success('Google Sign-In successful!');
+
+      dispatch(loginFulfilled({ user: { email: user.email, role: 'professional' } })); // Mocking role for navigation
+      // honor redirect if present (from Navbar)
+      if (redirectFrom) {
+        navigate(redirectFrom);
+      } else {
+        navigate('/booking/dashboard');
+      }
+    } catch (error) {
+      console.error('Error during Google Sign-In:', error);
+      toastService.error(error.message || 'Google Sign-In failed.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -78,6 +107,12 @@ const SignIn = () => {
 
           const userRole = responseData.user?.role?.toLowerCase()?.trim();
           const isNewUser = responseData.user?.isNewUser === true;
+
+          // If user was sent here from a subscription page, return them there
+          if (redirectFrom) {
+            navigate(redirectFrom);
+            return;
+          }
 
           if (!userRole) {
             throw new Error('User role is missing');
@@ -205,13 +240,26 @@ const SignIn = () => {
         <div className="flex-grow border-t border-gray-200"></div>
       </div>
 
-      <div className="flex justify-center items-center w-full">
-        <button
+      <div className="flex flex-col gap-4 justify-center items-center w-full">
+        {/* <button
           type="button"
           className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
           onClick={() => navigate('/otp-login')}
         >
-          <TbDeviceMobileMessage className="w-12 h-12" /> <span>MOBILE OTP LOGIN</span>
+          <TbDeviceMobileMessage className="w-6 h-6" /> <span>MOBILE OTP LOGIN</span>
+        </button> */}
+        <button
+          type="button"
+          className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          onClick={handleGoogleSignIn}
+          disabled={isLoading}
+        >
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google logo"
+            className="w-6 h-6"
+          />
+          <span>Sign in with Google</span>
         </button>
       </div>
     </AuthLayout>

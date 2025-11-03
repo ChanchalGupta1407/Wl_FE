@@ -5,26 +5,24 @@ import {
   useDeleteOrganisationMutation,
   useAdminCreateOrganisationMutation,
   useGetAllOrganisationsQuery,
-  useGetPendingOrganisationsQuery,
   useVerifyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
+import { Plus } from 'lucide-react';
 
 const OrganisationManagement = () => {
-  const [activeTab, setActiveTab] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'Open', 'Closed', 'Active', 'Deactive', 'Pending', 'Approved', 'Rejected'
+  const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
+  const [page, setPage] = useState(1);
+  const [itemsPerPage] = useState(10); // Assuming a fixed number of items per page for now
 
   const { data: allOrganisations, isLoading: isLoadingAll } = useGetAllOrganisationsQuery({
     search: searchTerm,
     status: filterStatus === 'all' ? '' : filterStatus,
+    page,
+    limit: itemsPerPage,
   });
-  const { data: pendingOrganisations, isLoading: isLoadingPending } =
-    useGetPendingOrganisationsQuery({
-      search: searchTerm,
-      status: filterStatus === 'all' ? '' : filterStatus,
-    });
 
   const [verifyOrganisation] = useVerifyOrganisationMutation();
   const [deleteOrganisation] = useDeleteOrganisationMutation();
@@ -43,68 +41,72 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  const organisationsToDisplay =
-    activeTab === 'all'
-      ? allOrganisations?.body?.organisations || []
-      : pendingOrganisations?.body || [];
+  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(org => org.status !== 'Deleted');
+
+  const totalCount = allOrganisations?.body?.pagination?.total || 0;
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+  };
 
   return (
     <>
       <AdminPortalHeader title="Organisation" />
 
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex border-b">
-            <button
-              className={`py-2 px-4 ${activeTab === 'all' ? 'border-b-2 border-blue-500' : ''}`}
-              onClick={() => setActiveTab('all')}
-            >
-              All Organisations
-            </button>
-            <button
-              className={`py-2 px-4 ${activeTab === 'pending' ? 'border-b-2 border-blue-500' : ''}`}
-              onClick={() => setActiveTab('pending')}
-            >
-              Pending Organisations
-            </button>
-          </div>
-          <div className="flex items-center space-x-4">
+      <div className="p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+        <div className="flex flex-col sm:flex-row sm:justify-end sm:items-center mb-4 space-y-4 sm:space-y-0 ">
+          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <input
               type="text"
               placeholder="Search organisations..."
-              className="form-input px-4 py-2 border rounded-md"
+              className="form-input px-4 py-2 border rounded-md w-full sm:w-auto"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+
             <select
-              className="form-select px-4 py-2 border rounded-md"
+              className="form-select px-4 py-2 border rounded-md w-full sm:w-auto"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
               <option value="all">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-              <option value="Active">Active</option>
-              <option value="Deactive">Deactive</option>
               <option value="Pending">Pending</option>
-              <option value="Approved">Approved</option>
+              <option value="Verified">Verified</option>
               <option value="Rejected">Rejected</option>
+            
             </select>
+
             <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              className="bg-primary text-white  py-2 px-4 rounded w-full sm:w-auto"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterStatus('all');
+              }}
+            >
+              Reset
+            </button>
+
+            <button
+              className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => setIsModalOpen(true)}
             >
-              Add Organisation
+             <Plus/>  Add Organisation
             </button>
           </div>
         </div>
+
         <div className="mt-4">
           <OrganisationTable
             organisations={organisationsToDisplay}
             onDelete={handleDelete}
             onVerify={handleVerify}
+            page={page}
+            itemsPerPage={itemsPerPage}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
           />
         </div>
+
         <AddOrganisationModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

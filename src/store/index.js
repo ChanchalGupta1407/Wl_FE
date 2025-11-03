@@ -5,14 +5,17 @@ import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
 import authReducer from './slices/authSlice';
 import bookingReducer from './slices/bookingSlice';
+import chatReducer from './slices/chatSlice'; // Import chatReducer
+import notificationReducer from './slices/notificationSlice';
+import workspaceFilterReducer from './slices/workspaceFilterSlice';
+import employeeFormReducer from './slices/employeeFormSlice';
 
 import { api } from './services/api';
-import { adminEntityApi } from './services/apiAdminEntity';
 
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'currentUserData'], // Persist both auth and currentUserData
+  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm'], // Persist both auth and currentUserData
 };
 
 const rootReducer = combineReducers({
@@ -20,8 +23,11 @@ const rootReducer = combineReducers({
   auth: authReducer,
   booking: bookingReducer,
   currentUserData: currentUserReducer,
+  chat: chatReducer, // Add chatReducer
+  notifications: notificationReducer, // Add notificationReducer
+  workspaceFilter: workspaceFilterReducer, // Add workspaceFilterReducer
+  employeeForm: employeeFormReducer,
   [api.reducerPath]: api.reducer,
-  [adminEntityApi.reducerPath]: adminEntityApi.reducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -34,7 +40,7 @@ const store = configureStore({
         // Ignore these action types
         ignoredActions: ['persist/PERSIST'],
       },
-    }).concat(api.middleware, adminEntityApi.middleware),
+    }).concat(api.middleware),
 });
 
 export const persistor = persistStore(store);

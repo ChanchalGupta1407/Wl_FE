@@ -4,15 +4,15 @@ import { FaRegUser } from 'react-icons/fa6';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
-import { useDispatch } from 'react-redux';
+// import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
-import Notification from './Notifications';
+import NotificationMenu from './common/NotificationMenu';
 
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const dispatch = useDispatch();
+  // const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
 
   const handleSettingsClick = () => {
@@ -41,7 +41,7 @@ const DashboardHeader = ({ title }) => {
           className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
         >
-          <Notification />
+          <NotificationMenu />
         </button>
         <div className="relative">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">

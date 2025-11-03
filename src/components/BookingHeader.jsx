@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useLogoutMutation } from '@/store/services/authApi';
-import Notification from './Notifications';
+import NotificationMenu from './common/NotificationMenu';
 
 const BookingHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ const BookingHeader = ({ title }) => {
           className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
         >
-          <Notification />
+          <NotificationMenu />
         </button>
         <div className="relative">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">

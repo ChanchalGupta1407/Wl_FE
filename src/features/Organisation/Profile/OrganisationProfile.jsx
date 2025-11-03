@@ -70,14 +70,22 @@ const OrganisationProfile = () => {
         successMessage: 'Profile image uploaded successfully',
         errorMessage: 'Failed to upload profile image',
       });
-      if (response.url) {
-        setProfileImage(response.url);
-        setFormData({ ...formData, profileImage: response.url });
+      const imageUrl = response?.data?.imageUrl || response?.data?.fileurl;
+      if (imageUrl) {
+        setProfileImage(imageUrl);
+        setFormData((prev) => ({ ...prev, profileImage: imageUrl }));
+        try {
+          const payload = { ...formData, profileImage: imageUrl };
+          await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
+          toast.success('Profile updated successfully');
+        } catch (err) {
+          toast.error('Failed to update profile');
+        }
       }
     }
   };
 
-  const handleChange = (e) => {
+const handleChange = (e) => {
     const { name, value } = e.target;
     if (name.startsWith('address.')) {
       const addressField = name.split('.')[1];
@@ -166,7 +174,7 @@ const OrganisationProfile = () => {
               )}
 
               <button
-                onClick={() => navigate('/change-password')}
+                onClick={() => navigate('/change-profile-password')}
                 className="mt-20 text-teal-600 font-medium hover:underline"
               >
                 Change Password
@@ -233,11 +241,9 @@ const OrganisationProfile = () => {
                     type="email"
                     name="email"
                     value={formData.email}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    readOnly
+                    tabIndex={-1}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 bg-gray-100 text-gray-500 cursor-not-allowed"
                   />
                 </div>
                 <div>

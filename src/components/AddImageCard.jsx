@@ -14,32 +14,41 @@ const Card = styled.div`
   background-color: #f7fafc; /* Tailwind CSS gray-100 equivalent */
 `;
 
-const AddImageCard = ({ handleFileUpload, fileName }) => (
-  <Card>
-    <div className="w-full h-full gap-2 flex flex-col justify-center items-center text-center px-2">
-      {/* Hidden file input */}
-      <input type="file" onChange={handleFileUpload} style={{ display: 'none' }} id="fileInput" />
+const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
+  const onFileChange = async (event) => {
+    const imageUrl = await handleFileUpload(event);
+    if (imageUrl && onImageUploadSuccess) {
+      onImageUploadSuccess(imageUrl);
+    }
+  };
 
-      {/* Label for Add Images */}
-      <label htmlFor="fileInput" className="hover:cursor-pointer">
-        <div className="flex justify-center">
-          <GrGallery className="text-color" size="30px" />
-        </div>
-        <div style={{ color: '#808080' }} className="hover:cursor-pointer">
-          Add Images
-        </div>
-      </label>
+  return (
+    <Card>
+      <div className="w-full h-full gap-2 flex flex-col justify-center items-center text-center px-2">
+        {/* Hidden file input */}
+        <input type="file" onChange={onFileChange} style={{ display: 'none' }} id="fileInput" />
 
-      <p className="text-xs text-gray-500">
-        Upload an image up to <span className="font-semibold">2MB</span>
-      </p>
-      {fileName && (
-        <div style={{ color: '#808080' }} className="text-xs truncate max-w-[120px]">
-          {fileName}
-        </div>
-      )}
-    </div>
-  </Card>
-);
+        {/* Label for Add Images */}
+        <label htmlFor="fileInput" className="hover:cursor-pointer">
+          <div className="flex justify-center">
+            <GrGallery className="text-color" size="30px" />
+          </div>
+          <div style={{ color: '#808080' }} className="hover:cursor-pointer">
+            Add Images
+          </div>
+        </label>
+
+        <p className="text-xs text-gray-500">
+          Upload an image up to <span className="font-semibold">2MB</span>
+        </p>
+        {fileName && (
+          <div style={{ color: '#808080' }} className="text-xs truncate max-w-[120px]">
+            {fileName}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+};
 
 export default AddImageCard;

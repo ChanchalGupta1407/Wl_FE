@@ -24,12 +24,10 @@ const useAuthRedirect = (user) => {
         navigate('/booking/dashboard');
         break;
       case 'organisation':
-      case 'organisation':
         navigate('/organisation/dashboard');
         break;
       case 'employee':
-        // Assuming employees are directed to the same organisation dashboard for now
-        navigate('/organisation/dashboard');
+        navigate('/booking/dashboard');
         break;
       default:
         console.warn(`Unrecognized user role: ${role}`);

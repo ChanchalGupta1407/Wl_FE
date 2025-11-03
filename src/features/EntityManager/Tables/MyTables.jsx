@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react';
-import CreateIcon from '@material-ui/icons/Create';
-import {
-  Box,
-  Button,
-  createTheme,
-  Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  CircularProgress,
-} from '@material-ui/core';
+import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow } from '@material-ui/core';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import AddBoxIcon from '@material-ui/icons/AddBox';
-import DoneIcon from '@material-ui/icons/Done';
-import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import WarningIcon from '@mui/icons-material/Warning';
-import InfoIcon from '@mui/icons-material/Info';
 import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
 import Dialog from '@material-ui/core/Dialog';
@@ -27,10 +10,8 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@emotion/react';
-import { FiPlus, FiSave, FiAlertTriangle } from 'react-icons/fi';
+import { FiPlus, FiSave } from 'react-icons/fi';
 import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
-import { RxCross2 } from 'react-icons/rx';
 import { useSelector } from 'react-redux';
 
 import {
@@ -44,9 +25,7 @@ import { getCurrentUser } from '../../../utils/helperFunctions';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
-const theme = createTheme();
 export function TableDemo() {
-  const theme = useTheme();
   const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
   const entityId = currentUser?.entity_id;
   const {
@@ -88,25 +67,57 @@ export function TableDemo() {
   }, [error]);
 
   useEffect(() => {
-    if (tableList && JSON.stringify(rows) !== JSON.stringify(tableList)) {
-      setRows(tableList);
+    if (!tableList) return;
+
+    const seen = new Set();
+    const unique = [];
+    for (const t of tableList) {
+      const key = t._id ? String(t._id) : `${String(t.table_no)}::${String(t.occupancy)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(t);
+      }
     }
-  }, [tableList, rows]);
+
+    const sameLength = unique.length === rows.length;
+    const sameContent =
+      sameLength &&
+      unique.every((u, i) => {
+        const r = rows[i];
+        if (!r) return false;
+        if (u._id && r._id) return String(u._id) === String(r._id);
+        return u.table_no === r.table_no && String(u.occupancy) === String(r.occupancy);
+      });
+
+    if (!sameContent) {
+      setRows(unique);
+      setNewTables((prevNew) =>
+        prevNew.filter((nt) => !unique.some((u) => String(u.table_no) === String(nt.table_no))),
+      );
+      setEditableRowIndex(null);
+    }
+  }, [tableList]);
 
   const handleAdd = () => {
-    const hasEmptyFields = newTables.some((table) => !table.table_no || !table.occupancy);
-
-    if (hasEmptyFields) {
+    const lastRow = rows.length ? rows[rows.length - 1] : null;
+    if (lastRow && !lastRow._id && (!lastRow.table_no || !lastRow.occupancy)) {
       toastService.warning('Please complete the existing empty table before adding a new one.');
       return;
     }
 
-    const newTable = { table_no: '', occupancy: '' };
-    setRows([...rows, newTable]);
-    setNewTables([...newTables, newTable]);
+    const tmpId = `tmp-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    const newTable = { __tmpId: tmpId, table_no: '', occupancy: '' };
+
+    setRows((prev) => {
+      const newArr = [...prev, newTable];
+      setEditableRowIndex(newArr.length - 1);
+      return newArr;
+    });
+
+    setNewTables((prev) => [...prev, newTable]);
     setEdit(true);
-    setEditableRowIndex(rows.length);
     setShowActions(false);
+    setDisable(false);
   };
 
   const handleEdit = () => {
@@ -172,9 +183,7 @@ export function TableDemo() {
 
     // If no duplicates, proceed to save
     try {
-      console.log('Saving tables:', formattedTables); // Debug log
-      const result = await saveTables(formattedTables).unwrap();
-      console.log('Save tables response:', result); // Debug log
+      await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
 
       toastService.success('Tables saved successfully!');
       setNewTables([]);
@@ -188,52 +197,62 @@ export function TableDemo() {
 
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
+    setRows((prevRows) => {
+      const nextRows = prevRows.map((r, i) =>
+        i === index ? { ...r, [name]: name === 'table_no' ? value.toUpperCase() : value } : r,
+      );
+      return nextRows;
+    });
 
-    // Table number validation
-    if (name === 'table_no' && value.length > 1) {
-      // Allow partial inputs, only validate when 2-3 characters are entered
-      if (value.length > 2) {
+    const row = rows[index];
+    const tmpId = row && row.__tmpId;
+    if (tmpId) {
+      setNewTables((prevNew) =>
+        prevNew.map((t) =>
+          t.__tmpId === tmpId
+            ? { ...t, [name]: name === 'table_no' ? value.toUpperCase() : value }
+            : t,
+        ),
+      );
+    }
+
+    if (name === 'table_no') {
+      const up = value.toUpperCase();
+      if (up.length > 2) {
         const tableNoPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{2,3}$/;
-
-        if (!tableNoPattern.test(value)) {
+        if (!tableNoPattern.test(up)) {
           toastService.warning(
             'Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only.',
           );
           return;
         }
       }
+      if (!showActions) setDisable(false);
+      return;
     }
 
-    if (name === 'occupancy' && value !== '' && value.length > 1) {
-      const seatCount = parseInt(value, 10);
-      if (isNaN(seatCount) || seatCount % 2 !== 0 || value.length > 2 || seatCount === 0) {
+    if (name === 'occupancy') {
+      const trimmed = value;
+      if (trimmed !== '' && trimmed.length > 2) {
         toastService.warning('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
         return;
       }
+      const seatCount = trimmed === '' ? '' : parseInt(trimmed, 10);
+      if (trimmed !== '' && (isNaN(seatCount) || seatCount % 2 !== 0 || seatCount === 0)) {
+        toastService.warning('Seat count must be an even number (2,4,6,8 ...).');
+        return;
+      }
+      if (!showActions) setDisable(false);
+      return;
     }
 
-    if (!showActions) {
-      setDisable(false);
-    }
-
-    const updatedRows = rows.map((row, i) =>
-      i === index ? { ...row, [name]: value.toUpperCase() } : row,
-    );
-    setRows(updatedRows);
-
-    if (index >= rows.length - newTables.length) {
-      const newTableIndex = index - (rows.length - newTables.length);
-      const updatedNewTables = newTables.map((table, i) =>
-        i === newTableIndex ? { ...table, [name]: value.toUpperCase() } : table,
-      );
-      setNewTables(updatedNewTables);
-    }
+    if (!showActions) setDisable(false);
   };
 
   const handleDelete = async (index) => {
     try {
       const rowToDelete = rows[index];
-      if (rowToDelete._id) {
+      if (rowToDelete && rowToDelete._id) {
         await deleteTable(rowToDelete._id).unwrap();
         const updatedRows = rows.filter((_, i) => i !== index);
         setRows(updatedRows);
@@ -242,7 +261,9 @@ export function TableDemo() {
         // For newly added rows that haven't been saved yet
         const updatedRows = rows.filter((_, i) => i !== index);
         setRows(updatedRows);
-        setNewTables(newTables.filter((_, i) => i !== index - (rows.length - newTables.length)));
+        if (rowToDelete && rowToDelete.__tmpId) {
+          setNewTables((prev) => prev.filter((nt) => nt.__tmpId !== rowToDelete.__tmpId));
+        }
       }
       setShowConfirm(false);
     } catch (error) {
@@ -254,10 +275,13 @@ export function TableDemo() {
 
   const handleEditRow = (index) => {
     if (rows[index] && rows[index]._id) {
-      setEditRow(() => !editRow);
+      setEditRow((prev) => !prev);
       setEditableRowIndex(index);
     } else {
       console.error('Invalid row data at index:', index);
+      if (rows[index] && !rows[index]._id) {
+        setEditableRowIndex(index);
+      }
     }
   };
 
@@ -292,8 +316,8 @@ export function TableDemo() {
       toastService.success('Row updated successfully!');
       setEditableRowIndex(null);
       refetch();
-      setEditRow(() => !editRow);
-      setShowActions(!showActions);
+      setEditRow((prev) => !prev);
+      setShowActions(false);
     } catch (error) {
       toastService.error('Failed to update row.');
     }
@@ -329,9 +353,18 @@ export function TableDemo() {
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-              <Button onClick={handleAdd} variant="contained" color="primary">
-                <FiPlus size={18} className="mr-2" /> Add Table
+              <Button
+                onClick={handleAdd}
+                variant="contained"
+                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !text-white"
+                style={{
+                  background: 'linear-gradient(to bottom, #059669, #047857)',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                }}
+              >
+                <FiPlus size={18} className="mr-2" color="#fff" /> Add Table
               </Button>
+
               <div className="flex flex-wrap items-center gap-2">
                 {rows.length > 0 && (
                   <Button
@@ -360,16 +393,28 @@ export function TableDemo() {
               <div className="min-w-full inline-block align-middle">
                 <div className="overflow-hidden border rounded-lg">
                   <Table className="min-w-full divide-y divide-gray-200 ">
-                    <TableHead className="bg-gray-100 text-nowrap">
-                      <TableRow className="background text-white">
-                        <TableCell align="center" className="text-white font-semibold">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell
+                          align="center"
+                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          style={{ color: 'white !important' }}
+                        >
                           Table Number
                         </TableCell>
-                        <TableCell align="center" className="text-white font-semibold">
+                        <TableCell
+                          align="center"
+                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          style={{ color: 'white !important' }}
+                        >
                           Seat Count
                         </TableCell>
                         {showActions && (
-                          <TableCell align="center" className="text-white font-semibold ">
+                          <TableCell
+                            align="center"
+                            className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                            style={{ color: 'white !important' }}
+                          >
                             Actions
                           </TableCell>
                         )}
@@ -377,14 +422,17 @@ export function TableDemo() {
                     </TableHead>
                     <TableBody>
                       {rows.map((row, index) => (
-                        <TableRow key={row._id} className="bg-gray-100 hover:bg-white">
+                        <TableRow
+                          key={row._id || row.__tmpId || `new-${index}`}
+                          className="bg-gray-100 hover:bg-white"
+                        >
                           <TableCell align="center">
                             {editableRowIndex === index ? (
                               <input
                                 value={row.table_no}
                                 name="table_no"
                                 onChange={(e) => handleInputChange(e, index)}
-                                className="w-full border border-gray-300 rounded p-2 text-transform: uppercase"
+                                className="w-full border border-gray-300 rounded p-2"
                                 disabled={editableRowIndex !== index}
                                 required
                               />

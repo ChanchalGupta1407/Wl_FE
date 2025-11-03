@@ -4,19 +4,19 @@ export const masterDataApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // Amenities
     getAmenities: builder.query({
-      query: () => '/masterdata/amenities',
+      query: () => '/masterdata?type=Amenity',
       providesTags: ['Amenity'],
     }),
 
     // Space Types
     getSpaceTypes: builder.query({
-      query: () => '/masterdata/space-types',
+      query: () => '/masterdata?type=SpaceType',
       providesTags: ['SpaceType'],
     }),
 
     // Key Highlights
     getKeyHighlights: builder.query({
-      query: () => '/masterdata/key-highlights',
+      query: () => '/masterdata?type=KeyHighlight',
       providesTags: ['KeyHighlight'],
     }),
 

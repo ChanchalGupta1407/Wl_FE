@@ -28,8 +28,8 @@ const AllBookings = ({ handleSeeBookings }) => {
   // Calculate duration for each booking
   const processedBookings = booking_Data?.data
     ? booking_Data.data.map((booking) => {
-        const [startH, startM] = booking.booking_start_time.split(':').map(Number);
-        const [endH, endM] = booking.booking_end_time.split(':').map(Number);
+        const [startH, startM] = booking.booking_start_time ? booking.booking_start_time.split(':').map(Number) : [0, 0];
+        const [endH, endM] = booking.booking_end_time ? booking.booking_end_time.split(':').map(Number) : [0, 0];
 
         const startMinutes = startH * 60 + startM;
         const endMinutes = endH * 60 + endM;
@@ -84,6 +84,14 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   const handleStatusChange = (selectedOption) => {
     setStatus(selectedOption.value);
+    setCurrentPage(1);
+  };
+
+  // Reset all filters
+  const handleResetFilters = () => {
+    setBookingStartDate('');
+    setBookingEndDate('');
+    setStatus('');
     setCurrentPage(1);
   };
 
@@ -154,11 +162,25 @@ const AllBookings = ({ handleSeeBookings }) => {
             </div>
             <div className="flex flex-col w-full">
               <span className="font-bold text-color">Status</span>
-              <Select
-                options={resevationsDropdownOptions}
-                onChange={handleStatusChange}
-                placeholder="Select status"
-              />
+              <div className="flex items-center gap-2">
+                <Select
+                  options={resevationsDropdownOptions}
+                  onChange={handleStatusChange}
+                  placeholder="Select status"
+                  value={
+                    status
+                      ? resevationsDropdownOptions.find((opt) => opt.value === status)
+                      : null
+                  }
+                />
+                <button
+                  className="ml-2 px-3 py-2 bg-gradient-to-b from-emerald-600 to-emerald-700 rounded text-sm font-medium border border-gray-300 text-white hover:from-emerald-700 hover:to-emerald-800"
+                  onClick={handleResetFilters}
+                  type="button"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           </div>
 

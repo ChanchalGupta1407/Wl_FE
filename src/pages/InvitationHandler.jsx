@@ -17,7 +17,7 @@ const InvitationHandler = () => {
       const handleInvitation = async () => {
         try {
           await respondToInvitation({ token, response: 'accept' }).unwrap();
-          toastService.success('Invitation accepted successfully! Please log in.');
+          // toastService.success('Invitation accepted successfully! Please log in.'); // Removed toast
           navigate('/signin'); // Redirect to login page
         } catch (err) {
           const errorMessage = err.data?.message || 'Failed to accept invitation.';

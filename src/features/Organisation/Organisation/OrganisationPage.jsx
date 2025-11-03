@@ -3,66 +3,21 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import EmployeeTable from '@/features/AdminPortal/Organisations/EmployeeTable';
-import AddEmployeeModal from '@/features/AdminPortal/Organisations/AddEmployeeModal';
 import Loading from '@/components/Loading';
 import toastService from '@/utils/toastService';
-import {
-  useGetMyOrganisationQuery,
-  useGetOrganisationEmployeesQuery,
-  useInviteEmployeeMutation,
-  useUpdateOrganisationEmployeeMutation,
-  useRemoveOrganisationEmployeeMutation,
-} from '@/store/services/organisationApi';
+import { useDispatch } from 'react-redux';
+import { setActiveConversation, setWidgetOpen } from '@/store/slices/chatSlice';
+import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
+import { useCreateConversationMutation } from '@/store/services/api';
+import { useNavigate } from 'react-router-dom';
 
 const OrganisationPage = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const { data: orgData, isLoading: isLoadingOrganisation } = useGetMyOrganisationQuery();
   const organisation = orgData?.body;
   const organisationId = organisation?._id;
-
-  const { data: employeesData, isLoading: isLoadingEmployees } = useGetOrganisationEmployeesQuery(
-    { organisationId },
-    { skip: !organisationId },
-  );
-
-  const [inviteEmployee, { isLoading: isAddingEmployee }] = useInviteEmployeeMutation();
-
-  const handleAddEmployee = async (formData) => {
-    if (!organisationId) return;
-    try {
-      // The inviteEmployee mutation expects email and role directly
-      const result = await inviteEmployee({
-        organisationId,
-        email: formData.email,
-        role: formData.role,
-      }).unwrap();
-      toastService.success('Invitation sent successfully!');
-      setIsModalOpen(false);
-    } catch (error) {
-      toastService.error(error.data?.message || 'Failed to send invitation.');
-    }
-  };
-
-  const handleUpdateEmployee = async (employeeId, role) => {
-    if (!organisationId) return;
-    try {
-      await updateEmployee({ organisationId, employeeId, role }).unwrap();
-      toastService.success('Employee role updated!');
-    } catch (error) {
-      toastService.error(error.data?.message || 'Failed to update employee role.');
-    }
-  };
-
-  const handleRemoveEmployee = async (employeeId) => {
-    if (!organisationId) return;
-    try {
-      await removeEmployee({ organisationId, employeeId }).unwrap();
-      toastService.success('Employee removed successfully!');
-    } catch (error) {
-      toastService.error(error.data?.message || 'Failed to remove employee.');
-    }
-  };
 
   if (isLoadingOrganisation) {
     return <Loading />;
@@ -111,28 +66,17 @@ const OrganisationPage = () => {
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => navigate('/organisation/employee/add')}
           >
             <FontAwesomeIcon icon={fas.faPlus} className="mr-2" />
             Add Employee
           </button>
         </div>
-        {isLoadingEmployees ? (
-          <Loading />
-        ) : (
-          <EmployeeTable
-            employees={employeesData?.employees}
-            onUpdate={handleUpdateEmployee}
-            onDelete={handleRemoveEmployee}
-          />
-        )}
+        {/* Employee list moved to Employee Management Page */}
+        <p className="text-gray-600">
+          Employee list and management features are now available on the Employee Management page.
+        </p>
       </div>
-
-      <AddEmployeeModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleAddEmployee}
-      />
     </div>
   );
 };

@@ -63,7 +63,6 @@ const OtpLogin = () => {
       try {
         backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
       } catch (err) {
-        console.log('Error in backend response:', err);
         let message = 'Login failed. Please try again.';
         if (err?.data?.message === 'Unauthorized') {
           message = 'Session expired or invalid credentials. Please try again.';

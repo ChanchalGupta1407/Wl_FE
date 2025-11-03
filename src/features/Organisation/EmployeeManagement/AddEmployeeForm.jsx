@@ -1,88 +1,322 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { useInviteEmployeeMutation } from '../../../store/services/organisationApi';
-import toastService from '../../../utils/toastService';
+import { useState, useEffect } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
+import { FaUser } from 'react-icons/fa';
+import { CameraAltOutlined } from '@material-ui/icons';
+import { useNavigate } from 'react-router-dom';
+import { useAddEmployeeToOrganisationMutation } from '../../../store/services/organisationApi';
+import { useSelector, useDispatch } from 'react-redux';
+import toastService from '../../../utils/toastService';
+import useDocumentUpload from '@/hooks/useDocumentUpload';
+import {
+  setProfileImage as setProfileImageAction,
+  clearProfileImage,
+} from '@/store/slices/employeeFormSlice';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: '',
+    designation: '',
+    employeeId: '',
+    dob: '',
+    email: '',
+    contact_no: '',
+    address: {
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+      country: 'India',
+    },
+    workLocation: '',
+    monthlyCreditPoints: '',
+    status: 'active',
+    profileImage: '',
+  });
+
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const ProfileImage = useSelector((state) => state.employeeForm.profileImage);
   const organisationId = user?.organisation_id;
 
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState('Employee'); // Default role
+  const [addEmployeeToOrganisation, { isLoading }] = useAddEmployeeToOrganisationMutation();
+  const { uploadFile, isUploading } = useDocumentUpload();
+  useEffect(() => {
+    if (ProfileImage) {
+      setFormData((prev) => ({ ...prev, profileImage: ProfileImage }));
+    }
+  }, [ProfileImage]);
 
-  const [inviteEmployee, { isLoading }] = useInviteEmployeeMutation();
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddressChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      address: {
+        ...prev.address,
+        [name]: value,
+      },
+    }));
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const response = await uploadFile({
+        file,
+        successMessage: 'Profile image uploaded successfully',
+        errorMessage: 'Failed to upload profile image',
+      });
+      const imageUrl = response?.data?.imageUrl || response?.data?.fileurl;
+      if (imageUrl) {
+        dispatch(setProfileImageAction(imageUrl));
+        setFormData((prev) => ({ ...prev, profileImage: imageUrl }));
+      }
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to upload profile image');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!organisationId) {
-      toastService.error('Organisation ID not found. Please log in as an organisation owner.');
+    if (!formData.name.trim()) {
+      toastService.error('Employee name is required.');
       return;
     }
-
-    try {
-      await inviteEmployee({ organisationId, email, role }).unwrap();
-      toastService.success('Invitation sent successfully!');
-      navigate('/organisation/employee'); // Navigate back to employee list
-    } catch (err) {
-      toastService.error(err.data?.message || 'Failed to send invitation.');
+    if (!formData.email.trim()) {
+      toastService.error('Employee email is required.');
+      return;
     }
+    if (!organisationId) {
+      toastService.error('Organisation ID not found.');
+      return;
+    }
+    try {
+      await addEmployeeToOrganisation({ ...formData, organisationId }).unwrap();
+      toastService.success('Employee added successfully!');
+      dispatch(clearProfileImage());
+      navigate('/organisation/employee');
+    } catch (error) {
+      let errorMessage = 'Failed to add employee.';
+      if (
+        error.data?.message &&
+        error.data.message.includes('duplicate key error') &&
+        error.data.message.includes('employeeId')
+      ) {
+        errorMessage = 'Employee ID already exists. Please use a different Employee ID.';
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      }
+      toastService.error(errorMessage);
+    }
+  };
+
+  const handleclick = () => {
+    dispatch(clearProfileImage());
+    navigate('/organisation/employee');
   };
 
   return (
     <>
-      <OrganisationHeader title="Invite Employee" />
-      <div className="p-3 md:p-4 max-w-md mx-auto mt-0">
-        <div className="py-2 px-3 border rounded-lg bg-white">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Employee Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+      <OrganisationHeader title="Employee Details" />
+      <div className="pb-8 min-h-screen">
+        <button
+          onClick={handleclick}
+          className="mt-4 pl-6 text-base font-medium hover:underline text-teal-600"
+        >
+          ← Back
+        </button>
+        <form
+          onSubmit={handleSubmit}
+          className="p-3 md:p-6 border border-gray-300 rounded-lg max-w-5xl mx-auto mt-6 bg-white"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
+              <div className="relative">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                  {ProfileImage ? (
+                    <img
+                      src={ProfileImage}
+                      alt="Profile Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-600" />
+                  )}
+                </div>
+                <label
+                  htmlFor="employee-profile-upload"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
+                >
+                  <CameraAltOutlined />
+                </label>
+                <input
+                  id="employee-profile-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  disabled={isUploading}
+                />
+              </div>
+              <div className="mt-4 text-center">
+                <p className="font-semibold">{formData.name || 'Employee Name'}</p>
+                <p className="text-sm text-gray-500">WorkLeisure Pvt. Ltd.</p>
+                <p className="text-sm text-gray-500">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
+              </div>
             </div>
-            <div>
-              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-                Role
-              </label>
-              <select
-                id="role"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                required
-              >
-                <option value="Employee">Employee</option>
-                {/* Add other roles if applicable, e.g., <option value="Manager">Manager</option> */}
-              </select>
+            <div className="md:col-span-2 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm mb-1 block px-2">Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Designation</label>
+                  <input
+                    type="text"
+                    name="designation"
+                    value={formData.designation}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Employee ID</label>
+                  <input
+                    type="text"
+                    name="employeeId"
+                    value={formData.employeeId}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">DOB</label>
+                  <input
+                    type="date"
+                    name="dob"
+                    value={formData.dob}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Contact Number</label>
+                  <input
+                    type="text"
+                    name="contact_no"
+                    value={formData.contact_no}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="text-sm mb-1 block px-2">Address</label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      name="street"
+                      placeholder="Street"
+                      value={formData.address.street}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 md:col-span-2"
+                    />
+                    <input
+                      type="text"
+                      name="city"
+                      placeholder="City"
+                      value={formData.address.city}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="state"
+                      placeholder="State"
+                      value={formData.address.state}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="pincode"
+                      placeholder="Pincode"
+                      value={formData.address.pincode}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                    <input
+                      type="text"
+                      name="country"
+                      placeholder="Country"
+                      value={formData.address.country}
+                      onChange={handleAddressChange}
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Work Location</label>
+                  <input
+                    type="text"
+                    name="workLocation"
+                    value={formData.workLocation}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm mb-1 block px-2">Monthly Credit Points</label>
+                  <input
+                    type="text"
+                    name="monthlyCreditPoints"
+                    value={formData.monthlyCreditPoints}
+                    onChange={handleChange}
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleclick}
+                  className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700"
+                >
+                  {isLoading ? 'Submitting...' : 'Submit'}
+                </button>
+              </div>
             </div>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => navigate('/organisation/employee')}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
-              >
-                {isLoading ? 'Sending...' : 'Send Invitation'}
-              </button>
-            </div>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </>
   );

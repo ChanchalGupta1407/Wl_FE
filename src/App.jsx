@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -15,6 +15,23 @@ import BookingSubscription from './features/BookingOverview/BookingSubscription.
 import WPHome from './components/common/WPHome.jsx';
 import EntityHome from './components/common/EntityHome.jsx';
 import OrganisationHome from './components/common/OrganisationHome.jsx';
+import ChatWidget from './components/ChatWidget'; // Import ChatWidget
+import { useDispatch, useSelector, shallowEqual } from 'react-redux';
+import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+import {
+  addMessage,
+  setConversations,
+  setMessages,
+  resetChatState,
+} from './store/slices/chatSlice';
+import { addNotification } from './store/slices/notificationSlice'; // Import addNotification
+import toastService from './utils/toastService'; // Corrected import for toastService
+// import NotificationMenu from './components/common/NotificationMenu'; // Import NotificationMenu
+
+const NOTIFICATION_TYPES = {
+  INVITATION: 'INVITATION',
+  // Add other types as needed if they are handled differently
+};
 
 const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
@@ -77,6 +94,7 @@ const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New 
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
+const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
@@ -395,6 +413,7 @@ const router = createBrowserRouter([
       { path: '', element: <Navigate to="/booking/dashboard" /> },
       { path: 'dashboard', element: <BookingDashboard /> },
       { path: '/booking/Mybookings', element: <MyBooking /> },
+      { path: '/booking/profile', element: <ProfessionalProfile /> },
       { path: '/booking/credits', element: <BookingCredits /> },
       { path: '/booking/subscription', element: <BookingSubscription /> },
     ],
@@ -402,11 +421,108 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
+  const dispatch = useDispatch();
+  const { token, user, isAuthenticated } = useSelector((state) => state.auth);
+  const user_id = user?.id; // Get user_id from auth.user
+  const { isWidgetOpen, activeConversationId } = useSelector(
+    (state) => ({
+      isWidgetOpen: state.chat?.isWidgetOpen,
+      activeConversationId: state.chat?.activeConversationId,
+    }),
+    shallowEqual,
+  );
+
+  useEffect(() => {
+    if (token && user_id && isAuthenticated) {
+      const socket = connectSocket(token);
+
+      socket.on('connect', () => {});
+
+      socket.on('receiveMessage', (message) => {
+        const { conversation: messageConversationId } = message;
+        if (message.clientId) {
+          // This is a confirmation for an optimistically sent message
+          dispatch(addMessage(message)); // Update the message in chatSlice
+        } else if (
+          !isWidgetOpen ||
+          (isWidgetOpen && activeConversationId !== messageConversationId)
+        ) {
+          // If chat widget is not open, or message is for a different conversation,
+          // add a notification and show a toast.
+          dispatch(
+            addNotification({
+              type: 'message',
+              message: `New message from ${message.sender.name}: ${message.content}`,
+              conversationId: messageConversationId,
+              senderId: message.sender._id,
+            }),
+          );
+          toastService.info(`New message from ${message.sender.name}`);
+        } else {
+          // If chat widget is open and message is for the active conversation, just add to chat
+          dispatch(addMessage(message));
+        }
+      });
+
+      socket.on('userConversations', (conversations) => {
+        dispatch(setConversations(conversations));
+      });
+
+      socket.on('conversationHistory', (messages) => {
+        dispatch(setMessages(messages));
+      });
+
+      socket.on('connect_error', (err) => {
+        console.error('Socket connection error:', err);
+      });
+
+      socket.on('messageError', (data) => {
+        console.error('Message error from socket:', data);
+        toastService.error(`Message error: ${data.message}`);
+      });
+
+      socket.on('notification', (data) => {
+        const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
+        if (type === NOTIFICATION_TYPES.INVITATION) {
+          dispatch(addNotification({ type, message, ...notificationData }));
+        } else {
+          switch (type) {
+            case 'success':
+              toastService.success(message);
+              break;
+            case 'error':
+              toastService.error(message);
+              break;
+            case 'info':
+              toastService.info(message);
+              break;
+            case 'warning':
+              toastService.warn(message);
+              break;
+            default:
+              toastService.info(message);
+          }
+        }
+      });
+
+      return () => {
+        disconnectSocket();
+        dispatch(resetChatState());
+      };
+    } else {
+      disconnectSocket();
+      dispatch(resetChatState());
+    }
+  }, [token, user_id, dispatch]);
+
   return (
     <>
       <Suspense fallback={<Loading />}>
         <RouterProvider router={router} />
       </Suspense>
+
+      {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
+
       <ToastContainer
         position="top-right"
         autoClose={3000}

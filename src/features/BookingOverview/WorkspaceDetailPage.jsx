@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { MapPin, Star, Clock, Users, Phone, Mail } from 'lucide-react';
+import { MapPin, Clock, Users, Phone, Mail, Star } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -9,7 +9,6 @@ import BookingModal from '../../features/BookingOverview/BookingModal';
 import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
-
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
 
 const WorkspaceDetailPage = () => {
@@ -28,7 +27,28 @@ const WorkspaceDetailPage = () => {
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
 
   const workspace = response?.data;
+
+  //Using backend-provided rating and reviews directly
+  const averageRating = workspace?.mockReview?.rating || 0;
+  const totalReviews = workspace?.mockReview?.totalReviews || 0;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
+  // Calculate total available seats from tables
+  const totalAvailableSeats = workspace?.totalAvailableSeats || 0;
+  const totalSeats = workspace?.totalSeats || 0;
+  const pricePerHour = workspace?.pricePerHour ?? 0;
+
+  //address for display
+  const workspaceAddress = workspace?.address
+    ? [
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : 'Address not available';
 
   useEffect(() => {
     if (isError) {
@@ -79,14 +99,18 @@ const WorkspaceDetailPage = () => {
     );
   }
 
+  //Render Stars with proper rating
   const renderStars = (rating) => {
     const ratingValue = typeof rating === 'number' ? rating : 0;
+    const rounded = Math.round(ratingValue);
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${star <= ratingValue ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+            className={`w-4 h-4 ${
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+            }`}
           />
         ))}
       </div>
@@ -98,18 +122,14 @@ const WorkspaceDetailPage = () => {
     return hours === '24 hours' ? '24/7' : hours;
   };
 
-  // Safely access properties with fallbacks
   const workspaceType = workspace.type || 'Workspace';
   const workspaceName = workspace.name || 'Unnamed Workspace';
-  const workspaceAddress = workspace.address || 'Address not available';
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
   const workspaceSpacetypes = Array.isArray(workspace.spacetypes) ? workspace.spacetypes : [];
   const openingTime = workspace.opening_time || '9:00 AM';
   const closingTime = workspace.closing_time || '6:00 PM';
   const isOpenNow = workspace.isOpenNow || false;
-  const rating = workspace.mockReview?.rating || 0;
-  const totalReviews = workspace.mockReview?.totalReviews || 0;
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
@@ -170,8 +190,8 @@ const WorkspaceDetailPage = () => {
                   <span className="truncate">{workspaceAddress}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  {renderStars(workspace.rating)}
-                  <span className="ml-1">({workspace.reviewCount} reviews)</span>
+                  {renderStars(averageRating)}
+                  <span className="ml-1">({totalReviews} reviews)</span>
                 </div>
               </div>
             </div>
@@ -186,7 +206,7 @@ const WorkspaceDetailPage = () => {
               <div className="flex items-center justify-end gap-2 mt-2 text-sm">
                 <Users className="w-4 h-4 text-gray-500" />
                 <span className="text-gray-600">
-                  {workspace.availableSeats} of {workspace.totalSeats} seats available
+                  {totalAvailableSeats} of {totalSeats} seats available
                 </span>
               </div>
             </div>
@@ -201,12 +221,12 @@ const WorkspaceDetailPage = () => {
               <CardContent className="p-0">
                 <div className="relative">
                   <img
-                    src={workspace.images[selectedImageIndex]}
-                    alt={workspace.name}
+                    src={workspaceImages[selectedImageIndex]}
+                    alt={workspaceName}
                     className="w-full h-96 object-cover rounded-t-lg"
                   />
                   <div className="absolute bottom-4 left-4 flex gap-2">
-                    {workspace.images.map((_, index) => (
+                    {workspaceImages.map((_, index) => (
                       <button
                         key={index}
                         data-testid={`image-thumbnail-${index}`}
@@ -219,11 +239,11 @@ const WorkspaceDetailPage = () => {
                   </div>
                 </div>
                 <div className="flex gap-2 p-4 overflow-x-auto">
-                  {workspace.images.map((image, index) => (
+                  {workspaceImages.map((image, index) => (
                     <img
                       key={index}
                       src={image}
-                      alt={`${workspace.name} ${index + 1}`}
+                      alt={`${workspaceName} ${index + 1}`}
                       onClick={() => setSelectedImageIndex(index)}
                       className={`w-20 h-20 object-cover rounded cursor-pointer ${
                         selectedImageIndex === index
@@ -236,7 +256,9 @@ const WorkspaceDetailPage = () => {
               </CardContent>
             </Card>
 
+            {/* Tabs for Overview, Amenities, Hours, Reviews */}
             <Tabs defaultValue="overview" className="w-full">
+              {/* Tabs triggers */}
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Amenities</TabsTrigger>
@@ -244,6 +266,7 @@ const WorkspaceDetailPage = () => {
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
 
+              {/* Overview Content */}
               <TabsContent value="overview" className="mt-6">
                 <Card className="py-6">
                   <CardHeader>
@@ -253,7 +276,6 @@ const WorkspaceDetailPage = () => {
                     <p className="text-gray-700 mb-4 px-6">
                       {workspace.description || 'No description available for this workspace.'}
                     </p>
-
                     <div className="space-y-3">
                       <h4 className="font-semibold text-gray-900 px-6">Key Highlights</h4>
                       <div className="flex flex-wrap gap-2 px-6">
@@ -276,6 +298,7 @@ const WorkspaceDetailPage = () => {
                 </Card>
               </TabsContent>
 
+              {/* Amenities Content */}
               <TabsContent value="amenities" className="mt-6">
                 <Card className="py-6">
                   <CardHeader>
@@ -317,6 +340,7 @@ const WorkspaceDetailPage = () => {
                 </Card>
               </TabsContent>
 
+              {/* Opening Hours */}
               <TabsContent value="hours" className="mt-6">
                 <Card className="py-6">
                   <CardHeader>
@@ -324,14 +348,18 @@ const WorkspaceDetailPage = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3 px-6">
-                      {Object.entries(workspace.openingHours).map(([day, hours]) => (
+                      {Object.entries(workspace.weeklyAvailability || {}).map(([day, hours]) => (
                         <div
                           key={day}
                           className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0"
                         >
                           <span className="font-medium capitalize">{day}</span>
-                          <span className={hours === 'Closed' ? 'text-red-500' : 'text-gray-700'}>
-                            {formatHours(hours)}
+                          <span
+                            className={hours.status === 'Closed' ? 'text-red-500' : 'text-gray-700'}
+                          >
+                            {hours.status === 'Closed'
+                              ? 'Closed'
+                              : `${hours.open} - ${hours.close}`}
                           </span>
                         </div>
                       ))}
@@ -340,14 +368,15 @@ const WorkspaceDetailPage = () => {
                 </Card>
               </TabsContent>
 
+              {/* Reviews */}
               <TabsContent value="reviews" className="mt-6">
                 <Card className="py-6">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
-                      <span>Reviews ({workspaceReviews.length})</span>
+                      <span>Reviews ({totalReviews})</span>
                       <div className="flex items-center gap-2">
-                        {renderStars(workspace.rating)}
-                        <span className="text-lg font-bold">{workspace.rating}</span>
+                        {renderStars(averageRating)}
+                        <span className="text-lg font-bold">{averageRating}</span>
                       </div>
                     </CardTitle>
                   </CardHeader>
@@ -362,16 +391,24 @@ const WorkspaceDetailPage = () => {
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center text-white font-bold">
-                                  {review.name.charAt(0)}
+                                  {review.userId?.name?.charAt(0) || 'A'}
                                 </div>
                                 <div>
-                                  <div className="font-medium">{review.name}</div>
-                                  <div className="text-sm text-gray-500">{review.date}</div>
+                                  <div className="font-medium">
+                                    {review.userId?.name || 'Anonymous'}
+                                  </div>
+                                  <div className="text-sm text-gray-500">
+                                    {new Date(review.createdAt).toLocaleDateString('en-US', {
+                                      year: 'numeric',
+                                      month: 'short',
+                                      day: 'numeric',
+                                    })}
+                                  </div>
                                 </div>
                               </div>
-                              {renderStars(review.rating)}
+                              {renderStars(review.ratings?.overall || review.ratings)}
                             </div>
-                            <p className="text-gray-700">{review.comment}</p>
+                            <p className="text-gray-700">{review.feedbackText}</p>
                           </div>
                         ))
                       ) : (
@@ -384,8 +421,10 @@ const WorkspaceDetailPage = () => {
             </Tabs>
           </div>
 
-          <div className="space-y-6 ">
+          {/* Sidebar */}
+          <div className="space-y-6">
             <div className="sticky top-4 space-y-6">
+              {/* Booking Card */}
               <Card className="px-6 py-6">
                 <CardHeader>
                   <CardTitle className="text-center">Book This Space</CardTitle>
@@ -402,9 +441,15 @@ const WorkspaceDetailPage = () => {
                   <div className="p-3 bg-teal-light rounded-lg">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-700">Available Seats:</span>
-                      <span className="font-bold text-teal-primary">
-                        {workspace.availableSeats} / {workspace.totalSeats}
-                      </span>
+                      <div className="font-bold">
+                        {totalAvailableSeats > 0 ? (
+                          <span className="text-teal-600">
+                            {totalAvailableSeats} / {totalSeats}
+                          </span>
+                        ) : (
+                          <span className="text-red-500">No seats available</span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -412,9 +457,9 @@ const WorkspaceDetailPage = () => {
                     data-testid="book-workspace-btn"
                     onClick={handleBookClick}
                     className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
-                    disabled={workspace.availableSeats === 0}
+                    disabled={totalAvailableSeats === 0}
                   >
-                    {workspace.availableSeats === 0 ? 'Fully Booked' : 'Book Workspace'}
+                    {totalAvailableSeats === 0 ? 'Fully Booked' : 'Book Workspace'}
                   </Button>
 
                   <div className="text-xs text-gray-500 text-center">
@@ -423,6 +468,7 @@ const WorkspaceDetailPage = () => {
                 </CardContent>
               </Card>
 
+              {/* Location Card */}
               <Card>
                 <CardHeader>
                   <CardTitle>Location</CardTitle>
@@ -437,14 +483,12 @@ const WorkspaceDetailPage = () => {
                   </div>
                   <div className="text-sm text-gray-700">
                     <div className="font-medium mb-1">{workspace.name}</div>
-                    <div>{workspace.address}</div>
+                    <div>{workspaceAddress}</div>
                   </div>
-                  <Button variant="outline" className="w-full mt-3">
-                    Get Directions
-                  </Button>
                 </CardContent>
               </Card>
 
+              {/* Contact Host */}
               <Card>
                 <CardHeader>
                   <CardTitle>Contact Host</CardTitle>

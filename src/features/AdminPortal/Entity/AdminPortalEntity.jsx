@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
   useGetEntityQuery,
@@ -7,19 +7,22 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton } from '@mui/material';
-import { LuEye } from 'react-icons/lu';
+import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
+import { LuEye, LuEllipsisVertical as LuMoreVertical } from 'react-icons/lu';
 import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
+  const { user } = useSelector((state) => state.auth);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState(''); // New debounced state
   const [page, setPage] = useState(1);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [entityToDeleteId, setEntityToDeleteId] = useState(null);
@@ -29,21 +32,46 @@ function AdminPortalEntity() {
   const [approveRejectEntity] = useApproveRejectEntityMutation();
   const [deleteEntity] = useDeleteEntityMutation();
 
+  const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+  const [menuRow, setMenuRow] = useState(null);
+  const isMenuOpen = Boolean(menuAnchorEl);
+
   const itemsPerPage = 10;
 
-  const { data: entityData, isLoading } = useGetEntityQuery({
+  // Debounce effect
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500); // 500ms delay
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
+
+  const { data: entityData, isLoading, refetch } = useGetEntityQuery({
     page,
     limit: itemsPerPage,
     fromDate,
     toDate,
-    entity_name: search,
-    status,
+    entity_name: debouncedSearch, // Use debounced search value
+    audit_status: status,
   });
 
   const entityStatusData = entityData || [];
   const totalCount = entityData?.pagination?.total || 0;
 
   if (isLoading) return <Loading />;
+
+  const openActionsMenu = (row, event) => {
+    setMenuAnchorEl(event?.currentTarget || event?.target || null);
+    setMenuRow(row);
+  };
+
+  const closeActionsMenu = () => {
+    setMenuAnchorEl(null);
+    setMenuRow(null);
+  };
 
   const handleApproveReject = (entityId, currentStatus) => {
     setSelectedEntityForStatusChange(entityId);
@@ -100,6 +128,7 @@ function AdminPortalEntity() {
       });
       setShowDeleteModal(false);
       setEntityToDeleteId(null);
+      refetch(); // Re-fetch entities after successful deletion
     } catch (err) {
       toastService.update(toastId, {
         render: err?.data?.message || 'Failed to delete entity.',
@@ -126,44 +155,37 @@ function AdminPortalEntity() {
         </span>
       ),
     },
-    {
-      label: 'Status',
-      field: 'status',
-      render: (status) => (
-        <span className={`font-bold ${status === 'Approved' ? 'text-green-600' : 'text-red-600'}`}>
-          {status}
-        </span>
-      ),
+    { label: 'Audit Status', field: 'audit_status',
+      render: (audit_status) => {
+        let colorClass = '';
+        switch (audit_status) {
+          case 'Approved':
+            colorClass = 'text-green-600';
+            break;
+          case 'Rejected':
+            colorClass = 'text-red-600';
+            break;
+          case 'Pending':
+            colorClass = 'text-yellow-600';
+            break;
+          default:
+            colorClass = 'text-gray-600';
+        }
+        return <span className={`font-bold ${colorClass}`}>{audit_status}</span>;
+      },
     },
   ];
 
   const actions = [
     {
       icon: (
-        <IconButton color="primary" aria-label="view details">
-          <LuEye />
+        <IconButton color="default" aria-label="more actions">
+          <LuMoreVertical />
         </IconButton>
       ),
-      onClick: (row) => navigate(`/admin/entities/${row._id}`),
-      tooltip: 'View Details',
-    },
-    {
-      icon: (
-        <IconButton color="info" aria-label="change status">
-          <FaEdit />
-        </IconButton>
-      ),
-      onClick: (row) => handleApproveReject(row._id, row.status),
-      tooltip: 'Change Status',
-    },
-    {
-      icon: (
-        <IconButton color="error" aria-label="delete entity">
-          <FaTrash />
-        </IconButton>
-      ),
-      onClick: (row) => handleDeleteEntity(row._id),
-      tooltip: 'Delete',
+
+      onClick: (row, event) => openActionsMenu(row, event),
+      tooltip: 'More',
     },
   ];
 
@@ -200,6 +222,12 @@ function AdminPortalEntity() {
       placeholder: 'Search by Name',
     },
   ];
+  const handleResetFilters = () => {
+    setFromDate(null);
+    setToDate(null);
+    setStatus(null);
+    setSearchValue('');
+  };
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -215,8 +243,53 @@ function AdminPortalEntity() {
           totalCount={totalCount}
           onPageChange={(newPage) => setPage(newPage)}
           actions={actions}
+          onResetFilters={handleResetFilters}
         />
       </div>
+
+      <Menu
+        anchorEl={menuAnchorEl}
+        open={isMenuOpen}
+        onClose={closeActionsMenu}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <LuEye />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <FaEdit />
+          </ListItemIcon>
+          <ListItemText>Change Status</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            if (menuRow?._id) handleDeleteEntity(menuRow._id);
+            closeActionsMenu();
+          }}
+        >
+          <ListItemIcon>
+            <FaTrash />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
@@ -250,7 +323,7 @@ function AdminPortalEntity() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>

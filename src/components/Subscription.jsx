@@ -711,9 +711,7 @@ export default function Subscription({ userType }) {
                     <div className="flex justify-between items-center">
                       <span className="text-lg font-semibold text-gray-900">Total Today</span>
                       {selectedPlan.isCustomPricing ? (
-                        <span className="text-2xl font-bold text-green-600">
-                          Contact Us
-                        </span>
+                        <span className="text-2xl font-bold text-green-600">Contact Us</span>
                       ) : (
                         <span className="text-2xl font-bold text-green-600">
                           ₹{selectedPlan.planPrice}

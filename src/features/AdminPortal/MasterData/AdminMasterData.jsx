@@ -160,21 +160,22 @@ export default function AdminMasterData() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {highlightDataList &&
               highlightDataList.map((highlight) => (
-                                  <AmenityAndSpaceCard
-                                    key={highlight._id}
-                                    id={highlight._id}
-                                    isAmenitiesOrSpace="highlights"
-                                    icon={highlight.icon}
-                                    title={highlight.value}
-                                    description={highlight.description}
-                                    onDelete={() =>
-                                      handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
-                                    }
-                                    onEdit={handleEditMasterData} // Pass handleEditMasterData
-                                    type={'highlight'}
-                                    isActive={highlight.isActive} // Pass isActive prop
-                                    onToggleActive={() => handleToggleActive(highlight._id, highlight.isActive)} // Pass toggle handler
-                                  />              ))}
+                <AmenityAndSpaceCard
+                  key={highlight._id}
+                  id={highlight._id}
+                  isAmenitiesOrSpace="highlights"
+                  icon={highlight.icon}
+                  title={highlight.value}
+                  description={highlight.description}
+                  onDelete={() =>
+                    handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
+                  }
+                  onEdit={handleEditMasterData} // Pass handleEditMasterData
+                  type={'highlight'}
+                  isActive={highlight.isActive} // Pass isActive prop
+                  onToggleActive={() => handleToggleActive(highlight._id, highlight.isActive)} // Pass toggle handler
+                />
+              ))}
           </div>
           <div className="flex justify-center mx-10 md:justify-end">
             <button

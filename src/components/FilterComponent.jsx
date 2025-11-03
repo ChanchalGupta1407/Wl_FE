@@ -1,6 +1,6 @@
 import Select from 'react-select';
 import BasicDatePicker from './DatePicker';
-const FilterComponent = ({ filters, onApply }) => {
+const FilterComponent = ({ filters, onApply, onReset }) => {
   return (
     <div className="w-full px-2 md:px-0 py-2 md:flex justify-between  items-center bg-white rounded-lg shadow-sm border">
       {/* Filter Inputs */}
@@ -69,9 +69,20 @@ const FilterComponent = ({ filters, onApply }) => {
         ))}
       </div>
       {/* Apply Button */}
-      <div className="mx-1 px-2 flex justify-center md:justify-between py-3 lg:py-1">
+      <div className="mx-1 px-2 flex justify-center md:justify-between gap-2 py-3 lg:py-1">
+        {onReset && (
+          <button
+            onClick={onReset}
+            className="text-sm lg:text-base border border-gray-300 bg-gradient-to-b from-emerald-600 to-emerald-700 h-9 w-20 lg:w-24 lg:h-10 lg:font-medium rounded-lg text-white"
+          >
+            Reset
+          </button>
+        )}
         {onApply && (
-          <button className="modern-btn bg-primary text-sm lg:text-base h-9 w-20 lg:w-24 lg:h-10 lg:font-bold mt-0.5 py-1 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out">
+          <button
+            onClick={onApply}
+            className="modern-btn bg-primary text-sm lg:text-base h-9 w-20 lg:w-24 lg:h-10 lg:font-bold mt-0.5 py-1 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+          >
             Apply
           </button>
         )}

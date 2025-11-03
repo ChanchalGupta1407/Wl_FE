@@ -71,28 +71,26 @@ const BookingCredits = () => {
   const progressPercentage = Math.min(100, totalAvailablePoints % 100 || 0);
 
   // Handle points redemption
-  const handleRedeem = async (points) => {
-    if (!userId || points <= 0) return;
+  // const handleRedeem = async (points) => {
+  //   if (!userId || points <= 0) return;
 
-    try {
-      await addCredit({
-        userId,
-        amount: points,
-      }).unwrap();
+  //   try {
+  //     await addCredit({
+  //       userId,
+  //       amount: points,
+  //     }).unwrap();
 
-      toast.success(`Successfully redeemed ${points} points!`);
-      setShowRedeemModal(false);
-      refetch();
-    } catch (err) {
-      console.error('Failed to redeem points:', err);
-      toast.error(err?.data?.message || 'Failed to redeem points. Please try again.');
-    }
-  };
+  //     toast.success(`Successfully redeemed ${points} points!`);
+  //     setShowRedeemModal(false);
+  //     refetch();
+  //   } catch (err) {
+  //     console.error('Failed to redeem points:', err);
+  //     toast.error(err?.data?.message || 'Failed to redeem points. Please try again.');
+  //   }
+  // };
 
   return (
     <>
-      <BookingHeader title="Credits" />
-
       <div className="min-h-screen bg-gray-50 overflow-x-hidden">
         <div className="bg-emerald-100 text-black px-4 py-4 text-base text-center shadow-sm">
           <p className="max-sm:px-2">
@@ -205,7 +203,7 @@ const BookingCredits = () => {
                   </div>
 
                   <button
-                    onClick={() => window.location.href = '/workspace'}
+                    onClick={() => (window.location.href = '/workspace')}
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points

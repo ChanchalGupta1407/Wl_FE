@@ -20,52 +20,34 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
+  Legend,
 } from 'recharts';
-import { useGetDashBoardDataAdminQuery } from '@services/adminApi';
+import {
+  useGetDashBoardDataAdminQuery,
+  useGetVisitorsByDateQuery,
+  useGetEntityGrowthQuery,
+  useGetActiveDeactiveEntitiesQuery,
+  useGetBookingsByTimeQuery,
+} from '@services/adminApi';
 import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
 
-const dummyLineData = [
-  { date: '01/01', visitors: 120 },
-  { date: '02/01', visitors: 200 },
-  { date: '03/01', visitors: 300 },
-  { date: '04/01', visitors: 150 },
-  { date: '05/01', visitors: 400 },
-];
-
-const dummyBarData = [
-  { name: 'Jan', entities: 10 },
-  { name: 'Feb', entities: 15 },
-  { name: 'Mar', entities: 20 },
-  { name: 'Apr', entities: 30 },
-  { name: 'May', entities: 25 },
-];
-
-const dummyPieData = [
-  { name: 'Active', value: 75 },
-  { name: 'Deactive', value: 25 },
-];
-
-const fetchBookingsByTime = () => {
-  return [
-    { time: '09:00 AM', bookings: 30 },
-    { time: '10:00 AM', bookings: 50 },
-    { time: '11:00 AM', bookings: 75 },
-    { time: '12:00 PM', bookings: 120 },
-    { time: '01:00 PM', bookings: 100 },
-    { time: '02:00 PM', bookings: 80 },
-    { time: '03:00 PM', bookings: 60 },
-    { time: '04:00 PM', bookings: 40 },
-    { time: '05:00 PM', bookings: 90 },
-  ];
-};
-
-const COLORS = ['#00C49F', '#FF8042'];
+const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 
 function AdminPortalDashboard() {
-  const { data: dashboard, isLoading } = useGetDashBoardDataAdminQuery();
-  const dashboardData = dashboard && dashboard.body ? dashboard.body : {};
-  const [bookingData, setBookingData] = useState([]);
+  const { data: dashboard, isLoading: isLoadingDashboard } = useGetDashBoardDataAdminQuery();
+  const { data: visitorsData, isLoading: isLoadingVisitors } = useGetVisitorsByDateQuery();
+  const { data: entityGrowthData, isLoading: isLoadingEntityGrowth } = useGetEntityGrowthQuery();
+  const { data: activeDeactiveData, isLoading: isLoadingActiveDeactive } =
+    useGetActiveDeactiveEntitiesQuery();
+  const { data: bookingsTimeData, isLoading: isLoadingBookingsTime } = useGetBookingsByTimeQuery();
+
+  const dashboardData = dashboard?.body || {};
+  const visitorsByDate = visitorsData?.data || [];
+  const entityGrowth = entityGrowthData?.data || [];
+  const activeDeactiveEntities = activeDeactiveData?.data || [];
+  const bookingsByTime = bookingsTimeData?.data || [];
+
   const {
     active_entity,
     deactive_entity,
@@ -75,12 +57,14 @@ function AdminPortalDashboard() {
     total_visitors_today,
   } = dashboardData;
 
-  useEffect(() => {
-    // Simulating an API call to fetch bookings by time
-    const data = fetchBookingsByTime();
-    setBookingData(data);
-  }, []);
-  if (isLoading) return <Loading />;
+  if (
+    isLoadingDashboard ||
+    isLoadingVisitors ||
+    isLoadingEntityGrowth ||
+    isLoadingActiveDeactive ||
+    isLoadingBookingsTime
+  )
+    return <Loading />;
 
   const stats = [
     {
@@ -142,7 +126,6 @@ function AdminPortalDashboard() {
         </div>
 
         {/* Graphs Container */}
-        {/* Graphs Container */}
         <div className="mt-10">
           <h2 className="md:text-xl text-center md:text-left font-semibold text-gray-800 mb-4">
             Statistics Overview
@@ -153,8 +136,8 @@ function AdminPortalDashboard() {
             <div className="bg-white shadow-md rounded-lg p-4">
               <h3 className="md:text-lg font-medium text-gray-800 mb-4">Visitors by Date</h3>
               <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={dummyLineData}>
-                  <XAxis dataKey="date" />
+                <LineChart data={visitorsByDate}>
+                  <XAxis dataKey="_id" />
                   <YAxis />
                   <Tooltip />
                   <Line type="monotone" dataKey="visitors" stroke="#8884d8" strokeWidth={2} />
@@ -166,8 +149,8 @@ function AdminPortalDashboard() {
             <div className="bg-white shadow-md rounded-lg p-4">
               <h3 className="md:text-lg font-medium text-gray-800 mb-4">Entity Growth</h3>
               <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={dummyBarData}>
-                  <XAxis dataKey="name" />
+                <BarChart data={entityGrowth}>
+                  <XAxis dataKey="date" />
                   <YAxis />
                   <Tooltip />
                   <Bar dataKey="entities" fill="#82ca9d" />
@@ -182,21 +165,28 @@ function AdminPortalDashboard() {
               </h3>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
-                  <Pie data={dummyPieData} dataKey="value" outerRadius={80}>
-                    {dummyPieData.map((entry, index) => (
+                  <Pie
+                    data={activeDeactiveEntities}
+                    dataKey="value"
+                    nameKey="name"
+                    outerRadius={80}
+                    label
+                  >
+                    {activeDeactiveEntities.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip />
+                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
             </div>
 
-            {/* Placeholder for another chart */}
+            {/* Line Chart - Bookings by Time */}
             <div className="bg-white shadow-md rounded-lg p-4">
               <h3 className="md:text-lg font-medium text-gray-800 mb-4">Bookings by Time</h3>
               <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={bookingData}>
+                <LineChart data={bookingsByTime}>
                   <XAxis dataKey="time" />
                   <YAxis />
                   <Tooltip />

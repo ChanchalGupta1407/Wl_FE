@@ -20,7 +20,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     createBooking: builder.mutation({
       query: (bookingData) => ({
-        url: '/',
+        url: '/bookings',
         method: 'POST',
         body: bookingData,
       }),
@@ -56,10 +56,27 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Transactions', 'Bookings', 'UserBookings'],
     }),
+    getUserBookingsByType: builder.query({
+      query: ({ userId, type }) => ({
+        url: `/users/${userId}/type`,
+        method: 'GET',
+        params: { type: type.toLowerCase() },
+        includes: 'credentials',
+      }),
+      providesTags: ['UserBookings'],
+      transformResponse: (response) => {
+        if (response?.success) {
+          return response.data || [];
+        }
+        return [];
+      },
+    }),
+
     getUserBookings: builder.query({
-      query: (userId) => ({
+      query: ({ userId, status }) => ({
         url: `/users/${userId}/all`,
         method: 'GET',
+        params: { status }, // Pass status as a query parameter
         includes: 'credentials',
       }),
       providesTags: ['UserBookings'],
@@ -134,4 +151,5 @@ export const {
   useGetUserCreditPointsQuery,
   useRedeemPointsMutation,
   useGetProfessionalDashboardQuery,
+  useGetUserBookingsByTypeQuery,
 } = bookingApi;

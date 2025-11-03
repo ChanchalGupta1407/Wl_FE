@@ -1,18 +1,8 @@
-import React, { useMemo } from "react";
-import { useSelector } from "react-redux";
-import {
-  FaClipboardList,
-  FaTimesCircle,
-  FaCoins,
-  FaMoneyBillWave,
-} from "react-icons/fa";
-import StatCardAdmin from "../../components/StatCardAdmin";
-import BookingHeader from "../../components/BookingHeader";
-import {
-  useGetUserBookingsQuery,
-  useGetUserCreditPointsQuery,
-  useGetProfessionalDashboardQuery,
-} from "../../store/services/bookingApi";
+import React, { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
+import StatCardAdmin from '../../components/StatCardAdmin';
+import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
@@ -38,62 +28,62 @@ const BookingDashboardForUser = () => {
       {
         icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : totalBookings,
-        label: "Total Bookings",
-        accentColor: "bg-[#4361ee]",
+            ? 'Error'
+            : totalBookings,
+        label: 'Total Bookings',
+        accentColor: 'bg-[#4361ee]',
       },
       {
         icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : upcomingBookings,
-        label: "Upcoming Bookings",
-        accentColor: "bg-[#4361ee]",
+            ? 'Error'
+            : upcomingBookings,
+        label: 'Upcoming Bookings',
+        accentColor: 'bg-[#4361ee]',
       },
       {
         icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : completedBookings,
-        label: "Completed Bookings",
-        accentColor: "bg-[#4361ee]",
+            ? 'Error'
+            : completedBookings,
+        label: 'Completed Bookings',
+        accentColor: 'bg-[#4361ee]',
       },
       {
         icon: <FaTimesCircle className="h-5 w-5 text-[#ef4444]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : cancelledBookings,
-        label: "Cancelled Bookings",
-        accentColor: "bg-[#ef4444]",
+            ? 'Error'
+            : cancelledBookings,
+        label: 'Cancelled Bookings',
+        accentColor: 'bg-[#ef4444]',
       },
       {
         icon: <FaCoins className="h-5 w-5 text-[#f59e0b]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : totalCreditPoints,
-        label: "My Credit Points",
-        accentColor: "bg-[#f59e0b]",
+            ? 'Error'
+            : totalCreditPoints,
+        label: 'My Credit Points',
+        accentColor: 'bg-[#f59e0b]',
       },
       {
         icon: <FaMoneyBillWave className="h-5 w-5 text-[#10b981]" />,
         value: isProfessionalDashboardLoading
-          ? "Loading..."
+          ? 'Loading...'
           : isProfessionalDashboardError
-          ? "Error"
-          : `₹${totalSpent}`,
-        label: "Total Spent",
-        accentColor: "bg-[#10b981]",
+            ? 'Error'
+            : `₹${totalSpent}`,
+        label: 'Total Spent',
+        accentColor: 'bg-[#10b981]',
       },
     ],
     [
@@ -105,13 +95,11 @@ const BookingDashboardForUser = () => {
       totalSpent,
       isProfessionalDashboardLoading,
       isProfessionalDashboardError,
-    ]
+    ],
   );
 
   return (
     <>
-      <BookingHeader title="Dashboard" />
-
       <div className="p-6 bg-gray-50 min-h-screen">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => (
@@ -121,7 +109,7 @@ const BookingDashboardForUser = () => {
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}
-              animation={index % 2 === 0 ? "fade" : "pulse"}
+              animation={index % 2 === 0 ? 'fade' : 'pulse'}
               className="transform transition-all duration-300 hover:-translate-y-1"
             />
           ))}

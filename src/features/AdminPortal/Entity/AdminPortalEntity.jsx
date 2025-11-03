@@ -11,11 +11,13 @@ import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/mat
 import { LuEye, LuEllipsisVertical as LuMoreVertical } from 'react-icons/lu';
 import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
+  const { user } = useSelector((state) => state.auth);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
@@ -47,13 +49,13 @@ function AdminPortalEntity() {
     };
   }, [search]);
 
-  const { data: entityData, isLoading } = useGetEntityQuery({
+  const { data: entityData, isLoading, refetch } = useGetEntityQuery({
     page,
     limit: itemsPerPage,
     fromDate,
     toDate,
     entity_name: debouncedSearch, // Use debounced search value
-    status,
+    audit_status: status,
   });
 
   const entityStatusData = entityData || [];
@@ -126,6 +128,7 @@ function AdminPortalEntity() {
       });
       setShowDeleteModal(false);
       setEntityToDeleteId(null);
+      refetch(); // Re-fetch entities after successful deletion
     } catch (err) {
       toastService.update(toastId, {
         render: err?.data?.message || 'Failed to delete entity.',
@@ -152,14 +155,24 @@ function AdminPortalEntity() {
         </span>
       ),
     },
-    {
-      label: 'Status',
-      field: 'status',
-      render: (status) => (
-        <span className={`font-bold ${status === 'Approved' ? 'text-green-600' : 'text-red-600'}`}>
-          {status}
-        </span>
-      ),
+    { label: 'Audit Status', field: 'audit_status',
+      render: (audit_status) => {
+        let colorClass = '';
+        switch (audit_status) {
+          case 'Approved':
+            colorClass = 'text-green-600';
+            break;
+          case 'Rejected':
+            colorClass = 'text-red-600';
+            break;
+          case 'Pending':
+            colorClass = 'text-yellow-600';
+            break;
+          default:
+            colorClass = 'text-gray-600';
+        }
+        return <span className={`font-bold ${colorClass}`}>{audit_status}</span>;
+      },
     },
   ];
 
@@ -209,6 +222,12 @@ function AdminPortalEntity() {
       placeholder: 'Search by Name',
     },
   ];
+  const handleResetFilters = () => {
+    setFromDate(null);
+    setToDate(null);
+    setStatus(null);
+    setSearchValue('');
+  };
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -224,6 +243,7 @@ function AdminPortalEntity() {
           totalCount={totalCount}
           onPageChange={(newPage) => setPage(newPage)}
           actions={actions}
+          onResetFilters={handleResetFilters}
         />
       </div>
 
@@ -248,7 +268,7 @@ function AdminPortalEntity() {
 
         <MenuItem
           onClick={() => {
-            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.status);
+            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
             closeActionsMenu();
           }}
         >

@@ -4,6 +4,8 @@ import { baseUrl } from './Constant';
 const SOCKET_URL = baseUrl.replace('/api', ''); // Use baseUrl from Constant.js and remove /api suffix
 
 let socket;
+let lastErrorLogTime = 0;
+const ERROR_LOG_INTERVAL = 5000; // 5 seconds
 
 export const connectSocket = (token) => {
   console.info('Attempting to connect socket...');
@@ -21,6 +23,7 @@ export const connectSocket = (token) => {
 
   socket.on('connect', () => {
     console.log('Socket connected!');
+    lastErrorLogTime = 0; // Reset on successful connection
   });
 
   socket.on('disconnect', () => {
@@ -28,7 +31,11 @@ export const connectSocket = (token) => {
   });
 
   socket.on('connect_error', (err) => {
-    console.error('Socket connection error:', err.message);
+    const now = Date.now();
+    if (now - lastErrorLogTime > ERROR_LOG_INTERVAL) {
+      console.error('Socket connection error:', err.message);
+      lastErrorLogTime = now;
+    }
   });
 
   socket.on('messageError', (data) => {

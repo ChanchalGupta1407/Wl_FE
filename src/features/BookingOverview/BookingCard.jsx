@@ -5,14 +5,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMapPin, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
 
 const BookingCard = React.memo(
-  ({ b, getBookingType, setSelectedBooking, setCancelBooking, setFeedbackBooking }) => {
+  ({ b, getBookingType, setSelectedBooking, setCancelBooking, setFeedbackBooking, handleDownloadReceipt, handleCompletePayment, handleExtendBooking, handleRebook }) => {
     const bookingType = getBookingType(b);
     const typeClasses = {
-      upcoming: 'bg-green-100 text-green-600',
-      active: 'bg-blue-100 text-blue-600',
-      past: 'bg-red-100 text-red-600',
-      cancelled: 'bg-gray-200 text-gray-600 line-through',
-      completed: 'bg-purple-100 text-purple-600', // Added completed status
+      pending: 'bg-yellow-100 text-yellow-600',
+      accepted: 'bg-blue-100 text-blue-600',
+      confirmed: 'bg-green-100 text-green-600',
+      active: 'bg-indigo-100 text-indigo-600',
+      upcoming: 'bg-purple-100 text-purple-600',
+      completed: 'bg-gray-200 text-gray-600',
+      cancelled: 'bg-red-100 text-red-600 line-through',
     };
 
     return (
@@ -50,18 +52,66 @@ const BookingCard = React.memo(
             </p>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => setSelectedBooking(b)}>
-                View Receipt
+                View Details
               </Button>
 
-              {bookingType === 'active' ? (
+              {bookingType === 'pending' && (
+                <>
+                  <Button size="sm" variant="default" onClick={() => handleCompletePayment(b)}>
+                    Complete Payment
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
+                    Cancel
+                  </Button>
+                </>
+              )}
+
+              {(bookingType === 'accepted' || bookingType === 'upcoming') && (
                 <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
                   Cancel
                 </Button>
-              ) : bookingType === 'completed' ? ( // Show feedback button for completed bookings
-                <Button size="sm" variant="outline" onClick={() => setFeedbackBooking(b)}>
-                  Feedback
-                </Button>
-              ) : null}
+              )}
+
+              {bookingType === 'confirmed' && (
+                <>
+                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
+                    Download Receipt
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
+                    Cancel
+                  </Button>
+                </>
+              )}
+
+              {bookingType === 'active' && (
+                <>
+                  <Button size="sm" variant="default" onClick={() => handleExtendBooking(b)}>
+                    Extend Booking
+                  </Button>
+                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
+                    Download Receipt
+                  </Button>
+                </>
+              )}
+
+              {bookingType === 'completed' && (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => setFeedbackBooking(b)}>
+                    Feedback
+                  </Button>
+                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
+                    Download Receipt
+                  </Button>
+                </>
+              )}
+
+              {bookingType === 'cancelled' && (
+                <>
+                  <Button size="sm" variant="default" onClick={() => handleRebook(b)}>
+                    Rebook
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </CardContent>

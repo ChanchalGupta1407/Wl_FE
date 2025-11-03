@@ -33,10 +33,8 @@ const WorkspaceListingPage = () => {
 
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
-  console.log('Raw amenitiesData:', amenitiesData);
 
   const allAmenities = amenitiesData?.masterData?.map(amenity => amenity.value) || [];
-  console.log('allAmenities passed to WorkspaceFilter:', allAmenities);
 
   // Debounced fetch
   const debouncedFetch = useCallback(

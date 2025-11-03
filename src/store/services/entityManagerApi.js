@@ -387,6 +387,14 @@ export const entityManagerApi = api.injectEndpoints({
       },
       invalidatesTags: ['UploadDoc'], // Generic tag for any document upload
     }),
+    updateBookingStatus: builder.mutation({
+      query: ({ bookingId, status }) => ({
+        url: `/admin/bookings/${bookingId}`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['Booking'], // Invalidate relevant caches
+    }),
   }),
 });
 
@@ -427,4 +435,5 @@ export const {
   useAddRemoveAmenityMutation,
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
+  useUpdateBookingStatusMutation,
 } = entityManagerApi;

@@ -76,7 +76,7 @@ function RefSubscription() {
 
   return (
     <div>
-      <DashboardHeader title="My Subscription" showButton={showButton} />
+
       <div className="p-6">
         <div className="flex justify-end mb-8">
           <button

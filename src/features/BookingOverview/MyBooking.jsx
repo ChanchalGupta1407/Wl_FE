@@ -7,6 +7,7 @@ import {
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
   useRedeemPointsMutation,
+  useGetUserBookingsByTypeQuery,
 } from '../../store/services/bookingApi';
 import BookingHeader from '../../components/BookingHeader';
 import BookingCard from './BookingCard'; // Import BookingCard
@@ -37,17 +38,25 @@ const MyBooking = () => {
   const navigate = useNavigate();
   const userId = useSelector((store) => store.auth.user?.id);
 
+  const isUpcomingOrPrevious = tab === 'upcoming' || tab === 'previous';
+
   const {
     data: bookings = [],
     error,
     isLoading,
-  } = useGetUserBookingsQuery(
-    { userId, status: tab.toUpperCase() },
-    {
-      // Pass userId and status
-      skip: !userId,
-    },
-  );
+  } = isUpcomingOrPrevious
+    ? useGetUserBookingsByTypeQuery(
+        { userId, type: tab },
+        {
+          skip: !userId,
+        },
+      )
+    : useGetUserBookingsQuery(
+        { userId, status: tab.toUpperCase() },
+        {
+          skip: !userId,
+        },
+      );
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
@@ -72,7 +81,7 @@ const MyBooking = () => {
     if (booking_status === 'CONFIRMED') return 'confirmed';
 
     // If the booking is 'ACCEPTED' and not yet active or completed by date
-    if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'accepted';
+    if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'upcoming';
 
     if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
     if (now > bookingEndDate) return 'completed';
@@ -179,7 +188,6 @@ const MyBooking = () => {
 
   return (
     <>
-      <BookingHeader title="Bookings" />
       <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
         <div className="p-4 flex justify-end items-center gap-3">

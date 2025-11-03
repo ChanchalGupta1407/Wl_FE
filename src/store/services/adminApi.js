@@ -5,6 +5,33 @@ export const adminApi = api.injectEndpoints({
     getDashBoardDataAdmin: builder.query({
       query: () => '/dashboard/admin',
     }),
+    getVisitorsByDate: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/dashboard/visitors-by-date?${params.toString()}`;
+      },
+    }),
+    getEntityGrowth: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/dashboard/entity-growth?${params.toString()}`;
+      },
+    }),
+    getActiveDeactiveEntities: builder.query({
+      query: () => '/admin/dashboard/active-deactive-entities',
+    }),
+    getBookingsByTime: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/dashboard/bookings-by-time?${params.toString()}`;
+      },
+    }),
     getEntity: builder.query({
       query: ({
         page = 1,
@@ -110,10 +137,10 @@ export const adminApi = api.injectEndpoints({
       providesTags: ['Users'],
     }),
     blockUser: builder.mutation({
-      query: ({ userId, status }) => ({
+      query: ({ userId, isBlocked }) => ({
         url: `/admin/users/${userId}/block`,
         method: 'PUT',
-        body: { status },
+        body: { isBlocked },
       }),
       invalidatesTags: ['Users'],
     }),
@@ -365,6 +392,10 @@ export const adminApi = api.injectEndpoints({
 export const {
   useGetPendingAuditsQuery,
   useGetDashBoardDataAdminQuery,
+  useGetVisitorsByDateQuery,
+  useGetEntityGrowthQuery,
+  useGetActiveDeactiveEntitiesQuery,
+  useGetBookingsByTimeQuery,
   useGetEntityQuery,
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,

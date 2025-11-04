@@ -56,7 +56,12 @@ const ProfessionalProfile = () => {
   };
 
   const handleSave = async () => {
-    let profilePictureUrl = profilePicture; // Start with the current profilePicture (which could be an existing URL or a new Base64 for display)
+    let profilePictureUrl = profilePicture;
+
+    // If the profilePicture is still the placeholder, set it to null before sending to backend
+    if (profilePictureUrl === 'https://via.placeholder.com/150') {
+      profilePictureUrl = null;
+    }
 
     if (selectedFile) {
       const formData = new FormData();
@@ -83,7 +88,7 @@ const ProfessionalProfile = () => {
       name,
       email,
       contact_no: contactNo,
-      profile_picture: profilePictureUrl,
+      profile_img: profilePictureUrl,
       bio,
       address: address, // Send structured address object
       workLocation: workAddress, // Send structured workAddress object
@@ -106,7 +111,7 @@ const ProfessionalProfile = () => {
       setName(user?.name || '');
       setEmail(user?.email || '');
       setContactNo(user?.contact_no || '');
-      setProfilePicture(user?.profile_picture || 'https://via.placeholder.com/150');
+      setProfilePicture(user?.profile_img || 'https://via.placeholder.com/150'); // Corrected field name
       setBio(user?.bio || '');
       setSelectedFile(null); // Reset selected file on data fetch
       setAddress(

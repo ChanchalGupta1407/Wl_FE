@@ -11,6 +11,7 @@ import {
 } from '@services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
+import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
@@ -142,13 +143,7 @@ const SpaceTypeManagement = () => {
     !fetchedResData?.data ||
     !masterData?.masterData
   ) {
-    return (
-      <div className="h-screen w-full flex justify-center items-center">
-        <div>
-          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
-        </div>
-      </div>
-    );
+    return <Loading/>
   }
 
   return (

@@ -36,6 +36,9 @@ const Register = () => {
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showTermsError, setShowTermsError] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
@@ -101,22 +104,118 @@ const Register = () => {
     }
   }, [roleFromRedux, invitedRole]);
 
-  const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prev => ({
+        ...prev,
+        [name]: null
+      }));
+    }
+  };
   const handleAddressChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
       address: {
         ...formData.address,
-        [e.target.name]: e.target.value,
+        [name]: value,
       },
     });
+    // Clear error when user starts typing in address fields
+    if (formErrors[`address.${name}`]) {
+      setFormErrors(prev => ({
+        ...prev,
+        [`address.${name}`]: null
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    // Basic required fields validation
+    if (!formData.name?.trim()) errors.name = 'Name is required';
+
+    if (!formData.email?.trim()) {
+      errors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.password) {
+      errors.password = 'Password is required';
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters long';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[0-9]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one number';
+    } else if (!/[!@#$%^&*]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one special character';
+    }
+
+    if (!formData.contact_no?.trim()) {
+      errors.contact_no = 'Contact number is required';
+    } else if (!/^[0-9]{10}$/.test(formData.contact_no)) {
+      errors.contact_no = 'Please enter a valid 10-digit contact number';
+    }
+
+    if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
+      errors.entity_name = 'Entity name is required';
+    }
+
+    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName?.trim()) {
+      errors.companyName = 'Company/Organization name is required';
+    }
+
+    // Address validation for specific roles
+    if (['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(formData.role)) {
+      if (!formData.address?.street?.trim()) errors['address.street'] = 'Street address is required';
+      if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
+      if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
+      if (!formData.address?.pincode?.trim()) {
+        errors['address.pincode'] = 'Pincode is required';
+      } else if (!/^[0-9]{6}$/.test(formData.address.pincode)) {
+        errors['address.pincode'] = 'Pincode must be 6 digits';
+      }
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const scrollToFirstError = () => {
+    const firstErrorField = Object.keys(formErrors)[0];
+    if (firstErrorField) {
+      const element = document.querySelector(`[name="${firstErrorField}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
 
-    if (formData.emailError || formData.contactError) {
-      toastService.error('Please fix the errors before submitting.');
+    // Clear previous errors
+    setFormErrors({});
+
+    // Validate form
+    if (!validateForm()) {
+      // Wait for state to update before scrolling
+      setTimeout(scrollToFirstError, 100);
+      return;
+    }
+
+    const termsAcceptedFromDom = e.currentTarget?.querySelector('#agree_terms')?.checked;
+    const termsAccepted = agreedToTerms || termsAcceptedFromDom;
+
+    if (!termsAccepted) {
+      setShowTermsError(true);
+      toastService.error('You must agree to the Terms and Conditions to continue.');
       return;
     }
 
@@ -134,6 +233,12 @@ const Register = () => {
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
     };
+
+    // terms acceptance flags for backend
+    if (termsAccepted) {
+      formReqBody.termsAccepted = true;
+      formReqBody.termsAcceptedAt = new Date().toISOString();
+    }
 
     // include location only when real coords exist AND not an organisation signup
     if (hasRealLocation && formReqBody.role !== 'organisation') {
@@ -266,20 +371,30 @@ const Register = () => {
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
-      setFormData((prevData) => ({
-        ...prevData,
-        emailError: 'Please enter a valid email address',
+      setFormErrors(prev => ({
+        ...prev,
+        email: 'Please enter a valid email address'
       }));
     } else {
-      setFormData((prevData) => ({
-        ...prevData,
-        emailError: '',
+      setFormErrors(prev => ({
+        ...prev,
+        email: null
       }));
     }
   };
   const handlePasswordChange = (e) => {
     const { value } = e.target;
     setFormData({ ...formData, password: value });
+
+    // Clear password error when user starts typing
+    if (formErrors.password) {
+      setFormErrors(prev => ({
+        ...prev,
+        password: null
+      }));
+    }
+
+    // Update password error state for real-time feedback
     if (value.length < 8) {
       setPasswordError('Password must be at least 8 characters long.');
     } else if (!/[A-Z]/.test(value)) {
@@ -383,7 +498,7 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4" autoComplete="off">
+        <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" noValidate>
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
@@ -498,11 +613,10 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                  passwordError
-                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  } pr-10`}
                 required
                 autoComplete="new-password"
               />
@@ -600,10 +714,34 @@ const Register = () => {
             </div>
           </div>
 
+          <div className="flex items-start gap-2">
+            <input
+              id="agree_terms"
+              type="checkbox"
+              className="mt-1"
+              checked={agreedToTerms}
+              onChange={(e) => {
+                setAgreedToTerms(e.target.checked);
+                if (e.target.checked) setShowTermsError(false);
+              }}
+            />
+            <label htmlFor="agree_terms" className="text-sm text-gray-700">
+              I agree to terms and conditions{' '}
+              <a
+                href="/WorkLeisure – Terms & Conditions for Partner Entities.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-teal-600 hover:underline"
+              >
+                Click here to view details
+              </a>
+            </label>
+          </div>
+
           <button
             type="submit"
             className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
-            disabled={!isFormValid || isLoading}
+            disabled={isLoading}
           >
             {isLoading ? 'Registering...' : 'Register'}
           </button>

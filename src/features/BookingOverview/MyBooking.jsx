@@ -27,7 +27,7 @@ const MyBooking = () => {
   const [cancelBooking, setCancelBooking] = useState(null);
   const [feedbackBooking, setFeedbackBooking] = useState(null);
 
-  const [redeemModalBooking, setRedeemModalBooking] = useState(0);
+  const [redeemModalBooking, setRedeemModalBooking] = useState(null);
   const [availablePoints, setAvailablePoints] = useState(0);
   const [redeeming, setRedeeming] = useState(false);
   const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
@@ -285,8 +285,8 @@ const MyBooking = () => {
         {/* Redeem Points Modal */}
         {redeemModalBooking && (
           <Modal title="Redeem Points" onClose={() => setRedeemModalBooking(null)}>
-            <p>You have {availablePoints} points available.</p>
-            <p>Total Amount: ₹{bookingTotalAmount}</p>
+            <p>You have {availablePoints || ''} points available.</p>
+            <p>Total Amount: ₹{bookingTotalAmount || ''}</p>
             <Button onClick={handleRedeem} disabled={redeeming}>
               {redeeming ? 'Redeeming...' : 'Redeem Points'}
             </Button>
@@ -302,6 +302,7 @@ const MyBooking = () => {
           />
         )}
       </div>
+
     </>
   );
 };

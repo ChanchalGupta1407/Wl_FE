@@ -12,6 +12,7 @@ import {
   useAddRemoveAmenityMutation,
   useUploadDocumentMutation,
 } from '@services/entityManagerApi';
+import Loading from '../../../../src/components/Loading';
 import toastService from '../../../utils/toastService';
 
 const AmenitiesManagement = () => {
@@ -160,14 +161,7 @@ const AmenitiesManagement = () => {
     masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
 
   if (isPageLoading || !fetchedResData?.data || !masterData?.masterData) {
-    return (
-      <div className="h-screen w-full flex justify-center items-center">
-        <img
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loading_eiuxlx.gif"
-          alt="loading"
-        />
-      </div>
-    );
+    return <Loading/>
   }
 
   return (

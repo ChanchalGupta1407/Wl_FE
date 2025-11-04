@@ -38,6 +38,7 @@ const Register = () => {
   const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showTermsError, setShowTermsError] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
@@ -103,37 +104,109 @@ const Register = () => {
     }
   }, [roleFromRedux, invitedRole]);
 
-  const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prev => ({
+        ...prev,
+        [name]: null
+      }));
+    }
+  };
   const handleAddressChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
       address: {
         ...formData.address,
-        [e.target.name]: e.target.value,
+        [name]: value,
       },
     });
+    // Clear error when user starts typing in address fields
+    if (formErrors[`address.${name}`]) {
+      setFormErrors(prev => ({
+        ...prev,
+        [`address.${name}`]: null
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    // Basic required fields validation
+    if (!formData.name?.trim()) errors.name = 'Name is required';
+
+    if (!formData.email?.trim()) {
+      errors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.password) {
+      errors.password = 'Password is required';
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters long';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[0-9]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one number';
+    } else if (!/[!@#$%^&*]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one special character';
+    }
+
+    if (!formData.contact_no?.trim()) {
+      errors.contact_no = 'Contact number is required';
+    } else if (!/^[0-9]{10}$/.test(formData.contact_no)) {
+      errors.contact_no = 'Please enter a valid 10-digit contact number';
+    }
+
+    if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
+      errors.entity_name = 'Entity name is required';
+    }
+
+    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName?.trim()) {
+      errors.companyName = 'Company/Organization name is required';
+    }
+
+    // Address validation for specific roles
+    if (['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(formData.role)) {
+      if (!formData.address?.street?.trim()) errors['address.street'] = 'Street address is required';
+      if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
+      if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
+      if (!formData.address?.pincode?.trim()) {
+        errors['address.pincode'] = 'Pincode is required';
+      } else if (!/^[0-9]{6}$/.test(formData.address.pincode)) {
+        errors['address.pincode'] = 'Pincode must be 6 digits';
+      }
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const scrollToFirstError = () => {
+    const firstErrorField = Object.keys(formErrors)[0];
+    if (firstErrorField) {
+      const element = document.querySelector(`[name="${firstErrorField}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
 
-    // Basic required fields validation before other checks
-    const missingFields = [];
-    if (!formData.name) missingFields.push('Name');
-    if (!formData.email) missingFields.push('Email');
-    if (!formData.password) missingFields.push('Password');
-    if (!formData.contact_no) missingFields.push('Contact No');
-    if (formData.role === 'entity_manager' && !formData.entity_name) missingFields.push('Entity Name');
-    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName)
-      missingFields.push('Company / Organization Name');
+    // Clear previous errors
+    setFormErrors({});
 
-    if (missingFields.length > 0) {
-      toastService.error(`Please fill these details: ${missingFields.join(', ')}`);
-      return;
-    }
-
-    if (formData.emailError || formData.contactError) {
-      toastService.error('Please fix the errors before submitting.');
+    // Validate form
+    if (!validateForm()) {
+      // Wait for state to update before scrolling
+      setTimeout(scrollToFirstError, 100);
       return;
     }
 
@@ -298,20 +371,30 @@ const Register = () => {
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
-      setFormData((prevData) => ({
-        ...prevData,
-        emailError: 'Please enter a valid email address',
+      setFormErrors(prev => ({
+        ...prev,
+        email: 'Please enter a valid email address'
       }));
     } else {
-      setFormData((prevData) => ({
-        ...prevData,
-        emailError: '',
+      setFormErrors(prev => ({
+        ...prev,
+        email: null
       }));
     }
   };
   const handlePasswordChange = (e) => {
     const { value } = e.target;
     setFormData({ ...formData, password: value });
+
+    // Clear password error when user starts typing
+    if (formErrors.password) {
+      setFormErrors(prev => ({
+        ...prev,
+        password: null
+      }));
+    }
+
+    // Update password error state for real-time feedback
     if (value.length < 8) {
       setPasswordError('Password must be at least 8 characters long.');
     } else if (!/[A-Z]/.test(value)) {
@@ -530,11 +613,10 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                  passwordError
-                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  } pr-10`}
                 required
                 autoComplete="new-password"
               />

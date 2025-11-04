@@ -225,7 +225,7 @@ const SignIn = () => {
           {isLoading ? 'Signing In..' : 'Sign In'}
         </button>
       </form>
-      <p className="mt-6 text-center text-m font-semibold">
+      {/* <p className="mt-6 text-center text-m font-semibold">
         Don&apos;t have an account?{' '}
         <span
           className="text-primary hover:underline cursor-pointer "
@@ -233,21 +233,21 @@ const SignIn = () => {
         >
           Sign Up
         </span>
-      </p>
-      <div className="flex items-center my-8">
+      </p> */}
+      {/* <div className="flex items-center my-8">
         <div className="flex-grow border-t border-gray-200"></div>
         <span className="px-4 text-sm text-gray-500">Or continue with</span>
         <div className="flex-grow border-t border-gray-200"></div>
-      </div>
+      </div> */}
 
-      <div className="flex flex-col gap-4 justify-center items-center w-full">
-        {/* <button
+      {/* <div className="flex flex-col gap-4 justify-center items-center w-full">
+         <button
           type="button"
           className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
           onClick={() => navigate('/otp-login')}
         >
           <TbDeviceMobileMessage className="w-6 h-6" /> <span>MOBILE OTP LOGIN</span>
-        </button> */}
+        </button> 
         <button
           type="button"
           className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -261,7 +261,7 @@ const SignIn = () => {
           />
           <span>Sign in with Google</span>
         </button>
-      </div>
+      </div> */}
     </AuthLayout>
   );
 };

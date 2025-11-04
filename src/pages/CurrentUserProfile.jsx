@@ -7,6 +7,7 @@ import {
   useUpdateUserDetailsMutation,
 } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
+import Loading from '../components/Loading';
 import { FaPhone, FaUser } from 'react-icons/fa6';
 import { LuMail } from 'react-icons/lu';
 
@@ -109,15 +110,7 @@ const CurrentUserProfile = () => {
   };
 
   if (isLoading || !userData) {
-    const loading = (
-      <div className="h-screen w-full flex justify-center items-center">
-        <div>
-          <img src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif" />
-        </div>
-      </div>
-    );
-
-    return loading;
+   return <Loading/>
   }
 
   return (

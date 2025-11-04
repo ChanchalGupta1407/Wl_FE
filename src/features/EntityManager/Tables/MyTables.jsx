@@ -22,6 +22,7 @@ import {
   useDeleteTableMutation,
 } from '@/store/services/entityManagerApi';
 import { getCurrentUser } from '../../../utils/helperFunctions';
+import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
@@ -344,12 +345,7 @@ export function TableDemo() {
       <DashboardHeader title="My Tables" />
       <div className="p-2 xl:p-4 ">
         {isLoading ? (
-          <div className="h-screen w-full flex justify-center items-center">
-            <img
-              src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-              alt="Loading"
-            />
-          </div>
+          <Loading/>
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">

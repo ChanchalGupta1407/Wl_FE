@@ -2,9 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Star } from 'lucide-react';
 import {
   useSelectAdminHighlightMutation,
-  useUnselectAdminHighlightMutation,
   useAddCustomHighlightMutation,
-  useDeleteHighlightMutation,
   useGetAllMasterDataQuery,
 } from '@services/adminApi';
 
@@ -23,9 +21,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const availableAdminHighlights = allMasterData.filter((item) => item.type === 'Highlight');
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
-  const [unselectAdminHighlight] = useUnselectAdminHighlightMutation();
   const [addCustomHighlight] = useAddCustomHighlightMutation();
-  const [deleteHighlight] = useDeleteHighlightMutation();
 
   useEffect(() => {
     if (keyHighlights && Array.isArray(keyHighlights)) {
@@ -117,29 +113,18 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   };
 
   // Remove highlight
-  const handleRemoveHighlight = async (highlight) => {
+  const handleRemoveHighlight = (highlight) => {
     try {
       const newHighlights = highlights.filter(
         (h) => h._id !== highlight._id && h.id !== highlight.id,
       );
       setHighlights(newHighlights);
 
-      if (onUpdate) onUpdate(newHighlights);
-
-      if (!highlight.isCustom) {
-        await unselectAdminHighlight({
-          entityId,
-          adminHighlightId: highlight._id || highlight.id,
-          userId: entityId,
-        }).unwrap();
-      } else {
-        await deleteHighlight({
-          entityId,
-          highlightId: highlight._id,
-        }).unwrap();
+      // Call onUpdate with the new highlights array
+      if (onUpdate) {
+        onUpdate(newHighlights);
       }
 
-      refetchAllMasterData();
       toastService.success('Highlight removed successfully');
     } catch (err) {
       console.error('Failed to remove highlight:', err);
@@ -243,19 +228,17 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       type="button"
                       onClick={() => !selected && handleSelectAdmin(highlight)}
                       disabled={selected}
-                      className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${
-                        selected
+                      className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${selected
                           ? 'bg-gray-100 border-gray-300 cursor-not-allowed opacity-60'
                           : 'cursor-pointer bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
-                      }`}
+                        }`}
                     >
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
                         <Icon size={24} />
                       </div>
                       <p
-                        className={`text-sm font-medium ${
-                          selected ? 'text-gray-500' : 'text-gray-700'
-                        }`}
+                        className={`text-sm font-medium ${selected ? 'text-gray-500' : 'text-gray-700'
+                          }`}
                       >
                         {highlight.label || highlight.name}
                       </p>

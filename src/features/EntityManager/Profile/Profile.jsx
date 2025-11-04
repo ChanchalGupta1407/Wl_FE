@@ -9,6 +9,7 @@ import {
   useUpdateEntityDetailsMutation,
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
+import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
@@ -385,16 +386,7 @@ const Profile = () => {
   let images = entityData?.images || [];
 
   if (isLoading || !entityData) {
-    return (
-      <div className="h-screen w-full flex justify-center items-center">
-        <div>
-          <img
-            src="https://res.cloudinary.com/dpifecav9/image/upload/v1730179401/loading_eiuxlx.gif"
-            alt="Loading"
-          />
-        </div>
-      </div>
-    );
+    return <Loading/>
   }
 
   return (

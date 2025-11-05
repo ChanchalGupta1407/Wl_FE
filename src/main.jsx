@@ -10,12 +10,18 @@ import ErrorPage from './pages/Error';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
 
 library.add(fas);
 
+function ErrorFallback(props) {
+  const navigate = useNavigate();
+  return <ErrorPage {...props} onReset={() => navigate('/')} />;
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ErrorBoundary FallbackComponent={ErrorPage} onReset={() => window.location.replace('/')}>
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <App />

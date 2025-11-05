@@ -101,6 +101,7 @@ function AdminPortalEntity() {
       setShowStatusModal(false);
       setSelectedEntityForStatusChange(null);
       setNewStatus('');
+      refetch();
     } catch (err) {
       toastService.update(toastId, {
         render: err?.data?.message || 'Failed to update entity status.',

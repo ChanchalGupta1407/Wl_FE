@@ -46,6 +46,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         displayColor: plan.displayColor || '#FFFFFF',
         isActive: plan.isActive || true,
         isCustomPricing: plan.isCustomPricing || false, // New field
+        razorpay_plan_id: plan.razorpay_plan_id || '',
       });
     } else {
       setFormData((prev) => ({
@@ -136,6 +137,21 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           </button>
         </div>
       </div>
+      {plan && ( // Only show razorpay_plan_id in edit mode
+        <div>
+          <label htmlFor="razorpay_plan_id" className="block text-sm font-medium text-gray-700">
+            Razorpay Plan ID
+          </label>
+          <input
+            type="text"
+            id="razorpay_plan_id"
+            name="razorpay_plan_id"
+            value={formData.razorpay_plan_id}
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            readOnly
+          />
+        </div>
+      )}
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-gray-700">
           Name

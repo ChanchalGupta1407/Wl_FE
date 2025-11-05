@@ -110,7 +110,7 @@ const CurrentUserProfile = () => {
   };
 
   if (isLoading || !userData) {
-   return <Loading/>
+    return <Loading />;
   }
 
   return (

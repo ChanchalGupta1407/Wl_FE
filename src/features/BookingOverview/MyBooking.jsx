@@ -302,7 +302,6 @@ const MyBooking = () => {
           />
         )}
       </div>
-
     </>
   );
 };

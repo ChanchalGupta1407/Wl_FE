@@ -50,7 +50,7 @@ const OrganisationDashboard = () => {
   if (isError) {
     return <div>Error loading dashboard data.</div>;
   }
-  const dashboard= dashboardData?.body ?? dashboardData;
+  const dashboard = dashboardData?.body ?? dashboardData;
 
   const stats = [
     {

@@ -68,7 +68,11 @@ const EditImagesOverlay = ({
             {localImages.map((image, index) => (
               <ImageCard key={index} imageUrl={image} onRemove={handleRemoveImage} />
             ))}
-            <AddImageCard handleFileUpload={handleFileUpload} fileName={fileName} onImageUploadSuccess={handleImageUploadSuccess} />
+            <AddImageCard
+              handleFileUpload={handleFileUpload}
+              fileName={fileName}
+              onImageUploadSuccess={handleImageUploadSuccess}
+            />
           </div>
           <div className="flex justify-end mt-6 space-x-4 temp">
             <button onClick={handleCancel} className="button font-bold py-2 px-4 rounded">

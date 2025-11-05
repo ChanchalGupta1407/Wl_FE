@@ -26,7 +26,12 @@ const style = {
 const PlanManagementPage = () => {
   const [page, setPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const { data: plansData, error, isLoading, refetch } = useGetAllPlansQuery({ page, limit: itemsPerPage });
+  const {
+    data: plansData,
+    error,
+    isLoading,
+    refetch,
+  } = useGetAllPlansQuery({ page, limit: itemsPerPage });
   const [deletePlan] = useDeletePlanMutation();
 
   const plans = plansData?.data || [];
@@ -101,7 +106,11 @@ const PlanManagementPage = () => {
         ></div>
       ),
     },
-    { key: 'features', label: 'Features', render: (features) => (Array.isArray(features) ? features.join(', ') : '') },
+    {
+      key: 'features',
+      label: 'Features',
+      render: (features) => (Array.isArray(features) ? features.join(', ') : ''),
+    },
     { key: 'isActive', label: 'Active', render: (isActive) => (isActive ? 'Yes' : 'No') },
   ];
 
@@ -123,7 +132,13 @@ const PlanManagementPage = () => {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
-        <Button className="bg-primary" variant="contained" onClick={() => handleOpenModal()} sx={{ mb: 2 }} startIcon={<FontAwesomeIcon icon={faPlus} />}>
+        <Button
+          className="bg-primary"
+          variant="contained"
+          onClick={() => handleOpenModal()}
+          sx={{ mb: 2 }}
+          startIcon={<FontAwesomeIcon icon={faPlus} />}
+        >
           Add New Plan
         </Button>
         <DataTable
@@ -136,7 +151,6 @@ const PlanManagementPage = () => {
           totalCount={totalPlans}
           onPageChange={(newPage) => setPage(newPage)}
         />
-
 
         <Modal
           open={openModal}

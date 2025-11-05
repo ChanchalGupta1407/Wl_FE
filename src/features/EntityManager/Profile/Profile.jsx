@@ -277,7 +277,7 @@ const Profile = () => {
       }
 
       toastService.success('Highlights updated successfully');
-      
+
       // Close the popup if provided
       if (closePopup && typeof closePopup === 'function') {
         closePopup();
@@ -386,7 +386,7 @@ const Profile = () => {
   let images = entityData?.images || [];
 
   if (isLoading || !entityData) {
-    return <Loading/>
+    return <Loading />;
   }
 
   return (

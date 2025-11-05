@@ -143,7 +143,7 @@ const SpaceTypeManagement = () => {
     !fetchedResData?.data ||
     !masterData?.masterData
   ) {
-    return <Loading/>
+    return <Loading />;
   }
 
   return (

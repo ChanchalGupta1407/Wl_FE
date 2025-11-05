@@ -4,11 +4,13 @@ import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import BookingHeader from '../../components/BookingHeader';
 import { useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
+import { useNavigate } from 'react-router-dom';
 
 const BookingCredits = () => {
   const [showAll, setShowAll] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const userId = useSelector((store) => store.auth.user?.id);
+  const navigate = useNavigate();
 
   const {
     data: creditData,
@@ -203,7 +205,7 @@ const BookingCredits = () => {
                   </div>
 
                   <button
-                    onClick={() => (window.location.href = '/workspace')}
+                    onClick={() => navigate('/workspace')}
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points

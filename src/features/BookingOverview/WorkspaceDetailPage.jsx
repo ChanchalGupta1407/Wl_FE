@@ -87,7 +87,7 @@ const WorkspaceDetailPage = () => {
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button onClick={() => window.location.reload()} className="btn-teal">
+            <Button onClick={() => navigate(0)} className="btn-teal">
               Try Again
             </Button>
             <Button variant="outline" onClick={() => navigate('/')} className="ml-2">

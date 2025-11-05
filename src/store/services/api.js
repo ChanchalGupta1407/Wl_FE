@@ -24,6 +24,7 @@ export const api = createApi({
     'MenuItem',
     'Plan',
     'Conversations',
+    'Entities',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

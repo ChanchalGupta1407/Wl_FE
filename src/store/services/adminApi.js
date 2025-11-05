@@ -57,6 +57,7 @@ export const adminApi = api.injectEndpoints({
 
         return `/admin/entities?${params.toString()}`;
       },
+      providesTags: ['Entities'],
     }),
     getAdminAmenityMasterData: builder.query({
       query: () => 'masterdata?type=Amenity',

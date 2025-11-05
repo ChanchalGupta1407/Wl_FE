@@ -498,7 +498,7 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" noValidate>
+        <form onSubmit={onSubmit} className="space-y-4 overflow-y-auto max-h-[70vh] pr-2" autoComplete="off" noValidate>
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}

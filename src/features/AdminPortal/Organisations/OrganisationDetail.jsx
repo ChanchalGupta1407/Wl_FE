@@ -161,14 +161,6 @@ const OrganisationDetail = () => {
           )}
         </div>
       </div>
-      <div className="flex justify-end items-center mb-4">
-        <button
-          className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-          onClick={() => navigate('/organisation/employee/add')}
-        >
-          Add Employee
-        </button>
-      </div>
       <div className="mt-8">
         <h2 className="text-xl font-bold mb-4">Employees</h2>
         <EmployeeTable

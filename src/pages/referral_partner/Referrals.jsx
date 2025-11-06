@@ -125,7 +125,7 @@ const Referrals = () => {
   };
 
   const handleAddEntity = () => {
-    navigate('/referral_partner/addEntity');
+    navigate('/referral-partner/add-entity');
   };
 
   const actions = [

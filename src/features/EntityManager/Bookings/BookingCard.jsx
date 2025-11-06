@@ -84,7 +84,7 @@ const BookingCard = ({ booking }) => {
                 <FaUserCircle className="text-gray-500 w-8 h-8" />
               )}
             </div>
-            <div className="ml-4 font-semibold">{customerName}</div>
+            <h2 className="ml-4 font-semibold">{customerName}</h2>
           </div>
 
           <div>

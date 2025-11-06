@@ -277,7 +277,7 @@ const WorkspaceDetailPage = () => {
                       {workspace.description || 'No description available for this workspace.'}
                     </p>
                     <div className="space-y-3">
-                      <h4 className="font-semibold text-gray-900 px-6">Key Highlights</h4>
+                      <h2 className="font-semibold text-gray-900 px-6 text-xl">Key Highlights</h2>
                       <div className="flex flex-wrap gap-2 px-6">
                         {workspace.keyHighlights?.length > 0 ? (
                           workspace.keyHighlights.map((highlight, index) => (

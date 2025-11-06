@@ -175,11 +175,7 @@ const Register = () => {
     }
 
     // Address validation for specific roles
-    if (
-      ['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(
-        formData.role,
-      )
-    ) {
+    if (['employee', 'professional', 'entity_manager', 'organisation'].includes(formData.role)) {
       if (!formData.address?.street?.trim())
         errors['address.street'] = 'Street address is required';
       if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
@@ -324,9 +320,9 @@ const Register = () => {
 
       // ✅ Navigate after registration
       if (formData.role === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (formData.role === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (formData.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
@@ -418,9 +414,9 @@ const Register = () => {
   useEffect(() => {
     if (window.localStorage.getItem('auth') && roleFromAuth) {
       if (roleFromAuth === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (roleFromAuth === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
       } else if (roleFromAuth === 'professional') {

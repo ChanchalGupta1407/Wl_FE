@@ -301,7 +301,7 @@ function AdminPortalEntity() {
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
           <div className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Change Entity Status</h3>
+            <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
                 <label htmlFor="newStatus" className="block text-gray-700 text-sm font-bold mb-2">
@@ -343,7 +343,7 @@ function AdminPortalEntity() {
       {showDeleteModal && (
         <Modal onClose={() => setShowDeleteModal(false)}>
           <div className="p-6 text-center">
-            <h3 className="text-lg font-semibold mb-4">Confirm Deletion</h3>
+            <h2 className="text-lg font-semibold mb-4">Confirm Deletion</h2>
             <p className="mb-6">
               Are you sure you want to delete this entity? This action cannot be undone.
             </p>

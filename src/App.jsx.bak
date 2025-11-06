@@ -99,12 +99,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/forgotPassword',
+    path: '/forgot-password',
     element: <ForgotPassword />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/resetPassword',
+    path: '/reset-password',
     element: <ResetPassword />,
     errorElement: <ErrorPage />,
   },
@@ -125,25 +125,25 @@ const router = createBrowserRouter([
   },
 
   {
-    path: '/underConstruction',
+    path: '/coming-soon',
     element: <ComingSoon />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/referralPartnerHome',
+    path: '/referral-partner-home',
     element: <RefHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/privacy_policy',
+    path: '/privacy-policy',
     element: <PrivacyPolicy />,
   },
   {
-    path: '/terms_conditions',
+    path: '/terms-conditions',
     element: <TermsConditions />,
   },
   {
-    path: '/payment_success',
+    path: '/payment-success',
     element: <PaymentSuccess />,
   },
   {
@@ -151,7 +151,7 @@ const router = createBrowserRouter([
     element: <Unauthorized />,
   },
   {
-    path: '/entity_manager',
+    path: '/entity-manager',
     element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [
@@ -171,11 +171,11 @@ const router = createBrowserRouter([
             element: <MenuManagement />,
           },
           {
-            path: 'CreateMenuItem',
+            path: 'create-menu-item',
             element: <CreateMenuItem />,
           },
           {
-            path: 'menuItemsDetails/:id',
+            path: 'menu-items-details/:id',
             element: <MenuItemsDetails />,
           },
           {
@@ -184,7 +184,7 @@ const router = createBrowserRouter([
           },
 
           {
-            path: 'Space',
+            path: 'space',
             element: <SpacesManagement />,
           },
           {
@@ -196,7 +196,7 @@ const router = createBrowserRouter([
             element: <SubscriptionDashboard />,
           },
           {
-            path: 'tableManagement',
+            path: 'table-management',
             element: <Tables />,
           },
           {
@@ -204,7 +204,7 @@ const router = createBrowserRouter([
             element: <FeedbackSuggestion />,
           },
           {
-            path: 'Audit',
+            path: 'audit',
             element: <Audit />,
           },
           {
@@ -226,36 +226,36 @@ const router = createBrowserRouter([
         children: [
           { path: '', element: <Navigate to="/admin/dashboard" /> },
           { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entityAudits', element: <EntityAudits /> },
-          { path: 'usersManagement', element: <UserManagement /> },
+          { path: 'entity-audit', element: <EntityAudits /> },
+          { path: 'users-management', element: <UserManagement /> },
           { path: 'entities', element: <AdminPortalEntity /> },
-          { path: 'masterData', element: <AdminMasterData /> },
+          { path: 'master-data', element: <AdminMasterData /> },
           { path: 'visitors', element: <AdminVisitors /> },
           { path: 'reservations', element: <AdminReservations /> },
-          { path: 'referralManagement', element: <AdminReferralManageData /> },
+          { path: 'referral-management', element: <AdminReferralManageData /> },
           {
-            path: 'referralManagementDetail',
+            path: 'referral-management-detail',
             element: <ReferralEntityDetail />,
           },
           { path: 'AuditDetail', element: <AuditDetail /> },
-          { path: 'BookingsOverview', element: <BookingOverview /> },
+          { path: 'bookings-overview', element: <BookingOverview /> },
         ],
       },
     ],
   },
   {
-    path: '/referral_partner',
+    path: '/referral-partner',
     element: <RPLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
         element: <ProtectedRoute allowedRoles={['referral_partner']} />,
         children: [
-          { path: '', element: <Navigate to="/referral_partner/dashboard" /> },
+          { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
           { path: 'dashboard', element: <RefDashboard /> },
           // { path: "profile", element: <RefProfile /> },
           { path: 'referrals', element: <Referrals /> },
-          { path: 'addEntity', element: <EntityRegistration /> },
+          { path: 'add-entity', element: <EntityRegistration /> },
           { path: 'subscriptions', element: <RefSubscription /> },
           { path: 'wallet', element: <RefWallet /> },
         ],

@@ -16,14 +16,14 @@ const AuthLayout = ({ children, title, subtitle }) => {
           </Link>
           <div className="relative z-10 flex flex-col h-full justify-between">
             <div>
-              <motion.h2
+              <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
                 className="text-4xl font-bold text-white"
               >
                 Welcome Back
-              </motion.h2>
+              </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -66,7 +66,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
         <div className="w-full lg:w-1/2 bg-white p-8 md:p-12">
           <div className="max-w-lg mx-auto">
             <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold mb-2 text-gray-900">{title}</h1>
+              <h2 className="text-3xl font-bold mb-2 text-gray-900">{title}</h2>
               {subtitle && <p className="text-gray-600">{subtitle}</p>}
             </div>
             {children}

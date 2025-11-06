@@ -177,7 +177,7 @@ const MyBooking = () => {
   const NoData = () => (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
-      <h3 className="text-2xl font-bold text-gray-700 mb-2">No Bookings Found</h3>
+      <h2 className="text-2xl font-bold text-gray-700 mb-2">No Bookings Found</h2>
       <p className="text-gray-500 mb-4">
         You currently have no {tab} bookings.
         {filter !== 'all' && ` for ${filter}`}

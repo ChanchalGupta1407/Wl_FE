@@ -74,7 +74,7 @@ export function AuditDetail() {
       toastService.success(`${auditType} rejected successfully!`);
       setShowRejectModal(false);
       setRejectReason('');
-      navigate('/admin/entityAudits');
+      navigate('/admin/entity-audit');
     } catch (error) {
       console.error('Failed to reject audit item:', error);
       toastService.error(error?.data?.message || `Failed to reject ${auditType}.`);
@@ -95,7 +95,7 @@ export function AuditDetail() {
 
       toastService.success(`${auditType} approved successfully!`);
 
-      navigate('/admin/entityAudits');
+      navigate('/admin/entity-audit');
     } catch (error) {
       console.error('Failed to approve audit item:', error);
       toastService.error(error?.data?.message || `Failed to approve ${auditType}.`);
@@ -135,7 +135,7 @@ export function AuditDetail() {
   return (
     <div className="w-full h-full min-h-screen">
       <Link
-        to="/admin/entityAudits"
+        to="/admin/entity-audit"
         className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
       >
         <FiArrowLeft />

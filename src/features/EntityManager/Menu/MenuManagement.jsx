@@ -58,7 +58,7 @@ const MenuManagement = () => {
               </div>
               <Link
                 className=" w-[2vw] h-[2vw] bg-zinc-200 rounded-full text-black text-lg font-bold flex items-center justify-center hover:scale-110"
-                to={`/entity_manager/menuItemsDetails/${p._id}`}
+                to={`/entity-manager/menuItemsDetails/${p._id}`}
               >
                 <IoEyeOutline />
               </Link>

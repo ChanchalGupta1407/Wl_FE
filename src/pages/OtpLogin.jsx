@@ -89,12 +89,12 @@ const OtpLogin = () => {
         navigate('/admin');
       } else if (user?.role === 'entity_manager') {
         if (user?.isNewUser) {
-          navigate('/entity_manager/profile');
+          navigate('/entity-manager/profile');
         } else {
-          navigate('/entity_manager');
+          navigate('/entity-manager');
         }
       } else if (user?.role === 'referral_partner') {
-        navigate('/referral_partner');
+        navigate('/referral-partner');
       } else {
         toastService.error('Invalid role');
       }

@@ -4,8 +4,20 @@ import { Input } from '../../features/BookingOverview/ui/input';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
 import { Badge } from '../../features/BookingOverview/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../features/BookingOverview/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../../features/BookingOverview/ui/sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../features/BookingOverview/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '../../features/BookingOverview/ui/sheet';
 import { useDispatch } from 'react-redux';
 import {
   setSpaceType,
@@ -15,7 +27,14 @@ import {
   setPriceRange,
 } from '../../store/slices/workspaceFilterSlice';
 
-const WorkspaceFilter = ({ searchTerm, setSearchTerm, filters, allAmenities, clearFilters, handleBack }) => {
+const WorkspaceFilter = ({
+  searchTerm,
+  setSearchTerm,
+  filters,
+  allAmenities,
+  clearFilters,
+  handleBack,
+}) => {
   const dispatch = useDispatch();
 
   const handleAmenityFilter = (amenity, checked) => {
@@ -75,9 +94,7 @@ const WorkspaceFilter = ({ searchTerm, setSearchTerm, filters, allAmenities, cle
               <Checkbox
                 id="openNow"
                 checked={filters.openNow}
-                onCheckedChange={(checked) =>
-                  dispatch(setOpenNow(checked))
-                }
+                onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
               />
               <label htmlFor="openNow" className="text-sm font-medium">
                 Open Now
@@ -109,9 +126,7 @@ const WorkspaceFilter = ({ searchTerm, setSearchTerm, filters, allAmenities, cle
                     <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
                     <Select
                       value={filters.priceRange}
-                      onValueChange={(value) =>
-                        dispatch(setPriceRange(value))
-                      }
+                      onValueChange={(value) => dispatch(setPriceRange(value))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select price range" />

@@ -326,7 +326,7 @@ const BookingPopup = ({ onClose, workspace }) => {
           setBookingConfirmed(true);
           setTransactionHistory((prev) => [result.transaction, ...prev]);
           toast.success('Booking confirmed with credits!');
-          navigate('/booking/Mybookings');
+          navigate('/booking/my-bookings');
           onClose?.();
         } else {
           throw new Error(result.message || 'Credit-only booking failed');
@@ -376,7 +376,7 @@ const BookingPopup = ({ onClose, workspace }) => {
               setBookingConfirmed(true);
               setTransactionHistory((prev) => [result.transaction, ...prev]);
               toast.success('Payment successful! Booking confirmed.');
-              navigate('/booking/Mybookings'); // Navigate to MyBookings page
+              navigate('/booking/my-bookings'); // Navigate to MyBookings page
               onClose?.(); // Close the modal
             } else {
               throw new Error(result.message || 'Payment verification failed');
@@ -444,7 +444,7 @@ const BookingPopup = ({ onClose, workspace }) => {
         };
         await createBooking(bookingData).unwrap();
         toast.success('Booking confirmed!');
-        navigate('/booking/Mybookings');
+        navigate('/booking/my-bookings');
         onClose?.();
       }
     } catch (err) {

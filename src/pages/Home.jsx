@@ -289,19 +289,19 @@ const Home = () => {
         <div className="container mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">500+</h3>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">500+</p>
               <p className="text-teal-100">Happy Clients</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">50+</h3>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">50+</p>
               <p className="text-teal-100">Partner Venues</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10K+</h3>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10K+</p>
               <p className="text-teal-100">Work Hours</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <h3 className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">4.9/5</h3>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">4.9/5</p>
               <p className="text-teal-100">Client Rating</p>
             </div>
           </div>

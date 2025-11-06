@@ -92,7 +92,7 @@ const NotificationMenu = () => {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
           <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-lg font-medium text-gray-900">Notifications</h3>
+            <h2 className="text-lg font-medium text-gray-900">Notifications</h2>
             <div className="flex space-x-2">
               <button
                 onClick={handleMarkAllAsRead}

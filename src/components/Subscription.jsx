@@ -12,17 +12,22 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
+import toastService from '../utils/toastService';
 
 import {
   useGetSubscriptionPlansQuery,
   useGetSubscriptionStatusQuery,
   useCreateSubscriptionMutation,
+  useChangeSubscriptionMutation,
 } from '@services/entityManagerApi';
-
-import { getCurrentUser } from '../utils/helperFunctions';
+import {
+  useVerifySubscriptionPaymentMutation,
+  useGetPastPaymentsQuery,
+} from '../store/services/subscriptionApi';
 
 export default function Subscription({ userType }) {
-  const { isAuthenticated, token } = useSelector((state) => state.auth);
+  const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
+  const currentUser = authUser; // Use authUser as currentUser
 
   const {
     data: plansData,
@@ -37,6 +42,10 @@ export default function Subscription({ userType }) {
   } = useGetSubscriptionStatusQuery({ isAuthenticated, token });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
+  const [changeSubscription, { isLoading: isChangingSubscription }] =
+    useChangeSubscriptionMutation();
+  const [verifySubscriptionPayment] = useVerifySubscriptionPaymentMutation();
+  const { data: pastPaymentsData, isLoading: isLoadingPastPayments } = useGetPastPaymentsQuery();
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -51,9 +60,9 @@ export default function Subscription({ userType }) {
   const pathname = location.pathname;
 
   const showMinimal =
-    pathname === '/workingProfessionalHome' ||
-    pathname === '/Entity/Home' ||
-    pathname === '/organisationHome';
+    pathname === '/working-professional' ||
+    pathname === '/entity/home' ||
+    pathname === '/organisation';
 
   const groupedPlans = React.useMemo(() => {
     if (!plans || plans.length === 0) return {};
@@ -70,13 +79,94 @@ export default function Subscription({ userType }) {
     if (!selectedPlan) return;
 
     try {
-      const response = await createSubscription({ planId: selectedPlan._id }).unwrap();
-      // Redirect to the payment gateway
-      if (response.data.paymentLink) {
-        window.location.href = response.data.paymentLink;
+      let response;
+      if (currentSubscription && selectedPlan._id !== currentSubscription.plan._id) {
+        // Changing an existing subscription
+        response = await changeSubscription({
+          subscriptionId: currentSubscription._id,
+          newPlanId: selectedPlan._id,
+        }).unwrap();
+      } else {
+        // Creating a new subscription
+        response = await createSubscription({ planId: selectedPlan._id }).unwrap();
+      }
+
+      // If a Razorpay subscription is provided, initiate Razorpay checkout
+      if (response.data.razorpaySubscription) {
+        const { razorpaySubscription, plan, subscription } = response.data;
+
+        const options = {
+          key: import.meta.env.VITE_RAZORPAY_KEY_ID, // Your Razorpay Key ID
+          amount: plan.planPrice * 100, // Amount in paise (use plan price for first payment)
+          currency: 'INR',
+          name: plan.name, // Plan name
+          description: plan.description, // Plan description
+          subscription_id: razorpaySubscription.id, // Razorpay Subscription ID
+          handler: async (razorpayResponse) => {
+            // This function is called upon successful payment
+            try {
+              const verificationResponse = await verifySubscriptionPayment({
+                razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+                razorpay_subscription_id: razorpayResponse.razorpay_subscription_id,
+                razorpay_signature: razorpayResponse.razorpay_signature,
+                subscriptionId: response.data.subscription._id, // Our internal subscription ID
+              }).unwrap();
+
+              // Prefer structured status if available, fallback to message matching
+              const paymentStatus =
+                verificationResponse.status ||
+                (verificationResponse.message &&
+                verificationResponse.message.includes('Payment authorized, awaiting capture')
+                  ? 'AUTHORIZED_AWAITING_CAPTURE'
+                  : 'CAPTURED');
+
+              if (paymentStatus === 'AUTHORIZED_AWAITING_CAPTURE') {
+                toastService.info(
+                  'Payment authorized, awaiting capture. Your subscription will be activated shortly.',
+                );
+              } else if (paymentStatus === 'CAPTURED') {
+                toastService.success('Payment Successful! Your subscription is now active.');
+              } else {
+                // Fallback for unknown statuses or errors
+                toastService.error('Payment verification status unknown. Please contact support.');
+                console.error('Unknown payment verification status:', verificationResponse);
+              }
+              resetModal();
+              // Optionally refetch subscription status
+            } catch (err) {
+              console.error('Error verifying payment:', err);
+              toastService.error('Payment verification failed. Please contact support.');
+            }
+          },
+          prefill: {
+            name: currentUser?.name, // User's name
+            email: currentUser?.email, // User's email
+            contact: currentUser?.contact_no, // User's phone number
+          },
+          notes: {
+            subscriptionId: subscription._id, // Pass our internal subscription ID
+            planId: plan._id, // Pass our internal plan ID
+          },
+          theme: {
+            color: selectedPlan.displayColor || '#3399CC',
+          },
+        };
+
+        if (!window || !window.Razorpay) {
+          console.error('Razorpay SDK not loaded. Cannot create Razorpay instance.');
+          toastService.error('Payment gateway not available. Please try again later.');
+          return; // Return early to prevent crash
+        }
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } else {
+        // If no order, it means the change was immediate (e.g., free plan, or prorated without immediate payment)
+
+        resetModal();
       }
     } catch (err) {
-      console.error('Failed to create subscription:', err);
+      console.error('Failed to process subscription:', err);
       // Optionally, show an error message to the user
     }
   };
@@ -121,19 +211,31 @@ export default function Subscription({ userType }) {
   };
 
   useEffect(() => {
-    if (getCurrentUser?.user_id) {
-      setStatusData(useGetSubscriptionStatusQuery());
-      setIsLoadingStatus(true);
-      setIsLoadingPlans(true);
-    }
-  }, [getCurrentUser?.user_id]);
-
-  useEffect(() => {
     if (isProfessional && plans?.length) {
       const def = plans.find((p) => p.userType === 'professional' && isBasicPayAsYouGo(p));
       if (def) setSelectedPlan(def);
     }
   }, [isProfessional, plans]);
+
+  useEffect(() => {
+    let appendedScript;
+
+    if (!document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => console.log('Razorpay SDK loaded successfully.');
+      script.onerror = (error) => console.error('Error loading Razorpay SDK:', error);
+      document.body.appendChild(script);
+      appendedScript = script;
+    }
+
+    return () => {
+      if (appendedScript?.parentNode) {
+        appendedScript.parentNode.removeChild(appendedScript);
+      }
+    };
+  }, []);
 
   if (showMinimal) {
     return null;
@@ -155,9 +257,9 @@ export default function Subscription({ userType }) {
           <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
           Your trust is our first milestone
         </div>
-        <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
+        <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
           Choose Your Perfect Plan
-        </h1>
+        </h2>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
           Scale your business with our powerful tools and dedicated support
         </p>
@@ -327,6 +429,33 @@ export default function Subscription({ userType }) {
                           </button>
                         )}
                       </div>
+                    </div>
+
+                    {/* Past Payments */}
+                    <div className="mt-6">
+                      <h4 className="font-semibold text-gray-900 mb-3">Past Payments:</h4>
+                      {isLoadingPastPayments ? (
+                        <div>Loading payments...</div>
+                      ) : pastPaymentsData?.data?.length > 0 ? (
+                        <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+                          {pastPaymentsData.data.map((payment, idx) => (
+                            <div
+                              key={idx}
+                              className="flex justify-between items-center text-sm text-gray-700 bg-gray-50 p-2 rounded-md"
+                            >
+                              <span>{new Date(payment.createdAt).toLocaleDateString()}</span>
+                              <span className="font-medium">₹{payment.amount}</span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs ${payment.status === 'captured' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                              >
+                                {payment.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-600">No past payments found.</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -700,9 +829,11 @@ export default function Subscription({ userType }) {
                           <div className="text-2xl font-bold text-gray-900">
                             ₹{selectedPlan.planPrice}
                           </div>
-                          <div className="text-gray-400 line-through">
-                            {selectedPlan.originalPrice}
-                          </div>
+                          {selectedPlan.originalPrice && (
+                            <div className="text-gray-400 line-through">
+                              {selectedPlan.originalPrice}
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
@@ -718,9 +849,11 @@ export default function Subscription({ userType }) {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-600 mt-2">
-                      ✨ {selectedPlan.savings} limited time offer
-                    </p>
+                    {selectedPlan.savings && (
+                      <p className="text-sm text-gray-600 mt-2">
+                        ✨ {selectedPlan.savings} limited time offer
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -753,11 +886,13 @@ export default function Subscription({ userType }) {
 
                 <button
                   onClick={handleUpgradeClick}
-                  disabled={isCreatingSubscription}
+                  disabled={isCreatingSubscription || isChangingSubscription}
                   className={`w-full py-4 rounded-2xl font-semibold text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
                   style={{ backgroundColor: selectedPlan.displayColor }}
                 >
-                  {isCreatingSubscription ? 'Processing...' : 'Upgrade Now ✨'}
+                  {isCreatingSubscription || isChangingSubscription
+                    ? 'Processing...'
+                    : 'Upgrade Now ✨'}
                 </button>
               </div>
             )}

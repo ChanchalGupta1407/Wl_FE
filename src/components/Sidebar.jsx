@@ -78,57 +78,57 @@ const Sidebar = () => {
     ));
 
   const entityManagerMenus = [
-    { title: 'Dashboard', icon: <IoHome />, path: '/entity_manager' },
+    { title: 'Dashboard', icon: <IoHome />, path: '/entity-manager' },
     {
       title: 'Profile',
       icon: <FaCircleUser />,
-      path: '/entity_manager/profile',
+      path: '/entity-manager/profile',
     },
     {
       title: 'Tables',
       icon: <SiTablecheck />,
-      path: '/entity_manager/tableManagement',
+      path: '/entity-manager/table-management',
     },
     {
       title: 'Amenities',
       icon: <BiSolidCool />,
-      path: '/entity_manager/amenity',
+      path: '/entity-manager/amenity',
     },
-    { title: 'Space Type', icon: <TbSpaces />, path: '/entity_manager/space' },
-    { title: 'Audit', icon: <AiOutlineAudit />, path: '/entity_manager/Audit' },
+    { title: 'Space Type', icon: <TbSpaces />, path: '/entity-manager/space' },
+    { title: 'Audit', icon: <AiOutlineAudit />, path: '/entity-manager/audit' },
     {
       title: 'Bookings',
       icon: <IoCalendarSharp />,
-      path: '/entity_manager/AllBookings',
+      path: '/entity-manager/all-bookings',
     },
     {
       title: 'My Subscription',
       icon: <BiSolidSelectMultiple />,
-      path: '/entity_manager/subscriptions',
+      path: '/entity-manager/subscriptions',
     },
     {
       title: 'Feedbacks',
       icon: <VscFeedback />,
-      path: '/entity_manager/feedbacks',
+      path: '/entity-manager/feedbacks',
     },
   ];
 
   const referralPartnerMenus = [
-    { title: 'Dashboard', icon: <IoHome />, path: '/referral_partner' },
+    { title: 'Dashboard', icon: <IoHome />, path: '/referral-partner' },
     {
       title: 'My Referrals',
       icon: <PiListStarBold />,
-      path: '/referral_partner/referrals',
+      path: '/referral-partner/referrals',
     },
     // {
     //   title: "My Subscription",
     //   icon: <BiSolidSelectMultiple />,
-    //   path: "/referral_partner/subscriptions",
+    //   path: "/referral-partner/subscriptions",
     // },
     {
       title: 'Wallet',
       icon: <IoWalletOutline />,
-      path: '/referral_partner/wallet',
+      path: '/referral-partner/wallet',
     },
   ];
 
@@ -140,13 +140,13 @@ const Sidebar = () => {
       icon: <FaPeopleGroup />,
       path: '/admin/organisations',
     },
-    { title: 'Users', icon: <FaUserGroup />, path: '/admin/usersManagement' },
-    { title: 'Master Data', icon: <TbSpaces />, path: '/admin/masterData' },
+    { title: 'Users', icon: <FaUserGroup />, path: '/admin/users-management' },
+    { title: 'Master Data', icon: <TbSpaces />, path: '/admin/master-data' },
     { title: 'Visitors', icon: <FaPeopleGroup />, path: '/admin/visitors' },
     {
       title: 'Referrals',
       icon: <PiListStarBold />,
-      path: '/admin/referralManagement',
+      path: '/admin/referral-management',
     },
     {
       title: 'Plans', // New menu item
@@ -192,7 +192,7 @@ const Sidebar = () => {
       icon: <FaCircleUser />,
       path: '/booking/profile',
     },
-    { title: 'My Booking', icon: <Book />, path: '/booking/Mybookings' },
+    { title: 'My Booking', icon: <Book />, path: '/booking/my-bookings' },
     { title: 'My Credits', icon: <Coins />, path: '/booking/credits' },
     {
       title: 'My Subscription',
@@ -211,7 +211,7 @@ const Sidebar = () => {
     >
       <div>
         <div className="flex items-center p-4">
-          {!collapsed && <h1 className="text-xl font-bold whitespace-nowrap">WorkLeisure</h1>}
+          {!collapsed && <p className="text-xl font-bold whitespace-nowrap">WorkLeisure</p>}
           <button
             onClick={toggleSidebar}
             className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center ml-auto"

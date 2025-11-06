@@ -117,7 +117,7 @@ const AmenitiesManagement = () => {
   };
   const handleNextClick = async () => {
     if (selectedAmenitiesForSave.length === 0) {
-      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      navigate('/entity-manager/audit', { state: { fromSave: true } });
       return;
     }
 
@@ -133,7 +133,7 @@ const AmenitiesManagement = () => {
 
       toastService.success('Amenities saved successfully!');
       refetch(); // Refetch entity details to update both sections
-      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      navigate('/entity-manager/audit', { state: { fromSave: true } });
     } catch (error) {
       toastService.error('Failed to save amenities. Please try again later.');
     }
@@ -161,7 +161,7 @@ const AmenitiesManagement = () => {
     masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
 
   if (isPageLoading || !fetchedResData?.data || !masterData?.masterData) {
-    return <Loading/>
+    return <Loading />;
   }
 
   return (

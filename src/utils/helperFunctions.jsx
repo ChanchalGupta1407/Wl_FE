@@ -1,5 +1,4 @@
 import toastService from './toastService';
-import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import { jsPDF } from 'jspdf';
 
 // Utility debounce function
@@ -132,8 +131,13 @@ export const handleLogout = () => {
 };
 
 export const getCurrentUser = () => {
-  const { data: user } = useGetCurrentUserDetailsQuery();
-  return user?.data?.user;
+  try {
+    const userData = localStorage.getItem('User_Data');
+    return userData ? JSON.parse(userData) : null;
+  } catch (error) {
+    console.error('Error parsing user data from localStorage:', error);
+    return null;
+  }
 };
 
 export const handleTimeOut = () => {

@@ -46,7 +46,7 @@ const ChangeProfilePassword = () => {
   return (
     <div className="flex items-center justify-center min-h-screen sidebar-background px-4 sm:px-6 lg:px-8">
       <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">Change Password</h2>
+        <h1 className="text-2xl font-bold text-gray-800 text-center mb-6">Change Password</h1>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-600">
@@ -95,12 +95,12 @@ const ChangeProfilePassword = () => {
             {isLoading ? 'Updating...' : 'Update Password'}
           </button>
         </form>
-        <p
+        <h2
           className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
           onClick={() => navigate('/signin')}
         >
           Back to Sign In
-        </p>
+        </h2>
       </div>
     </div>
   );

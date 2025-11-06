@@ -20,10 +20,10 @@ const StatCardAdmin = ({
     >
       <div className={`absolute top-0 left-0 h-1 w-full ${accentColor}`} />
       <div className="flex justify-between items-start mb-4">
-        <div className="p-2 rounded-lg bg-muted/50">{icon}</div>
+        <div className="rounded-lg bg-muted/50">{icon}</div>
       </div>
       <div className="mt-auto">
-        <div className="text-4xl font-bold">{value}</div>
+        <h2 className="text-3xl font-bold">{value}</h2>
         <div className="text-sm text-muted-foreground font-medium mt-1">{label}</div>
       </div>
     </div>

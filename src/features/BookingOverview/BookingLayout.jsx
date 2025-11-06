@@ -12,7 +12,7 @@ const BookingLayout = () => {
     switch (location.pathname) {
       case '/booking/dashboard':
         return 'Dashboard';
-      case '/booking/Mybookings':
+      case '/booking/my-bookings':
         return 'My Bookings';
       case '/booking/profile':
         return 'My Profile';

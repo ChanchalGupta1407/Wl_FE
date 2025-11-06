@@ -44,9 +44,9 @@ const SignIn = () => {
       const fallback = intent?.fallback || '/booking/dashboard';
 
       if (lowerCaseRole === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (lowerCaseRole === 'referral_partner') {
-        navigate('/referral_partner');
+        navigate('/referral-partner');
       } else if (lowerCaseRole === 'admin') {
         navigate('/admin');
       } else if (lowerCaseRole === 'professional') {
@@ -61,7 +61,7 @@ const SignIn = () => {
   }, [isAuthenticated, role, redirectIntent, navigate, dispatch]);
 
   const onHandleClick = () => {
-    navigate('/forgotPassword');
+    navigate('/forgot-password');
   };
 
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -126,9 +126,9 @@ const SignIn = () => {
           const fallback = intent?.fallback || '/booking/dashboard';
           // Handle navigation based on user role
           if (userRole === 'entity_manager') {
-            navigate(isNewUser ? '/entity_manager/profile' : '/entity_manager');
+            navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');
           } else if (userRole === 'referral_partner') {
-            navigate('/referral_partner');
+            navigate('/referral-partner');
           } else if (userRole === 'admin') {
             navigate('/admin');
           } else if (userRole === 'professional') {

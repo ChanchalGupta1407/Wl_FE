@@ -103,7 +103,7 @@ function Dashboard_UI() {
       {/* Upgrade Button */}
       <div className="flex justify-end mb-4 mt-6">
         <button
-          onClick={() => navigate('/entity_manager/subscriptions')}
+          onClick={() => navigate('/entity-manager/subscriptions')}
           className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
         >
           Upgrade Now

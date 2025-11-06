@@ -50,7 +50,7 @@ const OrganisationDashboard = () => {
   if (isError) {
     return <div>Error loading dashboard data.</div>;
   }
-  const dashboard= dashboardData?.body ?? dashboardData;
+  const dashboard = dashboardData?.body ?? dashboardData;
 
   const stats = [
     {
@@ -218,8 +218,8 @@ const OrganisationDashboard = () => {
               className="bg-white shadow-md rounded-lg p-5 flex justify-between border border-gray-300"
             >
               <div className="text-center">
-                <p className="text-base xl:ml-10 font-medium ">{item.label}</p>
-                <h2 className="text-lg mt-1 xl:ml-10">{item.value}</h2>
+                <h2 className="text-base xl:ml-10 font-medium ">{item.label}</h2>
+                <p className="text-lg mt-1 xl:ml-10">{item.value}</p>
               </div>
               <div className="text-emerald-600">{item.icon}</div>
             </div>
@@ -233,8 +233,8 @@ const OrganisationDashboard = () => {
               className="bg-white shadow-md rounded-lg p-5 xl:p-3 flex justify-between gap-3 border border-gray-300"
             >
               <div className="text-center xl:mt-4">
-                <p className="text-base font-medium xl:ml-12">{item.label}</p>
-                <h3 className="text-base mt-1 xl:ml-12">{item.value}</h3>
+                <h2 className="text-base font-medium xl:ml-12">{item.label}</h2>
+                <p className="text-base mt-1 xl:ml-12">{item.value}</p>
               </div>
               <div className="text-emerald-600 mt-1">{item.icon}</div>
             </div>
@@ -244,14 +244,14 @@ const OrganisationDashboard = () => {
         <div className="w-full overflow-x-auto mt-6 px-3">
           <div className="flex flex-col xl:flex-row gap-4 w-full">
             <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[62%]">
-              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">Daily Reports</h4>
+              <h2 className="text-black opacity-95 font-semibold mb-2 text-lg">Daily Reports</h2>
               <div className="h-[250px] mt-4">
                 <Line data={lineData} options={lineOptions} />
               </div>
             </div>
 
             <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[30%]">
-              <h4 className="text-black opacity-95 font-semibold mb-2 text-lg">Analytics</h4>
+              <h2 className="text-black opacity-95 font-semibold mb-2 text-lg">Analytics</h2>
               <div className="h-[250px] flex items-center justify-center relative">
                 <Doughnut
                   data={doughnutData}

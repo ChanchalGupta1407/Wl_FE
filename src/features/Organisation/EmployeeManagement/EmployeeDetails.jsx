@@ -26,13 +26,13 @@ const EmployeeDetails = () => {
       setEmployee(foundEmployee);
       if (!foundEmployee) {
         toastService.error('Employee not found.');
-        navigate('/organisation/employee');
+        navigate('/org/employee');
       }
     }
   }, [employeesData, employeeId, navigate]);
 
   const handleBackClick = () => {
-    navigate('/organisation/employee');
+    navigate('/org/employee');
   };
 
   if (isLoading) {

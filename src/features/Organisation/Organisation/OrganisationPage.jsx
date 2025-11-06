@@ -66,7 +66,7 @@ const OrganisationPage = () => {
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors"
-            onClick={() => navigate('/organisation/employee/add')}
+            onClick={() => navigate('/org/employee/add')}
           >
             <FontAwesomeIcon icon={fas.faPlus} className="mr-2" />
             Add Employee

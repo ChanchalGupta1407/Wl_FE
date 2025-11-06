@@ -24,7 +24,7 @@ const useAuthRedirect = (user) => {
         navigate('/booking/dashboard');
         break;
       case 'organisation':
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
         break;
       case 'employee':
         navigate('/booking/dashboard');

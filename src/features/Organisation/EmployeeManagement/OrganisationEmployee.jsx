@@ -263,7 +263,7 @@ const OrganisationEmployee = () => {
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
               <button
-                onClick={() => navigate('/organisation/employee/add')}
+                onClick={() => navigate('/org/employee/add')}
                 className="text-sm lg:text-base bg-teal-600 hover:bg-teal-700 text-white lg:font-medium rounded-lg px-6 py-2 flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 Add Employee

@@ -230,7 +230,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/org',
+    path: '/organisation',
     element: <OrganisationHome />,
     errorElement: <ErrorPage />,
   },
@@ -386,14 +386,14 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: '/organisation',
+    path: '/org',
     element: <OrganisationLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
         element: <ProtectedRoute allowedRoles={['organisation']} />,
         children: [
-          { path: '', element: <Navigate to="/organisation/dashboard" /> },
+          { path: '', element: <Navigate to="/org/dashboard" /> },
           { path: 'dashboard', element: <OrganisationDashboard /> },
           { path: 'profile', element: <OrganisationProfile /> },
           { path: 'employee', element: <OrganisationEmployee /> },

@@ -216,7 +216,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/working-professional/subscription-plans',
-    element: <SubscriptionLanding userType="professional" />,
+    element: <SubscriptionLanding userType="individual" />,
     errorElement: <ErrorPage />,
   },
   {

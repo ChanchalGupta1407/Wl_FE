@@ -161,7 +161,7 @@ const AmenitiesManagement = () => {
     masterLoading || isEntityDetailsLoading || isUpdatingAmenity || isUploadingFile;
 
   if (isPageLoading || !fetchedResData?.data || !masterData?.masterData) {
-    return <Loading/>
+    return <Loading />;
   }
 
   return (

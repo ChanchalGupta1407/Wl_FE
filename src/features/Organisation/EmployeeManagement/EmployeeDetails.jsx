@@ -130,8 +130,9 @@ const EmployeeDetails = () => {
                 <div>
                   <label className="text-sm mb-1 block px-2">Status</label>
                   <p
-                    className={`border text-sm rounded-md px-3 py-2 w-full bg-gray-50 ${!employee.isBlocked ? 'text-green-700' : 'text-red-700'
-                      }`}
+                    className={`border text-sm rounded-md px-3 py-2 w-full bg-gray-50 ${
+                      !employee.isBlocked ? 'text-green-700' : 'text-red-700'
+                    }`}
                   >
                     {!employee.isBlocked ? 'Active' : 'Blocked'}
                   </p>

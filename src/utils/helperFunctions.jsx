@@ -135,7 +135,7 @@ export const getCurrentUser = () => {
     const userData = localStorage.getItem('User_Data');
     return userData ? JSON.parse(userData) : null;
   } catch (error) {
-    console.error("Error parsing user data from localStorage:", error);
+    console.error('Error parsing user data from localStorage:', error);
     return null;
   }
 };

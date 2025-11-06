@@ -109,9 +109,9 @@ const Register = () => {
     setFormData({ ...formData, [name]: value });
     // Clear error when user starts typing
     if (formErrors[name]) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        [name]: null
+        [name]: null,
       }));
     }
   };
@@ -126,9 +126,9 @@ const Register = () => {
     });
     // Clear error when user starts typing in address fields
     if (formErrors[`address.${name}`]) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        [`address.${name}`]: null
+        [`address.${name}`]: null,
       }));
     }
   };
@@ -167,13 +167,21 @@ const Register = () => {
       errors.entity_name = 'Entity name is required';
     }
 
-    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName?.trim()) {
+    if (
+      (formData.role === 'organisation' || formData.role === 'organization') &&
+      !formData.companyName?.trim()
+    ) {
       errors.companyName = 'Company/Organization name is required';
     }
 
     // Address validation for specific roles
-    if (['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(formData.role)) {
-      if (!formData.address?.street?.trim()) errors['address.street'] = 'Street address is required';
+    if (
+      ['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(
+        formData.role,
+      )
+    ) {
+      if (!formData.address?.street?.trim())
+        errors['address.street'] = 'Street address is required';
       if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
       if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
       if (!formData.address?.pincode?.trim()) {
@@ -371,14 +379,14 @@ const Register = () => {
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        email: 'Please enter a valid email address'
+        email: 'Please enter a valid email address',
       }));
     } else {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        email: null
+        email: null,
       }));
     }
   };
@@ -388,9 +396,9 @@ const Register = () => {
 
     // Clear password error when user starts typing
     if (formErrors.password) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        password: null
+        password: null,
       }));
     }
 
@@ -498,7 +506,12 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4 overflow-y-auto max-h-[70vh] pr-2" autoComplete="off" noValidate>
+        <form
+          onSubmit={onSubmit}
+          className="space-y-4 overflow-y-auto max-h-[70vh] pr-2"
+          autoComplete="off"
+          noValidate
+        >
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
@@ -613,10 +626,11 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
+                  passwordError
+                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                } pr-10`}
                 required
                 autoComplete="new-password"
               />

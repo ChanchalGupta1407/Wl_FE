@@ -4,7 +4,7 @@ import { FaCheckCircle, FaTimesCircle, FaEye } from 'react-icons/fa'; // Added f
 import { CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../utils/icons';
-import { IoImagesOutline } from "react-icons/io5";
+import { IoImagesOutline } from 'react-icons/io5';
 
 const AmenityCard = ({
   title = '',
@@ -148,7 +148,7 @@ const AmenityCard = ({
                         onClick={() => setShowRejectionPopup(true)}
                         title="View rejection reason"
                       >
-                        <FaEye className='w-5 h-5' />
+                        <FaEye className="w-5 h-5" />
                       </button>
                     </div>
                     {showRejectionPopup && (

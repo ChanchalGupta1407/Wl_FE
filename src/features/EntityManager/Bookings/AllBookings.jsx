@@ -28,8 +28,12 @@ const AllBookings = ({ handleSeeBookings }) => {
   // Calculate duration for each booking
   const processedBookings = booking_Data?.data
     ? booking_Data.data.map((booking) => {
-        const [startH, startM] = booking.booking_start_time ? booking.booking_start_time.split(':').map(Number) : [0, 0];
-        const [endH, endM] = booking.booking_end_time ? booking.booking_end_time.split(':').map(Number) : [0, 0];
+        const [startH, startM] = booking.booking_start_time
+          ? booking.booking_start_time.split(':').map(Number)
+          : [0, 0];
+        const [endH, endM] = booking.booking_end_time
+          ? booking.booking_end_time.split(':').map(Number)
+          : [0, 0];
 
         const startMinutes = startH * 60 + startM;
         const endMinutes = endH * 60 + endM;
@@ -168,9 +172,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                   onChange={handleStatusChange}
                   placeholder="Select status"
                   value={
-                    status
-                      ? resevationsDropdownOptions.find((opt) => opt.value === status)
-                      : null
+                    status ? resevationsDropdownOptions.find((opt) => opt.value === status) : null
                   }
                 />
                 <button

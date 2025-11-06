@@ -18,7 +18,13 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
 
   const handleSave = () => {
     // Basic validation
-    if (!addressFields.street || !addressFields.city || !addressFields.state || !addressFields.pincode || !addressFields.country) {
+    if (
+      !addressFields.street ||
+      !addressFields.city ||
+      !addressFields.state ||
+      !addressFields.pincode ||
+      !addressFields.country
+    ) {
       toastService.error('All address fields are required.');
       return;
     }

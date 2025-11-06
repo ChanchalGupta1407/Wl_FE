@@ -49,7 +49,11 @@ function AdminPortalEntity() {
     };
   }, [search]);
 
-  const { data: entityData, isLoading, refetch } = useGetEntityQuery({
+  const {
+    data: entityData,
+    isLoading,
+    refetch,
+  } = useGetEntityQuery({
     page,
     limit: itemsPerPage,
     fromDate,
@@ -156,7 +160,9 @@ function AdminPortalEntity() {
         </span>
       ),
     },
-    { label: 'Audit Status', field: 'audit_status',
+    {
+      label: 'Audit Status',
+      field: 'audit_status',
       render: (audit_status) => {
         let colorClass = '';
         switch (audit_status) {

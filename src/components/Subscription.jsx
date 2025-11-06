@@ -141,6 +141,12 @@ export default function Subscription({ userType }) {
         console.log('Type of window.Razorpay:', typeof window.Razorpay);
         console.log('Final Razorpay Options:', options);
 
+        if (!window || !window.Razorpay) {
+          console.error('Razorpay SDK not loaded. Cannot create Razorpay instance.');
+          toastService.error('Payment gateway not available. Please try again later.');
+          return; // Return early to prevent crash
+        }
+
         const rzp = new window.Razorpay(options);
         rzp.open();
       } else {
@@ -203,26 +209,21 @@ export default function Subscription({ userType }) {
   }, [isProfessional, plans]);
 
   useEffect(() => {
-    const loadRazorpayScript = () => {
+    let appendedScript;
+
+    if (!document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
-      script.onload = () => {
-        console.log('Razorpay SDK loaded successfully.');
-      };
-      script.onerror = (error) => {
-        console.error('Error loading Razorpay SDK:', error);
-      };
+      script.onload = () => console.log('Razorpay SDK loaded successfully.');
+      script.onerror = (error) => console.error('Error loading Razorpay SDK:', error);
       document.body.appendChild(script);
-    };
-
-    loadRazorpayScript();
+      appendedScript = script;
+    }
 
     return () => {
-      // Clean up the script when the component unmounts
-      const script = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
-      if (script) {
-        script.remove();
+      if (appendedScript?.parentNode) {
+        appendedScript.parentNode.removeChild(appendedScript);
       }
     };
   }, []);

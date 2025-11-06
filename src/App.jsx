@@ -200,7 +200,7 @@ const router = createBrowserRouter([
   },
 
   {
-    path: '/under-construction',
+    path: '/coming-soon',
     element: <ComingSoon />,
     errorElement: <ErrorPage />,
   },
@@ -210,12 +210,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/working-professional-home',
+    path: '/working-professional',
     element: <WPHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/working-professional-home/subscription-plans',
+    path: '/working-professional/subscription-plans',
     element: <SubscriptionLanding userType="professional" />,
     errorElement: <ErrorPage />,
   },
@@ -230,12 +230,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/organisation-home',
+    path: '/organisation',
     element: <OrganisationHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/organisation-home/subscription-plans',
+    path: '/organisation/subscription-plans',
     element: <SubscriptionLanding userType="corporate" />,
     errorElement: <ErrorPage />,
   },
@@ -344,7 +344,7 @@ const router = createBrowserRouter([
         children: [
           { path: '', element: <Navigate to="/admin/dashboard" /> },
           { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entity-audits', element: <EntityAudits /> },
+          { path: 'entity-audit', element: <EntityAudits /> },
           { path: 'users-management', element: <UserManagement /> },
           { path: 'entities', element: <AdminPortalEntity /> },
           { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details

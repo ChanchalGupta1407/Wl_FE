@@ -20,15 +20,15 @@ export default function Navbar() {
 
   const pathname = location.pathname;
   const showMinimal =
-    pathname === '/working-professional-home' ||
+    pathname === '/working-professional' ||
     pathname === '/entity/home' ||
-    pathname === '/organisation-home';
+    pathname === '/organisation';
 
   // 🧠 Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
-      case '/working-professional-home':
-        return '/working-professional-home/subscription-plans';
+      case '/working-professional':
+        return '/working-professional/subscription-plans';
       case '/entity/home':
         return '/entity/home/subscription-plans';
       case '/startupHome':

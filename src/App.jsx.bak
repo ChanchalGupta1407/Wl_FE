@@ -125,7 +125,7 @@ const router = createBrowserRouter([
   },
 
   {
-    path: '/under-construction',
+    path: '/coming-soon',
     element: <ComingSoon />,
     errorElement: <ErrorPage />,
   },
@@ -226,7 +226,7 @@ const router = createBrowserRouter([
         children: [
           { path: '', element: <Navigate to="/admin/dashboard" /> },
           { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entity-audits', element: <EntityAudits /> },
+          { path: 'entity-audit', element: <EntityAudits /> },
           { path: 'users-management', element: <UserManagement /> },
           { path: 'entities', element: <AdminPortalEntity /> },
           { path: 'master-data', element: <AdminMasterData /> },

@@ -44,7 +44,7 @@ const AdminSidebar = ({ open, setOpen }) => {
 
   const Menus = [
     { title: 'Dashboard', icon: <IoHome />, path: '/admin/dashboard' },
-    { title: 'Audit', icon: <SiTablecheck />, path: '/admin/entity-audits' },
+    { title: 'Audit', icon: <SiTablecheck />, path: '/admin/entity-audit' },
     {
       title: 'Entitys',
       icon: <BiSolidFoodMenu />,

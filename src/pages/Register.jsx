@@ -175,11 +175,7 @@ const Register = () => {
     }
 
     // Address validation for specific roles
-    if (
-      ['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(
-        formData.role,
-      )
-    ) {
+    if (['employee', 'professional', 'entity_manager', 'organisation'].includes(formData.role)) {
       if (!formData.address?.street?.trim())
         errors['address.street'] = 'Street address is required';
       if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';

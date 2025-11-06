@@ -6,7 +6,7 @@ const EmployeeList = () => {
   const navigate = useNavigate();
 
   const handleAddEmployeeClick = () => {
-    navigate('/organisation/employee/add');
+    navigate('/org/employee/add');
   };
 
   return (

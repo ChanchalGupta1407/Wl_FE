@@ -162,26 +162,26 @@ const Sidebar = () => {
   ];
 
   const organisationMenus = [
-    { title: 'Dashboard', icon: <IoHome />, path: '/organisation/dashboard' },
+    { title: 'Dashboard', icon: <IoHome />, path: '/org/dashboard' },
     {
       title: 'Profile',
       icon: <FaCircleUser />,
-      path: '/organisation/profile',
+      path: '/org/profile',
     },
     {
       title: 'My Organisation',
       icon: <FaPeopleGroup />,
-      path: '/organisation/my-organisation',
+      path: '/org/my-organisation',
     },
     {
       title: 'Employee Management',
       icon: <FaUserGroup />,
-      path: '/organisation/employee',
+      path: '/org/employee',
     },
     {
       title: 'Subscription',
       icon: <BiSolidSelectMultiple />,
-      path: '/organisation/subscription',
+      path: '/org/subscription',
     },
   ];
 

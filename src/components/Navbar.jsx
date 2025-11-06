@@ -31,8 +31,8 @@ export default function Navbar() {
         return '/working-professional/subscription-plans';
       case '/entity/home':
         return '/entity/home/subscription-plans';
-      case '/startupHome':
-        return '/startupHome/subscription-plans';
+      case '/organisation':
+        return '/organisation/subscription-plans';
       default:
         return '/subscription-plans';
     }

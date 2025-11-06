@@ -5,7 +5,14 @@ import { Button } from '../../features/BookingOverview/ui/button';
 import { Card, CardContent, CardFooter } from '../../features/BookingOverview/ui/card';
 import { Badge } from '../../features/BookingOverview/ui/badge';
 
-const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, setPage, renderStars }) => {
+const WorkspaceList = ({
+  filteredWorkspaces,
+  entitiesData,
+  page,
+  itemPerPage,
+  setPage,
+  renderStars,
+}) => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {filteredWorkspaces.length === 0 ? (
@@ -45,7 +52,7 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
 
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-2 mt-4">
-                      <h3 className="font-bold text-lg line-clamp-1">{workspace.name}</h3>
+                      <h2 className="font-bold text-lg line-clamp-1">{workspace.name}</h2>
                       <div className="flex items-center gap-1 text-sm">
                         {renderStars(averageRating)}
                         <span className="text-gray-600 ml-1">({reviewCount})</span>

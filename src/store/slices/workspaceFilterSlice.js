@@ -21,9 +21,7 @@ const workspaceFilterSlice = createSlice({
       state.amenities.push(action.payload);
     },
     removeAmenity: (state, action) => {
-      state.amenities = state.amenities.filter(
-        (amenity) => amenity !== action.payload
-      );
+      state.amenities = state.amenities.filter((amenity) => amenity !== action.payload);
     },
     setPriceRange: (state, action) => {
       state.priceRange = action.payload;
@@ -37,6 +35,14 @@ const workspaceFilterSlice = createSlice({
   },
 });
 
-export const { setSpaceType, setOpenNow, addAmenity, removeAmenity, setPriceRange, clearAllFilters, setFilters } = workspaceFilterSlice.actions;
+export const {
+  setSpaceType,
+  setOpenNow,
+  addAmenity,
+  removeAmenity,
+  setPriceRange,
+  clearAllFilters,
+  setFilters,
+} = workspaceFilterSlice.actions;
 
 export default workspaceFilterSlice.reducer;

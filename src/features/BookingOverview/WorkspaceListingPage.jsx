@@ -7,7 +7,7 @@ import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Im
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
-import WorkspaceList from './WorkspaceList';     // Import the new list component
+import WorkspaceList from './WorkspaceList'; // Import the new list component
 import {
   setSpaceType,
   setOpenNow,
@@ -34,7 +34,7 @@ const WorkspaceListingPage = () => {
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
 
-  const allAmenities = amenitiesData?.masterData?.map(amenity => amenity.value) || [];
+  const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
 
   // Debounced fetch
   const debouncedFetch = useCallback(
@@ -54,7 +54,7 @@ const WorkspaceListingPage = () => {
         console.error('Error fetching entities:', error);
       }
     }, 1000),
-    [page, itemPerPage]
+    [page, itemPerPage],
   );
 
   // Trigger API call only after user stops typing or filters change

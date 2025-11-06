@@ -4,7 +4,7 @@ import { CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../utils/icons';
 import { FaEye } from 'react-icons/fa';
-import { IoImagesOutline } from "react-icons/io5";
+import { IoImagesOutline } from 'react-icons/io5';
 
 const SpaceTypeCard = ({
   title,
@@ -148,7 +148,7 @@ const SpaceTypeCard = ({
                         onClick={() => setShowRejectionPopup(true)}
                         title="View rejection reason"
                       >
-                        <FaEye className='w-5 h-5' />
+                        <FaEye className="w-5 h-5" />
                       </button>
                     </div>
                     {showRejectionPopup && (

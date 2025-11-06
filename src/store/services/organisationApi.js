@@ -41,26 +41,26 @@ export const organisationApi = api.injectEndpoints({
       providesTags: ['OrganisationDashboard'],
     }),
     getOrganisationEmployees: builder.query({
-  query: ({ organisationId, page = 1, limit = 10, search, status }) => {
-    const params = new URLSearchParams({ page, limit });
-    if (search) params.append('search', search);
-    if (status) params.append('status', status);
-    return `/organisations/${organisationId}/employees?${params.toString()}`;
-  },
-  providesTags: (result, error, { organisationId }) => [
-          { type: 'Employees', id: organisationId },
-  ],
-}),
+      query: ({ organisationId, page = 1, limit = 10, search, status }) => {
+        const params = new URLSearchParams({ page, limit });
+        if (search) params.append('search', search);
+        if (status) params.append('status', status);
+        return `/organisations/${organisationId}/employees?${params.toString()}`;
+      },
+      providesTags: (result, error, { organisationId }) => [
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
     updateOrganisationEmployee: builder.mutation({
       query: ({ organisationId, employeeId, body }) => ({
-    url: `/organisations/${organisationId}/employees/${employeeId}`,
-    method: 'PUT',
-    body: body,
-  }),
+        url: `/organisations/${organisationId}/employees/${employeeId}`,
+        method: 'PUT',
+        body: body,
+      }),
       invalidatesTags: (result, error, { organisationId }) => [
-    { type: 'Employees', id: organisationId },
-  ],
-}),
+        { type: 'Employees', id: organisationId },
+      ],
+    }),
     removeOrganisationEmployee: builder.mutation({
       query: ({ organisationId, employeeId }) => ({
         url: `/organisations/${organisationId}/employees/${employeeId}`,

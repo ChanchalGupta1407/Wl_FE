@@ -124,7 +124,7 @@ const RefProfile = () => {
   };
 
   if (isLoading || !userData) {
-    return <Loading/>
+    return <Loading />;
   }
 
   return (

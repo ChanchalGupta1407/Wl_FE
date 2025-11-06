@@ -72,7 +72,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
 
   return (
     <Box sx={{ p: 4 }}>
-      <Typography variant="h6" component="h2" gutterBottom>
+      <Typography variant="h6" component="h3" gutterBottom>
         Edit User: {formData.name}
       </Typography>
       <IconButton

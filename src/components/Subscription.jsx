@@ -20,9 +20,10 @@ import {
   useCreateSubscriptionMutation,
   useChangeSubscriptionMutation,
 } from '@services/entityManagerApi';
-import { useVerifySubscriptionPaymentMutation, useGetPastPaymentsQuery } from '../store/services/subscriptionApi';
-
-
+import {
+  useVerifySubscriptionPaymentMutation,
+  useGetPastPaymentsQuery,
+} from '../store/services/subscriptionApi';
 
 export default function Subscription({ userType }) {
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
@@ -59,9 +60,9 @@ export default function Subscription({ userType }) {
   const pathname = location.pathname;
 
   const showMinimal =
-    pathname === '/workingProfessionalHome' ||
-    pathname === '/Entity/Home' ||
-    pathname === '/organisationHome';
+    pathname === '/working-professional' ||
+    pathname === '/entity/home' ||
+    pathname === '/organisation';
 
   const groupedPlans = React.useMemo(() => {
     if (!plans || plans.length === 0) return {};
@@ -90,7 +91,6 @@ export default function Subscription({ userType }) {
         response = await createSubscription({ planId: selectedPlan._id }).unwrap();
       }
 
-
       // If a Razorpay subscription is provided, initiate Razorpay checkout
       if (response.data.razorpaySubscription) {
         const { razorpaySubscription, plan, subscription } = response.data;
@@ -113,10 +113,17 @@ export default function Subscription({ userType }) {
               }).unwrap();
 
               // Prefer structured status if available, fallback to message matching
-              const paymentStatus = verificationResponse.status || (verificationResponse.message && verificationResponse.message.includes('Payment authorized, awaiting capture') ? 'AUTHORIZED_AWAITING_CAPTURE' : 'CAPTURED');
+              const paymentStatus =
+                verificationResponse.status ||
+                (verificationResponse.message &&
+                verificationResponse.message.includes('Payment authorized, awaiting capture')
+                  ? 'AUTHORIZED_AWAITING_CAPTURE'
+                  : 'CAPTURED');
 
               if (paymentStatus === 'AUTHORIZED_AWAITING_CAPTURE') {
-                toastService.info('Payment authorized, awaiting capture. Your subscription will be activated shortly.');
+                toastService.info(
+                  'Payment authorized, awaiting capture. Your subscription will be activated shortly.',
+                );
               } else if (paymentStatus === 'CAPTURED') {
                 toastService.success('Payment Successful! Your subscription is now active.');
               } else {
@@ -144,9 +151,6 @@ export default function Subscription({ userType }) {
             color: selectedPlan.displayColor || '#3399CC',
           },
         };
-
-
-
 
         if (!window || !window.Razorpay) {
           console.error('Razorpay SDK not loaded. Cannot create Razorpay instance.');
@@ -206,8 +210,6 @@ export default function Subscription({ userType }) {
     return diffDays;
   };
 
-
-
   useEffect(() => {
     if (isProfessional && plans?.length) {
       const def = plans.find((p) => p.userType === 'professional' && isBasicPayAsYouGo(p));
@@ -255,9 +257,9 @@ export default function Subscription({ userType }) {
           <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
           Your trust is our first milestone
         </div>
-        <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
+        <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
           Choose Your Perfect Plan
-        </h1>
+        </h2>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
           Scale your business with our powerful tools and dedicated support
         </p>
@@ -437,10 +439,15 @@ export default function Subscription({ userType }) {
                       ) : pastPaymentsData?.data?.length > 0 ? (
                         <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
                           {pastPaymentsData.data.map((payment, idx) => (
-                            <div key={idx} className="flex justify-between items-center text-sm text-gray-700 bg-gray-50 p-2 rounded-md">
+                            <div
+                              key={idx}
+                              className="flex justify-between items-center text-sm text-gray-700 bg-gray-50 p-2 rounded-md"
+                            >
                               <span>{new Date(payment.createdAt).toLocaleDateString()}</span>
                               <span className="font-medium">₹{payment.amount}</span>
-                              <span className={`px-2 py-0.5 rounded-full text-xs ${payment.status === 'captured' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs ${payment.status === 'captured' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                              >
                                 {payment.status}
                               </span>
                             </div>
@@ -883,7 +890,9 @@ export default function Subscription({ userType }) {
                   className={`w-full py-4 rounded-2xl font-semibold text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
                   style={{ backgroundColor: selectedPlan.displayColor }}
                 >
-                  {isCreatingSubscription || isChangingSubscription ? 'Processing...' : 'Upgrade Now ✨'}
+                  {isCreatingSubscription || isChangingSubscription
+                    ? 'Processing...'
+                    : 'Upgrade Now ✨'}
                 </button>
               </div>
             )}

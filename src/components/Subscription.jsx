@@ -89,7 +89,7 @@ export default function Subscription({ userType }) {
         // Creating a new subscription
         response = await createSubscription({ planId: selectedPlan._id }).unwrap();
       }
-      console.log('Subscription mutation response:', response);
+
 
       // If a Razorpay subscription is provided, initiate Razorpay checkout
       if (response.data.razorpaySubscription) {
@@ -112,10 +112,17 @@ export default function Subscription({ userType }) {
                 subscriptionId: response.data.subscription._id, // Our internal subscription ID
               }).unwrap();
 
-              if (verificationResponse.message && verificationResponse.message.includes('Payment authorized, awaiting capture')) {
+              // Prefer structured status if available, fallback to message matching
+              const paymentStatus = verificationResponse.status || (verificationResponse.message && verificationResponse.message.includes('Payment authorized, awaiting capture') ? 'AUTHORIZED_AWAITING_CAPTURE' : 'CAPTURED');
+
+              if (paymentStatus === 'AUTHORIZED_AWAITING_CAPTURE') {
                 toastService.info('Payment authorized, awaiting capture. Your subscription will be activated shortly.');
-              } else {
+              } else if (paymentStatus === 'CAPTURED') {
                 toastService.success('Payment Successful! Your subscription is now active.');
+              } else {
+                // Fallback for unknown statuses or errors
+                toastService.error('Payment verification status unknown. Please contact support.');
+                console.error('Unknown payment verification status:', verificationResponse);
               }
               resetModal();
               // Optionally refetch subscription status
@@ -138,8 +145,8 @@ export default function Subscription({ userType }) {
           },
         };
 
-        console.log('Type of window.Razorpay:', typeof window.Razorpay);
-        console.log('Final Razorpay Options:', options);
+
+
 
         if (!window || !window.Razorpay) {
           console.error('Razorpay SDK not loaded. Cannot create Razorpay instance.');
@@ -151,7 +158,7 @@ export default function Subscription({ userType }) {
         rzp.open();
       } else {
         // If no order, it means the change was immediate (e.g., free plan, or prorated without immediate payment)
-        console.log('Subscription updated/created successfully without immediate payment:', response);
+
         resetModal();
       }
     } catch (err) {

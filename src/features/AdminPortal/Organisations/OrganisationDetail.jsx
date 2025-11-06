@@ -62,7 +62,7 @@ const OrganisationDetail = () => {
         &larr; Back
       </button>
       <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">{organisation.companyName}</h1>
+        <h2 className="text-3xl font-bold text-gray-800 mb-4">{organisation.companyName}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-gray-700">
           {organisation.email && (
             <div className="flex items-center space-x-2">

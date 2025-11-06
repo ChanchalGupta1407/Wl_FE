@@ -211,7 +211,7 @@ const Sidebar = () => {
     >
       <div>
         <div className="flex items-center p-4">
-          {!collapsed && <h1 className="text-xl font-bold whitespace-nowrap">WorkLeisure</h1>}
+          {!collapsed && <p className="text-xl font-bold whitespace-nowrap">WorkLeisure</p>}
           <button
             onClick={toggleSidebar}
             className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center ml-auto"

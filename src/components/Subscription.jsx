@@ -155,9 +155,9 @@ export default function Subscription({ userType }) {
           <FontAwesomeIcon icon={faStar} className="w-4 h-4 text-yellow-500" />
           Your trust is our first milestone
         </div>
-        <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
+        <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-teal-500 to-purple-900 bg-clip-text text-transparent mb-4">
           Choose Your Perfect Plan
-        </h1>
+        </h2>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
           Scale your business with our powerful tools and dedicated support
         </p>

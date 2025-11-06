@@ -165,7 +165,7 @@ const AddEmployeeForm = () => {
                 />
               </div>
               <div className="mt-4 text-center">
-                <p className="font-semibold">{formData.name || 'Employee Name'}</p>
+                <h2 className="font-semibold">{formData.name || 'Employee Name'}</h2>
 
                 <p className="text-sm text-gray-500">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
               </div>

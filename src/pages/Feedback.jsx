@@ -311,12 +311,12 @@ const Feedback = () => {
                           <FaUser className="w-5 h-5" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-gray-900">
+                          <h2 className="font-medium text-gray-900">
                             {feedback.userName}
                             <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
                               {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
                             </span>
-                          </h3>
+                          </h2>
                           <div className="flex items-center gap-1">
                             {getRatingStars(feedback.avgRating)}
                             <span className="text-sm text-teal-600 ml-1">

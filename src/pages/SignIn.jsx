@@ -137,7 +137,7 @@ const SignIn = () => {
             }
             navigate(fallback, { replace: true });
           } else if (userRole === 'organisation') {
-            navigate('/organisation/dashboard');
+            navigate('/org/dashboard');
           } else if (userRole === 'employee') {
             navigate('/employee/dashboard');
           } else {

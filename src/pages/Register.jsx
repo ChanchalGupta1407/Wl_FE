@@ -330,7 +330,7 @@ const Register = () => {
       } else if (formData.role === 'employee') {
         navigate('/employee/dashboard');
       } else if (formData.role === 'organisation') {
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
       }
     } catch (err) {
       setError(err);
@@ -422,7 +422,7 @@ const Register = () => {
       } else if (roleFromAuth === 'professional') {
         navigate('/professional/dashboard');
       } else if (roleFromAuth === 'organisation') {
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
       }
     }
   }, []);

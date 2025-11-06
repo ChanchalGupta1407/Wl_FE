@@ -52,9 +52,9 @@ const ForgotPassword = () => {
   useEffect(() => {
     if (window.localStorage.getItem('auth')) {
       if (role === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (role === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (role === 'admin') {
         navigate('/admin/dashboard');
       }

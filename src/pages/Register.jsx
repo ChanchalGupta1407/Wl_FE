@@ -324,9 +324,9 @@ const Register = () => {
 
       // ✅ Navigate after registration
       if (formData.role === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (formData.role === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (formData.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
@@ -418,9 +418,9 @@ const Register = () => {
   useEffect(() => {
     if (window.localStorage.getItem('auth') && roleFromAuth) {
       if (roleFromAuth === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (roleFromAuth === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
       } else if (roleFromAuth === 'professional') {
@@ -506,7 +506,12 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4 overflow-y-auto max-h-[70vh] pr-2" autoComplete="off" noValidate>
+        <form
+          onSubmit={onSubmit}
+          className="space-y-4 overflow-y-auto max-h-[70vh] pr-2"
+          autoComplete="off"
+          noValidate
+        >
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}

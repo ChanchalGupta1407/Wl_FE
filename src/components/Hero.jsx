@@ -120,7 +120,7 @@ export default function Hero() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
-          <Link to="/workingProfessionalHome">
+          <Link to="/working-professional-home">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
@@ -144,7 +144,7 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/Entity/Home">
+          <Link to="/entity/home">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
@@ -166,7 +166,7 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/organisationHome">
+          <Link to="/organisation-home">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"

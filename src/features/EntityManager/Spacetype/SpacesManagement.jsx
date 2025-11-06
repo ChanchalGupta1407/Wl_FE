@@ -70,7 +70,7 @@ const SpaceTypeManagement = () => {
 
   const handleFinishClick = async () => {
     if (selectedSpaceTypesForSave.length === 0) {
-      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      navigate('/entity-manager/audit', { state: { fromSave: true } });
       return;
     }
 
@@ -86,7 +86,7 @@ const SpaceTypeManagement = () => {
 
       toastService.success('Space Types saved successfully!');
       refetch(); // Refetch entity details to update both sections
-      navigate('/entity_manager/Audit', { state: { fromSave: true } });
+      navigate('/entity-manager/audit', { state: { fromSave: true } });
     } catch (error) {
       toastService.error('Failed to save space types. Please try again later.');
     }

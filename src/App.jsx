@@ -169,12 +169,12 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/forgotPassword',
+    path: '/forgot-password',
     element: <ForgotPassword />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/resetPassword',
+    path: '/reset-password',
     element: <ResetPassword />,
     errorElement: <ErrorPage />,
   },
@@ -200,55 +200,55 @@ const router = createBrowserRouter([
   },
 
   {
-    path: '/underConstruction',
+    path: '/under-construction',
     element: <ComingSoon />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/referralPartnerHome',
+    path: '/referral-partner-home',
     element: <RefHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/workingProfessionalHome',
+    path: '/working-professional-home',
     element: <WPHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/workingProfessionalHome/subscription-plans',
+    path: '/working-professional-home/subscription-plans',
     element: <SubscriptionLanding userType="professional" />,
     errorElement: <ErrorPage />,
   },
   {
-    path: 'Entity/Home',
+    path: '/entity/home',
     element: <EntityHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/Entity/Home/subscription-plans',
+    path: '/entity/home/subscription-plans',
     element: <SubscriptionLanding userType="entity" />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/organisationHome',
+    path: '/organisation-home',
     element: <OrganisationHome />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/organisationHome/subscription-plans',
+    path: '/organisation-home/subscription-plans',
     element: <SubscriptionLanding userType="corporate" />,
     errorElement: <ErrorPage />,
   },
   {
-    path: '/privacy_policy',
+    path: '/privacy-policy',
     element: <PrivacyPolicy />,
   },
   {
-    path: '/terms_conditions',
+    path: '/terms-conditions',
     element: <TermsConditions />,
   },
   {
-    path: '/payment_success',
+    path: '/payment-success',
     element: <PaymentSuccess />,
   },
   {
@@ -274,7 +274,7 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: '/entity_manager',
+    path: '/entity-manager',
     element: <EntityManagerLayout />,
     errorElement: <ErrorPage />,
     children: [
@@ -294,11 +294,11 @@ const router = createBrowserRouter([
             element: <MenuManagement />,
           },
           {
-            path: 'CreateMenuItem',
+            path: 'create-menu-item',
             element: <CreateMenuItem />,
           },
           {
-            path: 'menuItemsDetails/:id',
+            path: 'menu-items-details/:id',
             element: <MenuItemsDetails />,
           },
           {
@@ -307,11 +307,11 @@ const router = createBrowserRouter([
           },
 
           {
-            path: 'Space',
+            path: 'space',
             element: <SpacesManagement />,
           },
           {
-            path: 'AllBookings',
+            path: 'all-bookings',
             element: <AllBookings />,
           },
           {
@@ -319,11 +319,11 @@ const router = createBrowserRouter([
             element: <SubscriptionDashboard />,
           },
           {
-            path: 'tableManagement',
+            path: 'table-management',
             element: <Tables />,
           },
           {
-            path: 'Audit',
+            path: 'audit',
             element: <Audit />,
           },
           {
@@ -344,21 +344,21 @@ const router = createBrowserRouter([
         children: [
           { path: '', element: <Navigate to="/admin/dashboard" /> },
           { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entityAudits', element: <EntityAudits /> },
-          { path: 'usersManagement', element: <UserManagement /> },
+          { path: 'entity-audits', element: <EntityAudits /> },
+          { path: 'users-management', element: <UserManagement /> },
           { path: 'entities', element: <AdminPortalEntity /> },
           { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
-          { path: 'masterData', element: <AdminMasterData /> },
+          { path: 'master-data', element: <AdminMasterData /> },
           { path: 'visitors', element: <AdminVisitors /> },
           { path: 'reservations', element: <AdminReservations /> },
-          { path: 'referralManagement', element: <AdminReferralManageData /> },
+          { path: 'referral-management', element: <AdminReferralManageData /> },
           {
-            path: 'referralManagementDetail',
+            path: 'referral-management-detail',
             element: <ReferralEntityDetail />,
           },
           { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
           { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
-          { path: 'BookingsOverview', element: <BookingOverview /> },
+          { path: 'bookings-overview', element: <BookingOverview /> },
           { path: 'plans', element: <PlanManagementPage /> },
           { path: 'organisations', element: <OrganisationManagement /> },
           { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
@@ -367,18 +367,18 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: '/referral_partner',
+    path: '/referral-partner',
     element: <RPLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
         element: <ProtectedRoute allowedRoles={['referral_partner']} />,
         children: [
-          { path: '', element: <Navigate to="/referral_partner/dashboard" /> },
+          { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
           { path: 'dashboard', element: <RefDashboard /> },
           // { path: "profile", element: <RefProfile /> },
           { path: 'referrals', element: <Referrals /> },
-          { path: 'addEntity', element: <EntityRegistration /> },
+          { path: 'add-entity', element: <EntityRegistration /> },
           { path: 'subscriptions', element: <RefSubscription /> },
           { path: 'wallet', element: <RefWallet /> },
         ],
@@ -398,7 +398,7 @@ const router = createBrowserRouter([
           { path: 'profile', element: <OrganisationProfile /> },
           { path: 'employee', element: <OrganisationEmployee /> },
           { path: 'my-organisation', element: <OrganisationPage /> },
-          { path: '/organisation/employee/Details', element: <EmployeeDetails /> },
+          { path: 'employee/details', element: <EmployeeDetails /> },
           { path: 'employee/add', element: <AddEmployeeForm /> },
           { path: 'subscription', element: <OrganisationSubscription /> },
         ],
@@ -412,7 +412,7 @@ const router = createBrowserRouter([
     children: [
       { path: '', element: <Navigate to="/booking/dashboard" /> },
       { path: 'dashboard', element: <BookingDashboard /> },
-      { path: '/booking/Mybookings', element: <MyBooking /> },
+      { path: '/booking/my-bookings', element: <MyBooking /> },
       { path: '/booking/profile', element: <ProfessionalProfile /> },
       { path: '/booking/credits', element: <BookingCredits /> },
       { path: '/booking/subscription', element: <BookingSubscription /> },

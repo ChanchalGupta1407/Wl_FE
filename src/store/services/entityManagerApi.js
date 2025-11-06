@@ -245,6 +245,16 @@ export const entityManagerApi = api.injectEndpoints({
       invalidatesTags: ['SubscriptionStatus'],
     }),
 
+    // New mutation to change a subscription
+    changeSubscription: builder.mutation({
+      query: ({ subscriptionId, newPlanId }) => ({
+        url: `/subscriptions/${subscriptionId}/change`,
+        method: 'PUT',
+        body: { newPlanId },
+      }),
+      invalidatesTags: ['SubscriptionStatus'],
+    }),
+
     getTables: builder.query({
       query: () => 'tables',
       providesTags: ['Tables'],
@@ -417,6 +427,7 @@ export const {
   useGetSubscriptionStatusQuery,
   useCreateSubscriptionMutation,
   useCancelSubscriptionMutation,
+  useChangeSubscriptionMutation,
   useGetTablesQuery,
   useSaveTablesMutation,
   useEditTableMutation,

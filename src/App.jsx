@@ -230,7 +230,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/organisation',
+    path: '/org',
     element: <OrganisationHome />,
     errorElement: <ErrorPage />,
   },

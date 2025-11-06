@@ -166,7 +166,7 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/organisation">
+          <Link to="/org">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"

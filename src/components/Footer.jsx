@@ -80,7 +80,7 @@ const Footer = () => {
                 <li>
                   <a
                     className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
-                    href="/contact"
+                    href="/contact-us"
                   >
                     Contact Us
                   </a>

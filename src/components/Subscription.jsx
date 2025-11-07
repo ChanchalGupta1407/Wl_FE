@@ -373,7 +373,7 @@ export default function Subscription({ userType }) {
           <button
             onClick={() => {
               if (plan.isCustomPricing) {
-                navigate('/contact', { state: { planId: plan._id, planName: plan.name } });
+                navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
               } else {
                 setSelectedPlan(plan);
                 setShowUpgradeModal(true);

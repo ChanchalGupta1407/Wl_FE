@@ -140,7 +140,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/contact',
+    path: '/contact-us',
     element: <ContactUs />,
     errorElement: <ErrorPage />,
   },

@@ -249,7 +249,18 @@ export default function Subscription({ userType }) {
     return <div>Error loading subscription data. Please try again later.</div>;
   }
 
-  const PlanCard = ({ plan, hoveredPlan, setHoveredPlan, showAllFeatures, setShowAllFeatures, isProfessional, isBasicPayAsYouGo, setSelectedPlan, setShowUpgradeModal, navigate }) => (
+  const PlanCard = ({
+    plan,
+    hoveredPlan,
+    setHoveredPlan,
+    showAllFeatures,
+    setShowAllFeatures,
+    isProfessional,
+    isBasicPayAsYouGo,
+    setSelectedPlan,
+    setShowUpgradeModal,
+    navigate,
+  }) => (
     <div
       key={plan.planId}
       className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
@@ -314,22 +325,16 @@ export default function Subscription({ userType }) {
         <div className="text-center mb-8">
           {plan.isCustomPricing ? (
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-2xl font-bold text-gray-900">
-                Contact Us for Pricing
-              </span>
+              <span className="text-2xl font-bold text-gray-900">Contact Us for Pricing</span>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <span className="text-2xl font-bold text-gray-900">
-                  ₹{plan.planPrice}
-                </span>
+                <span className="text-2xl font-bold text-gray-900">₹{plan.planPrice}</span>
                 <span className="text-gray-600">/{plan.period}</span>
               </div>
               <div className="flex items-center justify-center gap-2">
-                <span className="text-lg text-gray-400 line-through">
-                  {plan.originalPrice}
-                </span>
+                <span className="text-lg text-gray-400 line-through">{plan.originalPrice}</span>
               </div>
             </>
           )}
@@ -337,20 +342,19 @@ export default function Subscription({ userType }) {
 
         {/* Key features */}
         <div className="space-y-3 mb-8">
-          {(showAllFeatures[plan.planId]
-            ? plan.features
-            : plan.features.slice(0, 3)
-          ).map((feature, idx) => (
-            <div key={idx} className="flex items-center gap-3 justify-center">
-              <div
-                style={{ backgroundColor: plan.displayColor }}
-                className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
-              >
-                <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+          {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map(
+            (feature, idx) => (
+              <div key={idx} className="flex items-center gap-3 justify-center">
+                <div
+                  style={{ backgroundColor: plan.displayColor }}
+                  className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
+                >
+                  <FontAwesomeIcon icon={faCheck} className="w-3 h-3 text-white" />
+                </div>
+                <span className="text-gray-700 flex-grow">{feature}</span>
               </div>
-              <span className="text-gray-700 flex-grow">{feature}</span>
-            </div>
-          ))}
+            ),
+          )}
           {plan.features.length > 3 && (
             <button
               onClick={() =>
@@ -361,9 +365,7 @@ export default function Subscription({ userType }) {
               }
               className="text-sm text-emerald-600 hover:underline"
             >
-              {showAllFeatures[plan.planId]
-                ? 'Show less features'
-                : 'Show all features'}
+              {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
             </button>
           )}
         </div>

@@ -81,7 +81,9 @@ const BookingDashboardForUser = () => {
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
-            : totalSpent ? `₹${totalSpent}` : '',
+            : totalSpent
+              ? `₹${totalSpent}`
+              : '',
         label: 'Total Spent',
         accentColor: 'bg-[#10b981]',
       },

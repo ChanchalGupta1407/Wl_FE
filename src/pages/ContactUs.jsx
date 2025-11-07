@@ -5,6 +5,7 @@ import { FaMapPin, FaPhone } from 'react-icons/fa6';
 import { FiMail } from 'react-icons/fi';
 import { useSendEnquiryMutation } from '../store/services/enquiryApi';
 import toastService from '../utils/toastService';
+import SEO from '../components/common/SEO';
 
 const ContactUs = () => {
   const [formData, setFormData] = useState({
@@ -54,6 +55,12 @@ const ContactUs = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-30">
+      <SEO
+        title="Contact WorkLeisure | Get in Touch"
+        description="Questions, partnerships, or support? Contact WorkLeisure. We’ll get back to you as soon as possible."
+        keywords="WorkLeisure contact, contact us, support, partner with us, Jaipur workspaces"
+        canonical="https://workleisure.in/contact"
+      />
       <Navbar />
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white pb-8 pt-44 lg:pt-44">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

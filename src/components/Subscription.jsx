@@ -62,9 +62,7 @@ export default function Subscription({ userType }) {
   const navigate = useNavigate();
 
   const showMinimal =
-    pathname === '/working-professional' ||
-    pathname === '/entity/home' ||
-    pathname === '/organisation';
+    pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
 
   const groupedPlans = React.useMemo(() => {
     if (!plans || plans.length === 0) return {};

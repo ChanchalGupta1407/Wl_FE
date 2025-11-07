@@ -119,10 +119,16 @@ const Footer = () => {
 
           <div className="pt-8 mt-8 border-t border-teal-700 text-center text-gray-300 text-sm">
             <div className="flex justify-center space-x-6 mb-4">
-              <div className="hover:text-white" onClick={() => navigate('/privacy-policy')}>
+              <div
+                className="hover:text-white cursor-pointer"
+                onClick={() => navigate('/privacy-policy')}
+              >
                 Privacy Policy
               </div>
-              <div className="hover:text-white" onClick={() => navigate('/terms-conditions')}>
+              <div
+                className="hover:text-white cursor-pointer"
+                onClick={() => navigate('/terms-conditions')}
+              >
                 Terms & Conditions
               </div>
             </div>

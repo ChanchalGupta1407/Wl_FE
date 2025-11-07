@@ -17,6 +17,7 @@ import {
   clearAllFilters,
   setFilters,
 } from '../../store/slices/workspaceFilterSlice';
+import SEO from '../../components/common/SEO';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -148,6 +149,12 @@ const WorkspaceListingPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/workspace"
+      />
       <WorkspaceFilter
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}

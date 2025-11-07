@@ -12,6 +12,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { loadConfig } from './configLoader';
 
 library.add(fas);
 
@@ -20,16 +21,23 @@ function ErrorFallback(props) {
   return <ErrorPage {...props} onReset={() => navigate('/')} />;
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <HelmetProvider>
-            <App />
-          </HelmetProvider>
-        </PersistGate>
-      </Provider>
-    </ErrorBoundary>
-  </React.StrictMode>,
-);
+async function startApp() {
+  await loadConfig()
+
+
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <Provider store={store}>
+          <PersistGate loading={null} persistor={persistor}>
+            <HelmetProvider>
+              <App />
+            </HelmetProvider>
+          </PersistGate>
+        </Provider>
+      </ErrorBoundary>
+    </React.StrictMode>,
+  );
+
+}
+startApp();

@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
-import { baseUrl } from './Constant';
+import { getBaseurl } from './Constant';
 
-const SOCKET_URL = baseUrl.replace('/api', ''); // Use baseUrl from Constant.js and remove /api suffix
+const SOCKET_URL = getBaseurl().replace('/api', ''); // Use baseUrl from Constant.js and remove /api suffix
 
 let socket;
 let lastErrorLogTime = 0;

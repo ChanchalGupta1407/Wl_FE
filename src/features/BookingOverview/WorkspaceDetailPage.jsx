@@ -10,6 +10,7 @@ import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import { toast } from 'react-toastify';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
+import SEO from '../../components/common/SEO';
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
@@ -155,6 +156,12 @@ const WorkspaceDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/workspace/:id"
+      />
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <Button

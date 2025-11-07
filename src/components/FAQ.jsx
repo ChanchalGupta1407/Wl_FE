@@ -90,7 +90,7 @@ const FAQ = () => {
         <div className=" text-center py-6">
           <p className="text-gray-600 mb-4">Still have questions?</p>
           <a
-            href="/contact"
+            href="/contact-us"
             className="inline-flex items-center justify-center bg-teal-600 hover:bg-teal-700 text-white py-1.5 px-4 lg:py-3 lg:px-6 rounded-lg font-medium transition-colors"
           >
             Contact Us

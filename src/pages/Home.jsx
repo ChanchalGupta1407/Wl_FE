@@ -29,6 +29,7 @@ import AboutUsSection from '../components/AboutUsSection';
 import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
+import SEO from '../components/common/SEO';
 
 const Home = () => {
   // const dispatch = useDispatch();
@@ -263,6 +264,13 @@ const Home = () => {
 
   return (
     <div className="font-outfit bg-white w-full overflow-x-hidden">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/"
+      />
+
       <Navbar />
 
       {/* Hero Section with parallax effect */}

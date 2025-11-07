@@ -62,9 +62,7 @@ export default function Subscription({ userType }) {
   const navigate = useNavigate();
 
   const showMinimal =
-    pathname === '/working-professional' ||
-    pathname === '/entity/home' ||
-    pathname === '/organisation';
+    pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
 
   const groupedPlans = React.useMemo(() => {
     if (!plans || plans.length === 0) return {};
@@ -375,7 +373,7 @@ export default function Subscription({ userType }) {
           <button
             onClick={() => {
               if (plan.isCustomPricing) {
-                navigate('/contact', { state: { planId: plan._id, planName: plan.name } });
+                navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
               } else {
                 setSelectedPlan(plan);
                 setShowUpgradeModal(true);

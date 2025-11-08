@@ -1,9 +1,9 @@
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
-import { baseUrl } from './Constant';
+import { getBaseurl } from './Constant';
 import { setAccessToken, logout } from '@/store/slices/authSlice';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: baseUrl,
+  baseUrl: getBaseurl(),
   credentials: 'include',
 
   prepareHeaders: (headers, { getState, endpoint }) => {

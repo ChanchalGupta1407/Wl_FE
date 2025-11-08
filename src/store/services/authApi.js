@@ -1,5 +1,4 @@
 import { api } from '@/store/services/api';
-import { baseUrl } from '@/utils/Constant';
 import { resetState as resetCurrentUserData, logout } from '@/store/slices/authSlice';
 import { userApi as currentUserApi } from '@/store/services/userApi';
 import { entityManagerApi as bookingApi } from '@/store/services/entityManagerApi';

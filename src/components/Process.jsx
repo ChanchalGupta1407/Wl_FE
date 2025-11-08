@@ -11,7 +11,7 @@ const Process = () => {
       title: 'Working Professional',
       description:
         'Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/crisis-management+(1)+1.png',
+      icon: 'src/assets/Process/WorkingProfessional.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Select the WorkSpace',
@@ -24,7 +24,7 @@ const Process = () => {
       title: 'Entity Owner',
       description:
         'WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.',
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/key-person+1.png',
+      icon: 'src/assets/Process/EntityOwner.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Fill the Profile Details',
@@ -38,7 +38,7 @@ const Process = () => {
       title: 'Referral Partner',
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/handshake+1.png',
+      icon: 'src/assets/Process/Referals.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Add Entity',
@@ -66,7 +66,7 @@ const Process = () => {
                   <img
                     src={card.icon}
                     alt={card.title}
-                    className="w-12 h-12 lg:w-16 lg:h-16 object-cover"
+                    className="w-12 h-12 lg:w-24 lg:h-24 object-cover"
                   />
                 </div>
                 <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">

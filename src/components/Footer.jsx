@@ -22,7 +22,7 @@ const Footer = () => {
               </p>
               <div className="flex space-x-4 my-6">
                 <a
-                  href="https://whatsapp.com"
+                  href="https://api.whatsapp.com/send/?phone=917877531410"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -30,7 +30,7 @@ const Footer = () => {
                   <FaWhatsapp />
                 </a>
                 <a
-                  href="https://linkedin.com/"
+                  href="https://www.linkedin.com/company/workleisure/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -38,7 +38,7 @@ const Footer = () => {
                   <FaLinkedin />
                 </a>
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/workleisure_"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -46,7 +46,7 @@ const Footer = () => {
                   <FaInstagram />
                 </a>
                 <a
-                  href="https://youtube.com/"
+                  href="https://www.youtube.com/@DeotechSolutions"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"

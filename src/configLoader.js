@@ -6,9 +6,8 @@ export async function loadConfig() {
     let config = allConfigs.local; //defualt 
 
     if (env.includes('dev')) config = allConfigs.dev;
-    else if (env.includes('stage')) config = allConfigs.satge;
+    else if (env.includes('stage')) config = allConfigs.stage;
     else if (env.includes('prod')) config = allConfigs.prod;
 
     window.RUNTIME_CONFIG = config
-
 }

@@ -5,12 +5,19 @@ import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import WP from '/public/Working Professional.jpeg';
 import { workingCards } from '../../../public/content';
+import SEO from './SEO';
 
 const WPHome = () => {
   const dispatch = useDispatch();
 
   return (
     <div className="bg-white">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/working-professional"
+      />
       <Navbar
         showAboutUs={false}
         showContactUs={false}

@@ -20,17 +20,15 @@ export default function Navbar() {
 
   const pathname = location.pathname;
   const showMinimal =
-    pathname === '/working-professional' ||
-    pathname === '/entity/home' ||
-    pathname === '/organisation';
+    pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
 
   // 🧠 Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
       case '/working-professional':
         return '/working-professional/subscription-plans';
-      case '/entity/home':
-        return '/entity/home/subscription-plans';
+      case '/entity':
+        return '/entity/subscription-plans';
       case '/organisation':
         return '/organisation/subscription-plans';
       default:
@@ -88,7 +86,7 @@ export default function Navbar() {
 
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
-                  to="/contact"
+                  to="/contact-us"
                 >
                   Contact Us
                 </Link>
@@ -186,7 +184,7 @@ export default function Navbar() {
                 </HashLink>
 
                 <Link
-                  to="/contact"
+                  to="/contact-us"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >

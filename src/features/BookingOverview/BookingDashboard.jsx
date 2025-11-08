@@ -15,12 +15,12 @@ const BookingDashboardForUser = () => {
   } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
 
   // Extract data safely
-  const totalBookings = professionalDashboardData?.body?.total_bookings || 0;
-  const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || 0;
-  const completedBookings = professionalDashboardData?.body?.completed_bookings || 0;
-  const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || 0;
-  const totalCreditPoints = professionalDashboardData?.body?.total_credit_points || 0;
-  const totalSpent = professionalDashboardData?.body?.total_spent || 0;
+  const totalBookings = professionalDashboardData?.body?.total_bookings || '';
+  const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || '';
+  const completedBookings = professionalDashboardData?.body?.completed_bookings || '';
+  const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || '';
+  const totalCreditPoints = professionalDashboardData?.body?.total_credit_points || '';
+  const totalSpent = professionalDashboardData?.body?.total_spent || '';
 
   // Dashboard stats
   const stats = useMemo(
@@ -81,7 +81,9 @@ const BookingDashboardForUser = () => {
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
-            : `₹${totalSpent}`,
+            : totalSpent
+              ? `₹${totalSpent}`
+              : '',
         label: 'Total Spent',
         accentColor: 'bg-[#10b981]',
       },

@@ -4,25 +4,25 @@ import { LuBadgeDollarSign, LuBuilding, LuCheck, LuCoffee, LuNetwork } from 'rea
 const WhatWeDo = () => {
   const services = [
     {
-      icon: <LuBuilding className="h-10 w-10" />,
+      icon: '/src/assets/HeroSection/Workspace Transformation.webp',
       title: 'Workspace Transformation',
       description:
         'We transform cafes, hotels, and other venues into productive workspaces with all essential amenities.',
     },
     {
-      icon: <LuNetwork className="h-10 w-10" />,
+      icon: 'src/assets/HeroSection/Business Networking.webp',
       title: 'Business Networking',
       description:
         'Connect with like-minded professionals and expand your business network while working.',
     },
     {
-      icon: <LuCoffee className="h-10 w-10" />,
+      icon: 'src/assets/HeroSection/Leisure Integration.webp',
       title: 'Leisure Integration',
       description:
         'Balance work with leisure activities seamlessly integrated into your daily schedule.',
     },
     {
-      icon: <LuBadgeDollarSign className="h-10 w-10" />,
+      icon: 'src/assets/HeroSection/Revenue Enhancement.webp',
       title: 'Revenue Enhancement',
       description:
         'Help venue owners increase their revenue by attracting remote workers during off-peak hours.',
@@ -63,8 +63,12 @@ const WhatWeDo = () => {
               className="bg-white rounded-xl shadow-lg p-6 lg:p-8 text-center transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl relative overflow-hidden group"
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-400 to-teal-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
-              <div className="bg-teal-50 p-2 lg:p-4 rounded-full inline-flex items-center justify-center mb-6 text-teal-600 group-hover:bg-teal-100 transition-colors duration-300">
-                {service.icon}
+              <div className="bg-teal-50 p-2 lg:p-1 rounded-full inline-flex items-center justify-center mb-6 text-teal-600 group-hover:bg-teal-100 transition-colors duration-300">
+                <img
+                  src={service.icon}
+                  alt={service.title}
+                  className="h-10 w-10 xl:h-20 xl:w-20 object-contain"
+                />
               </div>
               <h3 className="text-base lg:text-xl font-bold mb-3 text-teal-800">{service.title}</h3>
               <p className="text-gray-600">{service.description}</p>

@@ -5,12 +5,19 @@ import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import SU from '/public/SU.png';
 import { organisationCards } from '../../../public/content';
+import SEO from './SEO';
 
 const OrganisationHome = () => {
   const dispatch = useDispatch();
 
   return (
     <div className="bg-white">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/organisation"
+      />
       <Navbar
         showAboutUs={false}
         showContactUs={false}

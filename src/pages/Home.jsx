@@ -16,10 +16,8 @@ import {
   CarouselPrevious,
 } from '../components/CarouselComponent';
 import Hero from '../components/Hero';
-import { FiBriefcase, FiClock, FiCoffee, FiMapPin, FiUsers } from 'react-icons/fi';
-import { LuAccessibility, LuBuilding, LuDroplets, LuMonitorSmartphone } from 'react-icons/lu';
-import { FaCarSide, FaWifi } from 'react-icons/fa';
-import { PiBathtub } from 'react-icons/pi';
+import { FiBriefcase, FiCoffee, FiUsers } from 'react-icons/fi';
+import { LuBuilding } from 'react-icons/lu';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import Vision from '../components/Vision';
@@ -29,6 +27,7 @@ import AboutUsSection from '../components/AboutUsSection';
 import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
+import SEO from '../components/common/SEO';
 
 const Home = () => {
   // const dispatch = useDispatch();
@@ -51,42 +50,72 @@ const Home = () => {
 
   const features = [
     {
-      icon: <FaCarSide className="h-8 w-8 text-teal-600" />,
+      icon: <img src="src/assets/HeroSection/Parking.webp" alt="Parking" className="h-16 w-16" />,
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: <FaWifi className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img src="src/assets/HeroSection/Wifi.webp" alt="High Speed Wi-Fi" className="h-16 w-16" />
+      ),
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
-      icon: <LuMonitorSmartphone className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img
+          src="src/assets/HeroSection/Charging Plug.webp"
+          alt="Charging Plugs"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: <FiMapPin className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img
+          src="src/assets/HeroSection/Meeting Room.webp"
+          alt="Meeting Rooms"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: <FiClock className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img src="src/assets/HeroSection/24_7 Acess.webp" alt="24/7 Access" className="h-16 w-16" />
+      ),
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <LuAccessibility className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img
+          src="src/assets/HeroSection/Wheel Cahir.webp"
+          alt="Accessibility"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: <PiBathtub className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img src="src/assets/HeroSection/Restroom.webp" alt="Restrooms" className="h-16 w-16" />
+      ),
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
-      icon: <LuDroplets className="h-8 w-8 text-teal-600" />,
+      icon: (
+        <img
+          src="src/assets/HeroSection/Mineral Water Bottle.webp"
+          alt="Mineral Water"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
     },
@@ -240,22 +269,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: <FiCoffee className="h-12 w-12 text-teal-600" />,
+      icon: 'src/assets/HeroSection/Complimentary Refreshments.webp',
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: <FiUsers className="h-12 w-12 text-teal-600" />,
+      icon: 'src/assets/HeroSection/Networking Opportunities.webp',
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: <FiBriefcase className="h-12 w-12 text-teal-600" />,
+      icon: 'src/assets/HeroSection/Business Services.webp',
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: <LuBuilding className="h-12 w-12 text-teal-600" />,
+      icon: 'src/assets/HeroSection/Prime Locations.webp',
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
@@ -263,6 +292,13 @@ const Home = () => {
 
   return (
     <div className="font-outfit bg-white w-full overflow-x-hidden">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/"
+      />
+
       <Navbar />
 
       {/* Hero Section with parallax effect */}

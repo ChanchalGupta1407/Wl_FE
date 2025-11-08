@@ -2,30 +2,39 @@ import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 import { getBaseurl } from './Constant';
 import { setAccessToken, logout } from '@/store/slices/authSlice';
 
-const baseQuery = fetchBaseQuery({
-  baseUrl: getBaseurl(),
-  credentials: 'include',
-
-  prepareHeaders: (headers, { getState, endpoint }) => {
-    // Bypass token for login and verifyResetToken endpoints
-    if (
-      endpoint === 'login' ||
-      endpoint === 'verifyResetToken' ||
-      endpoint === 'register' ||
-      endpoint === 'logout'
-    ) {
+// creating a function instead of a constant
+const createBaseQuery = () => {
+  const base = getBaseurl();
+  if (!base) {
+    console.error("API Base URL not available. Check config file or load order.");
+    return null;
+  }
+  return fetchBaseQuery({
+    baseUrl: base,
+    credentials: 'include',
+    prepareHeaders: (headers, { getState, endpoint }) => {
+      if (
+        endpoint === 'login' ||
+        endpoint === 'verifyResetToken' ||
+        endpoint === 'register' ||
+        endpoint === 'logout'
+      ) {
+        return headers;
+      }
+      const accessToken = getState().auth?.token;
+      if (accessToken) {
+        headers.set('Authorization', `Bearer ${accessToken}`);
+      }
       return headers;
-    }
-    // Get the token from the Redux store
-    const accessToken = getState().auth?.token;
-    if (accessToken) {
-      headers.set('Authorization', `Bearer ${accessToken}`);
-    }
-    return headers;
-  },
-});
+    },
+  });
 
+};
 export const baseQueryWithAuth = async (args, api, extraOptions) => {
+  const baseQuery = createBaseQuery(); // base URL is fetched dynamically
+  if (!baseQuery) {
+    return { error: { status: 500, data: 'Base URL unavailable' } };
+  }
   let result = await baseQuery(args, api, extraOptions);
 
   if (result.error && result.error.status === 401) {

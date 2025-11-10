@@ -1,8 +1,6 @@
 import { io } from 'socket.io-client';
 import { getBaseurl } from './Constant';
 
-
-
 let socket;
 let lastErrorLogTime = 0;
 const ERROR_LOG_INTERVAL = 5000; // 5 seconds

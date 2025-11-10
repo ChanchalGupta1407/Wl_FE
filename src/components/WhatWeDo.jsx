@@ -1,5 +1,5 @@
 import React from 'react';
-import { LuBadgeDollarSign, LuBuilding, LuCheck, LuCoffee, LuNetwork } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
 
 const WhatWeDo = () => {
   const services = [

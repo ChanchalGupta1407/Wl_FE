@@ -30,7 +30,8 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
-
+import deleteImg from 'src/assets/Admin/Delete.webp';
+import editImg from 'src/assets/Admin/Edit.webp';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -79,7 +80,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <EditIcon sx={{ color: 'blue' }} />
+            <img src={editImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -122,7 +123,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <DeleteIcon sx={{ color: 'red' }} />
+            <img src={deleteImg} alt="delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>

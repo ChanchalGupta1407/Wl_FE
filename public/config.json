@@ -1,18 +1,18 @@
 {
-    "local": {
-        "API_BASE_URL": "http://localhost:3000/api",
-        "ENV": "local"
-    },
-    "dev": {
-        "API_BASE_URL": "https://devbe.workleisure.in/api",
-        "ENV": "dev"
-    },
-    "stage": {
-        "API_BASE_URL": "https://stagebe.workleisure.in/api",
-        "ENV": "stage"
-    },
-    "prod": {
-        "API_BASE_URL": "https://restaurant-be.workleisure.in/api",
-        "ENV": "prod"
-    }
+  "local": {
+    "API_BASE_URL": "http://localhost:3000/api",
+    "ENV": "local"
+  },
+  "dev": {
+    "API_BASE_URL": "https://devbe.workleisure.in/api",
+    "ENV": "dev"
+  },
+  "stage": {
+    "API_BASE_URL": "https://stagebe.workleisure.in/api",
+    "ENV": "stage"
+  },
+  "prod": {
+    "API_BASE_URL": "https://restaurant-be.workleisure.in/api",
+    "ENV": "prod"
+  }
 }

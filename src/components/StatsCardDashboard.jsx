@@ -19,7 +19,7 @@ const StatsCardDashboard = ({
             </div>
             <div
               className={cn(
-                'rounded-full p-3 transition-transform duration-300 hover:scale-110',
+                'rounded-full p-2 transition-transform duration-300 hover:scale-110',
                 iconColor,
               )}
             >

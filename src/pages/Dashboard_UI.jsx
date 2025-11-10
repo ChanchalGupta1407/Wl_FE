@@ -17,7 +17,10 @@ import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
-import { FaStar } from 'react-icons/fa';
+import TotalBookingsIcon from 'src/assets/Entity/Total Bookings.webp';
+import ApprovedBookingsIcon from 'src/assets/Entity/Approved Booking.webp';
+import RejectedBookingsIcon from 'src/assets/Entity/Rejected Reservation.webp';
+import RevenueIcon from 'src/assets/Entity/Total Revenue.webp';
 
 ChartJS.register(
   CategoryScale,
@@ -103,7 +106,7 @@ function Dashboard_UI() {
       {/* Upgrade Button */}
       <div className="flex justify-end mb-4 mt-6">
         <button
-          onClick={() => navigate('/entity-manager/subscriptions')}
+          onClick={() => navigate('/entity_manager/subscriptions')}
           className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
         >
           Upgrade Now
@@ -115,24 +118,32 @@ function Dashboard_UI() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatsCardDashboard
+            icon={<img src={TotalBookingsIcon} alt="Total Bookings" className="w-12 h-12" />}
             title="Total Bookings"
             value={total_bookings}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
           />
+
           <StatsCardDashboard
+            icon={<img src={ApprovedBookingsIcon} alt="Approved Bookings" className="w-12 h-12" />}
             title="Approved Bookings"
             value={total_approved_bookings}
             trend="up"
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
           />
+
           <StatsCardDashboard
+            icon={
+              <img src={RejectedBookingsIcon} alt="Rejected Reservations" className="w-12 h-12" />
+            }
             title="Rejected Reservations"
             value={total_rejected_reservations}
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           />
+
           <StatsCardDashboard
-            icon={<FaStar className="text-indigo-600" />}
+            icon={<img src={RevenueIcon} alt="Total Revenue" className="w-12 h-12" />}
             title="Total Revenue"
             value={monthly_revenue?.total_revenue || '$0'}
             trend="up"

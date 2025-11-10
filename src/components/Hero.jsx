@@ -4,17 +4,17 @@ import { RiArrowDownDoubleFill } from 'react-icons/ri';
 
 const slides = [
   {
-    bg: '/Slider1.jpg',
+    bg: '/Slider1.webp',
     line1: 'Your work, Anywhere',
     line2: 'workLeisure',
   },
   {
-    bg: '/Slider2.jpg',
+    bg: '/Slider2.webp',
     line1: 'Smart workspaces,',
     line2: ' Without the lease',
   },
   {
-    bg: '/Slider3.jpg',
+    bg: '/Slider3.webp',
     line1: 'Turn idle hours into',
     line2: 'income',
   },

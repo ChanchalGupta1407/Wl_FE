@@ -15,7 +15,7 @@ const Vision = () => {
             <div className="relative z-10 bg-white p-6 rounded-xl shadow-xl transform transition-all duration-700 hover:rotate-1 hover:scale-105">
               <div className="absolute right-2 xl:-right-4 -top-4 bg-teal-500 text-white p-3 lg:p-0 rounded-full">
                 <img
-                  src="src/assets/HeroSection/Our Vision.png" // or your WebP path
+                  src="src/assets/HeroSection/Our Vision.webp" // or your WebP path
                   alt="Idea"
                   className="h-4 w-4 xl:h-20 xl:w-20 object-contain"
                 />

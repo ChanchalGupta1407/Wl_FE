@@ -6,7 +6,7 @@ import { setAccessToken, logout } from '@/store/slices/authSlice';
 const createBaseQuery = () => {
   const base = getBaseurl();
   if (!base) {
-    console.error("API Base URL not available. Check config file or load order.");
+    console.error('API Base URL not available. Check config file or load order.');
     return null;
   }
   return fetchBaseQuery({
@@ -28,7 +28,6 @@ const createBaseQuery = () => {
       return headers;
     },
   });
-
 };
 export const baseQueryWithAuth = async (args, api, extraOptions) => {
   const baseQuery = createBaseQuery(); // base URL is fetched dynamically

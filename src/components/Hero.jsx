@@ -21,7 +21,7 @@ const slides = [
 ];
 
 const features = [
-  { img: 'src/assets/HeroSection/Wifi.webp', label: 'Highspeed WIFI' },
+  { img: 'public/Wifi.webp', label: 'Highspeed WIFI' },
   { img: 'src/assets/HeroSection/Charging Plug.webp', label: 'Charging Plugs' },
   { img: 'src/assets/HeroSection/Mineral Water Bottle.webp', label: 'Mineral Water' },
   { img: 'src/assets/HeroSection/Parking.webp', label: 'Parking' },

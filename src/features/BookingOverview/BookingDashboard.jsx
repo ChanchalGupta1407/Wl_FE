@@ -1,9 +1,14 @@
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
+// import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
-
+import BookingCancelledImg from '/BookingCanclled.webp';
+import BookingCompletedImg from '/BookingCompleted.webp';
+import BookingUpcomingImg from '/UpcomingBooking.webp';
+import BookingTotalImg from '/TotalBookings.webp';
+import CreditPointsImg from '/MyCredits.webp';
+import TotalSpentImg from '/TotalSpent.webp';
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
 
@@ -26,7 +31,7 @@ const BookingDashboardForUser = () => {
   const stats = useMemo(
     () => [
       {
-        icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
+        icon: <img src={BookingTotalImg} alt="Total Bookings" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -36,7 +41,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
+        icon: <img src={BookingUpcomingImg} alt="Upcoming Bookings" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -46,7 +51,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <FaClipboardList className="h-5 w-5 text-[#4361ee]" />,
+        icon: <img src={BookingCompletedImg} alt="Completed Bookings" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -56,7 +61,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <FaTimesCircle className="h-5 w-5 text-[#ef4444]" />,
+        icon: <img src={BookingCancelledImg} alt="Cancelled Bookings" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -66,7 +71,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#ef4444]',
       },
       {
-        icon: <FaCoins className="h-5 w-5 text-[#f59e0b]" />,
+        icon: <img src={CreditPointsImg} alt="Credit Points" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -76,7 +81,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#f59e0b]',
       },
       {
-        icon: <FaMoneyBillWave className="h-5 w-5 text-[#10b981]" />,
+        icon: <img src={TotalSpentImg} alt="Total Spent" className="h-16 w-16" />,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError

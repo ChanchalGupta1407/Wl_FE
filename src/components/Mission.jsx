@@ -123,7 +123,7 @@ const Mission = () => {
           <div className="lg:w-1/2 mb-10 lg:mb-0 mission-fade pr-0 lg:pr-12">
             <div className="inline-block p-2 lg:p-1 bg-white rounded-full mb-6">
               <img
-                src="src/assets/HeroSection/our Mission.webp"
+                src="public/our Mission.webp"
                 alt="Target"
                 className="h-8 w-8 xl:h-20 xl:w-20 object-contain"
               />

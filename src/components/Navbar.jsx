@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Logo from '../assets/WL.png';
+import Logo from '../../public/WL.webp';
 import { HashLink } from 'react-router-hash-link';
 
 export default function Navbar() {

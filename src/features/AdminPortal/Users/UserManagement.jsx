@@ -30,6 +30,11 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
+import deleteImg from '/Delete.webp';
+import changeRoleImg from '/Change Role PNG.png';
+import editImg from '/Edit.webp';
+import unlockIcon from '/Block PNG (1).png';
+import blockedIcon from '/Unblock PNG.png';
 
 const style = {
   position: 'absolute',
@@ -79,7 +84,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <EditIcon sx={{ color: 'blue' }} />
+            <img src={editImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -93,9 +98,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <LockOpenIcon sx={{ color: 'green' }} />
+              <img src={unlockIcon} alt="Unlocked" className="w-10 h-10" />
             ) : (
-              <BlockIcon sx={{ color: 'orange' }} />
+              <img src={blockedIcon} alt="Blocked" className="w-10 h-10" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -109,7 +114,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <SecurityIcon sx={{ color: 'purple' }} />
+            <img src={changeRoleImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -122,7 +127,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <DeleteIcon sx={{ color: 'red' }} />
+            <img src={deleteImg} alt="delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>

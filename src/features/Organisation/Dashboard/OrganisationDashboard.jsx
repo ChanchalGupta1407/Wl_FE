@@ -18,6 +18,12 @@ import {
 } from 'chart.js';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
+import totalEmployeesImg from '/tOTAL eMPLOYEE.webp';
+import totalBookingImg from '/Total Bookings.webp';
+import totalTimeImg from '/Total Time.webp';
+import dailyBookingImg from '/Daily Booking.webp';
+import liveBookingImg from '/Live Booking Track.webp';
+import creditUsageImg from '/Credit Usage Overview.webp';
 
 ChartJS.register(
   annotationPlugin,
@@ -56,22 +62,22 @@ const OrganisationDashboard = () => {
     {
       label: 'Total Employees',
       value: dashboard?.totalEmployees || 0,
-      icon: <FaUsers size={28} />,
+      img: totalEmployeesImg,
     },
     {
       label: 'Total Booking',
       value: dashboard?.totalBookings || 0,
-      icon: <BsJournalBookmarkFill size={28} />,
+      img: totalBookingImg,
     },
     {
       label: 'Total Time',
       value: dashboard?.totalTime || '0 Hrs',
-      icon: <MdAccessTime size={28} />,
+      img: totalTimeImg,
     },
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      icon: <MdDateRange size={28} />,
+      img: dailyBookingImg,
     },
   ];
 
@@ -79,17 +85,17 @@ const OrganisationDashboard = () => {
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      icon: <MdDateRange size={28} />,
+      img: dailyBookingImg,
     },
     {
       label: 'Live Booking Tracker',
       value: dashboard?.liveBookingStatus || 'Booking Status',
-      icon: <PiChartLine size={28} />,
+      img: liveBookingImg,
     },
     {
       label: 'Credit Usage Overview',
       value: dashboard?.creditUsageOverview || 'Track how much of the allocated credits are used',
-      icon: <FaCreditCard size={28} />,
+      img: creditUsageImg,
     },
   ];
 
@@ -221,7 +227,9 @@ const OrganisationDashboard = () => {
                 <h2 className="text-base xl:ml-10 font-medium ">{item.label}</h2>
                 <p className="text-lg mt-1 xl:ml-10">{item.value}</p>
               </div>
-              <div className="text-emerald-600">{item.icon}</div>
+              <div>
+                <img src={item.img} alt={item.label} className="w-14 h-14" />
+              </div>
             </div>
           ))}
         </div>
@@ -236,7 +244,9 @@ const OrganisationDashboard = () => {
                 <h2 className="text-base font-medium xl:ml-12">{item.label}</h2>
                 <p className="text-base mt-1 xl:ml-12">{item.value}</p>
               </div>
-              <div className="text-emerald-600 mt-1">{item.icon}</div>
+              <div className="mt-1">
+                <img src={item.img} alt={item.label} className="w-14 h-14" />
+              </div>
             </div>
           ))}
         </div>

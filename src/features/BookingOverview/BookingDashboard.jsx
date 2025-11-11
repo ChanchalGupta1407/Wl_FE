@@ -3,12 +3,12 @@ import { useSelector } from 'react-redux';
 // import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
-import BookingCancelledImg from 'src/assets/BookingCanclled.webp';
-import BookingCompletedImg from 'src/assets/BookingCompleted.webp';
-import BookingUpcomingImg from 'src/assets/UpcomingBooking.webp';
-import BookingTotalImg from 'src/assets/TotalBookings.webp';
-import CreditPointsImg from 'src/assets/MyCredits.webp';
-import TotalSpentImg from 'src/assets/TotalSpent.webp';
+import BookingCancelledImg from '/BookingCanclled.webp';
+import BookingCompletedImg from '/BookingCompleted.webp';
+import BookingUpcomingImg from '/UpcomingBooking.webp';
+import BookingTotalImg from '/TotalBookings.webp';
+import CreditPointsImg from '/MyCredits.webp';
+import TotalSpentImg from '/TotalSpent.webp';
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
 

@@ -10,11 +10,11 @@ import { setActiveConversation, setWidgetOpen } from '@/store/slices/chatSlice';
 import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
 import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
-import emailImg from 'src/assets/Organisation/Email.webp';
-import phoneImg from 'src/assets/Organisation/Phone Number.webp';
-import statusImg from 'src/assets/Organisation/My Organization.webp';
-import ownerImg from 'src/assets/Organisation/Profile.webp';
-import addEmployeeImg from 'src/assets/Organisation/Add Employee.webp';
+import emailImg from '/Email.webp';
+import phoneImg from '/Phone Number.webp';
+import statusImg from '/In Progress.webp';
+import ownerImg from '/Profile (2).webp';
+import addEmployeeImg from '/Add Employee WEBP.webp';
 
 const OrganisationPage = () => {
   const dispatch = useDispatch();
@@ -53,7 +53,8 @@ const OrganisationPage = () => {
             {organisation.status && (
               <div className="flex items-center space-x-2">
                 {' '}
-                <FontAwesomeIcon icon={fas.faCheckCircle} className="text-emerald-500" />{' '}
+                {/* <FontAwesomeIcon icon={fas.faCheckCircle} className="text-emerald-500" />{' '} */}
+                <img src={statusImg} alt="phone" className="w-10 h-10" />
                 <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
                   {' '}
                   {organisation.status}{' '}
@@ -64,7 +65,8 @@ const OrganisationPage = () => {
             {organisation.owner && (
               <div className="flex items-center space-x-2">
                 {' '}
-                <FontAwesomeIcon icon={fas.faUserTie} className="text-emerald-700" />{' '}
+                {/* <FontAwesomeIcon icon={fas.faUserTie} className="text-emerald-700" />{' '} */}
+                <img src={ownerImg} alt="phone" className="w-10 h-10" />
                 <span>Owner: {organisation.owner.name}</span>{' '}
               </div>
             )}
@@ -76,10 +78,10 @@ const OrganisationPage = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1 px-4 rounded-lg transition-colors flex items-center gap-2"
             onClick={() => navigate('/org/employee/add')}
           >
-            <img src={addEmployeeImg} alt="add-employee" className="w-8 h-8" />
+            <img src={addEmployeeImg} alt="add-employee" className="w-10 h-10" />
             Add Employee
           </button>
         </div>

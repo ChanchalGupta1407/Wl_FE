@@ -18,12 +18,12 @@ import {
 } from 'chart.js';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
-import totalEmployeesImg from 'src/assets/Organisation/tOTAL eMPLOYEE.webp';
-import totalBookingImg from 'src/assets/Organisation/Total Bookings.webp';
-import totalTimeImg from 'src/assets/Organisation/Total Time.webp';
-import dailyBookingImg from 'src/assets/Organisation/Daily Booking.webp';
-import liveBookingImg from 'src/assets/Organisation/Live Booking Track.webp';
-import creditUsageImg from 'src/assets/Organisation/Credit Usage Overview.webp';
+import totalEmployeesImg from '/tOTAL eMPLOYEE.webp';
+import totalBookingImg from '/Total Bookings.webp';
+import totalTimeImg from '/Total Time.webp';
+import dailyBookingImg from '/Daily Booking.webp';
+import liveBookingImg from '/Live Booking Track.webp';
+import creditUsageImg from '/Credit Usage Overview.webp';
 
 ChartJS.register(
   annotationPlugin,

@@ -17,10 +17,10 @@ import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
-import TotalBookingsIcon from 'src/assets/Entity/Total Bookings.webp';
-import ApprovedBookingsIcon from 'src/assets/Entity/Approved Booking.webp';
-import RejectedBookingsIcon from 'src/assets/Entity/Rejected Reservation.webp';
-import RevenueIcon from 'src/assets/Entity/Total Revenue.webp';
+import TotalBookingsIcon from '/Total Bookings.webp';
+import ApprovedBookingsIcon from '/Approved Booking.webp';
+import RejectedBookingsIcon from '/Rejected Reservation.webp';
+import RevenueIcon from '/Total Revenue.webp';
 
 ChartJS.register(
   CategoryScale,

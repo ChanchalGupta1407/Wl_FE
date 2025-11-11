@@ -4,25 +4,25 @@ import { LuCheck } from 'react-icons/lu';
 const WhatWeDo = () => {
   const services = [
     {
-      icon: 'public/Workspace Transformation.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Workspace Transformation.webp',
       title: 'Workspace Transformation',
       description:
         'We transform cafes, hotels, and other venues into productive workspaces with all essential amenities.',
     },
     {
-      icon: 'public/Business Networking.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Business Networking.webp',
       title: 'Business Networking',
       description:
         'Connect with like-minded professionals and expand your business network while working.',
     },
     {
-      icon: 'public/Leisure Integration.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Leisure Integration.webp',
       title: 'Leisure Integration',
       description:
         'Balance work with leisure activities seamlessly integrated into your daily schedule.',
     },
     {
-      icon: 'public/Revenue Enhancement.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Revenue Enhancement.webp',
       title: 'Revenue Enhancement',
       description:
         'Help venue owners increase their revenue by attracting remote workers during off-peak hours.',

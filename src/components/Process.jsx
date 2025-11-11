@@ -11,7 +11,7 @@ const Process = () => {
       title: 'Working Professional',
       description:
         'Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
-      icon: 'public/WorkingProfessionals.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/WorkingProfessionals.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Select the WorkSpace',
@@ -24,7 +24,7 @@ const Process = () => {
       title: 'Entity Owner',
       description:
         'WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.',
-      icon: 'public/EntityOwners.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/EntityOwners.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Fill the Profile Details',
@@ -38,7 +38,7 @@ const Process = () => {
       title: 'Referral Partner',
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      icon: 'public/Referalss.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Referalss.webp',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Add Entity',

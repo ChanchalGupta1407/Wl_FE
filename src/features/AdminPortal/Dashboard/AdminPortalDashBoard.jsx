@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
-import customerVisitedImg from '/Total Customer Visited.webp';
-import entityOnboardedImg from '/Total Entity Onboard.webp';
-import activeEntitiesImg from '/active Entity png (1).webp';
-import deactiveEntitiesImg from '/Deactive Entity.webp';
-import visitorsTodayImg from '/Total Visitors Today.webp';
-import totalBookingsImg from '/Total Bookings.webp';
+import customerVisitedImg from '/TotalCustomerVisited.webp';
+import entityOnboardedImg from '/TotalEntityOnboard.webp';
+import activeEntitiesImg from '/activeEntitypng(1).webp';
+import deactiveEntitiesImg from '/DeactiveEntity.webp';
+import visitorsTodayImg from '/TotalVisitorsToday.webp';
+import totalBookingsImg from '/TotalBookings.webp';
 import {
   LineChart,
   Line,

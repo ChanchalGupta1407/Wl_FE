@@ -31,10 +31,10 @@ import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 import deleteImg from '/Delete.webp';
-import changeRoleImg from '/Change Role PNG.png';
+import changeRoleImg from '/ChangeRolePNG.png';
 import editImg from '/Edit.webp';
-import unlockIcon from '/Block PNG (1).png';
-import blockedIcon from '/Unblock PNG.png';
+import unlockIcon from '/BlockPNG(1).png';
+import blockedIcon from '/UnblockPNG.png';
 
 const style = {
   position: 'absolute',

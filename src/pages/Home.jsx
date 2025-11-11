@@ -50,43 +50,89 @@ const Home = () => {
 
   const features = [
     {
-      icon: <img src="public/Parking.webp" alt="Parking" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Parking.webp"
+          alt="Parking"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: <img src="public/Wifi.webp" alt="High Speed Wi-Fi" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Wifi.webp"
+          alt="High Speed Wi-Fi"
+          className="h-16 w-16"
+        />
+      ),
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
-      icon: <img src="public/Charging Plug.webp" alt="Charging Plugs" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Charging Plug.webp"
+          alt="Charging Plugs"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: <img src="public/Meeting Room.webp" alt="Meeting Rooms" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Meeting Room.webp"
+          alt="Meeting Rooms"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: <img src="public/24_7 Acess.webp" alt="24/7 Access" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/24_7 Acess.webp"
+          alt="24/7 Access"
+          className="h-16 w-16"
+        />
+      ),
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <img src="public/Wheel Cahir.webp" alt="Accessibility" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Wheel Cahir.webp"
+          alt="Accessibility"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: <img src="public/Restroom.webp" alt="Restrooms" className="h-16 w-16" />,
+      icon: (
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Restroom.webp"
+          alt="Restrooms"
+          className="h-16 w-16"
+        />
+      ),
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
       icon: (
-        <img src="public/Mineral Water Bottle.webp" alt="Mineral Water" className="h-16 w-16" />
+        <img
+          src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Mineral Water Bottle.webp"
+          alt="Mineral Water"
+          className="h-16 w-16"
+        />
       ),
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
@@ -241,22 +287,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: 'public/Complimentary Refreshments.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Complimentary Refreshments.webp',
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: 'public/Networking Opportunities.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Networking Opportunities.webp',
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: 'public/Business Services.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Business Services.webp',
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: 'public/Prime Locations.webp',
+      icon: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Prime Locations.webp',
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
@@ -270,7 +316,6 @@ const Home = () => {
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/"
       />
-
       <Navbar />
 
       {/* Hero Section with parallax effect */}

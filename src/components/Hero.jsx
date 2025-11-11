@@ -22,24 +22,54 @@ const slides = [
 
 const features = [
   {
-    img: 'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Wifi.webp',
+    img: 'public/Wifi.webp',
     label: 'Highspeed WIFI',
   },
-  { img: 'public/Charging Plug.webp', label: 'Charging Plugs' },
-  { img: 'public/Mineral Water Bottle.webp', label: 'Mineral Water' },
+  {
+    img: 'public/ChargingPlug.webp',
+    label: 'Charging Plugs',
+  },
+  {
+    img: 'public/MineralWaterBottle.webp',
+    label: 'Mineral Water',
+  },
   { img: 'public/Parking.webp', label: 'Parking' },
-  { img: 'public/24_7 Acess.webp', label: '24/7 Access' },
+  {
+    img: 'public/24_7Acess.webp',
+    label: '24/7 Access',
+  },
   { img: 'public/Hotel.webp', label: 'Hotels' },
   { img: 'public/Coffee.webp', label: 'Cafe' },
   { img: 'public/Bar.webp', label: 'Bar' },
-  { img: 'public/Silent Zone.webp', label: 'Smoking zone' },
-  { img: 'public/Game Zone.webp', label: 'Game Zone' },
+  {
+    img: 'public/SilentZone.webp',
+    label: 'Smoking zone',
+  },
+  {
+    img: 'public/GameZone.webp',
+    label: 'Game Zone',
+  },
   { img: 'public/Sports.webp', label: 'Sports' },
-  { img: 'public/Live Music.webp', label: 'Live Music' },
-  { img: 'public/Air Conditioning.webp', label: 'AC' },
-  { img: 'public/Pet Friendly.webp', label: 'Pet Friendly' },
-  { img: 'public/Restroom.webp', label: 'Restroom' },
-  { img: 'public/Silent Zone.webp', label: 'Silent Zone' },
+  {
+    img: 'public/LiveMusic.webp',
+    label: 'Live Music',
+  },
+  {
+    img: 'public/AirConditioning.webp',
+    label: 'AC',
+  },
+  {
+    img: 'public/PetFriendly.webp',
+    label: 'Pet Friendly',
+  },
+  {
+    img: 'public/Restroom.webp',
+    label: 'Restroom',
+  },
+  {
+    img: 'public/SilentZone.webp',
+    label: 'Silent Zone',
+  },
 ];
 
 // Custom hook for smooth scrolling
@@ -127,7 +157,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Working Professional.webp"
+                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Working Professional.webp"
                     alt="Working Professional"
                     className="w-12 h-12 object-contain"
                   />
@@ -152,7 +182,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Entity Owner.webp"
+                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Entity Owner.webp"
                     alt="Entity"
                     className="w-12 h-12 object-contain"
                   />
@@ -175,7 +205,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Organisation _ Startup.webp"
+                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Organisation _ Startup.webp"
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />

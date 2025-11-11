@@ -30,7 +30,7 @@ const AboutUsSection = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
                 <img
-                  src="public/Our Story.webp"
+                  src="public/OurStory.webp"
                   alt="Globe"
                   className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
                 />
@@ -59,7 +59,7 @@ const AboutUsSection = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
                 <img
-                  src="public/Growth journey Webp.webp"
+                  src="public/GrowthjourneyWebp.webp"
                   alt="Growth"
                   className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
                 />

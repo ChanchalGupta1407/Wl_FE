@@ -11,10 +11,10 @@ import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
 import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
 import emailImg from '/Email.webp';
-import phoneImg from '/Phone Number.webp';
-import statusImg from '/In Progress.webp';
-import ownerImg from '/Profile (2).webp';
-import addEmployeeImg from '/Add Employee WEBP.webp';
+import phoneImg from '/PhoneNumber.webp';
+import statusImg from '/InProgress.webp';
+import ownerImg from '/Profile(2).webp';
+import addEmployeeImg from '/AddEmployeeWEBP.webp';
 
 const OrganisationPage = () => {
   const dispatch = useDispatch();

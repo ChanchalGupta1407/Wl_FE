@@ -36,7 +36,7 @@ const BookingDashboardForUser = () => {
   const stats = useMemo(
     () => [
       {
-        icon: <img src={BookingTotalImg} alt="Total Bookings" className="h-16 w-16" />,
+        img: BookingTotalImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -46,7 +46,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <img src={BookingUpcomingImg} alt="Upcoming Bookings" className="h-16 w-16" />,
+        img: BookingUpcomingImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -56,7 +56,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <img src={BookingCompletedImg} alt="Completed Bookings" className="h-16 w-16" />,
+        img: BookingCompletedImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -66,7 +66,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        icon: <img src={BookingCancelledImg} alt="Cancelled Bookings" className="h-16 w-16" />,
+        img: BookingCancelledImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -76,7 +76,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#ef4444]',
       },
       {
-        icon: <img src={CreditPointsImg} alt="Credit Points" className="h-16 w-16" />,
+        img: CreditPointsImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -86,7 +86,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#f59e0b]',
       },
       {
-        icon: <img src={TotalSpentImg} alt="Total Spent" className="h-16 w-16" />,
+        img: TotalSpentImg,
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -117,7 +117,7 @@ const BookingDashboardForUser = () => {
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
-              icon={stat.icon}
+              img={stat.img}
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}

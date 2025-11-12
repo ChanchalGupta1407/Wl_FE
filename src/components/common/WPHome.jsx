@@ -15,7 +15,15 @@ const WPHome = () => {
       <SEO
         title="Remote Professionals | Book Premium Hospitality Venues as Workspaces in India & UAE"
         description="Remote professionals & entrepreneurs in India: discover how WorkLeisure offers premium cafés, lounges & hotel spaces as productive work-friendly venues during off-peak hours. Boost your focus, change your scenery, maximise productivity."
-        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        keywords="work friendly cafe India,
+book workspace in cafe India,
+remote work venues India,
+flexible workspace booking India,
+premium hospitality workspace India,
+lounge for remote professionals India,
+day-use hotel workspace India,
+flexible work venues for freelancers India,
+work leisure venues"
         canonical="https://workleisure.in/working-professional"
       />
       <Navbar

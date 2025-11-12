@@ -9,11 +9,6 @@ import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
 import WorkspaceList from './WorkspaceList'; // Import the new list component
 import {
-  setSpaceType,
-  setOpenNow,
-  addAmenity,
-  removeAmenity,
-  setPriceRange,
   clearAllFilters,
   setFilters,
 } from '../../store/slices/workspaceFilterSlice';

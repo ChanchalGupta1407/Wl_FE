@@ -19,14 +19,6 @@ import {
   ListItemText,
 } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import EditIcon from '@mui/icons-material/Edit';
-import BlockIcon from '@mui/icons-material/Block';
-import LockOpenIcon from '@mui/icons-material/LockOpen';
-import SecurityIcon from '@mui/icons-material/Security';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { LuEye } from 'react-icons/lu';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
@@ -168,7 +160,7 @@ function AdminUserManagement() {
     message: '',
     confirmButtonText: '',
     confirmButtonClass: '',
-    action: () => {},
+    action: () => { },
   });
 
   const [actionUserId, setActionUserId] = useState(null);
@@ -245,7 +237,7 @@ function AdminUserManagement() {
       confirmButtonText: 'Change Role',
       confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
       type: 'changeRole', // Add a type to identify the action
-      action: () => {}, // Placeholder, actual action will be in handleConfirmAction
+      action: () => { }, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
         <select
           value={newRoleSelection}
@@ -317,9 +309,8 @@ function AdminUserManagement() {
             e.stopPropagation();
             handleBlockUser(row.id, value);
           }}
-          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
-            value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
-          }`}
+          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
+            }`}
           title={value ? 'Click to Unblock' : 'Click to Block'}
           aria-label={value ? 'Unblock user' : 'Block user'}
         >
@@ -407,7 +398,6 @@ function AdminUserManagement() {
     refetch();
   };
 
-  const totalCount = userManagement?.totalUsers || 0;
 
   return (
     <div className="w-full h-full min-h-screen">

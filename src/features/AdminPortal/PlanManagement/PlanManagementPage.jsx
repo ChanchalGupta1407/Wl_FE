@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import { Box, Button, Typography, Modal, CircularProgress, Alert, Pagination } from '@mui/material';
+import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
 import DataTable from '../../../components/DataTable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getFontAwesomeIcon } from '../../../utils/icons';
@@ -35,7 +35,6 @@ const PlanManagementPage = () => {
   const [deletePlan] = useDeletePlanMutation();
 
   const plans = plansData?.data || [];
-  const totalPages = plansData?.totalPages || 1;
   const totalPlans = plansData?.totalPlans || 0;
 
   const [openModal, setOpenModal] = useState(false);
@@ -74,10 +73,6 @@ const PlanManagementPage = () => {
   const handleCancelDelete = () => {
     setIsDeleteModalOpen(false);
     setPlanToDeleteId(null);
-  };
-
-  const handlePageChange = (event, value) => {
-    setPage(value);
   };
 
   const columns = [

@@ -1,10 +1,4 @@
 import React from 'react';
-import { FaUsers } from 'react-icons/fa';
-import { BsJournalBookmarkFill } from 'react-icons/bs';
-import { MdAccessTime, MdDateRange } from 'react-icons/md';
-import { PiChartLine } from 'react-icons/pi';
-import { RiDashboard3Line } from 'react-icons/ri';
-import { FaCreditCard } from 'react-icons/fa6';
 import { Doughnut, Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -18,6 +12,14 @@ import {
 } from 'chart.js';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const totalEmployeesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEmployee.webp`;
+const totalBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const totalTimeImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
+const dailyBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;
+const liveBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveBookingTrack.webp`;
+const creditUsageImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/CreditUsageOverview.webp`;
 
 ChartJS.register(
   annotationPlugin,
@@ -56,22 +58,22 @@ const OrganisationDashboard = () => {
     {
       label: 'Total Employees',
       value: dashboard?.totalEmployees || 0,
-      icon: <FaUsers size={28} />,
+      img: totalEmployeesImg,
     },
     {
       label: 'Total Booking',
       value: dashboard?.totalBookings || 0,
-      icon: <BsJournalBookmarkFill size={28} />,
+      img: totalBookingImg,
     },
     {
       label: 'Total Time',
       value: dashboard?.totalTime || '0 Hrs',
-      icon: <MdAccessTime size={28} />,
+      img: totalTimeImg,
     },
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      icon: <MdDateRange size={28} />,
+      img: dailyBookingImg,
     },
   ];
 
@@ -79,17 +81,17 @@ const OrganisationDashboard = () => {
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      icon: <MdDateRange size={28} />,
+      img: dailyBookingImg,
     },
     {
       label: 'Live Booking Tracker',
       value: dashboard?.liveBookingStatus || 'Booking Status',
-      icon: <PiChartLine size={28} />,
+      img: liveBookingImg,
     },
     {
       label: 'Credit Usage Overview',
       value: dashboard?.creditUsageOverview || 'Track how much of the allocated credits are used',
-      icon: <FaCreditCard size={28} />,
+      img: creditUsageImg,
     },
   ];
 
@@ -221,7 +223,9 @@ const OrganisationDashboard = () => {
                 <h2 className="text-base xl:ml-10 font-medium ">{item.label}</h2>
                 <p className="text-lg mt-1 xl:ml-10">{item.value}</p>
               </div>
-              <div className="text-emerald-600">{item.icon}</div>
+              <div>
+                <img src={item.img} alt={item.label} className="w-14 h-14" />
+              </div>
             </div>
           ))}
         </div>
@@ -236,7 +240,9 @@ const OrganisationDashboard = () => {
                 <h2 className="text-base font-medium xl:ml-12">{item.label}</h2>
                 <p className="text-base mt-1 xl:ml-12">{item.value}</p>
               </div>
-              <div className="text-emerald-600 mt-1">{item.icon}</div>
+              <div className="mt-1">
+                <img src={item.img} alt={item.label} className="w-14 h-14" />
+              </div>
             </div>
           ))}
         </div>

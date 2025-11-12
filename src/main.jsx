@@ -22,8 +22,7 @@ function ErrorFallback(props) {
 }
 
 async function startApp() {
-  await loadConfig()
-
+  await loadConfig();
 
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
@@ -38,6 +37,5 @@ async function startApp() {
       </ErrorBoundary>
     </React.StrictMode>,
   );
-
 }
 startApp();

@@ -30,6 +30,13 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const deleteImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
+const changeRoleImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
+const editImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
+const unlockIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
+const blockedIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
 
 const style = {
   position: 'absolute',
@@ -79,7 +86,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <EditIcon sx={{ color: 'blue' }} />
+            <img src={editImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -93,9 +100,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <LockOpenIcon sx={{ color: 'green' }} />
+              <img src={unlockIcon} alt="Unlocked" className="w-10 h-10" />
             ) : (
-              <BlockIcon sx={{ color: 'orange' }} />
+              <img src={blockedIcon} alt="Blocked" className="w-10 h-10" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -109,7 +116,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <SecurityIcon sx={{ color: 'purple' }} />
+            <img src={changeRoleImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -122,7 +129,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <DeleteIcon sx={{ color: 'red' }} />
+            <img src={deleteImg} alt="delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>

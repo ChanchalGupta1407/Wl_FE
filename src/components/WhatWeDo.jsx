@@ -1,28 +1,30 @@
 import React from 'react';
-import { LuBadgeDollarSign, LuBuilding, LuCheck, LuCoffee, LuNetwork } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 
 const WhatWeDo = () => {
   const services = [
     {
-      icon: '/src/assets/HeroSection/Workspace Transformation.webp',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkspaceTransformation.webp`,
       title: 'Workspace Transformation',
       description:
         'We transform cafes, hotels, and other venues into productive workspaces with all essential amenities.',
     },
     {
-      icon: 'src/assets/HeroSection/Business Networking.webp',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/BusinessNetworking.webp`,
       title: 'Business Networking',
       description:
         'Connect with like-minded professionals and expand your business network while working.',
     },
     {
-      icon: 'src/assets/HeroSection/Leisure Integration.webp',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LeisureIntegration.webp`,
       title: 'Leisure Integration',
       description:
         'Balance work with leisure activities seamlessly integrated into your daily schedule.',
     },
     {
-      icon: 'src/assets/HeroSection/Revenue Enhancement.webp',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/RevenueEnhancement.webp`,
       title: 'Revenue Enhancement',
       description:
         'Help venue owners increase their revenue by attracting remote workers during off-peak hours.',

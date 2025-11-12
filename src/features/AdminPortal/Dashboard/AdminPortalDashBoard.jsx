@@ -1,14 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
-  FaClipboardList,
-  FaUtensils,
-  FaUser,
-  FaDatabase,
-  FaUsers,
-  FaCalendarAlt,
-} from 'react-icons/fa';
-import {
   LineChart,
   Line,
   XAxis,
@@ -31,6 +23,15 @@ import {
 } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+
+const customerVisitedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalCustomerVisited.webp`;
+const entityOnboardedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEntityOnboard.webp`;
+const activeEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/activeEntitypng(1).webp`;
+const deactiveEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DeactiveEntity.webp`;
+const visitorsTodayImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalVisitorsToday.webp`;
+const totalBookingsImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
 
 const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 
@@ -68,37 +69,37 @@ function AdminPortalDashboard() {
 
   const stats = [
     {
-      icon: <FaUsers className="h-5 w-5 text-[#4361ee]" />,
+      img: customerVisitedImg,
       value: total_customers_visited,
       label: 'Total Customers Visited',
       accentColor: 'bg-[#4361ee]',
     },
     {
-      icon: <FaUtensils className="h-5 w-5 text-[#0ea5e9]" />,
+      img: entityOnboardedImg,
       value: total_entity_onboarded,
       label: 'Total Entities Onboarded',
       accentColor: 'bg-[#0ea5e9]',
     },
     {
-      icon: <FaClipboardList className="h-5 w-5 text-[#8b5cf6]" />,
+      img: activeEntitiesImg,
       value: active_entity,
       label: 'Active Entities',
       accentColor: 'bg-[#8b5cf6]',
     },
     {
-      icon: <FaClipboardList className="h-5 w-5 text-[#ec4899]" />,
+      img: deactiveEntitiesImg,
       value: deactive_entity,
       label: 'Deactive Entities',
       accentColor: 'bg-[#ec4899]',
     },
     {
-      icon: <FaCalendarAlt className="h-5 w-5 text-[#f97316]" />,
+      img: visitorsTodayImg,
       value: total_visitors_today,
       label: 'Total Visitors Today',
       accentColor: 'bg-[#f97316]',
     },
     {
-      icon: <FaDatabase className="h-5 w-5 text-[#10b981]" />,
+      img: totalBookingsImg,
       value: total_bookings,
       label: 'Total Bookings',
       accentColor: 'bg-[#10b981]',
@@ -115,7 +116,7 @@ function AdminPortalDashboard() {
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
-              icon={stat.icon}
+              img={stat.img}
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}

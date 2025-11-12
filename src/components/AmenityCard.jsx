@@ -80,6 +80,7 @@ const AmenityCard = ({
                 <img
                   src={imageUrl}
                   className="w-full h-full object-cover"
+                  s
                   alt={title}
                   onError={(e) => {
                     console.error('Error loading image:', imageUrl, e);

@@ -11,6 +11,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '@services': path.resolve(__dirname, './src/store/services'),
+      src: path.resolve(__dirname, './src'),
     },
   },
 });

@@ -1,42 +1,91 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RiArrowDownDoubleFill } from 'react-icons/ri';
-
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 const slides = [
   {
-    bg: '/Slider1.jpg',
+    bg: '/Slider1.webp',
     line1: 'Your work, Anywhere',
     line2: 'workLeisure',
   },
   {
-    bg: '/Slider2.jpg',
+    bg: '/Slider2.webp',
     line1: 'Smart workspaces,',
     line2: ' Without the lease',
   },
   {
-    bg: '/Slider3.jpg',
+    bg: '/Slider3.webp',
     line1: 'Turn idle hours into',
     line2: 'income',
   },
 ];
 
 const features = [
-  { img: 'src/assets/HeroSection/Wifi.webp', label: 'Highspeed WIFI' },
-  { img: 'src/assets/HeroSection/Charging Plug.webp', label: 'Charging Plugs' },
-  { img: 'src/assets/HeroSection/Mineral Water Bottle.webp', label: 'Mineral Water' },
-  { img: 'src/assets/HeroSection/Parking.webp', label: 'Parking' },
-  { img: 'src/assets/HeroSection/24_7 Acess.webp', label: '24/7 Access' },
-  { img: 'src/assets/HeroSection/Hotel.webp', label: 'Hotels' },
-  { img: 'src/assets/HeroSection/Coffee.webp', label: 'Cafe' },
-  { img: 'src/assets/HeroSection/Bar.webp', label: 'Bar' },
-  { img: 'src/assets/HeroSection/Smoking.webp', label: 'Smoking zone' },
-  { img: 'src/assets/HeroSection/Game Zone.webp', label: 'Game Zone' },
-  { img: 'src/assets/HeroSection/Sports.webp', label: 'Sports' },
-  { img: 'src/assets/HeroSection/Live Music.webp', label: 'Live Music' },
-  { img: 'src/assets/HeroSection/Air Conditioning.webp', label: 'AC' },
-  { img: 'src/assets/HeroSection/Pet Friendly.webp', label: 'Pet Friendly' },
-  { img: 'src/assets/HeroSection/Restroom.webp', label: 'Restroom' },
-  { img: 'src/assets/HeroSection/Silent Zone.webp', label: 'Silent Zone' },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Wifi.webp`,
+    label: 'Highspeed WIFI',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChargingPlug.webp`,
+    label: 'Charging Plugs',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/MineralWaterBottle.webp`,
+    label: 'Mineral Water',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Parking.webp`,
+    label: 'Parking',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/24_7Acess.webp`,
+    label: '24/7 Access',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Hotel.webp`,
+    label: 'Hotels',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Coffee.webp`,
+    label: 'Cafe',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Bar.webp`,
+    label: 'Bar',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Smoking.webp`,
+    label: 'Smoking zone',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/GameZone.webp`,
+    label: 'Game Zone',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Sports.webp`,
+    label: 'Sports',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.webp`,
+    label: 'Live Music',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/AirConditioning.webp`,
+    label: 'AC',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/PetFriendly.webp`,
+    label: 'Pet Friendly',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Restroom.webp`,
+    label: 'Restroom',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SilentZone.webp`,
+    label: 'Silent Zone',
+  },
 ];
 
 // Custom hook for smooth scrolling
@@ -124,7 +173,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Working Professional.webp"
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkingProfessional.webp`}
                     alt="Working Professional"
                     className="w-12 h-12 object-contain"
                   />
@@ -149,7 +198,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Entity Owner.webp"
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/EntityOwner.webp`}
                     alt="Entity"
                     className="w-12 h-12 object-contain"
                   />
@@ -172,7 +221,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="public/Organisation _ Startup.webp"
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Organisation-Startup.webp`}
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />

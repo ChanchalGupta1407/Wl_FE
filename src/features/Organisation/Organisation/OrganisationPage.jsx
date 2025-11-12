@@ -12,11 +12,11 @@ import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
 import { getS3url } from '../../../utils/Constant';
 const S3Url = getS3url();
-const emailImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/Email.webp`;
-const phoneImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/PhoneNumber.webp`;
-const statusImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/InProgress.webp`;
-const ownerImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/Profile(2).webp`;
-const addEmployeeImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/AddEmployeeWEBP.webp`;
+const emailImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Email.webp`;
+const phoneImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/PhoneNumber.webp`;
+const statusImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/InProgress.webp`;
+const ownerImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Profile(2).webp`;
+const addEmployeeImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/AddEmployeeWEBP.webp`;
 
 const OrganisationPage = () => {
   const dispatch = useDispatch();

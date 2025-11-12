@@ -26,12 +26,12 @@ import StatCardAdmin from '../../../components/StatCardAdmin';
 import { getS3url } from '../../../utils/Constant';
 const S3Url = getS3url();
 
-const customerVisitedImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/TotalCustomerVisited.webp`;
-const entityOnboardedImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEntityOnboard.webp`;
-const activeEntitiesImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/activeEntitypng(1).webp`;
-const deactiveEntitiesImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/DeactiveEntity.webp`;
-const visitorsTodayImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/TotalVisitorsToday.webp`;
-const totalBookingsImg = `http://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const customerVisitedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalCustomerVisited.webp`;
+const entityOnboardedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEntityOnboard.webp`;
+const activeEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/activeEntitypng(1).webp`;
+const deactiveEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DeactiveEntity.webp`;
+const visitorsTodayImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalVisitorsToday.webp`;
+const totalBookingsImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
 
 const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 

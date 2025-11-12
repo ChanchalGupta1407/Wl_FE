@@ -32,11 +32,11 @@ import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 import { getS3url } from '../../../utils/Constant';
 const S3Url = getS3url();
-const deleteImg = `${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
-const changeRoleImg = `${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
-const editImg = `${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
-const unlockIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
-const blockedIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
+const deleteImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
+const changeRoleImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
+const editImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
+const unlockIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
+const blockedIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
 
 const style = {
   position: 'absolute',

@@ -15,8 +15,8 @@ const BookingDashboardForUser = () => {
     isError: isProfessionalDashboardError,
   } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
 
-  const S3Url = getS3url() || 'https://dev-workleisure-fe';
-  const imageBase = `${S3Url}.s3.ap-south-1.amazonaws.com`;
+  const S3Url = getS3url();
+  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
 
   const BookingCancelledImg = `${imageBase}/BookingCanclled.webp`;
   const BookingCompletedImg = `${imageBase}/BookingCompleted.webp`;

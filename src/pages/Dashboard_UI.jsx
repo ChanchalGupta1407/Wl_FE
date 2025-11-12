@@ -19,10 +19,10 @@ import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
 import { getS3url } from '../utils/Constant';
 const S3Url = getS3url();
-const TotalBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
-const ApprovedBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/ApprovedBooking.webp`;
-const RejectedBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/RejectedReservation.webp`;
-const RevenueIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalRevenue.webp`;
+const TotalBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const ApprovedBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ApprovedBooking.webp`;
+const RejectedBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/RejectedReservation.webp`;
+const RevenueIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalRevenue.webp`;
 
 ChartJS.register(
   CategoryScale,

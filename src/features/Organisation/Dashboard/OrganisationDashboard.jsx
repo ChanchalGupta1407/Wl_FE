@@ -14,12 +14,12 @@ import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import { getS3url } from '../../../utils/Constant';
 const S3Url = getS3url();
-const totalEmployeesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalEmployee.webp`;
-const totalBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
-const totalTimeImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
-const dailyBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;
-const liveBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/LiveBookingTrack.webp`;
-const creditUsageImg = `${S3Url}.s3.ap-south-1.amazonaws.com/CreditUsageOverview.webp`;
+const totalEmployeesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEmployee.webp`;
+const totalBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const totalTimeImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
+const dailyBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;
+const liveBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveBookingTrack.webp`;
+const creditUsageImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/CreditUsageOverview.webp`;
 
 ChartJS.register(
   annotationPlugin,

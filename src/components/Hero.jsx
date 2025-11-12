@@ -55,7 +55,7 @@ const features = [
     label: 'Bar',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SmokingZone.webp`,
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Smoking.webp`,
     label: 'Smoking zone',
   },
   {
@@ -221,9 +221,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src={
-                      'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Organisation_Startup.webp'
-                    }
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Organisation-Startup.webp`}
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />

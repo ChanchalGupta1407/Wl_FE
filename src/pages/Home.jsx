@@ -230,22 +230,22 @@ const Home = () => {
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/new+cafe.jpg`,
+      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/newcafe.jpg`,
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Barr.jpg`,
+      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Barr.png`,
       title: 'Bar Workspace',
       description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Live+Music.jpg`,
+      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.jpg`,
       title: 'Live Music Workspace',
       description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/live+sports+bar.jpg`,
+      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/livesportsbar.jpg`,
       title: 'Live Sports Workspace',
       description: 'A high-energy space where work and matchday excitement collide',
     },

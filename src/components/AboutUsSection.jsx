@@ -5,7 +5,8 @@ import { getS3url } from '../utils/Constant';
 
 const AboutUsSection = () => {
   const S3Url = getS3url();
-  const imageBase = `${S3Url}.s3.ap-south-1.amazonaws.com`;
+  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
+
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },
     { year: '2024', event: 'MVP created and market validation ' },

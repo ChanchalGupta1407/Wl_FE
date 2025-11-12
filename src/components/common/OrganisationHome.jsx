@@ -13,8 +13,8 @@ const OrganisationHome = () => {
   return (
     <div className="bg-white">
       <SEO
-        title="WorkLeisure | Redefining Remote Work Experience"
-        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        title="Organisations | Flexible Premium Work-Friendly Venues in India & UAE"
+        description="descriptions: Organisations in India enable your teams to work from premium cafés, lounges & hotel spaces during off-peak hours via WorkLeisure. Flexible venue booking, enhanced productivity, inspiring environments."
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/organisation"
       />

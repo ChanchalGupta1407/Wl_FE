@@ -56,10 +56,10 @@ const ContactUs = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-30">
       <SEO
-        title="Contact WorkLeisure | Get in Touch"
-        description="Questions, partnerships, or support? Contact WorkLeisure. We’ll get back to you as soon as possible."
+        title="Contact Us | Premium Work-Friendly Hospitality Venues in India & UAE"
+        description="Get in touch with WorkLeisure to list your café, lounge or hotel as a flexible workspace venue across India, or to book premium work-friendly spaces for remote professionals and entrepreneurs. Let’s boost venue occupancy together."
         keywords="WorkLeisure contact, contact us, support, partner with us, Jaipur workspaces"
-        canonical="https://workleisure.in/contact"
+        canonical="https://workleisure.in/contact-us"
       />
       <Navbar />
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white pb-8 pt-44 lg:pt-44">

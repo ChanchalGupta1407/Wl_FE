@@ -13,8 +13,8 @@ const EntityHome = () => {
   return (
     <div className="bg-white">
       <SEO
-        title="WorkLeisure | Redefining Remote Work Experience"
-        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        title="Hospitality Venues | List Your Cafe, Lounge or Hotel as a Work-Friendly Space in India & UAE"
+        description="descriptions: Want to boost off-peak revenue and increase occupancy? Partner with WorkLeisure to turn your café, lounge or hotel into a premium work-friendly venue for remote professionals and entrepreneurs across India. "
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/entity"
       />

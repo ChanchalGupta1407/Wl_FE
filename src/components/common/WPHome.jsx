@@ -13,8 +13,8 @@ const WPHome = () => {
   return (
     <div className="bg-white">
       <SEO
-        title="WorkLeisure | Redefining Remote Work Experience"
-        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        title="Remote Professionals | Book Premium Hospitality Venues as Workspaces in India & UAE"
+        description="Remote professionals & entrepreneurs in India: discover how WorkLeisure offers premium cafés, lounges & hotel spaces as productive work-friendly venues during off-peak hours. Boost your focus, change your scenery, maximise productivity."
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/working-professional"
       />

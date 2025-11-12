@@ -297,9 +297,18 @@ const Home = () => {
   return (
     <div className="font-outfit bg-white w-full overflow-x-hidden">
       <SEO
-        title="WorkLeisure | Redefining Remote Work Experience"
-        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
-        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        title="WorkLeisure | Premium Hospitality Venues as Productivity Workspaces in India & UAE"
+        description="Transform cafes, lounges & hotels into vibrant work-friendly spaces. Book premium hospitality venues during off-peak hours in India for remote professionals, freelancers & entrepreneurs. Increase venue revenue, boost occupancy — work when you want, where you want."
+        keywords="remote working venue India,
+flexible workspace hospitality India,
+work friendly cafe India,
+lounge for remote professionals India,
+day-use hotel workspace India,
+off-peak venue hire for work India,
+entrepreneur workspace cafe India,
+club venue for entrepreneurs India,a
+venue booking for remote workers India,
+premium hospitality space for work India,"
         canonical="https://workleisure.in/"
       />
       <Navbar />

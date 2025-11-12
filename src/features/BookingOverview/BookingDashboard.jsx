@@ -3,12 +3,8 @@ import { useSelector } from 'react-redux';
 // import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
-import BookingCancelledImg from '/BookingCanclled.webp';
-import BookingCompletedImg from '/BookingCompleted.webp';
-import BookingUpcomingImg from '/UpcomingBooking.webp';
-import BookingTotalImg from '/TotalBookings.webp';
-import CreditPointsImg from '/MyCredits.webp';
-import TotalSpentImg from '/TotalSpent.webp';
+import { getS3url } from '../../utils/Constant';
+
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
 
@@ -18,6 +14,16 @@ const BookingDashboardForUser = () => {
     isLoading: isProfessionalDashboardLoading,
     isError: isProfessionalDashboardError,
   } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
+
+  const S3Url = getS3url() || 'https://dev-workleisure-fe';
+  const imageBase = `${S3Url}.s3.ap-south-1.amazonaws.com`;
+
+  const BookingCancelledImg = `${imageBase}/BookingCanclled.webp`;
+  const BookingCompletedImg = `${imageBase}/BookingCompleted.webp`;
+  const BookingUpcomingImg = `${imageBase}/UpcomingBooking.webp`;
+  const BookingTotalImg = `${imageBase}/TotalBookings.webp`;
+  const CreditPointsImg = `${imageBase}/MyCredits.webp`;
+  const TotalSpentImg = `${imageBase}/TotalSpent.webp`;
 
   // Extract data safely
   const totalBookings = professionalDashboardData?.body?.total_bookings || '';

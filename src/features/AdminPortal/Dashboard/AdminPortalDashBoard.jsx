@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
-
-import customerVisitedImg from '/TotalCustomerVisited.webp';
-import entityOnboardedImg from '/TotalEntityOnboard.webp';
-import activeEntitiesImg from '/activeEntitypng(1).webp';
-import deactiveEntitiesImg from '/DeactiveEntity.webp';
-import visitorsTodayImg from '/TotalVisitorsToday.webp';
-import totalBookingsImg from '/TotalBookings.webp';
 import {
   LineChart,
   Line,
@@ -30,6 +23,15 @@ import {
 } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+
+const customerVisitedImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalCustomerVisited.webp`;
+const entityOnboardedImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalEntityOnboard.webp`;
+const activeEntitiesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/activeEntitypng(1).webp`;
+const deactiveEntitiesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/DeactiveEntity.webp`;
+const visitorsTodayImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalVisitorsToday.webp`;
+const totalBookingsImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
 
 const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 

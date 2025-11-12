@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RiArrowDownDoubleFill } from 'react-icons/ri';
-
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 const slides = [
   {
     bg: '/Slider1.webp',
@@ -22,52 +23,67 @@ const slides = [
 
 const features = [
   {
-    img: 'public/Wifi.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Wifi.webp`,
     label: 'Highspeed WIFI',
   },
   {
-    img: 'public/ChargingPlug.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChargingPlug.webp`,
     label: 'Charging Plugs',
   },
   {
-    img: 'public/MineralWaterBottle.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/MineralWaterBottle.webp`,
     label: 'Mineral Water',
   },
-  { img: 'public/Parking.webp', label: 'Parking' },
   {
-    img: 'public/24_7Acess.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Parking.webp`,
+    label: 'Parking',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/24_7Acess.webp`,
     label: '24/7 Access',
   },
-  { img: 'public/Hotel.webp', label: 'Hotels' },
-  { img: 'public/Coffee.webp', label: 'Cafe' },
-  { img: 'public/Bar.webp', label: 'Bar' },
   {
-    img: 'public/SilentZone.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Hotel.webp`,
+    label: 'Hotels',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Coffee.webp`,
+    label: 'Cafe',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Bar.webp`,
+    label: 'Bar',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SmokingZone.webp`,
     label: 'Smoking zone',
   },
   {
-    img: 'public/GameZone.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/GameZone.webp`,
     label: 'Game Zone',
   },
-  { img: 'public/Sports.webp', label: 'Sports' },
   {
-    img: 'public/LiveMusic.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Sports.webp`,
+    label: 'Sports',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.webp`,
     label: 'Live Music',
   },
   {
-    img: 'public/AirConditioning.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/AirConditioning.webp`,
     label: 'AC',
   },
   {
-    img: 'public/PetFriendly.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/PetFriendly.webp`,
     label: 'Pet Friendly',
   },
   {
-    img: 'public/Restroom.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Restroom.webp`,
     label: 'Restroom',
   },
   {
-    img: 'public/SilentZone.webp',
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SilentZone.webp`,
     label: 'Silent Zone',
   },
 ];
@@ -157,7 +173,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Working Professional.webp"
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkingProfessional.webp`}
                     alt="Working Professional"
                     className="w-12 h-12 object-contain"
                   />
@@ -182,7 +198,7 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Entity Owner.webp"
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/EntityOwner.webp`}
                     alt="Entity"
                     className="w-12 h-12 object-contain"
                   />
@@ -205,7 +221,9 @@ export default function Hero() {
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
                   <img
-                    src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Organisation _ Startup.webp"
+                    src={
+                      'https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Organisation_Startup.webp'
+                    }
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />

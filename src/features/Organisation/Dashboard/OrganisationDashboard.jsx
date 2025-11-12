@@ -1,10 +1,4 @@
 import React from 'react';
-import { FaUsers } from 'react-icons/fa';
-import { BsJournalBookmarkFill } from 'react-icons/bs';
-import { MdAccessTime, MdDateRange } from 'react-icons/md';
-import { PiChartLine } from 'react-icons/pi';
-import { RiDashboard3Line } from 'react-icons/ri';
-import { FaCreditCard } from 'react-icons/fa6';
 import { Doughnut, Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -18,12 +12,14 @@ import {
 } from 'chart.js';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
-import totalEmployeesImg from '/tOTALeMPLOYEE.webp';
-import totalBookingImg from '/TotalBookings.webp';
-import totalTimeImg from '/TotalTime.webp';
-import dailyBookingImg from '/DailyBooking.webp';
-import liveBookingImg from '/LiveBookingTrack.webp';
-import creditUsageImg from '/CreditUsageOverview.webp';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const totalEmployeesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/tOTALeMPLOYEE.webp`;
+const totalBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const totalTimeImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
+const dailyBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;
+const liveBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/LiveBookingTrack.webp`;
+const creditUsageImg = `${S3Url}.s3.ap-south-1.amazonaws.com/CreditUsageOverview.webp`;
 
 ChartJS.register(
   annotationPlugin,

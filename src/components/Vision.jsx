@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { IoArrowForwardSharp } from 'react-icons/io5';
 import { FiTarget } from 'react-icons/fi';
 import { LuLightbulb } from 'react-icons/lu';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 
 const Vision = () => {
   return (
@@ -15,7 +17,8 @@ const Vision = () => {
             <div className="relative z-10 bg-white p-6 rounded-xl shadow-xl transform transition-all duration-700 hover:rotate-1 hover:scale-105">
               <div className="absolute right-2 xl:-right-4 -top-4 bg-teal-500 text-white p-3 lg:p-0 rounded-full">
                 <img
-                  src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Our Vision.webp" // or your WebP path
+                  src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/OurVision.webp`}
+                  // or your WebP path
                   alt="Idea"
                   className="h-4 w-4 xl:h-20 xl:w-20 object-contain"
                 />

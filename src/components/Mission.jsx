@@ -84,6 +84,8 @@
 import React, { useEffect } from 'react';
 import { AiFillCheckCircle } from 'react-icons/ai';
 import { LuTarget } from 'react-icons/lu';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 
 const Mission = () => {
   useEffect(() => {
@@ -123,7 +125,7 @@ const Mission = () => {
           <div className="lg:w-1/2 mb-10 lg:mb-0 mission-fade pr-0 lg:pr-12">
             <div className="inline-block p-2 lg:p-1 bg-white rounded-full mb-6">
               <img
-                src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/our Mission.webp"
+                src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/ourMission.webp`}
                 alt="Target"
                 className="h-8 w-8 xl:h-20 xl:w-20 object-contain"
               />

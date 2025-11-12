@@ -17,8 +17,7 @@ const BookingDashboardForUser = () => {
 
   const S3Url = getS3url();
   const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
-
-  const BookingCancelledImg = `${imageBase}/BookingCanclled.webp`;
+  const BookingCancelledImg = `${imageBase}/BookingCancelled.webp`;
   const BookingCompletedImg = `${imageBase}/BookingCompleted.webp`;
   const BookingUpcomingImg = `${imageBase}/UpcomingBooking.webp`;
   const BookingTotalImg = `${imageBase}/TotalBookings.webp`;

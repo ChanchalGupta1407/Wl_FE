@@ -15,7 +15,14 @@ const OrganisationHome = () => {
       <SEO
         title="Organisations | Flexible Premium Work-Friendly Venues in India & UAE"
         description="descriptions: Organisations in India enable your teams to work from premium cafés, lounges & hotel spaces during off-peak hours via WorkLeisure. Flexible venue booking, enhanced productivity, inspiring environments."
-        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        keywords="team workspace India,
+work-friendly venue India,
+hospitality venue India,
+lounge workspace India,
+hotel workspace India,
+flexible venue India,
+remote team venue India,
+off-peak venue India"
         canonical="https://workleisure.in/organisation"
       />
       <Navbar

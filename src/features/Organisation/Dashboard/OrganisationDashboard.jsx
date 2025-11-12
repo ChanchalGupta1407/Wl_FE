@@ -14,7 +14,7 @@ import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import { getS3url } from '../../../utils/Constant';
 const S3Url = getS3url();
-const totalEmployeesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/tOTALeMPLOYEE.webp`;
+const totalEmployeesImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalEmployee.webp`;
 const totalBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
 const totalTimeImg = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
 const dailyBookingImg = `${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;

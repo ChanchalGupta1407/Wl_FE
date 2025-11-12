@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import WP from '/public/Working Professional.jpeg';
+import WP from '/public/WorkingProfessional.jpeg';
 import { workingCards } from '../../../public/content';
 import SEO from './SEO';
 

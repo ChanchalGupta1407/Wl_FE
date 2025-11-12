@@ -17,10 +17,12 @@ import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
-import TotalBookingsIcon from '/Total Bookings.webp';
-import ApprovedBookingsIcon from '/Approved Booking.webp';
-import RejectedBookingsIcon from '/Rejected Reservation.webp';
-import RevenueIcon from '/Total Revenue.webp';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
+const TotalBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const ApprovedBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/ApprovedBooking.webp`;
+const RejectedBookingsIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/RejectedReservation.webp`;
+const RevenueIcon = `${S3Url}.s3.ap-south-1.amazonaws.com/TotalRevenue.webp`;
 
 ChartJS.register(
   CategoryScale,

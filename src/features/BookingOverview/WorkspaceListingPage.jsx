@@ -50,7 +50,6 @@ const WorkspaceListingPage = () => {
           amenities: currentFilters.amenities.join(','), // Send as comma-separated string
           priceRange: currentFilters.priceRange,
         });
-        console.log('entitiesData after getAllEntities:', entitiesData);
       } catch (error) {
         console.error('Error fetching entities:', error);
       }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
@@ -18,6 +18,7 @@ import { FiUser } from 'react-icons/fi';
 import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
+import debounce from 'lodash/debounce';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -139,13 +140,8 @@ const Register = () => {
     }
   };
 
-  const handleReferralCodeChange = async (e) => {
-    const code = e.target.value;
-    setReferralCodeInput(code);
-    setReferralCodeError('');
-    setAppliedReferrerId(null);
-
-    if (code.length > 0) {
+  const debouncedApplyReferralCode = useCallback(
+    debounce(async (code) => {
       try {
         const response = await applyReferralCode({ referralCode: code }).unwrap();
         setAppliedReferrerId(response.referrerId);
@@ -154,6 +150,20 @@ const Register = () => {
         setReferralCodeError(err?.data?.msg || 'Invalid referral code.');
         toastService.error(err?.data?.msg || 'Invalid referral code.');
       }
+    }, 2000), // 2 seconds debounce
+    [applyReferralCode],
+  );
+
+  const handleReferralCodeChange = (e) => {
+    const code = e.target.value;
+    setReferralCodeInput(code);
+    setReferralCodeError('');
+    setAppliedReferrerId(null);
+
+    if (code.length > 0) {
+      debouncedApplyReferralCode(code);
+    } else {
+      debouncedApplyReferralCode.cancel(); // Cancel any pending debounced calls if the field is cleared
     }
   };
 

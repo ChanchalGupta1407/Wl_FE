@@ -10,11 +10,13 @@ import { setActiveConversation, setWidgetOpen } from '@/store/slices/chatSlice';
 import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
 import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
-import emailImg from '/Email.webp';
-import phoneImg from '/Phone Number.webp';
-import statusImg from '/In Progress.webp';
-import ownerImg from '/Profile (2).webp';
-import addEmployeeImg from '/Add Employee WEBP.webp';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const emailImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Email.webp`;
+const phoneImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/PhoneNumber.webp`;
+const statusImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/InProgress.webp`;
+const ownerImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Profile(2).webp`;
+const addEmployeeImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/AddEmployeeWEBP.webp`;
 
 const OrganisationPage = () => {
   const dispatch = useDispatch();

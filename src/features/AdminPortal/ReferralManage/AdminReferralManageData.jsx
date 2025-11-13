@@ -20,6 +20,7 @@ function AdminReferralManageData() {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
   const [referrerId, setReferrerId] = useState('');
+  const [entityAuditStatus, setEntityAuditStatus] = useState(null);
 
   const [showUpdateStatusModal, setShowUpdateStatusModal] = useState(false);
   const [selectedReferralForUpdate, setSelectedReferralForUpdate] = useState(null);
@@ -27,13 +28,13 @@ function AdminReferralManageData() {
   const [newEarnings, setNewEarnings] = useState(0);
   const [newPayoutStatus, setNewPayoutStatus] = useState('');
 
-  console.log('referrerId before query:', referrerId); // Added console.log
   const { data: referralsData, isLoading, refetch } = useGetReferralsQuery({
     referrerId: String(referrerId), // Explicitly cast to string
     status,
     fromDate,
     toDate,
     entity_name: search,
+    entity_audit_status: entityAuditStatus,
   });
   const [updateReferralStatus, { isLoading: isUpdating }] = useUpdateReferralStatusMutation();
   const [deleteReferral] = useDeleteReferralMutation();
@@ -137,6 +138,18 @@ function AdminReferralManageData() {
       placeholder: 'Filter By Status',
       options: statusOptions,
     },
+    {
+      type: 'select',
+      value: entityAuditStatus,
+      onChange: setEntityAuditStatus,
+      placeholder: 'Filter By Entity Audit Status',
+      options: [
+        { value: 'Pending', label: 'Pending' },
+        { value: 'Approved', label: 'Approved' },
+        { value: 'Rejected', label: 'Rejected' },
+        { value: 'Accepted', label: 'Accepted' },
+      ],
+    },
   ];
 
   const handleResetFilters = () => {
@@ -145,12 +158,13 @@ function AdminReferralManageData() {
     setStatus(null);
     setSearchValue('');
     setReferrerId('');
+    setEntityAuditStatus(null);
   };
 
   if (isLoading) return <Loading />;
 
   const paginatedData =
-    referralsData?.referrals.slice((page - 1) * itemsPerPage, page * itemsPerPage) || [];
+    referralsData?.data?.slice((page - 1) * itemsPerPage, page * itemsPerPage) || [];
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -164,7 +178,7 @@ function AdminReferralManageData() {
           filters={filters}
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={referralsData?.referrals.length || 0}
+          totalCount={referralsData?.data?.length || 0}
           onPageChange={(newPage) => setPage(newPage)}
           onResetFilters={handleResetFilters}
         />

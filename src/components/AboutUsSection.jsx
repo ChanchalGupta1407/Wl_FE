@@ -1,8 +1,12 @@
 import React from 'react';
 import { LuGlobe, LuZap } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
+import { getS3url } from '../utils/Constant';
 
 const AboutUsSection = () => {
+  const S3Url = getS3url();
+  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
+
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },
     { year: '2024', event: 'MVP created and market validation ' },
@@ -30,7 +34,7 @@ const AboutUsSection = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
                 <img
-                  src="public/Our Story.webp"
+                  src={`${imageBase}/OurStory.webp`}
                   alt="Globe"
                   className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
                 />
@@ -59,7 +63,7 @@ const AboutUsSection = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
                 <img
-                  src="public/Growth journey Webp.webp"
+                  src={`${imageBase}/GrowthjourneyWebp.webp`}
                   alt="Growth"
                   className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
                 />

@@ -17,7 +17,7 @@ html {
   scroll-behavior: smooth;
 }
 body {
-  background: linear-gradient(#20b08e, #1f3f2d);
+  background: white;
 }
 :root {
   --color-primary: #20b08e;

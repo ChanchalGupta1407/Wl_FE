@@ -240,7 +240,6 @@ export const adminApi = api.injectEndpoints({
     getReferrals: builder.query({
       query: ({ referrerId, status, fromDate, toDate, entity_name } = {}) => {
         const params = new URLSearchParams();
-        console.log('adminApi - referrerId:', referrerId); // Added console.log
         if (referrerId) params.append('referrerId', referrerId);
         if (status) params.append('status', status);
         if (fromDate) params.append('fromDate', fromDate);

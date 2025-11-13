@@ -30,11 +30,13 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
-import deleteImg from '/Delete.webp';
-import changeRoleImg from '/Change Role PNG.png';
-import editImg from '/Edit.webp';
-import unlockIcon from '/Block PNG (1).png';
-import blockedIcon from '/Unblock PNG.png';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const deleteImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
+const changeRoleImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
+const editImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
+const unlockIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
+const blockedIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
 
 const style = {

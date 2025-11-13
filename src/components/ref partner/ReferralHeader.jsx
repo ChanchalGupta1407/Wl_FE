@@ -9,24 +9,44 @@ import { FaRegUser } from 'react-icons/fa';
 import { useDispatch } from 'react-redux';
 import { LuLogOut } from 'react-icons/lu';
 import ConfirmationModal from '../ConfirmationModal';
-import { useNavigate } from 'react-router-dom'; // Add useNavigate
+import { useNavigate } from 'react-router-dom';
 import useHandleLogout from '../../hooks/useHandleLogout';
+import { useGenerateReferralCodeMutation, useRequestPayoutMutation } from '../../store/services/referralPartnerApi';
+import toastService from '../../utils/toastService'; // Use toastService
+import Modal from '../Modal'; // Assuming a reusable Modal component
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
 
+  const [referralCode, setReferralCode] = useState('');
+  const [showPayoutModal, setShowPayoutModal] = useState(false);
+  const [payoutAmount, setPayoutAmount] = useState('');
+
+  const [generateCode, { isLoading: generatingCode }] = useGenerateReferralCodeMutation();
+  const [requestPayout, { isLoading: requestingPayout }] = useRequestPayoutMutation();
+
   useEffect(() => {
     if (currentuser) {
       window.localStorage.setItem('User_Data', JSON.stringify(currentuser));
+      if (currentuser.role === 'referral_partner') {
+        generateCode()
+          .unwrap()
+          .then((response) => {
+            setReferralCode(response.data.code);
+          })
+          .catch((error) => {
+            toastService.error(error?.data?.msg || 'Failed to fetch referral code.');
+          });
+      }
     }
-  }, [currentuser]);
+  }, [currentuser, generateCode]);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
-  const navigate = useNavigate(); // Add useNavigate
+  const navigate = useNavigate();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -35,6 +55,21 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
   const handleLogoutClose = () => {
     setIsModalOpen(false);
     setDropdownOpen(false);
+  };
+
+  const handlePayoutRequest = async () => {
+    if (!payoutAmount || payoutAmount <= 0) {
+      toastService.error('Please enter a valid payout amount.');
+      return;
+    }
+    try {
+      const response = await requestPayout({ referrerId: currentuser.user_id, amount: payoutAmount }).unwrap();
+      toastService.success(response.msg);
+      setShowPayoutModal(false);
+      setPayoutAmount('');
+    } catch (error) {
+      toastService.error(error?.data?.msg || 'Failed to request payout.');
+    }
   };
 
   return (
@@ -56,6 +91,19 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
         </h1>
 
         <div className="flex gap-2 items-center">
+          {currentuser?.role === 'referral_partner' && (
+            <div className="flex items-center gap-2">
+              <span className="font-semibold">Referral Code:</span>
+              <span className="bg-gray-200 px-2 py-1 rounded-md">{referralCode || 'Generating...'}</span>
+              <button
+                onClick={() => setShowPayoutModal(true)}
+                className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
+                disabled={requestingPayout}
+              >
+                {requestingPayout ? 'Requesting...' : 'Request Payout'}
+              </button>
+            </div>
+          )}
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
               <div
@@ -73,6 +121,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
                     <RiLockPasswordLine /> Profile
+                  </li>
+                  <li
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    <LuLogOut /> Logout
                   </li>
                 </ul>
               </div>

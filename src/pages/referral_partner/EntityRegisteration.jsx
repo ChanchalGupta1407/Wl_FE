@@ -7,9 +7,13 @@ import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
+import { useSelector } from 'react-redux'; // Import useSelector
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
+  const currentUser = useSelector((state) => state?.auth?.user); // Get current user from Redux
+  const referralPartnerCode = currentUser?.referral_code || ''; // Extract referral_code
+
   const [formData, setFormData] = useState({
     email: '',
     name: '',
@@ -27,6 +31,7 @@ const EntityRegistration = () => {
     amenities: [],
     spacetypes: [],
     emailError: '',
+    referralCode: referralPartnerCode, // Auto-populate with referralPartnerCode
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
@@ -47,8 +52,9 @@ const EntityRegistration = () => {
 
   const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();
-  const [addEntity] = useAddEntityMutation();
-  const [uploadFile] = useUploadFileMutation();
+
+  console.log('masterDataAmenities:', masterDataAmenities);
+  console.log('masterDataSpaceTypes:', masterDataSpaceTypes);
 
   // Safely access the amenities array from the API response
   const amenities = (masterDataAmenities?.data?.masterData || []).map((amenity) => ({
@@ -63,6 +69,9 @@ const EntityRegistration = () => {
     id: space._id || space.id, // Handle both _id and id for consistency
     name: space.name || space.space_name || 'Unnamed Space',
   }));
+
+  console.log('Processed amenities:', amenities);
+  console.log('Processed spaceTypes:', spaceTypes);
 
   const fileInputRef = useRef(null);
   let formReqBody = {};
@@ -388,6 +397,24 @@ const EntityRegistration = () => {
                 placeholder="Enter country"
               />
             </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="referralCode"
+                className="block text-gray-600 text-sm sm:text-base font-medium"
+              >
+                Referral Code
+              </label>
+              <input
+                type="text"
+                id="referralCode"
+                name="referralCode"
+                disabled
+                value={formData.referralCode}
+                onChange={(e) => handleChange('referralCode', e.target.value)}
+                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                placeholder="Enter referral code (optional)"
+              />
+            </div>
             <div>
               <label
                 htmlFor="opening_time"
@@ -420,24 +447,7 @@ const EntityRegistration = () => {
                 className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
               />
             </div>
-            <div className="col-span-1 sm:col-span-2">
-              <label
-                htmlFor="status"
-                className="block text-gray-600 text-sm sm:text-base font-medium"
-              >
-                Status <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="status"
-                name="status"
-                value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-                className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              >
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </div>
+
             <div className="col-span-1 sm:col-span-2">
               <label className="block text-gray-600 text-sm sm:text-base font-medium">
                 Upload Images

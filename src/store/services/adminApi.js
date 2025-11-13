@@ -238,18 +238,21 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: (result, error, id) => ['MasterData'],
     }),
     getReferrals: builder.query({
-      query: (referrerId) => {
+      query: ({ referrerId, status, fromDate, toDate, entity_name } = {}) => {
         const params = new URLSearchParams();
-        if (referrerId) {
-          params.append('referrerId', referrerId);
-        }
+        console.log('adminApi - referrerId:', referrerId); // Added console.log
+        if (referrerId) params.append('referrerId', referrerId);
+        if (status) params.append('status', status);
+        if (fromDate) params.append('fromDate', fromDate);
+        if (toDate) params.append('toDate', toDate);
+        if (entity_name) params.append('entity_name', entity_name);
         return `/referral?${params.toString()}`;
       },
       providesTags: ['Referrals'],
     }),
     updateReferralStatus: builder.mutation({
       query: ({ id, ...data }) => ({
-        url: `/referral/${id}`,
+        url: `/referral/${id}/status`,
         method: 'PUT',
         body: data,
       }),

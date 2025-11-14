@@ -241,7 +241,6 @@ const BookingPopup = ({ onClose, workspace }) => {
   };
   const handleChange = useCallback((e) => {
     const { name, value, options } = e.target;
-    console.log(`Input changed: Name - ${name}, Value - ${value}`);
     const container = scrollRef.current;
     const prevTop = container?.scrollTop;
 
@@ -355,8 +354,6 @@ const BookingPopup = ({ onClose, workspace }) => {
         },
         theme: { color: '#10B981' },
         handler: async (response) => {
-          console.log('Razorpay response:', response);
-          console.log('Transaction ID from createPaymentOrder:', transactionId);
           try {
             const result = await verifyPaymentAndCreateBooking({
               orderId: response.razorpay_order_id,

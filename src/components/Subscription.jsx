@@ -371,7 +371,7 @@ export default function Subscription({ userType }) {
         </div>
 
         {/* CTA Button */}
-        {!(isProfessional && isBasicPayAsYouGo(plan)) && (
+        {(plan.isCustomPricing || !(isProfessional && isBasicPayAsYouGo(plan))) && (
           <button
             onClick={() => {
               if (plan.isCustomPricing) {

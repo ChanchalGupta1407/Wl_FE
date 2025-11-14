@@ -15,9 +15,7 @@ const chatSlice = createSlice({
   reducers: {
     // Action to set all conversations for the user
     setConversations: (state, action) => {
-      // console.log('setConversations reducer: Payload received:', action.payload);
       state.conversations = action.payload;
-      // console.log('setConversations reducer: Conversations updated to:', state.conversations);
     },
     // Action to add a new conversation (e.g., when a new one is created)
     addConversation: (state, action) => {
@@ -25,10 +23,6 @@ const chatSlice = createSlice({
     },
     // Action to set the active conversation
     setActiveConversation: (state, action) => {
-      // console.log(
-      //   'setActiveConversation reducer: Setting activeConversationId to:',
-      //   action.payload,
-      // );
       state.activeConversationId = action.payload;
       state.messages = []; // Clear messages when changing active conversation
     },

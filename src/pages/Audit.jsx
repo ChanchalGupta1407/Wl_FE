@@ -82,7 +82,6 @@ const Audit = () => {
       setGstAuditStatus(fetchedResData.data.gst?.status?.toLowerCase() || 'pending');
 
       // Amenities Data
-      console.log('Raw Amenities Data:', fetchedResData.data.amenities);
       const { displayData: amenityDisplayData } = processEntityData(
         fetchedResData.data.amenities,
         masterDataAmenities.masterData || [],
@@ -97,7 +96,6 @@ const Audit = () => {
       setDisplayAmenities(mergedAmenities);
 
       // Space Types Data
-      console.log('Raw Space Types Data:', fetchedResData.data.spacetypes);
       const { displayData: spaceTypeDisplayData } = processEntityData(
         fetchedResData.data.spacetypes,
         masterDataSpace.masterData || [],

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
+import { useApplyReferralCodeMutation } from '@/store/services/referralPartnerApi'; // Import the new mutation
 import {
   registerPending,
   registerFulfilled,
@@ -17,6 +18,7 @@ import { FiUser } from 'react-icons/fi';
 import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
+import debounce from 'lodash/debounce';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -24,6 +26,7 @@ const Register = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
+  const [applyReferralCode] = useApplyReferralCodeMutation(); // Initialize the mutation
   const [isFormValid, setIsFormValid] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState(null);
@@ -39,6 +42,10 @@ const Register = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showTermsError, setShowTermsError] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const [referralCodeInput, setReferralCodeInput] = useState('');
+  const [appliedReferrerId, setAppliedReferrerId] = useState(null);
+  const [referralCodeError, setReferralCodeError] = useState('');
+
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
@@ -133,6 +140,33 @@ const Register = () => {
     }
   };
 
+  const debouncedApplyReferralCode = useCallback(
+    debounce(async (code) => {
+      try {
+        const response = await applyReferralCode({ referralCode: code }).unwrap();
+        setAppliedReferrerId(response.referrerId);
+        toastService.success('Referral code applied successfully!');
+      } catch (err) {
+        setReferralCodeError(err?.data?.msg || 'Invalid referral code.');
+        toastService.error(err?.data?.msg || 'Invalid referral code.');
+      }
+    }, 2000), // 2 seconds debounce
+    [applyReferralCode],
+  );
+
+  const handleReferralCodeChange = (e) => {
+    const code = e.target.value;
+    setReferralCodeInput(code);
+    setReferralCodeError('');
+    setAppliedReferrerId(null);
+
+    if (code.length > 0) {
+      debouncedApplyReferralCode(code);
+    } else {
+      debouncedApplyReferralCode.cancel(); // Cancel any pending debounced calls if the field is cleared
+    }
+  };
+
   const validateForm = () => {
     const errors = {};
 
@@ -152,9 +186,9 @@ const Register = () => {
     } else if (!/[A-Z]/.test(formData.password)) {
       errors.password = 'Password must contain at least one uppercase letter';
     } else if (!/[0-9]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one number';
+      errors.password = 'Password must contain at least one number.';
     } else if (!/[!@#$%^&*]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one special character';
+      errors.password = 'Password must contain at least one special character.';
     }
 
     if (!formData.contact_no?.trim()) {
@@ -237,6 +271,11 @@ const Register = () => {
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
     };
+
+    // Add referredBy if a valid referral code was applied
+    if (appliedReferrerId) {
+      formReqBody.referredBy = appliedReferrerId;
+    }
 
     // terms acceptance flags for backend
     if (termsAccepted) {
@@ -642,6 +681,30 @@ const Register = () => {
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
+
+          {/* Referral Code Input Field */}
+          {(formData.role === 'entity_manager') && (
+            <div>
+              <label htmlFor="referralCode" className="flex items-center gap-1 text-m font-bold">
+                Referral Code (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="Enter Referral Code"
+                name="referralCode"
+                value={referralCodeInput}
+                onChange={handleReferralCodeChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                autoComplete="off"
+              />
+              {referralCodeError && (
+                <p className="text-red-500 text-sm mt-1">{referralCodeError}</p>
+              )}
+              {appliedReferrerId && !referralCodeError && (
+                <p className="text-green-500 text-sm mt-1">Referral code applied!</p>
+              )}
+            </div>
+          )}
 
           <div>
             <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>

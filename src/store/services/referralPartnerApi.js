@@ -13,7 +13,7 @@ export const referralPartnerApi = api.injectEndpoints({
       }),
     }),
     getReferralTableData: builder.query({
-      query: ({ page = 1, limit = 10, fromDate, toDate, search, status } = {}) => {
+      query: ({ page = 1, limit = 10, fromDate, toDate, search, status, referrerId } = {}) => {
         const params = new URLSearchParams({
           page,
           limit,
@@ -21,6 +21,7 @@ export const referralPartnerApi = api.injectEndpoints({
           ...(toDate && { toDate: new Date(toDate).toISOString() }),
           ...(search && { entity_name: search.trim() }),
           ...(status && { status }),
+          ...(referrerId && { referrerId }), // Add referrerId to params
         });
         const url = `referral/entities?${params.toString()}`;
 
@@ -31,21 +32,23 @@ export const referralPartnerApi = api.injectEndpoints({
       },
       providesTags: ['referralTables'],
       transformResponse: (response) => {
-        if (response && response.data && Array.isArray(response.data.data)) {
+        if (response && response.data && Array.isArray(response.data)) {
           return {
             ...response,
-            data: response.data.data.map((item, index) => ({
+            data: response.data.map((item, index) => ({
               ...item,
               serialNo: index + 1,
-              referredOn: item.createdAt,
-              status: item.audit_status,
+              referredOn: item.referredOn, // Corrected to use referredOn from backend
+              status: item.referralStatus, // Corrected to use referralStatus from backend
             })),
+            totalDocuments: response.pagination.total,
           };
         }
-        // If response.data.data is not an array, return an empty array for data to prevent map error
+        // If response.data is not an array, return an empty array for data to prevent map error
         return {
           ...response,
           data: [],
+          totalDocuments: 0,
         };
       },
     }),

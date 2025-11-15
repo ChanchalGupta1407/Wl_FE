@@ -39,21 +39,21 @@ const EntityRegistration = () => {
   const [formError, setFormError] = useState(''); // Validation error
 
   useEffect(() => {
-    formReqBody = {
-      name: formData.name,
-      entity_name: formData.name,
-      email: formData.email,
-      address: formData.address,
-      images: formData.images,
-      opening_time: formData.opening_time,
-      closing_time: formData.closing_time,
-      status: formData.status,
-      amenities: formData.amenities,
-      spacetypes: formData.spacetypes,
-      contact_no: formData.contact_no,
-      role: 'entity_manager',
-    };
-  }, [formData]);
+          formReqBody = {
+            name: formData.name,
+            entity_name: formData.name,
+            email: formData.email,
+            address: formData.address,
+            images: formData.images,
+            opening_time: formData.opening_time,
+            closing_time: formData.closing_time,
+            status: formData.status,
+            amenities: formData.amenities,
+            spacetypes: formData.spacetypes,
+            contact_no: formData.contact_no,
+            role: 'entity_manager',
+            referralCode: formData.referralCode, // Add referralCode to the request body
+          };  }, [formData]);
 
   const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();

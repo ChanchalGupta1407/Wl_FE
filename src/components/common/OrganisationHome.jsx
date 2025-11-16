@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import SU from '/public/SU.png';
+import { getIconUrl } from '@Deotech-Solutions/icon-library';
+
 import { organisationCards } from '../../../public/content';
 import SEO from './SEO';
 
@@ -46,7 +47,7 @@ off-peak venue India"
           bg-center
         `}
         style={{
-          backgroundImage: `url(${SU})`,
+          backgroundImage: `url(${getIconUrl('IconSU')})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

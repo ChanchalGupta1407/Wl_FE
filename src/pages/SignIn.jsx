@@ -24,7 +24,7 @@ const SignIn = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectFrom =
-    location?.state?.from || new URLSearchParams(location.search).get('from') || null;
+    location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,6 +34,12 @@ const SignIn = () => {
 
   useEffect(() => {
     if (isAuthenticated && role) {
+      // Prioritize redirection from URL query parameter
+      if (redirectFrom) {
+        navigate(redirectFrom, { replace: true });
+        return;
+      }
+
       const lowerCaseRole = role.toLowerCase().trim();
 
       const intent = redirectIntent || null;
@@ -58,7 +64,7 @@ const SignIn = () => {
         navigate('/employee/dashboard');
       }
     }
-  }, [isAuthenticated, role, redirectIntent, navigate, dispatch]);
+  }, [isAuthenticated, role, redirectIntent, navigate, dispatch, redirectFrom]);
 
   const onHandleClick = () => {
     navigate('/forgot-password');

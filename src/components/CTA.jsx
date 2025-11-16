@@ -50,7 +50,7 @@ const CTA = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
-              <Link to="/contact">
+              <Link to="/contact-us">
                 <div className="inline-flex items-center justify-center whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 py-1.5 px-4 lg:py-3 lg:px-6 lg:text-lg font-semibold rounded-full transition-all hover:shadow-xl hover:scale-105">
                   Partner With Us <LuArrowRight className="ml-2 lg:h-5 lg:w-5" />
                 </div>

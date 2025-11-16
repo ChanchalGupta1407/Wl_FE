@@ -7,7 +7,7 @@ import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Im
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
-import WorkspaceList from './WorkspaceList';     // Import the new list component
+import WorkspaceList from './WorkspaceList'; // Import the new list component
 import {
   setSpaceType,
   setOpenNow,
@@ -17,6 +17,7 @@ import {
   clearAllFilters,
   setFilters,
 } from '../../store/slices/workspaceFilterSlice';
+import SEO from '../../components/common/SEO';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,7 +35,7 @@ const WorkspaceListingPage = () => {
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
 
-  const allAmenities = amenitiesData?.masterData?.map(amenity => amenity.value) || [];
+  const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
 
   // Debounced fetch
   const debouncedFetch = useCallback(
@@ -49,12 +50,11 @@ const WorkspaceListingPage = () => {
           amenities: currentFilters.amenities.join(','), // Send as comma-separated string
           priceRange: currentFilters.priceRange,
         });
-        console.log('entitiesData after getAllEntities:', entitiesData);
       } catch (error) {
         console.error('Error fetching entities:', error);
       }
     }, 1000),
-    [page, itemPerPage]
+    [page, itemPerPage],
   );
 
   // Trigger API call only after user stops typing or filters change
@@ -148,6 +148,12 @@ const WorkspaceListingPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEO
+        title="WorkLeisure | Redefining Remote Work Experience"
+        description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
+        keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
+        canonical="https://workleisure.in/workspace"
+      />
       <WorkspaceFilter
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}

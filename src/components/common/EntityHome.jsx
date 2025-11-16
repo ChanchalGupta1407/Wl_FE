@@ -5,12 +5,30 @@ import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import EO from '/public/EO.png';
 import { entityCards } from '../../../public/content';
+import SEO from './SEO';
 
 const EntityHome = () => {
   const dispatch = useDispatch();
 
   return (
     <div className="bg-white">
+      <SEO
+        title="Hospitality Venues | List Your Cafe, Lounge or Hotel as a Work-Friendly Space in India & UAE"
+        description="descriptions: Want to boost off-peak revenue and increase occupancy? Partner with WorkLeisure to turn your café, lounge or hotel into a premium work-friendly venue for remote professionals and entrepreneurs across India. "
+        keywords="hospitality workspace India,
+list venue India,
+off-peak venue India,
+work friendly venues,
+cafe workspace India,
+lounge workspace India,
+hotel workspace India,
+venue booking India,
+remote work venue,
+work friendly lounge booking India,
+remote professional workspace India,
+venue booking India"
+        canonical="https://workleisure.in/entity"
+      />
       <Navbar
         showAboutUs={false}
         showContactUs={false}

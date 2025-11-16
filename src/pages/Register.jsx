@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
+import { useApplyReferralCodeMutation } from '@/store/services/referralPartnerApi'; // Import the new mutation
 import {
   registerPending,
   registerFulfilled,
@@ -17,6 +18,7 @@ import { FiUser } from 'react-icons/fi';
 import { MdOutlinePermIdentity } from 'react-icons/md';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import toastService from '../utils/toastService';
+import debounce from 'lodash/debounce';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -24,6 +26,7 @@ const Register = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [register] = useRegisterMutation();
+  const [applyReferralCode] = useApplyReferralCodeMutation(); // Initialize the mutation
   const [isFormValid, setIsFormValid] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState(null);
@@ -39,6 +42,10 @@ const Register = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showTermsError, setShowTermsError] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const [referralCodeInput, setReferralCodeInput] = useState('');
+  const [appliedReferrerId, setAppliedReferrerId] = useState(null);
+  const [referralCodeError, setReferralCodeError] = useState('');
+
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
@@ -109,9 +116,9 @@ const Register = () => {
     setFormData({ ...formData, [name]: value });
     // Clear error when user starts typing
     if (formErrors[name]) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        [name]: null
+        [name]: null,
       }));
     }
   };
@@ -126,10 +133,37 @@ const Register = () => {
     });
     // Clear error when user starts typing in address fields
     if (formErrors[`address.${name}`]) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        [`address.${name}`]: null
+        [`address.${name}`]: null,
       }));
+    }
+  };
+
+  const debouncedApplyReferralCode = useCallback(
+    debounce(async (code) => {
+      try {
+        const response = await applyReferralCode({ referralCode: code }).unwrap();
+        setAppliedReferrerId(response.referrerId);
+        toastService.success('Referral code applied successfully!');
+      } catch (err) {
+        setReferralCodeError(err?.data?.msg || 'Invalid referral code.');
+        toastService.error(err?.data?.msg || 'Invalid referral code.');
+      }
+    }, 2000), // 2 seconds debounce
+    [applyReferralCode],
+  );
+
+  const handleReferralCodeChange = (e) => {
+    const code = e.target.value;
+    setReferralCodeInput(code);
+    setReferralCodeError('');
+    setAppliedReferrerId(null);
+
+    if (code.length > 0) {
+      debouncedApplyReferralCode(code);
+    } else {
+      debouncedApplyReferralCode.cancel(); // Cancel any pending debounced calls if the field is cleared
     }
   };
 
@@ -152,9 +186,9 @@ const Register = () => {
     } else if (!/[A-Z]/.test(formData.password)) {
       errors.password = 'Password must contain at least one uppercase letter';
     } else if (!/[0-9]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one number';
+      errors.password = 'Password must contain at least one number.';
     } else if (!/[!@#$%^&*]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one special character';
+      errors.password = 'Password must contain at least one special character.';
     }
 
     if (!formData.contact_no?.trim()) {
@@ -167,13 +201,17 @@ const Register = () => {
       errors.entity_name = 'Entity name is required';
     }
 
-    if ((formData.role === 'organisation' || formData.role === 'organization') && !formData.companyName?.trim()) {
+    if (
+      (formData.role === 'organisation' || formData.role === 'organization') &&
+      !formData.companyName?.trim()
+    ) {
       errors.companyName = 'Company/Organization name is required';
     }
 
     // Address validation for specific roles
-    if (['employee', 'professional', 'entity_manager', 'organisation', 'organization'].includes(formData.role)) {
-      if (!formData.address?.street?.trim()) errors['address.street'] = 'Street address is required';
+    if (['employee', 'professional', 'entity_manager', 'organisation'].includes(formData.role)) {
+      if (!formData.address?.street?.trim())
+        errors['address.street'] = 'Street address is required';
       if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
       if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
       if (!formData.address?.pincode?.trim()) {
@@ -233,6 +271,11 @@ const Register = () => {
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
     };
+
+    // Add referredBy if a valid referral code was applied
+    if (appliedReferrerId) {
+      formReqBody.referredBy = appliedReferrerId;
+    }
 
     // terms acceptance flags for backend
     if (termsAccepted) {
@@ -316,9 +359,9 @@ const Register = () => {
 
       // ✅ Navigate after registration
       if (formData.role === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (formData.role === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (formData.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
@@ -326,7 +369,7 @@ const Register = () => {
       } else if (formData.role === 'employee') {
         navigate('/employee/dashboard');
       } else if (formData.role === 'organisation') {
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
       }
     } catch (err) {
       setError(err);
@@ -371,14 +414,14 @@ const Register = () => {
   const validateEmail = () => {
     const emailRegex = /\S+@\S+\.\S+/;
     if (!emailRegex.test(formData.email)) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        email: 'Please enter a valid email address'
+        email: 'Please enter a valid email address',
       }));
     } else {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        email: null
+        email: null,
       }));
     }
   };
@@ -388,9 +431,9 @@ const Register = () => {
 
     // Clear password error when user starts typing
     if (formErrors.password) {
-      setFormErrors(prev => ({
+      setFormErrors((prev) => ({
         ...prev,
-        password: null
+        password: null,
       }));
     }
 
@@ -410,15 +453,15 @@ const Register = () => {
   useEffect(() => {
     if (window.localStorage.getItem('auth') && roleFromAuth) {
       if (roleFromAuth === 'entity_manager') {
-        navigate('/entity_manager');
+        navigate('/entity-manager');
       } else if (roleFromAuth === 'referral_partner') {
-        navigate('/referral_partner/dashboard');
+        navigate('/referral-partner/dashboard');
       } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
       } else if (roleFromAuth === 'professional') {
         navigate('/professional/dashboard');
       } else if (roleFromAuth === 'organisation') {
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
       }
     }
   }, []);
@@ -498,7 +541,12 @@ const Register = () => {
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4 overflow-y-auto max-h-[70vh] pr-2" autoComplete="off" noValidate>
+        <form
+          onSubmit={onSubmit}
+          className="space-y-4 overflow-y-auto max-h-[70vh] pr-2"
+          autoComplete="off"
+          noValidate
+        >
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
@@ -613,10 +661,11 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
+                  passwordError
+                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                } pr-10`}
                 required
                 autoComplete="new-password"
               />
@@ -632,6 +681,30 @@ const Register = () => {
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
           </div>
+
+          {/* Referral Code Input Field */}
+          {(formData.role === 'entity_manager') && (
+            <div>
+              <label htmlFor="referralCode" className="flex items-center gap-1 text-m font-bold">
+                Referral Code (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="Enter Referral Code"
+                name="referralCode"
+                value={referralCodeInput}
+                onChange={handleReferralCodeChange}
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                autoComplete="off"
+              />
+              {referralCodeError && (
+                <p className="text-red-500 text-sm mt-1">{referralCodeError}</p>
+              )}
+              {appliedReferrerId && !referralCodeError && (
+                <p className="text-green-500 text-sm mt-1">Referral code applied!</p>
+              )}
+            </div>
+          )}
 
           <div>
             <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>

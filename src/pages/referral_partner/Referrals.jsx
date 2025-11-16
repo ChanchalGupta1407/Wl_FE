@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import ReferralDetails from '../../components/ReferralDetails';
 import { useGetReferralTableDataQuery } from '@/store/services/referralPartnerApi'; // Corrected import path
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
-// Removed mockReferralData import as we are using RTK Query
 
 const Referrals = () => {
   const [selectedEntity, setSelectedEntity] = useState(null);
@@ -36,7 +35,11 @@ const Referrals = () => {
   });
 
   const columns = [
-    { label: 'Serial No', field: 'serialNo' },
+    {
+      label: 'Serial No',
+      field: 'serialNo',
+      render: (value, row, index) => (page - 1) * itemsPerPage + index + 1,
+    },
     { label: 'Entity Name', field: 'name' },
     {
       label: 'Referred On',
@@ -125,7 +128,7 @@ const Referrals = () => {
   };
 
   const handleAddEntity = () => {
-    navigate('/referral_partner/addEntity');
+    navigate('/referral-partner/add-entity');
   };
 
   const actions = [
@@ -157,7 +160,7 @@ const Referrals = () => {
           onApplyFilters={handleApplyFilters}
           page={page}
           itemsPerPage={itemsPerPage}
-          totalCount={referralData?.totalDocuments || 0}
+          totalCount={referralData?.totalDocuments}
           onPageChange={handlePageChange}
         />
       </div>

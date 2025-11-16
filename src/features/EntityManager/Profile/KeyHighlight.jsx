@@ -228,17 +228,19 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       type="button"
                       onClick={() => !selected && handleSelectAdmin(highlight)}
                       disabled={selected}
-                      className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${selected
+                      className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${
+                        selected
                           ? 'bg-gray-100 border-gray-300 cursor-not-allowed opacity-60'
                           : 'cursor-pointer bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
-                        }`}
+                      }`}
                     >
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
                         <Icon size={24} />
                       </div>
                       <p
-                        className={`text-sm font-medium ${selected ? 'text-gray-500' : 'text-gray-700'
-                          }`}
+                        className={`text-sm font-medium ${
+                          selected ? 'text-gray-500' : 'text-gray-700'
+                        }`}
                       >
                         {highlight.label || highlight.name}
                       </p>

@@ -100,7 +100,7 @@ const AddEmployeeForm = () => {
       await addEmployeeToOrganisation({ ...formData, organisationId }).unwrap();
       toastService.success('Employee added successfully!');
       dispatch(clearProfileImage());
-      navigate('/organisation/employee');
+      navigate('/org/employee');
     } catch (error) {
       let errorMessage = 'Failed to add employee.';
       let suggestions = [];
@@ -118,7 +118,7 @@ const AddEmployeeForm = () => {
 
   const handleclick = () => {
     dispatch(clearProfileImage());
-    navigate('/organisation/employee');
+    navigate('/org/employee');
   };
 
   return (
@@ -165,8 +165,8 @@ const AddEmployeeForm = () => {
                 />
               </div>
               <div className="mt-4 text-center">
-                <p className="font-semibold">{formData.name || 'Employee Name'}</p>
-               
+                <h2 className="font-semibold">{formData.name || 'Employee Name'}</h2>
+
                 <p className="text-sm text-gray-500">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
               </div>
             </div>

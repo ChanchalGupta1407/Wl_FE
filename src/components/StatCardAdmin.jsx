@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import React from 'react';
 
 const StatCardAdmin = ({
-  icon,
+  img,
   value,
   label,
   accentColor = 'bg-[#4361ee]',
@@ -20,10 +20,12 @@ const StatCardAdmin = ({
     >
       <div className={`absolute top-0 left-0 h-1 w-full ${accentColor}`} />
       <div className="flex justify-between items-start mb-4">
-        <div className="p-2 rounded-lg bg-muted/50">{icon}</div>
+        <div className="rounded-lg bg-muted/50">
+          <img src={img} alt={label} className="w-16 h-16" />
+        </div>
       </div>
-      <div className="mt-auto">
-        <div className="text-4xl font-bold">{value}</div>
+      <div className="mt-auto ml-4">
+        <h2 className="text-3xl font-bold">{value}</h2>
         <div className="text-sm text-muted-foreground font-medium mt-1">{label}</div>
       </div>
     </div>

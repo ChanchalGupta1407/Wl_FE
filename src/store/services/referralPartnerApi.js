@@ -13,7 +13,7 @@ export const referralPartnerApi = api.injectEndpoints({
       }),
     }),
     getReferralTableData: builder.query({
-      query: ({ page = 1, limit = 10, fromDate, toDate, search, status } = {}) => {
+      query: ({ page = 1, limit = 10, fromDate, toDate, search, status, referrerId } = {}) => {
         const params = new URLSearchParams({
           page,
           limit,
@@ -21,29 +21,35 @@ export const referralPartnerApi = api.injectEndpoints({
           ...(toDate && { toDate: new Date(toDate).toISOString() }),
           ...(search && { entity_name: search.trim() }),
           ...(status && { status }),
-          activity_status: 'Deactive',
-          audit_status: 'Pending',
+          ...(referrerId && { referrerId }), // Add referrerId to params
         });
+        const url = `referral/entities?${params.toString()}`;
 
         return {
-          url: `entities/search?${params.toString()}`,
+          url,
           method: 'GET',
         };
       },
       providesTags: ['referralTables'],
       transformResponse: (response) => {
-        if (response && response.data) {
+        if (response && response.data && Array.isArray(response.data)) {
           return {
             ...response,
-            data: response.data.data.map((item, index) => ({
+            data: response.data.map((item, index) => ({
               ...item,
               serialNo: index + 1,
-              referredOn: item.createdAt,
-              status: item.audit_status,
+              referredOn: item.referredOn, // Corrected to use referredOn from backend
+              status: item.referralStatus, // Corrected to use referralStatus from backend
             })),
+            totalDocuments: response.pagination.total,
           };
         }
-        return response;
+        // If response.data is not an array, return an empty array for data to prevent map error
+        return {
+          ...response,
+          data: [],
+          totalDocuments: 0,
+        };
       },
     }),
     editReferralActions: builder.mutation({
@@ -67,6 +73,76 @@ export const referralPartnerApi = api.injectEndpoints({
         method: 'POST',
       }),
     }),
+    generateReferralCode: builder.mutation({
+      query: () => ({
+        url: '/referral',
+        method: 'POST',
+      }),
+    }),
+    requestPayout: builder.mutation({
+      query: (body) => ({
+        url: '/referral/request-payout',
+        method: 'POST',
+        body,
+      }),
+    }),
+    applyReferralCode: builder.mutation({
+      query: (body) => ({
+        url: '/referral/apply-code',
+        method: 'POST',
+        body,
+      }),
+    }),
+    updateReferralStatus: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/referral/${id}/status`,
+        method: 'PUT',
+        body,
+      }),
+    }),
+    getPaymentMethods: builder.query({
+      query: () => '/wallet/payment-methods',
+      providesTags: ['PaymentMethods'],
+    }),
+    addPaymentMethod: builder.mutation({
+      query: (body) => ({
+        url: '/wallet/payment-methods',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['PaymentMethods'],
+    }),
+    deletePaymentMethod: builder.mutation({
+      query: (id) => ({
+        url: `/wallet/payment-methods/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['PaymentMethods'],
+    }),
+    getWalletDetails: builder.query({
+      query: () => '/wallet/details',
+      providesTags: ['WalletDetails'],
+    }),
+    getWalletTransactions: builder.query({
+      query: () => '/wallet/transactions',
+      providesTags: ['WalletTransactions'],
+    }),
+    addMoneyToWallet: builder.mutation({
+      query: (body) => ({
+        url: '/wallet-transactions/add-money',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['WalletDetails'],
+    }),
+    redeemCoins: builder.mutation({
+      query: (body) => ({
+        url: '/wallet-transactions/redeem-coins',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['WalletDetails'],
+    }),
   }),
 });
 
@@ -78,4 +154,15 @@ export const {
   useGetAllSubscriptionsQuery,
   useGetReferrerEarningsQuery,
   useSelectSubscriptionMutation,
+  useGenerateReferralCodeMutation,
+  useRequestPayoutMutation,
+  useApplyReferralCodeMutation,
+  useUpdateReferralStatusMutation,
+  useGetPaymentMethodsQuery,
+  useAddPaymentMethodMutation,
+  useDeletePaymentMethodMutation,
+  useGetWalletDetailsQuery,
+  useGetWalletTransactionsQuery,
+  useAddMoneyToWalletMutation,
+  useRedeemCoinsMutation,
 } = referralPartnerApi;

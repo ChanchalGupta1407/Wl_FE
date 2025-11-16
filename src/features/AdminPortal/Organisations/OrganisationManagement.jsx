@@ -41,7 +41,9 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(org => org.status !== 'Deleted');
+  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(
+    (org) => org.status !== 'Deleted',
+  );
 
   const totalCount = allOrganisations?.body?.pagination?.total || 0;
 
@@ -73,7 +75,6 @@ const OrganisationManagement = () => {
               <option value="Pending">Pending</option>
               <option value="Verified">Verified</option>
               <option value="Rejected">Rejected</option>
-            
             </select>
 
             <button
@@ -90,7 +91,7 @@ const OrganisationManagement = () => {
               className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => setIsModalOpen(true)}
             >
-             <Plus/>  Add Organisation
+              <Plus /> Add Organisation
             </button>
           </div>
         </div>

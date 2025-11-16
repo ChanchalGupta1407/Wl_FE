@@ -68,8 +68,6 @@ const ProfessionalProfile = () => {
       formData.append('file', selectedFile);
       try {
         const uploadResult = await uploadFile(formData).unwrap(); // Use unwrap to handle errors directly
-        console.log('Full Upload Result:', uploadResult);
-
         if (uploadResult?.data?.fileUrl) {
           profilePictureUrl = uploadResult.data.fileUrl;
           toastService.success('Profile picture uploaded successfully!');
@@ -146,7 +144,7 @@ const ProfessionalProfile = () => {
           <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
             <FaUser className="text-3xl lg:text-4xl" />
           </div>
-          <h1 className="lg:text-3xl font-bold mb-1">Professional Profile</h1>
+          <h2 className="lg:text-3xl font-bold mb-1">Professional Profile</h2>
           <p className="text-emerald-100 text-sm">Manage your account information</p>
         </div>
       </div>

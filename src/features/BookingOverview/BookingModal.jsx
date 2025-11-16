@@ -241,7 +241,6 @@ const BookingPopup = ({ onClose, workspace }) => {
   };
   const handleChange = useCallback((e) => {
     const { name, value, options } = e.target;
-    console.log(`Input changed: Name - ${name}, Value - ${value}`);
     const container = scrollRef.current;
     const prevTop = container?.scrollTop;
 
@@ -326,7 +325,7 @@ const BookingPopup = ({ onClose, workspace }) => {
           setBookingConfirmed(true);
           setTransactionHistory((prev) => [result.transaction, ...prev]);
           toast.success('Booking confirmed with credits!');
-          navigate('/booking/Mybookings');
+          navigate('/booking/my-bookings');
           onClose?.();
         } else {
           throw new Error(result.message || 'Credit-only booking failed');
@@ -355,8 +354,6 @@ const BookingPopup = ({ onClose, workspace }) => {
         },
         theme: { color: '#10B981' },
         handler: async (response) => {
-          console.log('Razorpay response:', response);
-          console.log('Transaction ID from createPaymentOrder:', transactionId);
           try {
             const result = await verifyPaymentAndCreateBooking({
               orderId: response.razorpay_order_id,
@@ -376,7 +373,7 @@ const BookingPopup = ({ onClose, workspace }) => {
               setBookingConfirmed(true);
               setTransactionHistory((prev) => [result.transaction, ...prev]);
               toast.success('Payment successful! Booking confirmed.');
-              navigate('/booking/Mybookings'); // Navigate to MyBookings page
+              navigate('/booking/my-bookings'); // Navigate to MyBookings page
               onClose?.(); // Close the modal
             } else {
               throw new Error(result.message || 'Payment verification failed');
@@ -444,7 +441,7 @@ const BookingPopup = ({ onClose, workspace }) => {
         };
         await createBooking(bookingData).unwrap();
         toast.success('Booking confirmed!');
-        navigate('/booking/Mybookings');
+        navigate('/booking/my-bookings');
         onClose?.();
       }
     } catch (err) {

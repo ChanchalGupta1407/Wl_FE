@@ -1,51 +1,91 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiWifi, FiClock, FiCoffee } from 'react-icons/fi';
-import { FaHotel, FaMusic, FaRestroom } from 'react-icons/fa';
-import { MdLaptopChromebook, MdOutlineSportsSoccer, MdPets, MdSmokingRooms } from 'react-icons/md';
-import { RiArrowDownDoubleFill, RiGobletLine } from 'react-icons/ri';
-import { RxRocket } from 'react-icons/rx';
-import { FaBottleWater } from 'react-icons/fa6';
-import { TbAirConditioning, TbParkingCircle } from 'react-icons/tb';
-import { PiPlugChargingFill, PiSpeakerSimpleXBold } from 'react-icons/pi';
-import { LiaHotelSolid } from 'react-icons/lia';
-import { IoGameController } from 'react-icons/io5';
-
+import { RiArrowDownDoubleFill } from 'react-icons/ri';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 const slides = [
   {
-    bg: '/Slider1.jpg',
+    bg: '/Slider1.webp',
     line1: 'Your work, Anywhere',
     line2: 'workLeisure',
   },
   {
-    bg: '/Slider2.jpg',
+    bg: '/Slider2.webp',
     line1: 'Smart workspaces,',
     line2: ' Without the lease',
   },
   {
-    bg: '/Slider3.jpg',
+    bg: '/Slider3.webp',
     line1: 'Turn idle hours into',
     line2: 'income',
   },
 ];
 
 const features = [
-  { icon: <FiWifi />, label: 'Highspeed WIFI' },
-  { icon: <PiPlugChargingFill />, label: 'Charging Plugs' },
-  { icon: <FaBottleWater />, label: 'Mineral Water' },
-  { icon: <TbParkingCircle />, label: 'Parking' },
-  { icon: <FiClock />, label: '24/7 Access' },
-  { icon: <LiaHotelSolid />, label: 'Hotels' },
-  { icon: <FiCoffee />, label: 'Cafe' },
-  { icon: <RiGobletLine />, label: 'Bar' },
-  { icon: <MdSmokingRooms />, label: 'Smoking zone' },
-  { icon: <IoGameController />, label: 'Game Zone' },
-  { icon: <MdOutlineSportsSoccer />, label: 'Sports' },
-  { icon: <FaMusic />, label: 'Live Music' },
-  { icon: <TbAirConditioning />, label: 'AC' },
-  { icon: <MdPets />, label: 'Pet Friendly' },
-  { icon: <FaRestroom />, label: 'Restroom' },
-  { icon: <PiSpeakerSimpleXBold />, label: 'Silent Zone' },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Wifi.webp`,
+    label: 'Highspeed WIFI',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChargingPlug.webp`,
+    label: 'Charging Plugs',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/MineralWaterBottle.webp`,
+    label: 'Mineral Water',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Parking.webp`,
+    label: 'Parking',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/24_7Acess.webp`,
+    label: '24/7 Access',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Hotel.webp`,
+    label: 'Hotels',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Coffee.webp`,
+    label: 'Cafe',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Bar.webp`,
+    label: 'Bar',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Smoking.webp`,
+    label: 'Smoking zone',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/GameZone.webp`,
+    label: 'Game Zone',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Sports.webp`,
+    label: 'Sports',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.webp`,
+    label: 'Live Music',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/AirConditioning.webp`,
+    label: 'AC',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/PetFriendly.webp`,
+    label: 'Pet Friendly',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Restroom.webp`,
+    label: 'Restroom',
+  },
+  {
+    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SilentZone.webp`,
+    label: 'Silent Zone',
+  },
 ];
 
 // Custom hook for smooth scrolling
@@ -105,11 +145,16 @@ export default function Hero() {
               {features.map((f, i) => (
                 <div
                   key={i}
-                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 sm:py-4"
+                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
                 >
-                  <div className="text-[#20B08E] text-xl sm:text-2xl hover:translate-x-1">
-                    {f.icon}
+                  <div className="hover:translate-x-1 transition">
+                    <img
+                      src={f.img}
+                      alt={f.label}
+                      className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                    />
                   </div>
+
                   <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
                     {f.label}
                   </p>
@@ -120,17 +165,18 @@ export default function Hero() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
-          <Link to="/workingProfessionalHome">
+          <Link to="/working-professional">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div
-                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
-          transition-colors duration-300 hover:bg-[#169a78]"
-                >
-                  <MdLaptopChromebook />
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                  <img
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkingProfessional.webp`}
+                    alt="Working Professional"
+                    className="w-12 h-12 object-contain"
+                  />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are you a
@@ -144,17 +190,18 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/Entity/Home">
+          <Link to="/entity">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div
-                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
-          transition-colors duration-300 hover:bg-[#169a78]"
-                >
-                  <FaHotel />
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                  <img
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/EntityOwner.webp`}
+                    alt="Entity"
+                    className="w-12 h-12 object-contain"
+                  />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are you an
@@ -166,17 +213,18 @@ export default function Hero() {
             </div>
           </Link>
 
-          <Link to="/organisationHome">
+          <Link to="/organisation">
             <div
               className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
       transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div
-                  className="h-9 w-9 md:h-10 md:w-10 rounded-md bg-[#20B08E] text-white grid place-items-center text-xl md:text-2xl 
-          transition-colors duration-300 hover:bg-[#169a78]"
-                >
-                  <RxRocket />
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                  <img
+                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Organisation-Startup.webp`}
+                    alt="Organisation"
+                    className="w-12 h-12 object-contain"
+                  />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are You a

@@ -15,16 +15,16 @@ const useAuthRedirect = (user) => {
         navigate('/admin');
         break;
       case 'entity_manager':
-        navigate(isNewUser ? '/entity_manager/profile' : '/entity_manager');
+        navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');
         break;
       case 'referral_partner':
-        navigate('/referral_partner');
+        navigate('/referral-partner');
         break;
       case 'professional':
         navigate('/booking/dashboard');
         break;
       case 'organisation':
-        navigate('/organisation/dashboard');
+        navigate('/org/dashboard');
         break;
       case 'employee':
         navigate('/booking/dashboard');

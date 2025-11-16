@@ -5,7 +5,17 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMapPin, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
 
 const BookingCard = React.memo(
-  ({ b, getBookingType, setSelectedBooking, setCancelBooking, setFeedbackBooking, handleDownloadReceipt, handleCompletePayment, handleExtendBooking, handleRebook }) => {
+  ({
+    b,
+    getBookingType,
+    setSelectedBooking,
+    setCancelBooking,
+    setFeedbackBooking,
+    handleDownloadReceipt,
+    handleCompletePayment,
+    handleExtendBooking,
+    handleRebook,
+  }) => {
     const bookingType = getBookingType(b);
     const typeClasses = {
       pending: 'bg-yellow-100 text-yellow-600',

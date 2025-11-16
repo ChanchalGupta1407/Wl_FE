@@ -5,6 +5,7 @@ import { FaMapPin, FaPhone } from 'react-icons/fa6';
 import { FiMail } from 'react-icons/fi';
 import { useSendEnquiryMutation } from '../store/services/enquiryApi';
 import toastService from '../utils/toastService';
+import SEO from '../components/common/SEO';
 
 const ContactUs = () => {
   const [formData, setFormData] = useState({
@@ -54,6 +55,12 @@ const ContactUs = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-30">
+      <SEO
+        title="Contact Us | Premium Work-Friendly Hospitality Venues in India & UAE"
+        description="Get in touch with WorkLeisure to list your café, lounge or hotel as a flexible workspace venue across India, or to book premium work-friendly spaces for remote professionals and entrepreneurs. Let’s boost venue occupancy together."
+        keywords="WorkLeisure contact, contact us, support, partner with us, Jaipur workspaces"
+        canonical="https://workleisure.in/contact-us"
+      />
       <Navbar />
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white pb-8 pt-44 lg:pt-44">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

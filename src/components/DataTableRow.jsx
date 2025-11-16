@@ -40,9 +40,7 @@ const DataTableRow = ({
         rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
       } ${openRowId === rowId ? 'z-30' : ''}`}
       onClick={
-        actions && actions.length > 0
-          ? undefined
-          : () => onRowClick && onRowClick(row[keyField])
+        actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
       }
     >
       {columns.map((col, colIndex) => {

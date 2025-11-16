@@ -1,17 +1,20 @@
 import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
 
 const Process = () => {
   useEffect(() => {
     AOS.init();
   }, []);
+
   const cards = [
     {
       title: 'Working Professional',
       description:
         'Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/crisis-management+(1)+1.png',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkingProfessionals.webp`,
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Select the WorkSpace',
@@ -24,7 +27,7 @@ const Process = () => {
       title: 'Entity Owner',
       description:
         'WorkLeisure, led by a visionary, transforms your entity into a vibrant workspace hub, blending work and leisure to attract professionals and boost revenue.',
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/key-person+1.png',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/EntityOwners.webp`,
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Fill the Profile Details',
@@ -38,7 +41,7 @@ const Process = () => {
       title: 'Referral Partner',
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      icon: 'https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/handshake+1.png',
+      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Referalss.webp`,
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Add Entity',
@@ -61,12 +64,13 @@ const Process = () => {
             data-aos-easing="ease-in-out"
           >
             <div className="relative h-full w-full rounded-xl shadow-lg transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+              {/* Front side */}
               <div className="absolute inset-0 bg-white border border-teal-200 rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
                 <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4">
                   <img
                     src={card.icon}
                     alt={card.title}
-                    className="w-12 h-12 lg:w-16 lg:h-16 object-cover"
+                    className="w-12 h-12 lg:w-24 lg:h-24 object-cover"
                   />
                 </div>
                 <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">
@@ -80,6 +84,7 @@ const Process = () => {
                 </p>
               </div>
 
+              {/* Back side */}
               <div className="absolute inset-0 text-color bg-white border-4 shadow-2xl border-teal-400 rounded-xl px-4 py-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex justify-center items-center">
                 <div
                   className="overflow-y-auto flex-grow max-h-full w-full flex flex-col justify-center items-center"

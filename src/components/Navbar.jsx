@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Logo from '../assets/WL.png';
+import Logo from '../../public/WL.webp';
 import { HashLink } from 'react-router-hash-link';
 
 export default function Navbar() {
@@ -20,19 +20,17 @@ export default function Navbar() {
 
   const pathname = location.pathname;
   const showMinimal =
-    pathname === '/workingProfessionalHome' ||
-    pathname === '/Entity/Home' ||
-    pathname === '/organisationHome';
+    pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
 
   // 🧠 Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
-      case '/workingProfessionalHome':
-        return '/workingProfessionalHome/subscription-plans';
-      case '/Entity/Home':
-        return '/Entity/Home/subscription-plans';
-      case '/startupHome':
-        return '/startupHome/subscription-plans';
+      case '/working-professional':
+        return '/working-professional/subscription-plans';
+      case '/entity':
+        return '/entity/subscription-plans';
+      case '/organisation':
+        return '/organisation/subscription-plans';
       default:
         return '/subscription-plans';
     }
@@ -88,7 +86,7 @@ export default function Navbar() {
 
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
-                  to="/contact"
+                  to="/contact-us"
                 >
                   Contact Us
                 </Link>
@@ -186,7 +184,7 @@ export default function Navbar() {
                 </HashLink>
 
                 <Link
-                  to="/contact"
+                  to="/contact-us"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >

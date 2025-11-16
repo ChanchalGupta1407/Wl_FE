@@ -22,7 +22,7 @@ const Footer = () => {
               </p>
               <div className="flex space-x-4 my-6">
                 <a
-                  href="https://whatsapp.com"
+                  href="https://api.whatsapp.com/send/?phone=917877531410"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -30,7 +30,7 @@ const Footer = () => {
                   <FaWhatsapp />
                 </a>
                 <a
-                  href="https://linkedin.com/"
+                  href="https://www.linkedin.com/company/workleisure/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -38,7 +38,7 @@ const Footer = () => {
                   <FaLinkedin />
                 </a>
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/workleisure_"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -46,7 +46,7 @@ const Footer = () => {
                   <FaInstagram />
                 </a>
                 <a
-                  href="https://youtube.com/"
+                  href="https://www.youtube.com/@DeotechSolutions"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
@@ -80,7 +80,7 @@ const Footer = () => {
                 <li>
                   <a
                     className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
-                    href="/contact"
+                    href="/contact-us"
                   >
                     Contact Us
                   </a>
@@ -119,10 +119,16 @@ const Footer = () => {
 
           <div className="pt-8 mt-8 border-t border-teal-700 text-center text-gray-300 text-sm">
             <div className="flex justify-center space-x-6 mb-4">
-              <div className="hover:text-white" onClick={() => navigate('/privacy_policy')}>
+              <div
+                className="hover:text-white cursor-pointer"
+                onClick={() => navigate('/privacy-policy')}
+              >
                 Privacy Policy
               </div>
-              <div className="hover:text-white" onClick={() => navigate('/terms_conditions')}>
+              <div
+                className="hover:text-white cursor-pointer"
+                onClick={() => navigate('/terms-conditions')}
+              >
                 Terms & Conditions
               </div>
             </div>

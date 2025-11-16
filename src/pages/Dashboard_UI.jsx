@@ -17,7 +17,12 @@ import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
-import { FaStar } from 'react-icons/fa';
+import { getS3url } from '../utils/Constant';
+const S3Url = getS3url();
+const TotalBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
+const ApprovedBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ApprovedBooking.webp`;
+const RejectedBookingsIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/RejectedReservation.webp`;
+const RevenueIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalRevenue.webp`;
 
 ChartJS.register(
   CategoryScale,
@@ -115,24 +120,32 @@ function Dashboard_UI() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatsCardDashboard
+            icon={<img src={TotalBookingsIcon} alt="Total Bookings" className="w-12 h-12" />}
             title="Total Bookings"
             value={total_bookings}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
           />
+
           <StatsCardDashboard
+            icon={<img src={ApprovedBookingsIcon} alt="Approved Bookings" className="w-12 h-12" />}
             title="Approved Bookings"
             value={total_approved_bookings}
             trend="up"
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
           />
+
           <StatsCardDashboard
+            icon={
+              <img src={RejectedBookingsIcon} alt="Rejected Reservations" className="w-12 h-12" />
+            }
             title="Rejected Reservations"
             value={total_rejected_reservations}
             trend="down"
             iconColor="bg-rose-100 dark:bg-rose-900/30"
           />
+
           <StatsCardDashboard
-            icon={<FaStar className="text-indigo-600" />}
+            icon={<img src={RevenueIcon} alt="Total Revenue" className="w-12 h-12" />}
             title="Total Revenue"
             value={monthly_revenue?.total_revenue || '$0'}
             trend="up"

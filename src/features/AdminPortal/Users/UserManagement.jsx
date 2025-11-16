@@ -30,6 +30,14 @@ import { getFontAwesomeIcon } from '../../../utils/icons';
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
+import { getS3url } from '../../../utils/Constant';
+const S3Url = getS3url();
+const deleteImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
+const changeRoleImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
+const editImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
+const unlockIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
+const blockedIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
+import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
 
 const style = {
   position: 'absolute',
@@ -79,7 +87,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <EditIcon sx={{ color: 'blue' }} />
+            <img src={editImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -93,9 +101,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <LockOpenIcon sx={{ color: 'green' }} />
+              <img src={unlockIcon} alt="Unlocked" className="w-10 h-10" />
             ) : (
-              <BlockIcon sx={{ color: 'orange' }} />
+              <img src={blockedIcon} alt="Blocked" className="w-10 h-10" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -109,7 +117,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <SecurityIcon sx={{ color: 'purple' }} />
+            <img src={changeRoleImg} alt="edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -122,7 +130,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <DeleteIcon sx={{ color: 'red' }} />
+            <img src={deleteImg} alt="delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>
@@ -167,7 +175,7 @@ function AdminUserManagement() {
   const [actionUserId, setActionUserId] = useState(null);
   const [actionUserIsBlocked, setActionUserIsBlocked] = useState(null);
   const [actionUserCurrentRole, setActionUserCurrentRole] = useState(null);
-  const [newRoleSelection, setNewRoleSelection] = useState(''); // State for the selected new role
+  const [selectedRoleFromForm, setSelectedRoleFromForm] = useState(''); // New state to hold selected role from form
 
   const {
     data: userManagement,
@@ -192,10 +200,10 @@ function AdminUserManagement() {
     setShowConfirmationModal(false);
     try {
       if (modalContent.type === 'changeRole') {
-        if (newRoleSelection && newRoleSelection !== actionUserCurrentRole) {
-          await changeUserRole({ userId: actionUserId, role: newRoleSelection }).unwrap();
+        if (selectedRoleFromForm && selectedRoleFromForm !== actionUserCurrentRole) {
+          await changeUserRole({ userId: actionUserId, role: selectedRoleFromForm }).unwrap();
           toastService.success('User role updated successfully!');
-        } else if (newRoleSelection === actionUserCurrentRole) {
+        } else if (selectedRoleFromForm === actionUserCurrentRole) {
           toastService.info('Role is already the same.');
         } else {
           toastService.info('Role change cancelled.');
@@ -231,7 +239,7 @@ function AdminUserManagement() {
   const handleChangeUserRole = (userId, currentRole) => {
     setActionUserId(userId);
     setActionUserCurrentRole(currentRole);
-    setNewRoleSelection(currentRole); // Initialize with current role
+    setSelectedRoleFromForm(currentRole); // Initialize with current role
     setModalContent({
       title: 'Change User Role',
       message: `Select a new role for the user (current role: ${currentRole}):`,
@@ -240,17 +248,10 @@ function AdminUserManagement() {
       type: 'changeRole', // Add a type to identify the action
       action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
-        <select
-          value={newRoleSelection}
-          onChange={(e) => setNewRoleSelection(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-md mb-4"
-        >
-          {roleOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <ChangeRoleForm
+          currentRole={currentRole}
+          onRoleChange={setSelectedRoleFromForm} // Callback to update selectedRoleFromForm
+        />
       ),
     });
     setShowConfirmationModal(true);

@@ -15,11 +15,11 @@ const StatsCardDashboard = ({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground mb-1">{title}</p>
-              <h3 className="text-3xl font-bold tracking-tight">{value}</h3>
+              <p className="text-3xl font-bold tracking-tight">{value}</p>
             </div>
             <div
               className={cn(
-                'rounded-full p-3 transition-transform duration-300 hover:scale-110',
+                'rounded-full p-2 transition-transform duration-300 hover:scale-110',
                 iconColor,
               )}
             >

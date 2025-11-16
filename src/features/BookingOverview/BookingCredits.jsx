@@ -104,9 +104,9 @@ const BookingCredits = () => {
           {/* Credit History Section */}
           <section className="bg-white rounded-xl shadow p-6 sm:col-span-8 max-sm:p-4">
             <div className="flex justify-between items-center mb-4 max-sm:flex-col max-sm:items-center max-sm:text-center max-sm:gap-2">
-              <h3 className="font-semibold text-xl flex items-center gap-4 max-sm:text-lg max-sm:justify-center">
+              <h2 className="font-semibold text-xl flex items-center gap-4 max-sm:text-lg max-sm:justify-center">
                 Credit History <ArrowUpDown className="w-6 h-6 text-emerald-600" />
-              </h3>
+              </h2>
               <button
                 onClick={() => setShowAll(!showAll)}
                 className="text-white text-sm font-medium hover:underline bg-emerald-600 rounded-md 
@@ -219,9 +219,9 @@ const BookingCredits = () => {
           {/* Sidebar: Available Points */}
           <section className="sm:col-span-4 sm:space-y-6 max-sm:mt-4 max-sm:space-y-4">
             <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-xl p-6 shadow-lg text-center max-sm:p-4">
-              <p className="text-lg font-medium max-sm:text-base text-emerald-100">
+              <h2 className="text-lg font-medium max-sm:text-base text-emerald-100">
                 Available Points
-              </p>
+              </h2>
               <p className="text-5xl font-bold flex items-center justify-center gap-3 mt-2 max-sm:text-4xl">
                 <div className="bg-white/20 p-3 rounded-full">
                   <Coins className="w-8 h-8 text-white" />
@@ -236,7 +236,7 @@ const BookingCredits = () => {
 
             {/* Rewards Info */}
             <div className="bg-emerald-100 text-black rounded-xl p-6 shadow space-y-2 max-sm:p-4">
-              <h3 className="font-semibold text-2xl max-sm:text-lg">How Credits Work</h3>
+              <h2 className="font-semibold text-2xl max-sm:text-lg">How Credits Work</h2>
               <ul className="list-disc list-inside space-y-2 text-base max-sm:text-sm text-left max-sm:mx-2">
                 <li>Earn 1 point for every ₹1 spent</li>
                 <li>1 point = ₹1 wallet money</li>

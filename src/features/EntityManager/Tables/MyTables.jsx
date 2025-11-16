@@ -345,7 +345,7 @@ export function TableDemo() {
       <DashboardHeader title="My Tables" />
       <div className="p-2 xl:p-4 ">
         {isLoading ? (
-          <Loading/>
+          <Loading />
         ) : (
           <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">

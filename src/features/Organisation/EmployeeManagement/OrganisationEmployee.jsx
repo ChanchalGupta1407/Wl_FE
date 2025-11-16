@@ -44,7 +44,7 @@ const OrganisationEmployee = () => {
   );
 
   const employeeData = employeesData?.employees || [];
-  
+
   // Frontend filtering and pagination removed, now handled by backend
 
   const totalPages = employeesData?.totalPages || 1;
@@ -75,20 +75,22 @@ const OrganisationEmployee = () => {
     }
   };
 
- const handleToggleBlockStatus = async (employee) => {
-  if (!organisationId) return;
-  try {
-    await updateBlockStatus({
-      organisationId,
-      employeeId: employee._id,
-      isBlocked: !employee.isBlocked,
-    }).unwrap();
-    toastService.success(`Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`);
-    setShowPopup(false);
-  } catch (error) {
-    toastService.error(error.data?.message || 'Failed to update employee status.');
-  }
-};
+  const handleToggleBlockStatus = async (employee) => {
+    if (!organisationId) return;
+    try {
+      await updateBlockStatus({
+        organisationId,
+        employeeId: employee._id,
+        isBlocked: !employee.isBlocked,
+      }).unwrap();
+      toastService.success(
+        `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`,
+      );
+      setShowPopup(false);
+    } catch (error) {
+      toastService.error(error.data?.message || 'Failed to update employee status.');
+    }
+  };
   const handleRemoveEmployee = async (employeeId) => {
     if (!organisationId) return;
     try {
@@ -121,8 +123,8 @@ const OrganisationEmployee = () => {
       console.error('Failed to create conversation:', err);
       // Optionally show a toast error
       toastService.error(err.data?.message || 'Failed to start chat.');
-  }
-};
+    }
+  };
   // Edit Employee
   const handleEditClick = (employee) => {
     setEditFormData({
@@ -131,9 +133,9 @@ const OrganisationEmployee = () => {
       contact_no: employee.contact_no || '',
       designation: employee.designation || '',
       workLocation:
-        (employee.workLocation && typeof employee.workLocation === 'object')
-          ? (employee.workLocation.name || employee.workLocation.city || '')
-          : (employee.workLocation || ''),
+        employee.workLocation && typeof employee.workLocation === 'object'
+          ? employee.workLocation.name || employee.workLocation.city || ''
+          : employee.workLocation || '',
       dob: employee.dob ? new Date(employee.dob).toISOString().slice(0, 10) : '',
       monthlyCreditPoints: employee.monthlyCreditPoints ?? 0,
       isBlocked: !!employee.isBlocked,
@@ -261,7 +263,7 @@ const OrganisationEmployee = () => {
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
               <button
-                onClick={() => navigate('/organisation/employee/add')}
+                onClick={() => navigate('/org/employee/add')}
                 className="text-sm lg:text-base bg-teal-600 hover:bg-teal-700 text-white lg:font-medium rounded-lg px-6 py-2 flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 Add Employee
@@ -272,7 +274,9 @@ const OrganisationEmployee = () => {
                 type="file"
                 ref={fileInputRef}
                 style={{ display: 'none' }}
-                onChange={() => {/* handle file upload here if needed */}}
+                onChange={() => {
+                  /* handle file upload here if needed */
+                }}
               />
               <button
                 className="text-sm lg:text-base border border-teal-600 hover:bg-gray-100 rounded px-6 py-2 text-teal-600 flex items-center gap-2 lg:font-medium w-full sm:w-auto justify-center"
@@ -317,7 +321,12 @@ const OrganisationEmployee = () => {
                       if (!workLocation) return 'N/A';
                       if (typeof workLocation === 'object') {
                         return (
-                          workLocation.name || workLocation.city || workLocation.addressLine1 || workLocation.code || workLocation._id || 'N/A'
+                          workLocation.name ||
+                          workLocation.city ||
+                          workLocation.addressLine1 ||
+                          workLocation.code ||
+                          workLocation._id ||
+                          'N/A'
                         );
                       }
                       return workLocation;
@@ -380,7 +389,7 @@ const OrganisationEmployee = () => {
                               value={employe.role}
                               onChange={(e) => {
                                 handleUpdateEmployee(employe._id, e.target.value);
-                                  setSelectedEmployee(null); // Close menu after action
+                                setSelectedEmployee(null); // Close menu after action
                               }}
                               className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                             >
@@ -405,7 +414,7 @@ const OrganisationEmployee = () => {
                           <button
                             onClick={() => {
                               handleResendVerification(employe._id);
-                                setSelectedEmployee(null); // Close menu after action
+                              setSelectedEmployee(null); // Close menu after action
                             }}
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           >
@@ -439,7 +448,8 @@ const OrganisationEmployee = () => {
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm">
             <div className="bg-white rounded-lg shadow-teal-600 shadow-sm p-5 md:p-8 lg:p-8 w-11/12 max-w-sm lg:max-w-md text-center">
               <h2 className="lg:text-lg font-medium mb-4">
-                Are you sure you want to {selectedEmployee.isBlocked ? 'unblock' : 'block'} this employee?
+                Are you sure you want to {selectedEmployee.isBlocked ? 'unblock' : 'block'} this
+                employee?
               </h2>
               <div className="flex justify-center gap-4">
                 <button
@@ -573,7 +583,9 @@ const OrganisationEmployee = () => {
                   <input
                     type="number"
                     value={editFormData.monthlyCreditPoints}
-                    onChange={(e) => handleEditFormChange('monthlyCreditPoints', parseInt(e.target.value) || 0)}
+                    onChange={(e) =>
+                      handleEditFormChange('monthlyCreditPoints', parseInt(e.target.value) || 0)
+                    }
                     className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
                   />
                 </div>

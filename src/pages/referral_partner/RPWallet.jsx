@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
 import { Plus, CreditCard, Edit, ChevronDown, ChevronUp, Trash2, ArrowUpDown } from 'lucide-react';
+import {
+  useGetPaymentMethodsQuery,
+  useAddPaymentMethodMutation,
+  useDeletePaymentMethodMutation,
+  useGetWalletDetailsQuery,
+  useGetWalletTransactionsQuery,
+  useAddMoneyToWalletMutation,
+} from '../../store/services/referralPartnerApi';
+import toastService from '../../utils/toastService';
 
 // Mock ReferralHeader component
 const ReferralHeader = ({ title, showButton }) => (
@@ -9,14 +18,17 @@ const ReferralHeader = ({ title, showButton }) => (
 );
 
 // Card Modal Component
-const AddCardModal = ({ isOpen, onClose, onAddCard }) => {
+const AddCardModal = ({ isOpen, onClose }) => {
   const [cardData, setCardData] = useState({
     cardNumber: '',
     expiryDate: '',
     cardholderName: '',
     cvv: '',
     billingAddress: '',
+    isDefault: false,
   });
+
+  const [addPaymentMethod, { isLoading }] = useAddPaymentMethodMutation();
 
   const handleInputChange = (field, value) => {
     setCardData((prev) => ({
@@ -25,23 +37,42 @@ const AddCardModal = ({ isOpen, onClose, onAddCard }) => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (cardData.cardNumber && cardData.expiryDate && cardData.cardholderName && cardData.cvv) {
-      onAddCard({
-        cardNumber: `•••• •••• •••• ${cardData.cardNumber.slice(-4)}`,
-        expiry: cardData.expiryDate,
-        cvv: '•••',
+    const [expirationMonth, expirationYear] = cardData.expiryDate.split('/');
+
+    if (
+      !cardData.cardNumber ||
+      !expirationMonth ||
+      !expirationYear ||
+      !cardData.cardholderName ||
+      !cardData.cvv
+    ) {
+      toastService.error('Please fill in all required card details.');
+      return;
+    }
+
+    try {
+      await addPaymentMethod({
+        cardType: 'Visa', // Assuming Visa for now, can be dynamic based on card number
+        last4: cardData.cardNumber.slice(-4),
+        expirationMonth,
+        expirationYear,
         cardholderName: cardData.cardholderName,
-      });
+        isDefault: cardData.isDefault,
+      }).unwrap();
+      toastService.success('Card added successfully!');
       setCardData({
         cardNumber: '',
         expiryDate: '',
         cardholderName: '',
         cvv: '',
         billingAddress: '',
+        isDefault: false,
       });
       onClose();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to add card.');
     }
   };
 
@@ -173,8 +204,9 @@ const AddCardModal = ({ isOpen, onClose, onAddCard }) => {
             <button
               type="submit"
               className="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 transition-colors font-medium"
+              disabled={isLoading}
             >
-              Add
+              {isLoading ? 'Adding...' : 'Add'}
             </button>
           </form>
         </div>
@@ -184,91 +216,32 @@ const AddCardModal = ({ isOpen, onClose, onAddCard }) => {
 };
 
 const RefWallet = () => {
-  const [showCardOptions, setShowCardOptions] = useState(true);
   const [activeStatusFilter, setActiveStatusFilter] = useState('All');
   const [showAddCardModal, setShowAddCardModal] = useState(false);
-  const [cards, setCards] = useState([
-    {
-      id: 1,
-      cardNumber: '•••• •••• •••• 4242',
-      expiry: '09/25',
-      cvv: '•••',
-      cardholderName: 'JOHN DOE',
-    },
-    {
-      id: 2,
-      cardNumber: '•••• •••• •••• 5555',
-      expiry: '08/26',
-      cvv: '•••',
-      cardholderName: 'JANE SMITH',
-    },
-  ]);
+  const [addMoneyAmount, setAddMoneyAmount] = useState('');
 
-  const [transactions] = useState([
-    {
-      id: '#15367',
-      date: 'Mar 1, 2023',
-      amount: '100',
-      questions: '1',
-      status: 'Success',
-      entityName: 'Netflix',
-      paymentMethod: 'VISA *4242',
-    },
-    {
-      id: '#15567',
-      date: 'Jan 26, 2023',
-      amount: '300',
-      questions: '3',
-      status: 'Success',
-      entityName: 'Amazon',
-      paymentMethod: 'MASTERCARD *5555',
-    },
-    {
-      id: '#2436',
-      date: 'Feb 12, 2023',
-      amount: '100',
-      questions: '1',
-      status: 'Success',
-      entityName: 'Spotify',
-      paymentMethod: 'VISA *4242',
-    },
-    {
-      id: '#6079',
-      date: 'Feb 12, 2023',
-      amount: '500',
-      questions: '5',
-      status: 'Success',
-      entityName: 'Apple',
-      paymentMethod: 'VISA *4242',
-    },
-    {
-      id: '#6578',
-      date: 'Feb 28, 2023',
-      amount: '500',
-      questions: '5',
-      status: 'Rejected',
-      entityName: 'Google',
-      paymentMethod: 'MASTERCARD *5555',
-    },
-    {
-      id: '#6609',
-      date: 'March 13, 2023',
-      amount: '100',
-      questions: '1',
-      status: 'Success',
-      entityName: 'Microsoft',
-      paymentMethod: 'VISA *4242',
-    },
-    {
-      id: '#6907',
-      date: 'March 18, 2023',
-      amount: '100',
-      questions: '1',
-      status: 'Pending',
-      entityName: 'Adobe',
-      paymentMethod: 'VISA *4242',
-    },
-  ]);
+
+  const {
+    data: cardsData,
+    isLoading: isLoadingCards,
+    error: cardsError,
+  } = useGetPaymentMethodsQuery();
+  const {
+    data: walletDetails,
+    isLoading: isLoadingWallet,
+    error: walletError,
+  } = useGetWalletDetailsQuery();
+  const {
+    data: transactionsData,
+    isLoading: isLoadingTransactions,
+    error: transactionsError,
+  } = useGetWalletTransactionsQuery();
+
+  const [deletePaymentMethod] = useDeletePaymentMethodMutation();
+  const [addMoney, { isLoading: isAddingMoney }] = useAddMoneyToWalletMutation();
+
+  const cards = cardsData?.data || [];
+  const transactions = transactionsData?.data || [];
 
   const statusFilters = ['All', 'Complete', 'Pending', 'Rejected'];
 
@@ -296,22 +269,32 @@ const RefWallet = () => {
     setShowAddCardModal(true);
   };
 
-  // Handle adding card from modal
-  const handleAddCard = (cardData) => {
-    const newCard = {
-      id: Date.now(),
-      cardNumber: cardData.cardNumber,
-      expiry: cardData.expiry,
-      cvv: cardData.cvv,
-      cardholderName: cardData.cardholderName,
-    };
-    setCards([...cards, newCard]);
+  // Delete card
+  const handleDeleteCard = async (id) => {
+    try {
+      await deletePaymentMethod(id).unwrap();
+      toastService.success('Card deleted successfully!');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to delete card.');
+    }
   };
 
-  // Delete card
-  const deleteCard = (id) => {
-    setCards(cards.filter((c) => c.id !== id));
+  // Handle adding money to wallet
+  const handleAddMoney = async () => {
+    if (!addMoneyAmount || addMoneyAmount <= 0) {
+      toastService.error('Please enter a valid amount to add.');
+      return;
+    }
+    try {
+      await addMoney({ amount: parseFloat(addMoneyAmount) }).unwrap();
+      toastService.success('Money added to wallet successfully!');
+      setAddMoneyAmount('');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to add money to wallet.');
+    }
   };
+
+
 
   return (
     <>
@@ -330,43 +313,52 @@ const RefWallet = () => {
               <div className="mb-6">
                 <h3 className="text-sm font-medium text-gray-600 mb-4">Your Cards</h3>
                 <div className="space-y-3">
-                  {cards.map((card, index) => (
-                    <div
-                      key={card.id}
-                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`w-8 h-5 rounded ${
-                            index === 0 ? 'bg-red-500' : 'bg-blue-500'
-                          } flex items-center justify-center`}
-                        >
-                          <span className="text-white text-xs font-bold">
-                            {index === 0 ? 'MC' : 'V'}
-                          </span>
+                  {isLoadingCards ? (
+                    <p>Loading cards...</p>
+                  ) : cardsError ? (
+                    <p className="text-red-500">Error loading cards.</p>
+                  ) : cards.length === 0 ? (
+                    <p>No cards added yet.</p>
+                  ) : (
+                    cards.map((card) => (
+                      <div
+                        key={card._id}
+                        className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-5 rounded ${
+                              card.cardType === 'Mastercard' ? 'bg-red-500' : 'bg-blue-500'
+                            } flex items-center justify-center`}
+                          >
+                            <span className="text-white text-xs font-bold">
+                              {card.cardType === 'Mastercard' ? 'MC' : 'V'}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">
+                              {card.cardType} ...{card.last4}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Expires {card.expirationMonth}/{card.expirationYear}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">
-                            {index === 0 ? 'Mastercard' : 'Visa'} ...
-                            {card.cardNumber.slice(-4)}
-                          </p>
-                          <p className="text-xs text-gray-500">Expires {card.expiry}</p>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleDeleteCard(card._id)}
+                            className="p-1 hover:bg-red-50 rounded"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-600" />
+                          </button>
+                          <button className="p-1 hover:bg-blue-50 rounded">
+                            <Edit className="h-4 w-4 text-blue-600" />
+                          </button>
+                          <ChevronDown className="h-4 w-4 text-gray-400" />
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => deleteCard(card.id)}
-                          className="p-1 hover:bg-red-50 rounded"
-                        >
-                          <Trash2 className="h-4 w-4 text-red-600" />
-                        </button>
-                        <button className="p-1 hover:bg-blue-50 rounded">
-                          <Edit className="h-4 w-4 text-blue-600" />
-                        </button>
-                        <ChevronDown className="h-4 w-4 text-gray-400" />
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                   <button
                     onClick={addCard}
                     className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-green-400 hover:text-green-600 transition-colors"
@@ -389,7 +381,7 @@ const RefWallet = () => {
                       <span className="text-sm font-medium text-gray-900">Wallet</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+                  {/* <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
                         <span className="text-sm">🪙</span>
@@ -397,7 +389,7 @@ const RefWallet = () => {
                       <span className="text-sm font-medium text-gray-900">Coins</span>
                     </div>
                     <div className="w-4 h-4 border border-gray-300 rounded"></div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
 
@@ -410,32 +402,57 @@ const RefWallet = () => {
                       <span className="text-sm">💳</span>
                     </div>
                     <div>
-                      <p className="text-lg font-bold text-gray-900">₹500.00</p>
+                      {isLoadingWallet ? (
+                        <p>Loading...</p>
+                      ) : walletError ? (
+                        <p className="text-red-500">Error</p>
+                      ) : (
+                        <p className="text-lg font-bold text-gray-900">
+                          ₹{(walletDetails?.data?.creditsBalance / 100).toFixed(2) || '0.00'}
+                        </p>
+                      )}
                       <p className="text-xs text-gray-500">Available Balance</p>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
-                    Add Money
+                  <input
+                    type="number"
+                    value={addMoneyAmount}
+                    onChange={(e) => setAddMoneyAmount(e.target.value)}
+                    placeholder="Amount"
+                    className="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm"
+                  />
+                  <button
+                    onClick={handleAddMoney}
+                    disabled={isAddingMoney || !addMoneyAmount}
+                    className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700"
+                  >
+                    {isAddingMoney ? 'Adding...' : 'Add Money'}
                   </button>
                 </div>
               </div>
 
               {/* Total Coins */}
+              {/* Total Coins */}
               <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-3">Total Coins</h3>
+                <h3 className="text-sm font-medium text-gray-600 mb-3">Total Credit Points</h3>
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-gray-200 rounded-lg flex items-center justify-center">
                       <span className="text-sm">🪙</span>
                     </div>
                     <div>
-                      <p className="text-lg font-bold text-gray-900">500</p>
-                      <p className="text-xs text-gray-500">Total Coins</p>
+                      {isLoadingWallet ? (
+                        <p>Loading...</p>
+                      ) : walletError ? (
+                        <p className="text-red-500">Error</p>
+                      ) : (
+                        <p className="text-lg font-bold text-gray-900">
+                          {walletDetails?.data?.creditPoints || 0}
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-500">Total Credit Points</p>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
-                    Redeem
-                  </button>
                 </div>
               </div>
             </div>
@@ -477,37 +494,51 @@ const RefWallet = () => {
                       <div>Entity Name</div>
                       <div>Date/TIME</div>
                       <div>Amount</div>
-                      <div>Payment Method</div>
+                      <div>Type</div>
                       <div>Status</div>
                     </div>
 
                     {/* Table Body */}
                     <div className="divide-y divide-gray-100">
-                      {filteredTransactions.map((transaction, index) => (
-                        <div
-                          key={transaction.id}
-                          className={`grid grid-cols-5 px-6 py-4 text-sm hover:bg-gray-50 transition-colors ${
-                            index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
-                          }`}
-                        >
-                          <div className="font-medium text-gray-900">{transaction.entityName}</div>
-                          <div className="text-gray-600">
-                            {transaction.date} {/* you can format this into Date + Time later */}
+                      {isLoadingTransactions ? (
+                        <p className="px-6 py-4">Loading transactions...</p>
+                      ) : transactionsError ? (
+                        <p className="px-6 py-4 text-red-500">Error loading transactions.</p>
+                      ) : filteredTransactions.length === 0 ? (
+                        <p className="px-6 py-4">No transactions found.</p>
+                      ) : (
+                        filteredTransactions.map((transaction, index) => (
+                          <div
+                            key={transaction._id}
+                            className={`grid grid-cols-5 px-6 py-4 text-sm hover:bg-gray-50 transition-colors ${
+                              index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
+                            }`}
+                          >
+                            <div className="font-medium text-gray-900">
+                              {transaction.entityId?.entity_name || 'N/A'}
+                            </div>
+                            <div className="text-gray-600">
+                              {new Date(transaction.createdAt).toLocaleDateString()}
+                            </div>
+                            <div className="font-medium text-gray-900">
+                              ₹{(transaction.amount / 100).toFixed(2)}
+                            </div>
+                            <div className="text-gray-600">{transaction.type}</div>
+                            <div className={`font-medium ${getStatusStyle(transaction.status)}`}>
+                              {transaction.status}
+                            </div>
                           </div>
-                          <div className="font-medium text-gray-900">₹{transaction.amount}</div>
-                          <div className="text-gray-600">{transaction.paymentMethod}</div>
-                          <div className={`font-medium ${getStatusStyle(transaction.status)}`}>
-                            {transaction.status}
-                          </div>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>
 
                 {/* Pagination */}
                 <div className="flex items-center justify-between px-6 py-4 border-t bg-gray-50">
-                  <div className="text-sm text-gray-500">10 per page</div>
+                  <div className="text-sm text-gray-500">
+                    {transactions.length} transactions total
+                  </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-500">1 of 1 pages</span>
                     <div className="flex gap-1">
@@ -527,11 +558,7 @@ const RefWallet = () => {
       </div>
 
       {/* Add Card Modal */}
-      <AddCardModal
-        isOpen={showAddCardModal}
-        onClose={() => setShowAddCardModal(false)}
-        onAddCard={handleAddCard}
-      />
+      <AddCardModal isOpen={showAddCardModal} onClose={() => setShowAddCardModal(false)} />
     </>
   );
 };

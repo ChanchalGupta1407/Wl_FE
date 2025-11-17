@@ -68,8 +68,6 @@ const ProfessionalProfile = () => {
       formData.append('file', selectedFile);
       try {
         const uploadResult = await uploadFile(formData).unwrap(); // Use unwrap to handle errors directly
-        console.log('Full Upload Result:', uploadResult);
-
         if (uploadResult?.data?.fileUrl) {
           profilePictureUrl = uploadResult.data.fileUrl;
           toastService.success('Profile picture uploaded successfully!');

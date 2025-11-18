@@ -15,19 +15,17 @@ import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
 import { useSelector } from 'react-redux';
 
 import {
-  useGetTablesQuery,
   useGetTablesForEntityQuery,
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
 } from '@/store/services/entityManagerApi';
-import { getCurrentUser } from '../../../utils/helperFunctions';
 import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
 export function TableDemo() {
-  const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
+  const currentUser = useSelector((state) => state.auth.user);
   const entityId = currentUser?.entity_id;
   const {
     data: tableData,
@@ -366,9 +364,8 @@ export function TableDemo() {
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                      disable ? 'text-gray-400' : 'text-green-500'
-                    }`}
+                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500'
+                      }`}
                   >
                     <FiSave className={disable ? 'text-gray-400 mr-1' : 'text-green-500'} />
                     <span>Save</span>

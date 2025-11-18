@@ -9,11 +9,6 @@ import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
 import WorkspaceList from './WorkspaceList'; // Import the new list component
 import {
-  setSpaceType,
-  setOpenNow,
-  addAmenity,
-  removeAmenity,
-  setPriceRange,
   clearAllFilters,
   setFilters,
 } from '../../store/slices/workspaceFilterSlice';
@@ -95,22 +90,6 @@ const WorkspaceListingPage = () => {
     dispatch(setFilters(newFilters));
   };
 
-  const checkPriceRange = (workspace, range) => {
-    const hourlyPrice = workspace.pricePerHour || 0;
-    if (hourlyPrice === 0) return false;
-
-    switch (range) {
-      case 'under15':
-        return hourlyPrice < 1500;
-      case '15to25':
-        return hourlyPrice >= 1500 && hourlyPrice <= 2500;
-      case 'over25':
-        return hourlyPrice > 2500;
-      default:
-        return true;
-    }
-  };
-
   const handleBack = () => navigate(-1);
 
   // Render Stars with proper rating
@@ -121,9 +100,8 @@ const WorkspaceListingPage = () => {
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${
-              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
-            }`}
+            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+              }`}
           />
         ))}
       </div>

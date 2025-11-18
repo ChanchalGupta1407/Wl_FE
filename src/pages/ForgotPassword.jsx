@@ -4,7 +4,7 @@ import { useForgetPasswordMutation } from '@/store/services/userApi';
 import EmailPage from '../components/EmailPage';
 import { useSelector } from 'react-redux';
 import AuthLayout from '../components/AuthLayout';
-import { HiOutlineMail } from 'react-icons/hi';
+import { HiOutlineMail } from '../utils/icons';
 import toastService from '../utils/toastService';
 
 const ForgotPassword = () => {
@@ -95,9 +95,8 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
-                isValidEmail ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
-              }`}
+              className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${isValidEmail ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+                }`}
             >
               Next
             </button>
@@ -110,9 +109,8 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
-              }`}
+              className={`w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition duration-200 ${!isLoading ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+                }`}
             >
               {isLoading ? 'Sending...' : 'Send Reset Link'}
             </button>

@@ -82,52 +82,52 @@ const Sidebar = () => {
   const entityManagerMenus = [
     {
       title: 'Dashboard',
-      icon: <Icon name="IconDashboard" className="w-10 h-10 " />,
+      icon: <Icon name="Dashboard" className="w-10 h-10 " />,
       path: '/entity-manager',
     },
     {
       title: 'Profile',
-      icon: <Icon name="IconProfileWebp" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Profile" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/profile',
     },
     {
       title: 'Tables',
-      icon: <Icon name="IconTables" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Tables" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/table-management',
     },
     {
       title: 'Amenities',
-      icon: <Icon name="IconAmenities" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Amenities" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/amenity',
     },
     {
       title: 'Space Type',
-      icon: <Icon name="IconSpaceType" className="w-10 h-10 rounded" />,
+      icon: <Icon name="SpaceType" className="w-10 h-10 rounded" />,
       path: '/entity-manager/space',
     },
     {
       title: 'Audit',
-      icon: <Icon name="IconAudit" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Audit" className="w-10 h-10 rounded" />,
       path: '/entity-manager/audit',
     },
     {
       title: 'Bookings',
-      icon: <Icon name="IconBookings" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Bookings" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/all-bookings',
     },
     {
       title: 'My Subscription',
-      icon: <Icon name="IconSubscription" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Subscription" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/subscriptions',
     },
     {
       title: 'Feedbacks',
-      icon: <Icon name="IconFeedback" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/feedbacks',
     },
@@ -155,44 +155,44 @@ const Sidebar = () => {
   const adminMenus = [
     {
       title: 'Dashboard',
-      icon: <Icon name="IconDashboard" className="w-10 h-10  " />,
+      icon: <Icon name="Dashboard" className="w-10 h-10  " />,
       path: '/admin/dashboard',
     },
     {
       title: 'Entities',
-      icon: <Icon name="IconEntities" className="w-10 h-10 " />,
+      icon: <Icon name="Entities" className="w-10 h-10 " />,
       path: '/admin/entities',
     },
     {
       title: 'Organisations',
-      icon: <Icon name="IconOrganization" className="w-10 h-10 " />,
+      icon: <Icon name="Organization" className="w-10 h-10 " />,
 
       path: '/admin/organisations',
     },
     {
       title: 'Users',
-      icon: <Icon name="IconUsers" className="w-10 h-10 " />,
+      icon: <Icon name="Users" className="w-10 h-10 " />,
       path: '/admin/users-management',
     },
     {
       title: 'Master Data',
-      icon: <Icon name="IconMasterData" className="w-10 h-10 " />,
+      icon: <Icon name="MasterData" className="w-10 h-10 " />,
       path: '/admin/master-data',
     },
     {
       title: 'Visitors',
-      icon: <Icon name="IconVisitors" className="w-10 h-10 " />,
+      icon: <Icon name="Visitors" className="w-10 h-10 " />,
       path: '/admin/visitors',
     },
     {
       title: 'Referrals',
-      icon: <Icon name="IconReferals" className="w-10 h-10 " />,
+      icon: <Icon name="Referrals" className="w-10 h-10 " />,
 
       path: '/admin/referral-management',
     },
     {
       title: 'Plans', // New menu item
-      icon: <Icon name="IconPlans" className="w-10 h-10 " />,
+      icon: <Icon name="Plans" className="w-10 h-10 " />,
       // Using an existing icon, can be changed if a more suitable one is available
       path: '/admin/plans',
     },
@@ -207,27 +207,27 @@ const Sidebar = () => {
   const organisationMenus = [
     {
       title: 'Dashboard',
-      icon: <Icon name="IconDashboard" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="Dashboard" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/dashboard',
     },
     {
       title: 'Profile',
-      icon: <Icon name="IconProfileWebp" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="Profile" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/profile',
     },
     {
       title: 'My Organisation',
-      icon: <Icon name="IconMyOrganization" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="MyOrganization" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/my-organisation',
     },
     {
       title: 'Employee Management',
-      icon: <Icon name="IconEmployeeManagement" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="EmployeeManagement" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/employee',
     },
     {
       title: 'Subscription',
-      icon: <Icon name="IconSubscription" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="Subscription" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/subscription',
     },
   ];
@@ -235,27 +235,27 @@ const Sidebar = () => {
   const bookingMenus = [
     {
       title: 'Dashboard',
-      icon: <Icon name="IconDashboard" alt="Dashboard" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Dashboard" alt="Dashboard" className="w-10 h-10 rounded" />,
       path: '/booking/dashboard',
     },
     {
       title: 'Profile',
-      icon: <Icon name="IconProfileWebp" alt="Profile" className="w-10 h-10 rounded" />,
+      icon: <Icon name="Profile" alt="Profile" className="w-10 h-10 rounded" />,
       path: '/booking/profile',
     },
     {
       title: 'My Booking',
-      icon: <Icon name="IconMyBookings" alt="My Booking" className="w-10 h-10 rounded" />,
+      icon: <Icon name="MyBookings" alt="My Booking" className="w-10 h-10 rounded" />,
       path: '/booking/my-bookings',
     },
     {
       title: 'My Credits',
-      icon: <Icon name="IconMyCredits" alt="My Credits" className="w-10 h-10 rounded" />,
+      icon: <Icon name="MyCredits" alt="My Credits" className="w-10 h-10 rounded" />,
       path: '/booking/credits',
     },
     {
       title: 'My Subscription',
-      icon: <Icon name="IconMySubscription" alt="My Subscription" className="w-10 h-10 rounded" />,
+      icon: <Icon name="MySubscription" alt="My Subscription" className="w-10 h-10 rounded" />,
       path: '/booking/subscription',
     },
   ];

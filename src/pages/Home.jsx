@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import Icon from '../components/Icon/Icon';
+import { getIconUrl } from 'deotech-solutions-icon-library';
 import './Home.css';
 import Process from '../components/Process';
 import { Link } from 'react-router-dom';
@@ -38,56 +40,56 @@ const Home = () => {
   const features = [
     {
       icon: (
-        <Icon name="IconParking" alt="Parking" className="h-16 w-16" />
+        <Icon name="Parking" alt="Parking" className="h-16 w-16" />
       ),
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
       icon: (
-        <Icon name="IconWifi" alt="High Speed Wi-Fi" className="h-16 w-16" />
+        <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16" />
       ),
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
       icon: (
-        <Icon name="IconChargingPlug" alt="Charging Plugs" className="h-16 w-16" />
+        <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16" />
       ),
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
       icon: (
-        <Icon name="IconMeetingRoom" alt="Meeting Rooms" className="h-16 w-16" />
+        <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16" />
       ),
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
       icon: (
-        <Icon name="Icon247Acess" alt="24/7 Access" className="h-16 w-16" />
+        <Icon name="247Access" alt="24/7 Access" className="h-16 w-16" />
       ),
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
       icon: (
-        <Icon name="IconWheelCahir" alt="Accessibility" className="h-16 w-16" />
+        <Icon name="Wheelchair" alt="Accessibility" className="h-16 w-16" />
       ),
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
       icon: (
-        <Icon name="IconRestroomWebp" alt="Restrooms" className="h-16 w-16" />
+        <Icon name="Restroom" alt="Restrooms" className="h-16 w-16" />
       ),
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
       icon: (
-        <Icon name="IconMineralWaterBottle" alt="Mineral Water" className="h-16 w-16" />
+        <Icon name="MineralWaterBottle" alt="Mineral Water" className="h-16 w-16" />
       ),
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
@@ -96,43 +98,43 @@ const Home = () => {
 
   const testimonials = [
     {
-      image: getIconUrl('IconCafe1'),
+      image: '/Cafe1.webp',
       name: 'Jokers The Club',
       promocode: 'Promo Code : Workleisure10',
       location: 'Malviya Nagar, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe2'),
+      image: '/Cafe2.webp',
       name: 'Douse Cafe',
       promocode: 'Promo Code : Workleisure15',
       location: 'Malviya Nagar, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe3'),
+      image: '/Cafe3.webp',
       name: 'kehwa restaurant (Bageecha & AC Rooftop)',
       promocode: 'Promo Code : Workleisure10',
       location: 'Bajaj Nagar, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe4'),
+      image: '/Cafe4.webp',
       name: 'Just chill Cafe',
       promocode: 'Promo Code : Workleisure20',
       location: 'Sunny trade center, Mansarover, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe5'),
+      image: '/Cafe5.webp',
       name: 'Tamsa Cafe',
       promocode: 'Promo Code : Workleisure10',
       location: 'Rajapark, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe6'),
+      image: '/Cafe6.webp',
       name: 'Cheer Buddy Bar',
       promocode: 'Promo Code : Workleisure15',
       location: 'Shipra path, Mansarover, Jaipur',
     },
     {
-      image: getIconUrl('IconCafe7'),
+      image: '/Cafe7.webp',
       name: 'Cafe Ibiza',
       promocode: 'Promo Code : Workleisure10',
       location: 'Malviya Nagar, Jaipur',
@@ -142,35 +144,35 @@ const Home = () => {
   // Animated testimonials data with quotes and designations
   const animatedTestimonials = [
     {
-      src: getIconUrl('IconCafe1'),
+      src: '/Cafe1.webp',
       name: 'Jokers The Club',
       designation: 'Malviya Nagar, Jaipur',
       quote:
         'WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them.',
     },
     {
-      src: getIconUrl('IconCafe2'),
+      src: '/Cafe2.webp',
       name: 'Douse Cafe',
       designation: 'Malviya Nagar, Jaipur',
       quote:
         'The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours.',
     },
     {
-      src: getIconUrl('IconCafe3'),
+      src: '/Cafe3.webp',
       name: 'Kehwa Restaurant',
       designation: 'Bajaj Nagar, Jaipur',
       quote:
         "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management.",
     },
     {
-      src: getIconUrl('IconCafe4'),
+      src: '/Cafe4.webp',
       name: 'Just Chill Cafe',
       designation: 'Sunny Trade Center, Mansarover',
       quote:
         "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us.",
     },
     {
-      src: getIconUrl('IconCafe5'),
+      src: '/Cafe5.webp',
       name: 'Tamsa Cafe',
       designation: 'Rajapark, Jaipur',
       quote:
@@ -180,47 +182,47 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: getIconUrl('IconCoworkingspace'),
+      image: '/Coworkingspace.png',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: getIconUrl('IconNewcafe'),
+      image: getIconUrl('Dashboard'),
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image: getIconUrl('IconBarr'),
+      image: getIconUrl('Bar'),
       title: 'Bar Workspace',
       description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image: getIconUrl('IconLiveMusicWebp'),
+      image: getIconUrl('LiveMusic'),
       title: 'Live Music Workspace',
       description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image: getIconUrl('IconLivesportsbar'),
+      image: getIconUrl('Sports'),
       title: 'Live Sports Workspace',
       description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image: getIconUrl('IconNature'),
+      image: getIconUrl('Dashboard'),
       title: 'Nature Friendly Workspace',
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
     {
-      image: getIconUrl('IconPet1'),
+      image: getIconUrl('PetFriendly'),
       title: 'Pet Friendly Workspace',
       description: 'No need to leave your buddy behind—work together, stay together',
     },
     {
-      image: getIconUrl('IconHotel'),
+      image: '/Hotel.webp',
       title: 'Hotel Workspace',
       description: 'A private, focused space designed for deep work and comfort',
     },
     {
-      image: getIconUrl('IconGameZone2'),
+      image: getIconUrl('GameZone'),
       title: 'Game Zone Workspace',
       description: 'Balance productivity and play in one vibrant space.',
     },
@@ -228,22 +230,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: getIconUrl('IconComplimentaryRefreshments'),
+      icon: getIconUrl('ComplimentaryRefreshments'),
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: getIconUrl('IconNetworkingOpportunities'),
+      icon: getIconUrl('NetworkingOpportunities'),
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: getIconUrl('IconBusinessServices'),
+      icon: getIconUrl('BusinessServices'),
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: getIconUrl('IconPrimeLocations'),
+      icon: getIconUrl('PrimeLocations'),
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },

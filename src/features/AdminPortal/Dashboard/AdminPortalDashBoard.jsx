@@ -23,15 +23,8 @@ import {
 } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
-import { getS3url } from '../../../utils/Constant';
-const S3Url = getS3url();
+import Icon from '../../../components/Icon/Icon'; // Import the Icon component
 
-const customerVisitedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalCustomerVisited.webp`;
-const entityOnboardedImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEntityOnboard.webp`;
-const activeEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/activeEntitypng(1).webp`;
-const deactiveEntitiesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DeactiveEntity.webp`;
-const visitorsTodayImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalVisitorsToday.webp`;
-const totalBookingsImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
 
 const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 
@@ -69,37 +62,37 @@ function AdminPortalDashboard() {
 
   const stats = [
     {
-      img: customerVisitedImg,
+      iconName: 'TotalCustomerVisited',
       value: total_customers_visited,
       label: 'Total Customers Visited',
       accentColor: 'bg-[#4361ee]',
     },
     {
-      img: entityOnboardedImg,
+      iconName: 'TotalEntityOnboard',
       value: total_entity_onboarded,
       label: 'Total Entities Onboarded',
       accentColor: 'bg-[#0ea5e9]',
     },
     {
-      img: activeEntitiesImg,
+      iconName: 'ActiveEntity',
       value: active_entity,
       label: 'Active Entities',
       accentColor: 'bg-[#8b5cf6]',
     },
     {
-      img: deactiveEntitiesImg,
+      iconName: 'DeactiveEntity',
       value: deactive_entity,
       label: 'Deactive Entities',
       accentColor: 'bg-[#ec4899]',
     },
     {
-      img: visitorsTodayImg,
+      iconName: 'TotalVisitorsToday',
       value: total_visitors_today,
       label: 'Total Visitors Today',
       accentColor: 'bg-[#f97316]',
     },
     {
-      img: totalBookingsImg,
+      iconName: 'TotalBookings',
       value: total_bookings,
       label: 'Total Bookings',
       accentColor: 'bg-[#10b981]',
@@ -116,7 +109,7 @@ function AdminPortalDashboard() {
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
-              img={stat.img}
+              iconName={stat.iconName}
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import { getIconUrl } from '@Deotech-Solutions/icon-library';
+import { getIconUrl } from '@deotech-solutions/icon-library';
 
 import { entityCards } from '../../../public/content';
 import SEO from './SEO';

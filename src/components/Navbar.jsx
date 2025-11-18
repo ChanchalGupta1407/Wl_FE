@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { HashLink } from 'react-router-hash-link';
-import Icon from '../Icon/Icon';
+import Icon from "./Icon/Icon";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export default function Navbar() {
             aria-label="WorkLeisure Home"
           >
             <Icon
-              name="IconWL"
+              name="WL"
               alt="WorkLeisure"
               className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
             />

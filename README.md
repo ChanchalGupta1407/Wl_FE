@@ -20,21 +20,21 @@ The project is a "Workleisure" platform that connects organizations, restaurants
 
 ## 2. Custom Icon Library
 
-This project utilizes a custom icon library, `@Deotech-Solutions/icon-library`, to manage and display various icons across the application. This library provides framework-agnostic access to icon assets and their metadata.
+This project utilizes a custom icon library, `@deotech-solutions/icon-library`, to manage and display various icons across the application. This library provides framework-agnostic access to icon assets and their metadata.
 
 ### Installation
 
-First, ensure the `@Deotech-Solutions/icon-library` is installed in your project:
+First, ensure the `@deotech-solutions/icon-library` is installed in your project:
 
 ```bash
-npm install @Deotech-Solutions/icon-library
+npm install @deotech-solutions/icon-library
 # or
-yarn add @Deotech-Solutions/icon-library
+yarn add @deotech-solutions/icon-library
 ```
 
 ### Usage
 
-The `@Deotech-Solutions/icon-library` exports `iconMap` (a mapping of icon names to their asset paths) and `getIconUrl` (a utility function to retrieve an icon's URL). To use these icons in this React application, a local `Icon` component wrapper is provided.
+The `@deotech-solutions/icon-library` exports `iconMap` (a mapping of icon names to their asset paths) and `getIconUrl` (a utility function to retrieve an icon's URL). To use these icons in this React application, a local `Icon` component wrapper is provided.
 
 #### Creating the Local React `Icon` Component
 
@@ -43,7 +43,7 @@ You should create a local `Icon.jsx` component (e.g., in `src/components/Icon/Ic
 ```jsx
 // src/components/Icon/Icon.jsx
 import React, { useState, useEffect } from 'react';
-import { iconMap, getIconUrl } from '@Deotech-Solutions/icon-library';
+import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
 
 const Icon = ({ name, alt, ...props }) => {
   const [imageUrl, setImageUrl] = useState(null);
@@ -64,7 +64,7 @@ const Icon = ({ name, alt, ...props }) => {
     // For a published library, the path needs to be relative to the dist folder.
     // The getIconUrl function returns a path like './assets/icon.webp'.
     // When imported from the library, Vite will resolve this correctly.
-    import(`@Deotech-Solutions/icon-library/dist/${getIconUrl(name)}`)
+    import(`@deotech-solutions/icon-library/dist/${getIconUrl(name)}`)
       .then(module => {
         setImageUrl(module.default);
         setLoading(false);
@@ -110,7 +110,7 @@ function MyComponent() {
 
 ### Available Icons
 
-Refer to the `src/iconMap.js` file within the `@Deotech-Solutions/icon-library` package (or the `node_modules/@Deotech-Solutions/icon-library/src/iconMap.js` after installation) for a complete list of available icon names.
+Refer to the `src/iconMap.js` file within the `@deotech-solutions/icon-library` package (or the `node_modules/@deotech-solutions/icon-library/src/iconMap.js` after installation) for a complete list of available icon names.
 
 ## 3. Proposed Improvement Plan
 

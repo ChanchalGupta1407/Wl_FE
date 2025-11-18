@@ -12,14 +12,7 @@ import {
 } from 'chart.js';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
-import { getS3url } from '../../../utils/Constant';
-const S3Url = getS3url();
-const totalEmployeesImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalEmployee.webp`;
-const totalBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalBookings.webp`;
-const totalTimeImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/TotalTime.webp`;
-const dailyBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/DailyBooking.webp`;
-const liveBookingImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveBookingTrack.webp`;
-const creditUsageImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/CreditUsageOverview.webp`;
+import Icon from '../../../components/Icon/Icon'; // Import the Icon component
 
 ChartJS.register(
   annotationPlugin,
@@ -58,22 +51,22 @@ const OrganisationDashboard = () => {
     {
       label: 'Total Employees',
       value: dashboard?.totalEmployees || 0,
-      img: totalEmployeesImg,
+      iconName: 'TotalEmployee',
     },
     {
       label: 'Total Booking',
       value: dashboard?.totalBookings || 0,
-      img: totalBookingImg,
+      iconName: 'TotalBookings',
     },
     {
       label: 'Total Time',
       value: dashboard?.totalTime || '0 Hrs',
-      img: totalTimeImg,
+      iconName: 'TotalTime',
     },
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      img: dailyBookingImg,
+      iconName: 'DailyBooking',
     },
   ];
 
@@ -81,17 +74,17 @@ const OrganisationDashboard = () => {
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      img: dailyBookingImg,
+      iconName: 'DailyBooking',
     },
     {
       label: 'Live Booking Tracker',
       value: dashboard?.liveBookingStatus || 'Booking Status',
-      img: liveBookingImg,
+      iconName: 'LiveBookingTrack',
     },
     {
       label: 'Credit Usage Overview',
       value: dashboard?.creditUsageOverview || 'Track how much of the allocated credits are used',
-      img: creditUsageImg,
+      iconName: 'CreditUsageOverview',
     },
   ];
 
@@ -224,7 +217,7 @@ const OrganisationDashboard = () => {
                 <p className="text-lg mt-1 xl:ml-10">{item.value}</p>
               </div>
               <div>
-                <img src={item.img} alt={item.label} className="w-14 h-14" />
+                <Icon alt={item.label} className="w-14 h-14" />
               </div>
             </div>
           ))}
@@ -241,7 +234,7 @@ const OrganisationDashboard = () => {
                 <p className="text-base mt-1 xl:ml-12">{item.value}</p>
               </div>
               <div className="mt-1">
-                <img src={item.img} alt={item.label} className="w-14 h-14" />
+                <Icon alt={item.label} className="w-14 h-14" />
               </div>
             </div>
           ))}
@@ -295,7 +288,7 @@ const OrganisationDashboard = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

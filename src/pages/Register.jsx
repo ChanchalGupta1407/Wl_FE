@@ -10,13 +10,17 @@ import {
   resetState as authResetState,
 } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
-import { PiAddressBook } from 'react-icons/pi';
-import { RiLockPasswordLine } from 'react-icons/ri';
-import { HiOutlineMail } from 'react-icons/hi';
-import { LuContact } from 'react-icons/lu';
-import { FiUser } from 'react-icons/fi';
-import { MdOutlinePermIdentity } from 'react-icons/md';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import {
+  PiAddressBook,
+  RiLockPasswordLine,
+  HiOutlineMail,
+  LuContact,
+  FiUser,
+  MdOutlinePermIdentity,
+  FaEye,
+  FaEyeSlash,
+} from '../utils/icons';
+
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
 
@@ -661,11 +665,10 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                  passwordError
-                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
+                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  } pr-10`}
                 required
                 autoComplete="new-password"
               />

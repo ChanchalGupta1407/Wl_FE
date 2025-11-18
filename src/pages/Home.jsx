@@ -29,18 +29,6 @@ import SEO from '../components/common/SEO';
 
 
 const Home = () => {
-  // const dispatch = useDispatch();
-  // const navigate = useNavigate();
-
-  // const handleClick = () => {
-  //   dispatch(addRole('entity_manager'));
-  //   window.localStorage.setItem('role', 'entity_manager');
-  //   navigate('/register');
-  // };
-
-  // useEffect(() => {
-  //   dispatch(removeRole());
-  // }, []);
 
   useEffect(() => {
     AOS.init();
@@ -543,21 +531,6 @@ premium hospitality space for work India,"
 
       {/* Call To Action */}
       <section className="py-16 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white">
-        {/* <div className="container mx-auto text-center fade-in">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Ready to Transform Your Venue?
-          </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto">
-            Join WorkLeisure today and turn your space into a thriving hub for
-            remote professionals.
-          </p>
-          <Link href="/contact">
-            <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 rounded-full px-8 py-6 text-lg font-bold transition-transform hover:scale-105 h-10 px-4 py-2">
-              Get Started Today
-              <IoArrowForwardSharp className="h-5 w-5 ml-2" />
-            </div>
-          </Link>
-        </div> */}
         <CTA />
       </section>
       <div id="footer">

@@ -117,29 +117,6 @@ export const getOneWeekAgoDate = () => {
   return date.toISOString().split('T')[0];
 };
 
-export const handleLogout = () => {
-  if (window.confirm('Are you sure you want to logout?')) {
-    localStorage.removeItem('User_Data');
-    localStorage.removeItem('auth');
-    localStorage.removeItem('role');
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-
-    return true;
-  }
-  return false; // Return false if the user clicks "Cancel"
-};
-
-export const getCurrentUser = () => {
-  try {
-    const userData = localStorage.getItem('User_Data');
-    return userData ? JSON.parse(userData) : null;
-  } catch (error) {
-    console.error('Error parsing user data from localStorage:', error);
-    return null;
-  }
-};
-
 export const handleTimeOut = () => {
   toastService.error('Your session has timed out. Please login again.', {
     position: 'top-center',

@@ -133,17 +133,11 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
-const IconTest = lazy(() => import('./pages/IconTest')); // Import the new component
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <Home />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/icon-test', // New route
-    element: <IconTest />,
     errorElement: <ErrorPage />,
   },
   {

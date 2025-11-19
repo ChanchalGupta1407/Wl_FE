@@ -139,39 +139,6 @@ export default function Hero() {
           <div className="ml-[8px]">{slides[index].line2}</div>
         </h1>
 
-        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
-          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
-              {features.map((f, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
-                >
-                  <div className="hover:translate-x-1 transition">
-                    {f.iconName ? (
-                      <Icon
-                        name={f.iconName}
-                        alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
-                      />
-                    ) : (
-                      <img
-                        src={f.img}
-                        alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
-                      />
-                    )}
-                  </div>
-
-                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
-                    {f.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <Link to="/working-professional">
             <div
@@ -263,11 +230,19 @@ export default function Hero() {
                   className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
                 >
                   <div className="hover:translate-x-1 transition">
-                    <img
-                      src={f.img}
-                      alt={f.label}
-                      className="w-6 h-6 md:w-14 md:h-14 object-contain"
-                    />
+                    {f.iconName ? (
+                      <Icon
+                        name={f.iconName}
+                        alt={f.label}
+                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                      />
+                    ) : (
+                      <img
+                        src={f.img}
+                        alt={f.label}
+                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                      />
+                    )}
                   </div>
 
                   <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">

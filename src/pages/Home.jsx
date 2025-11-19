@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Icon from '../components/Icon/Icon';
-import { getIconUrl } from 'deotech-solutions-icon-library';
+import { getIconUrl } from '@deotech-solutions/icon-library';
 import './Home.css';
 import Process from '../components/Process';
 import { Link } from 'react-router-dom';

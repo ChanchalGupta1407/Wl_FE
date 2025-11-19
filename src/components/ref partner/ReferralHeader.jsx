@@ -11,7 +11,10 @@ import { LuLogOut } from 'react-icons/lu';
 import ConfirmationModal from '../ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import useHandleLogout from '../../hooks/useHandleLogout';
-import { useGenerateReferralCodeMutation, useRequestPayoutMutation } from '../../store/services/referralPartnerApi';
+import {
+  useGenerateReferralCodeMutation,
+  useRequestPayoutMutation,
+} from '../../store/services/referralPartnerApi';
 import toastService from '../../utils/toastService'; // Use toastService
 import Modal from '../Modal'; // Assuming a reusable Modal component
 
@@ -63,7 +66,10 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       return;
     }
     try {
-      const response = await requestPayout({ referrerId: currentuser.user_id, amount: payoutAmount }).unwrap();
+      const response = await requestPayout({
+        referrerId: currentuser.user_id,
+        amount: payoutAmount,
+      }).unwrap();
       toastService.success(response.msg);
       setShowPayoutModal(false);
       setPayoutAmount('');
@@ -94,7 +100,9 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {currentuser?.role === 'referral_partner' && (
             <div className="flex items-center gap-2">
               <span className="font-semibold">Referral Code:</span>
-              <span className="bg-gray-200 px-2 py-1 rounded-md">{referralCode || 'Generating...'}</span>
+              <span className="bg-gray-200 px-2 py-1 rounded-md">
+                {referralCode || 'Generating...'}
+              </span>
               <button
                 onClick={() => setShowPayoutModal(true)}
                 className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"

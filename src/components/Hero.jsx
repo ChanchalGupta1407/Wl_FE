@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RiArrowDownDoubleFill } from 'react-icons/ri';
-import { getS3url } from '../utils/Constant';
-const S3Url = getS3url();
+import Icon from '../components/Icon/Icon';
+
 const slides = [
   {
     bg: '/Slider1.webp',
@@ -23,67 +23,67 @@ const slides = [
 
 const features = [
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Wifi.webp`,
+    iconName: 'Wifi',
     label: 'Highspeed WIFI',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChargingPlug.webp`,
+    iconName: 'ChargingPlug',
     label: 'Charging Plugs',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/MineralWaterBottle.webp`,
+    iconName: 'MineralWaterBottle',
     label: 'Mineral Water',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Parking.webp`,
+    iconName: 'Parking',
     label: 'Parking',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/24_7Acess.webp`,
+    iconName: '247Access',
     label: '24/7 Access',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Hotel.webp`,
+    img: '/Hotel.webp', // Keeping this as is, as it's not in iconMap
     label: 'Hotels',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Coffee.webp`,
+    iconName: 'Coffee',
     label: 'Cafe',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Bar.webp`,
+    iconName: 'Bar',
     label: 'Bar',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Smoking.webp`,
+    iconName: 'Smoking',
     label: 'Smoking zone',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/GameZone.webp`,
+    iconName: 'GameZone',
     label: 'Game Zone',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Sports.webp`,
+    iconName: 'Sports',
     label: 'Sports',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.webp`,
+    iconName: 'LiveMusic',
     label: 'Live Music',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/AirConditioning.webp`,
+    iconName: 'AirConditioning',
     label: 'AC',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/PetFriendly.webp`,
+    iconName: 'PetFriendly',
     label: 'Pet Friendly',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Restroom.webp`,
+    iconName: 'Restroom',
     label: 'Restroom',
   },
   {
-    img: `https://${S3Url}.s3.ap-south-1.amazonaws.com/SilentZone.webp`,
+    iconName: 'SilentZone',
     label: 'Silent Zone',
   },
 ];
@@ -139,31 +139,6 @@ export default function Hero() {
           <div className="ml-[8px]">{slides[index].line2}</div>
         </h1>
 
-        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
-          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
-              {features.map((f, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
-                >
-                  <div className="hover:translate-x-1 transition">
-                    <img
-                      src={f.img}
-                      alt={f.label}
-                      className="w-6 h-6 md:w-14 md:h-14 object-contain"
-                    />
-                  </div>
-
-                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
-                    {f.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <Link to="/working-professional">
             <div
@@ -172,8 +147,8 @@ export default function Hero() {
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
-                  <img
-                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkingProfessional.webp`}
+                  <Icon
+                    name="WorkingProfessional"
                     alt="Working Professional"
                     className="w-12 h-12 object-contain"
                   />
@@ -197,11 +172,7 @@ export default function Hero() {
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
-                  <img
-                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/EntityOwner.webp`}
-                    alt="Entity"
-                    className="w-12 h-12 object-contain"
-                  />
+                  <Icon name="EntityOwner" alt="Entity" className="w-12 h-12 object-contain" />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are you an
@@ -220,8 +191,8 @@ export default function Hero() {
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
-                  <img
-                    src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Organisation-Startup.webp`}
+                  <Icon
+                    name="OrganisationStartup"
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />
@@ -248,6 +219,39 @@ export default function Hero() {
               </span>
             </span>
           </Link>
+        </div>
+
+        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
+          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
+              {features.map((f, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
+                >
+                  <div className="hover:translate-x-1 transition">
+                    {f.iconName ? (
+                      <Icon
+                        name={f.iconName}
+                        alt={f.label}
+                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                      />
+                    ) : (
+                      <img
+                        src={f.img}
+                        alt={f.label}
+                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                      />
+                    )}
+                  </div>
+
+                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
+                    {f.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

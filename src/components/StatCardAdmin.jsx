@@ -1,8 +1,9 @@
 import { cn } from '@/lib/utils';
 import React from 'react';
+import Icon from './Icon/Icon';
 
 const StatCardAdmin = ({
-  img,
+  iconName,
   value,
   label,
   accentColor = 'bg-[#4361ee]',
@@ -21,7 +22,7 @@ const StatCardAdmin = ({
       <div className={`absolute top-0 left-0 h-1 w-full ${accentColor}`} />
       <div className="flex justify-between items-start mb-4">
         <div className="rounded-lg bg-muted/50">
-          <img src={img} alt={label} className="w-16 h-16" />
+          <Icon name={iconName} alt={label} className="w-16 h-16" />
         </div>
       </div>
       <div className="mt-auto ml-4">

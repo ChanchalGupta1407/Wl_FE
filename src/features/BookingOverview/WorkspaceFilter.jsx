@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Filter, MapPin, Star, Clock, Users, IndianRupee, ArrowLeft } from 'lucide-react';
+import { Search, Filter, ArrowLeft, ChevronLeft } from 'lucide-react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
@@ -26,6 +26,9 @@ import {
   removeAmenity,
   setPriceRange,
 } from '../../store/slices/workspaceFilterSlice';
+import { Link } from 'react-router-dom';
+import Logo from '/public/WL.webp';
+import Footer from '../../components/Footer';
 
 const WorkspaceFilter = ({
   searchTerm,
@@ -38,45 +41,56 @@ const WorkspaceFilter = ({
   const dispatch = useDispatch();
 
   const handleAmenityFilter = (amenity, checked) => {
-    if (checked) {
-      dispatch(addAmenity(amenity));
-    } else {
-      dispatch(removeAmenity(amenity));
-    }
+    if (checked) dispatch(addAmenity(amenity));
+    else dispatch(removeAmenity(amenity));
   };
 
   return (
-    <div className="bg-white shadow-sm border-b">
-      <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="shadow-sm border-b w-full">
+      <div className="max-w-7xl py-6">
         <div className="flex items-center justify-between mb-4 relative">
           {handleBack && (
-            <Button variant="ghost" size="icon" onClick={handleBack} className="absolute left-0">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
+            <Link
+              to="/"
+              className="absolute left-0 flex items-center gap-2 "
+              aria-label="WorkLeisure Home"
+            >
+              <img
+                src={Logo}
+                alt="WorkLeisure"
+                className="h-12 w-12 md:h-14 md:w-14 lg:h-72 lg:w-72 object-contain"
+              />
+            </Link>
           )}
-          <h1 className="text-3xl font-bold text-center text-gray-900 flex-grow">
+
+          <h1 className="text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-600 flex-grow">
             Find Your Perfect Workspace
           </h1>
         </div>
 
-        {/* Search & Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 pt-4">
-          <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+        <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
+          <div className="text-lg">
+            <Button className="text-[18px]" variant="teal">
+              <ChevronLeft /> Back
+            </Button>
+          </div>
+
+          <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-3 w-full"
+              className="pl-10 pr-4 py-3 w-full border border-indigo-200 shadow-md hover:bg-white/80 focus:ring-teal-600"
             />
           </div>
 
-          <div className="flex items-center gap-3 mt-3 sm:mt-0">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             <Select
               value={filters.spaceType}
               onValueChange={(value) => dispatch(setSpaceType(value))}
             >
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="Space Type" />
               </SelectTrigger>
               <SelectContent>
@@ -101,10 +115,12 @@ const WorkspaceFilter = ({
               </label>
             </div>
 
-            {/* Advanced Filter Sheet */}
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" className="gap-2 px-6">
+                <Button
+                  variant="outline"
+                  className="gap-2 px-6 border border-indigo-200 shadow-md hover:bg-white/80"
+                >
                   <Filter className="w-4 h-4" />
                   Filters
                   {(filters.amenities.length > 0 || filters.priceRange) && (
@@ -121,7 +137,6 @@ const WorkspaceFilter = ({
                 </SheetHeader>
 
                 <div className="mt-6 space-y-6">
-                  {/* Price Filter */}
                   <div>
                     <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
                     <Select
@@ -140,7 +155,6 @@ const WorkspaceFilter = ({
                     </Select>
                   </div>
 
-                  {/* Amenities Filter */}
                   <div>
                     <h3 className="font-semibold mb-3">Amenities</h3>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -151,7 +165,7 @@ const WorkspaceFilter = ({
                             checked={filters.amenities.includes(amenity)}
                             onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
                           />
-                          <label htmlFor={amenity} className="text-sm flex items-center gap-2">
+                          <label htmlFor={amenity} className="text-sm">
                             {amenity}
                           </label>
                         </div>

@@ -514,7 +514,8 @@ const Register = () => {
     organisation: '/WorkLeisure Corporate_Organization Registration Terms.pdf',
   };
 
-  const termsPdf = termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
+  const termsPdf =
+    termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
   return (
     <AuthLayout
@@ -674,10 +675,11 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  } pr-10`}
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
+                  passwordError
+                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                } pr-10`}
                 required
                 autoComplete="new-password"
               />
@@ -695,7 +697,7 @@ const Register = () => {
           </div>
 
           {/* Referral Code Input Field */}
-          {(formData.role === 'entity_manager') && (
+          {formData.role === 'entity_manager' && (
             <div>
               <label htmlFor="referralCode" className="flex items-center gap-1 text-m font-bold">
                 Referral Code (Optional)

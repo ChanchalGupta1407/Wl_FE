@@ -66,7 +66,7 @@ const AdminEntityDetail = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [modalMessage, setModalMessage] = useState('');
-  const [modalConfirmAction, setModalConfirmAction] = useState(() => () => { });
+  const [modalConfirmAction, setModalConfirmAction] = useState(() => () => {});
   const [rejectionReasonInput, setRejectionReasonInput] = useState('');
   const [currentVerificationItem, setCurrentVerificationItem] = useState(null);
 
@@ -275,7 +275,6 @@ const AdminEntityDetail = () => {
     }
   }, [entityData?.data?.entity_id]);
 
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -291,7 +290,6 @@ const AdminEntityDetail = () => {
       },
     }));
   };
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -333,7 +331,6 @@ const AdminEntityDetail = () => {
       throw err;
     }
   };
-
 
   // GST Upload Handler
   const handleGSTUpload = async (e) => {

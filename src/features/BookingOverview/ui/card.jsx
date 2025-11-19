@@ -5,7 +5,7 @@ const Card = React.forwardRef(({ className = '', children, ...props }, ref) => {
     <div
       ref={ref}
       className={`
-        rounded-lg border bg-white text-card-foreground shadow-sm
+        rounded-[20px] bg-white text-card-foreground shadow-sm border border-[#20B08E]
         ${className}
       `}
       {...props}
@@ -39,7 +39,7 @@ const CardTitle = React.forwardRef(({ className = '', children, ...props }, ref)
     <h2
       ref={ref}
       className={`
-        text-xl font-semibold leading-none tracking-tight
+        text-xl font-bold leading-none tracking-normal text-[#20B08E] 
         ${className}
       `}
       {...props}
@@ -90,7 +90,7 @@ const CardFooter = React.forwardRef(({ className = '', children, ...props }, ref
     <div
       ref={ref}
       className={`
-        flex items-center p-6 pt-0
+        flex items-center px-6 py-2 pt-0
         ${className}
       `}
       {...props}

@@ -220,7 +220,6 @@ const RefWallet = () => {
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [addMoneyAmount, setAddMoneyAmount] = useState('');
 
-
   const {
     data: cardsData,
     isLoading: isLoadingCards,
@@ -293,8 +292,6 @@ const RefWallet = () => {
       toastService.error(err?.data?.message || 'Failed to add money to wallet.');
     }
   };
-
-
 
   return (
     <>

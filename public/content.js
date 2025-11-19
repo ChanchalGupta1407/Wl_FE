@@ -110,3 +110,20 @@ export const organisationCards = [
       'Offer employees flexible workspaces + dining perks, boosting morale and work-life balance.',
   },
 ];
+export const referralCards = [
+  {
+    title: 'Connect Hospitality Businesses',
+    description:
+      "Leverage your network of cafe owners, restaurant managers, hotel operators, and bar owners. Share your partner code and introduce them to WorkLeisure's revenue opportunity.",
+  },
+  {
+    title: 'Earn 10-15% on Every Onboarding',
+    description:
+      'For every venue successfully referred, earn 10-15% commission on their onboarding value. Average earnings: ₹5,000-30,000 per venue. No limits.',
+  },
+  {
+    title: 'Venues Unlock New Revenue',
+    description:
+      'Referred venues monetize idle daytime capacity, generate ₹1.5-3L additional monthly revenue, and access 500+ quality remote workers instantly.',
+  },
+];

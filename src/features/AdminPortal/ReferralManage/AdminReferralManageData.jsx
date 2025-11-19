@@ -28,7 +28,11 @@ function AdminReferralManageData() {
   const [newEarnings, setNewEarnings] = useState(0);
   const [newPayoutStatus, setNewPayoutStatus] = useState('');
 
-  const { data: referralsData, isLoading, refetch } = useGetReferralsQuery({
+  const {
+    data: referralsData,
+    isLoading,
+    refetch,
+  } = useGetReferralsQuery({
     referrerId: String(referrerId), // Explicitly cast to string
     status,
     fromDate,

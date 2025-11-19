@@ -8,11 +8,10 @@ import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
 import WorkspaceList from './WorkspaceList'; // Import the new list component
-import {
-  clearAllFilters,
-  setFilters,
-} from '../../store/slices/workspaceFilterSlice';
+import { clearAllFilters, setFilters } from '../../store/slices/workspaceFilterSlice';
 import SEO from '../../components/common/SEO';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -100,16 +99,24 @@ const WorkspaceListingPage = () => {
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
-              }`}
+            className={`w-4 h-4 ${
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+            }`}
           />
         ))}
       </div>
     );
   };
-
   if (isLoading || isLoadingAmenities)
-    return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
+    return (
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
+        <img
+          className="w-1/2 h-1/2 object-contain"
+          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
+          alt="Loading..."
+        />
+      </div>
+    );
 
   if (isError)
     return (
@@ -150,6 +157,7 @@ const WorkspaceListingPage = () => {
         setPage={setPage}
         renderStars={renderStars}
       />
+      <Footer />
     </div>
   );
 };

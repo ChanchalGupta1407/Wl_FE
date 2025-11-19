@@ -6,7 +6,10 @@ import Loading from '../components/Loading';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 import { useGetEntityDetailsQuery } from '../store/services/entityManagerApi'; // Corrected path
-import { useGetWalletBalanceQuery, useSendMoneyToEntityMutation } from '../store/services/walletApi';
+import {
+  useGetWalletBalanceQuery,
+  useSendMoneyToEntityMutation,
+} from '../store/services/walletApi';
 
 const SendMoneyPage = () => {
   const { entityId } = useParams();

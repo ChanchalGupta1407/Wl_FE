@@ -30,7 +30,6 @@ import { getS3url } from '../utils/Constant';
 const S3Url = getS3url();
 
 const Home = () => {
-
   useEffect(() => {
     AOS.init();
   }, []);

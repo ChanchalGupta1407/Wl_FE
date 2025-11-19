@@ -507,6 +507,15 @@ const Register = () => {
     }
   }, [roleFromRedux]);
 
+  const role = formData.role;
+  const termsPdfMap = {
+    entity_manager: '/WorkLeisure – Terms & Conditions for Partner Entities.pdf',
+    professional: '/WorkLeisure - Terms and Conditions for Working Professionals (1).pdf',
+    organisation: '/WorkLeisure Corporate_Organization Registration Terms.pdf',
+  };
+
+  const termsPdf = termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
+
   return (
     <AuthLayout
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
@@ -804,7 +813,7 @@ const Register = () => {
             <label htmlFor="agree_terms" className="text-sm text-gray-700">
               I agree to terms and conditions{' '}
               <a
-                href="/WorkLeisure – Terms & Conditions for Partner Entities.pdf"
+                href={termsPdf}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-teal-600 hover:underline"

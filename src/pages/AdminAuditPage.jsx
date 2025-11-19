@@ -12,8 +12,6 @@ import {
 } from '@/store/services/adminApi';
 import DashboardHeader from '@/components/DashboardHeader';
 import toastService from '@/utils/toastService';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '@/utils/icons';
 
 const AdminAuditPage = () => {
   const navigate = useNavigate();

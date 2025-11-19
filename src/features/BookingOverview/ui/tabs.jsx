@@ -35,7 +35,7 @@ const TabsList = React.forwardRef(({ className = '', children, ...props }, ref) 
     <div
       ref={ref}
       className={`
-        inline-flex h-10 items-center justify-center rounded-lg bg-gray-100 p-1 text-muted-foreground
+        inline-flex h-10 items-center justify-center rounded-2xl gap-12 p-1 text-muted-foreground
         ${className}
       `}
       {...props}
@@ -56,10 +56,10 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
       ref={ref}
       type="button"
       className={`
-        inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium 
+        inline-flex items-center gap-12 justify-center whitespace-nowrap rounded-[30px] py-2 text-sm font-medium 
         ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 
         focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50
-        ${isActive ? 'bg-white text-foreground shadow-sm' : 'hover:bg-background/50'}
+        ${isActive ? 'bg-[#20B08E] rounded-2xl text-white text-foreground shadow-sm' : 'hover:bg-background/50 border border-[#20B08E]  text-[#20B08E] '}
         ${className}
       `}
       onClick={() => onValueChange(value)}

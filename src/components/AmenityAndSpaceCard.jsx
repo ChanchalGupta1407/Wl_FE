@@ -38,18 +38,20 @@ const AmenityAndSpaceCard = ({
   return (
     <>
       <div
-        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${isActive
-          ? 'border-primary shadow-lg'
-          : 'hover:border-primary hover:shadow-md border-gray-200'
-          }`}
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
+          isActive
+            ? 'border-primary shadow-lg'
+            : 'hover:border-primary hover:shadow-md border-gray-200'
+        }`}
         onClick={onToggleActive} // Changed to onToggleActive
       >
         <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-3 rounded-lg ${isActive ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
-                  } transition-colors duration-300`}
+                className={`p-3 rounded-lg ${
+                  isActive ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
+                } transition-colors duration-300`}
               >
                 {getFontAwesomeIcon(icon) ? (
                   <FontAwesomeIcon icon={getFontAwesomeIcon(icon)} className="h-6 w-6" />
@@ -71,8 +73,9 @@ const AmenityAndSpaceCard = ({
                 onChange={handleToggle}
                 disabled={showConfirm}
                 size="medium"
-                className={`ml-1 md:mr-1 transition-transform duration-200 ${showConfirm ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                className={`ml-1 md:mr-1 transition-transform duration-200 ${
+                  showConfirm ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
               />
               {onEdit && (
                 <button

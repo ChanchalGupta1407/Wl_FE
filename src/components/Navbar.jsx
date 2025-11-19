@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { HashLink } from 'react-router-hash-link';
-import Icon from "./Icon/Icon";
+import { Button } from '../features/BookingOverview/ui/button';
+import { MousePointerClick } from 'lucide-react';
+import Icon from './Icon/Icon';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -20,10 +22,12 @@ export default function Navbar() {
   }, [location.pathname]);
 
   const pathname = location.pathname;
+  const isReferralPartnerHome = pathname === '/referral-partner-home';
+
   const showMinimal =
     pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
 
-  // 🧠 Dynamic subscription path
+  //  Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
       case '/working-professional':
@@ -43,6 +47,7 @@ export default function Navbar() {
         <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
           <Link
             to="/"
+            onClick={() => window.scrollTo(0, 0)}
             className="flex items-center gap-2 relative right-10 md:relative md:right-4 lg:relative lg:right-6"
             aria-label="WorkLeisure Home"
           >
@@ -54,7 +59,24 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-nowrap md:px-6 lg:px-8 px-0">
-            {showMinimal ? (
+            {isReferralPartnerHome ? (
+              <>
+                <Link
+                  to="/"
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                >
+                  Home
+                </Link>
+
+                <Link
+                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  to="/signin"
+                >
+                  Sign In
+                </Link>
+              </>
+            ) : showMinimal ? (
               <>
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
@@ -74,6 +96,7 @@ export default function Navbar() {
                 <Link
                   className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
                   to="/"
+                  onClick={() => window.scrollTo(0, 0)}
                 >
                   Home
                 </Link>
@@ -97,6 +120,15 @@ export default function Navbar() {
                 >
                   Subscription Plan
                 </Link> */}
+                <Link to="/referral-partner-home">
+                  <Button
+                    variant="teal"
+                    className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
+                  >
+                    Refer & Earn
+                    <MousePointerClick size={20} />
+                  </Button>
+                </Link>
               </>
             )}
           </nav>
@@ -137,7 +169,14 @@ export default function Navbar() {
         <div className="h-full bg-black opacity-85 text-white shadow-2xl flex flex-col">
           <div className="flex flex-col px-6 py-6">
             <div className="flex items-center justify-between">
-              <Link to="/" onClick={() => setOpen(false)} className="text-base font-semibold">
+              <Link
+                to="/"
+                onClick={() => {
+                  window.scrollTo(0, 0);
+                  setOpen(false);
+                }}
+                className="text-base font-semibold"
+              >
                 Home
               </Link>
               <button
@@ -156,7 +195,28 @@ export default function Navbar() {
               </button>
             </div>
 
-            {showMinimal ? (
+            {isReferralPartnerHome ? (
+              <>
+                <Link
+                  to="/"
+                  onClick={() => {
+                    window.scrollTo(0, 0);
+                    setOpen(false);
+                  }}
+                  className="block py-3 text-base font-semibold"
+                >
+                  Home
+                </Link>
+
+                <Link
+                  to="/signin"
+                  onClick={() => setOpen(false)}
+                  className="block py-3 text-base font-semibold"
+                >
+                  Sign In
+                </Link>
+              </>
+            ) : showMinimal ? (
               <>
                 <Link
                   to="/signin"
@@ -198,6 +258,15 @@ export default function Navbar() {
                 >
                   Subscription Plans
                 </Link> */}
+                <Link to="/referral-partner-home">
+                  <Button
+                    variant="teal"
+                    className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
+                  >
+                    Refer & Earn
+                    <MousePointerClick size={20} />
+                  </Button>
+                </Link>
               </>
             )}
           </div>

@@ -39,25 +39,25 @@ const EntityRegistration = () => {
   const [formError, setFormError] = useState(''); // Validation error
 
   useEffect(() => {
-          formReqBody = {
-            name: formData.name,
-            entity_name: formData.name,
-            email: formData.email,
-            address: formData.address,
-            images: formData.images,
-            opening_time: formData.opening_time,
-            closing_time: formData.closing_time,
-            status: formData.status,
-            amenities: formData.amenities,
-            spacetypes: formData.spacetypes,
-            contact_no: formData.contact_no,
-            role: 'entity_manager',
-            referralCode: formData.referralCode, // Add referralCode to the request body
-          };  }, [formData]);
+    formReqBody = {
+      name: formData.name,
+      entity_name: formData.name,
+      email: formData.email,
+      address: formData.address,
+      images: formData.images,
+      opening_time: formData.opening_time,
+      closing_time: formData.closing_time,
+      status: formData.status,
+      amenities: formData.amenities,
+      spacetypes: formData.spacetypes,
+      contact_no: formData.contact_no,
+      role: 'entity_manager',
+      referralCode: formData.referralCode, // Add referralCode to the request body
+    };
+  }, [formData]);
 
   const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();
-
 
   // Safely access the amenities array from the API response
   const amenities = (masterDataAmenities?.masterData || []).map((amenity) => ({
@@ -542,9 +542,7 @@ const EntityRegistration = () => {
               <label className="block text-gray-700 text-base font-bold mb-4">Amenities</label>
               <div className="grid grid-cols-2 gap-4">
                 {amenities.map((amenity) => {
-                  const isSelected = formData.amenities.some(
-                    (el) => el.amenity === amenity._id,
-                  );
+                  const isSelected = formData.amenities.some((el) => el.amenity === amenity._id);
                   let DynamicIcon = null;
                   if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
                     const iconKey = Object.keys(fas).find(
@@ -586,9 +584,7 @@ const EntityRegistration = () => {
                         />
                       )}
                       <span
-                        className={`font-medium ${
-                          isSelected ? 'text-blue-800' : 'text-gray-700'
-                        }`}
+                        className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
                       >
                         {amenity.value}
                       </span>
@@ -645,9 +641,7 @@ const EntityRegistration = () => {
                         />
                       )}
                       <span
-                        className={`font-medium ${
-                          isSelected ? 'text-blue-800' : 'text-gray-700'
-                        }`}
+                        className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
                       >
                         {spacetype.value}
                       </span>

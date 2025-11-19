@@ -65,11 +65,11 @@ const Icon = ({ name, alt, ...props }) => {
     // The getIconUrl function returns a path like './assets/icon.webp'.
     // When imported from the library, Vite will resolve this correctly.
     import(`@deotech-solutions/icon-library/dist/${getIconUrl(name)}`)
-      .then(module => {
+      .then((module) => {
         setImageUrl(module.default);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(`Failed to load icon: ${name}`, err);
         setError(true);
         setLoading(false);

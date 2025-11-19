@@ -25,7 +25,6 @@ import Loading from '../../../components/Loading';
 import StatCardAdmin from '../../../components/StatCardAdmin';
 import Icon from '../../../components/Icon/Icon'; // Import the Icon component
 
-
 const COLORS = ['#00C49F', '#FFBB28', '#FF8042', '#0088FE'];
 
 function AdminPortalDashboard() {

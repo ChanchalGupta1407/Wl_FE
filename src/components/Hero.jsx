@@ -205,11 +205,7 @@ export default function Hero() {
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
-                  <Icon
-                    name="EntityOwner"
-                    alt="Entity"
-                    className="w-12 h-12 object-contain"
-                  />
+                  <Icon name="EntityOwner" alt="Entity" className="w-12 h-12 object-contain" />
                 </div>
                 <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
                   Are you an
@@ -256,6 +252,31 @@ export default function Hero() {
               </span>
             </span>
           </Link>
+        </div>
+
+        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
+          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
+              {features.map((f, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
+                >
+                  <div className="hover:translate-x-1 transition">
+                    <img
+                      src={f.img}
+                      alt={f.label}
+                      className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                    />
+                  </div>
+
+                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
+                    {f.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

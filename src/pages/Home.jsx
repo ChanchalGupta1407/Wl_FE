@@ -29,9 +29,7 @@ import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
 
-
 const Home = () => {
-
   useEffect(() => {
     AOS.init();
   }, []);
@@ -39,58 +37,42 @@ const Home = () => {
 
   const features = [
     {
-      icon: (
-        <Icon name="Parking" alt="Parking" className="h-16 w-16" />
-      ),
+      icon: <Icon name="Parking" alt="Parking" className="h-16 w-16" />,
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: (
-        <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16" />
-      ),
+      icon: <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16" />,
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
-      icon: (
-        <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16" />
-      ),
+      icon: <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16" />,
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: (
-        <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16" />
-      ),
+      icon: <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16" />,
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: (
-        <Icon name="247Access" alt="24/7 Access" className="h-16 w-16" />
-      ),
+      icon: <Icon name="247Access" alt="24/7 Access" className="h-16 w-16" />,
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: (
-        <Icon name="Wheelchair" alt="Accessibility" className="h-16 w-16" />
-      ),
+      icon: <Icon name="Wheelchair" alt="Accessibility" className="h-16 w-16" />,
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: (
-        <Icon name="Restroom" alt="Restrooms" className="h-16 w-16" />
-      ),
+      icon: <Icon name="Restroom" alt="Restrooms" className="h-16 w-16" />,
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
-      icon: (
-        <Icon name="MineralWaterBottle" alt="Mineral Water" className="h-16 w-16" />
-      ),
+      icon: <Icon name="MineralWaterBottle" alt="Mineral Water" className="h-16 w-16" />,
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
     },

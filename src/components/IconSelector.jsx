@@ -70,7 +70,11 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
         {loading ? (
           <div style={{ marginRight: '8px', width: '20px', height: '20px' }}>Loading...</div> // Placeholder for loading
         ) : iconUrl ? (
-          <img src={iconUrl} alt={value} style={{ marginRight: '8px', width: '20px', height: '20px' }} />
+          <img
+            src={iconUrl}
+            alt={value}
+            style={{ marginRight: '8px', width: '20px', height: '20px' }}
+          />
         ) : (
           <div style={{ marginRight: '8px', width: '20px', height: '20px' }}></div> // Empty space if no icon
         )}

@@ -66,10 +66,7 @@ const Process = () => {
               {/* Front side */}
               <div className="absolute inset-0 bg-white border border-teal-200 rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
                 <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4">
-                  <Icon
-                    alt={card.title}
-                    className="w-12 h-12 lg:w-24 lg:h-24 object-cover"
-                  />
+                  <Icon alt={card.title} className="w-12 h-12 lg:w-24 lg:h-24 object-cover" />
                 </div>
                 <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">
                   {card.title}

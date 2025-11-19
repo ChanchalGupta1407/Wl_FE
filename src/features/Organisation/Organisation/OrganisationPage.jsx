@@ -12,7 +12,6 @@ import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/Icon/Icon'; // Import the Icon component
 
-
 const OrganisationPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();

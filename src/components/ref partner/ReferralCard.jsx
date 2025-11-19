@@ -1,6 +1,12 @@
 import React from 'react';
 
-const ReferralCard = ({ number, title, description }) => {
+const ReferralCard = ({
+  number,
+  title,
+  description,
+  containerClass = '',
+  descriptionClass = '',
+}) => {
   return (
     <div>
       <div className="flex items-center gap-2 mb-3 min-h-[48px]">
@@ -10,8 +16,10 @@ const ReferralCard = ({ number, title, description }) => {
         <h3 className="lg:text-base lg:font-semibold ml-1 leading-snug text-left">{title}</h3>
       </div>
 
-      <div className="w-64 h-56 p-10 leading-relaxed bg-white border-2 shadow-2xl border-emerald-600 rounded-xl">
-        <p className="text-base">{description}</p>
+      <div
+        className={`w-64 h-56 p-10 leading-relaxed bg-white border-2 shadow-2xl border-emerald-600 rounded-xl ${containerClass}`}
+      >
+        <p className={`text-base ${descriptionClass}`}>{description}</p>
       </div>
     </div>
   );

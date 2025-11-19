@@ -288,7 +288,7 @@ const OrganisationDashboard = () => {
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 };
 

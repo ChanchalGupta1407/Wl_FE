@@ -36,19 +36,12 @@ const Icon = ({ name, alt, ...props }) => {
   if (error) {
     return <span>Error loading icon: {name}</span>;
   }
-  
+
   if (!imageUrl) {
     return <span>Loading...</span>; // Or some placeholder
   }
 
-  return (
-    <img
-      src={imageUrl}
-      alt={alt || name}
-      onError={() => setError(true)}
-      {...props}
-    />
-  );
+  return <img src={imageUrl} alt={alt || name} onError={() => setError(true)} {...props} />;
 };
 
 export default Icon;

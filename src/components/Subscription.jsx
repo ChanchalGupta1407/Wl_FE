@@ -116,7 +116,7 @@ export default function Subscription({ userType }) {
               const paymentStatus =
                 verificationResponse.status ||
                 (verificationResponse.message &&
-                  verificationResponse.message.includes('Payment authorized, awaiting capture')
+                verificationResponse.message.includes('Payment authorized, awaiting capture')
                   ? 'AUTHORIZED_AWAITING_CAPTURE'
                   : 'CAPTURED');
 
@@ -263,8 +263,9 @@ export default function Subscription({ userType }) {
   }) => (
     <div
       key={plan.planId}
-      className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${hoveredPlan === plan.planId ? 'z-10' : ''
-        }`}
+      className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
+        hoveredPlan === plan.planId ? 'z-10' : ''
+      }`}
       onMouseEnter={() => setHoveredPlan(plan.planId)}
       onMouseLeave={() => setHoveredPlan(null)}
     >
@@ -318,7 +319,6 @@ export default function Subscription({ userType }) {
             <span className="font-semibold">Savings:</span> {plan.savings}
           </div>
         </div> */}
-
 
         {/* Pricing */}
         <div className="text-center mb-8">
@@ -380,10 +380,11 @@ export default function Subscription({ userType }) {
                 setShowUpgradeModal(true);
               }
             }}
-            className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${plan.recommended
-              ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
-              : `border-2 border-gray-200 text-emerald-600 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
-              }`}
+            className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
+              plan.recommended
+                ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                : `border-2 border-gray-200 text-emerald-600 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
+            }`}
             style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
           >
             {plan.isCustomPricing
@@ -437,10 +438,11 @@ export default function Subscription({ userType }) {
           <div className="relative">
             {/* Current Plan Card */}
             <div
-              className={`bg-white rounded-3xl p-8 shadow-xl border-2 ${isExpiryNear()
-                ? 'border-amber-200 shadow-amber-100'
-                : 'border-green-200 shadow-green-100'
-                }`}
+              className={`bg-white rounded-3xl p-8 shadow-xl border-2 ${
+                isExpiryNear()
+                  ? 'border-amber-200 shadow-amber-100'
+                  : 'border-green-200 shadow-green-100'
+              }`}
             >
               {/* Active Badge */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -470,15 +472,17 @@ export default function Subscription({ userType }) {
 
                   {/* Expiry Info */}
                   <div
-                    className={`p-4 rounded-xl ${isExpiryNear()
-                      ? 'bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200'
-                      : 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200'
-                      }`}
+                    className={`p-4 rounded-xl ${
+                      isExpiryNear()
+                        ? 'bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200'
+                        : 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200'
+                    }`}
                   >
                     <div className="flex items-center gap-2 mb-2">
                       <div
-                        className={`w-3 h-3 rounded-full ${isExpiryNear() ? 'bg-amber-400' : 'bg-green-500'
-                          }`}
+                        className={`w-3 h-3 rounded-full ${
+                          isExpiryNear() ? 'bg-amber-400' : 'bg-green-500'
+                        }`}
                       ></div>
                       <span className="font-medium text-gray-900">
                         {isExpiryNear() ? 'Renewal Required' : 'Active'}
@@ -503,10 +507,11 @@ export default function Subscription({ userType }) {
                         setSelectedPlan(currentSubscription?.plan);
                         setShowUpgradeModal(true);
                       }}
-                      className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${isExpiryNear()
-                        ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-lg hover:shadow-xl'
-                        : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl'
-                        }`}
+                      className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
+                        isExpiryNear()
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-lg hover:shadow-xl'
+                          : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl'
+                      }`}
                     >
                       {isExpiryNear() ? '🔄 Renew Now' : '🔄 Renew Plan'}
                     </button>

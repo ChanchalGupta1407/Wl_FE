@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import EO from '/public/EO.png';
+import { getIconUrl } from '@deotech-solutions/icon-library';
+
 import { entityCards } from '../../../public/content';
 import SEO from './SEO';
 
@@ -52,7 +53,7 @@ venue booking India"
           bg-center
         `}
         style={{
-          backgroundImage: `url(${EO})`,
+          backgroundImage: `url(${getIconUrl('IconEO')})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

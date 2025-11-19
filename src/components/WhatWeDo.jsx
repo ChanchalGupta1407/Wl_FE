@@ -1,30 +1,29 @@
 import React from 'react';
 import { LuCheck } from 'react-icons/lu';
-import { getS3url } from '../utils/Constant';
-const S3Url = getS3url();
+import Icon from '../components/Icon/Icon';
 
 const WhatWeDo = () => {
   const services = [
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/WorkspaceTransformation.webp`,
+      iconName: 'WorkspaceTransformation',
       title: 'Workspace Transformation',
       description:
         'We transform cafes, hotels, and other venues into productive workspaces with all essential amenities.',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/BusinessNetworking.webp`,
+      iconName: 'BusinessNetworking',
       title: 'Business Networking',
       description:
         'Connect with like-minded professionals and expand your business network while working.',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LeisureIntegration.webp`,
+      iconName: 'LeisureIntegration',
       title: 'Leisure Integration',
       description:
         'Balance work with leisure activities seamlessly integrated into your daily schedule.',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/RevenueEnhancement.webp`,
+      iconName: 'RevenueEnhancement',
       title: 'Revenue Enhancement',
       description:
         'Help venue owners increase their revenue by attracting remote workers during off-peak hours.',
@@ -66,8 +65,7 @@ const WhatWeDo = () => {
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-400 to-teal-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
               <div className="bg-teal-50 p-2 lg:p-1 rounded-full inline-flex items-center justify-center mb-6 text-teal-600 group-hover:bg-teal-100 transition-colors duration-300">
-                <img
-                  src={service.icon}
+                <Icon
                   alt={service.title}
                   className="h-10 w-10 xl:h-20 xl:w-20 object-contain"
                 />

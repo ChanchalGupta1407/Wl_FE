@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
 
-const allFontAwesomeIcons = Object.keys(fas)
-  .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-  .map((key) => fas[key].iconName);
+const allIcons = Object.keys(iconMap);
 
 const customStyles = {
   option: (provided, state) => ({
@@ -35,7 +32,7 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
 
   const filteredIconOptions =
     inputValue.length >= 1
-      ? allFontAwesomeIcons
+      ? allIcons
           .filter((iconName) => iconName.toLowerCase().includes(inputValue.toLowerCase()))
           .map((iconName) => ({
             value: iconName,
@@ -43,10 +40,40 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
           }))
       : [];
 
-  const formatOptionLabel = ({ value }) => {
+  const IconOptionLabel = ({ value }) => {
+    const [iconUrl, setIconUrl] = useState('');
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+      const fetchIcon = async () => {
+        if (value) {
+          setLoading(true);
+          try {
+            const url = await getIconUrl(value);
+            setIconUrl(url);
+          } catch (error) {
+            console.error('Error loading icon:', error);
+            setIconUrl('');
+          } finally {
+            setLoading(false);
+          }
+        } else {
+          setIconUrl('');
+          setLoading(false);
+        }
+      };
+      fetchIcon();
+    }, [value]);
+
     return (
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        {value && <FontAwesomeIcon icon={['fas', value]} style={{ marginRight: '8px' }} />}
+        {loading ? (
+          <div style={{ marginRight: '8px', width: '20px', height: '20px' }}>Loading...</div> // Placeholder for loading
+        ) : iconUrl ? (
+          <img src={iconUrl} alt={value} style={{ marginRight: '8px', width: '20px', height: '20px' }} />
+        ) : (
+          <div style={{ marginRight: '8px', width: '20px', height: '20px' }}></div> // Empty space if no icon
+        )}
         {value}
       </div>
     );
@@ -63,7 +90,7 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
       onChange={(option) => setSelectedIcon(option ? option.value : '')}
       onInputChange={(newValue) => setInputValue(newValue)}
       inputValue={inputValue}
-      formatOptionLabel={formatOptionLabel}
+      formatOptionLabel={(option) => <IconOptionLabel value={option.value} />}
       isClearable
       required
       noOptionsMessage={() =>

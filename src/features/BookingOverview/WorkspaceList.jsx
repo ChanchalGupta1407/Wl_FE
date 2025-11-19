@@ -29,12 +29,15 @@ const WorkspaceList = ({
               return (
                 <Card
                   key={workspace._id}
-                  className="flex px-4 py-1 gap-8 items-center shadow-md border rounded-xl relative overflow-hidden hover:shadow-lg transition"
+                  className="flex  gap-8 items-center shadow-md border rounded-xl relative overflow-hidden hover:shadow-lg transition"
                 >
                   <img
-                    src={workspace.images?.[0] || '/placeholder.jpg'}
+                    src={
+                      workspace.images?.[0] ||
+                      'https://www.districtwon.com/wp-content/uploads/sites/12/2024/03/image-placeholder-500x500-1.jpg'
+                    }
                     alt={workspace.name}
-                    className="w-48 h-48 rounded-lg object-cover"
+                    className="w-48 h-48"
                   />
 
                   <div className="flex flex-col gap-1 flex-1">
@@ -42,7 +45,7 @@ const WorkspaceList = ({
                       <h2 className="font-bold text-lg line-clamp-1 border-b-2 pb-1 border-[#20B08E]">
                         {workspace.name}
                       </h2>
-                      <div className="flex items-center gap-1 text-sm text-yellow-500 whitespace-nowrap">
+                      <div className="flex items-center gap-1 mr-4 text-sm text-yellow-500 whitespace-nowrap">
                         {renderStars(averageRating)}
                         <span className="text-gray-600">({reviewCount})</span>
                       </div>
@@ -77,7 +80,7 @@ const WorkspaceList = ({
                       <span className="text-sm text-gray-500">Price on request</span>
                     )}
 
-                    <div className="flex justify-end">
+                    <div className="flex justify-end mr-4">
                       <Link to={`/workspace/${workspace._id}`} className="mt-2">
                         <Button size="sm" className="shadow-md w-48">
                           View Details

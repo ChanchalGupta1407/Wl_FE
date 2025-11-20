@@ -29,7 +29,9 @@ const EntityManagerSpaceCard = ({
             <div className="flex items-start space-x-4">
               <div
                 className={`p-1 rounded-lg ${
-                  selected ? 'bg-primary border-2 border-white' : 'bg-gray-200 border-2 border-gray-400'
+                  selected
+                    ? 'bg-primary border-2 border-white'
+                    : 'bg-gray-200 border-2 border-gray-400'
                 } transition-colors duration-300`}
               >
                 <Icon name={icon} className={`h-8 w-8 ${selected ? 'text-white' : 'text-black'}`} />

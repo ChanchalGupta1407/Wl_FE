@@ -4,7 +4,6 @@ import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/ma
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
 
-
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
@@ -133,7 +132,9 @@ const PlanManagementPage = () => {
           variant="contained"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
-          startIcon={<FontAwesomeIcon icon={faPlus} /> /* TODO: Replace with Deotech Solutions Icon. */}
+          startIcon={
+            <FontAwesomeIcon icon={faPlus} /> /* TODO: Replace with Deotech Solutions Icon. */
+          }
         >
           Add New Plan
         </Button>

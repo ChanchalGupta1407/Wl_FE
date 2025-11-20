@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Cancel } from '@mui/icons-material';
+import Icon from '../../components/Icon/Icon';
 import { toast } from 'react-toastify';
 import {
   useCreateBookingMutation,
@@ -463,7 +463,8 @@ const BookingPopup = ({ onClose, workspace }) => {
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
           <button onClick={handleClose} className="text-emerald-600">
-            <Cancel />
+            {/*Todo: Replace with Cancel Icon*/}
+            <Icon name="Delete" className="h-6 w-6" />
           </button>
           <h1 className="text-xl font-semibold">Book Workspace</h1>
           <div className="w-6" /> {/* Spacer for balance */}

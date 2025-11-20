@@ -29,10 +29,10 @@ const SpaceTypeCard = ({
       try {
         if (icon) setDynamicIconUrl(await getIconUrl(icon));
         setUploadIconUrl(await getIconUrl('Upload'));
-        setEyeIconUrl(await getIconUrl('Edit')); // Using 'Edit' as a placeholder for 'Eye'
-        setImagesOutlineIconUrl(await getIconUrl('ImagesOutline')); // Assuming 'ImagesOutline' exists or will be added
-        setCheckIconUrl(await getIconUrl('Save')); // Using 'Save' as a placeholder for 'Check'
-        setTimesIconUrl(await getIconUrl('Delete')); // Using 'Delete' as a placeholder for 'Times'
+        setEyeIconUrl(await getIconUrl('Search')); // Using 'Search'
+        setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
+        setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
+        setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
       } catch (error) {
         console.error('Error loading icons:', error);
       } finally {

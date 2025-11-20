@@ -36,7 +36,7 @@ const Checkbox = React.forwardRef(
           ${className}
         `}
         >
-          {checked && <Check className="h-3 w-3" />}
+          {checked && <Check className="h-3 w-3" /> /* TODO: Replace with Deotech Solutions Icon. */}
         </label>
       </div>
     );

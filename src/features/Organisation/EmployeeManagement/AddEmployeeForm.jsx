@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import { FaUser } from 'react-icons/fa';
-import { CameraAltOutlined } from '@material-ui/icons';
+import Icon from '../../../components/Icon/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useAddEmployeeToOrganisationMutation } from '../../../store/services/organisationApi';
 import { useSelector, useDispatch } from 'react-redux';
@@ -153,7 +153,7 @@ const AddEmployeeForm = () => {
                   htmlFor="employee-profile-upload"
                   className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
                 >
-                  <CameraAltOutlined />
+                  <Icon name="ProfileUpload" />
                 </label>
                 <input
                   id="employee-profile-upload"

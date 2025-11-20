@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Filter, ArrowLeft, ChevronLeft } from 'lucide-react';
+import { Filter, ArrowLeft, ChevronLeft } from 'lucide-react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
@@ -29,6 +29,7 @@ import {
 import { Link } from 'react-router-dom';
 import Logo from '/public/WL.webp';
 import Footer from '../../components/Footer';
+import Icon from '../../components/Icon/Icon';
 
 const WorkspaceFilter = ({
   searchTerm,
@@ -71,12 +72,12 @@ const WorkspaceFilter = ({
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="text-lg">
             <Button className="text-[18px]" variant="teal">
-              <ChevronLeft /> Back
+              <ChevronLeft /> {/* TODO: Replace with Deotech Solutions Icon. */} Back
             </Button>
           </div>
 
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
@@ -121,7 +122,7 @@ const WorkspaceFilter = ({
                   variant="outline"
                   className="gap-2 px-6 border border-indigo-200 shadow-md hover:bg-white/80"
                 >
-                  <Filter className="w-4 h-4" />
+                  <Filter className="w-4 h-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
                   Filters
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-600 text-white ml-1">

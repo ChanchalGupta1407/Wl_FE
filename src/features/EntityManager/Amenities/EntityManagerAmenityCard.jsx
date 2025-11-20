@@ -1,6 +1,8 @@
-import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
+
+// Remove unused FontAwesome imports
+// import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+// import { fas } from '@fortawesome/free-solid-svg-icons';
 
 const EntityManagerAmenityCard = ({
   id,
@@ -25,11 +27,11 @@ const EntityManagerAmenityCard = ({
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-3 rounded-lg ${
-                  selected ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700'
+                className={`p-1 rounded-lg ${
+                  selected ? 'bg-primary border-2 border-white' : 'bg-gray-200 border-2 border-gray-400'
                 } transition-colors duration-300`}
               >
-                {icon && <FontAwesomeIcon icon={['fas', icon]} className="h-6 w-6" />}
+                <Icon name={icon} className={`h-8 w-8 ${selected ? 'text-white' : 'text-black'}`} />
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>

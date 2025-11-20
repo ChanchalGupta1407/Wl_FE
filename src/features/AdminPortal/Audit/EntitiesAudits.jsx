@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
-import { Visibility as VisibilityIcon } from '@mui/icons-material';
 import { useGetPendingAuditsQuery } from '@services/adminApi';
 import Loading from '../../../components/Loading';
 
@@ -147,7 +146,7 @@ function EntityAudits() {
 
   const actions = [
     {
-      icon: <VisibilityIcon className="text-teal-600 hover:text-teal-800" />,
+      icon: 'Edit',
       onClick: (row) => navigate(`/admin/AuditDetail/${row.entityId}/${row.auditType}/${row._id}`),
     },
   ];

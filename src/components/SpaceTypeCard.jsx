@@ -122,10 +122,10 @@ const SpaceTypeCard = ({
                   src={imageUrl}
                   className="w-full h-full object-cover"
                   alt={title}
-                  onError={(e) => {
-                    console.error('Error loading image:', imageUrl, e);
-                    e.target.src = '/placeholder-icon.png'; // Fallback to placeholder on error
-                  }}
+                  // onError={(e) => {
+                  //   console.error('Error loading image:', imageUrl, e);
+                  //   e.target.src = '/placeholder-icon.png'; // Fallback to placeholder on error
+                  // }}
                 />
               ) : (
                 <div className="w-full h-full bg-gray-200 flex items-center justify-center">
@@ -152,11 +152,11 @@ const SpaceTypeCard = ({
                   )}
                 </div>
               )}
-              <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
+              <div className="absolute top-1 left-1 p-0 rounded-lg bg-white text-white">
                 {dynamicIconUrl ? (
-                  <img src={dynamicIconUrl} alt={icon} className="h-6 w-6" />
+                  <img src={dynamicIconUrl} alt={icon} className="h-14 w-16" />
                 ) : (
-                  <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
+                  <img src="/placeholder-icon.png" className="h-14 w-16" alt="Placeholder" />
                 )}
               </div>
             </div>

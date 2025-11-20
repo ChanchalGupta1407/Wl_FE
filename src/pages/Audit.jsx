@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Icon from '../components/Icon/Icon';
 import { useSelector } from 'react-redux';
 import SectionHeader from '../components/SectionHeader';
 import AmenityCard from '../components/AmenityCard';
@@ -17,10 +18,18 @@ import {
 import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
+import { getIconUrl } from '@deotech-solutions/icon-library';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
-
 const Audit = () => {
+  const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
+
+  useEffect(() => {
+    const fetchIcons = async () => {
+      setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
+    };
+    fetchIcons();
+  }, []);
   // Collapse/Expand states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
   const [isSpaceTypeOpen, setIsSpaceTypeOpen] = useState(true);

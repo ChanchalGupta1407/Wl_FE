@@ -14,8 +14,6 @@ import {
 } from '@mui/material';
 import Icon from '../Icon/Icon';
 
-
-
 const initialData = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
   name: `Item ${i + 1}`,

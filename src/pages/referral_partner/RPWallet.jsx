@@ -351,7 +351,8 @@ const RefWallet = () => {
                           <button className="p-1 hover:bg-blue-50 rounded">
                             <Edit className="h-4 w-4 text-blue-600" />
                           </button>
-                          <ChevronDown className="h-4 w-4 text-gray-400" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                          <ChevronDown className="h-4 w-4 text-gray-400" />{' '}
+                          {/* TODO: Replace with Deotech Solutions Icon. */}
                         </div>
                       </div>
                     ))
@@ -461,7 +462,8 @@ const RefWallet = () => {
                 <div className="p-6 pb-0">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="bg-green-50 rounded-full p-1">
-                      <ArrowUpDown className="h-5 w-5 text-green-600" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                      <ArrowUpDown className="h-5 w-5 text-green-600" />{' '}
+                      {/* TODO: Replace with Deotech Solutions Icon. */}
                     </span>
                     <h2 className="lg:text-lg font-semibold">Transaction History</h2>
                   </div>

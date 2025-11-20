@@ -17,22 +17,25 @@ const EntityManagerSpaceCard = ({
   return (
     <>
       <div
-        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg border-primary ${
           selected
             ? 'border-primary shadow-lg'
             : 'hover:border-primary hover:shadow-md border-gray-200'
         }`}
         onClick={handleClickAmenityOrSpace}
       >
-        <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
+        <div className="p-6  xl:py-3 xl:px-3 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-1 rounded-lg ${
-                  selected ? 'bg-primary border-2 border-white' : 'bg-gray-200 border-2 border-gray-400'
+                className={`p-0 rounded-lg ${
+                  selected ? 'bg-white border-2 border-primary' : 'bg-white border-2 border-primary'
                 } transition-colors duration-300`}
               >
-                <Icon name={icon} className={`h-8 w-8 ${selected ? 'text-white' : 'text-black'}`} />
+                <Icon
+                  name={icon}
+                  className={`h-14 w-16 ${selected ? 'text-white' : 'text-black'}`}
+                />
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>

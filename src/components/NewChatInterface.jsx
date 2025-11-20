@@ -91,7 +91,8 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                 onClick={() => handleSelectParticipant(p)}
                 className="ml-1 text-blue-800 hover:text-blue-900"
               >
-                <FontAwesomeIcon icon={faTimes} size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                <FontAwesomeIcon icon={faTimes} size="sm" />{' '}
+                {/* TODO: Replace with Deotech Solutions Icon. */}
               </button>
             </span>
           ))}

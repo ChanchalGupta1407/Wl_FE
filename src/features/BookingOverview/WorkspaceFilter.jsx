@@ -77,7 +77,10 @@ const WorkspaceFilter = ({
           </div>
 
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
-            <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Icon
+              name="Search"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"
+            />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}

@@ -211,22 +211,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: <Icon name="ComplimentaryRefreshments" />,
+      icon: 'ComplimentaryRefreshments',
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: <Icon name="NetworkingOpportunities" />,
+      icon: 'NetworkingOpportunities',
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: <Icon name="BusinessServices" />,
+      icon: 'BusinessServices',
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: <Icon name="PrimeLocations" />,
+      icon: 'PrimeLocations',
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },

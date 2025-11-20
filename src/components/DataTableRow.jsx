@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
+import Icon from './Icon/Icon'; // Import the Icon component
 
 const DataTableRow = ({
   row,
@@ -30,6 +31,14 @@ const DataTableRow = ({
   const toggleMenu = (e) => {
     e.stopPropagation();
     setOpenRowId(openRowId === rowId ? null : rowId);
+  };
+
+  const renderIcon = (icon) => {
+    if (typeof icon === 'string') {
+      return <Icon name={icon} className="h-5 w-5" />;
+    }
+    // If it's not a string, it might be a pre-rendered component (legacy support)
+    return icon;
   };
 
   return (
@@ -79,7 +88,7 @@ const DataTableRow = ({
                       }}
                       className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
-                      <span className="text-lg">{action.icon}</span>
+                      <span className="text-lg">{renderIcon(action.icon)}</span>
                       <span>{action.tooltip || 'Action'}</span>
                     </button>
                   ))}
@@ -99,7 +108,7 @@ const DataTableRow = ({
                     action.onClick?.(row, e);
                   }}
                 >
-                  {action.icon}
+                  {renderIcon(action.icon)}
                 </button>
               ))}
             </div>

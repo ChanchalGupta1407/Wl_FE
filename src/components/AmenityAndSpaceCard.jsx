@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import Switch from './Switch';
 import ConfirmModal from './ConfirmModal';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEdit, faTrash } from '@fortawesome/free-solid-svg-icons'; // Import faEdit and faTrash icons
-import { getFontAwesomeIcon } from '../utils/icons';
+import Icon from './Icon/Icon';
 
 const AmenityAndSpaceCard = ({
   id,
@@ -49,15 +47,16 @@ const AmenityAndSpaceCard = ({
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-3 rounded-lg ${
-                  isActive ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
+                className={`p-1 rounded-lg ${
+                  isActive
+                    ? 'bg-primary border-2 border-white'
+                    : 'bg-primary/10 border-2 border-gray-400'
                 } transition-colors duration-300`}
               >
-                {getFontAwesomeIcon(icon) ? (
-                  <FontAwesomeIcon icon={getFontAwesomeIcon(icon)} className="h-6 w-6" />
-                ) : (
-                  <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
-                )}
+                <Icon
+                  name={icon}
+                  className={`h-12 w-12 ${isActive ? 'text-white' : 'text-black'}`}
+                />
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
@@ -83,7 +82,7 @@ const AmenityAndSpaceCard = ({
                   className="text-primary hover:text-blue-700 focus:outline-none"
                   aria-label="Edit"
                 >
-                  <FontAwesomeIcon icon={faEdit} className="h-5 w-5" />
+                  <Icon name="Edit" className="h-8 w-8" />
                 </button>
               )}
               {onDelete && (
@@ -92,7 +91,7 @@ const AmenityAndSpaceCard = ({
                   className="text-red-500 hover:text-red-700 focus:outline-none"
                   aria-label="Delete"
                 >
-                  <FontAwesomeIcon icon={faTrash} className="h-5 w-5" />
+                  <Icon name="Delete" className="h-8 w-8" />
                 </button>
               )}
             </div>

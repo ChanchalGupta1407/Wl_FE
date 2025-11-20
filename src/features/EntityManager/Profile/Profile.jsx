@@ -535,7 +535,7 @@ const Profile = () => {
                       onClick={handleGenerateQrCode}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <FontAwesomeIcon icon={faQrcode} className="mr-2" /> Generate QR Code
+                      <FontAwesomeIcon icon={faQrcode} className="mr-2" /> {/* TODO: Replace with Deotech Solutions Icon. */} Generate QR Code
                     </button>
                   </div>
                 </div>

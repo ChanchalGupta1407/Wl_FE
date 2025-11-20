@@ -61,7 +61,7 @@ const Home = () => {
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <Icon name="Wheelchair" alt="Accessibility" className="h-16 w-16" />,
+      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16" />,
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },

@@ -11,7 +11,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@deotech-solutions/icon-library": "^0.1.7",
+    "@deotech-solutions/icon-library": "^0.1.11",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@fortawesome/fontawesome-svg-core": "^7.0.1",

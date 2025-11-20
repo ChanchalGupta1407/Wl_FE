@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -10,6 +11,20 @@ import SEO from './SEO';
 
 const WPHome = () => {
   const dispatch = useDispatch();
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
+
+  useEffect(() => {
+    const fetchImage = async () => {
+      try {
+        const url = await getIconUrl('WorkingProfessional');
+        setBackgroundImageUrl(url);
+      } catch (error) {
+        console.error('Failed to load background image', error);
+      }
+    };
+
+    fetchImage();
+  }, []);
 
   return (
     <div className="bg-white">
@@ -48,7 +63,7 @@ work leisure venues"
           bg-center 
         `}
         style={{
-          backgroundImage: `url(${getIconUrl('IconWorkingProfessional')})`,
+          backgroundImage: `url(${backgroundImageUrl})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

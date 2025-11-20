@@ -43,15 +43,15 @@ const BookingCard = React.memo(
 
           <h3 className="font-bold text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faMapPin} size="sm" />{' '}
+            <FontAwesomeIcon icon={faMapPin} size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.entity_id?.address?.formattedAddress || 'No address available'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faCalendar} size="sm" />{' '}
+            <FontAwesomeIcon icon={faCalendar} size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faClock} size="sm" />{' '}
+            <FontAwesomeIcon icon={faClock} size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'} -{' '}
             {b.booking_end_time}
           </div>

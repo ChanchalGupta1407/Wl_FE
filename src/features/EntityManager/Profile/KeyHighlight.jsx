@@ -156,7 +156,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                   onClick={() => handleRemoveHighlight(highlight)}
                   className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
                 >
-                  <X size={14} />
+                  <X size={14} /> {/* TODO: Replace with Deotech Solutions Icon. */}
                 </button>
               </div>
             );

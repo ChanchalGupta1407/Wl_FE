@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
 import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
 import DataTable from '../../../components/DataTable';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '../../../utils/icons';
-import { faPencilAlt, faPlus } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../../../components/Icon/Icon';
+
+
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -111,7 +112,7 @@ const PlanManagementPage = () => {
 
   const actions = [
     {
-      icon: <FontAwesomeIcon icon={faPencilAlt} />,
+      icon: <Icon name="Edit" />,
       onClick: (row) => handleOpenModal(row),
     },
     {
@@ -132,7 +133,7 @@ const PlanManagementPage = () => {
           variant="contained"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
-          startIcon={<FontAwesomeIcon icon={faPlus} />}
+          startIcon={<FontAwesomeIcon icon={faPlus} /> /* TODO: Replace with Deotech Solutions Icon. */}
         >
           Add New Plan
         </Button>

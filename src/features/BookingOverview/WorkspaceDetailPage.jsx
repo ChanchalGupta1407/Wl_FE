@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { MapPin, Clock, Phone, Mail, Star, ChevronLeft } from 'lucide-react';
+import { MapPin, Clock, Star, ChevronLeft } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -12,6 +12,7 @@ import { toast } from 'react-toastify';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
 import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
+import Icon from '../../components/Icon/Icon';
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
@@ -152,7 +153,7 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div>
             <Button onClick={() => navigate(-1)} className="text-[18px]" variant="teal">
-              <ChevronLeft /> Back
+              <ChevronLeft /> {/* TODO: Replace with Deotech Solutions Icon. */} Back
             </Button>
           </div>
         </div>
@@ -399,20 +400,20 @@ const WorkspaceDetailPage = () => {
               <CardHeader>
                 <CardTitle>Contact Host</CardTitle>
               </CardHeader>
-              <div className="flex items-center gap-1 text-gray-600 mx-6 mb-4">
-                <MapPin className="w-4 h-4" />
+              <div className="flex items-center gap-1 text-gray-600">
+                <MapPin className="w-4 h-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
                 <span>{workspaceAddress}</span>
               </div>
               <CardContent className="flex mx-6 gap-4 mb-4">
                 <Button variant="outline" className="w-full bg-[#20B08E] text-white rounded-[30px]">
-                  <Phone className="w-4 h-4 mr-2" />
+                  <Icon name="PhoneNumber" className="w-4 h-4 mr-2" />
                   Call Host
                 </Button>
                 <Button
                   variant="outline"
                   className="w-full bg-[#20B08E] text-white rounded-[30px] "
                 >
-                  <Mail className="w-4 h-4 mr-2" />
+                  <Icon name="Email" className="w-4 h-4 mr-2" />
                   Send Message
                 </Button>
               </CardContent>

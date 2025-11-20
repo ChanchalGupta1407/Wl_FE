@@ -62,7 +62,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
   return (
     <>
       <IconButton aria-label="more actions" onClick={handleOpen}>
-        <MoreVertIcon />
+        <MoreVertIcon /> {/* TODO: Replace with Deotech Solutions Icon. */}
       </IconButton>
       <Menu
         anchorEl={anchorEl}

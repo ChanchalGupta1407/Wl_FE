@@ -12,8 +12,9 @@ import {
   IconButton,
   Button,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
+import Icon from '../Icon/Icon';
+
+
 
 const initialData = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
@@ -77,10 +78,10 @@ const ReferralTable = () => {
                 <TableCell>{row.price}</TableCell>
                 <TableCell>
                   <IconButton color="primary" aria-label="edit">
-                    <EditIcon />
+                    <Icon name="Edit" />
                   </IconButton>
                   <IconButton color="secondary" aria-label="delete">
-                    <DeleteIcon />
+                    <Icon name="Delete" />
                   </IconButton>
                 </TableCell>
               </TableRow>

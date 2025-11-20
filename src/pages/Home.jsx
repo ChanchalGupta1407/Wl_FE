@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Icon from '../components/Icon/Icon';
-import { getIconUrl } from '@deotech-solutions/icon-library';
 import './Home.css';
 import Process from '../components/Process';
 import { Link } from 'react-router-dom';
@@ -169,32 +168,32 @@ const Home = () => {
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: getIconUrl('Dashboard'),
+      image: <Icon name="Dashboard" />,
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image: getIconUrl('Bar'),
+      image: <Icon name="Bar" />,
       title: 'Bar Workspace',
       description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image: getIconUrl('LiveMusic'),
+      image: <Icon name="LiveMusic" />,
       title: 'Live Music Workspace',
       description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image: getIconUrl('Sports'),
+      image: <Icon name="Sports" />,
       title: 'Live Sports Workspace',
       description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image: getIconUrl('Dashboard'),
+      image: <Icon name="Dashboard" />,
       title: 'Nature Friendly Workspace',
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
     {
-      image: getIconUrl('PetFriendly'),
+      image: <Icon name="PetFriendly" />,
       title: 'Pet Friendly Workspace',
       description: 'No need to leave your buddy behind—work together, stay together',
     },
@@ -204,7 +203,7 @@ const Home = () => {
       description: 'A private, focused space designed for deep work and comfort',
     },
     {
-      image: getIconUrl('GameZone'),
+      image: <Icon name="GameZone" />,
       title: 'Game Zone Workspace',
       description: 'Balance productivity and play in one vibrant space.',
     },
@@ -212,22 +211,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: getIconUrl('ComplimentaryRefreshments'),
+      icon: <Icon name="ComplimentaryRefreshments" />,
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: getIconUrl('NetworkingOpportunities'),
+      icon: <Icon name="NetworkingOpportunities" />,
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: getIconUrl('BusinessServices'),
+      icon: <Icon name="BusinessServices" />,
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: getIconUrl('PrimeLocations'),
+      icon: <Icon name="PrimeLocations" />,
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
@@ -399,11 +398,19 @@ premium hospitality space for work India,"
                   <div className="p-2">
                     <div className="overflow-hidden border-none rounded-lg border bg-card text-card-foreground shadow-sm">
                       <div className="p-0 relative group">
-                        <img
-                          src={workspace.image}
-                          alt={workspace.title}
-                          className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
+                        {typeof workspace.image === 'string' ? (
+                          <img
+                            src={workspace.image}
+                            alt={workspace.title}
+                            className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                        ) : (
+                          React.cloneElement(workspace.image, {
+                            alt: workspace.title,
+                            className:
+                              'w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110',
+                          })
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-teal-900/80 to-transparent flex flex-col justify-end p-6 text-white">
                           <h3 className="text-lg xl:text-2xl font-bold mb-2">{workspace.title}</h3>
                           <p className="text-white/90 text-sm lg:text-base">

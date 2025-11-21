@@ -7,7 +7,6 @@ import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 
-
 import { useSelector } from 'react-redux'; // Import useSelector
 
 const EntityRegistration = () => {
@@ -259,8 +258,6 @@ const EntityRegistration = () => {
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page
   };
-
-
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -556,7 +553,11 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      <Icon name={amenity.icon || "QuestionMark"} className={`mr-3 w-12 h-12 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`} />
+                      <Icon
+                        name={amenity.icon || 'QuestionMark'}
+                        className={`mr-3 w-12 h-12 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
+                      />
+                      <span
                         className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
                       >
                         {amenity.value}
@@ -588,11 +589,7 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      <Icon name={amenity.icon || "QuestionMark"} className={`mr-3 w-12 h-12 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`} />
-                        className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
-                      >
-                        {spacetype.value}
-                      </span>
+                      <Icon name={spacetype.icon || 'QuestionMark'} />
                     </div>
                   );
                 })}

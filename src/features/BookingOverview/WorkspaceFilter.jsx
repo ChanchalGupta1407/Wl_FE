@@ -72,7 +72,7 @@ const WorkspaceFilter = ({
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="text-lg">
             <Button className="text-[18px]" variant="teal">
-              <Icon name="LeftArrow" /> Back
+              <Icon name="LeftArrow" className="w-5 h-5" /> Back
             </Button>
           </div>
 

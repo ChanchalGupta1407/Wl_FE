@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-
+import Icon from '../../components/Icon/Icon';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Card } from '../../features/BookingOverview/ui/card';
 

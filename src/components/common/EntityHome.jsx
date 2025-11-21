@@ -5,9 +5,9 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import { getIconUrl } from '@deotech-solutions/icon-library';
-
 import { entityCards } from '../../../public/content';
 import SEO from './SEO';
+import EO from '/public/EO.webp';
 
 const EntityHome = () => {
   const dispatch = useDispatch();
@@ -68,7 +68,7 @@ venue booking India"
           bg-center
         `}
         style={{
-          backgroundImage: `url(${backgroundImageUrl})`,
+          backgroundImage: `url(${EO})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

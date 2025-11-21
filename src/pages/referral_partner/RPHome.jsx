@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import RP from '/public/Refer-and-Earn-image.png';
+import RP from '/public/Refer-and-Earn-image.webp';
 import { referralCards } from '../../../public/content';
 import SEO from '../../components/common/SEO';
 

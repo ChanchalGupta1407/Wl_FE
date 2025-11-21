@@ -163,7 +163,7 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: '/Coworkingspace.png',
+      image: '/Coworkingspace.webp',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },

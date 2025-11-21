@@ -14,6 +14,7 @@ import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 
+
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -38,14 +39,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-        workspace.address.street,
-        workspace.address.city,
-        workspace.address.state,
-        workspace.address.pincode,
-        workspace.address.country,
-      ]
-        .filter(Boolean)
-        .join(', ')
+      workspace.address.street,
+      workspace.address.city,
+      workspace.address.state,
+      workspace.address.pincode,
+      workspace.address.country,
+    ]
+      .filter(Boolean)
+      .join(', ')
     : 'Address not available';
 
   useEffect(() => {
@@ -107,9 +108,8 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-4 h-4 ${
-              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
-            }`}
+            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+              }`}
           />
         ))}
       </div>
@@ -154,7 +154,7 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div>
             <Button onClick={() => navigate(-1)} className="text-[18px]" variant="teal">
-              <Icon name="LeftArrow" /> Back
+              <Icon name="LeftArrow" className="w-10 h-10" /> Back
             </Button>
           </div>
         </div>
@@ -163,25 +163,24 @@ const WorkspaceDetailPage = () => {
       <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
         <Card>
           <CardContent className="p-0">
-            <div className="relative ">
-              {/* <img
-                src={workspaceImages[selectedImageIndex]}
-                alt={workspace.name}
-                className="w-full h-52 object-cover rounded-t-lg"
-              /> */}
-              <img
-                // src="https://res.cloudinary.com/myhq/image/upload/f_auto,q_auto/w_1280/web/ssr/pages/home/hero/home-hero.jpg"
-                src={
-                  workspaceImages[selectedImageIndex] ||
-                  'https://www.districtwon.com/wp-content/uploads/sites/12/2024/03/image-placeholder-500x500-1.jpg'
-                }
-                alt={workspace.name}
-                className="w-full h-96 rounded-r-[20px] rounded-l-[20px]"
-              />
+            <div className="w-full h-96 rounded-[20px] flex items-center justify-center bg-gray-100 overflow-hidden">
+              {workspaceImages[selectedImageIndex] ? (
+                <img
+                  src={workspaceImages[selectedImageIndex]}
+                  alt={workspace.name}
+                  className="w-full h-96 object-cover rounded-[20px]"
+                />
+              ) : (
+                <Icon
+                  name="ImageGallery"
+                  className="w-40 h-40 opacity-40"
+                />
+              )}
             </div>
 
+
             <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl  -bottom-[27px]  bg-[#00000080]">
+              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl  -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
                 <h1 className="text-3xl font-bold text-white mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   {renderStars(averageRating)}
@@ -263,8 +262,8 @@ const WorkspaceDetailPage = () => {
                                   alt={amenity?.name || 'Amenity'}
                                   className="w-6 h-6 object-contain filter brightness-0 invert"
                                   onError={(e) =>
-                                    (e.currentTarget.src =
-                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                  (e.currentTarget.src =
+                                    'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                   }
                                 />
                               </div>
@@ -397,24 +396,24 @@ const WorkspaceDetailPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="py-2 mt-16">
+            <Card className=" mt-16">
               <CardHeader>
                 <CardTitle>Contact Host</CardTitle>
               </CardHeader>
-              <div className="flex items-center gap-1 text-gray-600">
-                <Icon name="MapPin" className="w-4 h-4" />
+              <div className="flex items-center text-gray-600">
+                <Icon name="MapPin" className="w-10 h-10" />
                 <span>{workspaceAddress}</span>
               </div>
               <CardContent className="flex mx-6 gap-4 mb-4">
                 <Button variant="outline" className="w-full bg-[#20B08E] text-white rounded-[30px]">
-                  <Icon name="PhoneNumber" className="w-4 h-4 mr-2" />
+                  <Icon name="PhoneNumber1" className="w-5 h-5 mr-2" />
                   Call Host
                 </Button>
                 <Button
                   variant="outline"
                   className="w-full bg-[#20B08E] text-white rounded-[30px] "
                 >
-                  <Icon name="Email" className="w-4 h-4 mr-2" />
+                  <Icon name="Email1" className="w-5 h-5 mr-2 text-white" />
                   Send Message
                 </Button>
               </CardContent>

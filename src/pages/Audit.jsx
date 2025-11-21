@@ -20,7 +20,6 @@ import { processEntityData } from '../utils/auditHelpers';
 import toastService from '../utils/toastService';
 import { getIconUrl } from '@deotech-solutions/icon-library';
 
-
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
 

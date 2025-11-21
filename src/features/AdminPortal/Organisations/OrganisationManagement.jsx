@@ -10,7 +10,6 @@ import {
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 
-
 const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');

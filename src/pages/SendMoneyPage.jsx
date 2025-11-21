@@ -5,7 +5,6 @@ import toastService from '../utils/toastService';
 import Icon from '../components/Icon/Icon';
 import Loading from '../components/Loading';
 
-
 import { useGetEntityDetailsQuery } from '../store/services/entityManagerApi'; // Corrected path
 import {
   useGetWalletBalanceQuery,

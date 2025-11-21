@@ -10,7 +10,6 @@ import {
 import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice'; // Import chat actions
 import { useGetUserNotificationsQuery } from '../../store/services/api'; // Import the new hook
 
-
 import { IoMdNotifications } from 'react-icons/io';
 import Icon from '../Icon/Icon';
 

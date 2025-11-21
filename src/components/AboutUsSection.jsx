@@ -33,8 +33,11 @@ const AboutUsSection = () => {
             <div className="bg-white shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
-                <Icon name="OurStory" alt="Globe" className="h-16 w-16 lg:h-20 lg:w-20 object-contain" />
-
+                <Icon
+                  name="OurStory"
+                  alt="Globe"
+                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain"
+                />
               </div>
               <p className="text-gray-700 mb-4">
                 WorkLeisure began when our founder noticed a gap in the market: professionals needed
@@ -59,8 +62,11 @@ const AboutUsSection = () => {
             <div className="bg-teal-700 shadow-xl rounded-xl p-8 text-white h-full">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
-                <Icon name="GrowthJourney" alt="Growth" className="h-16 w-16 lg:h-20 lg:w-20 object-contain text-white" />
-
+                <Icon
+                  name="GrowthJourney"
+                  alt="Growth"
+                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain text-white"
+                />
               </div>
               <div className="space-y-6">
                 {milestones.map((milestone, index) => (

@@ -10,7 +10,6 @@ import {
   setWidgetOpen,
 } from '../store/slices/chatSlice';
 
-
 import './ChatWidget.scss'; // Assuming a SCSS file for styling
 import NewChatInterface from './NewChatInterface'; // Import NewChatInterface
 import ParticipantManagement from './ParticipantManagement'; // Import ParticipantManagement

@@ -5,6 +5,7 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import { getIconUrl } from '@deotech-solutions/icon-library';
+import WP from '/public/WorkingProfessional.webp';
 
 import { workingCards } from '../../../public/content';
 import SEO from './SEO';
@@ -63,7 +64,7 @@ work leisure venues"
           bg-center 
         `}
         style={{
-          backgroundImage: `url(${backgroundImageUrl})`,
+          backgroundImage: `url(${WP})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

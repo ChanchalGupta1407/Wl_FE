@@ -17,8 +17,6 @@ import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 
-
-
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
   Monday: { open: '09:00', close: '18:00', status: 'Open' },

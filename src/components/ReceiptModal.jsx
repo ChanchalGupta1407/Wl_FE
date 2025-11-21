@@ -2,14 +2,11 @@ import React from 'react';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
 
-
-
 const ReceiptModal = ({ booking, onClose, onDownload }) => (
   <div className="fixed inset-0 bg-black/50 flex justify-end z-50">
     <div className="bg-white w-full md:w-[420px] max-w-lg h-full shadow-xl overflow-y-auto p-6 relative mx-auto">
       <button className="absolute top-4 right-4 text-gray-500 hover:text-black" onClick={onClose}>
-        <Icon name="Close" size="xl" />{' '}
-        {/* TODO: Replace with Deotech Solutions Icon. */}
+        <Icon name="Close" size="xl" /> {/* TODO: Replace with Deotech Solutions Icon. */}
       </button>
       <div className="flex justify-start gap-8 items-center border-b border-gray-200 pb-3 mb-4">
         <h2 className="text-xl font-bold">Booking Receipt</h2>
@@ -18,8 +15,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
           size="sm"
           onClick={() => onDownload(booking)}
         >
-          Download <Icon name="Download" />{' '}
-          {/* TODO: Replace with Deotech Solutions Icon. */}
+          Download <Icon name="Download" /> {/* TODO: Replace with Deotech Solutions Icon. */}
         </Button>
       </div>
 

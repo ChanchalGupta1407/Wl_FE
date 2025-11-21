@@ -452,7 +452,11 @@ export function TableDemo() {
                                   title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
                                   arrow
                                 >
-                                  <Icon name="Information" className="w-12 h-12" style={{ color: '#757575' }} />
+                                  <Icon
+                                    name="Information"
+                                    className="w-12 h-12"
+                                    style={{ color: '#757575' }}
+                                  />
                                 </Tooltip>
                               </div>
                             ) : (
@@ -474,7 +478,10 @@ export function TableDemo() {
                                     onClick={() => handleSaveRow(index)}
                                     className="h-8 w-8  hover:bg-green-50"
                                   >
-                                    <Icon name="Checkmark" className="w-12 h-12 text-green-500 hover:text-green-600" />
+                                    <Icon
+                                      name="Checkmark"
+                                      className="w-12 h-12 text-green-500 hover:text-green-600"
+                                    />
                                   </Button>
                                 ) : (
                                   <Button
@@ -527,8 +534,7 @@ export function TableDemo() {
               </DialogContent>
               <DialogActions>
                 <Button onClick={handleNo} style={{ color: '#757575' }}>
-                  <Icon name="Close" className="w-12 h-12" style={{ marginRight: '4px' }} />{' '}
-                  No
+                  <Icon name="Close" className="w-12 h-12" style={{ marginRight: '4px' }} /> No
                 </Button>
                 <Button
                   onClick={handleRemoveClick}

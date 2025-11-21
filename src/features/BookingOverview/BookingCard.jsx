@@ -1,9 +1,7 @@
 import React from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
-import Icon from "../../components/Icon/Icon";
-
-
+import Icon from '../../components/Icon/Icon';
 
 const BookingCard = React.memo(
   ({
@@ -44,8 +42,7 @@ const BookingCard = React.memo(
 
           <h3 className="font-bold text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
           <div className="flex items-center gap-2 text-sm">
-            <Icon name="MapPin" size="sm" />{' '}
-            {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
+            <Icon name="MapPin" size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.entity_id?.address?.formattedAddress || 'No address available'}
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -54,8 +51,7 @@ const BookingCard = React.memo(
             {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Icon name="Clock" size="sm" />{' '}
-            {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
+            <Icon name="Clock" size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'} -{' '}
             {b.booking_end_time}
           </div>

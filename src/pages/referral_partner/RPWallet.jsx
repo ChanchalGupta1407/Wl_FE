@@ -462,7 +462,8 @@ const RefWallet = () => {
                 <div className="p-6 pb-0">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="bg-green-50 rounded-full p-1">
-                      <Icon name="DoubleDownArrow" className="h-5 w-5 text-green-600" />                      {/* TODO: Replace with Deotech Solutions Icon. */}
+                      <Icon name="DoubleDownArrow" className="h-5 w-5 text-green-600" />{' '}
+                      {/* TODO: Replace with Deotech Solutions Icon. */}
                     </span>
                     <h2 className="lg:text-lg font-semibold">Transaction History</h2>
                   </div>

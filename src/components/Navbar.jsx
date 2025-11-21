@@ -128,7 +128,7 @@ export default function Navbar() {
                     className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     Refer & Earn
-                    <Icon name="MousePointer" className="w-8 h-8" fill-white/>
+                    <Icon name="MousePointer" className="w-8 h-8" fill-white />
                   </Button>
                 </Link>
               </>

@@ -6,8 +6,6 @@ import { GiCancel } from 'react-icons/gi';
 import Icon from './Icon/Icon';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
 
-
-
 const statusOptions = ['Closed', 'Open'];
 
 const ReferralDetails = ({ entity, onClose, onEdit }) => {
@@ -101,8 +99,6 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   const handleEditClick = () => {
     seteditDisable((prev) => !prev);
   };
-
-
 
   return (
     <div className="fixed inset-0 z-50 flex  items-center justify-end">
@@ -270,9 +266,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('amenities', amenity._id)}
                           className="mr-2 accent-teal-600 "
                         />
-                        {amenity.icon && (
-                          <Icon name={amenity.icon} size="lg" className="mr-1" />
-                        )}
+                        {amenity.icon && <Icon name={amenity.icon} size="lg" className="mr-1" />}
                         <span className="text-sm lg:text-base">{amenity.title}</span>
                       </div>
                     );

@@ -106,7 +106,9 @@ const BookingCredits = () => {
           <section className="bg-white rounded-xl shadow p-6 sm:col-span-8 max-sm:p-4">
             <div className="flex justify-between items-center mb-4 max-sm:flex-col max-sm:items-center max-sm:text-center max-sm:gap-2">
               <h2 className="font-semibold text-xl flex items-center gap-4 max-sm:text-lg max-sm:justify-center">
-                              Credit History <Icon name="DoubleDownArrow" className="w-6 h-6 text-emerald-600" />              </h2>
+                Credit History{' '}
+                <Icon name="DoubleDownArrow" className="w-6 h-6 text-emerald-600" />{' '}
+              </h2>
               <button
                 onClick={() => setShowAll(!showAll)}
                 className="text-white text-sm font-medium hover:underline bg-emerald-600 rounded-md 
@@ -209,7 +211,10 @@ const BookingCredits = () => {
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points
-                    <Icon name="RightArrow" className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <Icon
+                      name="RightArrow"
+                      className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform"
+                    />
                   </button>
                 </div>
               )}

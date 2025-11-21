@@ -187,7 +187,6 @@ export function AuditDetail() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterAmenities.map((amenity) => {
-
                 const isSelected = amenities.some((a) => a.value === amenity.value);
 
                 return (
@@ -252,7 +251,6 @@ export function AuditDetail() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterSpaceTypes.map((space) => {
-
                 const isSelected = spaceTypes.some((s) => s.value === space.value);
                 return (
                   <div

@@ -399,7 +399,6 @@ const OrganisationEmployee = () => {
 
                           {/* Chat */}
 
-
                           {/* Resend Verification */}
                           <button
                             onClick={() => {

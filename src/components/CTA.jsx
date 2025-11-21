@@ -3,7 +3,6 @@ import { LuArrowRight, LuCheck } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 // import { Button } from "@/components/ui/button";
 
-
 const CTA = () => {
   useEffect(() => {
     const observer = new IntersectionObserver(

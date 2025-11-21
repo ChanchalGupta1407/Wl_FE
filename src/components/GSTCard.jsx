@@ -3,8 +3,6 @@ import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { Button } from '@mui/material';
 import Icon from './Icon/Icon';
 
-
-
 const GSTCard = ({
   setGstNumber = () => {},
   handleGstUpload = () => {},

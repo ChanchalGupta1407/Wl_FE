@@ -208,7 +208,11 @@ const SignIn = () => {
               role="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <Icon name="EyeHidden" className="w-12 h-12" /> : <Icon name="EyeVisible" className="w-12 h-12" />}
+              {showPassword ? (
+                <Icon name="EyeHidden" className="w-12 h-12" />
+              ) : (
+                <Icon name="EyeVisible" className="w-12 h-12" />
+              )}
             </span>
           </div>
         </motion.div>

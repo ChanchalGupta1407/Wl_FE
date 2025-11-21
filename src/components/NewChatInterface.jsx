@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 // import { useDispatch, useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 
-
 import { useCreateConversationMutation } from '../store/services/api';
 import { useSearchUsersQuery } from '../store/services/userApi'; // Assuming a user search API
 import toastService from '../utils/toastService';
@@ -91,8 +90,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                 onClick={() => handleSelectParticipant(p)}
                 className="ml-1 text-blue-800 hover:text-blue-900"
               >
-                <Icon name="Close" size="sm" />{' '}
-                {/* TODO: Replace with Deotech Solutions Icon. */}
+                <Icon name="Close" size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}
               </button>
             </span>
           ))}

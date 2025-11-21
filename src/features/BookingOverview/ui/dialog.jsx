@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import Icon from '../../../../components/Icon/Icon';
 
-
 const DialogContext = React.createContext();
 
 const Dialog = ({ children, open, onOpenChange }) => {

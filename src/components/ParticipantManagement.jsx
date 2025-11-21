@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 
-
 import {
   useAddParticipantsMutation,
   useRemoveParticipantMutation,
@@ -176,7 +175,8 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <Icon name="Search"
+          <Icon
+            name="Search"
             className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400"
           />
         </div>
@@ -221,9 +221,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                   <span>
                     {foundUser.name} ({foundUser.email})
                   </span>
-                  {isSelectedForAdding && (
-                    <Icon name="Plus" className="ml-auto text-green-500" />
-                  )}
+                  {isSelectedForAdding && <Icon name="Plus" className="ml-auto text-green-500" />}
                 </li>
               );
             })}

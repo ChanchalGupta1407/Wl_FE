@@ -1,7 +1,6 @@
 import React from 'react';
 import Icon from '../../../../components/Icon/Icon';
 
-
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '', ...props }) => {
   const today = new Date();

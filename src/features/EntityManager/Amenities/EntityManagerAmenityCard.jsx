@@ -1,7 +1,5 @@
 import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
 
-
-
 const EntityManagerAmenityCard = ({
   id,
   icon,

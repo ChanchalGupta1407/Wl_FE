@@ -1,6 +1,5 @@
 import React from 'react';
-import Icon from "../../../components/Icon/Icon";
-
+import Icon from '../../../components/Icon/Icon';
 
 const Checkbox = React.forwardRef(
   ({ className = '', checked = false, onCheckedChange, disabled = false, id, ...props }, ref) => {
@@ -37,11 +36,7 @@ const Checkbox = React.forwardRef(
           ${className}
         `}
         >
-          {
-            checked && (
-              <Icon name="Checkmark" className="h-3 w-3" />
-            )
-          }
+          {checked && <Icon name="Checkmark" className="h-3 w-3" />}
         </label>
       </div>
     );

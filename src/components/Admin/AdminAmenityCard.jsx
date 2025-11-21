@@ -1,7 +1,6 @@
 import React from 'react';
 import Icon from '../Icon/Icon';
 
-
 import { Button } from '@mui/material';
 
 const AdminAmenityCard = ({

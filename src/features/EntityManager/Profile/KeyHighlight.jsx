@@ -29,7 +29,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
     }
   }, [keyHighlights]);
 
-  const getIconComponent = (iconName) => iconName || "StarFilled";
+  const getIconComponent = (iconName) => iconName || 'StarFilled';
 
   const isSelected = (highlight) => {
     return highlights.some(

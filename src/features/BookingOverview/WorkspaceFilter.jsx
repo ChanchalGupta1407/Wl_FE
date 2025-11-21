@@ -26,7 +26,7 @@ import {
   removeAmenity,
   setPriceRange,
 } from '../../store/slices/workspaceFilterSlice';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from '/public/WL.webp';
 import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
@@ -40,6 +40,7 @@ const WorkspaceFilter = ({
   handleBack,
 }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleAmenityFilter = (amenity, checked) => {
     if (checked) dispatch(addAmenity(amenity));
@@ -48,22 +49,8 @@ const WorkspaceFilter = ({
 
   return (
     <div className="shadow-sm border-b w-full">
-      <div className="max-w-7xl py-6">
+      <div className="py-6">
         <div className="flex items-center justify-between mb-4 relative">
-          {handleBack && (
-            <Link
-              to="/"
-              className="absolute left-0 flex items-center gap-2 "
-              aria-label="WorkLeisure Home"
-            >
-              <img
-                src={Logo}
-                alt="WorkLeisure"
-                className="h-12 w-12 md:h-14 md:w-14 lg:h-72 lg:w-72 object-contain"
-              />
-            </Link>
-          )}
-
           <h1 className="text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-600 flex-grow">
             Find Your Perfect Workspace
           </h1>
@@ -71,7 +58,11 @@ const WorkspaceFilter = ({
 
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="text-lg">
-            <Button className="text-[18px]" variant="teal">
+            <Button
+              className="text-[18px]"
+              variant="teal"
+              onClick={() => navigate('/')}
+            >
               <Icon name="LeftArrow" className="w-5 h-5" /> Back
             </Button>
           </div>

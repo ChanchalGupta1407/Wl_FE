@@ -10,16 +10,7 @@ import {
   resetState as authResetState,
 } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
-import {
-  PiAddressBook,
-  RiLockPasswordLine,
-  HiOutlineMail,
-  LuContact,
-  FiUser,
-  MdOutlinePermIdentity,
-  FaEye,
-  FaEyeSlash,
-} from '../utils/icons';
+import Icon from '../components/Icon/Icon';
 
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
@@ -567,7 +558,7 @@ const Register = () => {
           {/* always show Name (backend expects a name) */}
           <div>
             <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
-              <FiUser /> User Name
+              <Icon name="User" className="h-12 w-12" /> User Name
             </label>
             <input
               type="text"
@@ -584,9 +575,7 @@ const Register = () => {
           {/* Entity Name field for entity_manager role */}
           {formData.role === 'entity_manager' && (
             <div>
-              <label htmlFor="entity_name" className="flex items-center gap-1 text-m font-bold">
-                <MdOutlinePermIdentity /> Entity Name
-              </label>
+              <Icon name="EntityOwners" className="h-12 w-12" /> Entity Name
               <input
                 type="text"
                 placeholder="Entity Name"
@@ -604,7 +593,7 @@ const Register = () => {
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
               <label htmlFor="companyName" className="flex items-center gap-1 text-m font-bold">
-                <MdOutlinePermIdentity /> Company / Organization Name
+                <Icon name="EntityOwner" className="h-12 w-12" /> Company / Organization Name
               </label>
               <input
                 type="text"
@@ -625,7 +614,7 @@ const Register = () => {
               className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
             >
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <HiOutlineMail /> Email
+                <Icon name="Email" className="h-12 w-12" /> Email
               </label>
               <input
                 type="email"
@@ -645,7 +634,7 @@ const Register = () => {
             </div>
             <div className="w-full">
               <label htmlFor="contactNo" className="flex items-center gap-1 text-m font-bold">
-                <LuContact /> Contact No.
+                <Icon name="Contact" className="h-12 w-12" /> Contact No.
               </label>
               <input
                 type="number"
@@ -666,7 +655,7 @@ const Register = () => {
 
           <div>
             <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-              <RiLockPasswordLine /> Password
+              <Icon name="Lock" className="h-12 w-12" /> Password
             </label>
             <div className="relative">
               <input
@@ -690,7 +679,11 @@ const Register = () => {
                 role="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                {showPassword ? (
+                  <Icon name="EyeHidden" className="h-12 w-12" />
+                ) : (
+                  <Icon name="EyeVisible" className="h-12 w-12" />
+                )}
               </span>
             </div>
             {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
@@ -725,7 +718,7 @@ const Register = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="street" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> Street
+                  <Icon name="AddressBook" className="h-12 w-12" /> Street
                 </label>
                 <input
                   type="text"
@@ -740,7 +733,7 @@ const Register = () => {
               </div>
               <div>
                 <label htmlFor="city" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> City
+                  <Icon name="AddressBook" className="h-12 w-12" /> City
                 </label>
                 <input
                   type="text"
@@ -755,7 +748,7 @@ const Register = () => {
               </div>
               <div>
                 <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> State
+                  <Icon name="AddressBook" className="h-12 w-12" /> State
                 </label>
                 <input
                   type="text"
@@ -770,7 +763,7 @@ const Register = () => {
               </div>
               <div>
                 <label htmlFor="pincode" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> Pincode
+                  <Icon name="AddressBook" className="h-12 w-12" /> Pincode
                 </label>
                 <input
                   type="text"
@@ -785,7 +778,7 @@ const Register = () => {
               </div>
               <div>
                 <label htmlFor="country" className="flex items-center gap-1 text-m font-bold">
-                  <PiAddressBook /> Country
+                  <Icon name="AddressBook" className="h-12 w-12" /> Country
                 </label>
                 <input
                   type="text"

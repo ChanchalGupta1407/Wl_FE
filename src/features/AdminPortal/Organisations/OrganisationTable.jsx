@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import { IconButton } from '@mui/material';
-import { FaEye, FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
+import Icon from '../../../components/Icon/Icon';
 
 const OrganisationTable = ({
   organisations,
@@ -59,37 +59,33 @@ const OrganisationTable = ({
   const actions = [
     {
       icon: (
-        <IconButton className="text-primary">
-          <FaEye />
-        </IconButton>
-      ),
+            <IconButton className="text-primary">
+              <Icon name="EyeVisible" className="w-12 h-12" />
+            </IconButton>      ),
       onClick: (row) => handleView(row._id),
       tooltip: 'View Organisation',
     },
     onVerify && {
       icon: (
-        <IconButton color="success">
-          <FaCheck />
-        </IconButton>
-      ),
+            <IconButton color="success">
+              <Icon name="Checkmark" className="w-12 h-12" />
+            </IconButton>      ),
       onClick: (row) => onVerify(row._id, 'Verified'),
       tooltip: 'Verify Organisation',
     },
     onVerify && {
       icon: (
-        <IconButton color="error">
-          <FaTimes />
-        </IconButton>
-      ),
+            <IconButton color="error">
+              <Icon name="Close" className="w-12 h-12" />
+            </IconButton>      ),
       onClick: (row) => onVerify(row._id, 'Rejected'),
       tooltip: 'Reject Organisation',
     },
     onDelete && {
       icon: (
-        <IconButton color="error">
-          <FaTrash />
-        </IconButton>
-      ),
+            <IconButton color="error">
+              <Icon name="Delete" className="w-12 h-12" />
+            </IconButton>      ),
       onClick: (row) => onDelete(row._id),
       tooltip: 'Delete Organisation',
     },

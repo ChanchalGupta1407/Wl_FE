@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Clock, Users, IndianRupee } from 'lucide-react';
+
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Card } from '../../features/BookingOverview/ui/card';
 
@@ -52,7 +52,7 @@ const WorkspaceList = ({
                     </div>
 
                     <div className="flex items-center text-gray-600 text-sm">
-                      <MapPin className="w-4 h-4 mr-1" />
+                      <Icon name="MapPin" className="w-4 h-4 mr-1" />
                       {typeof workspace.address === 'object'
                         ? workspace.address?.city || 'Location not specified'
                         : workspace.address || 'Location not specified'}
@@ -60,20 +60,20 @@ const WorkspaceList = ({
 
                     <div className="flex items-center gap-4 mt-1 text-sm text-gray-600">
                       <div className="flex items-center">
-                        <Users className="w-4 h-4 mr-1" />
+                        <Icon name="UserGroup" className="w-4 h-4 mr-1" />
                         {workspace.availableSeats}/{workspace.totalSeats} available
                       </div>
 
                       {workspace.isOpenNow && (
                         <div className="flex items-center text-green-600 text-xs font-semibold">
-                          <Clock className="w-3 h-3 mr-1" /> Open Now
+                          <Icon name="Clock" className="w-3 h-3 mr-1" /> Open Now
                         </div>
                       )}
                     </div>
 
                     {workspace.pricePerHour > 0 ? (
                       <div className="flex items-center text-lg font-bold text-teal-600 mt-1">
-                        <IndianRupee className="w-4 h-4" />
+                        <Icon name="Rupee" className="w-4 h-4" />
                         {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                       </div>
                     ) : (

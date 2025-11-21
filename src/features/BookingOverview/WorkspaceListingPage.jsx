@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star } from 'lucide-react';
+
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
@@ -98,8 +98,9 @@ const WorkspaceListingPage = () => {
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
-          <Star
+          <Icon
             key={star}
+            name="StarFilled"
             className={`w-4 h-4 ${
               star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}

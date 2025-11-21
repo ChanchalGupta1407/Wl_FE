@@ -8,7 +8,8 @@ import {
   useVerifyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
-import { Plus } from 'lucide-react';
+import Icon from '../../../components/Icon/Icon';
+
 
 const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -91,7 +92,7 @@ const OrganisationManagement = () => {
               className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => setIsModalOpen(true)}
             >
-              <Plus /> Add Organisation
+              <Icon name="OrganisationStartup" className="w-12 h-12" /> Add Organisation
             </button>
           </div>
         </div>

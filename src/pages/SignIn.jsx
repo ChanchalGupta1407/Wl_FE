@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
 import { TbDeviceMobileMessage } from 'react-icons/tb';
-import { HiOutlineMail, RiLockPasswordLine, FaEye, FaEyeSlash } from '../utils/icons';
+import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
@@ -175,7 +175,7 @@ const SignIn = () => {
       <form onSubmit={onSubmit} className="space-y-6 ">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
-            <HiOutlineMail /> Email
+            <Icon name="Email" className="w-12 h-12" /> Email
           </label>
           <input
             type="email"
@@ -189,7 +189,7 @@ const SignIn = () => {
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
           <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-            <RiLockPasswordLine /> Password
+            <Icon name="Lock" className="w-12 h-12" /> Password
           </label>
           <div className="relative">
             <input
@@ -208,7 +208,7 @@ const SignIn = () => {
               role="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+              {showPassword ? <Icon name="EyeHidden" className="w-12 h-12" /> : <Icon name="EyeVisible" className="w-12 h-12" />}
             </span>
           </div>
         </motion.div>

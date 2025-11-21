@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { HashLink } from 'react-router-hash-link';
 import { Button } from '../features/BookingOverview/ui/button';
-import { MousePointerClick } from 'lucide-react';
+
+import Logo from '../../public/WL.webp';
 import Icon from './Icon/Icon';
 
 export default function Navbar() {
@@ -51,7 +52,8 @@ export default function Navbar() {
             className="flex items-center gap-2 relative right-10 md:relative md:right-4 lg:relative lg:right-6"
             aria-label="WorkLeisure Home"
           >
-            <Icon
+            <img
+              src={Logo}
               name="WL"
               alt="WorkLeisure"
               className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
@@ -126,7 +128,7 @@ export default function Navbar() {
                     className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     Refer & Earn
-                    <MousePointerClick size={20} />
+                    <Icon name="MousePointer" className="w-8 h-8" fill-white/>
                   </Button>
                 </Link>
               </>
@@ -264,7 +266,7 @@ export default function Navbar() {
                     className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     Refer & Earn
-                    <MousePointerClick size={20} />
+                    <Icon name="MousePointer" size={20} />
                   </Button>
                 </Link>
               </>

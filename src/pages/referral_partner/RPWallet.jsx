@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Edit, ChevronDown, Trash2, ArrowUpDown } from 'lucide-react';
+
 import {
   useGetPaymentMethodsQuery,
   useAddPaymentMethodMutation,
@@ -9,6 +9,7 @@ import {
   useAddMoneyToWalletMutation,
 } from '../../store/services/referralPartnerApi';
 import toastService from '../../utils/toastService';
+import Icon from '../../components/Icon/Icon';
 
 // Mock ReferralHeader component
 const ReferralHeader = ({ title, showButton }) => (
@@ -346,13 +347,12 @@ const RefWallet = () => {
                             onClick={() => handleDeleteCard(card._id)}
                             className="p-1 hover:bg-red-50 rounded"
                           >
-                            <Trash2 className="h-4 w-4 text-red-600" />
+                            <Icon name="Delete" className="h-4 w-4 text-red-600" />
                           </button>
                           <button className="p-1 hover:bg-blue-50 rounded">
-                            <Edit className="h-4 w-4 text-blue-600" />
+                            <Icon name="Edit" className="h-4 w-4 text-blue-600" />
                           </button>
-                          <ChevronDown className="h-4 w-4 text-gray-400" />{' '}
-                          {/* TODO: Replace with Deotech Solutions Icon. */}
+                          <Icon name="DownArrow" className="h-4 w-4 text-gray-400" />
                         </div>
                       </div>
                     ))
@@ -361,7 +361,7 @@ const RefWallet = () => {
                     onClick={addCard}
                     className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-green-400 hover:text-green-600 transition-colors"
                   >
-                    <Plus className="h-4 w-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                    <Icon name="Plus" className="h-4 w-4" />
                     Add Card
                   </button>
                 </div>
@@ -462,8 +462,7 @@ const RefWallet = () => {
                 <div className="p-6 pb-0">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="bg-green-50 rounded-full p-1">
-                      <ArrowUpDown className="h-5 w-5 text-green-600" />{' '}
-                      {/* TODO: Replace with Deotech Solutions Icon. */}
+                      <Icon name="DoubleDownArrow" className="h-5 w-5 text-green-600" />                      {/* TODO: Replace with Deotech Solutions Icon. */}
                     </span>
                     <h2 className="lg:text-lg font-semibold">Transaction History</h2>
                   </div>

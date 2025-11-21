@@ -76,10 +76,10 @@ const ReferralTable = () => {
                 <TableCell>{row.price}</TableCell>
                 <TableCell>
                   <IconButton color="primary" aria-label="edit">
-                    <Icon name="Edit" />
+                    <Icon name="Edit" className="w-12 h-12" />
                   </IconButton>
                   <IconButton color="secondary" aria-label="delete">
-                    <Icon name="Delete" />
+                    <Icon name="Delete" className="w-12 h-12" />
                   </IconButton>
                 </TableCell>
               </TableRow>

@@ -13,10 +13,9 @@ import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
+import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faQrcode } from '@fortawesome/free-solid-svg-icons';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -535,7 +534,8 @@ const Profile = () => {
                       onClick={handleGenerateQrCode}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <FontAwesomeIcon icon={faQrcode} className="mr-2" /> {/* TODO: Replace with Deotech Solutions Icon. */} Generate QR Code
+                      <Icon name="Camera" className="mr-2" />{' '}
+                      {/* TODO: Replace with Deotech Solutions Icon. */} Generate QR Code
                     </button>
                   </div>
                 </div>

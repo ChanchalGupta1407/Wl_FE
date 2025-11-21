@@ -4,8 +4,6 @@ import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/ma
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
 
-
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -112,11 +110,11 @@ const PlanManagementPage = () => {
 
   const actions = [
     {
-      icon: <Icon name="Edit" />,
+      icon: <Icon name="Edit" className="w-16 h-10" />,
       onClick: (row) => handleOpenModal(row),
     },
     {
-      icon: <FontAwesomeIcon icon={getFontAwesomeIcon('trash')} />,
+      icon: <Icon name="Delete" className="w-16 h-10" />,
       onClick: (row) => handleDelete(row._id),
     },
   ];
@@ -129,11 +127,11 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          className="bg-primary"
+          className="bg-gray-200 text-gray-800"
           variant="contained"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
-          startIcon={<FontAwesomeIcon icon={faPlus} /> /* TODO: Replace with Deotech Solutions Icon. */}
+          startIcon={<Icon name="Plus" className="w-12 h-12" />}
         >
           Add New Plan
         </Button>

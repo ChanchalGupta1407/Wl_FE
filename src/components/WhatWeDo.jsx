@@ -65,7 +65,11 @@ const WhatWeDo = () => {
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-400 to-teal-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
               <div className="bg-teal-50 p-2 lg:p-1 rounded-full inline-flex items-center justify-center mb-6 text-teal-600 group-hover:bg-teal-100 transition-colors duration-300">
-                <Icon alt={service.title} className="h-10 w-10 xl:h-20 xl:w-20 object-contain" />
+                <Icon
+                  name={service.iconName}
+                  alt={service.title}
+                  className="h-10 w-10 xl:h-20 xl:w-20 object-contain"
+                />
               </div>
               <h3 className="text-base lg:text-xl font-bold mb-3 text-teal-800">{service.title}</h3>
               <p className="text-gray-600">{service.description}</p>

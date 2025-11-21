@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUpDown, Coins, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
+
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import BookingHeader from '../../components/BookingHeader';
@@ -39,7 +39,7 @@ const BookingCredits = () => {
         <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
-              <AlertCircle className="h-5 w-5 text-red-500" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+              <Icon name="Warning" className="h-5 w-5 text-red-500" />
             </div>
             <div className="ml-3">
               <p className="text-sm text-red-700">
@@ -55,7 +55,7 @@ const BookingCredits = () => {
         >
           {isLoading ? (
             <>
-              <RefreshCw className="animate-spin -ml-1 mr-2 h-4 w-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+              <Icon name="RefreshIcon" className="animate-spin -ml-1 mr-2 h-4 w-4" />
               Loading...
             </>
           ) : (
@@ -106,7 +106,8 @@ const BookingCredits = () => {
           <section className="bg-white rounded-xl shadow p-6 sm:col-span-8 max-sm:p-4">
             <div className="flex justify-between items-center mb-4 max-sm:flex-col max-sm:items-center max-sm:text-center max-sm:gap-2">
               <h2 className="font-semibold text-xl flex items-center gap-4 max-sm:text-lg max-sm:justify-center">
-                Credit History <ArrowUpDown className="w-6 h-6 text-emerald-600" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                Credit History{' '}
+                <Icon name="DoubleDownArrow" className="w-6 h-6 text-emerald-600" />{' '}
               </h2>
               <button
                 onClick={() => setShowAll(!showAll)}
@@ -175,7 +176,7 @@ const BookingCredits = () => {
               ) : (
                 <div className="text-center p-8 bg-gradient-to-br from-gray-50 to-emerald-50 rounded-xl border-2 border-dashed border-gray-200">
                   <div className="bg-white p-5 rounded-full inline-flex items-center justify-center shadow-sm border border-gray-100">
-                    <Coins className="w-10 h-10 text-emerald-500" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                    <Icon name="Coins" className="w-10 h-10 text-emerald-500" />
                   </div>
                   <h4 className="text-xl font-semibold text-gray-800 mt-4">
                     No Credit History Yet
@@ -210,7 +211,10 @@ const BookingCredits = () => {
                     className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
                   >
                     Start Earning Points
-                    <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                    <Icon
+                      name="RightArrow"
+                      className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform"
+                    />
                   </button>
                 </div>
               )}
@@ -225,7 +229,7 @@ const BookingCredits = () => {
               </h2>
               <p className="text-5xl font-bold flex items-center justify-center gap-3 mt-2 max-sm:text-4xl">
                 <div className="bg-white/20 p-3 rounded-full">
-                  <Coins className="w-8 h-8 text-white" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                  <Icon name="Coins" className="w-8 h-8 text-white" />
                 </div>
                 {totalAvailablePoints}
               </p>

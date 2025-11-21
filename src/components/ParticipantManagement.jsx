@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faArrowLeft,
-  faSearch,
-  faUserPlus,
-  faUserMinus,
-  faTimes,
-} from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon/Icon';
+
 import {
   useAddParticipantsMutation,
   useRemoveParticipantMutation,
@@ -112,7 +106,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
     <div className="participant-management-interface flex flex-col h-full">
       <div className="chat-header flex items-center p-2 border-b border-gray-200">
         <button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200">
-          <FontAwesomeIcon icon={faArrowLeft} />
+          <Icon name="LeftArrow" />
         </button>
         <h3 className="text-lg font-semibold flex-1">Manage Participants</h3>
         {conversation.type === 'group' && conversation.admin === user_id && (
@@ -166,7 +160,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                   className="ml-1 text-gray-600 hover:text-red-600"
                   title="Remove Participant"
                 >
-                  <FontAwesomeIcon icon={faUserMinus} size="sm" />
+                  <Icon name="Minus" size="sm" />
                 </button>
               )}
             </span>
@@ -181,8 +175,8 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <FontAwesomeIcon
-            icon={faSearch}
+          <Icon
+            name="Search"
             className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400"
           />
         </div>
@@ -197,7 +191,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                 onClick={() => handleSelectUserToAdd(p)}
                 className="ml-1 text-blue-800 hover:text-blue-900"
               >
-                <FontAwesomeIcon icon={faTimes} size="sm" />
+                <Icon name="Close" size="sm" />
               </button>
             </span>
           ))}
@@ -227,9 +221,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                   <span>
                     {foundUser.name} ({foundUser.email})
                   </span>
-                  {isSelectedForAdding && (
-                    <FontAwesomeIcon icon={faUserPlus} className="ml-auto text-green-500" />
-                  )}
+                  {isSelectedForAdding && <Icon name="Plus" className="ml-auto text-green-500" />}
                 </li>
               );
             })}

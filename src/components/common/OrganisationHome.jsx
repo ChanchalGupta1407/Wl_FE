@@ -5,9 +5,9 @@ import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
 import { getIconUrl } from '@deotech-solutions/icon-library';
-
 import { organisationCards } from '../../../public/content';
 import SEO from './SEO';
+import SU from '/public/SU.webp';
 
 const OrganisationHome = () => {
   const dispatch = useDispatch();
@@ -62,7 +62,7 @@ off-peak venue India"
           bg-center
         `}
         style={{
-          backgroundImage: `url(${backgroundImageUrl})`,
+          backgroundImage: `url(${SU})`,
         }}
       >
         <div className="absolute inset-0 bg-black/45" />

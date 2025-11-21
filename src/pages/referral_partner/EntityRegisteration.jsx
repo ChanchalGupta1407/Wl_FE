@@ -5,8 +5,8 @@ import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useRegisterMutation } from '@/store/services/authApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
+import Icon from '../../components/Icon/Icon';
+
 import { useSelector } from 'react-redux'; // Import useSelector
 
 const EntityRegistration = () => {
@@ -258,11 +258,6 @@ const EntityRegistration = () => {
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page
   };
-
-  // List of all FontAwesome icon names
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -543,18 +538,6 @@ const EntityRegistration = () => {
               <div className="grid grid-cols-2 gap-4">
                 {amenities.map((amenity) => {
                   const isSelected = formData.amenities.some((el) => el.amenity === amenity._id);
-                  let DynamicIcon = null;
-                  if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
-                    const iconKey = Object.keys(fas).find(
-                      (key) =>
-                        fas[key] &&
-                        typeof fas[key] === 'object' &&
-                        fas[key].iconName === amenity.icon,
-                    );
-                    if (iconKey) {
-                      DynamicIcon = fas[iconKey];
-                    }
-                  }
                   return (
                     <div
                       key={amenity._id}
@@ -570,19 +553,10 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      {DynamicIcon ? (
-                        <FontAwesomeIcon
-                          icon={DynamicIcon}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
-                        />
-                      ) : (
-                        <FontAwesomeIcon
-                          icon={faQuestionCircle}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}
-                        />
-                      )}
+                      <Icon
+                        name={amenity.icon || 'QuestionMark'}
+                        className={`mr-3 w-12 h-12 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
+                      />
                       <span
                         className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
                       >
@@ -600,18 +574,6 @@ const EntityRegistration = () => {
                   const isSelected = formData.spacetypes.some(
                     (el) => el.spacetype === spacetype._id,
                   );
-                  let DynamicIcon = null;
-                  if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
-                    const iconKey = Object.keys(fas).find(
-                      (key) =>
-                        fas[key] &&
-                        typeof fas[key] === 'object' &&
-                        fas[key].iconName === spacetype.icon,
-                    );
-                    if (iconKey) {
-                      DynamicIcon = fas[iconKey];
-                    }
-                  }
                   return (
                     <div
                       key={spacetype._id}
@@ -627,24 +589,7 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      {DynamicIcon ? (
-                        <FontAwesomeIcon
-                          icon={DynamicIcon}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
-                        />
-                      ) : (
-                        <FontAwesomeIcon
-                          icon={faQuestionCircle}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}
-                        />
-                      )}
-                      <span
-                        className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
-                      >
-                        {spacetype.value}
-                      </span>
+                      <Icon name={spacetype.icon || 'QuestionMark'} />
                     </div>
                   );
                 })}

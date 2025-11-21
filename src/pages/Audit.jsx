@@ -19,8 +19,7 @@ import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
 import { getIconUrl } from '@deotech-solutions/icon-library';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
+
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
 
@@ -567,7 +566,7 @@ const Audit = () => {
             {isGstVerified && !isNewGstUploadPending ? (
               <div className="p-6 border-2 border-gray-200 rounded-lg flex flex-col md:flex-row items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 text-xl" />
+                  <Icon name="Checkmark" className="text-green-500 text-xl w-12 h-12" />
                   <span className="text-lg font-semibold text-green-700">GST Verified</span>
                 </div>
                 <a

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 // import { useDispatch, useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faUserPlus, faTimes } from '@fortawesome/free-solid-svg-icons';
+
 import { useCreateConversationMutation } from '../store/services/api';
 import { useSearchUsersQuery } from '../store/services/userApi'; // Assuming a user search API
 import toastService from '../utils/toastService';
@@ -55,7 +54,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
     <div className="new-chat-interface flex flex-col h-full">
       <div className="chat-header flex items-center p-2 border-b border-gray-200">
         <button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200">
-          <FontAwesomeIcon icon={faArrowLeft} /> {/* TODO: Replace with Deotech Solutions Icon. */}
+          <Icon name="LeftArrow" /> {/* TODO: Replace with Deotech Solutions Icon. */}
         </button>
         <h3 className="text-lg font-semibold flex-1">New Chat</h3>
         <button
@@ -91,7 +90,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                 onClick={() => handleSelectParticipant(p)}
                 className="ml-1 text-blue-800 hover:text-blue-900"
               >
-                <FontAwesomeIcon icon={faTimes} size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                <Icon name="Close" size="sm" /> {/* TODO: Replace with Deotech Solutions Icon. */}
               </button>
             </span>
           ))}
@@ -116,7 +115,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                   {user.name} ({user.email})
                 </span>
                 {selectedParticipants.some((p) => p._id === user._id) && (
-                  <FontAwesomeIcon icon={faUserPlus} className="ml-auto text-green-500" />
+                  <Icon name="Plus" className="ml-auto text-green-500" />
                 )}
               </li>
             ))}

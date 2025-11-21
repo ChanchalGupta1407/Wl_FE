@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { LuArrowRight, LuCheck } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 // import { Button } from "@/components/ui/button";
-// import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const CTA = () => {
   useEffect(() => {

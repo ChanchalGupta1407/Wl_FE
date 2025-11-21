@@ -61,7 +61,7 @@ const Home = () => {
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <Icon name="Wheelchair" alt="Accessibility" className="h-16 w-16" />,
+      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16" />,
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
@@ -163,7 +163,7 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: '/Coworkingspace.png',
+      image: '/Coworkingspace.webp',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },
@@ -211,22 +211,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: <Icon name="ComplimentaryRefreshments" />,
+      icon: 'ComplimentaryRefreshments',
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: <Icon name="NetworkingOpportunities" />,
+      icon: 'NetworkingOpportunities',
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: <Icon name="BusinessServices" />,
+      icon: 'BusinessServices',
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: <Icon name="PrimeLocations" />,
+      icon: 'PrimeLocations',
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },

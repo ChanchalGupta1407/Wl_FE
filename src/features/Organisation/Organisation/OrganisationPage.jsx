@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import EmployeeTable from '@/features/AdminPortal/Organisations/EmployeeTable';
 import Loading from '@/components/Loading';
@@ -49,7 +48,6 @@ const OrganisationPage = () => {
             {organisation.status && (
               <div className="flex items-center space-x-2">
                 {' '}
-                {/* <FontAwesomeIcon icon={fas.faCheckCircle} className="text-emerald-500" />{' '} */}
                 <Icon alt="phone" className="w-10 h-10" />
                 <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
                   {' '}
@@ -61,7 +59,6 @@ const OrganisationPage = () => {
             {organisation.owner && (
               <div className="flex items-center space-x-2">
                 {' '}
-                {/* <FontAwesomeIcon icon={fas.faUserTie} className="text-emerald-700" />{' '} */}
                 <Icon alt="phone" className="w-10 h-10" />
                 <span>Owner: {organisation.owner.name}</span>{' '}
               </div>

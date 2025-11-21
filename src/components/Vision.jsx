@@ -5,7 +5,7 @@ import { FiTarget } from 'react-icons/fi';
 import { LuLightbulb } from 'react-icons/lu';
 import { getS3url } from '../utils/Constant';
 const S3Url = getS3url();
-
+import Icon from './Icon/Icon';
 const Vision = () => {
   return (
     <section className="py-10 px-4 bg-gradient-to-b from-white to-teal-50 overflow-hidden">
@@ -16,9 +16,8 @@ const Vision = () => {
             <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-teal-200 rounded-full opacity-30"></div>
             <div className="relative z-10 bg-white p-6 rounded-xl shadow-xl transform transition-all duration-700 hover:rotate-1 hover:scale-105">
               <div className="absolute right-2 xl:-right-4 -top-4 bg-teal-500 text-white p-3 lg:p-0 rounded-full">
-                <img
-                  src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/OurVision.webp`}
-                  // or your WebP path
+                <Icon
+                  name="OurVision"
                   alt="Idea"
                   className="h-4 w-4 xl:h-20 xl:w-20 object-contain"
                 />

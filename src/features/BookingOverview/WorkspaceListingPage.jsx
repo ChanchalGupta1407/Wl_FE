@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
@@ -12,6 +12,7 @@ import { clearAllFilters, setFilters } from '../../store/slices/workspaceFilterS
 import SEO from '../../components/common/SEO';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import LoadingIndicator from '../../components/common/LoadingIndicator';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -97,8 +98,9 @@ const WorkspaceListingPage = () => {
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
-          <Star
+          <Icon
             key={star}
+            name="StarFilled"
             className={`w-4 h-4 ${
               star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}
@@ -107,17 +109,6 @@ const WorkspaceListingPage = () => {
       </div>
     );
   };
-  if (isLoading || isLoadingAmenities)
-    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-        <img
-          className="w-1/2 h-1/2 object-contain"
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-          alt="Loading..."
-        />
-      </div>
-    );
-
   if (isError)
     return (
       <div className="text-center p-4 text-red-500">
@@ -149,14 +140,18 @@ const WorkspaceListingPage = () => {
         handleBack={handleBack} // Pass handleBack to filter if needed in header
         filteredWorkspacesCount={entitiesData?.pagination?.total || 0} // Pass total count from API
       />
-      <WorkspaceList
-        filteredWorkspaces={entitiesData?.data || []}
-        entitiesData={entitiesData}
-        page={page}
-        itemPerPage={itemPerPage}
-        setPage={setPage}
-        renderStars={renderStars}
-      />
+      {isLoading || isLoadingAmenities ? (
+        <LoadingIndicator />
+      ) : (
+        <WorkspaceList
+          filteredWorkspaces={entitiesData?.data || []}
+          entitiesData={entitiesData}
+          page={page}
+          itemPerPage={itemPerPage}
+          setPage={setPage}
+          renderStars={renderStars}
+        />
+      )}
       <Footer />
     </div>
   );

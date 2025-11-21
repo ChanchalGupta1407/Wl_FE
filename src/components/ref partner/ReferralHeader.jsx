@@ -128,7 +128,8 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
-                    <RiLockPasswordLine /> {/* TODO: Replace with Deotech Solutions Icon. */} Profile
+                    <RiLockPasswordLine /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
+                    Profile
                   </li>
                   <li
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"

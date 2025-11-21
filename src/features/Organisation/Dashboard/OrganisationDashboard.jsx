@@ -217,7 +217,7 @@ const OrganisationDashboard = () => {
                 <p className="text-lg mt-1 xl:ml-10">{item.value}</p>
               </div>
               <div>
-                <Icon alt={item.label} className="w-14 h-14" />
+                <Icon name={item.iconName} alt={item.label} className="w-14 h-14" />
               </div>
             </div>
           ))}

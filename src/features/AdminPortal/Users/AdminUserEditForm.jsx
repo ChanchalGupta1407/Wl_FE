@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetUserByIdQuery, useUpdateUserDetailsMutation } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '../../../utils/icons';
+import Icon from '../../../components/Icon/Icon';
 import { IconButton, Typography, Box, CircularProgress } from '@mui/material';
 import toastService from '../../../utils/toastService';
 
@@ -84,7 +83,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           color: 'grey[500]',
         }}
       >
-        <FontAwesomeIcon icon={getFontAwesomeIcon('xmark')} />
+        <Icon name="Close" />
       </IconButton>
       <form onSubmit={handleSubmit} className="space-y-4 mt-4">
         <div>

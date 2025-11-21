@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { MapPin, Clock, Star, ChevronLeft } from 'lucide-react';
+
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -104,8 +104,9 @@ const WorkspaceDetailPage = () => {
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
-          <Star
+          <Icon
             key={star}
+            name="StarFilled"
             className={`w-4 h-4 ${
               star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}
@@ -153,7 +154,7 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div>
             <Button onClick={() => navigate(-1)} className="text-[18px]" variant="teal">
-              <ChevronLeft /> {/* TODO: Replace with Deotech Solutions Icon. */} Back
+              <Icon name="LeftArrow" /> Back
             </Button>
           </div>
         </div>
@@ -401,7 +402,7 @@ const WorkspaceDetailPage = () => {
                 <CardTitle>Contact Host</CardTitle>
               </CardHeader>
               <div className="flex items-center gap-1 text-gray-600">
-                <MapPin className="w-4 h-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                <Icon name="MapPin" className="w-4 h-4" />
                 <span>{workspaceAddress}</span>
               </div>
               <CardContent className="flex mx-6 gap-4 mb-4">

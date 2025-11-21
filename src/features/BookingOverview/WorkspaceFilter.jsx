@@ -1,5 +1,5 @@
 import React from 'react';
-import { Filter, ArrowLeft, ChevronLeft } from 'lucide-react';
+
 import { Input } from '../../features/BookingOverview/ui/input';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
@@ -72,7 +72,7 @@ const WorkspaceFilter = ({
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="text-lg">
             <Button className="text-[18px]" variant="teal">
-              <ChevronLeft /> {/* TODO: Replace with Deotech Solutions Icon. */} Back
+              <Icon name="LeftArrow" /> Back
             </Button>
           </div>
 
@@ -125,7 +125,7 @@ const WorkspaceFilter = ({
                   variant="outline"
                   className="gap-2 px-6 border border-indigo-200 shadow-md hover:bg-white/80"
                 >
-                  <Filter className="w-4 h-4" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                  <Icon name="Filter" className="w-4 h-4" />
                   Filters
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-600 text-white ml-1">

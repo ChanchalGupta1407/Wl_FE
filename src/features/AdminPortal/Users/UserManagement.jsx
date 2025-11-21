@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import Icon from '../../../components/Icon/Icon';
 import {
   useGetAllUsersQuery,
   useBlockUserMutation,
@@ -18,17 +19,11 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+
 import AdminUserEditForm from './AdminUserEditForm';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
-import { getS3url } from '../../../utils/Constant';
-const S3Url = getS3url();
-const deleteImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Delete.webp`;
-const changeRoleImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/ChangeRolePNG.png`;
-const editImg = `https://${S3Url}.s3.ap-south-1.amazonaws.com/Edit.webp`;
-const unlockIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/BlockPNG(1).png`;
-const blockedIcon = `https://${S3Url}.s3.ap-south-1.amazonaws.com/UnblockPNG.png`;
+
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
 
 const style = {
@@ -62,7 +57,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
   return (
     <>
       <IconButton aria-label="more actions" onClick={handleOpen}>
-        <MoreVertIcon /> {/* TODO: Replace with Deotech Solutions Icon. */}
+        <Icon name="MoreOptions" className="w-12 h-12" />
       </IconButton>
       <Menu
         anchorEl={anchorEl}
@@ -79,7 +74,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <img src={editImg} alt="edit" className="w-10 h-10" />
+            <Icon name="Edit" className="w-12 h-12" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -93,9 +88,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <img src={unlockIcon} alt="Unlocked" className="w-10 h-10" />
+              <Icon name="User" className="w-12 h-12" />
             ) : (
-              <img src={blockedIcon} alt="Blocked" className="w-10 h-10" />
+              <Icon name="Lock" className="w-12 h-12" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -109,7 +104,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <img src={changeRoleImg} alt="edit" className="w-10 h-10" />
+            <Icon name="UserGroup" className="w-12 h-12" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -122,7 +117,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <img src={deleteImg} alt="delete" className="w-10 h-10" />
+            <Icon name="Delete" className="w-12 h-12" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>

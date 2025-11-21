@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import { Button } from '@mui/material';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheckCircle, faTimesCircle, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon/Icon';
+
+
 
 const GSTCard = ({
   setGstNumber = () => {},
@@ -32,11 +33,11 @@ const GSTCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 mr-1" />;
+        return <Icon name="Checkmark" className="text-green-500 mr-1" />;
       case 'rejected':
-        return <FontAwesomeIcon icon={faTimesCircle} className="text-red-500 mr-1" />;
+        return <Icon name="Close" className="text-red-500 mr-1" />;
       default:
-        return <FontAwesomeIcon icon={faQuestionCircle} className="text-yellow-500 mr-1" />;
+        return <Icon name="QuestionMark" className="text-yellow-500 mr-1" />;
     }
   };
 
@@ -94,7 +95,7 @@ const GSTCard = ({
               <>
                 {auditStatus === 'approved' && (
                   <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
-                    <FontAwesomeIcon icon={faCheckCircle} />
+                    <Icon name="Checkmark" />
                     {approvalMessage || 'Verified'}
                   </div>
                 )}

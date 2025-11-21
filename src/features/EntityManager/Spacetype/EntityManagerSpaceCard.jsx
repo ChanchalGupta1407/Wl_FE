@@ -1,9 +1,6 @@
 import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
 
-// Remove unused FontAwesome imports
-// import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-// import { fas } from '@fortawesome/free-solid-svg-icons';
-// import { getFontAwesomeIcon } from '../../../utils/icons';
+
 
 const EntityManagerSpaceCard = ({
   id,

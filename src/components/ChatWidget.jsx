@@ -9,20 +9,8 @@ import {
   updateMessageStatus,
   setWidgetOpen,
 } from '../store/slices/chatSlice';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faCommentDots,
-  faTimes,
-  faPaperPlane,
-  faPlus,
-  faClock,
-  faArrowLeft,
-  faSpinner,
-  faEllipsisH,
-  faCheckDouble,
-  faUserPlus,
-  faUserMinus,
-} from '@fortawesome/free-solid-svg-icons';
+
+
 import './ChatWidget.scss'; // Assuming a SCSS file for styling
 import NewChatInterface from './NewChatInterface'; // Import NewChatInterface
 import ParticipantManagement from './ParticipantManagement'; // Import ParticipantManagement
@@ -309,7 +297,7 @@ const ChatWidget = () => {
                   className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-blue-600"
                   title="Start New Chat"
                 >
-                  <FontAwesomeIcon icon={faPlus} />
+                  <Icon name="Plus" />
                 </button>
               </div>
               {conversations.length === 0 ? (
@@ -358,7 +346,7 @@ const ChatWidget = () => {
                   onClick={() => dispatch(setActiveConversation(null))}
                   className="mr-2 p-1 rounded-full hover:bg-blue-100"
                 >
-                  <FontAwesomeIcon icon={faArrowLeft} />
+                  <Icon name="LeftArrow" />
                 </button>
                 <h4 className="text-lg font-semibold flex-1">
                   {activeConversation ? getParticipantName(activeConversation) : 'Loading...'}
@@ -369,20 +357,19 @@ const ChatWidget = () => {
                     className="ml-2 p-1 rounded-full hover:bg-blue-100"
                     title="Manage Participants"
                   >
-                    <FontAwesomeIcon icon={faUserPlus} />
+                    <Icon name="Plus" />
                   </button>
                 )}
               </div>
               <div className="message-display flex-1 overflow-y-auto p-3" ref={messageDisplayRef}>
                 {(isLoadingMessages || isFetchingMessages) && messagePage === 1 && (
                   <div className="text-center text-gray-500 py-2">
-                    <FontAwesomeIcon icon={faSpinner} spin className="mr-2" />
-                    Loading messages...
+                    <Icon name="RefreshIcon" className="mr-2 animate-spin" />
                   </div>
                 )}
                 {isFetchingMessages && messagePage > 1 && (
                   <div className="text-center text-gray-500 py-2">
-                    <FontAwesomeIcon icon={faSpinner} spin className="mr-2" />
+                    <Icon name="RefreshIcon" className="mr-2 animate-spin" />
                     Loading older messages...
                   </div>
                 )}
@@ -405,10 +392,10 @@ const ChatWidget = () => {
                     <span className="block text-right text-xs mt-1 opacity-75">
                       {formatTimestamp(msg.timestamp)}
                       {msg.sender._id === user_id && isMessageRead(msg) && (
-                        <FontAwesomeIcon icon={faCheckDouble} className="ml-1" title="Read" />
+                        <Icon name="Checkmark" className="ml-1" title="Read" />
                       )}
                       {msg.status === 'pending' && (
-                        <FontAwesomeIcon icon={faClock} className="ml-1" title="Pending" />
+                        <Icon name="Clock" className="ml-1" title="Pending" />
                       )}
                     </span>
                   </div>
@@ -418,7 +405,7 @@ const ChatWidget = () => {
               {typingUsers.length > 0 && (
                 <div className="typing-indicator p-2 text-sm text-gray-600">
                   {typingUsers.map((u) => u.userName).join(', ')} is typing
-                  <FontAwesomeIcon icon={faEllipsisH} className="ml-2" />
+                  <Icon name="MoreOptions" className="ml-2" />
                 </div>
               )}
               <div className="message-input flex p-3 border-t border-gray-200">
@@ -434,7 +421,7 @@ const ChatWidget = () => {
                   onClick={handleSendMessage}
                   className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-600"
                 >
-                  <FontAwesomeIcon icon={faPaperPlane} />
+                  <Icon name="Send" />
                 </button>
               </div>
             </div>

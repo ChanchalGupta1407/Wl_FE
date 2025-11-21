@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../utils/toastService';
+import Icon from '../components/Icon/Icon';
 import Loading from '../components/Loading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+
+
 import { useGetEntityDetailsQuery } from '../store/services/entityManagerApi'; // Corrected path
 import {
   useGetWalletBalanceQuery,
@@ -152,7 +153,7 @@ const SendMoneyPage = () => {
             'Processing...'
           ) : (
             <>
-              <FontAwesomeIcon icon={faPaperPlane} className="mr-2" /> Send Money
+              <Icon name="Send" className="mr-2" /> Send Money
             </>
           )}
         </button>

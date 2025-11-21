@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { fas } from '@fortawesome/free-solid-svg-icons';
 
 import EntityManagerSpaceCard from './EntityManagerSpaceCard';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
@@ -130,11 +129,6 @@ const SpaceTypeManagement = () => {
   const handleCloseModal = () => {
     setConfirmationModal({ isOpen: false, spaceType: null });
   };
-
-  // List of all FontAwesome icon names
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
 
   if (
     isLoading ||

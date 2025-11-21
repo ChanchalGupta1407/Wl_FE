@@ -1,5 +1,6 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import Icon from "../../../components/Icon/Icon";
+
 
 const Checkbox = React.forwardRef(
   ({ className = '', checked = false, onCheckedChange, disabled = false, id, ...props }, ref) => {
@@ -38,8 +39,8 @@ const Checkbox = React.forwardRef(
         >
           {
             checked && (
-              <Check className="h-3 w-3" />
-            ) /* TODO: Replace with Deotech Solutions Icon. */
+              <Icon name="Checkmark" className="h-3 w-3" />
+            )
           }
         </label>
       </div>

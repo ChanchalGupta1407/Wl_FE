@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Star } from 'lucide-react';
+
 import {
   useSelectAdminHighlightMutation,
   useAddCustomHighlightMutation,
@@ -7,7 +7,7 @@ import {
 } from '@services/adminApi';
 
 // Map icons if needed
-import * as Icons from 'lucide-react';
+
 import toastService from '../../../utils/toastService';
 
 const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
@@ -29,7 +29,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
     }
   }, [keyHighlights]);
 
-  const getIconComponent = (iconName) => Icons[iconName] || Star;
+  const getIconComponent = (iconName) => iconName || "StarFilled";
 
   const isSelected = (highlight) => {
     return highlights.some(
@@ -150,13 +150,13 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                 key={highlight._id || highlight.id}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
               >
-                <Icon size={16} />
+                <Icon name={highlight.icon} size={16} />
                 <span className="text-sm font-medium">{highlight.label || highlight.name}</span>
                 <button
                   onClick={() => handleRemoveHighlight(highlight)}
                   className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
                 >
-                  <X size={14} /> {/* TODO: Replace with Deotech Solutions Icon. */}
+                  <Icon name="Close" size={14} />
                 </button>
               </div>
             );
@@ -235,7 +235,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       }`}
                     >
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
-                        <Icon size={24} />
+                        <Icon name={highlight.icon} size={24} />
                       </div>
                       <p
                         className={`text-sm font-medium ${

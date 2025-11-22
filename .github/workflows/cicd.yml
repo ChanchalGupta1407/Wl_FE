@@ -42,7 +42,7 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build project
-        run: NODE_OPTIONS=--max-old-space-size=8192 npm run build
+        run: npm run build
 
       # Fetch environment secrets directly from GitHub Environments
       - name: Configure AWS credentials
@@ -73,7 +73,7 @@ jobs:
         run: |
           echo "Deploying to $ENVIRONMENT..."
           echo "Target S3: $AWS_S3_URI"
-          aws s3 sync dist/ $AWS_S3_URI --delete --exact-timestamps
+          aws s3 sync dist/ $AWS_S3_URI
           echo "Files uploaded to $ENVIRONMENT S3 bucket successfully!"
 
       - name: Invalidate CloudFront cache

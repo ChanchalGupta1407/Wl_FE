@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toastService from '../../../utils/toastService';
+import Loading from '../../../components/Loading';
 import { useGetMenuItemByIdQuery, useEditMenuItemMutation } from '@services/entityManagerApi'; // Import RTK Query hooks
 
 function EditMenuItem({ onEditComplete }) {
@@ -40,7 +41,7 @@ function EditMenuItem({ onEditComplete }) {
     }
   };
 
-  if (isLoading) return <div>Loading product for edit...</div>;
+  if (isLoading) return <div><Loading/></div>;
   if (error) return <div>Error loading product for edit.</div>;
 
   return (

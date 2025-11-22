@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { HashLink } from 'react-router-hash-link';
-import { Button } from '../features/BookingOverview/ui/button';
+import Button from './common/Button';
 
 import Logo from '../../public/WL.webp';
 import Icon from './Icon/Icon';
@@ -135,7 +135,7 @@ export default function Navbar() {
             )}
           </nav>
 
-          <button
+          <Button
             type="button"
             onClick={() => setOpen(true)}
             className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 focus:outline-none"
@@ -151,7 +151,7 @@ export default function Navbar() {
                 strokeLinecap="round"
               />
             </svg>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -181,7 +181,7 @@ export default function Navbar() {
               >
                 Home
               </Link>
-              <button
+              <Button
                 onClick={() => setOpen(false)}
                 className="h-10 w-10 inline-flex items-center justify-center rounded focus:outline-none"
                 aria-label="Close menu"
@@ -194,7 +194,7 @@ export default function Navbar() {
                     strokeLinecap="round"
                   />
                 </svg>
-              </button>
+              </Button>
             </div>
 
             {isReferralPartnerHome ? (

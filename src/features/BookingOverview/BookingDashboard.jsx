@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-// import { FaClipboardList, FaTimesCircle, FaCoins, FaMoneyBillWave } from 'react-icons/fa';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
-import { getS3url } from '../../utils/Constant';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
@@ -14,15 +12,6 @@ const BookingDashboardForUser = () => {
     isLoading: isProfessionalDashboardLoading,
     isError: isProfessionalDashboardError,
   } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
-
-  const S3Url = getS3url();
-  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
-  const BookingCancelledImg = `${imageBase}/BookingCancelled.webp`;
-  const BookingCompletedImg = `${imageBase}/BookingCompleted.webp`;
-  const BookingUpcomingImg = `${imageBase}/UpcomingBooking.webp`;
-  const BookingTotalImg = `${imageBase}/TotalBookings.webp`;
-  const CreditPointsImg = `${imageBase}/MyCredits.webp`;
-  const TotalSpentImg = `${imageBase}/TotalSpent.webp`;
 
   // Extract data safely
   const totalBookings = professionalDashboardData?.body?.total_bookings || '';
@@ -36,7 +25,7 @@ const BookingDashboardForUser = () => {
   const stats = useMemo(
     () => [
       {
-        img: BookingTotalImg,
+        iconName: 'TotalBookings',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -46,7 +35,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        img: BookingUpcomingImg,
+        iconName: 'UpcomingBooking',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -56,7 +45,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        img: BookingCompletedImg,
+        iconName: 'BookingCompleted',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -66,7 +55,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#4361ee]',
       },
       {
-        img: BookingCancelledImg,
+        iconName: 'BookingCancelled',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -76,7 +65,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#ef4444]',
       },
       {
-        img: CreditPointsImg,
+        iconName: 'MyCredits',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -86,7 +75,7 @@ const BookingDashboardForUser = () => {
         accentColor: 'bg-[#f59e0b]',
       },
       {
-        img: TotalSpentImg,
+        iconName: 'TotalSpent',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -117,7 +106,7 @@ const BookingDashboardForUser = () => {
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
-              img={stat.img}
+              iconName={stat.iconName}
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}

@@ -12,6 +12,7 @@ import {
   useResendEmployeeVerificationMutation,
   useUpdateEmployeeBlockStatusMutation,
 } from '../../../store/services/organisationApi';
+import Loading from '../../../components/Loading';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chatSlice';
@@ -187,7 +188,7 @@ const OrganisationEmployee = () => {
   const fileInputRef = useRef(null);
 
   if (isLoading) {
-    return <div>Loading employees...</div>;
+    return <div><Loading/></div>;
   }
 
   if (isError) {

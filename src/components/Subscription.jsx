@@ -15,6 +15,8 @@ import {
   useVerifySubscriptionPaymentMutation,
   useGetPastPaymentsQuery,
 } from '../store/services/subscriptionApi';
+import Loading from './Loading';
+import Button from './common/Button';
 
 export default function Subscription({ userType }) {
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
@@ -233,7 +235,7 @@ export default function Subscription({ userType }) {
   }
 
   if (isLoadingPlans || isLoadingStatus) {
-    return <div>Loading...</div>; // Replace with a proper spinner/skeleton component
+    return <div><Loading/></div>; // Replace with a proper spinner/skeleton component
   }
 
   if (isErrorPlans) {
@@ -346,7 +348,7 @@ export default function Subscription({ userType }) {
             ),
           )}
           {plan.features.length > 3 && (
-            <button
+            <Button
               onClick={() =>
                 setShowAllFeatures((prev) => ({
                   ...prev,
@@ -356,13 +358,13 @@ export default function Subscription({ userType }) {
               className="text-sm text-emerald-600 hover:underline"
             >
               {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
-            </button>
+            </Button>
           )}
         </div>
 
         {/* CTA Button */}
         {(plan.isCustomPricing || !(isProfessional && isBasicPayAsYouGo(plan))) && (
-          <button
+          <Button
             onClick={() => {
               if (plan.isCustomPricing) {
                 navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
@@ -383,7 +385,7 @@ export default function Subscription({ userType }) {
               : plan.recommended
                 ? '🚀 Get Started Now'
                 : 'Choose Plan'}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -407,15 +409,15 @@ export default function Subscription({ userType }) {
       <div className="text-center text-gray-500 text-base">
         <div className="flex justify-center items-center gap-8 flex-wrap ">
           <div className="flex items-center gap-2">
-            <Icon name="Garantee" className="w-4 h-4" />
+            <Icon name="Garantee" className="w-6 h-6" />
             <span>30-day money back guarantee</span>
           </div>
           <div className="flex items-center gap-2">
-            <Icon name="Lock" className="w-4 h-4" />
+            <Icon name="Lock" className="w-6 h-6" />
             <span>SSL secured payments</span>
           </div>
           <div className="flex items-center gap-2">
-            <Icon name="Users" className="w-4 h-4" />
+            <Icon name="Users" className="w-6 h-6" />
             <span>Join us at the beginning of something exciting</span>
           </div>
         </div>
@@ -493,7 +495,7 @@ export default function Subscription({ userType }) {
                 <div>
                   <div className="space-y-4">
                     {/* Renew Button */}
-                    <button
+                    <Button
                       onClick={() => {
                         setSelectedPlan(currentSubscription?.plan);
                         setShowUpgradeModal(true);
@@ -505,7 +507,7 @@ export default function Subscription({ userType }) {
                       }`}
                     >
                       {isExpiryNear() ? '🔄 Renew Now' : '🔄 Renew Plan'}
-                    </button>
+                    </Button>
 
                     {/* Upgrade Options */}
                     <div className="space-y-2">
@@ -518,7 +520,7 @@ export default function Subscription({ userType }) {
                           return planIndex > currentIndex;
                         })
                         .map((upgradePlan) => (
-                          <button
+                          <Button
                             key={upgradePlan._id}
                             onClick={() => {
                               setSelectedPlan(upgradePlan);
@@ -527,7 +529,7 @@ export default function Subscription({ userType }) {
                             className="w-full py-3 border-2 border-green-200 text-green-700 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all duration-300 font-medium"
                           >
                             ⬆️ Upgrade to {upgradePlan.name}
-                          </button>
+                          </Button>
                         ))}
                     </div>
 
@@ -552,7 +554,7 @@ export default function Subscription({ userType }) {
                           </div>
                         ))}
                         {currentSubscription?.plan.features.length > 3 && (
-                          <button
+                          <Button
                             onClick={() =>
                               setShowAllFeatures((prev) => ({
                                 ...prev,
@@ -565,7 +567,7 @@ export default function Subscription({ userType }) {
                             {showAllFeatures[currentSubscription?.plan.planId]
                               ? 'Show less features'
                               : 'Show all features'}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -687,18 +689,18 @@ export default function Subscription({ userType }) {
               <div className="p-8">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
-                  <button
+                  <Button
                     onClick={resetModal}
                     className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                   >
                     <Icon name="LeftArrow" className="w-5 h-5" /> Back
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={resetModal}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   >
                     <Icon name="Close" className="w-5 h-5" />
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Plan Summary */}
@@ -781,7 +783,7 @@ export default function Subscription({ userType }) {
                   </div>
                 </div>
 
-                <button
+                <Button
                   onClick={handleUpgradeClick}
                   disabled={isCreatingSubscription || isChangingSubscription}
                   className={`w-full py-4 rounded-2xl font-semibold text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
@@ -790,7 +792,7 @@ export default function Subscription({ userType }) {
                   {isCreatingSubscription || isChangingSubscription
                     ? 'Processing...'
                     : 'Upgrade Now ✨'}
-                </button>
+                </Button>
               </div>
             )}
           </div>

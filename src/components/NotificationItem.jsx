@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from './common/Button';
 
 const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) => {
   const [status, setStatus] = useState(null); // Local state for each notification
@@ -48,18 +49,18 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
           </div>
           <div className="flex justify-end mt-3">
             <div className="flex justify-between space-x-2">
-              <button
+              <Button
                 className="bg-green-600 hover:bg-green-800 text-white font-bold py-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
                 onClick={handleAccept}
               >
                 ✓
-              </button>
-              <button
+              </Button>
+              <Button
                 className="background hover:background text-white font-boldpy-[1px] px-4 h-[26px] md:h-auto md:py-1 md:px-4 rounded"
                 onClick={handleReject}
               >
                 ✗
-              </button>
+              </Button>
             </div>
           </div>
         </>

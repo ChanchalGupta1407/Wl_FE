@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import { useGetOrganisationEmployeesQuery } from '../../../store/services/organisationApi';
+import Loading from '../../../components/Loading';
 
 const EmployeeDetails = () => {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ const EmployeeDetails = () => {
   };
 
   if (isLoading) {
-    return <div>Loading employee details...</div>;
+    return <div><Loading/></div>;
   }
 
   if (isError) {

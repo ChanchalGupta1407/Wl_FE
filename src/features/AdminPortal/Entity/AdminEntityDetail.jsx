@@ -27,9 +27,9 @@ import {
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
 import { processEntityData } from '@/utils/auditHelpers';
-import { Button } from '@mui/material';
 import { FaArrowLeft } from 'react-icons/fa'; // Import FaArrowLeft
 import ConfirmationModal from '@/components/common/ConfirmationModal';
+import Button from '../../../components/common/Button';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -514,13 +514,13 @@ const AdminEntityDetail = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <button
+        <Button
           onClick={() => navigate(-1)}
           className="mb-6 inline-flex items-center text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors duration-200"
-          aria-label="back"
+          title="Back"
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
-        </button>
+        </Button>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-8">Entity Details</h1>
 
         <form onSubmit={handleSubmit} className="space-y-8">
@@ -871,9 +871,11 @@ const AdminEntityDetail = () => {
                 <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
                   <Button
                     onClick={handleSubmitAudit}
-                    variant="contained"
-                    sx={{ bgcolor: '#4F46E5', '&:hover': { bgcolor: '#4338CA' } }}
+                    bgColor="bg-indigo-600 hover:bg-indigo-700"
+                    textColor="text-white"
+                    className="px-6 py-2 rounded font-semibold"
                     disabled={isUploading}
+                    title="Submit for Verification"
                   >
                     {isUploading ? 'Uploading...' : 'Submit for Verification'}
                   </Button>
@@ -884,17 +886,10 @@ const AdminEntityDetail = () => {
 
           <Button
             type="submit"
-            variant="contained"
-            color="primary"
-            sx={{
-              mt: 4,
-              py: 2,
-              fontSize: '1.125rem',
-              fontWeight: 'bold',
-              bgcolor: '#10B981',
-              '&:hover': { bgcolor: '#059669' },
-            }}
-            fullWidth
+            bgColor="bg-emerald-500 hover:bg-emerald-600"
+            textColor="text-white"
+            className="w-full mt-4 py-2 text-lg font-bold rounded"
+            title="Save Changes"
           >
             Save Changes
           </Button>

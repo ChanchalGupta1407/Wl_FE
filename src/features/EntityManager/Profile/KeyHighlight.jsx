@@ -6,9 +6,8 @@ import {
   useGetAllMasterDataQuery,
 } from '@services/adminApi';
 
-// Map icons if needed
-
 import toastService from '../../../utils/toastService';
+import Icon from '../../../components/Icon/Icon';
 
 const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
   const [highlights, setHighlights] = useState([]);
@@ -28,8 +27,6 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       setHighlights(keyHighlights);
     }
   }, [keyHighlights]);
-
-  const getIconComponent = (iconName) => iconName || 'StarFilled';
 
   const isSelected = (highlight) => {
     return highlights.some(
@@ -72,7 +69,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       setCustomHighlight('');
       toastService.success('Custom highlight added successfully!');
       refetchAllMasterData();
-      setIsModalOpen(false); // Close modal after successful addition
+      setIsModalOpen(false);
     } catch (err) {
       console.error(err);
       toastService.error('Failed to add custom highlight');
@@ -105,7 +102,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       if (onUpdate) await onUpdate(newHighlights);
 
       refetchAllMasterData();
-      setIsModalOpen(false); // Close modal after successful selection
+      setIsModalOpen(false);
     } catch (err) {
       console.error('Failed to select admin highlight:', err);
       toastService.error('Failed to select admin highlight');
@@ -120,7 +117,6 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       );
       setHighlights(newHighlights);
 
-      // Call onUpdate with the new highlights array
       if (onUpdate) {
         onUpdate(newHighlights);
       }
@@ -143,31 +139,28 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       {/* Display Current Highlights */}
       <div className="mb-4 flex flex-wrap gap-3">
         {highlights.length > 0 ? (
-          highlights.map((highlight) => {
-            const Icon = getIconComponent(highlight.icon);
-            return (
-              <div
-                key={highlight._id || highlight.id}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
+          highlights.map((highlight) => (
+            <div
+              key={highlight._id || highlight.id}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
+            >
+              <Icon name= "StarFilled" className = "w-6 h-6" />
+              <span className="text-sm font-medium">{highlight.label || highlight.name}</span>
+              <button
+                onClick={() => handleRemoveHighlight(highlight)}
+                className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
               >
-                <Icon name={highlight.icon} size={16} />
-                <span className="text-sm font-medium">{highlight.label || highlight.name}</span>
-                <button
-                  onClick={() => handleRemoveHighlight(highlight)}
-                  className="ml-1 hover:bg-white/50 rounded-full p-1 transition-colors"
-                >
-                  <Icon name="Close" size={14} />
-                </button>
-              </div>
-            );
-          })
+                <Icon name="Close" className="w-6 h-6" />
+              </button>
+            </div>
+          ))
         ) : (
           <p className="text-gray-500 italic">No highlights added yet.</p>
         )}
       </div>
-      {/* Add Highlight Modal */}
+
+      {/* Add Highlight Button */}
       <button
-        key={highlights.id || highlights._id}
         type="button"
         onClick={() => setIsModalOpen(true)}
         className="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-green-700 transition-all duration-200"
@@ -175,6 +168,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
         Add Highlights
       </button>
 
+      {/* Add Highlight Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex justify-center items-center z-50">
           <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
@@ -219,7 +213,6 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {availableAdminHighlights.map((highlight) => {
-                  const Icon = getIconComponent(highlight.icon);
                   const selected = isSelected(highlight);
 
                   return (
@@ -235,7 +228,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       }`}
                     >
                       <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
-                        <Icon name={highlight.icon} size={24} />
+                        <Icon name={highlight.icon || 'Star'} size={24} />
                       </div>
                       <p
                         className={`text-sm font-medium ${

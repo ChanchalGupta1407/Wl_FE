@@ -3,16 +3,10 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
 // import ConfirmationModal from './ConfirmationModal';
-import { IoHome, IoWalletOutline, IoRestaurant, IoCalendarSharp } from 'react-icons/io5';
-import { BiSolidCool, BiSolidSelectMultiple } from 'react-icons/bi';
-import { TbSpaces } from 'react-icons/tb';
-import { FaCircleUser, FaPeopleGroup, FaUserGroup } from 'react-icons/fa6';
+import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
-import { SiTablecheck } from 'react-icons/si';
 import { PiListStarBold } from 'react-icons/pi';
-import { AiOutlineAudit } from 'react-icons/ai';
-import { VscFeedback } from 'react-icons/vsc';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 

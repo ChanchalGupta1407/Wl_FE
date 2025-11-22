@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useGetDashBoardDataReferralQuery } from '@/store/services/referralPartnerApi';
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
+import Loading from '../../components/Loading';
 
 const RefDashboard = () => {
   // const entityStoreData = useSelector((store) => store.entityData?.user);
@@ -48,7 +49,7 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   if (isLoading) {
-    return <div className="text-center py-8">Loading dashboard data...</div>;
+    return <div className="text-center py-8"><Loading/></div>;
   }
 
   if (isError) {

@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { useLogoutMutation } from '@/store/services/authApi';
 import { resetState as authResetState } from '@/store/slices/authSlice';
 import toastService from '../utils/toastService';
+import Loading from '../components/Loading';
 const Logout = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const Logout = () => {
       {/* Loading Spinner */}
       <div className="relative mt-12 mb-12 bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
         <h2 className="text-3xl font-bold text-center mb-4">Logging out...</h2>
-        {isLoading && <div className="loader">Loading...</div>}
+        {isLoading && <div className="loader"><Loading/></div>}
       </div>
     </div>
   );

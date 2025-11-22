@@ -4,6 +4,7 @@ import { useUpdatePasswordOfUserMutation } from '@/store/services/userApi';
 import ExpiredToken from '../components/ExpiredToken';
 import { decode } from 'jwt-js-decode';
 import toastService from '../utils/toastService';
+import Loading from '../components/Loading';
 
 const ResetPassword = () => {
   const location = useLocation();
@@ -125,7 +126,7 @@ const ResetPassword = () => {
       </div>
     );
   } else {
-    return <div>Loading...</div>;
+    return <div><Loading/></div>;
   }
 };
 

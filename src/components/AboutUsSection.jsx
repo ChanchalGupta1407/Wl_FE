@@ -1,11 +1,9 @@
 import React from 'react';
 import { LuGlobe, LuZap } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
-import { getS3url } from '../utils/Constant';
 import Icon from './Icon/Icon';
 const AboutUsSection = () => {
-  const S3Url = getS3url();
-  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
+  
 
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },

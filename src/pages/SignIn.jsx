@@ -12,6 +12,7 @@ import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/booking
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '../firebase';
 
+
 const SignIn = () => {
   const [formData, setFormData] = useState({
     email: '',

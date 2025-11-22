@@ -7,6 +7,7 @@ import ConfirmationModal from './ConfirmationModal';
 // import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
 import NotificationMenu from './common/NotificationMenu';
+import Button from './common/Button';
 
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -37,12 +38,12 @@ const DashboardHeader = ({ title }) => {
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800"> {title}</h1>
 
       <div className="flex items-center space-x-4">
-        <button
+        <Button
           className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
           aria-label="Notifications"
         >
           <NotificationMenu />
-        </button>
+        </Button>
         <div className="relative">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-emerald-500">
             <div

@@ -6,6 +6,7 @@ import { useRegisterMutation } from '@/store/services/authApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
+import Button from '../../components/common/Button';
 
 import { useSelector } from 'react-redux'; // Import useSelector
 
@@ -262,12 +263,13 @@ const EntityRegistration = () => {
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="w-full ">
-        <button
+        <Button
           onClick={handleBack}
           className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"
+          title="Back"
         >
           &larr; Back
-        </button>
+        </Button>
         <h1 className="text-2xl font-bold text-gray-800">Add New Entity</h1>
         <p className="text-gray-500 mb-8">Create a new entity by filling out the form below.</p>
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-8 space-y-6">
@@ -597,12 +599,15 @@ const EntityRegistration = () => {
             </div>
           </div>
           <div className="flex justify-end pt-6">
-            <button
+            <Button
               type="submit"
-              className="w-full md:w-auto bg-primary hover:bg-primary-dark text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
+              bgColor="bg-primary hover:bg-primary-dark"
+              textColor="text-white"
+              className="w-full md:w-auto font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
+              title="Register Entity"
             >
               Register Entity
-            </button>
+            </Button>
           </div>
         </form>
       </div>

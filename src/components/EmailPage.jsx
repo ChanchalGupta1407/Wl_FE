@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import email from '../assets/Email.png';
+import Button from './common/Button';
 
 const EmailPage = () => {
   const navigate = useNavigate();
@@ -22,12 +23,12 @@ const EmailPage = () => {
           password.
         </p>
 
-        <button
+        <Button
           className="w-full button text-white py-3 rounded-lg font-semibold shadow-md  transition"
           onClick={handleClick}
         >
           Back to Login
-        </button>
+        </Button>
 
         <p className="mt-6 text-gray-500 text-sm">
           Did not receive the email?{' '}

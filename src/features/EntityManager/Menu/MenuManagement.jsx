@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { IoEyeOutline } from 'react-icons/io5';
+import Loading from '../../../components/Loading';
 import { useGetMenuItemsQuery } from '@services/entityManagerApi'; // Import RTK Query hook
 
 const MenuManagement = () => {
@@ -15,7 +16,7 @@ const MenuManagement = () => {
   const filteredItems =
     items?.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase())) || [];
 
-  if (isLoading) return <div>Loading menu items...</div>;
+  if (isLoading) return <div><Loading/></div>;
   if (error) return <div>Error loading menu items.</div>;
 
   return (

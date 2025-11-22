@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+import Button from './common/Button';
 
 const Offering = () => {
   const slides = [
@@ -124,12 +125,12 @@ const Offering = () => {
 
       <div className="relative w-full flex items-center justify-center">
         <div className="hidden lg:block">
-          <button
+          <Button
             onClick={goToPrevious}
             className="relative right-8 button  w-10 h-10  flex items-center justify-center shadow-lg rounded-full border border-teal-200 hover:shadow-teal-600 transition-all duration-300"
           >
             <FaArrowLeft />
-          </button>
+          </Button>
         </div>
 
         <div className="w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-4xl mx-4 p-4 sm:p-6 sidebar-background text-white shadow-lg rounded-2xl border border-teal-200 hover:shadow-teal-600 transition-all duration-300">
@@ -151,12 +152,12 @@ const Offering = () => {
         </div>
 
         <div className="hidden lg:block">
-          <button
+          <Button
             onClick={goToNext}
             className="relative left-8 button text-white w-10 h-10  flex items-center justify-center shadow-lg rounded-full border border-teal-200 hover:shadow-teal-600 transition-all duration-300"
           >
             <FaArrowRight />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

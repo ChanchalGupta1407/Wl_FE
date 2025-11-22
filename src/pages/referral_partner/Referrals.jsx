@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import ReferralDetails from '../../components/ReferralDetails';
 import { useGetReferralTableDataQuery } from '@/store/services/referralPartnerApi'; // Corrected import path
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
+import Loading from '../../components/Loading';
 
 const Referrals = () => {
   const [selectedEntity, setSelectedEntity] = useState(null);
@@ -139,7 +140,7 @@ const Referrals = () => {
 
   // Handle loading and error states
   if (isLoading) {
-    return <div>Loading referral data...</div>;
+    return <div><Loading/></div>;
   }
 
   if (isError) {

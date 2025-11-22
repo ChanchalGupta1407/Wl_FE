@@ -5,6 +5,7 @@ import { FaEdit } from 'react-icons/fa';
 import { GiCancel } from 'react-icons/gi';
 import Icon from './Icon/Icon';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
+import Button from './common/Button';
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -106,17 +107,17 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
       <div className="relative bg-white w-full md:w-2/3 lg:w-1/3 h-full shadow-lg transform transition-transform duration-300 ease-in-out translate-x-0">
         <div className="my-2">
           <div>
-            <button onClick={onClose} className="absolute top-2 right-6 text-color text-2xl ">
+            <Button onClick={onClose} className="absolute top-2 right-6 text-color text-2xl ">
               <GiCancel />
-            </button>
+            </Button>
           </div>
           <div>
-            <button
+            <Button
               onClick={handleEditClick}
               className="absolute top-2  border-color mx-3 text-color text-2xl "
             >
               <FaEdit />
-            </button>
+            </Button>
           </div>
         </div>
         {editedEntity && (
@@ -232,7 +233,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         alt={`image-preview-${index}`}
                         className="w-full h-auto object-cover overflow-hidden"
                       />
-                      <button
+                      <Button
                         onClick={() => {
                           const updatedFiles = editedEntity.images.filter((_, i) => i !== index);
                           const updatedPreviews = editedEntity.filePreviews.filter(
@@ -247,7 +248,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         className="absolute top-0 right-0 background text-white "
                       >
                         &times;
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -299,7 +300,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
             </div>
 
             <div className="mt-6 flex justify-around items-center space-x-4">
-              <button
+              <Button
                 onClick={handleSave}
                 disabled={editDisable}
                 className={` text-teal-800 bg-teal-100 px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
@@ -307,7 +308,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 }`}
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         )}

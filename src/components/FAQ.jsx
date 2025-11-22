@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LuMinus, LuPlus } from 'react-icons/lu';
+import Button from './common/Button';
 
 const FAQ = () => {
   const [openIndex, setOpenIndex] = useState(null);
@@ -61,7 +62,7 @@ const FAQ = () => {
             return (
               <div key={index} className="fade-in" style={{ transitionDelay: `${index * 100}ms` }}>
                 <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-md hover:shadow-lg transition-all">
-                  <button
+                  <Button
                     className="flex items-center justify-between w-full p-6 text-left focus:outline-none"
                     onClick={() => toggleFAQ(index)}
                   >
@@ -75,7 +76,7 @@ const FAQ = () => {
                         <LuPlus className="h-5 w-5 text-teal-600" />
                       )}
                     </div>
-                  </button>
+                  </Button>
                   {isOpen && (
                     <div className="px-6 pb-6 pt-0 text-gray-600 animate-accordion-down">
                       <p>{faq.answer}</p>

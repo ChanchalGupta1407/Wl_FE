@@ -13,6 +13,7 @@ import {
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import Icon from '../../../components/Icon/Icon'; // Import the Icon component
+import Loading from "./../../../components/Loading"
 
 ChartJS.register(
   annotationPlugin,
@@ -39,7 +40,7 @@ const OrganisationDashboard = () => {
   } = useGetOrganisationDashboardStatsQuery(organisationId);
 
   if (isLoading) {
-    return <div>Loading dashboard...</div>;
+    return <div><Loading/></div>;
   }
 
   if (isError) {

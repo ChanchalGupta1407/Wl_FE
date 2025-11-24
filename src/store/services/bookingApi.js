@@ -118,6 +118,14 @@ export const bookingApi = api.injectEndpoints({
       }),
       providesTags: ['UserBookings'],
     }),
+    redeemPoints: builder.mutation({
+      query: (payload) => ({
+        url: `/redeem`,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['UserBookings'],
+    }),
     getProfessionalDashboard: builder.query({
       query: (userId) => ({
         url: `/dashboard/professional`,
@@ -142,4 +150,5 @@ export const {
   useGetUserCreditBalanceQuery, // Updated export name
   useGetProfessionalDashboardQuery,
   useGetUserBookingsByTypeQuery,
+  useRedeemPointsMutation,
 } = bookingApi;

@@ -21,7 +21,16 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
       : [],
     images: Array.isArray(entity.images) ? entity.images : [],
     filePreviews: Array.isArray(entity.images)
-      ? entity.images.map((img) => URL.createObjectURL(img))
+      ? entity.images
+          .map((img) => {
+            if (typeof img === 'string') {
+              return img; // Already a URL, use directly
+            } else if (img instanceof Blob || img instanceof File) {
+              return URL.createObjectURL(img); // Newly uploaded File/Blob
+            }
+            return null; // Handle unexpected types gracefully
+          })
+          .filter(Boolean)
       : [],
     entity_id: entity.entity_id || '',
     address: entity.address || '',
@@ -36,11 +45,9 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [editReferralActions] = useEditReferralActionsMutation();
 
-  const amenities = masterDataAmenities ? masterDataAmenities.data : [];
-  const amenitiesOptions = amenities ? amenities.map((item) => item.title) : [];
+  const amenities = masterDataAmenities?.masterData || [];
 
-  const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
-  const spacetypesOptions = spaceTypes ? spaceTypes.map((item) => item.title) : [];
+  const spaceTypes = masterDataSpaceTypes?.masterData || [];
 
   const [errors, setErrors] = useState({});
 
@@ -68,28 +75,28 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
     handleChange(field, updatedValues);
   };
 
-  const validateFields = () => {
-    const newErrors = {};
+  // const validateFields = () => {
+  //   const newErrors = {};
 
-    if (!/^\d{10}$/.test(editedEntity.contactNumber)) {
-      newErrors.contactNumber = 'Contact number must be 10 digits.';
-    }
+  //   if (!/^\d{10}$/.test(editedEntity.contactNumber)) {
+  //     newErrors.contactNumber = 'Contact number must be 10 digits.';
+  //   }
 
-    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editedEntity.email)) {
-      newErrors.email = 'Enter a valid email address.';
-    }
+  //   if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editedEntity.email)) {
+  //     newErrors.email = 'Enter a valid email address.';
+  //   }
 
-    if (!editedEntity.status) {
-      newErrors.status = 'Status is required.';
-    }
+  //   if (!editedEntity.status) {
+  //     newErrors.status = 'Status is required.';
+  //   }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0;
+  // };
 
   const handleSave = async () => {
     try {
-      const response = await editReferralActions(editedEntity).unwrap();
+      await editReferralActions(editedEntity).unwrap();
       onEdit(editedEntity);
       onClose();
     } catch (error) {

@@ -74,7 +74,7 @@ const RPHome = () => {
               </p>
 
               <div className="flex justify-center md:justify-start md:ml-[70px] lg:ml-0 xl:ml-0 lg:justify-start">
-                <Link to="/register" onClick={() => dispatch(addRole('entity_manager'))}>
+                <Link to="/register" onClick={() => dispatch(addRole('referral_partner'))}>
                   <button
                     className={`
                       bg-[#20B08EB2] hover:bg-[#20B08E] text-white font-semibold

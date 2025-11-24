@@ -528,16 +528,16 @@ const Profile = () => {
                     )}
                   </div>
                   {/* New QR Code Button */}
-                  {/* <div className="mt-5">
+                  <div className="mt-5">
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <Icon name="Camera" className="mr-2" />{' '}
+                      <Icon name="Camera" className="mr-2 w-6 h-6" />{' '}
                    Generate QR Code
                     </button>
-                  </div> */}
+                  </div>
                 </div>
               </div>
 
@@ -679,7 +679,7 @@ const Profile = () => {
               {isQrCodeLoading ? (
                 <Loading />
               ) : qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="QR Code" className="w-64 h-64 mx-auto" />
+                <img src={qrCodeDataUrl} alt="QR Code" className="w-64 h-64 mx-auto" width={256} height={256} />
               ) : (
                 <p className="text-red-500 text-center">Failed to load QR Code.</p>
               )}

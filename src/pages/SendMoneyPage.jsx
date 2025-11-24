@@ -53,8 +53,8 @@ const SendMoneyPage = () => {
   }, [entityData]);
 
   useEffect(() => {
-    if (walletData?.data) {
-      setCurrentBalance(walletData.data.balance);
+    if (walletData) {
+      setCurrentBalance(walletData.creditBalance);
     }
   }, [walletData]);
 
@@ -109,7 +109,7 @@ const SendMoneyPage = () => {
       <div className="bg-white shadow-md rounded-lg p-6 max-w-md mx-auto">
         <div className="mb-4">
           <p className="text-lg font-semibold">Your Current Balance:</p>
-          <p className="text-2xl text-green-600">₹{currentBalance.toFixed(2)}</p>
+          <p className="text-2xl text-green-600">₹{(currentBalance || 0).toFixed(2)}</p>
         </div>
 
         <div className="mb-6">
@@ -152,7 +152,7 @@ const SendMoneyPage = () => {
             'Processing...'
           ) : (
             <>
-              <Icon name="Send" className="mr-2" /> Send Money
+              <Icon name="Send" className="mr-2 w-10 h-10" /> Send Money
             </>
           )}
         </button>

@@ -14,12 +14,12 @@ const BookingDashboardForUser = () => {
   } = useGetProfessionalDashboardQuery(userId, { skip: !userId });
 
   // Extract data safely
-  const totalBookings = professionalDashboardData?.body?.total_bookings || '';
-  const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || '';
-  const completedBookings = professionalDashboardData?.body?.completed_bookings || '';
-  const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || '';
-  const totalCreditPoints = professionalDashboardData?.body?.total_credit_points || '';
-  const totalSpent = professionalDashboardData?.body?.total_spent || '';
+  const totalBookings = professionalDashboardData?.body?.total_bookings || '0';
+  const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || '0';
+  const completedBookings = professionalDashboardData?.body?.completed_bookings || '0';
+  const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || '0';
+  const creditBalance = professionalDashboardData?.body?.total_credit_points || '0'; // Renamed from totalCreditPoints
+  const totalSpent = professionalDashboardData?.body?.total_spent || '0';
 
   // Dashboard stats
   const stats = useMemo(
@@ -70,8 +70,8 @@ const BookingDashboardForUser = () => {
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
-            : totalCreditPoints,
-        label: 'My Credit Points',
+            : creditBalance, // Use creditBalance
+        label: 'My Credit Balance', // Updated label
         accentColor: 'bg-[#f59e0b]',
       },
       {

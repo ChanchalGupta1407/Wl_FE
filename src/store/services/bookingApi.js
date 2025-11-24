@@ -111,21 +111,12 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-    getUserCreditPoints: builder.query({
+    getUserCreditBalance: builder.query({
       query: (userId) => ({
-        url: `/creditpoints/${userId}`,
+        url: `/creditpoints/user/${userId}/balance`, // Updated URL
         method: 'GET',
       }),
       providesTags: ['UserBookings'],
-    }),
-
-    redeemPoints: builder.mutation({
-      query: (payload) => ({
-        url: `/redeem`,
-        method: 'POST',
-        body: payload,
-      }),
-      invalidatesTags: ['UserBookings'],
     }),
     getProfessionalDashboard: builder.query({
       query: (userId) => ({
@@ -148,8 +139,7 @@ export const {
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
   useAddCreditMutation,
-  useGetUserCreditPointsQuery,
-  useRedeemPointsMutation,
+  useGetUserCreditBalanceQuery, // Updated export name
   useGetProfessionalDashboardQuery,
   useGetUserBookingsByTypeQuery,
 } = bookingApi;

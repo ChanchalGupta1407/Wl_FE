@@ -11,7 +11,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@deotech-solutions/icon-library": "^0.2.4",
+    "@deotech-solutions/icon-library": "^0.2.5",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@hilla/react-components": "^2.3.22",
@@ -76,8 +76,10 @@
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
     "sass": "^1.80.6",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.9.2",
-    "vite": "^5.4.19"
+    "vite": "^5.4.19",
+    "vite-plugin-compression": "^0.5.1"
   }
 }

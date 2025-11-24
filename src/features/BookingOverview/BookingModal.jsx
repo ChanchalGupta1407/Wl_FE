@@ -6,8 +6,7 @@ import {
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
-  useGetUserCreditPointsQuery,
-  useRedeemPointsMutation,
+  useGetUserCreditBalanceQuery,
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
@@ -67,14 +66,13 @@ const BookingPopup = ({ onClose, workspace }) => {
   const [createBooking, { isLoading, isError, error }] = useCreateBookingMutation();
   const [createPaymentOrder] = useCreatePaymentOrderMutation();
   const [verifyPaymentAndCreateBooking] = useVerifyPaymentAndCreateBookingMutation();
-  const [redeemPoints] = useRedeemPointsMutation();
 
   // Fetch user credit points
-  const { data: creditPointsData } = useGetUserCreditPointsQuery(userId, {
+  const { data: creditPointsData } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId,
   });
 
-  const userCreditPoints = creditPointsData?.totalCreditPoints || 0;
+  const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
   const baseAmount = useMemo(() => {
     const {

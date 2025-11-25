@@ -1,15 +1,14 @@
 import { Divider } from '@mui/material';
-import { LuBell, LuLogOut } from 'react-icons/lu';
+// Removed LuBell, LuLogOut imports
 import { useState } from 'react';
-import { FaRegUser } from 'react-icons/fa6';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
 import Modal from './Modal';
-import { RiLockPasswordLine } from 'react-icons/ri';
 import ConfirmationModal from './ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
+import Icon from './Icon/Icon'; // <-- already imported
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const navigate = useNavigate();
@@ -62,7 +61,8 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                 className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                <FaRegUser size={20} />
+                {/* replaced FaRegUser with Icon User */}
+                <Icon name="User" className="w-5 h-5" />
               </div>
             </div>
             {dropdownOpen && (
@@ -72,19 +72,23 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                     className="px-4 py-2 hover:bg-gray-100 rounded-xl cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
-                    <FaRegUser /> Profile
+                    {/* replaced FaRegUser with Icon User */}
+                    <Icon name="User" className="w-10 h-10" /> Profile
                   </li>
                   <li
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={handleChangePassword}
                   >
-                    <RiLockPasswordLine /> Change Password
+                    {/* replaced RiLockPasswordLine with Icon PasswordLine */}
+                    <Icon name="PasswordLine" className="w-10 h-10" /> Change Password
                   </li>
                   <li
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => logoutClick()}
                   >
-                    <LuLogOut /> Logout
+                    {/* replaced LuLogOut with Icon from library */}
+                    <Icon name="Logout" className="w-10 h-10" />
+                    Logout
                   </li>
                 </ul>
               </div>
@@ -92,11 +96,12 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           </div>
 
           <div className="hidden md:block">
+            {/* replaced LuBell with Icon from library */}
             <button
               className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
               aria-label="Notifications"
             >
-              <LuBell size={20} />
+              <Icon name="BellGrey" className="w-10 h-10" />
             </button>
           </div>
           {isOpenModal && (

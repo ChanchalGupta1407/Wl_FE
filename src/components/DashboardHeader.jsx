@@ -1,6 +1,3 @@
-import { LuLogOut } from 'react-icons/lu';
-import { RiLockPasswordLine } from 'react-icons/ri';
-import { FaRegUser } from 'react-icons/fa6';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
@@ -8,6 +5,7 @@ import ConfirmationModal from './ConfirmationModal';
 import useHandleLogout from '../hooks/useHandleLogout';
 import NotificationMenu from './common/NotificationMenu';
 import Button from './common/Button';
+import Icon from './Icon/Icon';
 
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -34,7 +32,6 @@ const DashboardHeader = ({ title }) => {
   };
   return (
     <div className="border-b bg-white py-4 px-6 flex justify-between items-center shadow-sm">
-      <div></div>
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-800"> {title}</h1>
 
       <div className="flex items-center space-x-4">
@@ -50,23 +47,23 @@ const DashboardHeader = ({ title }) => {
               className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
               onClick={handleSettingsClick}
             >
-              <FaRegUser size={18} />
+              <Icon name="Profile" className="w-10 h-10" />
             </div>
           </div>
           {dropdownOpen && (
             <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
               <ul>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                  className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={handleChangePassword}
                 >
-                  <RiLockPasswordLine /> Change Password
+                  <Icon name="PasswordLine" className="w-10 h-10" /> Change Password
                 </li>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                  className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => logoutClick()}
                 >
-                  <LuLogOut /> Logout
+                  <Icon name="Logout" className="w-10 h-10" /> Logout
                 </li>
               </ul>
             </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaArrowLeft } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
+import Icon from './Icon/Icon';
 
 const AuthLayout = ({ children, title, subtitle }) => {
   return (
@@ -11,7 +11,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
         <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-secondary p-12 relative overflow-hidden gap-4">
           <Link to="/" className="z-50 text-white">
             <div className="flex  items-center gap-4">
-              <FaArrowLeft /> Back to Home
+              <Icon name="ArrrowLeftWhite" className="w-5 h-5" /> Back to Home
             </div>
           </Link>
           <div className="relative z-10 flex flex-col h-full justify-between">

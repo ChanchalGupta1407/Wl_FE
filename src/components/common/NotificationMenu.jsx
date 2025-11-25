@@ -10,7 +10,6 @@ import {
 import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice'; // Import chat actions
 import { useGetUserNotificationsQuery } from '../../store/services/api'; // Import the new hook
 
-import { IoMdNotifications } from 'react-icons/io';
 import Icon from '../Icon/Icon';
 
 const NotificationMenu = () => {
@@ -75,14 +74,14 @@ const NotificationMenu = () => {
     <div className="relative" ref={menuRef}>
       <div
         onClick={toggleMenu}
-        className="relative p-2 text-gray-600 hover:text-gray-900 focus:outline-none cursor-pointer"
+        className="relative  text-gray-600 hover:text-gray-900 focus:outline-none cursor-pointer"
         role="button"
         tabIndex="0"
       >
         <div className="flex justify-around relative">
-          <IoMdNotifications color="rgb(128 30 30)" className="m-8" size={27} />
+          <Icon name="BellGrey" className="w-6 h-6" />
           {unreadCount > 0 && (
-            <span className="absolute m-7 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full transform translate-x-1/4 -translate-y-1/4 z-10">
+            <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full z-10">
               {unreadCount}
             </span>
           )}

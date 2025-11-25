@@ -75,7 +75,7 @@ const OrganisationDashboard = () => {
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      iconName: 'DailyBooking',
+      iconName: 'DailyBooking', // <-- added iconName here
     },
     {
       label: 'Live Booking Tracker',
@@ -235,7 +235,8 @@ const OrganisationDashboard = () => {
                 <p className="text-base mt-1 xl:ml-12">{item.value}</p>
               </div>
               <div className="mt-1">
-                <Icon alt={item.label} className="w-14 h-14" />
+                {/* Use iconName for Icon */}
+                <Icon name={item.iconName} alt={item.label} className="w-14 h-14" />
               </div>
             </div>
           ))}

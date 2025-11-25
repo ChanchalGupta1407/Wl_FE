@@ -75,7 +75,7 @@ const OrganisationDashboard = () => {
     {
       label: 'Daily Booking',
       value: dashboard?.dailyBookings || 0,
-      iconName: 'DailyBooking', // <-- added iconName here
+      iconName: 'DailyBooking',
     },
     {
       label: 'Live Booking Tracker',

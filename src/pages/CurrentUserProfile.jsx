@@ -120,7 +120,6 @@ const CurrentUserProfile = () => {
           <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 text-white">
             <div className="text-center ">
               <div className="h-14 w-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                {/* Replace FaUser with Icon Profile */}
                 <Icon name="Profile" className="text-lg lg:text-2xl w-10 h-10" />
               </div>
               <h2 className="lg:text-2xl font-bold mb-1">Your Profile</h2>
@@ -131,7 +130,6 @@ const CurrentUserProfile = () => {
           <form onSubmit={handleNextClick} className="px-6 py-0 space-y-3 lg:space-y-2">
             <div className="space-y-3 lg:space-y-2 ">
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-5 pl-4">
-                {/* Replace FaUser with Icon Profile */}
                 <Icon name="Profile" className="w-4 h-4 text-emerald-600" />
                 Name
               </label>

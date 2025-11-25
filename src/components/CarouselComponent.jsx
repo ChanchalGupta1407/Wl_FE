@@ -172,7 +172,6 @@ const CarouselPrevious = forwardRef(
         onClick={scrollPrev}
         {...props}
       >
-        {/* Replace IoArrowBackOutline with Icon Backward */}
         <Icon name="Backward" className="h-4 w-4" />
         <span className="sr-only">Previous slide</span>
       </div>
@@ -202,7 +201,6 @@ const CarouselNext = forwardRef(
         onClick={scrollNext}
         {...props}
       >
-        {/* Replace IoArrowForward with Icon Forward */}
         <Icon name="Forward" className="h-4 w-4" />
         <span className="sr-only">Next slide</span>
       </div>

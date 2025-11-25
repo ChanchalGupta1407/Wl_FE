@@ -1,6 +1,4 @@
 import React from 'react';
-import { LuGlobe, LuZap } from 'react-icons/lu';
-import { Link } from 'react-router-dom';
 import Icon from './Icon/Icon';
 const AboutUsSection = () => {
   

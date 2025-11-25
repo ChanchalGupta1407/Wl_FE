@@ -1,6 +1,6 @@
-import { IoArrowBack, IoArrowForward } from 'react-icons/io5';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import Icon from './Icon/Icon';
 
 export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
   const [active, setActive] = useState(0);
@@ -133,13 +133,13 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
               onClick={handlePrev}
               className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600  cursor-pointer "
             >
-              <IoArrowBack className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:rotate-12 text-white " />
+              <Icon name="LeftArrow" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:rotate-12" />
             </button>
             <button
               onClick={handleNext}
               className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 cursor-pointer"
             >
-              <IoArrowForward className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:-rotate-12 text-white" />
+              <Icon name="RightArrow" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:-rotate-12" />
             </button>
           </div>
         </div>

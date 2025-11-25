@@ -1,33 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow } from '@material-ui/core';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import WarningIcon from '@mui/icons-material/Warning';
+
 import Tooltip from '@mui/material/Tooltip';
-import CloseIcon from '@mui/icons-material/Close';
+
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Typography from '@mui/material/Typography';
-import { FiPlus, FiSave } from 'react-icons/fi';
-import { LuPencil, LuTrash2, LuInfo, LuCheck } from 'react-icons/lu';
+
 import { useSelector } from 'react-redux';
+import Icon from '../../../components/Icon/Icon';
 
 import {
-  useGetTablesQuery,
   useGetTablesForEntityQuery,
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
 } from '@/store/services/entityManagerApi';
-import { getCurrentUser } from '../../../utils/helperFunctions';
 import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
 
 export function TableDemo() {
-  const currentUser = useSelector((state) => state.auth.user) || getCurrentUser();
+  const currentUser = useSelector((state) => state.auth.user);
   const entityId = currentUser?.entity_id;
   const {
     data: tableData,
@@ -358,7 +355,7 @@ export function TableDemo() {
                   boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
                 }}
               >
-                <FiPlus size={18} className="mr-2" color="#fff" /> Add Table
+                <Icon name="Plus" className="w-12 h-12 mr-2" /> Add Table
               </Button>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -370,7 +367,10 @@ export function TableDemo() {
                       disable ? 'text-gray-400' : 'text-green-500'
                     }`}
                   >
-                    <FiSave className={disable ? 'text-gray-400 mr-1' : 'text-green-500'} />
+                    <Icon
+                      name="Save"
+                      className={disable ? 'text-gray-400 mr-1 w-12 h-12' : 'text-green-500'}
+                    />
                     <span>Save</span>
                   </Button>
                 )}
@@ -379,7 +379,7 @@ export function TableDemo() {
                   variant="outlined"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
-                  <LuPencil className="text-color  mr-1" />
+                  <Icon name="Edit" className="text-color w-12 h-12  mr-1" />
                   <span>Edit</span>
                 </Button>
               </div>
@@ -452,7 +452,11 @@ export function TableDemo() {
                                   title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
                                   arrow
                                 >
-                                  <LuInfo style={{ color: '#757575' }} />
+                                  <Icon
+                                    name="Information"
+                                    className="w-12 h-12"
+                                    style={{ color: '#757575' }}
+                                  />
                                 </Tooltip>
                               </div>
                             ) : (
@@ -467,14 +471,17 @@ export function TableDemo() {
                                   className="h-8 w-8 hover:bg-red-50"
                                   disabled={editableRowIndex !== null && editableRowIndex !== index}
                                 >
-                                  <LuTrash2 className="text-red-500 hover:text-red-600" />
+                                  <Icon name="Delete" className="text-red-500 hover:text-red-600" />
                                 </Button>
                                 {editableRowIndex === index ? (
                                   <Button
                                     onClick={() => handleSaveRow(index)}
                                     className="h-8 w-8  hover:bg-green-50"
                                   >
-                                    <LuCheck className="text-green-500 hover:text-green-600" />
+                                    <Icon
+                                      name="Checkmark"
+                                      className="w-12 h-12 text-green-500 hover:text-green-600"
+                                    />
                                   </Button>
                                 ) : (
                                   <Button
@@ -484,7 +491,10 @@ export function TableDemo() {
                                       editableRowIndex !== null && editableRowIndex !== index
                                     }
                                   >
-                                    <LuPencil className="text-blue-500 hover:text-blue-600" />
+                                    <Icon
+                                      name="Edit"
+                                      className="text-blue-500 hover:text-blue-600"
+                                    />
                                   </Button>
                                 )}
                               </div>
@@ -507,7 +517,7 @@ export function TableDemo() {
             >
               <DialogTitle id="alert-dialog-title" className="flex items-center">
                 <Box display="flex" alignItems="center">
-                  <WarningIcon style={{ color: '#ff9800', marginRight: '8px' }} />
+                  <Icon name="Warning" style={{ color: '#ff9800', marginRight: '8px' }} />{' '}
                   <span>{'Delete Table Confirmation'}</span>
                 </Box>
               </DialogTitle>
@@ -524,15 +534,14 @@ export function TableDemo() {
               </DialogContent>
               <DialogActions>
                 <Button onClick={handleNo} style={{ color: '#757575' }}>
-                  <CloseIcon fontSize="small" style={{ marginRight: '4px' }} />
-                  No
+                  <Icon name="Close" className="w-12 h-12" style={{ marginRight: '4px' }} /> No
                 </Button>
                 <Button
                   onClick={handleRemoveClick}
                   style={{ backgroundColor: '#d32f2f', color: '#fff' }}
                   autoFocus
                 >
-                  <DeleteOutlineIcon fontSize="small" style={{ marginRight: '4px' }} />
+                  <Icon name="Delete" className="w-12 h-12" style={{ marginRight: '4px' }} />
                   Yes
                 </Button>
               </DialogActions>

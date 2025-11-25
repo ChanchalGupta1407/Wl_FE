@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
@@ -8,16 +8,12 @@ import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
 import WorkspaceList from './WorkspaceList'; // Import the new list component
-import {
-  setSpaceType,
-  setOpenNow,
-  addAmenity,
-  removeAmenity,
-  setPriceRange,
-  clearAllFilters,
-  setFilters,
-} from '../../store/slices/workspaceFilterSlice';
+import { clearAllFilters, setFilters } from '../../store/slices/workspaceFilterSlice';
 import SEO from '../../components/common/SEO';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import LoadingIndicator from '../../components/common/LoadingIndicator';
+import Button from '../../components/common/Button';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -95,22 +91,6 @@ const WorkspaceListingPage = () => {
     dispatch(setFilters(newFilters));
   };
 
-  const checkPriceRange = (workspace, range) => {
-    const hourlyPrice = workspace.pricePerHour || 0;
-    if (hourlyPrice === 0) return false;
-
-    switch (range) {
-      case 'under15':
-        return hourlyPrice < 1500;
-      case '15to25':
-        return hourlyPrice >= 1500 && hourlyPrice <= 2500;
-      case 'over25':
-        return hourlyPrice > 2500;
-      default:
-        return true;
-    }
-  };
-
   const handleBack = () => navigate(-1);
 
   // Render Stars with proper rating
@@ -119,8 +99,9 @@ const WorkspaceListingPage = () => {
     return (
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
-          <Star
+          <Icon
             key={star}
+            name="StarFilled"
             className={`w-4 h-4 ${
               star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
             }`}
@@ -129,20 +110,17 @@ const WorkspaceListingPage = () => {
       </div>
     );
   };
-
-  if (isLoading || isLoadingAmenities)
-    return <div className="flex justify-center items-center h-64">Loading workspaces...</div>;
-
   if (isError)
     return (
       <div className="text-center p-4 text-red-500">
         Error loading workspaces.
-        <button
+        <Button
           onClick={refetch}
           className="ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+          title="Retry"
         >
           Retry
-        </button>
+        </Button>
       </div>
     );
 
@@ -164,14 +142,19 @@ const WorkspaceListingPage = () => {
         handleBack={handleBack} // Pass handleBack to filter if needed in header
         filteredWorkspacesCount={entitiesData?.pagination?.total || 0} // Pass total count from API
       />
-      <WorkspaceList
-        filteredWorkspaces={entitiesData?.data || []}
-        entitiesData={entitiesData}
-        page={page}
-        itemPerPage={itemPerPage}
-        setPage={setPage}
-        renderStars={renderStars}
-      />
+      {isLoading || isLoadingAmenities ? (
+        <LoadingIndicator />
+      ) : (
+        <WorkspaceList
+          filteredWorkspaces={entitiesData?.data || []}
+          entitiesData={entitiesData}
+          page={page}
+          itemPerPage={itemPerPage}
+          setPage={setPage}
+          renderStars={renderStars}
+        />
+      )}
+      <Footer />
     </div>
   );
 };

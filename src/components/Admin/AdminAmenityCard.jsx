@@ -1,6 +1,6 @@
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheckCircle, faTimesCircle, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../Icon/Icon';
+
 import { Button } from '@mui/material';
 
 const AdminAmenityCard = ({
@@ -17,11 +17,11 @@ const AdminAmenityCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 mr-1" />;
+        return <Icon name="Checkmark" className="text-green-500 mr-1" />;
       case 'rejected':
-        return <FontAwesomeIcon icon={faTimesCircle} className="text-red-500 mr-1" />;
+        return <Icon name="Close" className="text-red-500 mr-1" />;
       default:
-        return <FontAwesomeIcon icon={faQuestionCircle} className="text-yellow-500 mr-1" />;
+        return <Icon name="QuestionMark" className="text-yellow-500 mr-1" />;
     }
   };
 
@@ -47,7 +47,7 @@ const AdminAmenityCard = ({
           </div>
         )}
         <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
-          {icon && <FontAwesomeIcon icon={icon} className="h-6 w-6" />}
+          {icon && <Icon name={icon} className="h-6 w-6" />}
         </div>
         {imageUrl && (
           <a

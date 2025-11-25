@@ -12,8 +12,7 @@ import {
 } from '@/store/services/adminApi';
 import DashboardHeader from '@/components/DashboardHeader';
 import toastService from '@/utils/toastService';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '@/utils/icons';
+import Loading from '../components/Loading';
 
 const AdminAuditPage = () => {
   const navigate = useNavigate();
@@ -83,7 +82,7 @@ const AdminAuditPage = () => {
     }
   };
 
-  if (isLoading) return <div>Loading pending audits...</div>;
+  if (isLoading) return <div><Loading/></div>;
   if (isError) return <div>Error: {error?.data?.message || 'Failed to fetch audits'}</div>;
 
   return (

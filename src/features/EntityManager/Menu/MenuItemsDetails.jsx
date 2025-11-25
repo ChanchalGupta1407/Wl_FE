@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FaBackward } from 'react-icons/fa';
 import EditMenuItem from './EditMenuItem';
+import Loading from '../../../components/Loading';
 import toastService from '../../../utils/toastService';
 import { useGetMenuItemByIdQuery, useDeleteMenuItemMutation } from '@services/entityManagerApi'; // Import RTK Query hooks
 
@@ -37,7 +38,7 @@ function MenuItemsDetails() {
     refetch(); // Trigger a re-fetch of the product details
   };
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div><Loading/></div>;
   if (!product) return <div>Product not found.</div>;
 
   return (

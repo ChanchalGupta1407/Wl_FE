@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ConfirmationModal from '../ConfirmationModal';
+import Button from '../common/Button';
 
 const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }) => {
   const isEmptyUserDetails = !currentUserDetails || Object.keys(currentUserDetails).length === 0;
@@ -31,7 +32,7 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
             / month
           </div>
         </div>
-        <button
+        <Button
           className={`mt-4 py-2 rounded-md w-full 
         ${plan.planType === currentUserDetails.planType ? 'text-2xl font-extrabold' : 'button border-2 border-white text-lg md:text-xl font-semibold'}`}
           onClick={confirm}
@@ -42,7 +43,7 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
             : plan.planType === currentUserDetails.planType
               ? 'Subscribed'
               : 'Upgrade'}{' '}
-        </button>
+        </Button>
       </div>
       <ul className="mt-4 p-4 space-y-3 text-gray-600 ">
         {plan.benefits.map((feature, index) => (

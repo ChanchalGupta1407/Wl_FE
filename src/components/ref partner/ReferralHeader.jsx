@@ -1,5 +1,4 @@
 import { Divider, IconButton } from '@mui/material';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 import React, { useEffect, useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@services/userApi';
 import CurrentUserProfile from '../../pages/CurrentUserProfile';
@@ -11,9 +10,14 @@ import { LuLogOut } from 'react-icons/lu';
 import ConfirmationModal from '../ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import useHandleLogout from '../../hooks/useHandleLogout';
-import { useGenerateReferralCodeMutation, useRequestPayoutMutation } from '../../store/services/referralPartnerApi';
+import {
+  useGenerateReferralCodeMutation,
+  useRequestPayoutMutation,
+} from '../../store/services/referralPartnerApi';
 import toastService from '../../utils/toastService'; // Use toastService
 import Modal from '../Modal'; // Assuming a reusable Modal component
+import Icon from '../Icon/Icon';
+import Button from '../common/Button';
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -63,7 +67,10 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       return;
     }
     try {
-      const response = await requestPayout({ referrerId: currentuser.user_id, amount: payoutAmount }).unwrap();
+      const response = await requestPayout({
+        referrerId: currentuser.user_id,
+        amount: payoutAmount,
+      }).unwrap();
       toastService.success(response.msg);
       setShowPayoutModal(false);
       setPayoutAmount('');
@@ -77,12 +84,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       <div className="bg-white py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
         <div className="flex justify-center md:justify-start md:pl-3">
           {showButton && (
-            <button
+            <Button
               onClick={onHandleClick}
               className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
             >
-              <FaPlus /> Add Entity
-            </button>
+              <FaPlus /> {/* TODO: Replace with Deotech Solutions Icon. */} Add Entity
+            </Button>
           )}
         </div>
 
@@ -94,14 +101,16 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {currentuser?.role === 'referral_partner' && (
             <div className="flex items-center gap-2">
               <span className="font-semibold">Referral Code:</span>
-              <span className="bg-gray-200 px-2 py-1 rounded-md">{referralCode || 'Generating...'}</span>
-              <button
+              <span className="bg-gray-200 px-2 py-1 rounded-md">
+                {referralCode || 'Generating...'}
+              </span>
+              <Button
                 onClick={() => setShowPayoutModal(true)}
                 className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
                 disabled={requestingPayout}
               >
                 {requestingPayout ? 'Requesting...' : 'Request Payout'}
-              </button>
+              </Button>
             </div>
           )}
           <div className="relative">
@@ -110,7 +119,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
                 className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                <FaRegUser size={20} />
+                <FaRegUser size={20} /> {/* TODO: Replace with Deotech Solutions Icon. */}
               </div>
             </div>
             {dropdownOpen && (
@@ -120,13 +129,14 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
-                    <RiLockPasswordLine /> Profile
+                    <RiLockPasswordLine /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
+                    Profile
                   </li>
                   <li
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                     onClick={() => setIsModalOpen(true)}
                   >
-                    <LuLogOut /> Logout
+                    <LuLogOut /> {/* TODO: Replace with Deotech Solutions Icon. */} Logout
                   </li>
                 </ul>
               </div>
@@ -135,7 +145,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
 
           <div className="hidden md:block">
             <IconButton edge="end" sx={{ color: '#20B08E' }}>
-              <NotificationsIcon />
+              <Icon name="Notification" className="w-10 h-10" />
             </IconButton>
           </div>
 

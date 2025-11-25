@@ -1,9 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Star, Clock, Users, IndianRupee } from 'lucide-react';
+import Icon from '../../components/Icon/Icon';
 import { Button } from '../../features/BookingOverview/ui/button';
-import { Card, CardContent, CardFooter } from '../../features/BookingOverview/ui/card';
-import { Badge } from '../../features/BookingOverview/ui/badge';
+import { Card } from '../../features/BookingOverview/ui/card';
 
 const WorkspaceList = ({
   filteredWorkspaces,
@@ -22,75 +21,76 @@ const WorkspaceList = ({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
             {filteredWorkspaces.map((workspace) => {
               const averageRating = workspace.mockReview?.rating || 0;
               const reviewCount = workspace.mockReview?.totalReviews || 0;
+
               return (
                 <Card
                   key={workspace._id}
-                  className="hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-                >
-                  <div className="relative">
-                    <img
-                      src={workspace.images?.[0] || '/placeholder.jpg'}
-                      alt={workspace.name}
-                      className="w-full h-48 object-cover"
-                    />
-                    {workspace.isOpenNow && (
-                      <Badge className="absolute top-2 right-2 bg-green-500 text-white">
-                        <Clock className="w-3 h-3 mr-1" />
-                        Open Now
-                      </Badge>
-                    )}
-                    <div className="absolute top-2 left-2">
-                      <Badge variant="secondary" className="bg-white/90 text-gray-700">
-                        {workspace.type}
-                      </Badge>
-                    </div>
+                  className="flex  gap-8 items-center shadow-md border rounded-xl relative overflow-hidden hover:shadow-lg transition"
+                >{workspace.images?.[0] ? (
+                  <img
+                    src={workspace.images[0]}
+                    alt={workspace.name}
+                    className="w-48 h-48 object-cover rounded-md"
+                  />
+                ) : (
+                  <div className="w-48 h-48 flex items-center justify-center bg-gray-100 rounded-md">
+                    <Icon name="ImageGallery" className="w-10 h-10 text-gray-400" />
                   </div>
+                )}
 
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start mb-2 mt-4">
-                      <h2 className="font-bold text-lg line-clamp-1">{workspace.name}</h2>
-                      <div className="flex items-center gap-1 text-sm">
+
+                  <div className="flex flex-col gap-1 flex-1">
+                    <div className="flex justify-between items-center ">
+                      <h2 className="font-bold text-lg line-clamp-1 border-b-2 pb-1 border-[#20B08E]">
+                        {workspace.name}
+                      </h2>
+                      <div className="flex items-center gap-1 mr-4 text-sm text-yellow-500 whitespace-nowrap">
                         {renderStars(averageRating)}
-                        <span className="text-gray-600 ml-1">({reviewCount})</span>
+                        <span className="text-gray-600">({reviewCount})</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center text-gray-600 mb-3">
-                      <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
-                      <span className="text-sm line-clamp-1">
-                        {typeof workspace.address === 'object'
-                          ? workspace.address.city || 'Location not specified'
-                          : workspace.address || 'Location not specified'}
-                      </span>
+                    <div className="flex items-center text-gray-600 text-sm">
+                      <Icon name="MapPin" className="w-6 h-6 mr-1" />
+                      {typeof workspace.address === 'object'
+                        ? workspace.address?.city || 'Location not specified'
+                        : workspace.address || 'Location not specified'}
                     </div>
 
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Users className="w-4 h-4 mr-1" />
-                        <span>
-                          {workspace.availableSeats}/{workspace.totalSeats} available
-                        </span>
+                    <div className="flex items-center gap-4 mt-1 text-sm text-gray-600">
+                      <div className="flex items-center">
+                        <Icon name="UserGroup" className="w-6 h-6 mr-1" />
+                        {workspace.availableSeats}/{workspace.totalSeats} available
                       </div>
-                      {workspace.pricePerHour > 0 ? (
-                        <div className="flex items-center text-lg font-bold text-teal-600">
-                          <IndianRupee className="w-4 h-4" />
-                          <span>{workspace.pricePerHour.toLocaleString('en-IN')}/hr</span>
+
+                      {workspace.isOpenNow && (
+                        <div className="flex items-center text-green-600 text-xs font-semibold">
+                          <Icon name="Clock" className="w-3 h-3 mr-1" /> Open Now
                         </div>
-                      ) : (
-                        <span className="text-sm text-gray-500">Price on request</span>
                       )}
                     </div>
-                  </CardContent>
 
-                  <CardFooter className="p-6 pt-0">
-                    <Link to={`/workspace/${workspace._id}`} className="w-full">
-                      <Button className="w-full">View Details</Button>
-                    </Link>
-                  </CardFooter>
+                    {workspace.pricePerHour > 0 ? (
+                      <div className="flex items-center text-lg font-bold text-teal-600 mt-1">
+                        <Icon name="Rupee" className="w-4 h-4" />
+                        {workspace.pricePerHour.toLocaleString('en-IN')}/hr
+                      </div>
+                    ) : (
+                      <span className="text-sm text-gray-500">Price on request</span>
+                    )}
+
+                    <div className="flex justify-end mr-4">
+                      <Link to={`/workspace/${workspace._id}`} className="mt-2">
+                        <Button size="sm" className="shadow-md w-48">
+                          View Details
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
                 </Card>
               );
             })}

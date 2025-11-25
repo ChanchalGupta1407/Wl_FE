@@ -3,18 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-  useAddRemoveAmenityMutation,
-  useAddRemoveSpaceTypeMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
 } from '@/store/services/adminApi';
 import Loading from '@/components/Loading';
-import AdminPortalHeader from '@/components/AdminPortalHeader';
 import toastService from '@/utils/toastService';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 import SectionHeader from '@/components/SectionHeader';
 import AdminAmenityCard from '@/components/Admin/AdminAmenityCard';
 import AdminSpaceTypeCard from '@/components/Admin/AdminSpaceTypeCard';
@@ -32,9 +27,9 @@ import {
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
 import { processEntityData } from '@/utils/auditHelpers';
-import { Button } from '@mui/material';
 import { FaArrowLeft } from 'react-icons/fa'; // Import FaArrowLeft
 import ConfirmationModal from '@/components/common/ConfirmationModal';
+import Button from '../../../components/common/Button';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -51,8 +46,6 @@ const AdminEntityDetail = () => {
   const { data: masterDataSpaceTypes = {} } = useGetAdminSpaceMasterDataQuery();
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
-  const [addRemoveAmenity] = useAddRemoveAmenityMutation();
-  const [addRemoveSpaceType] = useAddRemoveSpaceTypeMutation();
 
   // Audit states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
@@ -280,31 +273,7 @@ const AdminEntityDetail = () => {
       setDisplaySpaceTypes(processedSpaceTypes);
       setUploadedSpaceTypes(initialUploadedSpaceTypes);
     }
-  }, [entityData, masterDataAmenities, masterDataSpaceTypes]);
-
-  const amenitiesMaster = (masterDataAmenities?.data?.masterData || []).map((amenity) => {
-    const entityAmenity = formData.amenities.find((a) => a.amenity === amenity.id);
-    return {
-      ...amenity,
-      id: amenity._id || amenity.id,
-      name: amenity.name || amenity.title || 'Unnamed Amenity',
-      imageUrl: entityAmenity?.imageUrl,
-      status: entityAmenity?.status,
-      verificationResult: entityAmenity?.verificationResult,
-    };
-  });
-
-  const spaceTypesMaster = (masterDataSpaceTypes?.data?.masterData || []).map((space) => {
-    const entitySpaceType = formData.spacetypes.find((s) => s.spacetype === space.id);
-    return {
-      ...space,
-      id: space._id || space.id,
-      name: space.name || space.title || 'Unnamed Space',
-      imageUrl: entitySpaceType?.imageUrl,
-      status: entitySpaceType?.status,
-      verificationResult: entitySpaceType?.verificationResult,
-    };
-  });
+  }, [entityData?.data?.entity_id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -320,26 +289,6 @@ const AdminEntityDetail = () => {
         [name]: value,
       },
     }));
-  };
-
-  const handleAmenityToggle = async (amenityId) => {
-    try {
-      await addRemoveAmenity({ entityId, amenityId }).unwrap();
-      toastService.success('Amenity status updated successfully!');
-      refetch(); // Refetch entity details to get updated amenities
-    } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to update amenity status.');
-    }
-  };
-
-  const handleSpaceTypeToggle = async (spaceTypeId) => {
-    try {
-      await addRemoveSpaceType({ entityId, spaceTypeId }).unwrap();
-      toastService.success('Space Type status updated successfully!');
-      refetch(); // Refetch entity details to get updated spacetypes
-    } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to update space type status.');
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -380,98 +329,6 @@ const AdminEntityDetail = () => {
     } catch (err) {
       console.error(`${type} upload failed:`, err);
       throw err;
-    }
-  };
-
-  const handleAmenitiesUpload = async (e, amenityId) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-
-    if (!validImageTypes.includes(file.type)) {
-      toastService.error('Please upload only JPEG, JPG, or PNG images');
-      return;
-    }
-    const toastId = toastService.loading('Uploading amenity image...');
-
-    try {
-      const response = await handleDocumentUpload(file, entityId, 'amenity');
-
-      setUploadedAmenities((prev) => ({
-        ...prev,
-        [amenityId]: {
-          url: response.imageUrl || response.fileUrl,
-          uploaded: true,
-          fileName: file.name,
-        },
-      }));
-
-      setDisplayAmenities((prev) =>
-        prev.map((a) =>
-          a.id === amenityId ? { ...a, imageUrl: response.imageUrl || response.fileUrl } : a,
-        ),
-      );
-
-      toastService.update(toastId, {
-        render: 'Amenity image uploaded successfully!',
-        type: 'success',
-        isLoading: false,
-        autoClose: 3000,
-      });
-    } catch (err) {
-      console.error('Amenity upload error:', err);
-      toastService.update(toastId, {
-        render: 'Failed to upload amenity image. Please try again.',
-        type: 'error',
-        isLoading: false,
-        autoClose: 5000,
-      });
-    }
-  };
-
-  const handleSpaceTypesUpload = async (e, spaceTypeId) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-
-    if (!validImageTypes.includes(file.type)) {
-      toastService.error('Please upload only JPEG, JPG, or PNG images');
-      return;
-    }
-    const toastId = toastService.loading('Uploading space type image...');
-
-    try {
-      const response = await handleDocumentUpload(file, entityId, 'spaceType');
-
-      setUploadedSpaceTypes((prev) => ({
-        ...prev,
-        [spaceTypeId]: {
-          url: response.imageUrl || response.fileUrl,
-          uploaded: true,
-          fileName: file.name,
-        },
-      }));
-
-      setDisplaySpaceTypes((prev) =>
-        prev.map((s) =>
-          s.id === spaceTypeId ? { ...s, imageUrl: response.imageUrl || response.fileUrl } : s,
-        ),
-      );
-
-      toastService.update(toastId, {
-        render: 'Space type image uploaded successfully!',
-        type: 'success',
-        isLoading: false,
-        autoClose: 3000,
-      });
-    } catch (err) {
-      console.error('Space Type upload error:', err);
-      toastService.update(toastId, {
-        render: 'Failed to upload space type image. Please try again.',
-        type: 'error',
-        isLoading: false,
-        autoClose: 5000,
-      });
     }
   };
 
@@ -654,20 +511,16 @@ const AdminEntityDetail = () => {
       <div className="text-red-500">Error: {error?.data?.message || 'Failed to load entity.'}</div>
     );
 
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
-
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <button
+        <Button
           onClick={() => navigate(-1)}
           className="mb-6 inline-flex items-center text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors duration-200"
-          aria-label="back"
+          title="Back"
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
-        </button>
+        </Button>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-8">Entity Details</h1>
 
         <form onSubmit={handleSubmit} className="space-y-8">
@@ -1018,9 +871,11 @@ const AdminEntityDetail = () => {
                 <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
                   <Button
                     onClick={handleSubmitAudit}
-                    variant="contained"
-                    sx={{ bgcolor: '#4F46E5', '&:hover': { bgcolor: '#4338CA' } }}
+                    bgColor="bg-indigo-600 hover:bg-indigo-700"
+                    textColor="text-white"
+                    className="px-6 py-2 rounded font-semibold"
                     disabled={isUploading}
+                    title="Submit for Verification"
                   >
                     {isUploading ? 'Uploading...' : 'Submit for Verification'}
                   </Button>
@@ -1031,17 +886,10 @@ const AdminEntityDetail = () => {
 
           <Button
             type="submit"
-            variant="contained"
-            color="primary"
-            sx={{
-              mt: 4,
-              py: 2,
-              fontSize: '1.125rem',
-              fontWeight: 'bold',
-              bgcolor: '#10B981',
-              '&:hover': { bgcolor: '#059669' },
-            }}
-            fullWidth
+            bgColor="bg-emerald-500 hover:bg-emerald-600"
+            textColor="text-white"
+            className="w-full mt-4 py-2 text-lg font-bold rounded"
+            title="Save Changes"
           >
             Save Changes
           </Button>

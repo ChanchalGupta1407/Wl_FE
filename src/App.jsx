@@ -132,11 +132,17 @@ const OrganisationPage = lazy(
 const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
+const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <Home />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/send-money/:entityId', // New route
+    element: <SendMoneyPage />,
     errorElement: <ErrorPage />,
   },
   {

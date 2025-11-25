@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
-import { getFontAwesomeIcon } from '../../../utils/icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Icon from '../../../components/Icon/Icon';
 import {
   useGetEntityAuditByIdQuery,
   useApproveRejectEntityMutation,
@@ -138,7 +137,7 @@ export function AuditDetail() {
         to="/admin/entity-audit"
         className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
       >
-        <FiArrowLeft />
+        <Icon name="LeftArrow" />
         <span>Back</span>
       </Link>
 
@@ -188,7 +187,6 @@ export function AuditDetail() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterAmenities.map((amenity) => {
-                const DynamicIcon = getFontAwesomeIcon(amenity.icon);
                 const isSelected = amenities.some((a) => a.value === amenity.value);
 
                 return (
@@ -218,9 +216,9 @@ export function AuditDetail() {
                             isSelected ? 'bg-green-600' : 'bg-white'
                           }`}
                         >
-                          {DynamicIcon && (
-                            <FontAwesomeIcon
-                              icon={DynamicIcon}
+                          {amenity.icon && (
+                            <Icon
+                              name={amenity.icon}
                               className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
                             />
                           )}
@@ -253,7 +251,6 @@ export function AuditDetail() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {masterSpaceTypes.map((space) => {
-                const DynamicIcon = getFontAwesomeIcon(space.icon);
                 const isSelected = spaceTypes.some((s) => s.value === space.value);
                 return (
                   <div
@@ -275,9 +272,9 @@ export function AuditDetail() {
                           className="w-full h-32 object-cover rounded-lg"
                         />
                         <div className="absolute top-3 left-3 p-2 bg-white rounded-lg">
-                          {DynamicIcon && (
-                            <FontAwesomeIcon
-                              icon={DynamicIcon}
+                          {space.icon && (
+                            <Icon
+                              name={space.icon}
                               className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
                             />
                           )}

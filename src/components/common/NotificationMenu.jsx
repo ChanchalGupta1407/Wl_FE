@@ -9,9 +9,9 @@ import {
 } from '../../store/slices/notificationSlice';
 import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice'; // Import chat actions
 import { useGetUserNotificationsQuery } from '../../store/services/api'; // Import the new hook
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheckDouble, faTrash, faTimes } from '@fortawesome/free-solid-svg-icons';
+
 import { IoMdNotifications } from 'react-icons/io';
+import Icon from '../Icon/Icon';
 
 const NotificationMenu = () => {
   const dispatch = useDispatch();
@@ -99,21 +99,21 @@ const NotificationMenu = () => {
                 className="text-gray-500 hover:text-gray-700 text-sm"
                 title="Mark all as read"
               >
-                <FontAwesomeIcon icon={faCheckDouble} />
+                <Icon name="Checkmark" />
               </button>
               <button
                 onClick={handleClearNotifications}
                 className="text-gray-500 hover:text-gray-700 text-sm"
                 title="Clear all notifications"
               >
-                <FontAwesomeIcon icon={faTrash} />
+                <Icon name="Delete" />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
                 className="text-gray-500 hover:text-gray-700 text-sm"
                 title="Close"
               >
-                <FontAwesomeIcon icon={faTimes} />
+                <Icon name="Close" />
               </button>
             </div>
           </div>

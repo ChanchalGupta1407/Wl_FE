@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import { Box, Button, Typography, Modal, CircularProgress, Alert, Pagination } from '@mui/material';
+import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
 import DataTable from '../../../components/DataTable';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getFontAwesomeIcon } from '../../../utils/icons';
-import { faPencilAlt, faPlus } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../../../components/Icon/Icon';
+
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -35,7 +34,6 @@ const PlanManagementPage = () => {
   const [deletePlan] = useDeletePlanMutation();
 
   const plans = plansData?.data || [];
-  const totalPages = plansData?.totalPages || 1;
   const totalPlans = plansData?.totalPlans || 0;
 
   const [openModal, setOpenModal] = useState(false);
@@ -76,10 +74,6 @@ const PlanManagementPage = () => {
     setPlanToDeleteId(null);
   };
 
-  const handlePageChange = (event, value) => {
-    setPage(value);
-  };
-
   const columns = [
     { key: 'planId', label: 'Plan ID' },
     { key: 'name', label: 'Name' },
@@ -116,11 +110,11 @@ const PlanManagementPage = () => {
 
   const actions = [
     {
-      icon: <FontAwesomeIcon icon={faPencilAlt} />,
+      icon: <Icon name="Edit" className="w-16 h-10" />,
       onClick: (row) => handleOpenModal(row),
     },
     {
-      icon: <FontAwesomeIcon icon={getFontAwesomeIcon('trash')} />,
+      icon: <Icon name="Delete" className="w-16 h-10" />,
       onClick: (row) => handleDelete(row._id),
     },
   ];
@@ -133,11 +127,11 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          className="bg-primary"
+          className="bg-gray-200 text-gray-800"
           variant="contained"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
-          startIcon={<FontAwesomeIcon icon={faPlus} />}
+          startIcon={<Icon name="Plus" className="w-12 h-12" />}
         >
           Add New Plan
         </Button>

@@ -1,11 +1,9 @@
 import React from 'react';
 import { LuGlobe, LuZap } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
-import { getS3url } from '../utils/Constant';
-
+import Icon from './Icon/Icon';
 const AboutUsSection = () => {
-  const S3Url = getS3url();
-  const imageBase = `https://${S3Url}.s3.ap-south-1.amazonaws.com`;
+  
 
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },
@@ -33,10 +31,10 @@ const AboutUsSection = () => {
             <div className="bg-white shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
-                <img
-                  src={`${imageBase}/OurStory.webp`}
+                <Icon
+                  name="OurStory"
                   alt="Globe"
-                  className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
+                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain"
                 />
               </div>
               <p className="text-gray-700 mb-4">
@@ -62,10 +60,10 @@ const AboutUsSection = () => {
             <div className="bg-teal-700 shadow-xl rounded-xl p-8 text-white h-full">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
-                <img
-                  src={`${imageBase}/GrowthjourneyWebp.webp`}
+                <Icon
+                  name="GrowthJourney"
                   alt="Growth"
-                  className="h-6 w-6 lg:h-20 lg:w-20 object-contain"
+                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain text-white"
                 />
               </div>
               <div className="space-y-6">

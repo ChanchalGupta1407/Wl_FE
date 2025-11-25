@@ -135,14 +135,6 @@ export const referralPartnerApi = api.injectEndpoints({
       }),
       invalidatesTags: ['WalletDetails'],
     }),
-    redeemCoins: builder.mutation({
-      query: (body) => ({
-        url: '/wallet-transactions/redeem-coins',
-        method: 'POST',
-        body,
-      }),
-      invalidatesTags: ['WalletDetails'],
-    }),
   }),
 });
 
@@ -164,5 +156,4 @@ export const {
   useGetWalletDetailsQuery,
   useGetWalletTransactionsQuery,
   useAddMoneyToWalletMutation,
-  useRedeemCoinsMutation,
 } = referralPartnerApi;

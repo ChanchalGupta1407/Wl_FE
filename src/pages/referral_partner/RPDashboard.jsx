@@ -9,16 +9,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useGetDashBoardDataReferralQuery } from '@/store/services/referralPartnerApi';
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
+import Loading from '../../components/Loading';
 
 const RefDashboard = () => {
   // const entityStoreData = useSelector((store) => store.entityData?.user);
   const navigate = useNavigate();
   const { id } = useSelector((store) => store?.auth?.user || {});
-  const {
-    data: referralDashboard,
-    isLoading,
-    isError,
-  } = useGetDashBoardDataReferralQuery();
+  const { data: referralDashboard, isLoading, isError } = useGetDashBoardDataReferralQuery();
   const referralDashboardData =
     referralDashboard && referralDashboard.body ? referralDashboard.body : {};
   const {
@@ -26,7 +23,7 @@ const RefDashboard = () => {
     total_rejected_entities,
     total_entities,
     referral_code,
-    creditPoints,
+    creditPoints: creditBalance, // Renamed to creditBalance
   } = referralDashboardData;
   const showButton = false;
 
@@ -52,7 +49,7 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   if (isLoading) {
-    return <div className="text-center py-8">Loading dashboard data...</div>;
+    return <div className="text-center py-8"><Loading/></div>;
   }
 
   if (isError) {
@@ -65,28 +62,29 @@ const RefDashboard = () => {
         <ReferralHeader title="Welcome to the Dashboard" showButton={showButton} />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                  <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
-                        <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
-                      </div>
-                      <div>
-                        <h3 className="text-gray-800 text-sm">Your Referral Code</h3>
-                        <p className="text-2xl font-semibold text-gray-900">{referral_code}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
-                        <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
-                      </div>
-                      <div>
-                        <h3 className="text-gray-800 text-sm">Your Credit Points</h3>
-                        <p className="text-2xl font-semibold text-gray-900">{creditPoints}</p>
-                      </div>
-                    </div>
-                  </div>      </div>
+        <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
+          <div className="flex items-center">
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+              <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
+            </div>
+            <div>
+              <h3 className="text-gray-800 text-sm">Your Referral Code</h3>
+              <p className="text-2xl font-semibold text-gray-900">{referral_code}</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
+          <div className="flex items-center">
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+              <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
+            </div>
+            <div>
+              <h3 className="text-gray-800 text-sm">Your Credit Balance</h3>
+              <p className="text-2xl font-semibold text-gray-900">{creditBalance}</p>
+            </div>
+          </div>
+        </div>{' '}
+      </div>
       <div className="overflow-hidden w-full h-full transform transition-transform duration-300 overflow-y-auto p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <div className="bg-white p-1 md:p-4  rounded-lg shadow-lg flex items-center justify-between">

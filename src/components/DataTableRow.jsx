@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
+import Icon from './Icon/Icon'; // Import the Icon component
+import Button from './common/Button';
 
 const DataTableRow = ({
   row,
@@ -32,6 +34,14 @@ const DataTableRow = ({
     setOpenRowId(openRowId === rowId ? null : rowId);
   };
 
+  const renderIcon = (icon) => {
+    if (typeof icon === 'string') {
+      return <Icon name={icon} className="h-5 w-5" />;
+    }
+    // If it's not a string, it might be a pre-rendered component (legacy support)
+    return icon;
+  };
+
   return (
     <tr
       ref={rowRef}
@@ -56,13 +66,13 @@ const DataTableRow = ({
         <td className={`py-4 px-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
             <div className="relative">
-              <button
+              <Button
                 type="button"
                 onClick={toggleMenu}
                 className="p-2 rounded-full hover:bg-gray-200 focus:outline-none"
               >
                 <HiDotsVertical className="h-5 w-5 text-gray-600" />
-              </button>
+              </Button>
 
               {openRowId === rowId && (
                 <div
@@ -70,7 +80,7 @@ const DataTableRow = ({
                   onClick={(e) => e.stopPropagation()}
                 >
                   {actions.map((action, idx) => (
-                    <button
+                    <Button
                       key={idx}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -79,9 +89,9 @@ const DataTableRow = ({
                       }}
                       className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
-                      <span className="text-lg">{action.icon}</span>
+                      <span className="text-lg">{renderIcon(action.icon)}</span>
                       <span>{action.tooltip || 'Action'}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -89,7 +99,7 @@ const DataTableRow = ({
           ) : (
             <div className="flex items-center gap-2">
               {actions.map((action, idx) => (
-                <button
+                <Button
                   key={idx}
                   type="button"
                   title={action.tooltip || ''}
@@ -99,8 +109,8 @@ const DataTableRow = ({
                     action.onClick?.(row, e);
                   }}
                 >
-                  {action.icon}
-                </button>
+                  {renderIcon(action.icon)}
+                </Button>
               ))}
             </div>
           )}

@@ -59,7 +59,7 @@ const Footer = () => {
             {/* Contact Information */}
             <div className="w-[90%]  lg:w-1/6 ml-2 lg:pl-0">
               <h3 className="text-xl font-bold mb-4">Quick Links</h3>
-              <ul className="space-y-3">
+              <ul className="space-y-1">
                 <li>
                   <a
                     className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
@@ -80,9 +80,42 @@ const Footer = () => {
                 <li>
                   <a
                     className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    href="/working-professional"
+                  >
+                    Working Professional
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    href="/entity"
+                  >
+                    Entity
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    href="/organisation"
+                  >
+                    Organisation
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/contact-us"
                   >
                     Contact Us
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    href="/contact-us"
+                  >
+                    Refer & Earn
                   </a>
                 </li>
               </ul>
@@ -102,15 +135,18 @@ const Footer = () => {
 
                 <div className="flex items-center gap-4">
                   <FiMail className="h-4 w-4 text-white " />
-                  <a href="mailto:info@workleisure.in" className="text-gray-200 hover:text-white">
-                    info@workleisure.in
+                  <a
+                    href="mailto:support@deotechsolutions.com"
+                    className="text-gray-200 hover:text-white"
+                  >
+                    support@deotechsolutions.com
                   </a>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <FiPhone className="h-4 w-4 text-white " />
-                  <a href="tel:+917877537410" className="text-gray-200 hover:text-white">
-                    +91 7877537410
+                  <a href="tel:+917877531410" className="text-gray-200 hover:text-white">
+                    +91 7877531410
                   </a>
                 </div>
               </div>

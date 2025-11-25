@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, CreditCard, Edit, ChevronDown, ChevronUp, Trash2, ArrowUpDown } from 'lucide-react';
+
 import {
   useGetPaymentMethodsQuery,
   useAddPaymentMethodMutation,
   useDeletePaymentMethodMutation,
   useGetWalletDetailsQuery,
   useGetWalletTransactionsQuery,
-  useAddMoneyToWalletMutation,
 } from '../../store/services/referralPartnerApi';
 import toastService from '../../utils/toastService';
+import Icon from '../../components/Icon/Icon';
 
 // Mock ReferralHeader component
 const ReferralHeader = ({ title, showButton }) => (
@@ -218,8 +218,6 @@ const AddCardModal = ({ isOpen, onClose }) => {
 const RefWallet = () => {
   const [activeStatusFilter, setActiveStatusFilter] = useState('All');
   const [showAddCardModal, setShowAddCardModal] = useState(false);
-  const [addMoneyAmount, setAddMoneyAmount] = useState('');
-
 
   const {
     data: cardsData,
@@ -238,7 +236,6 @@ const RefWallet = () => {
   } = useGetWalletTransactionsQuery();
 
   const [deletePaymentMethod] = useDeletePaymentMethodMutation();
-  const [addMoney, { isLoading: isAddingMoney }] = useAddMoneyToWalletMutation();
 
   const cards = cardsData?.data || [];
   const transactions = transactionsData?.data || [];
@@ -278,23 +275,6 @@ const RefWallet = () => {
       toastService.error(err?.data?.message || 'Failed to delete card.');
     }
   };
-
-  // Handle adding money to wallet
-  const handleAddMoney = async () => {
-    if (!addMoneyAmount || addMoneyAmount <= 0) {
-      toastService.error('Please enter a valid amount to add.');
-      return;
-    }
-    try {
-      await addMoney({ amount: parseFloat(addMoneyAmount) }).unwrap();
-      toastService.success('Money added to wallet successfully!');
-      setAddMoneyAmount('');
-    } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to add money to wallet.');
-    }
-  };
-
-
 
   return (
     <>
@@ -349,12 +329,12 @@ const RefWallet = () => {
                             onClick={() => handleDeleteCard(card._id)}
                             className="p-1 hover:bg-red-50 rounded"
                           >
-                            <Trash2 className="h-4 w-4 text-red-600" />
+                            <Icon name="Delete" className="h-4 w-4 text-red-600" />
                           </button>
                           <button className="p-1 hover:bg-blue-50 rounded">
-                            <Edit className="h-4 w-4 text-blue-600" />
+                            <Icon name="Edit" className="h-4 w-4 text-blue-600" />
                           </button>
-                          <ChevronDown className="h-4 w-4 text-gray-400" />
+                          <Icon name="DownArrow" className="h-4 w-4 text-gray-400" />
                         </div>
                       </div>
                     ))
@@ -363,7 +343,7 @@ const RefWallet = () => {
                     onClick={addCard}
                     className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-green-400 hover:text-green-600 transition-colors"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Icon name="Plus" className="h-4 w-4" />
                     Add Card
                   </button>
                 </div>
@@ -381,15 +361,6 @@ const RefWallet = () => {
                       <span className="text-sm font-medium text-gray-900">Wallet</span>
                     </div>
                   </div>
-                  {/* <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <span className="text-sm">🪙</span>
-                      </div>
-                      <span className="text-sm font-medium text-gray-900">Coins</span>
-                    </div>
-                    <div className="w-4 h-4 border border-gray-300 rounded"></div>
-                  </div> */}
                 </div>
               </div>
 
@@ -408,49 +379,10 @@ const RefWallet = () => {
                         <p className="text-red-500">Error</p>
                       ) : (
                         <p className="text-lg font-bold text-gray-900">
-                          ₹{(walletDetails?.data?.creditsBalance / 100).toFixed(2) || '0.00'}
+                          ₹{walletDetails?.data?.creditBalance.toFixed(2) || '0.00'}
                         </p>
                       )}
                       <p className="text-xs text-gray-500">Available Balance</p>
-                    </div>
-                  </div>
-                  <input
-                    type="number"
-                    value={addMoneyAmount}
-                    onChange={(e) => setAddMoneyAmount(e.target.value)}
-                    placeholder="Amount"
-                    className="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm"
-                  />
-                  <button
-                    onClick={handleAddMoney}
-                    disabled={isAddingMoney || !addMoneyAmount}
-                    className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700"
-                  >
-                    {isAddingMoney ? 'Adding...' : 'Add Money'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Total Coins */}
-              {/* Total Coins */}
-              <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-3">Total Credit Points</h3>
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-gray-200 rounded-lg flex items-center justify-center">
-                      <span className="text-sm">🪙</span>
-                    </div>
-                    <div>
-                      {isLoadingWallet ? (
-                        <p>Loading...</p>
-                      ) : walletError ? (
-                        <p className="text-red-500">Error</p>
-                      ) : (
-                        <p className="text-lg font-bold text-gray-900">
-                          {walletDetails?.data?.creditPoints || 0}
-                        </p>
-                      )}
-                      <p className="text-xs text-gray-500">Total Credit Points</p>
                     </div>
                   </div>
                 </div>
@@ -464,7 +396,8 @@ const RefWallet = () => {
                 <div className="p-6 pb-0">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="bg-green-50 rounded-full p-1">
-                      <ArrowUpDown className="h-5 w-5 text-green-600" />
+                      <Icon name="DoubleDownArrow" className="h-5 w-5 text-green-600" />{' '}
+                      {/* TODO: Replace with Deotech Solutions Icon. */}
                     </span>
                     <h2 className="lg:text-lg font-semibold">Transaction History</h2>
                   </div>

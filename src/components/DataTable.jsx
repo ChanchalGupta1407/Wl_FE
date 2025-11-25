@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { HiDotsVertical } from 'react-icons/hi';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
 import DataTableRow from './DataTableRow.jsx';

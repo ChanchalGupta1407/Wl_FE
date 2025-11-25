@@ -11,6 +11,7 @@ import { useCheckoutMutation, useGetKeyQuery } from '@/store/services/paymentApi
 
 import React, { useState } from 'react';
 import Subscription from '../../components/Subscription';
+import Button from '../../components/common/Button';
 
 import {
   FiCheck,
@@ -78,13 +79,16 @@ function RefSubscription() {
     <div>
       <div className="p-6">
         <div className="flex justify-end mb-8">
-          <button
+          <Button
             onClick={() => setShowUpgradeModal(true)}
-            className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+            bgColor="bg-teal-600 hover:bg-teal-700"
+            textColor="text-white"
+            className="px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+            title="Upgrade Now"
           >
             Upgrade Now
             <span>→</span>
-          </button>
+          </Button>
         </div>
         <Subscription userType="individual" />
         {showUpgradeModal && (
@@ -92,13 +96,14 @@ function RefSubscription() {
             <div className="bg-white rounded-lg max-w-xl w-full p-6 relative">
               {/* Modal Header */}
               <div className="flex items-center gap-3 mb-6">
-                <button
+                <Button
                   onClick={() => setShowUpgradeModal(false)}
                   className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+                  title="Back"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                   <span>Back</span>
-                </button>
+                </Button>
               </div>
 
               <h2 className="text-xl font-semibold text-center mb-6">
@@ -143,10 +148,13 @@ function RefSubscription() {
               </div>
 
               {/* Action Button */}
-              <button className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors">
+              <Button
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
+                title="Upgrade"
+              >
                 Button text
                 <span>→</span>
-              </button>
+              </Button>
             </div>
           </div>
         )}

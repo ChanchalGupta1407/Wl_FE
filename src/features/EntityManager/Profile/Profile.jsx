@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
@@ -7,12 +6,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
+  useGenerateEntityQRCodeQuery, // Import the new hook
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
+import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 
@@ -38,6 +39,8 @@ const Profile = () => {
   const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
+  const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
 
   const handleEditAddressClick = () => {
     setIsEditingAddress(true);
@@ -64,6 +67,14 @@ const Profile = () => {
     error: entityDetailsError,
     refetch,
   } = useGetEntityDetailsQuery({ id: resId }, { skip: !resId });
+
+  const {
+    data: qrCodeRes,
+    isLoading: isQrCodeLoading,
+    isError: isQrCodeError,
+    error: qrCodeError,
+    refetch: refetchQrCode,
+  } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal }); // Only fetch when modal is open
 
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
 
@@ -117,6 +128,15 @@ const Profile = () => {
 
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
+
+  useEffect(() => {
+    if (qrCodeRes?.data) {
+      setQrCodeDataUrl(qrCodeRes.data);
+    }
+    if (isQrCodeError) {
+      toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
+    }
+  }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
@@ -383,6 +403,14 @@ const Profile = () => {
     }
   };
 
+  const handleGenerateQrCode = () => {
+    if (!resId) {
+      toastService.error('Entity ID not available.');
+      return;
+    }
+    setShowQrCodeModal(true); // This will trigger the RTK Query hook
+  };
+
   let images = entityData?.images || [];
 
   if (isLoading || !entityData) {
@@ -498,6 +526,17 @@ const Profile = () => {
                         {entityData.contactError}
                       </p>
                     )}
+                  </div>
+                  {/* New QR Code Button */}
+                  <div className="mt-5">
+                    <button
+                      type="button"
+                      onClick={handleGenerateQrCode}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                    >
+                      <Icon name="Camera" className="mr-2 w-6 h-6" />{' '}
+                   Generate QR Code
+                    </button>
                   </div>
                 </div>
               </div>
@@ -622,6 +661,31 @@ const Profile = () => {
                   Save Changes
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* QR Code Display Modal */}
+        {showQrCodeModal && (
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
+            <div className="bg-white p-8 rounded-lg shadow-xl relative">
+              <button
+                onClick={() => setShowQrCodeModal(false)}
+                className="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-2xl"
+              >
+                ✕
+              </button>
+              <h2 className="text-2xl font-bold mb-4 text-center">Scan to Pay</h2>
+              {isQrCodeLoading ? (
+                <Loading />
+              ) : qrCodeDataUrl ? (
+                <img src={qrCodeDataUrl} alt="QR Code" className="w-64 h-64 mx-auto" width={256} height={256} />
+              ) : (
+                <p className="text-red-500 text-center">Failed to load QR Code.</p>
+              )}
+              <p className="text-center text-gray-600 mt-4">
+                Customers can scan this QR code to send money to your entity.
+              </p>
             </div>
           </div>
         )}

@@ -1,14 +1,31 @@
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import WP from '/public/WorkingProfessional.jpeg';
+import { getIconUrl } from '@deotech-solutions/icon-library';
+import WP from '/public/WorkingProfessional.webp';
+
 import { workingCards } from '../../../public/content';
 import SEO from './SEO';
 
 const WPHome = () => {
   const dispatch = useDispatch();
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
+
+  useEffect(() => {
+    const fetchImage = async () => {
+      try {
+        const url = await getIconUrl('WorkingProfessional');
+        setBackgroundImageUrl(url);
+      } catch (error) {
+        console.error('Failed to load background image', error);
+      }
+    };
+
+    fetchImage();
+  }, []);
 
   return (
     <div className="bg-white">

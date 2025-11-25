@@ -1,8 +1,7 @@
 import React from 'react';
-import { Button } from './ui/button';
+import Button from '../../components/common/Button';
 import { Card, CardContent } from './ui/card';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMapPin, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../../components/Icon/Icon';
 
 const BookingCard = React.memo(
   ({
@@ -30,7 +29,7 @@ const BookingCard = React.memo(
     return (
       <Card key={b._id} className="shadow-sm border rounded-lg hover:shadow-md">
         <CardContent className="p-4 space-y-2">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center pt-4">
             <p className="text-sm">
               Booking ID: <span className="font-medium">{String(b._id)}</span>
             </p>
@@ -43,15 +42,16 @@ const BookingCard = React.memo(
 
           <h3 className="font-bold text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faMapPin} size="sm" />{' '}
+            <Icon name="MapPin" className="w-10 h-10" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.entity_id?.address?.formattedAddress || 'No address available'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faCalendar} size="sm" />{' '}
+            <Icon name="CalenderIcon" className="w-10 h-10" />{' '}
+            {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faClock} size="sm" />{' '}
+            <Icon name="Clock" className="w-10 h-10" /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
             {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'} -{' '}
             {b.booking_end_time}
           </div>
@@ -60,69 +60,70 @@ const BookingCard = React.memo(
             <p className="text-sm">
               {b.booking_name} | {b.booking_type} | {b.no_of_guests} guests
             </p>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={() => setSelectedBooking(b)}>
-                View Details
-              </Button>
 
-              {bookingType === 'pending' && (
-                <>
-                  <Button size="sm" variant="default" onClick={() => handleCompletePayment(b)}>
-                    Complete Payment
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
-                    Cancel
-                  </Button>
-                </>
-              )}
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => setSelectedBooking(b)}>
+              View Details
+            </Button>
 
-              {(bookingType === 'accepted' || bookingType === 'upcoming') && (
-                <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
+            {bookingType === 'pending' && (
+              <>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleCompletePayment(b)}>
+                  Complete Payment
+                </Button>
+                <Button size="sm" bgColor="bg-red-500 hover:bg-red-600" textColor="text-white" onClick={() => setCancelBooking(b)}>
                   Cancel
                 </Button>
-              )}
+              </>
+            )}
 
-              {bookingType === 'confirmed' && (
-                <>
-                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
-                    Download Receipt
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => setCancelBooking(b)}>
-                    Cancel
-                  </Button>
-                </>
-              )}
+            {(bookingType === 'accepted' || bookingType === 'upcoming') && (
+              <Button size="sm" bgColor="bg-red-500 hover:bg-red-600" textColor="text-white" onClick={() => setCancelBooking(b)}>
+                Cancel
+              </Button>
+            )}
 
-              {bookingType === 'active' && (
-                <>
-                  <Button size="sm" variant="default" onClick={() => handleExtendBooking(b)}>
-                    Extend Booking
-                  </Button>
-                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
-                    Download Receipt
-                  </Button>
-                </>
-              )}
+            {bookingType === 'confirmed' && (
+              <>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                  Download Receipt
+                </Button>
+                <Button size="sm" bgColor="bg-red-500 hover:bg-red-600" textColor="text-white" onClick={() => setCancelBooking(b)}>
+                  Cancel
+                </Button>
+              </>
+            )}
 
-              {bookingType === 'completed' && (
-                <>
-                  <Button size="sm" variant="outline" onClick={() => setFeedbackBooking(b)}>
-                    Feedback
-                  </Button>
-                  <Button size="sm" variant="default" onClick={() => handleDownloadReceipt(b)}>
-                    Download Receipt
-                  </Button>
-                </>
-              )}
+            {bookingType === 'active' && (
+              <>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleExtendBooking(b)}>
+                  Extend Booking
+                </Button>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                  Download Receipt
+                </Button>
+              </>
+            )}
 
-              {bookingType === 'cancelled' && (
-                <>
-                  <Button size="sm" variant="default" onClick={() => handleRebook(b)}>
-                    Rebook
-                  </Button>
-                </>
-              )}
-            </div>
+            {bookingType === 'completed' && (
+              <>
+                <Button size="sm" bgColor="bg-gray-200 hover:bg-gray-300" textColor="text-gray-800" onClick={() => setFeedbackBooking(b)}>
+                  Feedback
+                </Button>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                  Download Receipt
+                </Button>
+              </>
+            )}
+
+            {bookingType === 'cancelled' && (
+              <>
+                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleRebook(b)}>
+                  Rebook
+                </Button>
+              </>
+            )}
           </div>
         </CardContent>
       </Card>

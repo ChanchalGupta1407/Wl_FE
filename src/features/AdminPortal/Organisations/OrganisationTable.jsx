@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import { IconButton } from '@mui/material';
-import { FaEye, FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
+import Icon from '../../../components/Icon/Icon';
 
 const OrganisationTable = ({
   organisations,
@@ -60,7 +60,7 @@ const OrganisationTable = ({
     {
       icon: (
         <IconButton className="text-primary">
-          <FaEye />
+          <Icon name="EyeVisible" className="w-12 h-12" />
         </IconButton>
       ),
       onClick: (row) => handleView(row._id),
@@ -69,7 +69,7 @@ const OrganisationTable = ({
     onVerify && {
       icon: (
         <IconButton color="success">
-          <FaCheck />
+          <Icon name="Checkmark" className="w-12 h-12" />
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Verified'),
@@ -78,7 +78,7 @@ const OrganisationTable = ({
     onVerify && {
       icon: (
         <IconButton color="error">
-          <FaTimes />
+          <Icon name="Close" className="w-12 h-12" />
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Rejected'),
@@ -87,7 +87,7 @@ const OrganisationTable = ({
     onDelete && {
       icon: (
         <IconButton color="error">
-          <FaTrash />
+          <Icon name="Delete" className="w-12 h-12" />
         </IconButton>
       ),
       onClick: (row) => onDelete(row._id),

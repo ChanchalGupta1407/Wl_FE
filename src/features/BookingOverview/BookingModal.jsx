@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Cancel } from '@mui/icons-material';
+import Icon from '../../components/Icon/Icon';
 import { toast } from 'react-toastify';
 import {
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
-  useGetUserCreditPointsQuery,
-  useRedeemPointsMutation,
+  useGetUserCreditBalanceQuery,
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
@@ -67,14 +66,13 @@ const BookingPopup = ({ onClose, workspace }) => {
   const [createBooking, { isLoading, isError, error }] = useCreateBookingMutation();
   const [createPaymentOrder] = useCreatePaymentOrderMutation();
   const [verifyPaymentAndCreateBooking] = useVerifyPaymentAndCreateBookingMutation();
-  const [redeemPoints] = useRedeemPointsMutation();
 
   // Fetch user credit points
-  const { data: creditPointsData } = useGetUserCreditPointsQuery(userId, {
+  const { data: creditPointsData } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId,
   });
 
-  const userCreditPoints = creditPointsData?.totalCreditPoints || 0;
+  const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
   const baseAmount = useMemo(() => {
     const {
@@ -463,7 +461,8 @@ const BookingPopup = ({ onClose, workspace }) => {
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
           <button onClick={handleClose} className="text-emerald-600">
-            <Cancel />
+            {/*Todo: Replace with Cancel Icon*/}
+            <Icon name="Delete" className="h-6 w-6" />
           </button>
           <h1 className="text-xl font-semibold">Book Workspace</h1>
           <div className="w-6" /> {/* Spacer for balance */}

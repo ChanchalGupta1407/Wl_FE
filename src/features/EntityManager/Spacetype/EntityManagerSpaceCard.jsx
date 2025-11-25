@@ -1,7 +1,4 @@
-import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
-import { getFontAwesomeIcon } from '../../../utils/icons';
+import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
 
 const EntityManagerSpaceCard = ({
   id,
@@ -15,26 +12,25 @@ const EntityManagerSpaceCard = ({
   return (
     <>
       <div
-        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg border-primary ${
           selected
             ? 'border-primary shadow-lg'
             : 'hover:border-primary hover:shadow-md border-gray-200'
         }`}
         onClick={handleClickAmenityOrSpace}
       >
-        <div className="p-6 xl:p-4 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
+        <div className="p-6  xl:py-3 xl:px-3 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-3 rounded-lg ${
-                  selected ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700'
+                className={`p-0 rounded-lg ${
+                  selected ? 'bg-white border-2 border-primary' : 'bg-white border-2 border-primary'
                 } transition-colors duration-300`}
               >
-                {getFontAwesomeIcon(icon) ? (
-                  <FontAwesomeIcon icon={getFontAwesomeIcon(icon)} className="h-6 w-6" />
-                ) : (
-                  <img src="/placeholder-icon.png" className="h-6 w-6" alt="Placeholder" />
-                )}
+                <Icon
+                  name={icon}
+                  className={`h-14 w-16 ${selected ? 'text-white' : 'text-black'}`}
+                />
               </div>
               <div>
                 <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
@@ -53,5 +49,4 @@ const EntityManagerSpaceCard = ({
     </>
   );
 };
-
 export default EntityManagerSpaceCard;

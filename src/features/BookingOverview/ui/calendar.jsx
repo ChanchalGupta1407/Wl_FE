@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Icon from '../../../../components/Icon/Icon';
+import Button from '../../../../components/common/Button';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '', ...props }) => {
@@ -82,25 +83,27 @@ const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '
   return (
     <div className={`w-full ${className}`} {...props}>
       <div className="flex items-center justify-between p-3">
-        <button
+        <Button
           type="button"
           onClick={goToPreviousMonth}
           className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-7 w-7"
+          title="Previous Month"
         >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
+          <Icon name="LeftArrow" className="h-4 w-4" />
+        </Button>
 
         <div className="text-sm font-medium">
           {months[currentMonth.getMonth()]} {currentMonth.getFullYear()}
         </div>
 
-        <button
+        <Button
           type="button"
           onClick={goToNextMonth}
           className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-7 w-7"
+          title="Next Month"
         >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+          <Icon name="RightArrow" className="h-4 w-4" />
+        </Button>
       </div>
 
       <div className="grid grid-cols-7 gap-1 p-3 pt-0">
@@ -122,7 +125,7 @@ const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '
           const isDisabled = isDateDisabled(date);
 
           return (
-            <button
+            <Button
               key={date.toISOString()}
               type="button"
               onClick={() => handleDateClick(date)}
@@ -140,9 +143,10 @@ const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '
                       : ''
                 }
               `}
+              title={date.toDateString()}
             >
               {date.getDate()}
-            </button>
+            </Button>
           );
         })}
       </div>

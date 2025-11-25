@@ -5,8 +5,9 @@ import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useRegisterMutation } from '@/store/services/authApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas, faQuestionCircle } from '@fortawesome/free-solid-svg-icons'; // Placeholder icon
+import Icon from '../../components/Icon/Icon';
+import Button from '../../components/common/Button';
+
 import { useSelector } from 'react-redux'; // Import useSelector
 
 const EntityRegistration = () => {
@@ -39,25 +40,25 @@ const EntityRegistration = () => {
   const [formError, setFormError] = useState(''); // Validation error
 
   useEffect(() => {
-          formReqBody = {
-            name: formData.name,
-            entity_name: formData.name,
-            email: formData.email,
-            address: formData.address,
-            images: formData.images,
-            opening_time: formData.opening_time,
-            closing_time: formData.closing_time,
-            status: formData.status,
-            amenities: formData.amenities,
-            spacetypes: formData.spacetypes,
-            contact_no: formData.contact_no,
-            role: 'entity_manager',
-            referralCode: formData.referralCode, // Add referralCode to the request body
-          };  }, [formData]);
+    formReqBody = {
+      name: formData.name,
+      entity_name: formData.name,
+      email: formData.email,
+      address: formData.address,
+      images: formData.images,
+      opening_time: formData.opening_time,
+      closing_time: formData.closing_time,
+      status: formData.status,
+      amenities: formData.amenities,
+      spacetypes: formData.spacetypes,
+      contact_no: formData.contact_no,
+      role: 'entity_manager',
+      referralCode: formData.referralCode, // Add referralCode to the request body
+    };
+  }, [formData]);
 
   const { data: masterDataAmenities = {} } = useGetAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetSpaceMasterDataQuery();
-
 
   // Safely access the amenities array from the API response
   const amenities = (masterDataAmenities?.masterData || []).map((amenity) => ({
@@ -259,20 +260,16 @@ const EntityRegistration = () => {
     navigate(-1); // Navigate to the previous page
   };
 
-  // List of all FontAwesome icon names
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
-
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="w-full ">
-        <button
+        <Button
           onClick={handleBack}
           className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"
+          title="Back"
         >
           &larr; Back
-        </button>
+        </Button>
         <h1 className="text-2xl font-bold text-gray-800">Add New Entity</h1>
         <p className="text-gray-500 mb-8">Create a new entity by filling out the form below.</p>
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-8 space-y-6">
@@ -542,21 +539,7 @@ const EntityRegistration = () => {
               <label className="block text-gray-700 text-base font-bold mb-4">Amenities</label>
               <div className="grid grid-cols-2 gap-4">
                 {amenities.map((amenity) => {
-                  const isSelected = formData.amenities.some(
-                    (el) => el.amenity === amenity._id,
-                  );
-                  let DynamicIcon = null;
-                  if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
-                    const iconKey = Object.keys(fas).find(
-                      (key) =>
-                        fas[key] &&
-                        typeof fas[key] === 'object' &&
-                        fas[key].iconName === amenity.icon,
-                    );
-                    if (iconKey) {
-                      DynamicIcon = fas[iconKey];
-                    }
-                  }
+                  const isSelected = formData.amenities.some((el) => el.amenity === amenity._id);
                   return (
                     <div
                       key={amenity._id}
@@ -572,23 +555,12 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      {DynamicIcon ? (
-                        <FontAwesomeIcon
-                          icon={DynamicIcon}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
-                        />
-                      ) : (
-                        <FontAwesomeIcon
-                          icon={faQuestionCircle}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}
-                        />
-                      )}
+                      <Icon
+                        name={amenity.icon || 'QuestionMark'}
+                        className={`mr-3 w-12 h-12 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
+                      />
                       <span
-                        className={`font-medium ${
-                          isSelected ? 'text-blue-800' : 'text-gray-700'
-                        }`}
+                        className={`font-medium ${isSelected ? 'text-blue-800' : 'text-gray-700'}`}
                       >
                         {amenity.value}
                       </span>
@@ -604,18 +576,6 @@ const EntityRegistration = () => {
                   const isSelected = formData.spacetypes.some(
                     (el) => el.spacetype === spacetype._id,
                   );
-                  let DynamicIcon = null;
-                  if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
-                    const iconKey = Object.keys(fas).find(
-                      (key) =>
-                        fas[key] &&
-                        typeof fas[key] === 'object' &&
-                        fas[key].iconName === spacetype.icon,
-                    );
-                    if (iconKey) {
-                      DynamicIcon = fas[iconKey];
-                    }
-                  }
                   return (
                     <div
                       key={spacetype._id}
@@ -631,26 +591,7 @@ const EntityRegistration = () => {
                         })
                       }
                     >
-                      {DynamicIcon ? (
-                        <FontAwesomeIcon
-                          icon={DynamicIcon}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
-                        />
-                      ) : (
-                        <FontAwesomeIcon
-                          icon={faQuestionCircle}
-                          size="lg"
-                          className={`mr-3 ${isSelected ? 'text-blue-500' : 'text-gray-400'}`}
-                        />
-                      )}
-                      <span
-                        className={`font-medium ${
-                          isSelected ? 'text-blue-800' : 'text-gray-700'
-                        }`}
-                      >
-                        {spacetype.value}
-                      </span>
+                      <Icon name={spacetype.icon || 'QuestionMark'} />
                     </div>
                   );
                 })}
@@ -658,12 +599,15 @@ const EntityRegistration = () => {
             </div>
           </div>
           <div className="flex justify-end pt-6">
-            <button
+            <Button
               type="submit"
-              className="w-full md:w-auto bg-primary hover:bg-primary-dark text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
+              bgColor="bg-primary hover:bg-primary-dark"
+              textColor="text-white"
+              className="w-full md:w-auto font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
+              title="Register Entity"
             >
               Register Entity
-            </button>
+            </Button>
           </div>
         </form>
       </div>

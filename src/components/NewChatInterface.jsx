@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 // import { useDispatch, useSelector } from 'react-redux';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faSearch, faUserPlus } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon/Icon';
+
 import { useCreateConversationMutation } from '../store/services/api';
 import { useSearchUsersQuery } from '../store/services/userApi'; // Assuming a user search API
 import toastService from '../utils/toastService';
+import Button from './common/Button';
 
 const NewChatInterface = ({ onBack, onChatCreated }) => {
   // const dispatch = useDispatch();
@@ -53,16 +54,23 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
   return (
     <div className="new-chat-interface flex flex-col h-full">
       <div className="chat-header flex items-center p-2 border-b border-gray-200">
-        <button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200">
-          <FontAwesomeIcon icon={faArrowLeft} />
-        </button>
+        <Button
+          onClick={onBack}
+          className="mr-2 p-1 rounded-full hover:bg-gray-200"
+          title="Back"
+        >
+          <Icon name="LeftArrow" alt="Back" />
+        </Button>
         <h3 className="text-lg font-semibold flex-1">New Chat</h3>
-        <button
+        <Button
           onClick={handleCreateChat}
-          className="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600"
+          bgColor="bg-blue-500"
+          textColor="text-white"
+          className="px-3 py-1 rounded-md text-sm hover:bg-blue-600"
+          title="Create"
         >
           Create
-        </button>
+        </Button>
       </div>
 
       <div className="p-2 border-b border-gray-200">
@@ -74,8 +82,9 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <FontAwesomeIcon
-            icon={faSearch}
+          <Icon
+            name="Search"
+            alt="Search"
             className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400"
           />
         </div>
@@ -86,12 +95,13 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
               className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full flex items-center"
             >
               {p.name}
-              <button
+              <Button
                 onClick={() => handleSelectParticipant(p)}
-                className="ml-1 text-blue-800 hover:text-blue-900"
+                className="ml-1 text-blue-800 hover:text-blue-900 p-0"
+                title="Remove"
               >
-                <FontAwesomeIcon icon={faTimes} size="sm" />
-              </button>
+                <Icon name="Close" alt="Remove" size="sm" />
+              </Button>
             </span>
           ))}
         </div>
@@ -115,7 +125,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                   {user.name} ({user.email})
                 </span>
                 {selectedParticipants.some((p) => p._id === user._id) && (
-                  <FontAwesomeIcon icon={faUserPlus} className="ml-auto text-green-500" />
+                  <Icon name="Plus" alt="Selected" className="ml-auto text-green-500" />
                 )}
               </li>
             ))}

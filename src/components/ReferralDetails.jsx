@@ -3,9 +3,9 @@ import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi'
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { FaEdit } from 'react-icons/fa';
 import { GiCancel } from 'react-icons/gi';
+import Icon from './Icon/Icon';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+import Button from './common/Button';
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -21,7 +21,16 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
       : [],
     images: Array.isArray(entity.images) ? entity.images : [],
     filePreviews: Array.isArray(entity.images)
-      ? entity.images.map((img) => URL.createObjectURL(img))
+      ? entity.images
+          .map((img) => {
+            if (typeof img === 'string') {
+              return img; // Already a URL, use directly
+            } else if (img instanceof Blob || img instanceof File) {
+              return URL.createObjectURL(img); // Newly uploaded File/Blob
+            }
+            return null; // Handle unexpected types gracefully
+          })
+          .filter(Boolean)
       : [],
     entity_id: entity.entity_id || '',
     address: entity.address || '',
@@ -36,11 +45,9 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   const { data: masterDataSpaceTypes } = useGetSpaceMasterDataQuery();
   const [editReferralActions] = useEditReferralActionsMutation();
 
-  const amenities = masterDataAmenities ? masterDataAmenities.data : [];
-  const amenitiesOptions = amenities ? amenities.map((item) => item.title) : [];
+  const amenities = masterDataAmenities?.masterData || [];
 
-  const spaceTypes = masterDataSpaceTypes ? masterDataSpaceTypes.data : [];
-  const spacetypesOptions = spaceTypes ? spaceTypes.map((item) => item.title) : [];
+  const spaceTypes = masterDataSpaceTypes?.masterData || [];
 
   const [errors, setErrors] = useState({});
 
@@ -68,28 +75,28 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
     handleChange(field, updatedValues);
   };
 
-  const validateFields = () => {
-    const newErrors = {};
+  // const validateFields = () => {
+  //   const newErrors = {};
 
-    if (!/^\d{10}$/.test(editedEntity.contactNumber)) {
-      newErrors.contactNumber = 'Contact number must be 10 digits.';
-    }
+  //   if (!/^\d{10}$/.test(editedEntity.contactNumber)) {
+  //     newErrors.contactNumber = 'Contact number must be 10 digits.';
+  //   }
 
-    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editedEntity.email)) {
-      newErrors.email = 'Enter a valid email address.';
-    }
+  //   if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editedEntity.email)) {
+  //     newErrors.email = 'Enter a valid email address.';
+  //   }
 
-    if (!editedEntity.status) {
-      newErrors.status = 'Status is required.';
-    }
+  //   if (!editedEntity.status) {
+  //     newErrors.status = 'Status is required.';
+  //   }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0;
+  // };
 
   const handleSave = async () => {
     try {
-      const response = await editReferralActions(editedEntity).unwrap();
+      await editReferralActions(editedEntity).unwrap();
       onEdit(editedEntity);
       onClose();
     } catch (error) {
@@ -101,28 +108,23 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
     seteditDisable((prev) => !prev);
   };
 
-  // List of all FontAwesome icon names
-  const allFontAwesomeIcons = Object.keys(fas)
-    .filter((key) => key !== 'prefix' && key !== 'iconName' && key !== 'icon')
-    .map((key) => fas[key].iconName);
-
   return (
     <div className="fixed inset-0 z-50 flex  items-center justify-end">
       <div onClick={onClose} className="absolute inset-0 bg-black opacity-50 cursor-pointer"></div>
       <div className="relative bg-white w-full md:w-2/3 lg:w-1/3 h-full shadow-lg transform transition-transform duration-300 ease-in-out translate-x-0">
         <div className="my-2">
           <div>
-            <button onClick={onClose} className="absolute top-2 right-6 text-color text-2xl ">
+            <Button onClick={onClose} className="absolute top-2 right-6 text-color text-2xl ">
               <GiCancel />
-            </button>
+            </Button>
           </div>
           <div>
-            <button
+            <Button
               onClick={handleEditClick}
               className="absolute top-2  border-color mx-3 text-color text-2xl "
             >
               <FaEdit />
-            </button>
+            </Button>
           </div>
         </div>
         {editedEntity && (
@@ -238,7 +240,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         alt={`image-preview-${index}`}
                         className="w-full h-auto object-cover overflow-hidden"
                       />
-                      <button
+                      <Button
                         onClick={() => {
                           const updatedFiles = editedEntity.images.filter((_, i) => i !== index);
                           const updatedPreviews = editedEntity.filePreviews.filter(
@@ -253,7 +255,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                         className="absolute top-0 right-0 background text-white "
                       >
                         &times;
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -263,19 +265,6 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Amenities:</label>
                 <div className="space-y-2">
                   {amenities.map((amenity) => {
-                    // Find FontAwesome icon definition if available
-                    let DynamicIcon = null;
-                    if (amenity.icon && allFontAwesomeIcons.includes(amenity.icon)) {
-                      const iconKey = Object.keys(fas).find(
-                        (key) =>
-                          fas[key] &&
-                          typeof fas[key] === 'object' &&
-                          fas[key].iconName === amenity.icon,
-                      );
-                      if (iconKey) {
-                        DynamicIcon = fas[iconKey];
-                      }
-                    }
                     return (
                       <div key={amenity._id} className="flex items-center">
                         <input
@@ -285,9 +274,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('amenities', amenity._id)}
                           className="mr-2 accent-teal-600 "
                         />
-                        {DynamicIcon && (
-                          <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
-                        )}
+                        {amenity.icon && <Icon name={amenity.icon} size="lg" className="mr-1" />}
                         <span className="text-sm lg:text-base">{amenity.title}</span>
                       </div>
                     );
@@ -299,19 +286,6 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 <label className="font-semibold text-gray-700">Space Types:</label>
                 <div className="space-y-2">
                   {spaceTypes.map((spacetype) => {
-                    // Find FontAwesome icon definition if available
-                    let DynamicIcon = null;
-                    if (spacetype.icon && allFontAwesomeIcons.includes(spacetype.icon)) {
-                      const iconKey = Object.keys(fas).find(
-                        (key) =>
-                          fas[key] &&
-                          typeof fas[key] === 'object' &&
-                          fas[key].iconName === spacetype.icon,
-                      );
-                      if (iconKey) {
-                        DynamicIcon = fas[iconKey];
-                      }
-                    }
                     return (
                       <div key={spacetype._id} className="flex items-center">
                         <input
@@ -321,8 +295,8 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                           onChange={() => handleCheckboxChange('spacetypes', spacetype._id)}
                           className="mr-2 accent-teal-600"
                         />
-                        {DynamicIcon && (
-                          <FontAwesomeIcon icon={DynamicIcon} size="lg" className="mr-1" />
+                        {spacetype.icon && (
+                          <Icon name={spacetype.icon} size="lg" className="mr-1" />
                         )}
                         <span className="text-sm lg:text-base">{spacetype.title}</span>
                       </div>
@@ -333,7 +307,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
             </div>
 
             <div className="mt-6 flex justify-around items-center space-x-4">
-              <button
+              <Button
                 onClick={handleSave}
                 disabled={editDisable}
                 className={` text-teal-800 bg-teal-100 px-6 py-3 rounded-lg shadow-md transform transition duration-300 ease-in-out ${
@@ -341,7 +315,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                 }`}
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         )}

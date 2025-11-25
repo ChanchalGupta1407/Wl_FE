@@ -6,6 +6,7 @@ import { resevationsDropdownOptions } from '../../../../public/dummydata';
 import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
+import Loading from '../../../components/Loading';
 
 const AllBookings = ({ handleSeeBookings }) => {
   const [booking_start_date, setBookingStartDate] = useState('');
@@ -126,7 +127,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Loading bookings...</div>
+        <div className="text-xl"><Loading/></div>
       </div>
     );
   }

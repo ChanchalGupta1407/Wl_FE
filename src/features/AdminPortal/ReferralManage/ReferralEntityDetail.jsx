@@ -1,9 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { FiArrowLeft, FiHome, FiPhone, FiPhoneCall, FiZap } from 'react-icons/fi';
-import { CiMail } from 'react-icons/ci';
-
-import { FaHome, FaMapPin } from 'react-icons/fa';
+import { FiArrowLeft } from 'react-icons/fi';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 const ReferralEntityDetail = () => {

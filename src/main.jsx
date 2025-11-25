@@ -7,14 +7,9 @@ import store, { persistor } from './store/index';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ErrorBoundary } from 'react-error-boundary';
 import ErrorPage from './pages/Error';
-import '@fortawesome/fontawesome-svg-core/styles.css';
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { fas } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { loadConfig } from './configLoader';
-
-library.add(fas);
 
 function ErrorFallback(props) {
   const navigate = useNavigate();

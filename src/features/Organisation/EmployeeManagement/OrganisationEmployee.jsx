@@ -1,10 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
-import { ChevronLeft, ChevronRight, Plus, UploadCloud, X } from 'lucide-react';
+import Icon from '../../../components/Icon/Icon';
 import { RiCoinsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+
 import { useCreateConversationMutation } from '../../../store/services/api';
 import {
   useGetOrganisationEmployeesQuery,
@@ -13,6 +12,7 @@ import {
   useResendEmployeeVerificationMutation,
   useUpdateEmployeeBlockStatusMutation,
 } from '../../../store/services/organisationApi';
+import Loading from '../../../components/Loading';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chatSlice';
@@ -188,7 +188,7 @@ const OrganisationEmployee = () => {
   const fileInputRef = useRef(null);
 
   if (isLoading) {
-    return <div>Loading employees...</div>;
+    return <div><Loading/></div>;
   }
 
   if (isError) {
@@ -364,7 +364,7 @@ const OrganisationEmployee = () => {
                       className="text-gray-600 hover:text-gray-900 focus:outline-none"
                       title="More Actions"
                     >
-                      <FontAwesomeIcon icon={fas.faEllipsisV} />
+                      <Icon name="MoreOptions" />
                     </button>
 
                     {selectedEmployee?._id === employe._id && (
@@ -375,7 +375,7 @@ const OrganisationEmployee = () => {
                             onClick={() => handleEditClick(employe)}
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           >
-                            <FontAwesomeIcon icon={fas.faEdit} className="mr-2" />
+                            <Icon name="Edit" className="mr-2" />
                             Edit Details
                           </button>
 
@@ -399,16 +399,6 @@ const OrganisationEmployee = () => {
                           </div>
 
                           {/* Chat */}
-                          {/* <button
-                            onClick={() => {
-                              handleStartChat(employe._id);
-                                setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <FontAwesomeIcon icon={fas.faComment} className="mr-2" />
-                            Chat
-                          </button> */}
 
                           {/* Resend Verification */}
                           <button
@@ -418,7 +408,7 @@ const OrganisationEmployee = () => {
                             }}
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           >
-                            <FontAwesomeIcon icon={fas.faEnvelope} className="mr-2" />
+                            <Icon name="Email" className="mr-2" />
                             Resend Verification
                           </button>
 
@@ -430,7 +420,7 @@ const OrganisationEmployee = () => {
                             }}
                             className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
                           >
-                            <FontAwesomeIcon icon={fas.faTrash} className="mr-2" />
+                            <Icon name="Delete" className="mr-2" />
                             Remove
                           </button>
                         </div>

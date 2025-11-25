@@ -19,6 +19,7 @@ import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/booki
 import { downloadReceipt } from '../../utils/helperFunctions';
 import { Button } from './ui/button'; // Re-import Button for NoData component
 import nodata from '/nodata.jpg';
+import Loading from '../../components/Loading';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('upcoming');
@@ -206,7 +207,7 @@ const MyBooking = () => {
         {/* Bookings */}
         <div className="grid md:grid-cols-2 gap-4 p-4">
           {isLoading ? (
-            <p>Loading bookings...</p>
+            <p><Loading/></p>
           ) : error ? (
             <p>Error fetching bookings.</p>
           ) : filteredBookings.length ? (

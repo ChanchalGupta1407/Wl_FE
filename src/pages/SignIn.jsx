@@ -4,15 +4,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
 import { TbDeviceMobileMessage } from 'react-icons/tb';
-import { HiOutlineMail } from 'react-icons/hi';
-import { RiLockPasswordLine } from 'react-icons/ri';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '../firebase';
+
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -24,7 +23,7 @@ const SignIn = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectFrom =
-    location?.state?.from || new URLSearchParams(location.search).get('from') || null;
+    location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,6 +33,12 @@ const SignIn = () => {
 
   useEffect(() => {
     if (isAuthenticated && role) {
+      // Prioritize redirection from URL query parameter
+      if (redirectFrom) {
+        navigate(redirectFrom, { replace: true });
+        return;
+      }
+
       const lowerCaseRole = role.toLowerCase().trim();
 
       const intent = redirectIntent || null;
@@ -58,7 +63,7 @@ const SignIn = () => {
         navigate('/employee/dashboard');
       }
     }
-  }, [isAuthenticated, role, redirectIntent, navigate, dispatch]);
+  }, [isAuthenticated, role, redirectIntent, navigate, dispatch, redirectFrom]);
 
   const onHandleClick = () => {
     navigate('/forgot-password');
@@ -171,7 +176,7 @@ const SignIn = () => {
       <form onSubmit={onSubmit} className="space-y-6 ">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
-            <HiOutlineMail /> Email
+            <Icon name="Email" className="w-12 h-12" /> Email
           </label>
           <input
             type="email"
@@ -185,7 +190,7 @@ const SignIn = () => {
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
           <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-            <RiLockPasswordLine /> Password
+            <Icon name="Lock" className="w-12 h-12" /> Password
           </label>
           <div className="relative">
             <input
@@ -204,7 +209,11 @@ const SignIn = () => {
               role="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+              {showPassword ? (
+                <Icon name="EyeHidden" className="w-12 h-12" />
+              ) : (
+                <Icon name="EyeVisible" className="w-12 h-12" />
+              )}
             </span>
           </div>
         </motion.div>

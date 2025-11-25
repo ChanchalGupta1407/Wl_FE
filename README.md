@@ -18,28 +18,101 @@ The project is a "Workleisure" platform that connects organizations, restaurants
 - **Charting:** A mix of Chart.js and Recharts.
 - **Carousels/Sliders:** A mix of Embla Carousel, React Slick, and Slick Carousel.
 
-### Architecture
+## 2. Custom Icon Library
 
-The application is structured by features, which is a good practice. The main directories are:
+This project utilizes a custom icon library, `@deotech-solutions/icon-library`, to manage and display various icons across the application. This library provides framework-agnostic access to icon assets and their metadata.
 
-- `src/components`: Contains reusable UI components.
-- `src/features`: Houses application features, separated by user roles (Admin, EntityManager, Organisation).
-- `src/pages`: Defines the application's routes.
-- `src/services`: Manages API interactions.
-- `src/store`: Redux store configuration.
+### Installation
 
-### Key Issues
+First, ensure the `@deotech-solutions/icon-library` is installed in your project:
 
-1.  **Dependency Bloat:** The project suffers from a significant number of redundant libraries. This increases the bundle size, complicates development, and creates a confusing developer experience. Examples include:
-    - Multiple UI libraries (Material-UI, PrimeReact).
-    - Multiple styling solutions (Tailwind, Styled-Components, Sass).
-    - Multiple charting libraries (Chart.js, Recharts).
-    - Multiple carousel libraries.
-2.  **Inconsistent UI:** The use of multiple UI libraries leads to an inconsistent user interface and makes it difficult to maintain a cohesive design system.
-3.  **Code Complexity:** The presence of multiple ways to achieve the same result (e.g., styling a component) increases the cognitive load for developers and makes the codebase harder to navigate and maintain.
-4.  **Lack of Documentation:** The project lacks a comprehensive `README.md` to guide new developers.
+```bash
+npm install @deotech-solutions/icon-library
+# or
+yarn add @deotech-solutions/icon-library
+```
 
-## 2. Proposed Improvement Plan
+### Usage
+
+The `@deotech-solutions/icon-library` exports `iconMap` (a mapping of icon names to their asset paths) and `getIconUrl` (a utility function to retrieve an icon's URL). To use these icons in this React application, a local `Icon` component wrapper is provided.
+
+#### Creating the Local React `Icon` Component
+
+You should create a local `Icon.jsx` component (e.g., in `src/components/Icon/Icon.jsx`) that consumes the framework-agnostic library:
+
+```jsx
+// src/components/Icon/Icon.jsx
+import React, { useState, useEffect } from 'react';
+import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
+
+const Icon = ({ name, alt, ...props }) => {
+  const [imageUrl, setImageUrl] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (!name || !iconMap[name]) {
+      setError(true);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(false);
+    // Dynamically import the image asset
+    // Note: Vite handles asset paths during build.
+    // For a published library, the path needs to be relative to the dist folder.
+    // The getIconUrl function returns a path like './assets/icon.webp'.
+    // When imported from the library, Vite will resolve this correctly.
+    import(`@deotech-solutions/icon-library/dist/${getIconUrl(name)}`)
+      .then((module) => {
+        setImageUrl(module.default);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(`Failed to load icon: ${name}`, err);
+        setError(true);
+        setLoading(false);
+      });
+  }, [name]);
+
+  if (loading) {
+    return <span>Loading Icon...</span>; // Or a loading spinner
+  }
+
+  if (error) {
+    return <span>Error loading icon: {name}</span>; // Or a fallback icon
+  }
+
+  return <img src={imageUrl} alt={alt || name} {...props} />;
+};
+
+export default Icon;
+```
+
+#### Using the Local `Icon` Component
+
+Once you have created this local `Icon` component, you can use it throughout your React application:
+
+```jsx
+import Icon from '../components/Icon/Icon'; // Adjust path as necessary
+
+function MyComponent() {
+  return (
+    <div>
+      <Icon name="Icon247Acess" width="24" height="24" className="my-icon-class" />
+      <Icon name="IconCoffee" width="32" height="32" style={{ color: 'brown' }} />
+      {/* Use the exact PascalCase name generated for each icon */}
+    </div>
+  );
+}
+```
+
+### Available Icons
+
+Refer to the `src/iconMap.js` file within the `@deotech-solutions/icon-library` package (or the `node_modules/@deotech-solutions/icon-library/src/iconMap.js` after installation) for a complete list of available icon names.
+
+## 3. Proposed Improvement Plan
 
 The following is a strategic plan to address the issues identified above. This plan is designed to be implemented incrementally to minimize disruption and risk.
 

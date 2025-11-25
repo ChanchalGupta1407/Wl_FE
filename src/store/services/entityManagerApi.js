@@ -405,6 +405,9 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Booking'], // Invalidate relevant caches
     }),
+    generateEntityQRCode: builder.query({
+      query: (entityId) => `/entities/${entityId}/qrcode`,
+    }),
   }),
 });
 
@@ -447,4 +450,5 @@ export const {
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
   useUpdateBookingStatusMutation,
+  useGenerateEntityQRCodeQuery, // Export the new hook
 } = entityManagerApi;

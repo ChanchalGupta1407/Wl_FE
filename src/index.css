@@ -167,3 +167,7 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--teal-secondary);
 }
+
+.invert-icon {
+  filter: invert(1);
+}

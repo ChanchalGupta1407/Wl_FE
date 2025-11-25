@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import Icon from '../components/Icon/Icon';
 import './Home.css';
 import Process from '../components/Process';
 import { Link } from 'react-router-dom';
@@ -26,23 +27,8 @@ import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
-import { getS3url } from '../utils/Constant';
-const S3Url = getS3url();
 
 const Home = () => {
-  // const dispatch = useDispatch();
-  // const navigate = useNavigate();
-
-  // const handleClick = () => {
-  //   dispatch(addRole('entity_manager'));
-  //   window.localStorage.setItem('role', 'entity_manager');
-  //   navigate('/register');
-  // };
-
-  // useEffect(() => {
-  //   dispatch(removeRole());
-  // }, []);
-
   useEffect(() => {
     AOS.init();
   }, []);
@@ -50,90 +36,42 @@ const Home = () => {
 
   const features = [
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Parking.webp`}
-          alt="Parking"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="Parking" alt="Parking" className="h-16 w-16" />,
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Wifi.webp`}
-          alt="High Speed Wi-Fi"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16" />,
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/ChargingPlug.webp`}
-          alt="Charging Plugs"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16" />,
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/MeetingRoom.webp`}
-          alt="Meeting Rooms"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16" />,
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/24_7Acess.webp`}
-          alt="24/7 Access"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="247Access" alt="24/7 Access" className="h-16 w-16" />,
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/WheelCahir.webp`}
-          alt="Accessibility"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16" />,
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/Restroom.webp`}
-          alt="Restrooms"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="Restroom" alt="Restrooms" className="h-16 w-16" />,
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
-      icon: (
-        <img
-          src={`https://${S3Url}.s3.ap-south-1.amazonaws.com/MineralWaterBottle.webp`}
-          alt="Mineral Water"
-          className="h-16 w-16"
-        />
-      ),
+      icon: <Icon name="MineralWaterBottle" alt="Mineral Water" className="h-16 w-16" />,
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
     },
@@ -141,43 +79,43 @@ const Home = () => {
 
   const testimonials = [
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe1.webp`,
+      image: '/Cafe1.webp',
       name: 'Jokers The Club',
       promocode: 'Promo Code : Workleisure10',
       location: 'Malviya Nagar, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe2.webp`,
+      image: '/Cafe2.webp',
       name: 'Douse Cafe',
       promocode: 'Promo Code : Workleisure15',
       location: 'Malviya Nagar, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe3.webp`,
+      image: '/Cafe3.webp',
       name: 'kehwa restaurant (Bageecha & AC Rooftop)',
       promocode: 'Promo Code : Workleisure10',
       location: 'Bajaj Nagar, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe4.webp`,
+      image: '/Cafe4.webp',
       name: 'Just chill Cafe',
       promocode: 'Promo Code : Workleisure20',
       location: 'Sunny trade center, Mansarover, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe5.webp`,
+      image: '/Cafe5.webp',
       name: 'Tamsa Cafe',
       promocode: 'Promo Code : Workleisure10',
       location: 'Rajapark, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe6.webp`,
+      image: '/Cafe6.webp',
       name: 'Cheer Buddy Bar',
       promocode: 'Promo Code : Workleisure15',
       location: 'Shipra path, Mansarover, Jaipur',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe7.webp`,
+      image: '/Cafe7.webp',
       name: 'Cafe Ibiza',
       promocode: 'Promo Code : Workleisure10',
       location: 'Malviya Nagar, Jaipur',
@@ -187,35 +125,35 @@ const Home = () => {
   // Animated testimonials data with quotes and designations
   const animatedTestimonials = [
     {
-      src: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe1.webp`,
+      src: '/Cafe1.webp',
       name: 'Jokers The Club',
       designation: 'Malviya Nagar, Jaipur',
       quote:
         'WorkLeisure transformed our venue into a thriving workspace hub. The bookings have increased by 40% since we partnered with them.',
     },
     {
-      src: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe2.webp`,
+      src: '/Cafe2.webp',
       name: 'Douse Cafe',
       designation: 'Malviya Nagar, Jaipur',
       quote:
         'The platform is incredibly user-friendly and has helped us maximize our space utilization during off-peak hours.',
     },
     {
-      src: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe3.webp`,
+      src: '/Cafe3.webp',
       name: 'Kehwa Restaurant',
       designation: 'Bajaj Nagar, Jaipur',
       quote:
         "WorkLeisure's innovative approach to workspace booking has revolutionized how we think about restaurant space management.",
     },
     {
-      src: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe4.webp`,
+      src: '/Cafe4.webp',
       name: 'Just Chill Cafe',
       designation: 'Sunny Trade Center, Mansarover',
       quote:
         "Our customers love the flexibility of booking workspaces, and it's created a whole new revenue stream for us.",
     },
     {
-      src: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Cafe5.webp`,
+      src: '/Cafe5.webp',
       name: 'Tamsa Cafe',
       designation: 'Rajapark, Jaipur',
       quote:
@@ -225,47 +163,47 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Coworkingspace.png`,
+      image: '/Coworkingspace.webp',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/newcafe.jpg`,
+      image: <Icon name="Dashboard" />,
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Barr.png`,
+      image: <Icon name="Bar" />,
       title: 'Bar Workspace',
       description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/LiveMusic.jpg`,
+      image: <Icon name="LiveMusic" />,
       title: 'Live Music Workspace',
       description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/livesportsbar.jpg`,
+      image: <Icon name="Sports" />,
       title: 'Live Sports Workspace',
       description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Nature.png`,
+      image: <Icon name="Dashboard" />,
       title: 'Nature Friendly Workspace',
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Pet1.png`,
+      image: <Icon name="PetFriendly" />,
       title: 'Pet Friendly Workspace',
       description: 'No need to leave your buddy behind—work together, stay together',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Hotel.jpg`,
+      image: '/Hotel.webp',
       title: 'Hotel Workspace',
       description: 'A private, focused space designed for deep work and comfort',
     },
     {
-      image: `https://${S3Url}.s3.ap-south-1.amazonaws.com/Game-Zone2.jpg`,
+      image: <Icon name="GameZone" />,
       title: 'Game Zone Workspace',
       description: 'Balance productivity and play in one vibrant space.',
     },
@@ -273,22 +211,22 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/ComplimentaryRefreshments.webp`,
+      icon: 'ComplimentaryRefreshments',
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/NetworkingOpportunities.webp`,
+      icon: 'NetworkingOpportunities',
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/BusinessServices.webp`,
+      icon: 'BusinessServices',
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: `https://${S3Url}.s3.ap-south-1.amazonaws.com/PrimeLocations.webp`,
+      icon: 'PrimeLocations',
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
@@ -460,11 +398,19 @@ premium hospitality space for work India,"
                   <div className="p-2">
                     <div className="overflow-hidden border-none rounded-lg border bg-card text-card-foreground shadow-sm">
                       <div className="p-0 relative group">
-                        <img
-                          src={workspace.image}
-                          alt={workspace.title}
-                          className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
+                        {typeof workspace.image === 'string' ? (
+                          <img
+                            src={workspace.image}
+                            alt={workspace.title}
+                            className="w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                        ) : (
+                          React.cloneElement(workspace.image, {
+                            alt: workspace.title,
+                            className:
+                              'w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110',
+                          })
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-teal-900/80 to-transparent flex flex-col justify-end p-6 text-white">
                           <h3 className="text-lg xl:text-2xl font-bold mb-2">{workspace.title}</h3>
                           <p className="text-white/90 text-sm lg:text-base">
@@ -576,21 +522,6 @@ premium hospitality space for work India,"
 
       {/* Call To Action */}
       <section className="py-16 px-4 bg-gradient-to-r from-teal-600 to-teal-800 text-white">
-        {/* <div className="container mx-auto text-center fade-in">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Ready to Transform Your Venue?
-          </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto">
-            Join WorkLeisure today and turn your space into a thriving hub for
-            remote professionals.
-          </p>
-          <Link href="/contact">
-            <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-100 text-teal-700 rounded-full px-8 py-6 text-lg font-bold transition-transform hover:scale-105 h-10 px-4 py-2">
-              Get Started Today
-              <IoArrowForwardSharp className="h-5 w-5 ml-2" />
-            </div>
-          </Link>
-        </div> */}
         <CTA />
       </section>
       <div id="footer">

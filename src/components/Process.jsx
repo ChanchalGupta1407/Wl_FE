@@ -40,7 +40,7 @@ const Process = () => {
       title: 'Referral Partner',
       description:
         "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      iconName: 'Referrals2',
+      iconName: 'ReferralsWhite',
       backSteps: [
         'Step 1: Create an Account',
         'Step 2: Add Entity',

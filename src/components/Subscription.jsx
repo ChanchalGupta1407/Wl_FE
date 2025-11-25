@@ -341,7 +341,7 @@ export default function Subscription({ userType }) {
                   style={{ backgroundColor: plan.displayColor }}
                   className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
                 >
-                  <Icon name="Checkmark" className="w-8 h-8 text-white" />
+                  <Icon name="CheckmarkWhite" className="w-8 h-8" />
                 </div>
                 <span className="text-gray-700 flex-grow">{feature}</span>
               </div>
@@ -417,7 +417,7 @@ export default function Subscription({ userType }) {
             <span>SSL secured payments</span>
           </div>
           <div className="flex items-center gap-2">
-            <Icon name="Users" className="w-6 h-6" />
+            <Icon name="UsersThemeColour" className="w-6 h-6" />
             <span>Join us at the beginning of something exciting</span>
           </div>
         </div>
@@ -548,7 +548,7 @@ export default function Subscription({ userType }) {
                               }}
                               className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center`}
                             >
-                              <Icon name="Checkmark" className="w-6 h-6 text-white" />
+                              <Icon name="CheckmarkWhite" className="w-6 h-6" />
                             </div>
                             <span className="text-sm text-gray-700 flex-grow">{feature}</span>
                           </div>
@@ -772,12 +772,12 @@ export default function Subscription({ userType }) {
                           style={{ backgroundColor: selectedPlan.displayColor }}
                           className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center`}
                         >
-                          <Icon name="Checkmark" className="w-5 h-5 text-white" />
+                          <Icon name="CheckmarkWhite" className="w-5 h-5" />
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{feature}</div>
                         </div>
-                        <Icon name="Checkmark" className="w-8 h-8 text-green-500 ml-auto" />
+                        <Icon name="CheckmarkWhite" className="w-8 h-8 ml-auto" />
                       </div>
                     ))}
                   </div>

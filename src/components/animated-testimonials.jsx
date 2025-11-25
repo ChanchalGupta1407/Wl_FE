@@ -133,13 +133,13 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
               onClick={handlePrev}
               className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600  cursor-pointer "
             >
-              <Icon name="LeftArrow" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:rotate-12" />
+              <Icon name="LeftArrowWhite" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:rotate-12" />
             </button>
             <button
               onClick={handleNext}
               className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 cursor-pointer"
             >
-              <Icon name="RightArrow" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:-rotate-12" />
+              <Icon name="RightArrowWhite" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:-rotate-12" />
             </button>
           </div>
         </div>

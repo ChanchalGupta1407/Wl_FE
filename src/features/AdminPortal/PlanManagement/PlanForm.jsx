@@ -131,7 +131,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             className="px-3 py-2 border border-l-0 border-gray-300 rounded-r-md shadow-sm text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
             disabled={!!plan} // Disable button if editing an existing plan
           >
-            <Icon className="h-10 w-10" name="Plus" />
+            <Icon className="h-5 w-5" name="PlusThemeColour" />
           </button>
         </div>
       </div>
@@ -251,7 +251,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onClick={handleAddFeature}
           className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
         >
-          <Icon name="Plus" className="mr-2 h-10 w-10" />
+          <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
           Add Feature
         </button>
       </div>

@@ -1,12 +1,10 @@
-import { LuLogOut } from 'react-icons/lu';
-import { RiLockPasswordLine } from 'react-icons/ri';
-import { FaRegUser } from 'react-icons/fa6';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 // import { useDispatch } from 'react-redux';
 import { useLogoutMutation } from '@/store/services/authApi';
 import NotificationMenu from './common/NotificationMenu';
+import Icon from './Icon/Icon';
 
 const OrganisationHeader = ({ title }) => {
   const navigate = useNavigate();
@@ -49,7 +47,7 @@ const OrganisationHeader = ({ title }) => {
               className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
               onClick={handleSettingsClick}
             >
-              <FaRegUser size={18} />
+              <Icon name="Profile" className="w-5 h-5" />
             </div>
           </div>
           {dropdownOpen && (
@@ -59,13 +57,13 @@ const OrganisationHeader = ({ title }) => {
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={handleChangePassword}
                 >
-                  <RiLockPasswordLine /> Change Password
+                  <Icon name="PasswordLine" className="w-4 h-4" /> Change Password
                 </li>
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => logoutClick()}
                 >
-                  <LuLogOut /> Logout
+                  <Icon name="Logout" className="w-4 h-4" /> Logout
                 </li>
               </ul>
             </div>

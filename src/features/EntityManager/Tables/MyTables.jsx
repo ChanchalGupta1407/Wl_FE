@@ -355,7 +355,7 @@ export function TableDemo() {
                   boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
                 }}
               >
-                <Icon name="Plus" className="w-12 h-12 mr-2" /> Add Table
+                <Icon name="PlusWhite" className="w-10 h-10 mr-2" /> Add Table
               </Button>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -369,7 +369,7 @@ export function TableDemo() {
                   >
                     <Icon
                       name="Save"
-                      className={disable ? 'text-gray-400 mr-1 w-12 h-12' : 'text-green-500'}
+                      className={disable ? 'text-gray-400 mr-1 w-10 h-10' : 'text-green-500'}
                     />
                     <span>Save</span>
                   </Button>
@@ -379,7 +379,7 @@ export function TableDemo() {
                   variant="outlined"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
-                  <Icon name="Edit" className="text-color w-12 h-12  mr-1" />
+                  <Icon name="Edit" className="text-color w-10 h-10  mr-1" />
                   <span>Edit</span>
                 </Button>
               </div>

@@ -131,7 +131,7 @@ const PlanManagementPage = () => {
           variant="contained"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
-          startIcon={<Icon name="Plus" className="w-12 h-12" />}
+          startIcon={<Icon name="PlusWhite" className="w-12 h-12" />}
         >
           Add New Plan
         </Button>

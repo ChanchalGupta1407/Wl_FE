@@ -7,9 +7,8 @@ import React, {
   createContext,
 } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
-import { IoArrowBackOutline } from 'react-icons/io5';
-import { IoArrowForward } from 'react-icons/io5';
 import { cn } from '@/lib/utils';
+import Icon from './Icon/Icon';
 
 const CarouselContext = createContext(null);
 
@@ -173,7 +172,7 @@ const CarouselPrevious = forwardRef(
         onClick={scrollPrev}
         {...props}
       >
-        <IoArrowBackOutline className="h-4 w-4" />
+        <Icon name="Backward" className="h-4 w-4" />
         <span className="sr-only">Previous slide</span>
       </div>
     );
@@ -202,7 +201,7 @@ const CarouselNext = forwardRef(
         onClick={scrollNext}
         {...props}
       >
-        <IoArrowForward className="h-4 w-4" />
+        <Icon name="Forward" className="h-4 w-4" />
         <span className="sr-only">Next slide</span>
       </div>
     );

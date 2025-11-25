@@ -92,7 +92,6 @@ const BookingDashboardForUser = () => {
       upcomingBookings,
       completedBookings,
       cancelledBookings,
-      totalCreditPoints,
       totalSpent,
       isProfessionalDashboardLoading,
       isProfessionalDashboardError,

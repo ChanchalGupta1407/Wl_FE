@@ -61,7 +61,6 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                 className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                {/* replaced FaRegUser with Icon User */}
                 <Icon name="User" className="w-5 h-5" />
               </div>
             </div>

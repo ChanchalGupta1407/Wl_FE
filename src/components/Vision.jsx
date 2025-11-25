@@ -1,7 +1,3 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { IoArrowForwardSharp } from 'react-icons/io5';
-import { FiTarget } from 'react-icons/fi';
 import Icon from './Icon/Icon';
 const Vision = () => {
   return (
@@ -14,7 +10,7 @@ const Vision = () => {
             <div className="relative z-10 bg-white p-6 rounded-xl shadow-xl transform transition-all duration-700 hover:rotate-1 hover:scale-105">
               <div className="absolute right-2 xl:-right-4 -top-4 bg-teal-500 text-white p-3 lg:p-0 rounded-full">
                 <Icon
-                  name="OurVision"
+                  name="OurVisionWhite"
                   alt="Idea"
                   className="h-4 w-4 xl:h-20 xl:w-20 object-contain"
                 />
@@ -28,7 +24,7 @@ const Vision = () => {
                 while maximizing output.
               </p>
               <div className="flex items-center text-teal-600 font-medium">
-                <FiTarget className="h-5 w-5 mr-4" />
+                <Icon name="Target" className="h-10 w-10 mr-4" />
                 <span className="text-sm lg:text-base">
                   Setting new standards for the future of work
                 </span>

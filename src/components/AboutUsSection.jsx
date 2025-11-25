@@ -59,9 +59,9 @@ const AboutUsSection = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
                 <Icon
-                  name="GrowthJourney"
+                  name="GrowthJourneyWhite"
                   alt="Growth"
-                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain text-white"
+                  className="h-16 w-16 lg:h-20 lg:w-20 object-contain"
                 />
               </div>
               <div className="space-y-6">

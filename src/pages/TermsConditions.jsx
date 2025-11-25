@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import Button from '../components/common/Button';
 
 const TermsConditions = () => {
   const navigate = useNavigate();
@@ -18,12 +19,13 @@ const TermsConditions = () => {
         {/* Content inside Header */}
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
-          <button
-            className=" text-white  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
-            onClick={() => navigate('/')} // Use `useNavigate` if using React Router
+          <Button
+            className="text-white hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
+            onClick={() => navigate('/')}
+            title="Back"
           >
             ← Back
-          </button>
+          </Button>
 
           {/* Logo */}
           {/* <img

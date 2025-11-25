@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollArea } from './ScrollArea';
 import { FaBell, FaCross } from 'react-icons/fa6';
+import Button from './common/Button';
 
 const NotificationDropdown = ({ isOpen, onClose }) => {
   const [showAll, setShowAll] = useState(false);
@@ -123,12 +124,12 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             <FaBell size={20} className="text-gray-600" />
             Notification
           </h3>
-          <button
+          <Button
             onClick={onClose}
             className="p-1 hover:bg-gray-200 rounded-full transition-colors"
           >
             <FaCross size={16} className="text-gray-500" />
-          </button>
+          </Button>
         </div>
 
         {/* Notifications List */}
@@ -193,12 +194,12 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div className="p-4 border-t border-gray-100 bg-gray-50">
-          <button
+          <Button
             onClick={() => setShowAll(!showAll)}
             className="w-full text-center text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
           >
             {showAll ? 'Show Less' : 'All Notification'}
-          </button>
+          </Button>
         </div>
       </div>
     </>

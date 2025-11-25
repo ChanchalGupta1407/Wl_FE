@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useGetDashBoardDataReferralQuery } from '@/store/services/referralPartnerApi';
 import ReferralHeader from '../../components/ref partner/ReferralHeader';
+import Loading from '../../components/Loading';
 
 const RefDashboard = () => {
   // const entityStoreData = useSelector((store) => store.entityData?.user);
@@ -22,7 +23,7 @@ const RefDashboard = () => {
     total_rejected_entities,
     total_entities,
     referral_code,
-    creditPoints,
+    creditPoints: creditBalance, // Renamed to creditBalance
   } = referralDashboardData;
   const showButton = false;
 
@@ -48,7 +49,7 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   if (isLoading) {
-    return <div className="text-center py-8">Loading dashboard data...</div>;
+    return <div className="text-center py-8"><Loading/></div>;
   }
 
   if (isError) {
@@ -78,8 +79,8 @@ const RefDashboard = () => {
               <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
             </div>
             <div>
-              <h3 className="text-gray-800 text-sm">Your Credit Points</h3>
-              <p className="text-2xl font-semibold text-gray-900">{creditPoints}</p>
+              <h3 className="text-gray-800 text-sm">Your Credit Balance</h3>
+              <p className="text-2xl font-semibold text-gray-900">{creditBalance}</p>
             </div>
           </div>
         </div>{' '}

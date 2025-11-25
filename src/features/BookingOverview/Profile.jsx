@@ -8,6 +8,7 @@ import {
   useUpdateUserDetailsMutation,
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
+import Loading from '../../components/Loading';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
@@ -134,7 +135,7 @@ const ProfessionalProfile = () => {
   }, [fetchedUserData]);
 
   if (isLoading) {
-    return <div className="p-6">Loading profile...</div>;
+    return <div className="p-6"><Loading/></div>;
   }
 
   return (

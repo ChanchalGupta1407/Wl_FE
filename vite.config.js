@@ -14,4 +14,13 @@ export default defineConfig({
       src: path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom', 'chart.js', 'lodash'],
+        },
+      },
+    },
+  },
 });

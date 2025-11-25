@@ -17,6 +17,7 @@ import {
 import toastService from '../../utils/toastService'; // Use toastService
 import Modal from '../Modal'; // Assuming a reusable Modal component
 import Icon from '../Icon/Icon';
+import Button from '../common/Button';
 
 function ReferralHeader({ title, onHandleClick, showButton }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -83,12 +84,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       <div className="bg-white py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
         <div className="flex justify-center md:justify-start md:pl-3">
           {showButton && (
-            <button
+            <Button
               onClick={onHandleClick}
               className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
             >
               <FaPlus /> {/* TODO: Replace with Deotech Solutions Icon. */} Add Entity
-            </button>
+            </Button>
           )}
         </div>
 
@@ -103,13 +104,13 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
               <span className="bg-gray-200 px-2 py-1 rounded-md">
                 {referralCode || 'Generating...'}
               </span>
-              <button
+              <Button
                 onClick={() => setShowPayoutModal(true)}
                 className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
                 disabled={requestingPayout}
               >
                 {requestingPayout ? 'Requesting...' : 'Request Payout'}
-              </button>
+              </Button>
             </div>
           )}
           <div className="relative">

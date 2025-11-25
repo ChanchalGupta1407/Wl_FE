@@ -16,6 +16,7 @@ import { useGetEntityFeedbackQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DashboardHeader from '../components/DashboardHeader';
+import Loading from '../components/Loading';
 
 const Feedback = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -146,11 +147,7 @@ const Feedback = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-teal-600"></div>
-      </div>
-    );
+    return <Loading />;
   }
 
   if (error) {

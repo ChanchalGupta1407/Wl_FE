@@ -8,6 +8,8 @@ import {
   useRemoveOrganisationEmployeeMutation,
 } from '@/store/services/organisationApi';
 import Icon from '../../../components/Icon/Icon';
+import Loading from '../../../components/Loading';
+import Button from '../../../components/common/Button';
 // import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const OrganisationDetail = () => {
@@ -36,7 +38,7 @@ const OrganisationDetail = () => {
   if (isLoadingOrganisation || isLoadingEmployees) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <div className="text-lg font-semibold">Loading Organisation Details...</div>
+        <div className="text-lg font-semibold"><Loading/></div>
       </div>
     );
   }
@@ -54,36 +56,37 @@ const OrganisationDetail = () => {
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-gray-100 min-h-screen">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Organisation Details</h1>
-      <button
+      <Button
         onClick={() => navigate(-1)}
         className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"
+        title="Back"
       >
         &larr; Back
-      </button>
+      </Button>
       <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
         <h2 className="text-3xl font-bold text-gray-800 mb-4">{organisation.companyName}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-gray-700">
           {organisation.email && (
             <div className="flex items-center space-x-2">
-              <Icon name="Email" className="text-blue-500" />
+              <Icon name="Email" alt="Email" className="text-blue-500" />
               <span>{organisation.email}</span>
             </div>
           )}
           {organisation.contact_no && (
             <div className="flex items-center space-x-2">
-              <Icon name="Phone" className="text-green-500" />
+              <Icon name="Phone" alt="Phone" className="text-green-500" />
               <span>{organisation.contact_no}</span>
             </div>
           )}
           {organisation.status && (
             <div className="flex items-center space-x-2">
-              <Icon name="Information" className="text-purple-500" />
+              <Icon name="Information" alt="Status" className="text-purple-500" />
               <span>Status: {organisation.status}</span>
             </div>
           )}
           {organisation.owner && (
             <div className="flex items-center space-x-2">
-              <Icon name="User" className="text-indigo-500" />
+              <Icon name="User" alt="Owner" className="text-indigo-500" />
               <span>
                 Owner: {organisation.owner.name} ({organisation.owner.email})
               </span>
@@ -91,19 +94,19 @@ const OrganisationDetail = () => {
           )}
           {organisation.companyType && (
             <div className="flex items-center space-x-2">
-              <Icon name="OrganisationStartup" className="text-orange-500" />
+              <Icon name="OrganisationStartup" alt="Company Type" className="text-orange-500" />
               <span>Company Type: {organisation.companyType}</span>
             </div>
           )}
           {organisation.gstNumber && (
             <div className="flex items-center space-x-2">
-              <Icon name="Checkmark" className="text-teal-500" />
+              <Icon name="Checkmark" alt="GST Number" className="text-teal-500" />
               <span>GST Number: {organisation.gstNumber}</span>
             </div>
           )}
           {organisation.website && (
             <div className="flex items-center space-x-2">
-              <Icon name="GlobeICON" className="text-red-500" />
+              <Icon name="GlobeICON" alt="Website" className="text-red-500" />
               <a
                 href={organisation.website}
                 target="_blank"
@@ -116,7 +119,7 @@ const OrganisationDetail = () => {
           )}
           {organisation.linkedin && (
             <div className="flex items-center space-x-2">
-              <Icon name="Linkedin" className="text-blue-700" />
+              <Icon name="Linkedin" alt="LinkedIn" className="text-blue-700" />
               <a
                 href={organisation.linkedin}
                 target="_blank"
@@ -129,7 +132,7 @@ const OrganisationDetail = () => {
           )}
           {organisation.instagram && (
             <div className="flex items-center space-x-2">
-              <Icon name="Instagram" className="text-pink-600" />
+              <Icon name="Instagram" alt="Instagram" className="text-pink-600" />
               <a
                 href={organisation.instagram}
                 target="_blank"
@@ -142,19 +145,19 @@ const OrganisationDetail = () => {
           )}
           {organisation.postalAddress && (
             <div className="flex items-center space-x-2">
-              <Icon name="MapPin" className="text-gray-500" />
+              <Icon name="MapPin" alt="Address" className="text-gray-500" />
               <span>Address: {organisation.postalAddress}</span>
             </div>
           )}
           {organisation.verificationRemarks && (
             <div className="flex items-center space-x-2">
-              <Icon name="Information" className="text-yellow-500" />
+              <Icon name="Information" alt="Verification Remarks" className="text-yellow-500" />
               <span>Verification Remarks: {organisation.verificationRemarks}</span>
             </div>
           )}
           {organisation.verifiedAt && (
             <div className="flex items-center space-x-2">
-              <Icon name="CalenderIcon" className="text-cyan-500" />
+              <Icon name="CalenderIcon" alt="Verified At" className="text-cyan-500" />
               <span>Verified At: {new Date(organisation.verifiedAt).toLocaleDateString()}</span>
             </div>
           )}

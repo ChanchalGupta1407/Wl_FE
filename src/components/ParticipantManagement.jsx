@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
+import Button from './common/Button';
 
 import {
   useAddParticipantsMutation,
@@ -105,9 +106,9 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
   return (
     <div className="participant-management-interface flex flex-col h-full">
       <div className="chat-header flex items-center p-2 border-b border-gray-200">
-        <button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200">
+        <Button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200">
           <Icon name="LeftArrow" />
-        </button>
+        </Button>
         <h3 className="text-lg font-semibold flex-1">Manage Participants</h3>
         {conversation.type === 'group' && conversation.admin === user_id && (
           <div className="flex items-center">
@@ -118,30 +119,30 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
               onChange={(e) => setNewGroupName(e.target.value)}
               className="w-32 p-1 border border-gray-300 rounded-md text-sm mr-2"
             />
-            <button
+            <Button
               onClick={handleRenameGroup}
               className="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600"
               disabled={!newGroupName.trim()}
             >
               Rename
-            </button>
+            </Button>
           </div>
         )}
-        <button
+        <Button
           onClick={handleAddParticipants}
           className="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600"
           disabled={selectedUsersToAdd.length === 0}
         >
           Add ({selectedUsersToAdd.length})
-        </button>
+        </Button>
         {conversation.type === 'group' &&
           conversation.participants.some((p) => p._id === user_id) && (
-            <button
+            <Button
               onClick={handleLeaveGroup}
               className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 ml-2"
             >
               Leave Group
-            </button>
+            </Button>
           )}
       </div>
 
@@ -155,13 +156,13 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
             >
               {p.name}
               {p._id !== user_id && (
-                <button
+                <Button
                   onClick={() => handleRemoveParticipant(p._id)}
                   className="ml-1 text-gray-600 hover:text-red-600"
                   title="Remove Participant"
                 >
                   <Icon name="Minus" size="sm" />
-                </button>
+                </Button>
               )}
             </span>
           ))}
@@ -187,12 +188,12 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
               className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full flex items-center"
             >
               {p.name}
-              <button
+              <Button
                 onClick={() => handleSelectUserToAdd(p)}
                 className="ml-1 text-blue-800 hover:text-blue-900"
               >
                 <Icon name="Close" size="sm" />
-              </button>
+              </Button>
             </span>
           ))}
         </div>

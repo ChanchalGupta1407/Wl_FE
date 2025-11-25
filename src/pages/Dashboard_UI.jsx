@@ -18,8 +18,6 @@ import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityMa
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
 import Icon from '../components/Icon/Icon'; // Import the Icon component
-import { getS3url } from '../utils/Constant';
-const S3Url = getS3url();
 
 ChartJS.register(
   CategoryScale,

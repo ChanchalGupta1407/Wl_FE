@@ -2,9 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { IoArrowForwardSharp } from 'react-icons/io5';
 import { FiTarget } from 'react-icons/fi';
-import { LuLightbulb } from 'react-icons/lu';
-import { getS3url } from '../utils/Constant';
-const S3Url = getS3url();
 import Icon from './Icon/Icon';
 const Vision = () => {
   return (

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Input } from '../../features/BookingOverview/ui/input';
-import { Button } from '../../features/BookingOverview/ui/button';
+import Button from '../../components/common/Button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
 import { Badge } from '../../features/BookingOverview/ui/badge';
 import {
@@ -62,6 +62,7 @@ const WorkspaceFilter = ({
               className="text-[18px]"
               variant="teal"
               onClick={() => navigate('/')}
+              title="Back"
             >
               <Icon name="LeftArrow" className="w-5 h-5" /> Back
             </Button>
@@ -168,7 +169,7 @@ const WorkspaceFilter = ({
                     </div>
                   </div>
 
-                  <Button onClick={clearFilters} variant="outline" className="w-full">
+                  <Button onClick={clearFilters} variant="outline" className="w-full" title="Clear All Filters">
                     Clear All Filters
                   </Button>
                 </div>

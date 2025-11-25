@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
-import BookingHeader from '../../components/BookingHeader';
-import { useGetUserCreditPointsQuery } from '../../store/services/bookingApi';
+import { useGetUserCreditBalanceQuery } from '../../store/services/bookingApi';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 
@@ -18,7 +16,7 @@ const BookingCredits = () => {
     isLoading: isFetching,
     error,
     refetch,
-  } = useGetUserCreditPointsQuery(userId, {
+  } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId,
     refetchOnMountOrArgChange: true,
   });

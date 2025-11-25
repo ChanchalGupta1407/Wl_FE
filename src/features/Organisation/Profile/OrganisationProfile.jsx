@@ -7,6 +7,7 @@ import OrganisationHeader from '../../../components/OrganisationHeader';
 import { FaUser, FaCamera } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
+import Loading from '../../../components/Loading';
 
 import { useNavigate } from 'react-router-dom';
 import { BsPencil } from 'react-icons/bs';
@@ -111,8 +112,20 @@ const OrganisationProfile = () => {
     }
   };
 
+  const handleRemoveProfileImage = async () => {
+    setProfileImage(null);
+    setFormData((prev) => ({ ...prev, profileImage: '' }));
+    try {
+      const payload = { ...formData, profileImage: '' };
+      await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
+      toast.success('Profile image removed successfully');
+    } catch (err) {
+      toast.error('Failed to remove profile image');
+    }
+  };
+
   if (isLoading) {
-    return <div className="text-center py-8">Loading organisation profile...</div>;
+    return <div className="text-center py-8"><Loading /></div>;
   }
 
   if (isError) {
@@ -159,14 +172,15 @@ const OrganisationProfile = () => {
                   disabled={isUploading}
                 />
               </div>
-              <div className="mt-4 text-center">
+              <div className="mt-4 text-center ">
                 <p className="font-semibold">{organisation.owner?.name}</p>
-                <p className="text-sm text-gray-500 ">{organisation?.companyName}</p>
-                <p className="text-sm text-gray-500">{organisation?.email}</p>
+                <p className="text-sm text-gray-500 break-words">{organisation?.companyName}</p>
+                <p className="text-sm text-gray-500 break-all whitespace-normal w-full text-center">{organisation?.email}</p>
               </div>
+
               {profileImage && (
                 <button
-                  onClick={() => setProfileImage(null)}
+                  onClick={handleRemoveProfileImage}
                   className="text-xs text-red-500 mt-2 hover:underline"
                 >
                   Remove Profile Image
@@ -201,9 +215,8 @@ const OrganisationProfile = () => {
                     value={formData.name}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -214,9 +227,8 @@ const OrganisationProfile = () => {
                     value={formData.companyName}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -226,9 +238,8 @@ const OrganisationProfile = () => {
                     value={formData.companyType}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   >
                     <option>Pvt. Ltd.</option>
                     <option>LLP</option>
@@ -254,9 +265,8 @@ const OrganisationProfile = () => {
                     value={formData.contact_no}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -267,9 +277,8 @@ const OrganisationProfile = () => {
                     value={formData.gstNumber}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -280,9 +289,8 @@ const OrganisationProfile = () => {
                     value={formData.website}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -293,9 +301,8 @@ const OrganisationProfile = () => {
                     value={formData.linkedin}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
                 <div>
@@ -306,9 +313,8 @@ const OrganisationProfile = () => {
                     value={formData.instagram}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${
-                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                    }`}
+                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                   />
                 </div>
               </div>
@@ -324,9 +330,8 @@ const OrganisationProfile = () => {
                       value={formData.address.street}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                        }`}
                     />
                   </div>
                   <div>
@@ -337,9 +342,8 @@ const OrganisationProfile = () => {
                       value={formData.address.city}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                        }`}
                     />
                   </div>
                   <div>
@@ -350,9 +354,8 @@ const OrganisationProfile = () => {
                       value={formData.address.state}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                        }`}
                     />
                   </div>
                   <div>
@@ -363,9 +366,8 @@ const OrganisationProfile = () => {
                       value={formData.address.pincode}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
-                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                        }`}
                     />
                   </div>
                 </div>
@@ -374,9 +376,8 @@ const OrganisationProfile = () => {
               <div className="flex justify-end mt-4">
                 <button
                   onClick={handleSave}
-                  className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${
-                    !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                  className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${!isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                   disabled={!isEditMode || isUpdating}
                 >
                   {isUpdating ? 'Saving...' : 'Save'}

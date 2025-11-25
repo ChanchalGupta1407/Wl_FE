@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
@@ -13,6 +12,7 @@ import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/booking
 import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
+import Button from '../../components/common/Button';
 
 
 const WorkspaceDetailPage = () => {

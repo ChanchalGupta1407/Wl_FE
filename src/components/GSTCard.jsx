@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
-import { Button } from '@mui/material';
+import Button from './common/Button';
 import Icon from './Icon/Icon';
 
 const GSTCard = ({
@@ -105,20 +105,20 @@ const GSTCard = ({
         {onManualVerify && (
           <div className="flex space-x-2 mt-2">
             <Button
-              variant="contained"
-              color="success"
-              size="small"
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
+              bgColor="bg-green-500"
+              textColor="text-white"
+              className="px-2 py-1 text-sm"
             >
               Approve
             </Button>
             <Button
-              variant="contained"
-              color="error"
-              size="small"
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
+              bgColor="bg-red-500"
+              textColor="text-white"
+              className="px-2 py-1 text-sm"
             >
               Reject
             </Button>

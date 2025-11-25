@@ -9,7 +9,7 @@ import { setActiveConversation, setWidgetOpen } from '@/store/slices/chatSlice';
 import { useGetMyOrganisationQuery } from '@/store/services/organisationApi';
 import { useCreateConversationMutation } from '@/store/services/api';
 import { useNavigate } from 'react-router-dom';
-import Icon from '../../../components/Icon/Icon'; // Import the Icon component
+import Icon from '../../../components/Icon/Icon';
 
 const OrganisationPage = () => {
   const dispatch = useDispatch();
@@ -33,34 +33,31 @@ const OrganisationPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-gray-700">
             {organisation.email && (
               <div className="flex items-center space-x-2">
-                <Icon alt="email" className="w-10 h-10" />
+                <Icon name="Email" className="w-10 h-10" />
                 <span>{organisation.email}</span>
               </div>
             )}
 
             {organisation.contact_no && (
               <div className="flex items-center space-x-2">
-                <Icon alt="phone" className="w-10 h-10" />
+                <Icon name="Phone" className="w-10 h-10" />
                 <span>{organisation.contact_no}</span>
               </div>
             )}
 
             {organisation.status && (
               <div className="flex items-center space-x-2">
-                {' '}
-                <Icon alt="phone" className="w-10 h-10" />
+                <Icon name="CheckCircle" className="w-10 h-10" />
                 <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
-                  {' '}
-                  {organisation.status}{' '}
-                </span>{' '}
+                  {organisation.status}
+                </span>
               </div>
             )}
 
             {organisation.owner && (
               <div className="flex items-center space-x-2">
-                {' '}
-                <Icon alt="phone" className="w-10 h-10" />
-                <span>Owner: {organisation.owner.name}</span>{' '}
+                <Icon name="User" className="w-10 h-10" />
+                <span>Owner: {organisation.owner.name}</span>
               </div>
             )}
           </div>
@@ -71,14 +68,13 @@ const OrganisationPage = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1 px-4 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
             onClick={() => navigate('/org/employee/add')}
           >
-            <Icon alt="add-employee" className="w-10 h-10" />
+            <Icon name="Plus" className="w-7 h-7" />
             Add Employee
           </button>
         </div>
-        {/* Employee list moved to Employee Management Page */}
         <p className="text-gray-600">
           Employee list and management features are now available on the Employee Management page.
         </p>

@@ -142,7 +142,7 @@ const WorkspaceDetailPage = () => {
   };
 
   return (
-    <div className="">
+    <div>
       <SEO
         title="WorkLeisure | Redefining Remote Work Experience"
         description="WorkLeisure transforms cafes & spaces into work-friendly venues."
@@ -151,12 +151,17 @@ const WorkspaceDetailPage = () => {
       />
 
       <div className="">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div>
-            <Button onClick={() => navigate(-1)} className="text-[18px]" variant="teal">
-              <Icon name="LeftArrow" className="w-10 h-10" /> Back
-            </Button>
-          </div>
+        <div className="max-w-7xl flex mx-auto px-4 py-4">
+          <Button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-[18px] font-medium px-4 py-2 rounded-lg bg-white shadow hover:bg-gray-50 transition"
+            variant="teal"
+          >
+            <span className="flex items-center justify-center">
+              <Icon name="LeftArrow" className="w-6 h-6 text-[#20B08E]" />
+            </span>
+            <span>Back</span>
+          </Button>
         </div>
       </div>
 
@@ -400,21 +405,32 @@ const WorkspaceDetailPage = () => {
               <CardHeader>
                 <CardTitle>Contact Host</CardTitle>
               </CardHeader>
-              <div className="flex items-center text-gray-600">
-                <Icon name="MapPin" className="w-10 h-10" />
+              <div className="flex items-center ml-10 text-gray-600 mb-2">
+                <Icon name="MapPin" className="w-7 h-7 mr-2" />
                 <span>{workspaceAddress}</span>
               </div>
-              <CardContent className="flex mx-6 gap-4 mb-4">
-                <Button variant="outline" className="w-full bg-[#20B08E] text-white rounded-[30px]">
-                  <Icon name="PhoneNumber1" className="w-5 h-5 mr-2" />
-                  Call Host
+              <CardContent className="flex flex-col md:flex-row mx-6 gap-4 mb-4">
+                <Button
+                  variant="outline"
+                  bgColor="bg-[#20B08E]"
+                  textColor="text-white"
+                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
+                >
+                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
+                    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
+                  </span>
+                  <span className="font-medium">Call Host</span>
                 </Button>
                 <Button
                   variant="outline"
-                  className="w-full bg-[#20B08E] text-white rounded-[30px] "
+                  bgColor="bg-[#20B08E]"
+                  textColor="text-white"
+                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
                 >
-                  <Icon name="Email1" className="w-5 h-5 mr-2 text-white" />
-                  Send Message
+                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
+                    <Icon name="EmailWhite" className="w-5 h-5" />
+                  </span>
+                  <span className="font-medium">Send Message</span>
                 </Button>
               </CardContent>
             </Card>

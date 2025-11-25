@@ -54,16 +54,16 @@ const OrganisationHeader = ({ title }) => {
             <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
               <ul>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                  className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={handleChangePassword}
                 >
-                  <Icon name="PasswordLine" className="w-4 h-4" /> Change Password
+                  <Icon name="PasswordLine" className="w-7 h-7" /> Change Password
                 </li>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                  className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => logoutClick()}
                 >
-                  <Icon name="Logout" className="w-4 h-4" /> Logout
+                  <Icon name="Logout" className="w-7 h-7" /> Logout
                 </li>
               </ul>
             </div>

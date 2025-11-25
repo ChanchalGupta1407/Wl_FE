@@ -57,14 +57,15 @@ const WorkspaceFilter = ({
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
-          <div className="text-lg">
+          <div className="flex items-center border border-teal-600 rounded-lg bg-white shadow text-lg">
             <Button
-              className="text-[18px]"
+              className="flex items-center gap-1 text-[18px] font-medium"
               variant="teal"
               onClick={() => navigate('/')}
               title="Back"
             >
-              <Icon name="LeftArrow" className="w-5 h-5" /> Back
+              <Icon name="LeftArrow" className="w-5 h-5 text-teal-600" />
+              <span>Back</span>
             </Button>
           </div>
 
@@ -115,10 +116,13 @@ const WorkspaceFilter = ({
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="gap-2 px-6 border border-indigo-200 shadow-md hover:bg-white/80"
+                  className="flex items-center gap-2 px-6 py-2 border border-teal-600 rounded-lg shadow bg-white hover:bg-teal-50 transition"
+                  title="Filters"
                 >
-                  <Icon name="Filter" className="w-4 h-4" />
-                  Filters
+                  <span className="flex items-center justify-center">
+                    <Icon name="Filter" className="w-5 h-5 text-teal-600" />
+                  </span>
+                  <span className="font-medium text-teal-700">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-600 text-white ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}

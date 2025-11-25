@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { GrGallery } from 'react-icons/gr';
+import Icon from './Icon/Icon';
 
 const Card = styled.div`
   position: relative;
@@ -31,7 +31,8 @@ const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
         {/* Label for Add Images */}
         <label htmlFor="fileInput" className="hover:cursor-pointer">
           <div className="flex justify-center">
-            <GrGallery className="text-color" size="30px" />
+            {/* Replace GrGallery with Icon ImageGallery */}
+            <Icon name="ImageGallery" className="text-color" style={{ width: 30, height: 30 }} />
           </div>
           <div style={{ color: '#808080' }} className="hover:cursor-pointer">
             Add Images

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -13,7 +13,23 @@ import Icon from './Icon/Icon';
 // import useHandleLogout from '../hooks/useHandleLogout';
 
 const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(true);
+  // Sidebar open by default on desktop, closed on mobile
+  const [collapsed, setCollapsed] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setCollapsed(true);
+      } else {
+        setCollapsed(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    // Set initial state on mount
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
   // Detect role from user, with fallbacks based on path
@@ -66,7 +82,14 @@ const Sidebar = () => {
             }`
           }
         >
-          <span className="text-lg">{icon}</span>
+          {/* Fix icon stretch when collapsed */}
+          <span className={collapsed ? "flex items-center justify-center w-8 h-8" : "text-lg"}>
+            {React.cloneElement(icon, {
+              className: collapsed
+                ? "w-6 h-6"
+                : icon.props.className || "w-10 h-10"
+            })}
+          </span>
           {!collapsed && <span className="ml-4">{title}</span>}
         </NavLink>
       </li>
@@ -80,7 +103,7 @@ const Sidebar = () => {
     },
     {
       title: 'Profile',
-      icon: <Icon name="Profile" className="w-10 h-10 rounded" />,
+      icon: <Icon name="ProfileWhite" className="w-10 h-10 rounded" />,
 
       path: '/entity-manager/profile',
     },
@@ -164,7 +187,7 @@ const Sidebar = () => {
     },
     {
       title: 'Users',
-      icon: <Icon name="Users" className="w-10 h-10 " />,
+      icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/users-management',
     },
     {
@@ -205,7 +228,7 @@ const Sidebar = () => {
     },
     {
       title: 'Profile',
-      icon: <Icon name="Profile" alt="Dashboard" className="w-10 h-10 " />,
+      icon: <Icon name="ProfileWhite" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/profile',
     },
     {
@@ -233,7 +256,7 @@ const Sidebar = () => {
     },
     {
       title: 'Profile',
-      icon: <Icon name="Profile" alt="Profile" className="w-10 h-10 rounded" />,
+      icon: <Icon name="ProfileWhite" alt="Profile" className="w-10 h-10 rounded" />,
       path: '/booking/profile',
     },
     {
@@ -243,7 +266,7 @@ const Sidebar = () => {
     },
     {
       title: 'My Credits',
-      icon: <Icon name="MyCredits" alt="My Credits" className="w-10 h-10 rounded" />,
+      icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
       path: '/booking/credits',
     },
     {

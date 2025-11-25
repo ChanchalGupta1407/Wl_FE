@@ -458,9 +458,8 @@ const Profile = () => {
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${
-                          errorVibrate ? 'animate-vibrate' : ''
-                        }`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
+                          }`}
                       >
                         {entityData.emailError}
                       </p>
@@ -519,9 +518,8 @@ const Profile = () => {
 
                     {entityData.contactError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${
-                          errorVibrate ? 'animate-vibrate' : ''
-                        }`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
+                          }`}
                       >
                         {entityData.contactError}
                       </p>
@@ -534,8 +532,8 @@ const Profile = () => {
                       onClick={handleGenerateQrCode}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <Icon name="Camera" className="mr-2 w-6 h-6" />{' '}
-                   Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-6 h-6" />{' '}
+                      Generate QR Code
                     </button>
                   </div>
                 </div>

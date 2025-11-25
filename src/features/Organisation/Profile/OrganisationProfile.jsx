@@ -4,13 +4,13 @@ import {
   useUpdateMyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import OrganisationHeader from '../../../components/OrganisationHeader';
-import { FaUser, FaCamera } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
 import { useNavigate } from 'react-router-dom';
-import { BsPencil } from 'react-icons/bs';
+import Icon from '../../../components/Icon/Icon';
+
 const OrganisationProfile = () => {
   const navigate = useNavigate();
   const [isEditMode, setIsEditMode] = useState(false);
@@ -153,7 +153,7 @@ const OrganisationProfile = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-600" />
+                    <Icon name="Users" className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600" />
                   )}
                 </div>
 
@@ -161,7 +161,7 @@ const OrganisationProfile = () => {
                   htmlFor="profile-upload"
                   className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
                 >
-                  <FaCamera />
+                  <Icon name="CameraWhite" className="w-5 h-5" />
                 </label>
                 <input
                   id="profile-upload"
@@ -202,7 +202,7 @@ const OrganisationProfile = () => {
                   className="text-base hover:underline text-teal-600 "
                 >
                   <span className="flex items-center gap-1">
-                    <BsPencil /> Edit
+                    <Icon name="Edit" className="w-4 h-4" /> Edit
                   </span>
                 </button>
               </div>

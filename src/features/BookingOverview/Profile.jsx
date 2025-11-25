@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { FaPhone, FaUser } from 'react-icons/fa6';
-import { LuMail } from 'react-icons/lu';
 import toastService from '@/utils/toastService';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -9,6 +7,7 @@ import {
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import Loading from '../../components/Loading';
+import Icon from '../../components/Icon/Icon';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
@@ -143,7 +142,7 @@ const ProfessionalProfile = () => {
       <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-8 text-white rounded-t-lg -mx-6 -mt-6 mb-6">
         <div className="text-center ">
           <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-            <FaUser className="text-3xl lg:text-4xl" />
+            <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-emerald-600" />
           </div>
           <h2 className="lg:text-3xl font-bold mb-1">Professional Profile</h2>
           <p className="text-emerald-100 text-sm">Manage your account information</p>
@@ -155,14 +154,14 @@ const ProfessionalProfile = () => {
           {profilePicture && typeof profilePicture === 'string' ? (
             <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
           ) : (
-            <FaUser className="text-5xl text-gray-400" />
+            <Icon name="Profile" className="w-20 h-20 text-gray-400" />
           )}
           {isEditing && (
             <label
               htmlFor="profile-picture-upload"
               className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
             >
-              <FaUser className="text-2xl" />
+              <Icon name="Profile" className="w-8 h-8" />
             </label>
           )}
         </div>
@@ -186,7 +185,7 @@ const ProfessionalProfile = () => {
             htmlFor="name"
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
-            <FaUser size={16} className="text-emerald-600" />
+            <Icon name="Profile" className="w-4 h-4 text-emerald-600" />
             Name
           </label>
           <input
@@ -204,7 +203,7 @@ const ProfessionalProfile = () => {
             htmlFor="email"
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
-            <LuMail size={16} className="text-emerald-600" />
+            <Icon name="Email" className="w-4 h-4 text-emerald-600" />
             Email
           </label>
           <input
@@ -222,7 +221,7 @@ const ProfessionalProfile = () => {
             htmlFor="contactNo"
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
-            <FaPhone size={16} className="text-emerald-600" />
+            <Icon name="Phone" className="w-4 h-4 text-emerald-600" />
             Contact Number
           </label>
           <input

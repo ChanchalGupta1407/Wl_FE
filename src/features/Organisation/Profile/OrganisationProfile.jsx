@@ -153,15 +153,15 @@ const OrganisationProfile = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Icon name="Users" className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600" />
+                    <Icon name="Profile" className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600" />
                   )}
                 </div>
 
                 <label
                   htmlFor="profile-upload"
-                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-teal-500 p-2 rounded-full cursor-pointer border shadow-md"
                 >
-                  <Icon name="CameraWhite" className="w-5 h-5" />
+                  <Icon name="CameraWhite" className="w-6 h-6" />
                 </label>
                 <input
                   id="profile-upload"
@@ -202,7 +202,7 @@ const OrganisationProfile = () => {
                   className="text-base hover:underline text-teal-600 "
                 >
                   <span className="flex items-center gap-1">
-                    <Icon name="Edit" className="w-4 h-4" /> Edit
+                    <Icon name="Edit" className="w-7 h-7" /> Edit
                   </span>
                 </button>
               </div>

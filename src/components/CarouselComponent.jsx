@@ -172,7 +172,7 @@ const CarouselPrevious = forwardRef(
         onClick={scrollPrev}
         {...props}
       >
-        <Icon name="Backward" className="h-4 w-4" />
+        <Icon name="Backward" className="h-7 w-7" />
         <span className="sr-only">Previous slide</span>
       </div>
     );
@@ -201,7 +201,7 @@ const CarouselNext = forwardRef(
         onClick={scrollNext}
         {...props}
       >
-        <Icon name="Forward" className="h-4 w-4" />
+        <Icon name="Forward" className="h-7 w-7" />
         <span className="sr-only">Next slide</span>
       </div>
     );

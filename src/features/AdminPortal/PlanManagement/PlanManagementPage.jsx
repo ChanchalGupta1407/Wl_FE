@@ -127,8 +127,9 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          className="bg-gray-200 text-gray-800"
-          variant="contained"
+          bgColor="bg-teal-400"
+          textColor="text-white"
+          className="flex items-center"
           onClick={() => handleOpenModal()}
           sx={{ mb: 2 }}
           startIcon={<Icon name="PlusWhite" className="w-9 h-9" />}

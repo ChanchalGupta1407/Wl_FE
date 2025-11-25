@@ -1,5 +1,4 @@
 import { Divider } from '@mui/material';
-// Removed LuBell, LuLogOut imports
 import { useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
@@ -8,7 +7,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
-import Icon from './Icon/Icon'; // <-- already imported
+import Icon from './Icon/Icon'; 
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const navigate = useNavigate();

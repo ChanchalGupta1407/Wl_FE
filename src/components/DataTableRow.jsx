@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
-import Icon from './Icon/Icon'; // Import the Icon component
+import Icon from './Icon/Icon';
 import Button from './common/Button';
 
 const DataTableRow = ({
@@ -22,8 +22,8 @@ const DataTableRow = ({
     if (openRowId === rowId && rowRef.current) {
       const rect = rowRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-      // Open upwards if there's less space below than above, or if it's too close to the bottom
-      setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160); // 160px is an estimate for menu height
+
+      setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160);
     } else if (openRowId !== rowId) {
       setOpenUpwards(false);
     }
@@ -34,12 +34,15 @@ const DataTableRow = ({
     setOpenRowId(openRowId === rowId ? null : rowId);
   };
 
+  // 🔥 Updated Icon Renderer (Bigger Icons)
   const renderIcon = (icon) => {
-    if (typeof icon === 'string') {
-      return <Icon name={icon} className="h-5 w-5" />;
+    const size = "h-15 w-15"; // adjust to h-8 w-8 or h-10 w-10 if you want even bigger
+
+    if (typeof icon === "string") {
+      return <Icon name={icon} className={size} />;
     }
-    // If it's not a string, it might be a pre-rendered component (legacy support)
-    return icon;
+
+    return React.cloneElement(icon, { className: size });
   };
 
   return (
@@ -63,20 +66,22 @@ const DataTableRow = ({
       })}
 
       {actions && actions.length > 0 && (
-        <td className={`py-4 px-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
+        <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
-            <div className="relative">
+            <div className="relative justify-center items-center flex">
               <Button
                 type="button"
                 onClick={toggleMenu}
-                className="p-2 rounded-full hover:bg-gray-200 focus:outline-none"
+                className="rounded-full hover:bg-gray-200 focus:outline-none flex items-center justify-center p-2"
               >
                 <HiDotsVertical className="h-5 w-5 text-gray-600" />
               </Button>
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-0 mt-2 w-40 rounded-md bg-white shadow-lg border z-20 ${openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'}`}
+                  className={`absolute left-0 w-40 rounded-md bg-white shadow-lg border z-20 ${
+                    openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
+                  }`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   {actions.map((action, idx) => (
@@ -87,9 +92,12 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      className="flex items-center justify-center w-full text-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-100"
                     >
-                      <span className="text-lg">{renderIcon(action.icon)}</span>
+                      {/* Bigger Icon Wrapper */}
+                      <span className="flex items-center justify-center h-10 w-10">
+                        {renderIcon(action.icon)}
+                      </span>
                       <span>{action.tooltip || 'Action'}</span>
                     </Button>
                   ))}
@@ -97,19 +105,22 @@ const DataTableRow = ({
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center">
               {actions.map((action, idx) => (
                 <Button
                   key={idx}
                   type="button"
                   title={action.tooltip || ''}
-                  className="p-1.5 rounded-md hover:bg-gray-200 focus:outline-none"
+                  className="rounded-md hover:bg-gray-200 focus:outline-none flex items-center justify-center p-2"
                   onClick={(e) => {
                     e.stopPropagation();
                     action.onClick?.(row, e);
                   }}
                 >
-                  {renderIcon(action.icon)}
+                  {/* Bigger Icon Wrapper */}
+                  <span className="flex items-center justify-center h-10 w-10">
+                    {renderIcon(action.icon)}
+                  </span>
                 </Button>
               ))}
             </div>

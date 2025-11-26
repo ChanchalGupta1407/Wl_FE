@@ -7,6 +7,7 @@ import {
   useDeleteReferralMutation,
 } from '@services/adminApi';
 import Loading from '../../../components/Loading';
+import Icon from '../../../components/Icon/Icon';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../../components/Modal'; // Assuming a reusable Modal component
 import toastService from '../../../utils/toastService'; // Use toastService
@@ -109,8 +110,8 @@ function AdminReferralManageData() {
       field: 'action',
       render: (value, row) => (
         <div>
-          <button onClick={() => handleUpdateStatus(row)}>Update Status</button>
-          <button onClick={() => handleDeleteReferral(row._id)}>Delete</button>
+          <button onClick={() => handleUpdateStatus(row)}><Icon name="Edit" className="w-9 h-9" /></button>
+          <button onClick={() => handleDeleteReferral(row._id)}><Icon name="Delete" className="w-9 h-9" /></button>
         </div>
       ),
     },

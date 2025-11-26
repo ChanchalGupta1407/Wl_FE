@@ -88,10 +88,10 @@ const OrganisationManagement = () => {
             </button>
 
             <button
-              className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-primary flex gap-2 text-white py-1 px-4 rounded w-full sm:w-auto items-center justify-center"
               onClick={() => setIsModalOpen(true)}
             >
-              <Icon name="OrganisationStartup" className="w-12 h-12" /> Add Organisation
+              <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation
             </button>
           </div>
         </div>

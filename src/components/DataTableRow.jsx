@@ -34,9 +34,8 @@ const DataTableRow = ({
     setOpenRowId(openRowId === rowId ? null : rowId);
   };
 
-  // 🔥 Updated Icon Renderer (Bigger Icons)
   const renderIcon = (icon) => {
-    const size = "h-15 w-15"; // adjust to h-8 w-8 or h-10 w-10 if you want even bigger
+    const size = "h-15 w-15"; 
 
     if (typeof icon === "string") {
       return <Icon name={icon} className={size} />;
@@ -94,7 +93,6 @@ const DataTableRow = ({
                       }}
                       className="flex items-center justify-center w-full text-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-100"
                     >
-                      {/* Bigger Icon Wrapper */}
                       <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}
                       </span>
@@ -117,7 +115,6 @@ const DataTableRow = ({
                     action.onClick?.(row, e);
                   }}
                 >
-                  {/* Bigger Icon Wrapper */}
                   <span className="flex items-center justify-center h-10 w-10">
                     {renderIcon(action.icon)}
                   </span>

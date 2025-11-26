@@ -61,7 +61,7 @@ export const bookingApi = api.injectEndpoints({
         url: `/users/${userId}/type`,
         method: 'GET',
         params: { type: type.toLowerCase() },
-        includes: 'credentials',
+        credentials: 'include',
       }),
       providesTags: ['UserBookings'],
       transformResponse: (response) => {

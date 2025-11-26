@@ -548,14 +548,13 @@ const Register = () => {
       ) : (
         <form
           onSubmit={onSubmit}
-          className="space-y-4 overflow-y-auto max-h-[70vh] pr-2"
+          className="space-y-4 overflow-y-auto max-h-[70vh] px-2"
           autoComplete="off"
           noValidate
         >
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
-          {/* always show Name (backend expects a name) */}
           <div>
             <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
               <Icon name="User" className="h-12 w-12" /> User Name

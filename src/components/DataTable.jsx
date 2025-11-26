@@ -26,13 +26,13 @@ const DataTable = ({
   return (
     <>
       <div className="w-full h-full">
-        <div className="justify-between items-center pb-3 w-full h-fit">
+        {/* <div className="justify-between items-center pb-3 w-full h-fit">
           <FilterComponent
             filters={filters}
             onApply={onApplyFilters}
             onReset={onResetFilters} // Add this prop
           />
-        </div>
+        </div> */}
 
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
           <table className="min-w-full text-left text-sm bg-[#f5f8fc] table-fixed">
@@ -43,7 +43,7 @@ const DataTable = ({
                     {col.label}
                   </th>
                 ))}
-                {actions && actions.length > 0 && <th className="py-3 px-4">Actions</th>}
+                {actions && actions.length > 0 && <th className="py-3 px-20 text-center">Actions</th>}
               </tr>
             </thead>
 

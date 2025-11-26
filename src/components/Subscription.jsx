@@ -693,13 +693,13 @@ export default function Subscription({ userType }) {
                     onClick={resetModal}
                     className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
                   >
-                    <Icon name="LeftArrow" className="w-5 h-5" /> Back
+                    <Icon name="LeftArrow" className="w-10 h-10" /> Back
                   </Button>
                   <Button
                     onClick={resetModal}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   >
-                    <Icon name="Close" className="w-5 h-5" />
+                    <Icon name="Close" className="w-10 h-10" />
                   </Button>
                 </div>
 
@@ -709,7 +709,7 @@ export default function Subscription({ userType }) {
                     style={{ backgroundColor: selectedPlan.displayColor }}
                     className={`w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center`}
                   >
-                    <Icon name="Gift" className="w-8 h-8 text-white" />
+                    <Icon name="GiftWhite" className="w-8 h-8 text-white" />
                   </div>
                   <h2 className="text-3xl font-bold text-gray-900 mb-2">
                     Upgrade to {selectedPlan.name}
@@ -766,13 +766,12 @@ export default function Subscription({ userType }) {
                     {selectedPlan.features.map((feature, index) => (
                       <div
                         key={index}
-                        className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+                        className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors bg-teal-500"
                       >
                         <div
-                          style={{ backgroundColor: selectedPlan.displayColor }}
-                          className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center`}
+                          className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-white`}
                         >
-                          <Icon name="CheckmarkWhite" className="w-5 h-5" />
+                          <Icon name="Checkmark" className="w-5 h-5" />
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{feature}</div>
@@ -785,8 +784,10 @@ export default function Subscription({ userType }) {
 
                 <Button
                   onClick={handleUpgradeClick}
+                  bgColor= "bg-teal-500"
+                  textColor= "text-white"
                   disabled={isCreatingSubscription || isChangingSubscription}
-                  className={`w-full py-4 rounded-2xl font-semibold text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
+                  className={`w-full py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
                   style={{ backgroundColor: selectedPlan.displayColor }}
                 >
                   {isCreatingSubscription || isChangingSubscription

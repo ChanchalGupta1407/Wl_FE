@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import { Box, Button, Typography, Modal, CircularProgress, Alert } from '@mui/material';
+import { Box, Typography, Modal, Alert } from '@mui/material';
+import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
 
 import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import Loading from '../../../components/Loading';
 
 const style = {
   position: 'absolute',
@@ -110,16 +112,16 @@ const PlanManagementPage = () => {
 
   const actions = [
     {
-      icon: <Icon name="Edit" className="w-16 h-10" />,
+      icon: <Icon name="Edit" className="w-7 h-7" />,
       onClick: (row) => handleOpenModal(row),
     },
     {
-      icon: <Icon name="Delete" className="w-16 h-10" />,
+      icon: <Icon name="Delete" className="w-7 h-7" />,
       onClick: (row) => handleDelete(row._id),
     },
   ];
 
-  if (isLoading) return <CircularProgress />;
+  if (isLoading) return <Loading />;
   if (error) return <Alert severity="error">Error loading plans: {error.message}</Alert>;
 
   return (
@@ -127,13 +129,12 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          bgColor="bg-teal-400"
+          bgColor="bg-teal-500"
           textColor="text-white"
-          className="flex items-center"
+          className="flex items-center mb-6"
           onClick={() => handleOpenModal()}
-          sx={{ mb: 2 }}
-          startIcon={<Icon name="PlusWhite" className="w-9 h-9" />}
         >
+          <Icon name="PlusWhite" className="w-6 h-6" />
           Add New Plan
         </Button>
         <DataTable

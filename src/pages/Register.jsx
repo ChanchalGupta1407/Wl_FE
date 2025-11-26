@@ -548,7 +548,7 @@ const Register = () => {
       ) : (
         <form
           onSubmit={onSubmit}
-          className="space-y-4 overflow-y-auto max-h-[70vh] pr-2"
+          className="space-y-4 overflow-y-auto max-h-[70vh] px-2"
           autoComplete="off"
           noValidate
         >

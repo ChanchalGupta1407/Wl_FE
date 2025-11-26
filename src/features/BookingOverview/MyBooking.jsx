@@ -234,7 +234,7 @@ const MyBooking = () => {
         {cancelBooking && (
           <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
             <p className="text-sm text-gray-600">
-              Are you sure you want to cancel booking <strong>{cancelBooking._id}</strong>?
+              Are you sure you want to cancel booking?
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCancelBooking(null)}>

@@ -555,7 +555,6 @@ const Register = () => {
           {invitedCompanyName && (
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
-          {/* always show Name (backend expects a name) */}
           <div>
             <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
               <Icon name="User" className="h-12 w-12" /> User Name

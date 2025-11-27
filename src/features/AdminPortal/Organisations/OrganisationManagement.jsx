@@ -41,9 +41,8 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(
-    (org) => org.status !== 'Deleted',
-  );
+  // Removed client-side filtering for 'Deleted' organisations, as backend should handle this
+  const organisationsToDisplay = allOrganisations?.body?.organisations || [];
 
   const totalCount = allOrganisations?.body?.pagination?.total || 0;
 

@@ -6,6 +6,7 @@ import {
   useUpdateUserDetailsMutation,
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
+import { RequiredLabel } from '@/utils/helperFunctions';
 import Loading from '../../components/Loading';
 import Icon from '../../components/Icon/Icon';
 
@@ -186,7 +187,7 @@ const ProfessionalProfile = () => {
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
             <Icon name="Profile" className="w-10 h-10 text-emerald-600" />
-            Name
+            Name <RequiredLabel />
           </label>
           <input
             type="text"
@@ -204,7 +205,7 @@ const ProfessionalProfile = () => {
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
             <Icon name="Email" className="w-10 h-10 text-emerald-600" />
-            Email
+            Email <RequiredLabel />
           </label>
           <input
             type="email"
@@ -222,7 +223,7 @@ const ProfessionalProfile = () => {
             className="flex items-center gap-2 text-sm font-medium text-gray-700"
           >
             <Icon name="Phone" className="w-10 h-10 text-emerald-600" />
-            Contact Number
+            Contact Number <RequiredLabel />
           </label>
           <input
             type="text"

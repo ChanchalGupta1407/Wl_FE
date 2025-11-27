@@ -9,6 +9,9 @@ export const debounce = (func, delay) => {
     timer = setTimeout(() => func(...args), delay);
   };
 };
+export const RequiredLabel = () => {
+  return <span className="text-red-500 ml-1">*</span>;
+};
 
 /**
  * Generates and downloads a booking receipt as a PDF file.

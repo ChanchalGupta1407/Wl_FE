@@ -5,6 +5,7 @@ import EmailPage from '../components/EmailPage';
 import { useSelector } from 'react-redux';
 import AuthLayout from '../components/AuthLayout';
 import Icon from '@/components/Icon/Icon.jsx';
+import { RequiredLabel } from '../../src/utils/helperFunctions';
 
 import toastService from '../utils/toastService';
 
@@ -81,7 +82,7 @@ const ForgotPassword = () => {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Email" /> Email
+                <Icon name="Email" /> Email <RequiredLabel />
               </label>
               <input
                 type="email"

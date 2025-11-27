@@ -9,6 +9,7 @@ import {
   useGenerateEntityQRCodeQuery, // Import the new hook
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
+import { RequiredLabel } from '../../../../src/utils/helperFunctions';
 import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -434,7 +435,8 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Entity Name</label>
+                    <label className="text-sm font-medium text-gray-600">Entity Name</label> 
+                    <RequiredLabel />
                     <input
                       type="text"
                       name="entity_name"
@@ -446,6 +448,7 @@ const Profile = () => {
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">Email</label>
+                    <RequiredLabel />
                     <input
                       type="text"
                       name="email"
@@ -469,6 +472,7 @@ const Profile = () => {
                 <div className="space-y-5">
                   <div>
                     <label className="text-sm font-medium text-gray-600">Address</label>
+                    <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
                         type="text"
@@ -505,6 +509,7 @@ const Profile = () => {
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-600">Contact No.</label>
+                    <RequiredLabel />
                     <input
                       type="text"
                       pattern="[0-9]{10}"

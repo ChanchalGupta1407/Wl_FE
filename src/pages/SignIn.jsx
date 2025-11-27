@@ -10,7 +10,7 @@ import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '../firebase';
-
+import { RequiredLabel } from '../utils/helperFunctions';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -175,7 +175,7 @@ const SignIn = () => {
       <form onSubmit={onSubmit} className="space-y-6 ">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
-            <Icon name="Email" className="w-12 h-12" /> Email
+            <Icon name="Email" className="w-12 h-12" /> Email <RequiredLabel />
           </label>
           <input
             type="email"
@@ -189,7 +189,7 @@ const SignIn = () => {
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
           <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-            <Icon name="Lock" className="w-12 h-12" /> Password
+            <Icon name="Lock" className="w-12 h-12" /> Password <RequiredLabel />
           </label>
           <div className="relative">
             <input

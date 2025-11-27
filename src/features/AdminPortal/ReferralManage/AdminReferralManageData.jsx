@@ -9,8 +9,9 @@ import {
 import Loading from '../../../components/Loading';
 import Icon from '../../../components/Icon/Icon';
 import { useNavigate } from 'react-router-dom';
-import Modal from '../../../components/Modal'; // Assuming a reusable Modal component
-import toastService from '../../../utils/toastService'; // Use toastService
+import Modal from '../../../components/Modal';
+import toastService from '../../../utils/toastService';
+import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
@@ -29,12 +30,19 @@ function AdminReferralManageData() {
   const [newEarnings, setNewEarnings] = useState(0);
   const [newPayoutStatus, setNewPayoutStatus] = useState('');
 
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    id: null,
+    itemType: 'referral',
+    itemName: '',
+  });
+
   const {
     data: referralsData,
     isLoading,
     refetch,
   } = useGetReferralsQuery({
-    referrerId: String(referrerId), // Explicitly cast to string
+    referrerId: String(referrerId),
     status,
     fromDate,
     toDate,
@@ -70,16 +78,33 @@ function AdminReferralManageData() {
     }
   };
 
-  const handleDeleteReferral = async (id) => {
-    if (window.confirm('Are you sure you want to delete this referral?')) {
-      try {
-        await deleteReferral(id).unwrap();
-        toastService.success('Referral deleted successfully!');
-        refetch(); // Refetch data after deletion
-      } catch (error) {
-        toastService.error(error?.data?.msg || 'Failed to delete referral.');
-      }
+  const handleDeleteReferral = (id, name = 'this referral') => {
+    setDeleteModal({
+      isOpen: true,
+      id,
+      itemType: 'referral',
+      itemName: name,
+    });
+  };
+
+  const confirmDeleteReferral = async () => {
+    try {
+      await deleteReferral(deleteModal.id).unwrap();
+      toastService.success('Referral deleted successfully!');
+      refetch();
+      closeDeleteModal();
+    } catch (error) {
+      toastService.error(error?.data?.msg || 'Failed to delete referral.');
     }
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModal({
+      isOpen: false,
+      id: null,
+      itemType: 'referral',
+      itemName: '',
+    });
   };
 
   const columns = [
@@ -109,9 +134,18 @@ function AdminReferralManageData() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div>
-          <button onClick={() => handleUpdateStatus(row)}><Icon name="Edit" className="w-9 h-9" /></button>
-          <button onClick={() => handleDeleteReferral(row._id)}><Icon name="Delete" className="w-9 h-9" /></button>
+        <div className="flex gap-3">
+          <button
+            onClick={() => handleUpdateStatus(row)}
+          >
+            <Icon name="Edit" className="w-9 h-9" />
+          </button>
+
+          <button
+            onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name)}
+          >
+            <Icon name="Delete" className="w-9 h-9" />
+          </button>
         </div>
       ),
     },
@@ -230,16 +264,33 @@ function AdminReferralManageData() {
                 ))}
               </select>
             </div>
-            <button
-              onClick={handleSaveUpdateStatus}
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              disabled={isUpdating}
-            >
-              {isUpdating ? 'Updating...' : 'Save Changes'}
-            </button>
+            {/* Buttons */}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowUpdateStatusModal(false)}
+                className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-4 py-2 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveUpdateStatus}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded-lg transition"
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Updating...' : 'Save Changes'}
+              </button>
+            </div>
           </div>
         </Modal>
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        itemType={deleteModal.itemType}
+        itemName={deleteModal.itemName}
+        onConfirm={confirmDeleteReferral}
+        onClose={closeDeleteModal}
+      />
     </div>
   );
 }

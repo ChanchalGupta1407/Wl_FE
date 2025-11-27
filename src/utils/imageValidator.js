@@ -137,7 +137,7 @@ export const validateImageForUpload = async (file) => {
           }
         } else {
           // If no date, we can't verify age, but we shouldn't fail the upload for this reason alone.
-          console.warn(
+          console.error(
             `[ImageValidator] No creation date found in EXIF for ${file.name}. Skipping age check.`,
           );
         }

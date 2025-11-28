@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import Icon from '../../../components/Icon/Icon';
+import Button from '../../../components/common/Button';
 import { useNavigate } from 'react-router-dom';
 
 import { useCreateConversationMutation } from '../../../store/services/api';
@@ -247,27 +248,34 @@ const OrganisationEmployee = () => {
                   </svg>
                 </div>
               </div>
-              {/* Reset Button */}
              {/* Reset */}
-<button
+<Button
   type="button"
+  title="Reset"
+  bgColor="bg-teal-600 hover:bg-teal-700"
+  textColor="text-white"
+  className="h-10 px-6 text-sm border border-teal-600 flex items-center justify-center"
   onClick={() => {
     setSearchInput('');
     setSearchTerm('');
     setStatusFilter('');
   }}
-  className="h-10 px-6 text-sm border border-teal-600 rounded-lg bg-teal-600 text-white hover:bg-teal-700 flex items-center justify-center"
 >
   Reset
-</button>
+</Button>
+
 {/* Add Employee */}
-<button
+<Button
+  title="Add Employee"
+  bgColor="bg-teal-600 hover:bg-teal-700"
+  textColor="text-white"
+  className="h-10 px-6 text-sm font-medium rounded-lg flex items-center gap-2 justify-center"
   onClick={() => navigate('/org/employee/add')}
-  className="h-10 px-6 text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg flex items-center gap-2 justify-center"
 >
   Add Employee
   <Icon name="PlusThemeColour" className="w-5 h-5" />
-</button>
+</Button>
+
               {/* Hidden file input for upload */}
               <input
                 type="file"
@@ -277,14 +285,16 @@ const OrganisationEmployee = () => {
                   /* handle file upload here if needed */
                 }}
               />
-<button
-  onClick={() => fileInputRef.current && fileInputRef.current.click()}
+<Button
   type="button"
-  className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg text-teal-600 flex items-center gap-2 font-medium justify-center"
+  title="Upload"
+  textColor="text-teal-600"
+  className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg flex items-center gap-2 font-medium justify-center"
+  onClick={() => fileInputRef.current && fileInputRef.current.click()}
 >
   Upload
   <Icon name="ProfileUpload" className="w-5 h-5" />
-</button>
+</Button>
             </div>
           </div>
         </div>

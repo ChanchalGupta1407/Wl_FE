@@ -16,6 +16,8 @@ import { RequiredLabel } from '../utils/helperFunctions';
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
 
+import executeRecaptcha from '../utils/recaptcha';
+
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
   const roleFromRedux = useSelector((store) => store?.currentUserData?.role);
@@ -36,8 +38,9 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [showTermsError, setShowTermsError] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [showTermsError, setShowTermsError] = useState(false);
   const [referralCodeInput, setReferralCodeInput] = useState('');
   const [appliedReferrerId, setAppliedReferrerId] = useState(null);
   const [referralCodeError, setReferralCodeError] = useState('');
@@ -253,6 +256,17 @@ const Register = () => {
       return;
     }
 
+    let currentRecaptchaToken;
+    try {
+      currentRecaptchaToken = await executeRecaptcha("signup");
+      setRecaptchaToken(currentRecaptchaToken);
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'reCAPTCHA verification failed. Please try again.');
+      setIsLoading(false);
+      return;
+    }
+
     // Ensure name is provided (fallback to companyName) and avoid sending default [0,0] location
     const hasRealLocation =
       userLocation &&
@@ -266,6 +280,8 @@ const Register = () => {
       password: formData.password,
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
+      recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
+      recaptchaAction: "signup", // Pass the action for backend verification
     };
 
     // Add referredBy if a valid referral code was applied

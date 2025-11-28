@@ -9,6 +9,7 @@ import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
 
@@ -25,6 +26,7 @@ const SignIn = () => {
     location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
 
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
   const role = useSelector((store) => store?.auth?.user?.role);
@@ -96,8 +98,21 @@ const SignIn = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true); // Start loading here
+
+    let currentRecaptchaToken;
     try {
-      const responseAction = await login(formData);
+      currentRecaptchaToken = await executeRecaptcha('login');
+      setRecaptchaToken(currentRecaptchaToken);
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'reCAPTCHA verification failed. Please try again.');
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
       // Handle successful response
       if (responseAction.data) {
         const responseData = responseAction.data;

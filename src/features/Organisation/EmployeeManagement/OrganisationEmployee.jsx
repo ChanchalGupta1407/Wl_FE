@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import Icon from '../../../components/Icon/Icon';
 import Button from '../../../components/common/Button';
+import {Select, SelectTrigger, SelectValue, SelectContent, SelectItem} from "../../../../src/features/BookingOverview/ui/select"
 import { useNavigate } from 'react-router-dom';
-
 import { useCreateConversationMutation } from '../../../store/services/api';
 import {
   useGetOrganisationEmployeesQuery,
@@ -227,15 +227,17 @@ const OrganisationEmployee = () => {
                 />
               </div>
               <div className="relative w-full md:w-64 xl:w-72">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none border border-gray-300 rounded-lg px-3 py-2 text-sm w-full pr-10"
-                >
-                  <option value="">Filter by Status</option>
-                  <option value="Active">Active</option>
-                  <option value="Blocked">Blocked</option>
-                </select>
+  <Select value={statusFilter} onValueChange={setStatusFilter}>
+    <SelectTrigger className="w-full">
+      <SelectValue placeholder="Filter by Status" />
+    </SelectTrigger>
+
+    <SelectContent>
+      <SelectItem value="Active">Active</SelectItem>
+      <SelectItem value="Blocked">Blocked</SelectItem>
+    </SelectContent>
+  </Select>
+
                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                   <svg
                     className="w-4 h-4 text-gray-500 transform -translate-x-2"
@@ -394,18 +396,23 @@ const OrganisationEmployee = () => {
   Update Role
 </label>
 
-<select
-  id={`role-select-${employe._id}`}
+<Select
   value={employe.role}
-  onChange={(e) => {
-    handleUpdateEmployee(employe._id, e.target.value);
+  onValueChange={(value) => {
+    handleUpdateEmployee(employe._id, value);
     setSelectedEmployee(null); // Close menu after action
   }}
-  className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
 >
-  <option value="employee">Employee</option>
-  <option value="manager">Manager</option>
-</select>
+  <SelectTrigger className="w-full text-left">
+    <SelectValue placeholder="Select role" />
+  </SelectTrigger>
+
+  <SelectContent>
+    <SelectItem value="employee">Employee</SelectItem>
+    <SelectItem value="manager">Manager</SelectItem>
+  </SelectContent>
+</Select>
+
 
                           </div>
 

@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import Icon from '../../../components/Icon/Icon';
-import { RiCoinsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
 
 import { useCreateConversationMutation } from '../../../store/services/api';
@@ -84,8 +83,8 @@ const OrganisationEmployee = () => {
         isBlocked: !employee.isBlocked,
       }).unwrap();
       toastService.success(
-        `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`,
-      );
+         `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`
+);
       setShowPopup(false);
     } catch (error) {
       toastService.error(error.data?.message || 'Failed to update employee status.');
@@ -249,26 +248,26 @@ const OrganisationEmployee = () => {
                 </div>
               </div>
               {/* Reset Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('');
-                  setSearchTerm('');
-                  setStatusFilter('');
-                }}
-                className="text-sm border border-gray-300 rounded-lg px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white hover:bg-gray-100 text-gray-700"
-              >
-                Reset
-              </button>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
-              <button
-                onClick={() => navigate('/org/employee/add')}
-                className="text-sm lg:text-base bg-teal-600 hover:bg-teal-700 text-white lg:font-medium rounded-lg px-6 py-2 flex items-center gap-2 w-full sm:w-auto justify-center"
-              >
-                Add Employee
-                <Plus size={22} />
-              </button>
+             {/* Reset */}
+<button
+  type="button"
+  onClick={() => {
+    setSearchInput('');
+    setSearchTerm('');
+    setStatusFilter('');
+  }}
+  className="h-10 px-6 text-sm border border-teal-600 rounded-lg bg-teal-600 text-white hover:bg-teal-700 flex items-center justify-center"
+>
+  Reset
+</button>
+{/* Add Employee */}
+<button
+  onClick={() => navigate('/org/employee/add')}
+  className="h-10 px-6 text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg flex items-center gap-2 justify-center"
+>
+  Add Employee
+  <Icon name="PlusThemeColour" className="w-5 h-5" />
+</button>
               {/* Hidden file input for upload */}
               <input
                 type="file"
@@ -278,14 +277,14 @@ const OrganisationEmployee = () => {
                   /* handle file upload here if needed */
                 }}
               />
-              <button
-                className="text-sm lg:text-base border border-teal-600 hover:bg-gray-100 rounded px-6 py-2 text-teal-600 flex items-center gap-2 lg:font-medium w-full sm:w-auto justify-center"
-                onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                type="button"
-              >
-                Upload
-                <UploadCloud size={22} />
-              </button>
+<button
+  onClick={() => fileInputRef.current && fileInputRef.current.click()}
+  type="button"
+  className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg text-teal-600 flex items-center gap-2 font-medium justify-center"
+>
+  Upload
+  <Icon name="ProfileUpload" className="w-5 h-5" />
+</button>
             </div>
           </div>
         </div>
@@ -337,7 +336,7 @@ const OrganisationEmployee = () => {
                   </td>
 
                   <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
-                    <RiCoinsLine size={16} className="text-teal-600 inline-block mr-1" />
+                    <Icon name="Coins" className="inline-block mr-1 h-5 w-5" />
                     {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
                   </td>
                   <td className="px-4 py-3 text-left">
@@ -382,20 +381,22 @@ const OrganisationEmployee = () => {
                           {/* Update Role */}
                           <div className="block px-4 py-2 text-sm text-gray-700">
                             <label htmlFor={`role-select-${employe._id}`} className="sr-only">
-                              Update Role
-                            </label>
-                            <select
-                              id={`role-select-${employe._id}`}
-                              value={employe.role}
-                              onChange={(e) => {
-                                handleUpdateEmployee(employe._id, e.target.value);
-                                setSelectedEmployee(null); // Close menu after action
-                              }}
-                              className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                            >
-                              <option value="employee">Employee</option>
-                              <option value="manager">Manager</option>
-                            </select>
+  Update Role
+</label>
+
+<select
+  id={`role-select-${employe._id}`}
+  value={employe.role}
+  onChange={(e) => {
+    handleUpdateEmployee(employe._id, e.target.value);
+    setSelectedEmployee(null); // Close menu after action
+  }}
+  className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+>
+  <option value="employee">Employee</option>
+  <option value="manager">Manager</option>
+</select>
+
                           </div>
 
                           {/* Chat */}
@@ -606,7 +607,7 @@ const OrganisationEmployee = () => {
             onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <ChevronLeft size={16} />
+            <Icon name="LeftArrow" className="w-2 h-5" />
           </button>
           {[...Array(totalPages)].map((_, n) => (
             <button
@@ -625,7 +626,7 @@ const OrganisationEmployee = () => {
             onClick={() => setPage((prev) => (prev < totalPages ? prev + 1 : prev))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <ChevronRight size={16} />
+            <Icon name="RightArrow" className="w-2 h-5" />
           </button>
         </div>
       </div>

@@ -10,11 +10,7 @@ const executeRecaptcha = (action, retryCount = 3, delay = 2000) => {
     const attemptExecution = (attempt) => {
       window.grecaptcha.enterprise.ready(async () => {
         try {
-          // Log right before calling execute
-          console.log('Calling grecaptcha.enterprise.execute with:', { siteKey, action: "signup" });
-          const token = await window.grecaptcha.enterprise.execute(siteKey, { action: "signup" });
-          console.log("CLIENT action SIGNUP token:", token);
-          console.log("BACKEND recaptchaToken first 20 chars:", token?.slice(0,20));
+          const token = await window.grecaptcha.enterprise.execute(siteKey, { action });
           resolve(token);
         } catch (error) {
           console.error(`reCAPTCHA execution attempt ${attempt} failed:`, error);

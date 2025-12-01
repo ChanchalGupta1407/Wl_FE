@@ -3,7 +3,7 @@ import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
-import authReducer from './slices/authSlice';
+import authReducer, { logout } from './slices/authSlice';
 import bookingReducer from './slices/bookingSlice';
 import chatReducer from './slices/chatSlice'; // Import chatReducer
 import notificationReducer from './slices/notificationSlice';
@@ -18,7 +18,7 @@ const persistConfig = {
   whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm'], // Persist both auth and currentUserData
 };
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   entities: entitysReducer,
   auth: authReducer,
   booking: bookingReducer,
@@ -29,6 +29,14 @@ const rootReducer = combineReducers({
   employeeForm: employeeFormReducer,
   [api.reducerPath]: api.reducer,
 });
+
+const rootReducer = (state, action) => {
+  if (action.type === logout.type) {
+    // eslint-disable-next-line no-param-reassign
+    state = undefined;
+  }
+  return appReducer(state, action);
+};
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

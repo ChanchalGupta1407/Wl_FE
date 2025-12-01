@@ -10,7 +10,6 @@ const useHandleLogout = () => {
   const handleLogout = async () => {
     try {
       await logout().unwrap();
-      dispatch(logout());
       navigate('/');
     } catch (error) {
       console.error('Error during logout:', error);

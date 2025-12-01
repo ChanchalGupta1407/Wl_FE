@@ -14,6 +14,7 @@ export const RequiredLabel = () => {
 };
 export const isValidUrl = (url) => {
   if (!url) return true; // allow empty
+
   try {
     const parsed = new URL(url);
     return ['http:', 'https:'].includes(parsed.protocol);
@@ -21,16 +22,27 @@ export const isValidUrl = (url) => {
     return false;
   }
 };
+const linkedInDomains = ["linkedin.com", "linkedin.in"];
+const instagramDomains = ["instagram.com", "instagram.in"];
 
 export const isLinkedInUrl = (url) => {
   if (!url) return true;
-  return isValidUrl(url) && url.includes('linkedin.com');
+
+  return (
+    isValidUrl(url) &&
+    linkedInDomains.some((domain) => url.includes(domain))
+  );
 };
 
 export const isInstagramUrl = (url) => {
   if (!url) return true;
-  return isValidUrl(url) && url.includes('instagram.com');
+
+  return (
+    isValidUrl(url) &&
+    instagramDomains.some((domain) => url.includes(domain))
+  );
 };
+
 
 
 /**

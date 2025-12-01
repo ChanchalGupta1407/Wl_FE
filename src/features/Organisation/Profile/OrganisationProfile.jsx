@@ -4,7 +4,7 @@ import {
   useUpdateMyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import OrganisationHeader from '../../../components/OrganisationHeader';
-import { toast } from 'react-toastify';
+import toastService from '@/utils/toastService';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
@@ -84,9 +84,9 @@ const OrganisationProfile = () => {
         try {
           const payload = { ...formData, profileImage: imageUrl };
           await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-          toast.success('Profile updated successfully');
+          toastService.success.success('Profile updated successfully');
         } catch (err) {
-          toast.error('Failed to update profile');
+          toastService.success.error('Failed to update profile');
         }
       }
     }
@@ -110,7 +110,6 @@ const OrganisationProfile = () => {
 
   setFormData((prev) => ({ ...prev, [name]: value }));
 
-  // ✅ Use your helper validations
   if (name === 'website') {
     setErrors((prev) => ({
       ...prev,
@@ -152,7 +151,7 @@ const OrganisationProfile = () => {
   setErrors(newErrors);
   // Stop submission if any URL is invalid
   if (Object.values(newErrors).some((msg) => msg)) {
-    toast.error('Please fix the invalid URLs in the form');
+    toastService.error('Please fix the invalid URLs in the form');
     return;
   }
   try {
@@ -160,10 +159,10 @@ const OrganisationProfile = () => {
       organisationId: organisation._id,
       ...formData,
     }).unwrap();
-    toast.success('Profile updated successfully');
+    toastService.success('Profile updated successfully');
     setIsEditMode(false);
   } catch (error) {
-    toast.error('Failed to update profile');
+    toastService.error('Failed to update profile');
   }
 };
 
@@ -173,9 +172,9 @@ const OrganisationProfile = () => {
     try {
       const payload = { ...formData, profileImage: '' };
       await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-      toast.success('Profile image removed successfully');
+      toastService.success('Profile image removed successfully');
     } catch (err) {
-      toast.error('Failed to remove profile image');
+      toastService.error('Failed to remove profile image');
     }
   };
 

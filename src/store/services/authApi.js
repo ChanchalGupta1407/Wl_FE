@@ -1,16 +1,6 @@
 import { api } from '@/store/services/api';
 import { resetState as resetCurrentUserData, logout } from '@/store/slices/authSlice';
-import { userApi as currentUserApi } from '@/store/services/userApi';
-import { entityManagerApi as bookingApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as tableApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as amenityApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as spaceTypeApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as feedbackApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as entityApi } from '@/store/services/entityManagerApi';
-import { entityManagerApi as tableManagementApi } from '@/store/services/entityManagerApi';
-import { adminApi as entityAuditApi } from '@/store/services/adminApi';
-
-import { adminApi as userManagementApi } from '@/store/services/adminApi';
+import { PURGE } from 'redux-persist';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -42,37 +32,17 @@ export const authApi = api.injectEndpoints({
       }),
       async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         try {
+          // WAIT for the API call to complete successfully
           await queryFulfilled;
-          // Clear user data from Redux
-
-          // Remove user data from local storage
-          localStorage.removeItem('User_Data');
-          localStorage.removeItem('auth');
-          localStorage.removeItem('role');
-
-          // Reset API states
-          dispatch(currentUserApi.util.resetApiState());
-          dispatch(bookingApi.util.resetApiState());
-          dispatch(tableApi.util.resetApiState());
-          dispatch(amenityApi.util.resetApiState());
-          dispatch(spaceTypeApi.util.resetApiState());
-          dispatch(feedbackApi.util.resetApiState());
-          dispatch(entityApi.util.resetApiState());
-          dispatch(tableManagementApi.util.resetApiState());
-          dispatch(entityAuditApi.util.resetApiState());
-
-          dispatch(userManagementApi.util.resetApiState());
-          dispatch(authApi.util.resetApiState());
-          dispatch(adminApi.util.resetApiState());
-
-          // Reset slices
-          dispatch(resetCurrentUserData());
-          dispatch(logout()); // Dispatch logout action directly
-
-          // Redirect to home page (this part might need to be handled in the component that calls logout)
-          // navigate('/'); // Cannot use navigate here directly, needs to be in a component
+          
+          // Only AFTER success, clear everything
+          performLogoutCleanup(dispatch);
         } catch (error) {
-          console.error('Error during logout cleanup:', error);
+          console.error('Logout API failed:', error);
+          
+          // Even if API fails (401 or other), still clear local state
+          // User clicked logout, so respect their intent
+          performLogoutCleanup(dispatch);
         }
       },
     }),
@@ -84,6 +54,36 @@ export const authApi = api.injectEndpoints({
     }),
   }),
 });
+
+// Helper function to perform all cleanup operations
+function performLogoutCleanup(dispatch) {
+  try {
+    
+    // 1. Reset auth slices FIRST
+    dispatch(resetCurrentUserData());
+    dispatch(logout());
+    
+    // 2. Clear ALL localStorage
+    localStorage.clear();
+    
+    // 3. Dispatch PURGE to clear redux-persist
+    dispatch({ type: PURGE, key: 'root', result: () => null });
+
+    
+    // 4. Reset the main API state (this resets all injected endpoints)
+    dispatch(api.util.resetApiState());
+    
+    
+  } catch (error) {
+    console.error('Error during logout cleanup:', error);
+    // Even if cleanup fails, ensure localStorage is cleared
+    try {
+      localStorage.clear();
+    } catch (e) {
+      console.error('Failed to clear localStorage:', e);
+    }
+  }
+}
 
 export const {
   useVerifyAndSignInMutation,

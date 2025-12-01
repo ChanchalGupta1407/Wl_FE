@@ -94,15 +94,65 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
   //   return Object.keys(newErrors).length === 0;
   // };
 
-  const handleSave = async () => {
-    try {
-      await editReferralActions(editedEntity).unwrap();
-      onEdit(editedEntity);
-      onClose();
-    } catch (error) {
-      console.error('Failed to update entity:', error);
+const handleSave = async () => {
+  try {
+    const entityId = entity?._id || editedEntity?._id;
+    if (!entityId) {
+      console.error("Entity ID missing");
+      return;
     }
-  };
+
+    const cleanedData = {
+      ...editedEntity,
+      
+      // FIX 1: entity.status — only 'Open' or 'Closed' allowed
+      status: editedEntity.status === "Open" || editedEntity.status === "Closed"
+        ? editedEntity.status
+        : "Closed", // fallback safe value
+      
+
+      // FIX 2: amenities conversion
+      amenities: (editedEntity.amenities || []).map((item) => {
+        if (typeof item === "object") return item;
+
+        return {
+          amenity: item,
+          status: "Pending",       // only valid enum
+          isVerified: false,
+          verificationResult: "",
+          imageUrl: ""
+        };
+      }),
+
+      // FIX 3: spacetypes conversion
+      spacetypes: (editedEntity.spacetypes || []).map((item) => {
+        if (typeof item === "object") return item;
+
+        return {
+          spacetype: item,
+          status: "Pending",       // only valid enum
+          isVerified: false,
+          verificationResult: "",
+          imageUrl: ""
+        };
+      })
+    };
+
+    await editReferralActions({
+      entityId,
+      data: cleanedData,
+    }).unwrap();
+
+    onEdit(cleanedData);
+    onClose();
+  } catch (error) {
+    console.error("Failed to update entity:", error);
+  }
+};
+
+
+
+
 
   const handleEditClick = () => {
     seteditDisable((prev) => !prev);

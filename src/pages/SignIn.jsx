@@ -26,11 +26,26 @@ const SignIn = () => {
     location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
 
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
   const role = useSelector((store) => store?.auth?.user?.role);
   const redirectIntent = useSelector((store) => store?.booking?.redirectIntent);
+
+  useEffect(() => {
+    if (window.grecaptcha && window.grecaptcha.enterprise) {
+      setIsRecaptchaReady(true);
+    } else {
+      const interval = setInterval(() => {
+        if (window.grecaptcha && window.grecaptcha.enterprise) {
+          setIsRecaptchaReady(true);
+          clearInterval(interval);
+        }
+      }, 500);
+      return () => clearInterval(interval);
+    }
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated && role) {
@@ -243,7 +258,7 @@ const SignIn = () => {
         <button
           type="submit"
           className="button w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
-          disabled={isLoading}
+          disabled={isLoading || !isRecaptchaReady}
         >
           {isLoading ? 'Signing In..' : 'Sign In'}
         </button>

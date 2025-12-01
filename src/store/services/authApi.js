@@ -62,6 +62,8 @@ export const authApi = api.injectEndpoints({
           dispatch(entityAuditApi.util.resetApiState());
 
           dispatch(userManagementApi.util.resetApiState());
+          dispatch(authApi.util.resetApiState());
+          dispatch(adminApi.util.resetApiState());
 
           // Reset slices
           dispatch(resetCurrentUserData());

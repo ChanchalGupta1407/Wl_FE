@@ -12,6 +12,26 @@ export const debounce = (func, delay) => {
 export const RequiredLabel = () => {
   return <span className="text-red-500 ml-1">*</span>;
 };
+export const isValidUrl = (url) => {
+  if (!url) return true; // allow empty
+  try {
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+};
+
+export const isLinkedInUrl = (url) => {
+  if (!url) return true;
+  return isValidUrl(url) && url.includes('linkedin.com');
+};
+
+export const isInstagramUrl = (url) => {
+  if (!url) return true;
+  return isValidUrl(url) && url.includes('instagram.com');
+};
+
 
 /**
  * Generates and downloads a booking receipt as a PDF file.

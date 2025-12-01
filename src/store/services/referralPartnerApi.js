@@ -53,13 +53,13 @@ export const referralPartnerApi = api.injectEndpoints({
       },
     }),
     editReferralActions: builder.mutation({
-      query: (updatedData) => ({
-        url: `entities/${updatedData.entity_id}/profile`,
-        method: 'PUT',
-        body: updatedData,
-      }),
-      invalidatesTags: ['referralTables'],
-    }),
+    query: ({ entityId, data }) => ({
+    url: `entities/${entityId}/profile`,
+    method: 'PUT',
+    body: data,
+  }),
+  invalidatesTags: ['referralTables'],
+}),
     getAllSubscriptions: builder.query({
       query: () => '/plans',
       method: 'GET',

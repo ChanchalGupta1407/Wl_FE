@@ -84,9 +84,9 @@ const OrganisationProfile = () => {
         try {
           const payload = { ...formData, profileImage: imageUrl };
           await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-          toastService.success.success('Profile updated successfully');
+          toastService.success('Profile updated successfully');
         } catch (err) {
-          toastService.success.error('Failed to update profile');
+          toastService.error('Failed to update profile');
         }
       }
     }

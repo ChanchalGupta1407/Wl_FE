@@ -369,47 +369,50 @@ const OrganisationEmployee = () => {
                   <td className="px-4 py-3 whitespace-nowrap text-left">
                     {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
                   </td>
-                 <td className="px-4 py-3 whitespace-nowrap text-left relative">
-  <button
-    onClick={(e) => {
-      e.stopPropagation();
-      setSelectedEmployee(employe);
-    }}
-    className="text-gray-600 hover:text-gray-900 focus:outline-none"
-    title="More Actions"
-  >
-    <Icon name="MoreOptions" />
-  </button>
+<td className="px-4 py-3 whitespace-nowrap text-left relative">
+  <Button
+  aria-label="More Actions"
+  variant="ghost"
+  className="text-gray-600 hover:text-gray-900 focus:outline-none p-1"
+  onClick={(e) => {
+    e.stopPropagation();
+    setSelectedEmployee(employe);
+  }}
+>
+  <Icon name="MoreOptions" />
+</Button>
 
   {selectedEmployee?._id === employe._id && (
     <>
-      {/* Backdrop to close dropdown when clicking outside */}
+      {/* Backdrop */}
       <div 
         className="fixed inset-0 z-40" 
         onClick={() => setSelectedEmployee(null)}
       />
-      
+
+      {/* Dropdown */}
       <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-50 border border-gray-200">
         <div className="py-1">
 
           {/* Edit */}
-          <button
+          <Button
             onClick={() => handleEditClick(employe)}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+            variant="ghost"
           >
-            <Icon name="Edit" className="w-6 h-6 flex-shrink-0 text-teal-600" />
-            <span>Edit Details</span>
-          </button>
+            <Icon name="Edit" className="w-6 h-6 text-teal-600" />
+            Edit Details
+          </Button>
 
-          {/* Role */}
+          {/* Role Select */}
           <div className="px-4 py-2.5 border-t border-b border-gray-100">
-            <Select
+           <Select
               value={employe.role}
-              onValueChange={(value) => {
-                handleUpdateEmployee(employe._id, value);
-                setSelectedEmployee(null);
-              }}
-            >
+  onValueChange={(value) => {
+    handleUpdateEmployee(employe._id, value);
+    setSelectedEmployee(null);
+  }}
+>
               <SelectTrigger className="w-full text-left text-sm h-9">
                 <SelectValue placeholder="Select role" />
               </SelectTrigger>
@@ -424,28 +427,31 @@ const OrganisationEmployee = () => {
           </div>
 
           {/* Resend Verification */}
-          <button
+          <Button
             onClick={() => {
               handleResendVerification(employe._id);
               setSelectedEmployee(null);
             }}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+            variant="ghost"
           >
-            <Icon name="Email" className="w-6 h-6 flex-shrink-0 text-teal-600" />
-            <span>Resend Verification</span>
-          </button>
+            <Icon name="Email" className="w-6 h-6 text-teal-600" />
+            Resend Verification
+          </Button>
 
           {/* Remove */}
-          <button
+          <Button
             onClick={() => {
               setSelectedEmployee(employe);
               setShowRemoveConfirm(true);
             }}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-b-lg"
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 justify-start hover:bg-red-50 rounded-b-lg"
+            variant="ghost"
           >
-            <Icon name="Delete" className="w-6 h-6 flex-shrink-0 text-red-600" />
-            <span>Remove</span>
-          </button>
+            <Icon name="Delete" className="w-6 h-6 text-red-600" />
+            Remove
+          </Button>
+
         </div>
       </div>
     </>

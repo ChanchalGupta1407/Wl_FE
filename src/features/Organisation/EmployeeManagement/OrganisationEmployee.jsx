@@ -369,82 +369,88 @@ const OrganisationEmployee = () => {
                   <td className="px-4 py-3 whitespace-nowrap text-left">
                     {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left relative">
-                    <button
-                      onClick={() => setSelectedEmployee(employe)}
-                      className="text-gray-600 hover:text-gray-900 focus:outline-none"
-                      title="More Actions"
-                    >
-                      <Icon name="MoreOptions" />
-                    </button>
+                 <td className="px-4 py-3 whitespace-nowrap text-left relative">
+  <button
+    onClick={(e) => {
+      e.stopPropagation();
+      setSelectedEmployee(employe);
+    }}
+    className="text-gray-600 hover:text-gray-900 focus:outline-none"
+    title="More Actions"
+  >
+    <Icon name="MoreOptions" />
+  </button>
 
-                    {selectedEmployee?._id === employe._id && (
-                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-                        <div className="py-1">
-                          {/* Edit Employee */}
-                          <button
-                            onClick={() => handleEditClick(employe)}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <Icon name="Edit" className="mr-2" />
-                            Edit Details
-                          </button>
+  {selectedEmployee?._id === employe._id && (
+    <>
+      {/* Backdrop to close dropdown when clicking outside */}
+      <div 
+        className="fixed inset-0 z-40" 
+        onClick={() => setSelectedEmployee(null)}
+      />
+      
+      <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-50 border border-gray-200">
+        <div className="py-1">
 
-                          {/* Update Role */}
-                          <div className="block px-4 py-2 text-sm text-gray-700">
-                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">
-  Update Role
-</label>
+          {/* Edit */}
+          <button
+            onClick={() => handleEditClick(employe)}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            <Icon name="Edit" className="w-6 h-6 flex-shrink-0 text-teal-600" />
+            <span>Edit Details</span>
+          </button>
 
-<Select
-  value={employe.role}
-  onValueChange={(value) => {
-    handleUpdateEmployee(employe._id, value);
-    setSelectedEmployee(null); // Close menu after action
-  }}
->
-  <SelectTrigger className="w-full text-left">
-    <SelectValue placeholder="Select role" />
-  </SelectTrigger>
+          {/* Role */}
+          <div className="px-4 py-2.5 border-t border-b border-gray-100">
+            <Select
+              value={employe.role}
+              onValueChange={(value) => {
+                handleUpdateEmployee(employe._id, value);
+                setSelectedEmployee(null);
+              }}
+            >
+              <SelectTrigger className="w-full text-left text-sm h-9">
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
 
-  <SelectContent>
-    <SelectItem value="employee">Employee</SelectItem>
-    <SelectItem value="manager">Manager</SelectItem>
-  </SelectContent>
-</Select>
+              <SelectContent>
+                <SelectItem value="employee">Employee</SelectItem>
+                <SelectItem value="manager">Manager</SelectItem>
+              </SelectContent>
+            </Select>
 
 
-                          </div>
+          </div>
 
-                          {/* Chat */}
+          {/* Resend Verification */}
+          <button
+            onClick={() => {
+              handleResendVerification(employe._id);
+              setSelectedEmployee(null);
+            }}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            <Icon name="Email" className="w-6 h-6 flex-shrink-0 text-teal-600" />
+            <span>Resend Verification</span>
+          </button>
 
-                          {/* Resend Verification */}
-                          <button
-                            onClick={() => {
-                              handleResendVerification(employe._id);
-                              setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <Icon name="Email" className="mr-2" />
-                            Resend Verification
-                          </button>
-
-                          {/* Remove */}
-                          <button
-                            onClick={() => {
-                              setSelectedEmployee(employe);
-                              setShowRemoveConfirm(true);
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
-                          >
-                            <Icon name="Delete" className="mr-2" />
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </td>
+          {/* Remove */}
+          <button
+            onClick={() => {
+              setSelectedEmployee(employe);
+              setShowRemoveConfirm(true);
+            }}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-b-lg"
+          >
+            <Icon name="Delete" className="w-6 h-6 flex-shrink-0 text-red-600" />
+            <span>Remove</span>
+          </button>
+        </div>
+      </div>
+    </>
+  )}
+</td>
                 </tr>
               ))}
             </tbody>

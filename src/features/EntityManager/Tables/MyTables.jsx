@@ -363,9 +363,8 @@ export function TableDemo() {
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                      disable ? 'text-gray-400' : 'text-green-500'
-                    }`}
+                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500 w-10 h-10'
+                      }`}
                   >
                     <Icon
                       name="Save"

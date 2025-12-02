@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import Icon from '../../../components/Icon/Icon';
-import { RiCoinsLine } from 'react-icons/ri';
+import Button from '../../../components/common/Button';
+import {Select, SelectTrigger, SelectValue, SelectContent, SelectItem} from "../../../../src/features/BookingOverview/ui/select"
 import { useNavigate } from 'react-router-dom';
-
 import { useCreateConversationMutation } from '../../../store/services/api';
 import {
   useGetOrganisationEmployeesQuery,
@@ -84,8 +84,8 @@ const OrganisationEmployee = () => {
         isBlocked: !employee.isBlocked,
       }).unwrap();
       toastService.success(
-        `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`,
-      );
+         `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`
+);
       setShowPopup(false);
     } catch (error) {
       toastService.error(error.data?.message || 'Failed to update employee status.');
@@ -227,15 +227,17 @@ const OrganisationEmployee = () => {
                 />
               </div>
               <div className="relative w-full md:w-64 xl:w-72">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="appearance-none border border-gray-300 rounded-lg px-3 py-2 text-sm w-full pr-10"
-                >
-                  <option value="">Filter by Status</option>
-                  <option value="Active">Active</option>
-                  <option value="Blocked">Blocked</option>
-                </select>
+  <Select value={statusFilter} onValueChange={setStatusFilter}>
+    <SelectTrigger className="w-full">
+      <SelectValue placeholder="Filter by Status" />
+    </SelectTrigger>
+
+    <SelectContent>
+      <SelectItem value="Active">Active</SelectItem>
+      <SelectItem value="Blocked">Blocked</SelectItem>
+    </SelectContent>
+  </Select>
+
                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
                   <svg
                     className="w-4 h-4 text-gray-500 transform -translate-x-2"
@@ -248,27 +250,34 @@ const OrganisationEmployee = () => {
                   </svg>
                 </div>
               </div>
-              {/* Reset Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('');
-                  setSearchTerm('');
-                  setStatusFilter('');
-                }}
-                className="text-sm border border-gray-300 rounded-lg px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white hover:bg-gray-100 text-gray-700"
-              >
-                Reset
-              </button>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto justify-end">
-              <button
-                onClick={() => navigate('/org/employee/add')}
-                className="text-sm lg:text-base bg-teal-600 hover:bg-teal-700 text-white lg:font-medium rounded-lg px-6 py-2 flex items-center gap-2 w-full sm:w-auto justify-center"
-              >
-                Add Employee
-                <Plus size={22} />
-              </button>
+             {/* Reset */}
+<Button
+  type="button"
+  title="Reset"
+  bgColor="bg-teal-600 hover:bg-teal-700"
+  textColor="text-white"
+  className="h-10 px-6 text-sm border border-teal-600 flex items-center justify-center"
+  onClick={() => {
+    setSearchInput('');
+    setSearchTerm('');
+    setStatusFilter('');
+  }}
+>
+  Reset
+</Button>
+
+{/* Add Employee */}
+<Button
+  title="Add Employee"
+  bgColor="bg-teal-600 hover:bg-teal-700"
+  textColor="text-white"
+  className="h-10 px-6 text-sm font-medium rounded-lg flex items-center gap-2 justify-center"
+  onClick={() => navigate('/org/employee/add')}
+>
+  Add Employee
+  <Icon name="PlusThemeColour" className="w-5 h-5" />
+</Button>
+
               {/* Hidden file input for upload */}
               <input
                 type="file"
@@ -278,14 +287,16 @@ const OrganisationEmployee = () => {
                   /* handle file upload here if needed */
                 }}
               />
-              <button
-                className="text-sm lg:text-base border border-teal-600 hover:bg-gray-100 rounded px-6 py-2 text-teal-600 flex items-center gap-2 lg:font-medium w-full sm:w-auto justify-center"
-                onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                type="button"
-              >
-                Upload
-                <UploadCloud size={22} />
-              </button>
+<Button
+  type="button"
+  title="Upload"
+  textColor="text-teal-600"
+  className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg flex items-center gap-2 font-medium justify-center"
+  onClick={() => fileInputRef.current && fileInputRef.current.click()}
+>
+  Upload
+  <Icon name="ProfileUpload" className="w-5 h-5" />
+</Button>
             </div>
           </div>
         </div>
@@ -337,7 +348,7 @@ const OrganisationEmployee = () => {
                   </td>
 
                   <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
-                    <RiCoinsLine size={16} className="text-teal-600 inline-block mr-1" />
+                    <Icon name="Coins" className="inline-block mr-1 h-5 w-5" />
                     {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
                   </td>
                   <td className="px-4 py-3 text-left">
@@ -358,75 +369,94 @@ const OrganisationEmployee = () => {
                   <td className="px-4 py-3 whitespace-nowrap text-left">
                     {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-left relative">
-                    <button
-                      onClick={() => setSelectedEmployee(employe)}
-                      className="text-gray-600 hover:text-gray-900 focus:outline-none"
-                      title="More Actions"
-                    >
-                      <Icon name="MoreOptions" />
-                    </button>
+<td className="px-4 py-3 whitespace-nowrap text-left relative">
+  <Button
+  aria-label="More Actions"
+  variant="ghost"
+  className="text-gray-600 hover:text-gray-900 focus:outline-none p-1"
+  onClick={(e) => {
+    e.stopPropagation();
+    setSelectedEmployee(employe);
+  }}
+>
+  <Icon name="MoreOptions" />
+</Button>
 
-                    {selectedEmployee?._id === employe._id && (
-                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-                        <div className="py-1">
-                          {/* Edit Employee */}
-                          <button
-                            onClick={() => handleEditClick(employe)}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <Icon name="Edit" className="mr-2" />
-                            Edit Details
-                          </button>
+  {selectedEmployee?._id === employe._id && (
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 z-40" 
+        onClick={() => setSelectedEmployee(null)}
+      />
 
-                          {/* Update Role */}
-                          <div className="block px-4 py-2 text-sm text-gray-700">
-                            <label htmlFor={`role-select-${employe._id}`} className="sr-only">
-                              Update Role
-                            </label>
-                            <select
-                              id={`role-select-${employe._id}`}
-                              value={employe.role}
-                              onChange={(e) => {
-                                handleUpdateEmployee(employe._id, e.target.value);
-                                setSelectedEmployee(null); // Close menu after action
-                              }}
-                              className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                            >
-                              <option value="employee">Employee</option>
-                              <option value="manager">Manager</option>
-                            </select>
-                          </div>
+      {/* Dropdown */}
+      <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-50 border border-gray-200">
+        <div className="py-1">
 
-                          {/* Chat */}
+          {/* Edit */}
+          <Button
+            onClick={() => handleEditClick(employe)}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+            variant="ghost"
+          >
+            <Icon name="Edit" className="w-6 h-6 text-teal-600" />
+            Edit Details
+          </Button>
 
-                          {/* Resend Verification */}
-                          <button
-                            onClick={() => {
-                              handleResendVerification(employe._id);
-                              setSelectedEmployee(null); // Close menu after action
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          >
-                            <Icon name="Email" className="mr-2" />
-                            Resend Verification
-                          </button>
+          {/* Role Select */}
+          <div className="px-4 py-2.5 border-t border-b border-gray-100">
+           <Select
+              value={employe.role}
+  onValueChange={(value) => {
+    handleUpdateEmployee(employe._id, value);
+    setSelectedEmployee(null);
+  }}
+>
+              <SelectTrigger className="w-full text-left text-sm h-9">
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
 
-                          {/* Remove */}
-                          <button
-                            onClick={() => {
-                              setSelectedEmployee(employe);
-                              setShowRemoveConfirm(true);
-                            }}
-                            className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-100"
-                          >
-                            <Icon name="Delete" className="mr-2" />
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </td>
+              <SelectContent>
+                <SelectItem value="employee">Employee</SelectItem>
+                <SelectItem value="manager">Manager</SelectItem>
+              </SelectContent>
+            </Select>
+
+
+          </div>
+
+          {/* Resend Verification */}
+          <Button
+            onClick={() => {
+              handleResendVerification(employe._id);
+              setSelectedEmployee(null);
+            }}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+            variant="ghost"
+          >
+            <Icon name="Email" className="w-6 h-6 text-teal-600" />
+            Resend Verification
+          </Button>
+
+          {/* Remove */}
+          <Button
+            onClick={() => {
+              setSelectedEmployee(employe);
+              setShowRemoveConfirm(true);
+            }}
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 justify-start hover:bg-red-50 rounded-b-lg"
+            variant="ghost"
+          >
+            <Icon name="Delete" className="w-6 h-6 text-red-600" />
+            Remove
+          </Button>
+
+        </div>
+      </div>
+    </>
+  )}
+</td>
                 </tr>
               ))}
             </tbody>
@@ -606,7 +636,7 @@ const OrganisationEmployee = () => {
             onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <ChevronLeft size={16} />
+            <Icon name="LeftArrow" className="w-2 h-5" />
           </button>
           {[...Array(totalPages)].map((_, n) => (
             <button
@@ -625,7 +655,7 @@ const OrganisationEmployee = () => {
             onClick={() => setPage((prev) => (prev < totalPages ? prev + 1 : prev))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <ChevronRight size={16} />
+            <Icon name="RightArrow" className="w-2 h-5" />
           </button>
         </div>
       </div>

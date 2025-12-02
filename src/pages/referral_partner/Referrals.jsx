@@ -35,11 +35,7 @@ const Referrals = () => {
   });
 
   const columns = [
-    {
-      label: 'Serial No',
-      field: 'serialNo',
-      render: (value, row, index) => (page - 1) * itemsPerPage + index + 1,
-    },
+
     { label: 'Entity Name', field: 'name' },
     {
       label: 'Referred On',

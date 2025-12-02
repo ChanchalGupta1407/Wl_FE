@@ -13,31 +13,45 @@ const createBaseQuery = () => {
     baseUrl: base,
     credentials: 'include',
     prepareHeaders: (headers, { getState, endpoint }) => {
+
       if (
         endpoint === 'login' ||
         endpoint === 'verifyResetToken' ||
-        endpoint === 'register' ||
-        endpoint === 'logout'
+        endpoint === 'register'
       ) {
         return headers;
       }
+      
       const accessToken = getState().auth?.token;
       if (accessToken) {
         headers.set('Authorization', `Bearer ${accessToken}`);
       }
+      
       return headers;
     },
   });
 };
+
 export const baseQueryWithAuth = async (args, api, extraOptions) => {
-  const baseQuery = createBaseQuery(); // base URL is fetched dynamically
+  const baseQuery = createBaseQuery();
   if (!baseQuery) {
     return { error: { status: 500, data: 'Base URL unavailable' } };
   }
+  
   let result = await baseQuery(args, api, extraOptions);
 
+  // Handle 401 errors (except for logout - if logout fails, still proceed)
   if (result.error && result.error.status === 401) {
-    // Try to refresh the token
+    // Check if this is a logout request - don't try to refresh on logout
+    const isLogoutRequest = args.url === 'logout' || args.url?.includes('logout');
+    
+    if (isLogoutRequest) {
+      // For logout, a 401 is acceptable (session already expired)
+      // Just return the error, the onQueryStarted will handle cleanup
+      return result;
+    }
+    
+    // For other requests, try to refresh the token
     const refreshResult = await baseQuery(
       { url: 'refresh_token', method: 'GET' },
       api,
@@ -54,5 +68,6 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       api.dispatch(logout());
     }
   }
+  
   return result;
 };

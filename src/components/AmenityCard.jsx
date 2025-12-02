@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { CircularProgress } from '@mui/material';
 import { getIconUrl } from '@deotech-solutions/icon-library';
+import { validateImageForUpload } from '../utils/imageValidator';
+import toastService from '../utils/toastService';
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -42,8 +44,16 @@ const AmenityCard = ({
     };
     fetchIcons();
   }, [icon]);
-  const handleFileChange = (e) => {
-    if (e.target.files.length > 0 && !isUploading) {
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (file && !isUploading) {
+      const validationResult = await validateImageForUpload(file);
+      if (!validationResult.isValid) {
+        toastService.error(validationResult.reason);
+        // Optionally clear the file input here if needed
+        e.target.value = ''; // Clear the selected file
+        return;
+      }
       onUpload(e, amenityId);
     }
   };

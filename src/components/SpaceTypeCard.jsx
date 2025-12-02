@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getIconUrl } from '@deotech-solutions/icon-library';
 import Button from './common/Button';
-
+import { validateImageForUpload } from '../utils/imageValidator';
+import toastService from '../utils/toastService';
 const SpaceTypeCard = ({
   title,
   uploaded,
@@ -43,8 +44,16 @@ const SpaceTypeCard = ({
     fetchIcons();
   }, [icon]);
 
-  const handleFileChange = (e) => {
-    if (e.target.files.length > 0 && !isUploading) {
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (file && !isUploading) {
+      const validationResult = await validateImageForUpload(file);
+      if (!validationResult.isValid) {
+        toastService.error(validationResult.reason);
+        // Optionally clear the file input here if needed
+        e.target.value = ''; // Clear the selected file
+        return;
+      }
       onUpload(e);
     }
   };

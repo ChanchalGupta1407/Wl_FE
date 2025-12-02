@@ -11,6 +11,7 @@ import {
   setProfileImage as setProfileImageAction,
   clearProfileImage,
 } from '@/store/slices/employeeFormSlice';
+import { RequiredLabel } from '@/utils/helperFunctions';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -91,6 +92,10 @@ const AddEmployeeForm = () => {
     if (!formData.email.trim()) {
       toastService.error('Employee email is required.');
       return;
+    }
+     if (!formData.contact_no.trim()) {
+    toastService.error('Contact number is required.');
+    return;
     }
     if (!organisationId) {
       toastService.error('Organisation ID not found.');
@@ -173,7 +178,7 @@ const AddEmployeeForm = () => {
             <div className="md:col-span-2 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm mb-1 block px-2">Name</label>
+                  <label className="text-sm mb-1 block px-2">Name <RequiredLabel /></label>
                   <input
                     type="text"
                     name="name"
@@ -183,7 +188,7 @@ const AddEmployeeForm = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Designation</label>
+                  <label className="text-sm mb-1 block px-2">Designation <RequiredLabel /></label>
                   <input
                     type="text"
                     name="designation"
@@ -193,7 +198,7 @@ const AddEmployeeForm = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Employee ID</label>
+                  <label className="text-sm mb-1 block px-2">Employee ID <RequiredLabel /></label>
                   <input
                     type="text"
                     name="employeeId"
@@ -203,7 +208,7 @@ const AddEmployeeForm = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">DOB</label>
+                  <label className="text-sm mb-1 block px-2">DOB <RequiredLabel /></label>
                   <input
                     type="date"
                     name="dob"
@@ -213,7 +218,7 @@ const AddEmployeeForm = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Email</label>
+                  <label className="text-sm mb-1 block px-2">Email <RequiredLabel /></label>
                   <input
                     type="email"
                     name="email"
@@ -223,17 +228,18 @@ const AddEmployeeForm = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Contact Number</label>
+                  <label className="text-sm mb-1 block px-2">Contact Number <RequiredLabel /></label>
                   <input
                     type="text"
                     name="contact_no"
                     value={formData.contact_no}
                     onChange={handleChange}
+                    required
                     className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="text-sm mb-1 block px-2">Address</label>
+                  <label className="text-sm mb-1 block px-2">Address <RequiredLabel /></label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -278,7 +284,7 @@ const AddEmployeeForm = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Work Location</label>
+                  <label className="text-sm mb-1 block px-2">Work Location <RequiredLabel /></label>
                   <input
                     type="text"
                     name="workLocation"

@@ -4,17 +4,23 @@ import {
   useUpdateMyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import OrganisationHeader from '../../../components/OrganisationHeader';
-import { toast } from 'react-toastify';
+import toastService from '@/utils/toastService';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
 import { useNavigate } from 'react-router-dom';
+import {RequiredLabel, isValidUrl,isLinkedInUrl,isInstagramUrl} from '../../../utils/helperFunctions';
 import Icon from '../../../components/Icon/Icon';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();
   const [isEditMode, setIsEditMode] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
+  const [errors, setErrors] = useState({
+  website: '',
+  linkedin: '',
+  instagram: '',
+});
   const [formData, setFormData] = useState({
     name: '',
     companyName: '',
@@ -78,39 +84,87 @@ const OrganisationProfile = () => {
         try {
           const payload = { ...formData, profileImage: imageUrl };
           await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-          toast.success('Profile updated successfully');
+          toastService.success('Profile updated successfully');
         } catch (err) {
-          toast.error('Failed to update profile');
+          toastService.error('Failed to update profile');
         }
       }
     }
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    if (name.startsWith('address.')) {
-      const addressField = name.split('.')[1];
-      setFormData({
-        ...formData,
-        address: {
-          ...formData.address,
-          [addressField]: value,
-        },
-      });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
-  };
+  const { name, value } = e.target;
+
+  // Handle nested address
+  if (name.startsWith('address.')) {
+    const addressField = name.split('.')[1];
+    setFormData((prev) => ({
+      ...prev,
+      address: {
+        ...prev.address,
+        [addressField]: value,
+      },
+    }));
+    return;
+  }
+
+  setFormData((prev) => ({ ...prev, [name]: value }));
+
+  if (name === 'website') {
+    setErrors((prev) => ({
+      ...prev,
+      website: isValidUrl(value) ? '' : 'Please enter a valid website URL',
+    }));
+  }
+
+  if (name === 'linkedin') {
+    setErrors((prev) => ({
+      ...prev,
+      linkedin: isLinkedInUrl(value)
+        ? ''
+        : 'Please enter a valid LinkedIn profile URL',
+    }));
+  }
+
+  if (name === 'instagram') {
+    setErrors((prev) => ({
+      ...prev,
+      instagram: isInstagramUrl(value)
+        ? ''
+        : 'Please enter a valid Instagram profile URL',
+    }));
+  }
+};
 
   const handleSave = async () => {
-    try {
-      await updateMyOrganisation({ organisationId: organisation._id, ...formData }).unwrap();
-      toast.success('Profile updated successfully');
-      setIsEditMode(false);
-    } catch (error) {
-      toast.error('Failed to update profile');
-    }
+  const newErrors = {
+    website: isValidUrl(formData.website)
+      ? ''
+      : 'Please enter a valid website URL',
+    linkedin: isLinkedInUrl(formData.linkedin)
+      ? ''
+      : 'Please enter a valid LinkedIn profile URL',
+    instagram: isInstagramUrl(formData.instagram)
+      ? ''
+      : 'Please enter a valid Instagram profile URL',
   };
+  setErrors(newErrors);
+  // Stop submission if any URL is invalid
+  if (Object.values(newErrors).some((msg) => msg)) {
+    toastService.error('Please fix the invalid URLs in the form');
+    return;
+  }
+  try {
+    await updateMyOrganisation({
+      organisationId: organisation._id,
+      ...formData,
+    }).unwrap();
+    toastService.success('Profile updated successfully');
+    setIsEditMode(false);
+  } catch (error) {
+    toastService.error('Failed to update profile');
+  }
+};
 
   const handleRemoveProfileImage = async () => {
     setProfileImage(null);
@@ -118,9 +172,9 @@ const OrganisationProfile = () => {
     try {
       const payload = { ...formData, profileImage: '' };
       await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-      toast.success('Profile image removed successfully');
+      toastService.success('Profile image removed successfully');
     } catch (err) {
-      toast.error('Failed to remove profile image');
+      toastService.error('Failed to remove profile image');
     }
   };
 
@@ -208,7 +262,7 @@ const OrganisationProfile = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm mb-1 block px-2">Owner's Name</label>
+                  <label className="text-sm mb-1 block px-2">Owner's Name <RequiredLabel /></label>
                   <input
                     type="text"
                     name="name"
@@ -220,7 +274,7 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Name</label>
+                  <label className="text-sm  mb-1 block px-2">Company Name <RequiredLabel /></label>
                   <input
                     type="text"
                     name="companyName"
@@ -232,7 +286,8 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Type</label>
+                  <label className="text-sm  mb-1 block px-2">Company Type <RequiredLabel /></label>
+            
                   <select
                     name="companyType"
                     value={formData.companyType}
@@ -247,7 +302,7 @@ const OrganisationProfile = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Email</label>
+                  <label className="text-sm  mb-1 block px-2">Company Email <RequiredLabel /></label>
                   <input
                     type="email"
                     name="email"
@@ -258,7 +313,7 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Mobile Number</label>
+                  <label className="text-sm  mb-1 block px-2">Mobile Number <RequiredLabel /></label>
                   <input
                     type="text"
                     name="contact_no"
@@ -270,7 +325,7 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company GST Number</label>
+                  <label className="text-sm  mb-1 block px-2">Company GST Number <RequiredLabel /></label>
                   <input
                     type="text"
                     name="gstNumber"
@@ -282,7 +337,7 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Website</label>
+                  <label className="text-sm  mb-1 block px-2">Website <RequiredLabel /></label>
                   <input
                     type="text"
                     name="website"
@@ -320,7 +375,7 @@ const OrganisationProfile = () => {
               </div>
 
               <div className="mt-4">
-                <h3 className="md:text-lg font-medium">Address</h3>
+                <h3 className="md:text-lg font-medium">Address <RequiredLabel /></h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                   <div>
                     <label className="text-sm mb-1 block px-2">Street</label>
@@ -335,7 +390,7 @@ const OrganisationProfile = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">City</label>
+                    <label className="text-sm mb-1 block px-2">City <RequiredLabel /></label>
                     <input
                       type="text"
                       name="address.city"
@@ -347,7 +402,7 @@ const OrganisationProfile = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">State</label>
+                    <label className="text-sm mb-1 block px-2">State <RequiredLabel /></label>
                     <input
                       type="text"
                       name="address.state"
@@ -359,7 +414,7 @@ const OrganisationProfile = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">Pincode</label>
+                    <label className="text-sm mb-1 block px-2">Pincode <RequiredLabel /></label>
                     <input
                       type="text"
                       name="address.pincode"

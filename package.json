@@ -11,7 +11,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@deotech-solutions/icon-library": "^0.2.8",
+    "@deotech-solutions/icon-library": "^0.2.9",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@hilla/react-components": "^2.3.22",
@@ -29,6 +29,7 @@
     "chartjs-plugin-annotation": "^3.1.0",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.5.2",
+    "exifreader": "^4.32.0",
     "firebase": "^11.8.1",
     "framer-motion": "^11.18.2",
     "jspdf": "^3.0.3",
@@ -44,6 +45,7 @@
     "react-datepicker": "^7.3.0",
     "react-dom": "^18.3.1",
     "react-error-boundary": "^4.1.2",
+    "react-google-recaptcha": "^3.1.0",
     "react-helmet-async": "^2.0.5",
     "react-icons": "^5.5.0",
     "react-phone-input-2": "^2.15.1",
@@ -75,6 +77,7 @@
     "eslint-plugin-react-refresh": "^0.4.7",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
+    "rollup-plugin-visualizer": "^6.0.5",
     "sass": "^1.80.6",
     "sharp": "^0.34.5",
     "tailwindcss": "^3.4.13",

@@ -39,25 +39,22 @@ const MyBooking = () => {
   const navigate = useNavigate();
   const userId = useSelector((store) => store.auth.user?.id);
 
-  const isUpcomingOrPrevious = tab === 'upcoming' || tab === 'previous';
+  const isUpcomingOrPrevious = ['upcoming', 'previous', 'active'].includes(tab);
 
   const {
-    data: bookings = [],
-    error,
-    isLoading,
-  } = isUpcomingOrPrevious
-    ? useGetUserBookingsByTypeQuery(
-        { userId, type: tab },
-        {
-          skip: !userId,
-        },
-      )
-    : useGetUserBookingsQuery(
-        { userId, status: tab.toUpperCase() },
-        {
-          skip: !userId,
-        },
-      );
+  data: bookings = [],
+  error,
+  isLoading,
+} = isUpcomingOrPrevious
+  ? useGetUserBookingsByTypeQuery(
+      { userId, type: tab },
+      { skip: !userId }
+    )
+  : useGetUserBookingsQuery(
+      { userId, status: tab.toUpperCase() },
+      { skip: !userId }
+    );
+
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
@@ -234,7 +231,7 @@ const MyBooking = () => {
         {cancelBooking && (
           <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
             <p className="text-sm text-gray-600">
-              Are you sure you want to cancel booking <strong>{cancelBooking._id}</strong>?
+              Are you sure you want to cancel booking?
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCancelBooking(null)}>

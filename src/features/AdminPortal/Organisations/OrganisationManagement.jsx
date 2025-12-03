@@ -41,9 +41,8 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  const organisationsToDisplay = (allOrganisations?.body?.organisations || []).filter(
-    (org) => org.status !== 'Deleted',
-  );
+  // Removed client-side filtering for 'Deleted' organisations, as backend should handle this
+  const organisationsToDisplay = allOrganisations?.body?.organisations || [];
 
   const totalCount = allOrganisations?.body?.pagination?.total || 0;
 
@@ -88,10 +87,10 @@ const OrganisationManagement = () => {
             </button>
 
             <button
-              className="bg-primary flex gap-2 text-white py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-primary flex gap-2 text-white py-1 px-4 rounded w-full sm:w-auto items-center justify-center"
               onClick={() => setIsModalOpen(true)}
             >
-              <Icon name="OrganisationStartup" className="w-12 h-12" /> Add Organisation
+              <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation
             </button>
           </div>
         </div>

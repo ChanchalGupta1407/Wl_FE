@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useChangePasswordMutation } from '../store/services/userApi';
 import toastService from '../utils/toastService';
+import { RequiredLabel } from '../utils/helperFunctions';
 
 const ChangeProfilePassword = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -50,7 +51,7 @@ const ChangeProfilePassword = () => {
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-600">
-              Current Password
+              Current Password <RequiredLabel />
             </label>
             <input
               type="password"
@@ -63,7 +64,7 @@ const ChangeProfilePassword = () => {
           </div>
           <div className="mb-4">
             <label htmlFor="newPassword" className="block text-sm font-medium text-gray-600">
-              New Password
+              New Password <RequiredLabel />
             </label>
             <input
               type="password"
@@ -76,7 +77,7 @@ const ChangeProfilePassword = () => {
           </div>
           <div className="mb-4">
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-600">
-              Confirm New Password
+              Confirm New Password <RequiredLabel />
             </label>
             <input
               type="password"

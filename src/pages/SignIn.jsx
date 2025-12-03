@@ -9,8 +9,9 @@ import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
-
+import { RequiredLabel } from '../utils/helperFunctions';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -25,10 +26,26 @@ const SignIn = () => {
     location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
 
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
   const role = useSelector((store) => store?.auth?.user?.role);
   const redirectIntent = useSelector((store) => store?.booking?.redirectIntent);
+
+  useEffect(() => {
+    if (window.grecaptcha && window.grecaptcha.enterprise) {
+      setIsRecaptchaReady(true);
+    } else {
+      const interval = setInterval(() => {
+        if (window.grecaptcha && window.grecaptcha.enterprise) {
+          setIsRecaptchaReady(true);
+          clearInterval(interval);
+        }
+      }, 500);
+      return () => clearInterval(interval);
+    }
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated && role) {
@@ -96,8 +113,21 @@ const SignIn = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true); // Start loading here
+
+    let currentRecaptchaToken;
     try {
-      const responseAction = await login(formData);
+      currentRecaptchaToken = await executeRecaptcha('login');
+      setRecaptchaToken(currentRecaptchaToken);
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'reCAPTCHA verification failed. Please try again.');
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
       // Handle successful response
       if (responseAction.data) {
         const responseData = responseAction.data;
@@ -175,7 +205,7 @@ const SignIn = () => {
       <form onSubmit={onSubmit} className="space-y-6 ">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
-            <Icon name="Email" className="w-12 h-12" /> Email
+            <Icon name="Email" className="w-12 h-12" /> Email <RequiredLabel />
           </label>
           <input
             type="email"
@@ -189,7 +219,7 @@ const SignIn = () => {
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
           <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-            <Icon name="Lock" className="w-12 h-12" /> Password
+            <Icon name="Lock" className="w-12 h-12" /> Password <RequiredLabel />
           </label>
           <div className="relative">
             <input
@@ -228,7 +258,7 @@ const SignIn = () => {
         <button
           type="submit"
           className="button w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
-          disabled={isLoading}
+          disabled={isLoading || !isRecaptchaReady}
         >
           {isLoading ? 'Signing In..' : 'Sign In'}
         </button>

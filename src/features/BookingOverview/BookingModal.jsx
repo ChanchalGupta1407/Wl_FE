@@ -222,6 +222,29 @@ const BookingPopup = ({ onClose, workspace }) => {
       newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
     }
     if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
+
+    // Prevent booking for a past time on the same day
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (formData.booking_start_date === todayStr) {
+      const now = new Date();
+      const [startHour, startMin] = (formData.booking_start_time || '').split(':').map(Number);
+      const [endHour, endMin] = (formData.booking_end_time || '').split(':').map(Number);
+
+      if (
+        formData.booking_start_time &&
+        (startHour < now.getHours() || (startHour === now.getHours() && startMin <= now.getMinutes()))
+      ) {
+        newErrors.booking_start_time = 'Start time must be in the future.';
+      }
+      if (
+        formData.booking_end_time &&
+        formData.booking_start_time &&
+        (endHour < startHour || (endHour === startHour && endMin <= startMin))
+      ) {
+        newErrors.booking_end_time = 'End time must be after start time.';
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };

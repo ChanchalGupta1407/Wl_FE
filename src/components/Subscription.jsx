@@ -32,13 +32,16 @@ export default function Subscription({ userType }) {
     data: statusData,
     isLoading: isLoadingStatus,
     isError: isErrorStatus,
-  } = useGetSubscriptionStatusQuery({ isAuthenticated, token });
+  } = useGetSubscriptionStatusQuery({ isAuthenticated, token }, { skip: !isAuthenticated });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
   const [changeSubscription, { isLoading: isChangingSubscription }] =
     useChangeSubscriptionMutation();
   const [verifySubscriptionPayment] = useVerifySubscriptionPaymentMutation();
-  const { data: pastPaymentsData, isLoading: isLoadingPastPayments } = useGetPastPaymentsQuery();
+  const { data: pastPaymentsData, isLoading: isLoadingPastPayments } = useGetPastPaymentsQuery(
+    undefined, // Assuming no arguments are needed for get past payments
+    { skip: !isAuthenticated }
+  );
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);

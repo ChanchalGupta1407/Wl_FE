@@ -82,7 +82,7 @@ const ForgotPassword = () => {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Email" /> Email <RequiredLabel />
+                <Icon name="Email" className= 'w-10 h-10' /> Email <RequiredLabel />
               </label>
               <input
                 type="email"

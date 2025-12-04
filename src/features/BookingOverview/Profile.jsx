@@ -380,7 +380,7 @@ const ProfessionalProfile = () => {
                 htmlFor="workAddressPincode"
                 className="block text-sm font-medium text-gray-700"
               >
-                Pincode
+                Pincode <RequiredLabel />
               </label>
               <input
                 type="text"

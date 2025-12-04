@@ -94,7 +94,10 @@ const MyBooking = () => {
         const type = getBookingType(b);
         return (
           type === tab &&
-          (filter === 'all' || b.booking_name?.toLowerCase() === filter.toLowerCase())
+          (
+            filter === 'all' ||
+            b.booking_name?.toLowerCase().includes(filter.toLowerCase())
+          )
         );
       }),
     [bookings, tab, filter, getBookingType],

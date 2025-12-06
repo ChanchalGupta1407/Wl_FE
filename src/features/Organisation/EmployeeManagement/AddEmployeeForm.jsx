@@ -12,6 +12,7 @@ import {
   clearProfileImage,
 } from '@/store/slices/employeeFormSlice';
 import { RequiredLabel } from '@/utils/helperFunctions';
+import Button from '../../../components/common/Button'; 
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -184,7 +185,7 @@ const AddEmployeeForm = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 focus:outline-none focus:border-transparent rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -194,7 +195,7 @@ const AddEmployeeForm = () => {
                     name="designation"
                     value={formData.designation}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -204,7 +205,7 @@ const AddEmployeeForm = () => {
                     name="employeeId"
                     value={formData.employeeId}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -214,7 +215,7 @@ const AddEmployeeForm = () => {
                     name="dob"
                     value={formData.dob}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -224,7 +225,7 @@ const AddEmployeeForm = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -235,7 +236,7 @@ const AddEmployeeForm = () => {
                     value={formData.contact_no}
                     onChange={handleChange}
                     required
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -247,7 +248,7 @@ const AddEmployeeForm = () => {
                       placeholder="Street"
                       value={formData.address.street}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 md:col-span-2"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent md:col-span-2"
                     />
                     <input
                       type="text"
@@ -255,7 +256,7 @@ const AddEmployeeForm = () => {
                       placeholder="City"
                       value={formData.address.city}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                     />
                     <input
                       type="text"
@@ -263,7 +264,7 @@ const AddEmployeeForm = () => {
                       placeholder="State"
                       value={formData.address.state}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                     />
                     <input
                       type="text"
@@ -271,7 +272,7 @@ const AddEmployeeForm = () => {
                       placeholder="Pincode"
                       value={formData.address.pincode}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                     />
                     <input
                       type="text"
@@ -279,7 +280,7 @@ const AddEmployeeForm = () => {
                       placeholder="Country"
                       value={formData.address.country}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -290,7 +291,7 @@ const AddEmployeeForm = () => {
                     name="workLocation"
                     value={formData.workLocation}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
@@ -300,25 +301,25 @@ const AddEmployeeForm = () => {
                     name="monthlyCreditPoints"
                     value={formData.monthlyCreditPoints}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
               </div>
               <div className="flex justify-center gap-4">
-                <button
+                <Button
                   type="button"
                   onClick={handleclick}
                   className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isLoading}
                   className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700"
                 >
                   {isLoading ? 'Submitting...' : 'Submit'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

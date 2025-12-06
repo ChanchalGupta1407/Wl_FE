@@ -390,7 +390,7 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
+                  className="w-full bg-[#20B08E] text-white py-6 text-lg font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Workspace' : 'Fully Booked'}

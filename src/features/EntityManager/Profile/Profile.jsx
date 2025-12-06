@@ -484,7 +484,7 @@ const Profile = () => {
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-2 bg-[#20B08E] text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                        className="mt-1 px-4 py-3 bg-gradient-to-b from-emerald-600 to-emerald-700 text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                       >
                         Edit
                       </button>
@@ -535,9 +535,9 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-6 h-6" />{' '}
+                      <Icon name="CameraWhite" className="mr-2 w-10 h-10" />{' '}
                       Generate QR Code
                     </button>
                   </div>
@@ -560,7 +560,7 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => setIsAvailabilityModalOpen(true)}
-                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                    className="text-sm font-medium"
                   >
                     Edit Availability
                   </button>
@@ -659,7 +659,7 @@ const Profile = () => {
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition"
+                  className="px-6 py-2 rounded-lg bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-semibold shadow-md hover:shadow-lg transition"
                 >
                   Save Changes
                 </button>

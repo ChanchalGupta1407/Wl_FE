@@ -195,12 +195,15 @@ const AllBookings = ({ handleSeeBookings }) => {
           </div>
 
           {/* Bookings Grid */}
-          <div className="bg-white rounded-lg border border-gray-100 shadow-md p-6">
+          <div className="bg-white rounded-xl border border-gray-100 shadow-lg p-8">
             {currentBookings.length > 0 ? (
-              <div className="flex flex-wrap -mx-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {currentBookings.map((booking) => (
-                  <div key={booking._id} className="w-full md:w-1/2 lg:w-1/3 px-2 mb-4">
-                    <BookingCard booking={booking} />
+                  <div key={booking._id} className="flex">
+                    <BookingCard
+                      booking={booking}
+                      className="w-full bg-gradient-to-br from-teal-50 to-white border border-teal-100 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 p-4"
+                    />
                   </div>
                 ))}
               </div>

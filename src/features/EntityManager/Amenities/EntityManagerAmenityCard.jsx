@@ -12,10 +12,10 @@ const EntityManagerAmenityCard = ({
   return (
     <>
       <div
-        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg border-primary ${
+        className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg ${
           selected
-            ? 'border-primary shadow-lg'
-            : 'hover:border-primary hover:shadow-md border-gray-200'
+            ? 'border-teal-500 bg-teal-50 shadow-lg'
+            : 'border-gray-200 bg-white hover:border-teal-400 hover:bg-teal-50 hover:shadow-md'
         }`}
         onClick={handleClickAmenityOrSpace}
       >
@@ -23,17 +23,17 @@ const EntityManagerAmenityCard = ({
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-4">
               <div
-                className={`p-1 rounded-lg ${
-                  selected ? 'bg-white border-2 border-primary' : 'bg-white border-2 border-primary'
+                className={`p-1 rounded-lg border-2 ${
+                  selected ? 'border-teal-500 bg-white' : 'border-primary bg-white'
                 } transition-colors duration-300`}
               >
                 <Icon
                   name={icon}
-                  className={`h-14 w-16  ${selected ? 'text-white' : 'text-black'}`}
+                  className={`h-14 w-16 ${selected ? 'text-teal-600' : 'text-black'}`}
                 />
               </div>
               <div>
-                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
+                <h3 className={`font-semibold md:text-lg mb-1 ${selected ? 'text-teal-700' : 'text-gray-900'}`}>{title}</h3>
                 {masterDataDescription && (
                   <p className="text-sm text-gray-600">{masterDataDescription}</p>
                 )}

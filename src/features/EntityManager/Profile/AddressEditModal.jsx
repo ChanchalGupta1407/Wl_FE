@@ -121,7 +121,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
           </button>
           <button
             onClick={handleSave}
-            className="px-6 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition"
+            className="px-6 py-2 rounded-lg bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-semibold shadow-md hover:shadow-lg transition"
           >
             Save Changes
           </button>

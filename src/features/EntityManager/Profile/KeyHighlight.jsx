@@ -165,7 +165,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       <Button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        bgColor="bg-green-600 hover:bg-green-700"
+        bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
         textColor="text-white"
         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg shadow-md transition-all duration-200"
         title="Add Highlights"

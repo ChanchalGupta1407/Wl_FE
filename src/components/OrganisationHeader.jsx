@@ -47,7 +47,7 @@ const OrganisationHeader = ({ title }) => {
               className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
               onClick={handleSettingsClick}
             >
-              <Icon name="Profile" className="w-5 h-5" />
+              <Icon name="Profile" className="w-8 h-8" />
             </div>
           </div>
           {dropdownOpen && (

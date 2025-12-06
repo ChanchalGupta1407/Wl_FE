@@ -47,7 +47,7 @@ const OrganisationPage = () => {
 
             {organisation.status && (
               <div className="flex items-center space-x-2">
-                <Icon name="Checkmark" className="w-10 h-10" />
+                <Icon name="Information" className="w-10 h-10" />
                 <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
                   {organisation.status}
                 </span>

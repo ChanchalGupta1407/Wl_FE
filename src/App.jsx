@@ -48,7 +48,7 @@ const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/S
 const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
 const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
 const Tables = lazy(() => import('./pages/Tables'));
-const Audit = lazy(() => import('./pages/Audit'));
+const Audit = lazy(() => import('./pages/Audit.jsx'));
 const AdminPortalDashboard = lazy(
   () => import('./features/AdminPortal/Dashboard/AdminPortalDashBoard'),
 );

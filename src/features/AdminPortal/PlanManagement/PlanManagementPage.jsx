@@ -129,7 +129,7 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          bgColor="bg-teal-500"
+          bgColor="bg-emerald-500"
           textColor="text-white"
           className="flex items-center mb-6"
           onClick={() => handleOpenModal()}

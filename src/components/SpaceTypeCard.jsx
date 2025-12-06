@@ -31,7 +31,7 @@ const SpaceTypeCard = ({
       try {
         if (icon) setDynamicIconUrl(await getIconUrl(icon));
         setUploadIconUrl(await getIconUrl('Upload'));
-        setEyeIconUrl(await getIconUrl('Search')); // Using 'Search'
+        setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
         setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
         setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
         setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
@@ -186,10 +186,10 @@ const SpaceTypeCard = ({
                 {isUploading ? (
                   <Spinner />
                 ) : uploadIconUrl ? (
-                  <img src={uploadIconUrl} alt="Upload" className="h-5 w-5 md:size-24px" />
+                  <img src={uploadIconUrl} alt="Upload" className="h-10 w-10" />
                 ) : (
                   <svg
-                    className="h-5 w-5 md:size-24px"
+                    className="h-10 w-10"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -243,23 +243,6 @@ const SpaceTypeCard = ({
                 {auditStatus?.toLowerCase() === 'rejected' && (
                   <div className="text-center">
                     <div className="text-xs md:text-sm text-red-600 font-semibold flex items-center gap-1">
-                      {timesIconUrl ? (
-                        <img src={timesIconUrl} alt="Times" className="h-5 w-5" />
-                      ) : (
-                        <svg
-                          className="h-5 w-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M6 18L18 6M6 6l12 12"
-                          />
-                        </svg>
-                      )}
                       <Button
                         type="button"
                         className="ml-1 text-red-500 hover:text-red-800"
@@ -267,10 +250,10 @@ const SpaceTypeCard = ({
                         title="View rejection reason"
                       >
                         {eyeIconUrl ? (
-                          <img src={eyeIconUrl} alt="Eye" className="w-5 h-5" />
+                          <img src={eyeIconUrl} alt="EyeOutlineThemeColour" className="w-10 h-10" />
                         ) : (
                           <svg
-                            className="w-5 h-5"
+                            className="w-10 h-10"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"

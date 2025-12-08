@@ -168,14 +168,14 @@ const AmenitiesManagement = () => {
     <>
       <DashboardHeader title="Amenities" />
       <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6">
-        {auth?.user?.isNewUser && (
-          <button
-            className="text-lg text hover:underline font-semibold mb-4"
-            onClick={() => navigate(-1)}
-          >
-            {'< '} Back
-          </button>
-        )}
+        {/* {auth?.user?.isNewUser && (
+          // <button
+          //   className="text-lg text hover:underline font-semibold mb-4"
+          //   onClick={() => navigate(-1)}
+          // >
+          //   {'< '} Back
+          // </button>
+        )} */}
 
         {/* Available Amenities Section */}
         <h2 className="text-xl font-bold mb-4">Available Amenities</h2>

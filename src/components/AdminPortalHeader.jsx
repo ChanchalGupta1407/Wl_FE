@@ -60,14 +60,14 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                 className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                <Icon name="User" className="w-5 h-5" />
+                <Icon name="User" className="w-8 h-8" />
               </div>
             </div>
             {dropdownOpen && (
               <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
                 <ul>
                   <li
-                    className="px-4 py-2 hover:bg-gray-100 rounded-xl cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-gray-100 rounded-xl cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
                     <Icon name="User" className="w-10 h-10" /> Profile

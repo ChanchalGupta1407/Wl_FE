@@ -609,7 +609,7 @@ const Register = () => {
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
               <label htmlFor="companyName" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="EntityOwner" className="h-12 w-12" /> Company / Organization Name <RequiredLabel />
+                <Icon name="EntityOwners" className="h-12 w-12" /> Company / Organization Name <RequiredLabel />
               </label>
               <input
                 type="text"

@@ -10,6 +10,7 @@ import {
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
+import Button from '../../components/common/Button';
 
 // Reusable InputCard component for consistent styling
 // eslint-disable-next-line react/display-name
@@ -31,7 +32,7 @@ const loadRazorpayScript = (src) =>
     document.body.appendChild(script);
   });
 
-const BookingPopup = ({ onClose, workspace }) => {
+const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const navigate = useNavigate();
   // User data fetching
   const userId = useSelector((store) => store.auth.user?.id);
@@ -44,19 +45,19 @@ const BookingPopup = ({ onClose, workspace }) => {
   const [creditPointsToUse, setCreditPointsToUse] = useState(0);
   const [payableAmount, setPayableAmount] = useState(500); // Default amount
   const [formData, setFormData] = useState({
-    booking_type: 'Daily',
-    booking_name: 'Individual',
-    booking_start_date: '',
-    booking_end_date: '',
-    booking_start_time: '',
-    booking_end_time: '',
-    table_no: [], // Changed to an empty array for multiple selections
-    no_of_guests: '1',
-    booking_purpose: '',
-    specialRequest: '',
+    booking_type: prefilledData?.booking_type || 'Daily',
+    booking_name: prefilledData?.booking_name || 'Individual',
+    booking_start_date: prefilledData?.booking_start_date || '',
+    booking_end_date: prefilledData?.booking_end_date || '',
+    booking_start_time: prefilledData?.booking_start_time || '',
+    booking_end_time: prefilledData?.booking_end_time || '',
+    table_no: prefilledData?.table_no || [], // Changed to an empty array for multiple selections
+    no_of_guests: prefilledData?.no_of_guests || '1',
+    booking_purpose: prefilledData?.booking_purpose || '',
+    specialRequest: prefilledData?.specialRequest || '',
     payment_method: 'razorpay',
     entity_id: workspace?.entity_id || '',
-    durationType: 'hourly',
+    durationType: prefilledData?.durationType || 'hourly',
   });
 
   const scrollRef = useRef(null);
@@ -179,10 +180,11 @@ const BookingPopup = ({ onClose, workspace }) => {
     const formattedToday = today.toISOString().split('T')[0];
 
     if (formData.booking_type === 'Daily') {
+      const startDate = formData.booking_start_date || formattedToday;
       setFormData((prev) => ({
         ...prev,
-        booking_start_date: prev.booking_start_date || formattedToday,
-        booking_end_date: prev.booking_end_date || '',
+        booking_start_date: startDate,
+        booking_end_date: startDate, // Prefill end date with start date
       }));
     } else if (formData.booking_type === 'Weekly') {
       const startDate = formData.booking_start_date ? new Date(formData.booking_start_date) : today;
@@ -441,8 +443,8 @@ const BookingPopup = ({ onClose, workspace }) => {
         status: 'pending_payment',
         // Add credit points info if using them
         ...(useCreditPoints && {
-          credit_points_used: creditPointsToUse,
-          pointsToRedeem: creditPointsToUse,
+          credit_points_used: creditPointsToRedeem,
+          pointsToRedeem: creditPointsToRedeem,
         }),
       };
 
@@ -483,12 +485,14 @@ const BookingPopup = ({ onClose, workspace }) => {
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
-          <button onClick={handleClose} className="text-emerald-600">
-            {/*Todo: Replace with Cancel Icon*/}
-            <Icon name="Delete" className="h-6 w-6" />
-          </button>
           <h1 className="text-xl font-semibold">Book Workspace</h1>
-          <div className="w-6" /> {/* Spacer for balance */}
+          <Button
+            onClick={handleClose}
+            className="text-emerald-600"
+            title="Close"
+          >
+            <Icon name="HiMarkRed" className="h-10 w-10" />
+          </Button>
         </div>
 
         {/* Scrollable form content */}
@@ -501,17 +505,19 @@ const BookingPopup = ({ onClose, workspace }) => {
                   {/* Booking Name Selection */}
                   <div className="flex gap-3">
                     {['Individual', 'Team'].map((name) => (
-                      <button
+                      <Button
                         key={name}
+                        type="button"
                         onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
                         className={`flex-1 py-2.5 rounded-lg font-medium transition ${
                           formData.booking_name === name
-                            ? 'bg-emerald-500 text-white'
+                            ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white'
                             : 'bg-white border-2 border-gray-200 text-gray-700'
                         }`}
+                        title={name}
                       >
                         {name}
-                      </button>
+                      </Button>
                     ))}
                     {errors.booking_name && (
                       <p className="text-red-500 text-sm">{errors.booking_name}</p>
@@ -520,20 +526,22 @@ const BookingPopup = ({ onClose, workspace }) => {
 
                   {/* Booking Type Selection */}
                   <div className="space-y-2">
-                    <label className="text-emerald-600 font-medium">Booking Type</label>
+                    <label className=" font-medium">Booking Type</label>
                     <div className="grid grid-cols-2 gap-3">
                       {['Weekly', 'Daily'].map((type) => (
-                        <button
+                        <Button
                           key={type}
+                          type="button"
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
                           className={`py-3 rounded-lg font-medium transition ${
                             formData.booking_type === type
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white'
                               : 'bg-white border-2 border-gray-200 text-gray-600'
                           }`}
+                          title={type}
                         >
                           {type}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                     {errors.booking_type && (
@@ -602,7 +610,7 @@ const BookingPopup = ({ onClose, workspace }) => {
                   </div>
 
                   {/* Duration Type Selection */}
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <label className="text-emerald-600 font-medium">Duration Type</label>
                     <div className="grid grid-cols-3 gap-2">
                       {['hourly', 'daily', 'monthly'].map((type) => (
@@ -622,7 +630,7 @@ const BookingPopup = ({ onClose, workspace }) => {
                     {errors.durationType && (
                       <p className="text-red-500 text-sm">{errors.durationType}</p>
                     )}
-                  </div>
+                  </div> */}
 
                   {/* Number of Guests Input */}
                   <div className="space-y-2">
@@ -698,13 +706,15 @@ const BookingPopup = ({ onClose, workspace }) => {
 
                   {/* Next Step Button */}
                   <div className="flex justify-center pt-2">
-                    <button
+                    <Button
+                      type="button"
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-emerald-500 text-white font-semibold py-3 rounded-full w-full hover:bg-emerald-600 transition disabled:opacity-60 shadow-lg"
+                      className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-semibold py-3 rounded-full w-full hover:bg-emerald-600 transition disabled:opacity-60 shadow-lg"
+                      title="Next"
                     >
                       {isLoading ? 'Processing...' : 'Next'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
@@ -722,7 +732,8 @@ const BookingPopup = ({ onClose, workspace }) => {
                             You have {userCreditPoints} points (₹{userCreditPoints})
                           </p>
                         </div>
-                        <button
+                        <Button
+                          type="button"
                           onClick={() => {
                             setUseCreditPoints(!useCreditPoints);
                             if (!useCreditPoints) {
@@ -736,9 +747,10 @@ const BookingPopup = ({ onClose, workspace }) => {
                               ? 'bg-blue-600 text-white'
                               : 'bg-white border border-blue-300 text-blue-600'
                           }`}
+                          title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
                         >
                           {useCreditPoints ? 'Using Credits' : 'Use Credits'}
-                        </button>
+                        </Button>
                       </div>
 
                       {useCreditPoints && (
@@ -747,12 +759,14 @@ const BookingPopup = ({ onClose, workspace }) => {
                             <label className="text-sm font-medium text-gray-700">
                               Points to use:
                             </label>
-                            <button
+                            <Button
+                              type="button"
                               onClick={handleUseAllCreditPoints}
                               className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition"
+                              title="Use Max"
                             >
                               Use Max
-                            </button>
+                            </Button>
                           </div>
 
                           <div className="flex items-center space-x-3">
@@ -834,23 +848,27 @@ const BookingPopup = ({ onClose, workspace }) => {
 
                   {/* Navigation Buttons */}
                   <div className="flex justify-between mt-4">
-                    <button
+                    <Button
+                      type="button"
                       onClick={prevStep}
                       className="bg-gray-300 text-gray-700 py-2 px-4 rounded-xl hover:bg-gray-400 transition"
+                      title="Previous"
                     >
                       Previous
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type="button"
                       onClick={handlePayment}
                       disabled={isLoading}
                       className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
+                      title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
                       {isLoading
                         ? 'Processing...'
                         : payableAmount === 0
                           ? 'Confirm Booking'
                           : 'Pay Now'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -906,18 +924,22 @@ const BookingPopup = ({ onClose, workspace }) => {
 
                 {/* Action Buttons */}
                 <div className="mt-6">
-                  <button
+                  <Button
+                    type="button"
                     onClick={handleClose}
                     className="bg-emerald-600 text-white py-2 px-6 rounded-xl hover:bg-emerald-500 transition w-full"
+                    title="Close"
                   >
                     Close
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    type="button"
                     onClick={() => {}}
                     className="mt-2 text-emerald-600 hover:underline text-sm"
+                    title="View Transaction History"
                   >
                     View Transaction History
-                  </button>
+                  </Button>
                 </div>
               </div>
 

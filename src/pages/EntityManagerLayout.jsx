@@ -14,7 +14,7 @@ const EntityManagerLayout = ({ role }) => {
     //   </div>
     // </div>
 
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-gray-100 overflow-y-hidden">
       <Sidebar open={open} setOpen={setOpen} role={role} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

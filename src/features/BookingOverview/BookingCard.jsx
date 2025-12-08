@@ -63,13 +63,13 @@ const BookingCard = React.memo(
 
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => setSelectedBooking(b)}>
+            <Button size="sm" className='bg-gradient-to-b from-emerald-600 to-emerald-700 text-white px-3' onClick={() => setSelectedBooking(b)}>
               View Details
             </Button>
 
             {bookingType === 'pending' && (
               <>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleCompletePayment(b)}>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleCompletePayment(b)}>
                   Complete Payment
                 </Button>
                 <Button size="sm" bgColor="bg-red-500 hover:bg-red-600" textColor="text-white" onClick={() => setCancelBooking(b)}>
@@ -86,7 +86,7 @@ const BookingCard = React.memo(
 
             {bookingType === 'confirmed' && (
               <>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
                   Download Receipt
                 </Button>
                 <Button size="sm" bgColor="bg-red-500 hover:bg-red-600" textColor="text-white" onClick={() => setCancelBooking(b)}>
@@ -97,10 +97,10 @@ const BookingCard = React.memo(
 
             {bookingType === 'active' && (
               <>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleExtendBooking(b)}>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleExtendBooking(b)}>
                   Extend Booking
                 </Button>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
                   Download Receipt
                 </Button>
               </>
@@ -108,22 +108,25 @@ const BookingCard = React.memo(
 
             {bookingType === 'completed' && (
               <>
-                <Button size="sm" bgColor="bg-gray-200 hover:bg-gray-300" textColor="text-gray-800" onClick={() => setFeedbackBooking(b)}>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => setFeedbackBooking(b)}>
                   Feedback
                 </Button>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
+                <Button size="sm" bgColor="bg-green-500 hover:bg-green-600" textColor="text-white" onClick={() => handleRebook(b)}>
+                  Rebook
+                </Button>
+                <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
                   Download Receipt
                 </Button>
               </>
             )}
-
+{/* 
             {bookingType === 'cancelled' && (
               <>
                 <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleRebook(b)}>
                   Rebook
                 </Button>
               </>
-            )}
+            )} */}
           </div>
         </CardContent>
       </Card>

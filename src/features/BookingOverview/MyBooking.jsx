@@ -20,6 +20,7 @@ import { downloadReceipt } from '../../utils/helperFunctions';
 import { Button } from './ui/button';
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
+import toastService from '../../utils/toastService';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('upcoming');
@@ -114,7 +115,7 @@ const MyBooking = () => {
       setRating(0);
       setFeedback('');
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to submit feedback.');
+      toastService.error(err?.data?.message || 'Failed to submit feedback.');
     }
   };
 
@@ -150,7 +151,7 @@ const MyBooking = () => {
       toast.success('Booking cancelled successfully!');
       setCancelBooking(null);
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to cancel booking.');
+      toastService.error(err?.data?.message || 'Failed to cancel booking.');
     }
   };
 
@@ -169,10 +170,24 @@ const MyBooking = () => {
     // In a real scenario, this would open a modal to select extension duration and process payment
   };
 
-  // Placeholder for Rebook
+  // Rebook - Navigate to workspace detail page to rebook the same venue
   const handleRebook = (booking) => {
-    toast.info(`Rebook booking ${booking._id} - functionality not yet implemented.`);
-    // In a real scenario, this would navigate to the booking creation page with pre-filled details
+    if (booking?.entity_id?._id) {
+      navigate(`/workspace/${booking.entity_id._id}`, {
+        state: {
+          prefilledData: {
+            booking_type: booking.booking_type,
+            booking_name: booking.booking_name,
+            no_of_guests: String(booking.no_of_guests),
+            booking_purpose: booking.booking_purpose,
+            specialRequest: booking.specialRequest,
+            durationType: booking.durationType || 'hourly',
+          },
+        },
+      });
+    } else {
+      toastService.error('Unable to rebook. Venue information not found.');
+    }
   };
 
   const NoData = () => (

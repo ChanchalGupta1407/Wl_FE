@@ -111,6 +111,9 @@ const BookingCard = React.memo(
                 <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => setFeedbackBooking(b)}>
                   Feedback
                 </Button>
+                <Button size="sm" bgColor="bg-green-500 hover:bg-green-600" textColor="text-white" onClick={() => handleRebook(b)}>
+                  Rebook
+                </Button>
                 <Button size="sm" bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700" textColor="text-white" onClick={() => handleDownloadReceipt(b)}>
                   Download Receipt
                 </Button>

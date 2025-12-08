@@ -32,7 +32,7 @@ const loadRazorpayScript = (src) =>
     document.body.appendChild(script);
   });
 
-const BookingPopup = ({ onClose, workspace }) => {
+const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const navigate = useNavigate();
   // User data fetching
   const userId = useSelector((store) => store.auth.user?.id);
@@ -45,19 +45,19 @@ const BookingPopup = ({ onClose, workspace }) => {
   const [creditPointsToUse, setCreditPointsToUse] = useState(0);
   const [payableAmount, setPayableAmount] = useState(500); // Default amount
   const [formData, setFormData] = useState({
-    booking_type: 'Daily',
-    booking_name: 'Individual',
-    booking_start_date: '',
-    booking_end_date: '',
-    booking_start_time: '',
-    booking_end_time: '',
-    table_no: [], // Changed to an empty array for multiple selections
-    no_of_guests: '1',
-    booking_purpose: '',
-    specialRequest: '',
+    booking_type: prefilledData?.booking_type || 'Daily',
+    booking_name: prefilledData?.booking_name || 'Individual',
+    booking_start_date: prefilledData?.booking_start_date || '',
+    booking_end_date: prefilledData?.booking_end_date || '',
+    booking_start_time: prefilledData?.booking_start_time || '',
+    booking_end_time: prefilledData?.booking_end_time || '',
+    table_no: prefilledData?.table_no || [], // Changed to an empty array for multiple selections
+    no_of_guests: prefilledData?.no_of_guests || '1',
+    booking_purpose: prefilledData?.booking_purpose || '',
+    specialRequest: prefilledData?.specialRequest || '',
     payment_method: 'razorpay',
     entity_id: workspace?.entity_id || '',
-    durationType: 'hourly',
+    durationType: prefilledData?.durationType || 'hourly',
   });
 
   const scrollRef = useRef(null);

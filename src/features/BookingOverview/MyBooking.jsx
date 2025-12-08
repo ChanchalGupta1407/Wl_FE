@@ -20,6 +20,7 @@ import { downloadReceipt } from '../../utils/helperFunctions';
 import { Button } from './ui/button'; // Re-import Button for NoData component
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
+import toastService from '../../utils/toastService';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('upcoming');
@@ -117,7 +118,7 @@ const MyBooking = () => {
       setRating(0);
       setFeedback('');
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to submit feedback.');
+      toastService.error(err?.data?.message || 'Failed to submit feedback.');
     }
   };
 
@@ -140,7 +141,7 @@ const MyBooking = () => {
       setRedeemModalBooking(null);
     } catch (err) {
       console.error('Redeem failed:', err);
-      toast.error(err?.data?.message || 'Redeem failed');
+      toastService.error(err?.data?.message || 'Redeem failed');
     }
   };
   // Cancel Booking
@@ -150,7 +151,7 @@ const MyBooking = () => {
       toast.success('Booking cancelled successfully!');
       setCancelBooking(null);
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to cancel booking.');
+      toastService.error(err?.data?.message || 'Failed to cancel booking.');
     }
   };
 
@@ -185,7 +186,7 @@ const MyBooking = () => {
         },
       });
     } else {
-      toast.error('Unable to rebook. Venue information not found.');
+      toastService.error('Unable to rebook. Venue information not found.');
     }
   };
 

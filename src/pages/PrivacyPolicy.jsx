@@ -188,7 +188,7 @@ const PrivacyPolicy = () => {
             If you have any questions about this Privacy Policy, please contact us at:
           </p>
           <ul className="list-disc list-inside text-gray-700">
-            <li>Email: support@deotechsolutions.com</li>
+            <li>Email: info@workleisure.in</li>
             <li>Phone: +91 78775 31410</li>
           </ul>
           <p className="text-gray-700 mt-4">

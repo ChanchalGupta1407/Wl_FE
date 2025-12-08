@@ -1,6 +1,4 @@
 import { api } from '@/store/services/api';
-import { handleApiError } from '@/utils/responseHelpers';
-
 export const subscriptionApi = api.injectEndpoints({
   endpoints: (builder) => ({
     verifySubscriptionPayment: builder.mutation({

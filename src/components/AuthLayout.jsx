@@ -10,8 +10,8 @@ const AuthLayout = ({ children, title, subtitle }) => {
         {/* Illustration Side */}
         <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-secondary p-12 relative overflow-hidden gap-4">
           <Link to="/" className="z-50 text-white">
-            <div className="flex  items-center gap-4">
-              <Icon name="ArrrowLeftWhite" className="w-5 h-5" /> Back to Home
+            <div className="flex  items-center gap-2">
+              <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
             </div>
           </Link>
           <div className="relative z-10 flex flex-col h-full justify-between">

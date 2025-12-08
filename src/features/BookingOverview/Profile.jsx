@@ -9,6 +9,7 @@ import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel } from '@/utils/helperFunctions';
 import Loading from '../../components/Loading';
 import Icon from '../../components/Icon/Icon';
+import Button from '../../components/common/Button';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
@@ -56,7 +57,18 @@ const ProfessionalProfile = () => {
     setAddress((prevAddress) => ({ ...prevAddress, [field]: value }));
   };
 
-  const handleSave = async () => {
+ const handleSave = async () => {
+  try {
+    // PINCODE VALIDATION
+    if (!address.pincode || address.pincode.trim() === '') {
+      toastService.error('Residential pincode is required');
+      return;
+    }
+
+    if (!workAddress.pincode || workAddress.pincode.trim() === '') {
+      toastService.error('Work pincode is required');
+      return;
+    }
     let profilePictureUrl = profilePicture;
 
     // If the profilePicture is still the placeholder, set it to null before sending to backend
@@ -93,16 +105,16 @@ const ProfessionalProfile = () => {
       workLocation: workAddress, // Send structured workAddress object
     };
 
-    try {
-      await updateUserDetails(body).unwrap();
-      toastService.success('Profile updated successfully!');
+    // ✅ 6. API UPDATE
+    await updateUserDetails(body).unwrap();
+    toastService.success('Profile updated successfully!');
       refetch(); // Refetch user data to update the UI
       setIsEditing(false); // Exit editing mode
-    } catch (error) {
+  } catch (error) {
       toastService.error('Failed to update profile.');
-      console.error('Update error:', error);
-    }
-  };
+    console.error('Update error:', error);
+  }
+};
 
   useEffect(() => {
     if (fetchedUserData) {
@@ -110,7 +122,11 @@ const ProfessionalProfile = () => {
       setName(user?.name || '');
       setEmail(user?.email || '');
       setContactNo(user?.contact_no || '');
-      setProfilePicture(user?.profile_img || 'https://via.placeholder.com/150'); // Corrected field name
+      setProfilePicture(
+        user?.profile_img
+          ? user.profile_img
+          : null // Use null to indicate no image, so Icon will be shown
+      );
       setBio(user?.bio || '');
       setSelectedFile(null); // Reset selected file on data fetch
       setAddress(
@@ -142,42 +158,39 @@ const ProfessionalProfile = () => {
     <div className="p-6 bg-white shadow-md rounded-lg">
       <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-8 text-white rounded-t-lg -mx-6 -mt-6 mb-6">
         <div className="text-center ">
-          <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-            <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-emerald-600" />
+          <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm overflow-hidden relative group">
+            {profilePicture && typeof profilePicture === 'string' ? (
+              <img src={profilePicture} alt="Profile" className="w-full h-full object-cover rounded-full" />
+            ) : (
+              <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-emerald-600" />
+            )}
+            {isEditing && (
+              <label
+                htmlFor="profile-picture-upload"
+                className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+              >
+                <Icon name="Profile" className="w-8 h-8" />
+              </label>
+            )}
+            {isEditing && (
+              <input
+                id="profile-picture-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleProfilePictureChange}
+                className="hidden"
+              />
+            )}
           </div>
           <h2 className="lg:text-3xl font-bold mb-1">Professional Profile</h2>
           <p className="text-emerald-100 text-sm">Manage your account information</p>
+          {!isEditing && !profilePicture && (
+            <p className="text-sm text-gray-200">Click edit to change profile picture</p>
+          )}
         </div>
       </div>
 
       <div className="flex flex-col items-center mb-6 relative">
-        <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center mb-4 relative group">
-          {profilePicture && typeof profilePicture === 'string' ? (
-            <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
-          ) : (
-            <Icon name="Profile" className="w-20 h-20 text-gray-400" />
-          )}
-          {isEditing && (
-            <label
-              htmlFor="profile-picture-upload"
-              className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
-            >
-              <Icon name="Profile" className="w-8 h-8" />
-            </label>
-          )}
-        </div>
-        {isEditing && (
-          <input
-            id="profile-picture-upload"
-            type="file"
-            accept="image/*"
-            onChange={handleProfilePictureChange}
-            className="hidden"
-          />
-        )}
-        {!isEditing && profilePicture && typeof profilePicture === 'string' && (
-          <p className="text-sm text-gray-500">Click edit to change profile picture</p>
-        )}
       </div>
 
       <div className="space-y-4">
@@ -380,7 +393,7 @@ const ProfessionalProfile = () => {
                 htmlFor="workAddressPincode"
                 className="block text-sm font-medium text-gray-700"
               >
-                Pincode
+                Pincode <RequiredLabel />
               </label>
               <input
                 type="text"
@@ -421,7 +434,7 @@ const ProfessionalProfile = () => {
             </button>
           ) : (
             <>
-              <button
+              < Button
                 type="button"
                 onClick={() => {
                   // Reset form fields to original fetched data
@@ -455,15 +468,15 @@ const ProfessionalProfile = () => {
                 className="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 onClick={handleSave}
                 disabled={isUpdating}
                 className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUpdating ? 'Saving...' : 'Save Profile'}
-              </button>
+              </Button>
             </>
           )}
         </div>

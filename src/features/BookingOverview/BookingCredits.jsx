@@ -22,6 +22,16 @@ const BookingCredits = () => {
   });
 
   useEffect(() => {
+    if (userId && !isFetching && !creditData && !error) {
+      try {
+        refetch?.();
+      } catch (e) {
+        console.error('Refetch failed in BookingCredits', e);
+      }
+    }
+  }, [userId, isFetching, creditData, error, refetch]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(isFetching);
     }, 300);
@@ -30,8 +40,14 @@ const BookingCredits = () => {
 
   if (!userId) return <p className="text-center p-4">Please log in to view your credits</p>;
 
-  // Error state with retry button
-  if (error) {
+  // If API returns 404 (route not found / no credit record), treat it as empty data
+  const isNotFoundError =
+    !!error &&
+    (error.status === 400 || error.originalStatus === 400 || error?.data?.status === 400 ||
+      (typeof error?.data === 'string' && /not ?found/i.test(error.data)));
+
+  // Non-404 errors: show error UI with retry
+  if (error && !isNotFoundError) {
     return (
       <div className="text-center p-8">
         <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
@@ -64,8 +80,11 @@ const BookingCredits = () => {
     );
   }
 
-  const creditHistoryData = creditData?.bookings || [];
-  const totalAvailablePoints = creditData?.totalCreditPoints || 0;
+  // fallback to empty credit data so UI renders empty state
+  const safeCreditData = isNotFoundError ? { bookings: [], totalCreditPoints: 0 } : creditData || { bookings: [], totalCreditPoints: 0 };
+
+  const creditHistoryData = safeCreditData.bookings || [];
+  const totalAvailablePoints = safeCreditData.totalCreditPoints || 0;
   const displayedHistory = showAll ? creditHistoryData : creditHistoryData.slice(0, 3);
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));

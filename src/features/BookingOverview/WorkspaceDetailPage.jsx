@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -18,10 +18,13 @@ import Button from '../../components/common/Button';
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [showContactModal, setShowContactModal] = useState(false); // add state
+  const [prefilledData, setPrefilledData] = useState(null);
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
@@ -54,6 +57,13 @@ const WorkspaceDetailPage = () => {
       toast.error('Failed to load workspace details');
     }
   }, [isError, error]);
+
+  // Extract prefilled data from navigation state (when reboking)
+  useEffect(() => {
+    if (location.state?.prefilledData) {
+      setPrefilledData(location.state.prefilledData);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (
@@ -389,7 +399,7 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
+                  className="w-full bg-[#20B08E] text-white py-6 text-lg font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Workspace' : 'Fully Booked'}
@@ -401,36 +411,35 @@ const WorkspaceDetailPage = () => {
               </CardContent>
             </Card>
 
-            <Card className=" mt-16">
+            <Card
+              className="mt-16"
+              style={{
+                border: '1.5px solid #20B08E',
+                borderRadius: '20px',
+                boxShadow: 'none',
+              }}
+            >
               <CardHeader>
-                <CardTitle>Contact Host</CardTitle>
+                <CardTitle className="text-[#20B08E] text-2xl font-semibold mb-2">
+                  Contact Host
+                </CardTitle>
               </CardHeader>
-              <div className="flex items-center ml-10 text-gray-600 mb-2">
-                <Icon name="MapPin" className="w-7 h-7 mr-2" />
-                <span>{workspaceAddress}</span>
+              <div className="flex items-center gap-2 px-8 mb-4">
+                <Icon name="MapPin" className="w-12 h-12 text-[#20B08E]" />
+                <span className="text-gray-700 text-base">{workspaceAddress}</span>
               </div>
-              <CardContent className="flex flex-col md:flex-row mx-6 gap-4 mb-4">
+              <CardContent className="flex flex-col items-center px-8 pb-8">
                 <Button
-                  variant="outline"
-                  bgColor="bg-[#20B08E]"
-                  textColor="text-white"
-                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
+                  className="flex items-center justify-center rounded-[20px] py-2 px-5 w-full max-w-xs bg-[#20B08E] hover:bg-[#17997A] text-white text-lg font-semibold shadow-none"
+                  style={{
+                    boxShadow: 'none',
+                  }}
+                  onClick={() => setShowContactModal(true)}
                 >
-                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
+                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
                     <Icon name="PhoneNumberWhite" className="w-5 h-5" />
                   </span>
                   <span className="font-medium">Call Host</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  bgColor="bg-[#20B08E]"
-                  textColor="text-white"
-                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
-                >
-                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
-                    <Icon name="EmailWhite" className="w-5 h-5" />
-                  </span>
-                  <span className="font-medium">Send Message</span>
                 </Button>
               </CardContent>
             </Card>
@@ -440,8 +449,31 @@ const WorkspaceDetailPage = () => {
       <div className="mt-4">
         <Footer />
       </div>
+      {showContactModal && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center pointer-events-none">
+          <div className="absolute pointer-events-auto bg-white rounded-xl shadow-lg p-4 flex flex-col items-center"
+            style={{
+              minWidth: '260px',
+              top: '20%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              border: '1.5px solid #20B08E'
+            }}
+          >
+            <Icon name="PhoneNumber" className="w-8 h-8 text-[#20B08E] mb-2" />
+            <div className="text-base font-bold text-[#20B08E] mb-1">Call Host</div>
+            <div className="text-lg font-medium mb-3">+91 7877531410</div>
+            <Button
+              className="bg-[#20B08E] hover:bg-[#17997A] text-white rounded-lg px-4 py-1 font-semibold text-sm"
+              onClick={() => setShowContactModal(false)}
+            >
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
       {showBookingModal && (
-        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} />
+        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} prefilledData={prefilledData} />
       )}
     </div>
   );

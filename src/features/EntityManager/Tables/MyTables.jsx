@@ -358,7 +358,7 @@ export function TableDemo() {
                 <Icon name="PlusWhite" className="w-10 h-10 mr-2" /> Add Table
               </Button>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-10">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}

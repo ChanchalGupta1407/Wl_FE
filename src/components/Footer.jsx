@@ -136,10 +136,10 @@ const Footer = () => {
                 <div className="flex items-center gap-4">
                   <FiMail className="h-4 w-4 text-white " />
                   <a
-                    href="mailto:support@deotechsolutions.com"
+                    href="mailto:info@workleisure.in"
                     className="text-gray-200 hover:text-white"
                   >
-                    support@deotechsolutions.com
+                    info@workleisure.in
                   </a>
                 </div>
 

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import Icon from '../../../components/Icon/Icon';
 import Button from '../../../components/common/Button';
-import {Select, SelectTrigger, SelectValue, SelectContent, SelectItem} from "../../../../src/features/BookingOverview/ui/select"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../../../../src/features/BookingOverview/ui/select"
 import { useNavigate } from 'react-router-dom';
 import { useCreateConversationMutation } from '../../../store/services/api';
 import {
@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chatSlice';
 import toastService from '@/utils/toastService';
 import { debounce } from '@/utils/helperFunctions';
+import { createPortal } from 'react-dom';
 
 const OrganisationEmployee = () => {
   const navigate = useNavigate();
@@ -84,8 +85,8 @@ const OrganisationEmployee = () => {
         isBlocked: !employee.isBlocked,
       }).unwrap();
       toastService.success(
-         `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`
-);
+        `Employee ${!employee.isBlocked ? 'blocked' : 'unblocked'} successfully!`
+      );
       setShowPopup(false);
     } catch (error) {
       toastService.error(error.data?.message || 'Failed to update employee status.');
@@ -186,22 +187,37 @@ const OrganisationEmployee = () => {
   };
 
   const fileInputRef = useRef(null);
+  const dropdownRef = useRef(null);
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
 
   if (isLoading) {
-    return <div><Loading/></div>;
+    return <div><Loading /></div>;
   }
 
   if (isError) {
     return <div>Error loading employees.</div>;
   }
 
+  // When opening dropdown, calculate position
+  const handleMoreOptionsClick = (e, employe) => {
+    e.stopPropagation();
+    setSelectedEmployee(employe);
+    const rect = e.currentTarget.getBoundingClientRect();
+    setDropdownPos({
+      top: rect.bottom + window.scrollY,
+      left: rect.right - 224 + window.scrollX, // 224px = dropdown width
+      width: rect.width,
+    });
+  };
+
   return (
     <>
       <OrganisationHeader title="Employee Management" />
-      <div className="p-3 md:p-4 mx-auto mt-0">
+      <div className="p-3 md:p-4 mx-auto mt-0 overflow-x-hidden">
         <div className="py-2 px-3 border rounded-lg bg-white">
           <div className="mt-0 flex flex-col lg:flex-row gap-3 justify-between items-center">
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            {/* Left: Search and Status Filter */}
+            <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
               <div className="relative w-full md:w-80 lg:w-72 xl:w-96">
                 <span className="absolute inset-y-0 right-3 flex items-center text-gray-400">
                   <svg
@@ -227,19 +243,19 @@ const OrganisationEmployee = () => {
                 />
               </div>
               <div className="relative w-full md:w-64 xl:w-72">
-  <Select value={statusFilter} onValueChange={setStatusFilter}>
-    <SelectTrigger className="w-full">
-      <SelectValue placeholder="Filter by Status" />
-    </SelectTrigger>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Filter by Status" />
+                  </SelectTrigger>
 
-    <SelectContent>
-      <SelectItem value="Active">Active</SelectItem>
-      <SelectItem value="Blocked">Blocked</SelectItem>
-    </SelectContent>
-  </Select>
+                  <SelectContent>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Blocked">Blocked</SelectItem>
+                  </SelectContent>
+                </Select>
 
                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
-                  <svg
+                  {/* <svg
                     className="w-4 h-4 text-gray-500 transform -translate-x-2"
                     fill="none"
                     stroke="currentColor"
@@ -247,36 +263,39 @@ const OrganisationEmployee = () => {
                     viewBox="0 0 24 24"
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  </svg> */}
                 </div>
               </div>
-             {/* Reset */}
-<Button
-  type="button"
-  title="Reset"
-  bgColor="bg-teal-600 hover:bg-teal-700"
-  textColor="text-white"
-  className="h-10 px-6 text-sm border border-teal-600 flex items-center justify-center"
-  onClick={() => {
-    setSearchInput('');
-    setSearchTerm('');
-    setStatusFilter('');
-  }}
->
-  Reset
-</Button>
+            </div>
+            {/* Right: Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto justify-end mt-2 lg:mt-0">
+              {/* Reset */}
+              <Button
+                type="button"
+                title="Reset"
+                bgColor="bg-teal-600 hover:bg-teal-700"
+                textColor="text-white"
+                className="h-10 px-6 text-sm border border-teal-600 flex items-center justify-center"
+                onClick={() => {
+                  setSearchInput('');
+                  setSearchTerm('');
+                  setStatusFilter('');
+                }}
+              >
+                Reset
+              </Button>
 
-{/* Add Employee */}
-<Button
-  title="Add Employee"
-  bgColor="bg-teal-600 hover:bg-teal-700"
-  textColor="text-white"
-  className="h-10 px-6 text-sm font-medium rounded-lg flex items-center gap-2 justify-center"
-  onClick={() => navigate('/org/employee/add')}
->
-  Add Employee
-  <Icon name="PlusThemeColour" className="w-5 h-5" />
-</Button>
+              {/* Add Employee */}
+              <Button
+                title="Add Employee"
+                bgColor="bg-teal-600 hover:bg-teal-700"
+                textColor="text-white"
+                className="h-10 px-6 text-sm font-medium rounded-lg flex items-center gap-2 justify-center"
+                onClick={() => navigate('/org/employee/add')}
+              >
+                <Icon name="PlusWhite" className="w-8 h-8" />
+                Add Employee
+              </Button>
 
               {/* Hidden file input for upload */}
               <input
@@ -287,16 +306,16 @@ const OrganisationEmployee = () => {
                   /* handle file upload here if needed */
                 }}
               />
-<Button
-  type="button"
-  title="Upload"
-  textColor="text-teal-600"
-  className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg flex items-center gap-2 font-medium justify-center"
-  onClick={() => fileInputRef.current && fileInputRef.current.click()}
->
-  Upload
-  <Icon name="ProfileUpload" className="w-5 h-5" />
-</Button>
+              <Button
+                type="button"
+                title="Upload"
+                textColor="text-teal-600"
+                className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg flex items-center gap-2 font-medium justify-center"
+                onClick={() => fileInputRef.current && fileInputRef.current.click()}
+              >
+                Upload
+                <Icon name="ProfileUpload" className="w-8 h-8" />
+              </Button>
             </div>
           </div>
         </div>
@@ -357,11 +376,10 @@ const OrganisationEmployee = () => {
                         setSelectedEmployee(employe);
                         setShowPopup(true);
                       }}
-                      className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
-                        !employe.isBlocked
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-red-100 text-red-700'
-                      }`}
+                      className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${!employe.isBlocked
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700'
+                        }`}
                     >
                       {!employe.isBlocked ? 'Active' : 'Blocked'}
                     </button>
@@ -369,94 +387,16 @@ const OrganisationEmployee = () => {
                   <td className="px-4 py-3 whitespace-nowrap text-left">
                     {employe.createdAt ? new Date(employe.createdAt).toLocaleDateString() : 'N/A'}
                   </td>
-<td className="px-4 py-3 whitespace-nowrap text-left relative">
-  <Button
-  aria-label="More Actions"
-  variant="ghost"
-  className="text-gray-600 hover:text-gray-900 focus:outline-none p-1"
-  onClick={(e) => {
-    e.stopPropagation();
-    setSelectedEmployee(employe);
-  }}
->
-  <Icon name="MoreOptions" />
-</Button>
-
-  {selectedEmployee?._id === employe._id && (
-    <>
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 z-40" 
-        onClick={() => setSelectedEmployee(null)}
-      />
-
-      {/* Dropdown */}
-      <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-50 border border-gray-200">
-        <div className="py-1">
-
-          {/* Edit */}
-          <Button
-            onClick={() => handleEditClick(employe)}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
-            variant="ghost"
-          >
-            <Icon name="Edit" className="w-6 h-6 text-teal-600" />
-            Edit Details
-          </Button>
-
-          {/* Role Select */}
-          <div className="px-4 py-2.5 border-t border-b border-gray-100">
-           <Select
-              value={employe.role}
-  onValueChange={(value) => {
-    handleUpdateEmployee(employe._id, value);
-    setSelectedEmployee(null);
-  }}
->
-              <SelectTrigger className="w-full text-left text-sm h-9">
-                <SelectValue placeholder="Select role" />
-              </SelectTrigger>
-
-              <SelectContent>
-                <SelectItem value="employee">Employee</SelectItem>
-                <SelectItem value="manager">Manager</SelectItem>
-              </SelectContent>
-            </Select>
-
-
-          </div>
-
-          {/* Resend Verification */}
-          <Button
-            onClick={() => {
-              handleResendVerification(employe._id);
-              setSelectedEmployee(null);
-            }}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
-            variant="ghost"
-          >
-            <Icon name="Email" className="w-6 h-6 text-teal-600" />
-            Resend Verification
-          </Button>
-
-          {/* Remove */}
-          <Button
-            onClick={() => {
-              setSelectedEmployee(employe);
-              setShowRemoveConfirm(true);
-            }}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 justify-start hover:bg-red-50 rounded-b-lg"
-            variant="ghost"
-          >
-            <Icon name="Delete" className="w-6 h-6 text-red-600" />
-            Remove
-          </Button>
-
-        </div>
-      </div>
-    </>
-  )}
-</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-left relative">
+                    <Button
+                      aria-label="More Actions"
+                      variant="ghost"
+                      className="text-gray-600 hover:text-gray-900 focus:outline-none p-1"
+                      onClick={(e) => handleMoreOptionsClick(e, employe)}
+                    >
+                      <Icon name="MoreOptions" />
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -472,18 +412,18 @@ const OrganisationEmployee = () => {
                 employee?
               </h2>
               <div className="flex justify-center gap-4">
-                <button
+                <Button
                   onClick={() => setShowPopup(false)}
                   className="px-6 py-2 text-gray-600 rounded-md border border-gray-300 hover:bg-gray-100"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleToggleBlockStatus(selectedEmployee)}
                   className="px-6 py-2 border border-gray-300 rounded-md bg-teal-600 text-white hover:bg-teal-700"
                 >
                   Confirm
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -524,7 +464,7 @@ const OrganisationEmployee = () => {
             <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold">Edit Employee Details</h2>
-                <button
+                <Button
                   onClick={() => {
                     setShowEditModal(false);
                     setEditFormData(null);
@@ -532,7 +472,7 @@ const OrganisationEmployee = () => {
                   className="text-gray-500 hover:text-gray-700"
                 >
                   <X size={24} />
-                </button>
+                </Button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -636,29 +576,112 @@ const OrganisationEmployee = () => {
             onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <Icon name="LeftArrow" className="w-2 h-5" />
+            <Icon name="LeftArrow" className="w-5 h-5" />
           </button>
           {[...Array(totalPages)].map((_, n) => (
-            <button
+            <Button
               key={n + 1}
               onClick={() => setPage(n + 1)}
-              className={`w-8 h-8 rounded text-sm ${
-                page === n + 1
-                  ? 'bg-teal-600 text-white'
-                  : 'border border-gray-300 text-gray-700 hover:bg-gray-200'
-              }`}
+              className={`w-8 h-8 rounded text-sm ${page === n + 1
+                ? 'bg-teal-600 text-white'
+                : 'border border-gray-300 text-gray-700 hover:bg-gray-200'
+                }`}
             >
               {n + 1}
-            </button>
+            </Button>
           ))}
-          <button
+          <Button
             onClick={() => setPage((prev) => (prev < totalPages ? prev + 1 : prev))}
             className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
           >
-            <Icon name="RightArrow" className="w-2 h-5" />
-          </button>
+            <Icon name="RightArrow" className="w-5 h-5" />
+          </Button>
         </div>
       </div>
+
+      {/* Actions Dropdown Portal */}
+      {selectedEmployee && createPortal(
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setSelectedEmployee(null)}
+          />
+
+          {/* Dropdown */}
+          <div
+            ref={dropdownRef}
+            className="absolute bg-white rounded-lg shadow-xl border border-gray-200"
+            style={{
+              zIndex: 1001,
+              top: dropdownPos.top,
+              left: dropdownPos.left,
+              width: 224,
+            }}
+          >
+            <div className="py-1">
+              {/* Edit */}
+              <Button
+                onClick={() => {
+                  handleEditClick(selectedEmployee);
+                  setSelectedEmployee(null);
+                }}
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+                variant="ghost"
+              >
+                <Icon name="Edit" className="w-6 h-6 text-teal-600" />
+                Edit Details
+              </Button>
+
+              {/* Role Select */}
+              <div className="px-4 py-2.5 border-t border-b border-gray-100">
+                <Select
+                  value={selectedEmployee.role}
+                  onValueChange={(value) => {
+                    handleUpdateEmployee(selectedEmployee._id, value);
+                    setSelectedEmployee(null);
+                  }}
+                >
+                  <SelectTrigger className="w-full text-left text-sm h-9">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="employee">Employee</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Resend Verification */}
+              <Button
+                onClick={() => {
+                  handleResendVerification(selectedEmployee._id);
+                  setSelectedEmployee(null);
+                }}
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+                variant="ghost"
+              >
+                <Icon name="Email" className="w-6 h-6 text-teal-600" />
+                Resend Verification
+              </Button>
+
+              {/* Remove */}
+              <Button
+                onClick={() => {
+                  setShowRemoveConfirm(true);
+                }}
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 justify-start hover:bg-red-50 rounded-b-lg"
+                variant="ghost"
+              >
+                <Icon name="Delete" className="w-6 h-6 text-red-600" />
+                Remove
+              </Button>
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
     </>
   );
 };

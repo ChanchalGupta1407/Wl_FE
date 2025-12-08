@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
 import {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
@@ -47,11 +46,11 @@ const MyBooking = () => {
     error,
     isLoading,
   } = isUpcomingOrPrevious
-    ? useGetUserBookingsByTypeQuery(
+      ? useGetUserBookingsByTypeQuery(
         { userId, type: tab },
         { skip: !userId }
       )
-    : useGetUserBookingsQuery(
+      : useGetUserBookingsQuery(
         { userId, status: tab.toUpperCase() },
         { skip: !userId }
       );
@@ -110,7 +109,7 @@ const MyBooking = () => {
         feedbackText: feedback,
         ratings: { overallExperience: rating },
       }).unwrap();
-      toast.success('Feedback submitted successfully!');
+      toastService.success('Feedback submitted successfully!');
       setFeedbackBooking(null);
       setRating(0);
       setFeedback('');
@@ -132,13 +131,13 @@ const MyBooking = () => {
         totalAmount: bookingTotalAmount,
       }).unwrap();
 
-      toast.success('Points redeemed successfully!');
+      toastService.success('Points redeemed successfully!');
       setBookingTotalAmount(res.cashToPay);
       setAvailablePoints(res.remainingCreditPoints);
       setRedeemModalBooking(null);
     } catch (err) {
       console.error('Redeem failed:', err);
-      toast.error(err?.data?.message || 'Redeem failed');
+      toastService.error(err?.data?.message || 'Redeem failed');
     } finally {
       setRedeeming(false);
     }
@@ -148,7 +147,7 @@ const MyBooking = () => {
   const handleCancelBooking = async () => {
     try {
       await cancelBookingMutation(cancelBooking._id).unwrap();
-      toast.success('Booking cancelled successfully!');
+      toastService.success('Booking cancelled successfully!');
       setCancelBooking(null);
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to cancel booking.');
@@ -160,13 +159,13 @@ const MyBooking = () => {
 
   // Placeholder for Complete Payment
   const handleCompletePayment = (booking) => {
-    toast.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
+    toastService.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
 
   // Placeholder for Extend Booking
   const handleExtendBooking = (booking) => {
-    toast.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
+    toastService.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
     // In a real scenario, this would open a modal to select extension duration and process payment
   };
 
@@ -283,9 +282,8 @@ const MyBooking = () => {
               {[1, 2, 3, 4, 5].map((star) => (
                 <span
                   key={star}
-                  className={`cursor-pointer text-3xl ${
-                    star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                  }`}
+                  className={`cursor-pointer text-3xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'
+                    }`}
                   onClick={() => setRating(star)}
                 >
                   ★

@@ -111,21 +111,14 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-    getUserCreditBalance: builder.query({
-      query: (userId) => ({
-        url: `/creditpoints/user/${userId}/balance`, // Updated URL
-        method: 'GET',
-      }),
-      providesTags: ['UserBookings'],
-      transformResponse: (response) => {
-        try {
-          const creditBalance = response?.data?.creditBalance ?? response?.creditBalance ?? 0;
-          return { bookings: [], totalCreditPoints: creditBalance };
-        } catch (e) {
-          return { bookings: [], totalCreditPoints: 0 };
-        }
-      },
-    }),
+  getUserCreditBalance: builder.query({
+  query: (userId) => ({
+    url: `/user/${userId}/balance`,
+    method: 'GET',
+  }),
+  providesTags: ['UserBookings'],
+}),
+
     redeemPoints: builder.mutation({
       query: (payload) => ({
         url: `/redeem`,

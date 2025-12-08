@@ -22,18 +22,11 @@ const BookingCredits = () => {
   });
 
   useEffect(() => {
-    console.debug('BookingCredits debug:', {
-      userId,
-      isFetching,
-      hasData: !!creditData,
-      error,
-    });
     if (userId && !isFetching && !creditData && !error) {
       try {
         refetch?.();
       } catch (e) {
-        // eslint-disable-next-line no-console
-        console.warn('Refetch failed in BookingCredits debug effect', e);
+        console.error('Refetch failed in BookingCredits', e);
       }
     }
   }, [userId, isFetching, creditData, error, refetch]);
@@ -50,7 +43,7 @@ const BookingCredits = () => {
   // If API returns 404 (route not found / no credit record), treat it as empty data
   const isNotFoundError =
     !!error &&
-    (error.status === 404 || error.originalStatus === 404 || error?.data?.status === 404 ||
+    (error.status === 400 || error.originalStatus === 400 || error?.data?.status === 400 ||
       (typeof error?.data === 'string' && /not ?found/i.test(error.data)));
 
   // Non-404 errors: show error UI with retry

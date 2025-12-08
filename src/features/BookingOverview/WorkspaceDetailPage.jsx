@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -18,11 +18,13 @@ import Button from '../../components/common/Button';
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showContactModal, setShowContactModal] = useState(false); // add state
+  const [prefilledData, setPrefilledData] = useState(null);
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
@@ -55,6 +57,13 @@ const WorkspaceDetailPage = () => {
       toast.error('Failed to load workspace details');
     }
   }, [isError, error]);
+
+  // Extract prefilled data from navigation state (when reboking)
+  useEffect(() => {
+    if (location.state?.prefilledData) {
+      setPrefilledData(location.state.prefilledData);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (
@@ -464,7 +473,7 @@ const WorkspaceDetailPage = () => {
         </div>
       )}
       {showBookingModal && (
-        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} />
+        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} prefilledData={prefilledData} />
       )}
     </div>
   );

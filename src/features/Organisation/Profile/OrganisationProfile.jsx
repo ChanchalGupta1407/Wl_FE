@@ -68,7 +68,6 @@ const OrganisationProfile = () => {
       setProfileImage(organisation.profileImage);
     }
   }, [organisation]);
-
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
     if (file) {

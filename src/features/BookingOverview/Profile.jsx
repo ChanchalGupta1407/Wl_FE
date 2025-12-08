@@ -57,7 +57,18 @@ const ProfessionalProfile = () => {
     setAddress((prevAddress) => ({ ...prevAddress, [field]: value }));
   };
 
-  const handleSave = async () => {
+ const handleSave = async () => {
+  try {
+    // PINCODE VALIDATION
+    if (!address.pincode || address.pincode.trim() === '') {
+      toastService.error('Residential pincode is required');
+      return;
+    }
+
+    if (!workAddress.pincode || workAddress.pincode.trim() === '') {
+      toastService.error('Work pincode is required');
+      return;
+    }
     let profilePictureUrl = profilePicture;
 
     // If the profilePicture is still the placeholder, set it to null before sending to backend
@@ -94,16 +105,16 @@ const ProfessionalProfile = () => {
       workLocation: workAddress, // Send structured workAddress object
     };
 
-    try {
-      await updateUserDetails(body).unwrap();
-      toastService.success('Profile updated successfully!');
+    // ✅ 6. API UPDATE
+    await updateUserDetails(body).unwrap();
+    toastService.success('Profile updated successfully!');
       refetch(); // Refetch user data to update the UI
       setIsEditing(false); // Exit editing mode
-    } catch (error) {
+  } catch (error) {
       toastService.error('Failed to update profile.');
-      console.error('Update error:', error);
-    }
-  };
+    console.error('Update error:', error);
+  }
+};
 
   useEffect(() => {
     if (fetchedUserData) {

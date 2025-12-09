@@ -201,140 +201,172 @@ const MyBooking = () => {
     </div>
   );
 
-  return (
-    <>
-      <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
-        {/* Tabs */}
-        <div className="p-4 flex justify-end items-center gap-3">
-          {BOOKING_STATUS_TABS
-            .filter(
-              (status) =>
-                status.toLowerCase() !== 'pending' &&
-                status.toLowerCase() !== 'confirmed'
-            )
-            .map((status) => (
-              <TabButton key={status} label={status} currentTab={tab} setTab={setTab} />
-            ))}
-        </div>
+ return (
+  <>
+    <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
 
-        {/* Filter */}
-        <div className="p-4 flex gap-2">
-          {BOOKING_FILTER_TYPES.map((type) => (
-            <FilterButton key={type} label={type} currentFilter={filter} setFilter={setFilter} />
-          ))}
-        </div>
-
-        {/* Bookings */}
-        <div className="grid md:grid-cols-2 gap-4 p-4">
-          {isLoading ? (
-            <div className="col-span-full flex justify-center items-center py-16">
-              <Loading />
-            </div>
-          ) : error ? (
-            <div className="col-span-full text-center py-16">
-              <p className="text-red-600">Error fetching bookings.</p>
-            </div>
-          ) : filteredBookings.length ? (
-            filteredBookings.map((b) => (
-              <BookingCard
-                key={b._id}
-                b={b}
-                getBookingType={getBookingType}
-                setSelectedBooking={setSelectedBooking}
-                setCancelBooking={setCancelBooking}
-                setFeedbackBooking={setFeedbackBooking}
-                handleDownloadReceipt={handleDownloadReceipt}
-                handleCompletePayment={handleCompletePayment}
-                handleExtendBooking={handleExtendBooking}
-                handleRebook={handleRebook}
-              />
-            ))
-          ) : (
-            <NoData />
-          )}
-        </div>
-
-        {/* Cancel Modal */}
-        {cancelBooking && (
-          <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
-            <p className="text-sm text-gray-600">
-              Are you sure you want to cancel this booking?
-            </p>
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setCancelBooking(null)}>
-                No
-              </Button>
-              <Button variant="destructive" disabled={isCancelling} onClick={handleCancelBooking}>
-                {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
-              </Button>
-            </div>
-          </Modal>
-        )}
-
-        {/* Feedback Modal */}
-        {feedbackBooking && (
-          <Modal title="Share Your Feedback" onClose={() => setFeedbackBooking(null)}>
-            <p className="mb-4">
-              How was your experience with{' '}
-              <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
-            </p>
-            <div className="flex gap-2 justify-center my-4">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  className={`cursor-pointer text-3xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                    }`}
-                  onClick={() => setRating(star)}
-                >
-                  ★
-                </span>
-              ))}
-            </div>
-            <textarea
-              className="w-full border p-2 rounded-md text-sm"
-              rows="4"
-              placeholder="Write your feedback..."
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-            />
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setFeedbackBooking(null)}>
-                Cancel
-              </Button>
-              <Button disabled={isSubmittingFeedback} onClick={handleSubmitFeedback}>
-                {isSubmittingFeedback ? 'Submitting...' : 'Submit'}
-              </Button>
-            </div>
-          </Modal>
-        )}
-
-        {/* Redeem Points Modal */}
-        {redeemModalBooking && (
-          <Modal title="Redeem Points" onClose={() => setRedeemModalBooking(null)}>
-            <p className="mb-2">You have <strong>{availablePoints || 0}</strong> points available.</p>
-            <p className="mb-4">Total Amount: <strong>₹{bookingTotalAmount || 0}</strong></p>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setRedeemModalBooking(null)}>
-                Cancel
-              </Button>
-              <Button onClick={handleRedeem} disabled={redeeming}>
-                {redeeming ? 'Redeeming...' : 'Redeem Points'}
-              </Button>
-            </div>
-          </Modal>
-        )}
-
-        {/* Receipt Modal */}
-        {selectedBooking && (
-          <ReceiptModal
-            booking={selectedBooking}
-            onClose={() => setSelectedBooking(null)}
-            onDownload={handleDownloadReceipt}
+      {/* Tabs */}
+      <div className="p-3 sm:p-4 flex overflow-x-auto gap-2 justify-start sm:justify-end">
+        {BOOKING_STATUS_TABS.map((status) => (
+          <TabButton
+            key={status}
+            label={status}
+            currentTab={tab}
+            setTab={setTab}
           />
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="px-3 sm:px-4 pb-3 flex flex-wrap gap-2">
+        {BOOKING_FILTER_TYPES.map((type) => (
+          <FilterButton
+            key={type}
+            label={type}
+            currentFilter={filter}
+            setFilter={setFilter}
+          />
+        ))}
+      </div>
+
+      {/* Bookings Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 sm:p-4">
+        {isLoading ? (
+          <div className="col-span-full flex justify-center py-10">
+            <Loading />
+          </div>
+        ) : error ? (
+          <p className="text-center text-red-500 col-span-full">
+            Error fetching bookings.
+          </p>
+        ) : filteredBookings.length ? (
+          filteredBookings.map((b) => (
+            <BookingCard
+              key={b._id}
+              b={b}
+              getBookingType={getBookingType}
+              setSelectedBooking={setSelectedBooking}
+              setCancelBooking={setCancelBooking}
+              setFeedbackBooking={setFeedbackBooking}
+              handleDownloadReceipt={handleDownloadReceipt}
+              handleCompletePayment={handleCompletePayment}
+              handleExtendBooking={handleExtendBooking}
+              handleRebook={handleRebook}
+            />
+          ))
+        ) : (
+          <NoData />
         )}
       </div>
-    </>
-  );
+
+      {/* Cancel Modal */}
+      {cancelBooking && (
+        <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
+          <p className="text-sm text-gray-600 mb-4">
+            Are you sure you want to cancel booking?
+          </p>
+          <div className="flex flex-col sm:flex-row justify-end gap-2">
+            <Button variant="outline" onClick={() => setCancelBooking(null)}>
+              No
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isCancelling}
+              onClick={handleCancelBooking}
+            >
+              {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Feedback Modal */}
+      {feedbackBooking && (
+        <Modal
+          title="Share Your Feedback"
+          onClose={() => setFeedbackBooking(null)}
+        >
+          <p className="text-center text-sm mb-3">
+            How was your experience with{' '}
+            <strong>
+              {feedbackBooking.entity_id?.name || 'the venue'}
+            </strong>
+            ?
+          </p>
+
+          <div className="flex gap-2 justify-center my-3">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={star}
+                className={`cursor-pointer text-3xl ${
+                  star <= rating ? 'text-yellow-400' : 'text-gray-300'
+                }`}
+                onClick={() => setRating(star)}
+              >
+                ★
+              </span>
+            ))}
+          </div>
+
+          <textarea
+            className="w-full border p-2 rounded-md text-sm mb-4"
+            rows="3"
+            placeholder="Write your feedback..."
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+          />
+
+          <div className="flex flex-col sm:flex-row justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setFeedbackBooking(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={isSubmittingFeedback}
+              onClick={handleSubmitFeedback}
+            >
+              {isSubmittingFeedback ? 'Submitting...' : 'Submit'}
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Redeem Points Modal */}
+      {redeemModalBooking && (
+        <Modal
+          title="Redeem Points"
+          onClose={() => setRedeemModalBooking(null)}
+        >
+          <p className="text-sm mb-2 text-center">
+            You have <strong>{availablePoints}</strong> points available.
+          </p>
+          <p className="text-sm mb-4 text-center">
+            Total Amount: <strong>₹{bookingTotalAmount}</strong>
+          </p>
+
+          <div className="flex justify-center">
+            <Button onClick={handleRedeem} disabled={redeeming}>
+              {redeeming ? 'Redeeming...' : 'Redeem Points'}
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Receipt Modal */}
+      {selectedBooking && (
+        <ReceiptModal
+          booking={selectedBooking}
+          onClose={() => setSelectedBooking(null)}
+          onDownload={handleDownloadReceipt}
+        />
+      )}
+
+    </div>
+  </>
+);
+
 };
 
 export default MyBooking;

@@ -46,7 +46,7 @@ const AdminAmenityCard = ({
             No Image Uploaded
           </div>
         )}
-        <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary text-white">
+        <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary white-text">
           {icon && <Icon name={icon} className="h-6 w-6" />}
         </div>
         {imageUrl && (
@@ -54,7 +54,7 @@ const AdminAmenityCard = ({
             href={imageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute inset-0 bg-black bg-opacity-25 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300 text-white text-xl"
+            className="absolute inset-0 bg-black bg-opacity-25 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300 white-text text-xl"
           >
             &#x1F50D; {/* Magnifying Glass Icon */}
           </a>

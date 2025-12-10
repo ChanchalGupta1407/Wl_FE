@@ -274,7 +274,7 @@ function AdminReferralManageData() {
               </button>
               <button
                 onClick={handleSaveUpdateStatus}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded-lg transition"
+                className="bg-emerald-600 hover:bg-emerald-700 white-text font-semibold px-6 py-2 rounded-lg transition"
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Updating...' : 'Save Changes'}

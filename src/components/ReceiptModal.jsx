@@ -11,7 +11,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
       <div className="flex justify-start gap-8 items-center border-b border-gray-200 pb-3 mb-4">
         <h2 className="text-xl font-bold">Booking Receipt</h2>
         <Button
-          className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white gap-2"
+          className="bg-gradient-to-b from-emerald-600 to-emerald-700 white-text gap-2"
           size="sm"
           onClick={() => onDownload(booking)}
         >

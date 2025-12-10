@@ -273,7 +273,7 @@ const Feedback = () => {
                   </button>
                   <button
                     onClick={() => setShowFilters(false)}
-                    className="px-4 py-2 text-sm font-medium text-white bg-teal-600 border border-transparent rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+                    className="px-4 py-2 text-sm font-medium white-text bg-teal-600 border border-transparent rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
                   >
                     Apply Filters
                   </button>
@@ -308,7 +308,7 @@ const Feedback = () => {
                           <FaUser className="w-5 h-5" />
                         </div>
                         <div>
-                          <h2 className="font-medium text-gray-900">
+                          <h2 className="font-medium ">
                             {feedback.userName}
                             <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
                               {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
@@ -384,7 +384,7 @@ const Feedback = () => {
                     <div className="sm:flex sm:items-start">
                       <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
                         <div className="flex justify-between items-start">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">
+                          <h3 className="text-lg leading-6 font-medium ">
                             Feedback Details
                           </h3>
                           <button
@@ -402,7 +402,7 @@ const Feedback = () => {
                                 <FaUser className="w-6 h-6" />
                               </div>
                               <div>
-                                <h4 className="font-medium text-gray-900">
+                                <h4 className="font-medium ">
                                   {selectedFeedback.userName}
                                   <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
                                     {selectedFeedback.userType === 'customer'
@@ -422,14 +422,14 @@ const Feedback = () => {
                             <div className="space-y-3">
                               <div>
                                 <h5 className="text-sm font-medium text-gray-500">Date & Time</h5>
-                                <p className="text-gray-900">
+                                <p className="">
                                   {selectedFeedback.date} at {selectedFeedback.time}
                                 </p>
                               </div>
 
                               <div>
                                 <h5 className="text-sm font-medium text-gray-500">Feedback</h5>
-                                <p className="text-gray-900 whitespace-pre-line">
+                                <p className=" whitespace-pre-line">
                                   {selectedFeedback.feedback}
                                 </p>
                               </div>
@@ -458,7 +458,7 @@ const Feedback = () => {
                                   <h5 className="text-sm font-medium text-gray-500">
                                     Your Response
                                   </h5>
-                                  <p className="text-gray-900 whitespace-pre-line">
+                                  <p className=" whitespace-pre-line">
                                     {selectedFeedback.response}
                                   </p>
                                 </div>
@@ -472,7 +472,7 @@ const Feedback = () => {
                   <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button
                       type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-teal-600 text-base font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 sm:ml-3 sm:w-auto sm:text-sm"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-teal-600 text-base font-medium white-text hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 sm:ml-3 sm:w-auto sm:text-sm"
                       onClick={() => setShowModal(false)}
                     >
                       Close

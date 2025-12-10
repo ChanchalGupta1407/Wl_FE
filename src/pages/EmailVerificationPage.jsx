@@ -54,7 +54,7 @@ const EmailVerificationPage = () => {
         {!isLoading && (
           <Link
             to="/signin"
-            className="button w-full text-white py-2.5 px-4 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out mt-4"
+            className="button w-full white-text py-2.5 px-4 bg-teal-600 hover:bg-teal-700 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out mt-4"
           >
             Go to Sign In
           </Link>

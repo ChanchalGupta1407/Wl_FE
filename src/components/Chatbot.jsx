@@ -92,7 +92,7 @@ const Chatbot = () => {
       {/*====================== Floating Button ======================*/}
       {!open && (
         <button
-          className="fixed bottom-6 right-4 lg:right-6 z-50 bg-teal-700 hover:bg-teal-600 text-white rounded-full 
+          className="fixed bottom-6 right-4 lg:right-6 z-50 bg-teal-700 hover:bg-teal-600 white-text rounded-full 
           shadow-lg h-12 w-12 text-xl lg:w-16 lg:h-16 lg:text-3xl flex items-center justify-center  transition-colors"
           onClick={() => {
             setOpen(true);
@@ -106,13 +106,13 @@ const Chatbot = () => {
       {/*====================== Minimized Bar ======================*/}
       {open && minimized && (
         <div className="fixed bottom-6 right-6 z-50 w-80 max-w-[90vw] bg-teal-700 rounded-xl shadow-2xl flex items-center justify-between px-4 py-3 border border-teal-700 cursor-pointer">
-          <span className="font-bold text-lg text-white">WorkLeisure Support</span>
+          <span className="font-bold text-lg white-text">WorkLeisure Support</span>
           <div className="flex items-center gap-2">
             <button onClick={() => setMinimized(false)} aria-label="Expand chatbot">
-              <FaMinus className="text-xl text-white hover:text-teal-300 transition " />
+              <FaMinus className="text-xl white-text hover:text-teal-300 transition " />
             </button>
             <button onClick={() => setOpen(false)} aria-label="Close chatbot">
-              <FaTimes className="text-xl text-white hover:text-teal-300 transition" />
+              <FaTimes className="text-xl white-text hover:text-teal-300 transition" />
             </button>
           </div>
         </div>
@@ -121,7 +121,7 @@ const Chatbot = () => {
       {open && !minimized && (
         <div className="fixed bottom-6 right-6 z-50 w-80 min-w-[320px] max-w-[90vw] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border border-teal-700">
           {/* Header */}
-          <div className="bg-teal-700 text-white flex items-center justify-between px-4 py-3">
+          <div className="bg-teal-700 white-text flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-2">
               <img
                 src={Logo}
@@ -153,7 +153,7 @@ const Chatbot = () => {
                 <div
                   className={`px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] ${
                     msg.from === 'user'
-                      ? 'bg-teal-600 text-white rounded-br-none'
+                      ? 'bg-teal-600 white-text rounded-br-none'
                       : 'bg-white text-gray-800 border border-teal-200 rounded-bl-none'
                   }`}
                 >
@@ -177,7 +177,7 @@ const Chatbot = () => {
                 {suggestedOptions.map((option, idx) => (
                   <button
                     key={idx}
-                    className="px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] bg-teal-600 text-white text-left rounded-br-none"
+                    className="px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] bg-teal-600 white-text text-left rounded-br-none"
                     onClick={() => handleSend(option)}
                   >
                     {option}
@@ -198,7 +198,7 @@ const Chatbot = () => {
               disabled={isLoading}
             />
             <button
-              className="bg-teal-600 hover:bg-teal-700 text-white rounded-full p-2 transition-colors"
+              className="bg-teal-600 hover:bg-teal-700 white-text rounded-full p-2 transition-colors"
               onClick={() => handleSend()}
               aria-label="Send message"
               disabled={isLoading}

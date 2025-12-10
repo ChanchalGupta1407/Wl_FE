@@ -349,7 +349,7 @@ export function TableDemo() {
               <Button
                 onClick={handleAdd}
                 variant="contained"
-                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !text-white"
+                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !white-text"
                 style={{
                   background: 'linear-gradient(to bottom, #059669, #047857)',
                   boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
@@ -392,14 +392,14 @@ export function TableDemo() {
                       <TableRow>
                         <TableCell
                           align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          className="!white-text bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
                           style={{ color: 'white !important' }}
                         >
                           Table Number
                         </TableCell>
                         <TableCell
                           align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          className="!white-text bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
                           style={{ color: 'white !important' }}
                         >
                           Seat Count
@@ -407,7 +407,7 @@ export function TableDemo() {
                         {showActions && (
                           <TableCell
                             align="center"
-                            className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                            className="!white-text bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
                             style={{ color: 'white !important' }}
                           >
                             Actions

@@ -521,7 +521,7 @@ const AdminEntityDetail = () => {
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
         </Button>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-8">Entity Details</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold  mb-8">Entity Details</h1>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information Card */}
@@ -715,7 +715,7 @@ const AdminEntityDetail = () => {
                       href={imageUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white text-xl"
+                      className="white-text text-xl"
                     >
                       &#x1F50D; {/* Magnifying Glass Icon */}
                     </a>
@@ -872,7 +872,7 @@ const AdminEntityDetail = () => {
                   <Button
                     onClick={handleSubmitAudit}
                     bgColor="bg-indigo-600 hover:bg-indigo-700"
-                    textColor="text-white"
+                    textColor="white-text"
                     className="px-6 py-2 rounded font-semibold"
                     disabled={isUploading}
                     title="Submit for Verification"
@@ -887,7 +887,7 @@ const AdminEntityDetail = () => {
           <Button
             type="submit"
             bgColor="bg-emerald-500 hover:bg-emerald-600"
-            textColor="text-white"
+            textColor="white-text"
             className="w-full mt-4 py-2 text-lg font-bold rounded"
             title="Save Changes"
           >

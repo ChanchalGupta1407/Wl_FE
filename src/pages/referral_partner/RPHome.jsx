@@ -6,10 +6,8 @@ import { addRole } from '../../store/slices/currentUserSlice';
 import RP from '/public/Refer-and-Earn-image.webp';
 import { referralCards } from '../../../public/content';
 import SEO from '../../components/common/SEO';
-
 const RPHome = () => {
   const dispatch = useDispatch();
-
   return (
     <div className="bg-white">
       <SEO
@@ -26,7 +24,6 @@ const RPHome = () => {
         showSignIn={true}
         showSignINRP={true}
       />
-
       <section
         className={`
           relative flex w-full
@@ -45,13 +42,12 @@ const RPHome = () => {
         }}
       >
         <div className="absolute inset-0 bg-black/45" />
-
         <div className="relative z-10 w-full">
           <div className="px-0 md:px-0 lg:px-0">
             <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-[#00000080] mt-44 md:mt-60 lg:mt-0">
               <h1
                 className={`
-                  text-white font-semibold md:font-bold leading-tight
+                  white-text font-semibold md:font-bold leading-tight
                   text-2xl md:text-3xl lg:text-[40px]
                   text-center lg:text-left
                   ml-0 mr-0 md:mr-[67px] lg:ml-9 xl:ml-28
@@ -59,10 +55,9 @@ const RPHome = () => {
               >
                 Become a WorkLeisure Referral Partner & Start Earning
               </h1>
-
               <p
                 className={`
-                  text-white/90 mt-3 md:mt-4 leading-relaxed
+                  white-text/90 mt-3 md:mt-4 leading-relaxed
                   text-sm md:text-base lg:text-lg
                   text-center md:text-left lg:text-left
                   ml-0 md:ml-16 lg:ml-9 xl:ml-28
@@ -72,12 +67,11 @@ const RPHome = () => {
                 hotels to WorkLeisure and earn 10-15% commission per onboarding—unlimited earnings,
                 zero investment, no sales pressure.
               </p>
-
               <div className="flex justify-center md:justify-start md:ml-[70px] lg:ml-0 xl:ml-0 lg:justify-start">
                 <Link to="/register" onClick={() => dispatch(addRole('referral_partner'))}>
                   <button
                     className={`
-                      bg-[#20B08EB2] hover:bg-[#20B08E] text-white font-semibold
+                      bg-[#20B08EB2] hover:bg-[#20B08E] white-text font-semibold
                       px-6 md:px-8 py-1 md:py-2 rounded-[20px]
                       focus:outline-none focus:ring-2 focus:ring-teal-300 tracking-wider text-lg
                       mt-4
@@ -92,17 +86,15 @@ const RPHome = () => {
           </div>
         </div>
       </section>
-
       <div className="container mx-auto py-8 px-4">
         <div className="flex items-center justify-center mb-8">
           <div className="border-t-2 border-black flex-grow mx-4"></div>
           <h2 className="text-2xl md:text-3xl font-bold text-center">How it works</h2>
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
-
         <div
           className={`
-            grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ml-0 lg:ml-0 xl:ml-0 gap-8 justify-items-center
+            grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ml-0 lg:ml-0 xl:ml-24 gap-8 justify-items-center
           `}
         >
           {referralCards.map((card, index) => (
@@ -120,5 +112,4 @@ const RPHome = () => {
     </div>
   );
 };
-
 export default RPHome;

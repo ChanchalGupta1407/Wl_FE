@@ -511,7 +511,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
                         className={`flex-1 py-2.5 rounded-lg font-medium transition ${
                           formData.booking_name === name
-                            ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white'
+                            ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 white-text'
                             : 'bg-white border-2 border-gray-200 text-gray-700'
                         }`}
                         title={name}
@@ -535,7 +535,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
                           className={`py-3 rounded-lg font-medium transition ${
                             formData.booking_type === type
-                              ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white'
+                              ? 'bg-gradient-to-b from-emerald-600 to-emerald-700 white-text'
                               : 'bg-white border-2 border-gray-200 text-gray-600'
                           }`}
                           title={type}
@@ -619,7 +619,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           onClick={() => setFormData((d) => ({ ...d, durationType: type }))}
                           className={`py-2.5 rounded-lg font-medium transition capitalize ${
                             formData.durationType === type
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-emerald-500 white-text'
                               : 'bg-white border-2 border-gray-200 text-gray-600'
                           }`}
                         >
@@ -710,7 +710,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-semibold py-3 rounded-full w-full hover:bg-emerald-600 transition disabled:opacity-60 shadow-lg"
+                      className="bg-gradient-to-b from-emerald-600 to-emerald-700 white-text font-semibold py-3 rounded-full w-full hover:bg-emerald-600 transition disabled:opacity-60 shadow-lg"
                       title="Next"
                     >
                       {isLoading ? 'Processing...' : 'Next'}
@@ -744,7 +744,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           }}
                           className={`px-4 py-2 rounded-lg font-medium transition ${
                             useCreditPoints
-                              ? 'bg-blue-600 text-white'
+                              ? 'bg-blue-600 white-text'
                               : 'bg-white border border-blue-300 text-blue-600'
                           }`}
                           title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
@@ -860,7 +860,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={handlePayment}
                       disabled={isLoading}
-                      className="bg-emerald-600 text-white py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
+                      className="bg-emerald-600 white-text py-2 px-4 rounded-xl hover:bg-emerald-400 transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
                       {isLoading
@@ -927,7 +927,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <Button
                     type="button"
                     onClick={handleClose}
-                    className="bg-emerald-600 text-white py-2 px-6 rounded-xl hover:bg-emerald-500 transition w-full"
+                    className="bg-emerald-600 white-text py-2 px-6 rounded-xl hover:bg-emerald-500 transition w-full"
                     title="Close"
                   >
                     Close

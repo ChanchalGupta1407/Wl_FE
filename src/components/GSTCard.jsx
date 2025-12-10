@@ -66,7 +66,7 @@ const GSTCard = ({
 
       {/* Upload Section */}
       <div className="flex flex-col items-center space-y-4">
-        <label className="flex items-center gap-2 text-sm text-white bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors">
+        <label className="flex items-center gap-2 text-sm white-text bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors">
           <AiOutlineCloudUpload size="20px" />
           <span>Upload Certificate</span>
           <input
@@ -108,7 +108,7 @@ const GSTCard = ({
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
               bgColor="bg-green-500"
-              textColor="text-white"
+              textColor="white-text"
               className="px-2 py-1 text-sm"
             >
               Approve
@@ -117,7 +117,7 @@ const GSTCard = ({
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
               bgColor="bg-red-500"
-              textColor="text-white"
+              textColor="white-text"
               className="px-2 py-1 text-sm"
             >
               Reject

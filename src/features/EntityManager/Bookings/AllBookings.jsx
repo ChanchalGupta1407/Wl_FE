@@ -177,7 +177,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                   }
                 />
                 <button
-                  className="ml-2 px-3 py-2 bg-gradient-to-b from-emerald-600 to-emerald-700 rounded text-sm font-medium border border-gray-300 text-white hover:from-emerald-700 hover:to-emerald-800"
+                  className="ml-2 px-3 py-2 bg-gradient-to-b from-emerald-600 to-emerald-700 rounded text-sm font-medium border border-gray-300 white-text hover:from-emerald-700 hover:to-emerald-800"
                   onClick={handleResetFilters}
                   type="button"
                 >
@@ -237,7 +237,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                     onClick={() => handlePageClick(page)}
                     className={`w-8 h-8 rounded ${
                       currentPage === page
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-500 white-text'
                         : 'bg-gray-200 hover:bg-gray-300'
                     }`}
                   >

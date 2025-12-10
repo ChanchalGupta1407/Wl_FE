@@ -130,7 +130,7 @@ const PlanManagementPage = () => {
       <div className="px-6 py-6">
         <Button
           bgColor="bg-emerald-500"
-          textColor="text-white"
+          textColor="white-text"
           className="flex items-center mb-6"
           onClick={() => handleOpenModal()}
         >

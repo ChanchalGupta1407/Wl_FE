@@ -156,13 +156,13 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             onChange={handleChange}
             className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
           />
-          <label htmlFor="isBlocked" className="ml-2 block text-sm text-gray-900">
+          <label htmlFor="isBlocked" className="ml-2 block text-sm ">
             Is Blocked
           </label>
         </div>
         <button
           type="submit"
-          className="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium white-text bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           Update User
         </button>

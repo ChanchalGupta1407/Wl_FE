@@ -74,7 +74,7 @@ const FilterComponent = ({ filters, onApply, onReset }) => {
         {onReset && (
           <Button
             onClick={onReset}
-            className="text-sm lg:text-base border border-gray-300 bg-gradient-to-b from-emerald-600 to-emerald-700 h-9 w-20 lg:w-24 lg:h-10 lg:font-medium rounded-lg text-white"
+            className="text-sm lg:text-base border border-gray-300 bg-gradient-to-b from-emerald-600 to-emerald-700 h-9 w-20 lg:w-24 lg:h-10 lg:font-medium rounded-lg white-text"
           >
             Reset
           </Button>

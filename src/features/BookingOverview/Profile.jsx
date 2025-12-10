@@ -156,7 +156,7 @@ const ProfessionalProfile = () => {
 
   return (
     <div className="p-6 bg-white shadow-md rounded-lg">
-      <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-8 text-white rounded-t-lg -mx-6 -mt-6 mb-6">
+      <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-8 white-text rounded-t-lg -mx-6 -mt-6 mb-6">
         <div className="text-center ">
           <div className="h-20 w-20 lg:w-24 lg:h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm overflow-hidden relative group">
             {profilePicture && typeof profilePicture === 'string' ? (
@@ -167,7 +167,7 @@ const ProfessionalProfile = () => {
             {isEditing && (
               <label
                 htmlFor="profile-picture-upload"
-                className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+                className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 white-text text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
               >
                 <Icon name="Profile" className="w-8 h-8" />
               </label>
@@ -264,7 +264,7 @@ const ProfessionalProfile = () => {
 
         <div className="space-y-4">
           <div className="mt-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Residential Address</h3>
+            <h3 className="text-lg font-medium leading-6 ">Residential Address</h3>
             <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 mt-2">
               <div className="sm:col-span-3">
                 <label htmlFor="address-street" className="block text-sm font-medium text-gray-700">
@@ -428,7 +428,7 @@ const ProfessionalProfile = () => {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
             >
               Edit Profile
             </button>
@@ -473,7 +473,7 @@ const ProfessionalProfile = () => {
                 type="submit"
                 onClick={handleSave}
                 disabled={isUpdating}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUpdating ? 'Saving...' : 'Save Profile'}
               </Button>

@@ -58,7 +58,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
         <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <form onSubmit={handleSubmit}>
             <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-              <h2 className="text-lg leading-6 font-medium text-gray-900">Add New Organisation</h2>
+              <h2 className="text-lg leading-6 font-medium ">Add New Organisation</h2>
               <div className="mt-2">
                 <input
                   type="text"
@@ -102,7 +102,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
                   onChange={handleCheckboxChange}
                   className="h-4 w-4 text-primary focus:ring-[#20b08e] border-gray-300 rounded"
                 />
-                <label htmlFor="createNewOwner" className="ml-2 block text-sm text-gray-900">
+                <label htmlFor="createNewOwner" className="ml-2 block text-sm ">
                   Create New Owner
                 </label>
               </div>
@@ -160,7 +160,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
             <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
               <button
                 type="submit"
-                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-700 sm:ml-3 sm:w-auto sm:text-sm"
+                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium white-text hover:bg-blue-700 sm:ml-3 sm:w-auto sm:text-sm"
               >
                 Add
               </button>

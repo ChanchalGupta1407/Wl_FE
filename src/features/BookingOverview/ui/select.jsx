@@ -84,7 +84,7 @@ SelectTrigger.displayName = 'SelectTrigger';
 const SelectValue = ({ placeholder = 'Select an option...' }) => {
   const { selectedValue } = React.useContext(SelectContext);
   return (
-    <span className={selectedValue ? 'text-gray-900' : 'text-gray-400'}>
+    <span className={selectedValue ? '' : 'text-gray-400'}>
       {selectedValue || placeholder}
     </span>
   );
@@ -98,7 +98,7 @@ const SelectContent = ({ className = '', children, ...props }) => {
     <div
       className={`
         absolute left-0 top-full mt-1 w-full z-50
-        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white text-gray-900 shadow-lg
+        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white  shadow-lg
         ${className}
       `}
       {...props}

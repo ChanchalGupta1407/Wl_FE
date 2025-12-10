@@ -15,7 +15,7 @@ const EmployeeList = () => {
       <div className="flex justify-end mb-4 mt-6 pr-4">
         <button
           onClick={handleAddEmployeeClick}
-          className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+          className="bg-teal-600 hover:bg-teal-700 white-text px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
         >
           Add Employee
           <span>+</span>

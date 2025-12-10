@@ -115,7 +115,7 @@ const ResetPassword = () => {
             <button
               type="submit"
               disabled={isUpdating}
-              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+              className={`w-full white-text py-2 rounded-lg text-lg font-semibold transition duration-200 ${
                 isUpdating ? 'bg-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700'
               }`}
             >

@@ -82,7 +82,7 @@ function RefSubscription() {
           <Button
             onClick={() => setShowUpgradeModal(true)}
             bgColor="bg-teal-600 hover:bg-teal-700"
-            textColor="text-white"
+            textColor="white-text"
             className="px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
             title="Upgrade Now"
           >
@@ -149,7 +149,7 @@ function RefSubscription() {
 
               {/* Action Button */}
               <Button
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-teal-600 hover:bg-teal-700 white-text py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
                 title="Upgrade"
               >
                 Button text

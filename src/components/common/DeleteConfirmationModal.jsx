@@ -26,7 +26,7 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors duration-200"
+            className="px-4 py-2 bg-red-600 white-text rounded-md hover:bg-red-700 transition-colors duration-200"
           >
             Delete
           </button>

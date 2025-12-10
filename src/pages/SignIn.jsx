@@ -294,7 +294,7 @@ const SignIn = () => {
         </div>
         <button
           type="submit"
-          className="button w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+          className="button w-full white-text py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
           disabled={isLoading || !isRecaptchaReady}
         >
           {isLoading ? 'Signing In..' : 'Sign In'}

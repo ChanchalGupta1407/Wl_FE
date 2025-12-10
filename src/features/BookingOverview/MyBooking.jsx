@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
 import {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
@@ -9,14 +10,14 @@ import {
   useGetUserBookingsByTypeQuery,
 } from '../../store/services/bookingApi';
 import BookingHeader from '../../components/BookingHeader';
-import BookingCard from './BookingCard';
-import Modal from '../../components/Modal';
-import ReceiptModal from '../../components/ReceiptModal';
-import TabButton from '../../components/TabButton';
-import FilterButton from '../../components/FilterButton';
-import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/bookingConstants';
+import BookingCard from './BookingCard'; // Import BookingCard
+import Modal from '../../components/Modal'; // Import Modal
+import ReceiptModal from '../../components/ReceiptModal'; // Import ReceiptModal
+import TabButton from '../../components/TabButton'; // Import TabButton
+import FilterButton from '../../components/FilterButton'; // Import FilterButton
+import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/bookingConstants'; // Import constants
 import { downloadReceipt } from '../../utils/helperFunctions';
-import { Button } from './ui/button';
+import { Button } from './ui/button'; // Re-import Button for NoData component
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
 import toastService from '../../utils/toastService';
@@ -42,24 +43,25 @@ const MyBooking = () => {
   const isUpcomingOrPrevious = ['upcoming', 'previous', 'active'].includes(tab);
 
   const {
-    data: bookings = [],
-    error,
-    isLoading,
-  } = isUpcomingOrPrevious
-      ? useGetUserBookingsByTypeQuery(
-        { userId, type: tab },
-        { skip: !userId }
-      )
-      : useGetUserBookingsQuery(
-        { userId, status: tab.toUpperCase() },
-        { skip: !userId }
-      );
+  data: bookings = [],
+  error,
+  isLoading,
+} = isUpcomingOrPrevious
+  ? useGetUserBookingsByTypeQuery(
+      { userId, type: tab },
+      { skip: !userId }
+    )
+  : useGetUserBookingsQuery(
+      { userId, status: tab.toUpperCase() },
+      { skip: !userId }
+    );
+
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
   const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
 
-  // Booking Type Helper - Kept for reference but not used in filtering anymore
+  // Booking Type Helper
   const getBookingType = useCallback((booking) => {
     const now = new Date();
     const bookingStartDate = new Date(booking.booking_start_date);
@@ -86,18 +88,20 @@ const MyBooking = () => {
     return 'upcoming'; // All other statuses are considered upcoming
   }, []);
 
-  // The API already filters by type (tab), so we don't need to filter again
+  // Filtered Bookings
   const filteredBookings = useMemo(
     () =>
       bookings.filter((b) => {
-        // Only apply the booking_name filter (Individual/Team/All)
-        // API already filtered by type (active/upcoming/previous/etc)
+        const type = getBookingType(b);
         return (
-          filter === 'all' ||
-          b.booking_name?.toLowerCase().includes(filter.toLowerCase())
+          type === tab &&
+          (
+            filter === 'all' ||
+            b.booking_name?.toLowerCase().includes(filter.toLowerCase())
+          )
         );
       }),
-    [bookings, filter],
+    [bookings, tab, filter, getBookingType],
   );
 
   // Feedback
@@ -109,7 +113,7 @@ const MyBooking = () => {
         feedbackText: feedback,
         ratings: { overallExperience: rating },
       }).unwrap();
-      toastService.success('Feedback submitted successfully!');
+      toast.success('Feedback submitted successfully!');
       setFeedbackBooking(null);
       setRating(0);
       setFeedback('');
@@ -131,23 +135,20 @@ const MyBooking = () => {
         totalAmount: bookingTotalAmount,
       }).unwrap();
 
-      toastService.success('Points redeemed successfully!');
+      toast.success('Points redeemed successfully!');
       setBookingTotalAmount(res.cashToPay);
       setAvailablePoints(res.remainingCreditPoints);
       setRedeemModalBooking(null);
     } catch (err) {
       console.error('Redeem failed:', err);
       toastService.error(err?.data?.message || 'Redeem failed');
-    } finally {
-      setRedeeming(false);
     }
   };
-
   // Cancel Booking
   const handleCancelBooking = async () => {
     try {
       await cancelBookingMutation(cancelBooking._id).unwrap();
-      toastService.success('Booking cancelled successfully!');
+      toast.success('Booking cancelled successfully!');
       setCancelBooking(null);
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to cancel booking.');
@@ -159,13 +160,13 @@ const MyBooking = () => {
 
   // Placeholder for Complete Payment
   const handleCompletePayment = (booking) => {
-    toastService.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
+    toast.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
 
   // Placeholder for Extend Booking
   const handleExtendBooking = (booking) => {
-    toastService.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
+    toast.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
     // In a real scenario, this would open a modal to select extension duration and process payment
   };
 
@@ -194,8 +195,8 @@ const MyBooking = () => {
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
       <h2 className="text-2xl font-bold text-gray-700 mb-2">No Bookings Found</h2>
       <p className="text-gray-500 mb-4">
-        You currently have no {tab} bookings
-        {filter !== 'all' && ` for ${filter}`}.
+        You currently have no {tab} bookings.
+        {filter !== 'all' && ` for ${filter}`}
       </p>
       <Button onClick={() => navigate('/workspace')}>Create a Booking</Button>
     </div>
@@ -203,7 +204,8 @@ const MyBooking = () => {
 
  return (
   <>
-    <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
+    <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md pb-20">
+
 
       {/* Tabs */}
       <div className="p-3 sm:p-4 flex overflow-x-auto gap-2 justify-start sm:justify-end">
@@ -334,25 +336,26 @@ const MyBooking = () => {
       )}
 
       {/* Redeem Points Modal */}
-      {redeemModalBooking && (
-        <Modal
-          title="Redeem Points"
-          onClose={() => setRedeemModalBooking(null)}
-        >
-          <p className="text-sm mb-2 text-center">
-            You have <strong>{availablePoints}</strong> points available.
-          </p>
-          <p className="text-sm mb-4 text-center">
-            Total Amount: <strong>₹{bookingTotalAmount}</strong>
-          </p>
+{redeemModalBooking && (
+  <Modal
+    title="Redeem Points"
+    onClose={() => setRedeemModalBooking(null)}
+  >
+    <p className="text-sm mb-2 text-center">
+      You have <strong>{availablePoints}</strong> points available.
+    </p>
+    <p className="text-sm mb-4 text-center">
+      Total Amount: <strong>₹{bookingTotalAmount}</strong>
+    </p>
 
-          <div className="flex justify-center">
-            <Button onClick={handleRedeem} disabled={redeeming}>
-              {redeeming ? 'Redeeming...' : 'Redeem Points'}
-            </Button>
-          </div>
-        </Modal>
-      )}
+    <div className="flex justify-center">
+      <Button onClick={handleRedeem} disabled={redeeming}>
+        {redeeming ? 'Redeeming...' : 'Redeem Points'}
+      </Button>
+    </div>
+  </Modal>
+)}
+
 
       {/* Receipt Modal */}
       {selectedBooking && (

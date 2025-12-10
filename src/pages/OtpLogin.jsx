@@ -38,7 +38,7 @@ const OtpLogin = () => {
       } else if (error.code === 'auth/quota-exceeded') {
         message = 'SMS quota exceeded. Please try again later.';
       } else if (error.code === 'auth/user-disabled') {
-        message = 'This user is disabled. Please contact support.';
+        message = 'This user is disabled. Please contact us for support.';
       } else if (error.message) {
         message = error.message;
       }
@@ -70,7 +70,7 @@ const OtpLogin = () => {
           message = 'No user found with this phone number.';
         } else if (err?.data?.message === 'User is not verified. Please verify your email.') {
           message = 'Your account is not verified. Please verify your email.';
-        } else if (err?.data?.message === 'User is blocked. Please contact support.') {
+        } else if (err?.data?.message === 'User is blocked. Please contact  support.') {
           message = 'Your account is blocked. Please contact support.';
         } else if (err?.data?.message) {
           message = err.data.message;

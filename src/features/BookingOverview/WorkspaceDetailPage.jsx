@@ -118,7 +118,7 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+            className={`w-7 h-7 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
               }`}
           />
         ))}
@@ -195,7 +195,7 @@ const WorkspaceDetailPage = () => {
 
 
             <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl  -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
+              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
                 <h1 className="text-3xl font-bold text-white mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   {renderStars(averageRating)}
@@ -264,27 +264,35 @@ const WorkspaceDetailPage = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 px-6">
                       {workspaceAmenities.length ? (
                         workspaceAmenities.map((amenity, index) => {
+                          // Prefer icon if present, otherwise fallback to image or default
+                          const iconName = amenity.icon;
                           const imageUrl =
+                            amenity?.imageUrl ||
                             amenity?.image ||
-                            amenity?.icon ||
                             'https://cdn-icons-png.flaticon.com/512/565/565547.png';
 
                           return (
                             <div key={index} className="flex flex-col items-center text-center">
-                              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#1DBA8E] shadow-sm">
-                                <img
-                                  src={imageUrl}
-                                  alt={amenity?.name || 'Amenity'}
-                                  className="w-6 h-6 object-contain filter brightness-0 invert"
-                                  onError={(e) =>
-                                  (e.currentTarget.src =
-                                    'https://cdn-icons-png.flaticon.com/512/565/565547.png')
-                                  }
-                                />
+                              <div className="w-12 h-12 flex items-center justify-center rounded-xl border border-[#1DBA8E] shadow-sm">
+                                {iconName ? (
+                                  <Icon
+                                    name={iconName}
+                                    className="w-8 h-8 text-white"
+                                  />
+                                ) : (
+                                  <img
+                                    src={imageUrl}
+                                    alt={amenity?.value || amenity?.name || 'Amenity'}
+                                    className="w-6 h-6 object-contain filter brightness-0 invert"
+                                    onError={(e) =>
+                                    (e.currentTarget.src =
+                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                    }
+                                  />
+                                )}
                               </div>
-
                               <p className="mt-2 text-sm font-medium text-gray-700">
-                                {amenity?.name || `Amenity ${index + 1}`}
+                                {amenity?.value || amenity?.name || `Amenity ${index + 1}`}
                               </p>
                             </div>
                           );

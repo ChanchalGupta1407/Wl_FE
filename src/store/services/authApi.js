@@ -52,6 +52,13 @@ export const authApi = api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    googleLogin: builder.mutation({
+      query: (body) => ({
+        url: 'google-login',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -91,4 +98,5 @@ export const {
   useRegisterMutation,
   useLogoutMutation,
   useVerifyEmailMutation,
+  useGoogleLoginMutation,
 } = authApi;

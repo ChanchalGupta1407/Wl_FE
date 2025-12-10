@@ -96,13 +96,13 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
               ease: 'easeInOut',
             }}
           >
-            <h3 className="text-2xl font-bold text-black dark:text-white">
+            <h3 className="text-2xl font-bold black-text dark:white-text">
               {testimonials[active].name}
             </h3>
-            <p className="text-base md:text-base text-gray-500 dark:text-neutral-500">
+            <p className="text-base md:text-base text-gray dark:text-neutral-500">
               {testimonials[active].designation}
             </p>
-            <motion.p className="mt-8 md:mt-4 md:text-lg text-gray-700 dark:text-neutral-600">
+            <motion.p className="mt-8 md:mt-4 md:text-lg text-gray dark:text-neutral-500">
               {testimonials[active].quote.split(' ').map((word, index) => (
                 <motion.span
                   key={index}
@@ -131,15 +131,21 @@ export const AnimatedTestimonials = ({ testimonials, autoplay = false }) => {
           <div className="flex gap-4 pt-12 md:pt-6 lg:pt-8 justify-center md:justify-start ml-0 md:ml-2 lg:ml-2">
             <button
               onClick={handlePrev}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600  cursor-pointer "
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-primary  cursor-pointer "
             >
-              <Icon name="LeftArrowWhite" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:rotate-12" />
+              <Icon
+                name="LeftArrowWhite"
+                className="h-5 w-5 white-text transition-transform duration-300 group-hover/button:rotate-12"
+              />
             </button>
             <button
               onClick={handleNext}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 cursor-pointer"
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-teal-primary cursor-pointer"
             >
-              <Icon name="RightArrowWhite" className="h-5 w-5 text-white transition-transform duration-300 group-hover/button:-rotate-12" />
+              <Icon
+                name="RightArrowWhite"
+                className="h-5 w-5 white-text transition-transform duration-300 group-hover/button:-rotate-12"
+              />
             </button>
           </div>
         </div>

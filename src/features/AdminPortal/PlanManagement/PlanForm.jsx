@@ -249,7 +249,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <button
           type="button"
           onClick={handleAddFeature}
-          className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
         >
           <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
           Add Feature
@@ -264,7 +264,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isRecommended" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isRecommended" className="ml-2 block text-sm ">
           Is Recommended
         </label>
       </div>
@@ -296,7 +296,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isActive" className="ml-2 block text-sm ">
           Is Active
         </label>
       </div>
@@ -309,7 +309,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isCustomPricing" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isCustomPricing" className="ml-2 block text-sm ">
           Is Custom Pricing (Quote Based)
         </label>
       </div>
@@ -323,7 +323,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </button>
         <button
           type="submit"
-          className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
           disabled={isLoading}
         >
           {isLoading ? (

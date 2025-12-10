@@ -46,7 +46,7 @@ function CreateMenuItem() {
     <div>
       <button
         onClick={() => navigate(-1)}
-        className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold text-white text-lg background rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2"
+        className="w-[5.5vw] ml-12 mt-4 py-1 font-semibold white-text text-lg background rounded-lg hover:bg-red-700 transition duration-200 flex items-center justify-center gap-2"
       >
         <FaBackward /> Back
       </button>
@@ -116,7 +116,7 @@ function CreateMenuItem() {
               </div>
               <button
                 type="submit"
-                className="w-full background text-white py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200"
+                className="w-full background white-text py-2 rounded-lg text-lg font-semibold hover:bg-red-700 transition duration-200"
                 disabled={isLoading} // Disable button while loading
               >
                 {isLoading ? 'Adding...' : 'Add New Item'}

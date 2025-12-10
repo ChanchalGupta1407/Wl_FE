@@ -80,7 +80,7 @@ const EditImagesOverlay = ({
             </button>
             <button
               onClick={handleSave}
-              className="button bg-primary text-white font-bold py-2 px-4 rounded"
+              className="button bg-primary white-text font-bold py-2 px-4 rounded"
             >
               Save
             </button>

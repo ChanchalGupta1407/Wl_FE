@@ -484,7 +484,7 @@ const Profile = () => {
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-3 bg-gradient-to-b from-emerald-600 to-emerald-700 text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                        className="mt-1 px-4 py-3 bg-gradient-to-b from-emerald-600 to-emerald-700 white-text rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
                       >
                         Edit
                       </button>
@@ -535,7 +535,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 white-text font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
                       <Icon name="CameraWhite" className="mr-2 w-10 h-10" />{' '}
                       Generate QR Code
@@ -659,7 +659,7 @@ const Profile = () => {
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-b from-emerald-600 to-emerald-700 text-white font-semibold shadow-md hover:shadow-lg transition"
+                  className="px-6 py-2 rounded-lg bg-gradient-to-b from-emerald-600 to-emerald-700 white-text font-semibold shadow-md hover:shadow-lg transition"
                 >
                   Save Changes
                 </button>

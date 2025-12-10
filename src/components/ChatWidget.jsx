@@ -293,7 +293,7 @@ const ChatWidget = () => {
                 <h3 className="text-lg font-semibold">Conversations</h3>
                 <button
                   onClick={() => setIsNewChatMode(true)}
-                  className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-blue-600"
+                  className="bg-blue-500 white-text rounded-full w-8 h-8 flex items-center justify-center hover:bg-blue-600"
                   title="Start New Chat"
                 >
                   <Icon name="Plus" />
@@ -309,7 +309,7 @@ const ChatWidget = () => {
                       onClick={() => handleSelectConversation(conv._id)}
                       className="flex items-center p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50"
                     >
-                      <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold mr-3">
+                      <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center white-text font-bold mr-3">
                         {getParticipantName(conv)[0]}
                       </div>
                       <div className="flex-1">
@@ -319,7 +319,7 @@ const ChatWidget = () => {
                         </p>
                       </div>
                       {conv.unreadCount > 0 && (
-                        <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                        <span className="bg-red-500 white-text text-xs font-bold px-2 py-1 rounded-full">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -380,7 +380,7 @@ const ChatWidget = () => {
                     key={msg._id}
                     className={`message-bubble p-2 rounded-lg max-w-[80%] mb-2 ${
                       msg.sender._id === user_id
-                        ? 'self-end bg-blue-500 text-white'
+                        ? 'self-end bg-blue-500 white-text'
                         : 'self-start bg-gray-200 text-gray-800'
                     }`}
                   >
@@ -418,7 +418,7 @@ const ChatWidget = () => {
                 />
                 <button
                   onClick={handleSendMessage}
-                  className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-600"
+                  className="bg-blue-500 white-text rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-600"
                 >
                   <Icon name="Send" />
                 </button>

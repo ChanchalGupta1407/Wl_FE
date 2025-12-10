@@ -68,7 +68,7 @@ const OrganisationPage = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-emerald-600 hover:bg-emerald-700 white-text font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
             onClick={() => navigate('/org/employee/add')}
           >
             <Icon name="PlusWhite" className="w-7 h-7" />

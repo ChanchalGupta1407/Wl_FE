@@ -27,11 +27,11 @@ const EntityManagerSpaceCard = ({
               >
                 <Icon
                   name={icon}
-                  className={`h-14 w-16 ${selected ? 'text-white' : 'text-black'}`}
+                  className={`h-14 w-16 ${selected ? 'white-text' : 'text-black'}`}
                 />
               </div>
               <div>
-                <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
+                <h3 className="font-semibold md:text-lg  mb-1">{title}</h3>
                 {masterDataDescription && (
                   <p className="text-sm text-gray-600">{masterDataDescription}</p>
                 )}

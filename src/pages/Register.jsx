@@ -557,7 +557,7 @@ const Register = () => {
           )}
           <Link
             to="/signin"
-            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button white-text bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>
@@ -836,7 +836,7 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
             disabled={isLoading}
           >
             {isLoading ? 'Registering...' : 'Register'}

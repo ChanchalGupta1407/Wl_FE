@@ -18,13 +18,13 @@ const Button = React.forwardRef(
       'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
 
     const variants = {
-      default: 'bg-primary text-white hover:bg-primary/90',
+      default: 'bg-primary white-text hover:bg-primary/90',
       destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
       outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
       secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
       ghost: 'hover:bg-accent hover:text-accent-foreground',
       link: 'underline-offset-4 hover:underline text-primary',
-      teal: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500',
+      teal: 'bg-teal-600 white-text hover:bg-teal-700 focus:ring-teal-500',
     };
 
     const sizes = {

@@ -9,7 +9,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
       <div className="w-full max-w-6xl flex rounded-2xl overflow-hidden shadow-2xl">
         {/* Illustration Side */}
         <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-secondary p-12 relative overflow-hidden gap-4">
-          <Link to="/" className="z-50 text-white">
+          <Link to="/" className="z-50 white-text">
             <div className="flex  items-center gap-2">
               <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
             </div>
@@ -20,7 +20,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="text-4xl font-bold text-white"
+                className="text-4xl font-bold white-text"
               >
                 Welcome Back
               </motion.h1>
@@ -28,7 +28,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="text-white mt-4 max-w-sm"
+                className="white-text mt-4 max-w-sm"
               >
                 Access your account to manage your tasks, view analytics, and stay connected.
               </motion.p>
@@ -46,7 +46,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="text-white opacity-20"
+                className="white-text opacity-20"
               >
                 <path
                   fillRule="evenodd"
@@ -66,7 +66,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
         <div className="w-full lg:w-1/2 bg-white p-8 md:p-12">
           <div className="max-w-lg mx-auto">
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold mb-2 text-gray-900">{title}</h2>
+              <h2 className="text-3xl font-bold mb-2 ">{title}</h2>
               {subtitle && <p className="text-gray-600">{subtitle}</p>}
             </div>
             {children}

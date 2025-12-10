@@ -166,7 +166,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
         type="button"
         onClick={() => setIsModalOpen(true)}
         bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
-        textColor="text-white"
+        textColor="white-text"
         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg shadow-md transition-all duration-200"
         title="Add Highlights"
       >
@@ -206,7 +206,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                   onClick={handleAddCustomHighlight}
                   disabled={!customHighlight.trim()}
                   bgColor="bg-green-600 hover:bg-green-700"
-                  textColor="text-white"
+                  textColor="white-text"
                   className="px-6 py-3 rounded-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
                   title="Add custom highlight"
                 >
@@ -259,7 +259,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                 type="button"
                 onClick={handleDoneClick}
                 bgColor="bg-green-600 hover:bg-green-700"
-                textColor="text-white"
+                textColor="white-text"
                 className="px-6 py-3 rounded-lg transition-all duration-200"
                 title="Done"
               >

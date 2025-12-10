@@ -52,11 +52,11 @@ const AmenityAndSpaceCard = ({
                   : 'bg-primary/10 border-2 border-primary  '
               } transition-colors duration-300`}
             >
-              <Icon name={icon} className={`h-14 w-16 ${isActive ? 'text-white' : 'text-black'}`} />
+              <Icon name={icon} className={`h-14 w-16 ${isActive ? 'white-text' : 'text-black'}`} />
             </div>
 
             <div>
-              <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
+              <h3 className="font-semibold md:text-lg  mb-1">{title}</h3>
               {masterDataDescription && (
                 <p className="text-sm text-gray-600">{masterDataDescription}</p>
               )}

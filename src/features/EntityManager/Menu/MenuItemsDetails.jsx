@@ -45,7 +45,7 @@ function MenuItemsDetails() {
     <div className="pt-5 bg-gray-100">
       <button
         onClick={() => navigate(-1)}
-        className="background text-white text-lg font-semibold ml-10 py-1 px-3 rounded-md shadow hover:bg-red-700 transition"
+        className="background white-text text-lg font-semibold ml-10 py-1 px-3 rounded-md shadow hover:bg-red-700 transition"
       >
         <FaBackward className="inline-block mr-2" /> Back
       </button>
@@ -68,7 +68,7 @@ function MenuItemsDetails() {
           </p>
           <button
             onClick={() => handleProductDelete(product._id)}
-            className="background text-white text-lg font-semibold py-[5px] px-3 rounded-lg shadow hover:bg-red-700 transition"
+            className="background white-text text-lg font-semibold py-[5px] px-3 rounded-lg shadow hover:bg-red-700 transition"
           >
             Delete Item
           </button>

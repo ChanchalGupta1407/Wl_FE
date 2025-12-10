@@ -96,7 +96,7 @@ const AmenityCard = ({
       className={`group relative transition-all duration-300 cursor-pointer border-2 rounded-lg hover:shadow-md ${getBorderClass()}`}
     >
       <div
-        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold text-white ${getStatusBadgeClass()}`}
+        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold white-text ${getStatusBadgeClass()}`}
       >
         {getStatusText()}
       </div>
@@ -139,7 +139,7 @@ const AmenityCard = ({
                   )}
                 </div>
               )}
-              <div className="absolute top-1 left-1 p-0 rounded-lg bg-white text-white">
+              <div className="absolute top-1 left-1 p-0 rounded-lg bg-white white-text">
                 {dynamicIconUrl ? (
                   <img src={dynamicIconUrl} alt={icon} className="h-14 w-16" />
                 ) : (
@@ -148,7 +148,7 @@ const AmenityCard = ({
               </div>
             </div>
             <div className="space-y-1">
-              <h3 className="font-semibold text-lg text-gray-900">{title}</h3>
+              <h3 className="font-semibold text-lg ">{title}</h3>
               {auditStatus?.toLowerCase() !== 'approved' && (
                 <p className="text-sm text-gray-600">Upload a valid image for verification</p>
               )}

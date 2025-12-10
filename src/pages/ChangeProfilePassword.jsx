@@ -90,7 +90,7 @@ const ChangeProfilePassword = () => {
           </div>
           <button
             type="submit"
-            className="w-full button text-white p-3 rounded-md shadow-md bg-teal-600  hover:bg-[#1b9275] transition"
+            className="w-full button white-text p-3 rounded-md shadow-md bg-teal-600  hover:bg-[#1b9275] transition"
             disabled={isLoading}
           >
             {isLoading ? 'Updating...' : 'Update Password'}

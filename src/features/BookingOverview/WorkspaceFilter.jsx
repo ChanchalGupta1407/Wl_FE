@@ -124,7 +124,7 @@ const WorkspaceFilter = ({
                   </span>
                   <span className="font-medium text-teal-700">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
-                    <Badge className="bg-teal-600 text-white ml-1">
+                    <Badge className="bg-teal-600 white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}
                     </Badge>
                   )}

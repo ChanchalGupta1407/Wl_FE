@@ -77,7 +77,7 @@ const OrganisationManagement = () => {
             </select>
 
             <button
-              className="bg-primary text-white  py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-primary white-text  py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
@@ -87,7 +87,7 @@ const OrganisationManagement = () => {
             </button>
 
             <button
-              className="bg-primary flex gap-2 text-white py-1 px-4 rounded w-full sm:w-auto items-center justify-center"
+              className="bg-primary flex gap-2 white-text py-1 px-4 rounded w-full sm:w-auto items-center justify-center"
               onClick={() => setIsModalOpen(true)}
             >
               <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation

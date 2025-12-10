@@ -44,7 +44,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           {showButton && (
             <button
               onClick={onHandleClick}
-              className="border-2 button text-white px-3 py-2 rounded-xl"
+              className="border-2 button white-text px-3 py-2 rounded-xl"
             >
               + Add Entity
             </button>

@@ -280,7 +280,7 @@ const Sidebar = () => {
 
   return (
     <div
-      className={`z-20 bg-gradient-to-b from-emerald-600 to-emerald-700 text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`z-20 bg-gradient-to-b from-emerald-600 to-emerald-700 white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? 'w-16' : 'w-52 md:w-64'
       }`}
     >

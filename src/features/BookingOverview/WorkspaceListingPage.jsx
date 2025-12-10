@@ -116,7 +116,7 @@ const WorkspaceListingPage = () => {
         Error loading workspaces.
         <Button
           onClick={refetch}
-          className="ml-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+          className="ml-2 px-4 py-2 bg-blue-500 white-text rounded hover:bg-blue-600"
           title="Retry"
         >
           Retry

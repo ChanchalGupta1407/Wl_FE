@@ -65,7 +65,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
         <Button
           onClick={handleCreateChat}
           bgColor="bg-blue-500"
-          textColor="text-white"
+          textColor="white-text"
           className="px-3 py-1 rounded-md text-sm hover:bg-blue-600"
           title="Create"
         >

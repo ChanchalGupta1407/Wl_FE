@@ -11,23 +11,23 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
        xl:w-72`}
       onClick={onSelect}
     >
-      <div className="background text-white p-4 rounded-t-xl">
-        <h3 className={`text-xl md:text-2xl font-bold ${isSelected ? 'text-white' : 'text-black'}`}>
+      <div className="background white-text p-4 rounded-t-xl">
+        <h3 className={`text-xl md:text-2xl font-bold ${isSelected ? 'white-text' : 'text-black'}`}>
           {plan.planType}
         </h3>
         {plan.isRecommended === true && (
-          <div className="absolute top-4 right-4 px-2 py-1 bg-black text-white text-xs md:text-sm rounded-md">
+          <div className="absolute top-4 right-4 px-2 py-1 bg-black white-text text-xs md:text-sm rounded-md">
             Recommended
           </div>
         )}
         <div className="mt-4 p-4 text-center">
           <div
-            className={`text-5xl md:text-6xl font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}
+            className={`text-5xl md:text-6xl font-bold ${isSelected ? 'white-text' : ''}`}
           >
             ₹{plan.minPrice} - ₹{plan.maxPrice}
           </div>
           <div
-            className={`text-sm md:text-base font-medium ${isSelected ? 'text-white' : 'text-gray-900'}`}
+            className={`text-sm md:text-base font-medium ${isSelected ? 'white-text' : ''}`}
           >
             / month
           </div>

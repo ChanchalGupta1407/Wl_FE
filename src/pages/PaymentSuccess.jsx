@@ -33,7 +33,7 @@ const PaymentSuccess = ({ paymentId }) => {
           </div>
           <div className="flex justify-center">
             <button
-              className="px-4 sm:px-6 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 transition"
+              className="px-4 sm:px-6 py-2 bg-teal-500 white-text rounded hover:bg-teal-600 transition"
               onClick={() => navigate('/referral-partner/dashboard')}
             >
               Go Back To Dashboard

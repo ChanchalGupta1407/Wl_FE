@@ -64,12 +64,12 @@ const Process = () => {
           >
             <div className="relative h-full w-full rounded-xl shadow-lg transition-transform duration-500 [transform-style:preserve-3d] [backface-visibility:hidden] group-hover:[transform:rotateY(180deg)]">
               {/* Front side */}
-              <div className="absolute inset-0 bg-white border border-teal-200 rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
+              <div className="absolute inset-0 white-bg border border-teal-primary rounded-xl flex flex-col items-center justify-center [backface-visibility:hidden] overflow-hidden px-4 py-6">
                 <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4">
                   <Icon
                     name={card.iconName}
                     alt={card.title}
-                    className="w-12 h-12 lg:w-24 lg:h-24 object-cover"
+                    className="w-12 h-12 lg:w-24 lg:h-24 object-cover text-teal-primary"
                   />
                 </div>
                 <h3 className="text-base lg:text-xl font-medium lg:font-bold mb-2 text-center">
@@ -84,7 +84,7 @@ const Process = () => {
               </div>
 
               {/* Back side */}
-              <div className="absolute inset-0 text-color bg-white border-4 shadow-2xl border-teal-400 rounded-xl px-4 py-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex justify-center items-center">
+              <div className="absolute inset-0 text-color white-bg border-4 shadow-2xl border-teal-primary rounded-xl px-4 py-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex justify-center items-center">
                 <div
                   className="overflow-y-auto flex-grow max-h-full w-full flex flex-col justify-center items-center"
                   style={{
@@ -97,7 +97,7 @@ const Process = () => {
                     {card.backSteps.map((step, i) => (
                       <div key={i} className="flex items-center text-sm font-medium gap-3">
                         <span className="text-lg w-6 h-6">➦</span>
-                        <span className="border-b-2 leading-5 font-bold border-teal-300">
+                        <span className="border-b-2 leading-5 font-bold border-teal-primary">
                           {step}
                         </span>
                       </div>

@@ -204,7 +204,8 @@ const MyBooking = () => {
 
  return (
   <>
-    <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
+    <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md pb-20">
+
 
       {/* Tabs */}
       <div className="p-3 sm:p-4 flex overflow-x-auto gap-2 justify-start sm:justify-end">

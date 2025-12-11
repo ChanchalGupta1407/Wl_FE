@@ -22,27 +22,23 @@ const BookingCard = ({ booking }) => {
 
   // SHOW Confirmed for ACCEPTED
   const statusLabelMap = {
-    ACCEPTED: 'Confirmed',
     CONFIRMED: 'Confirmed',
-    PENDING: 'Pending',
     COMPLETED: 'Completed',
     CANCELLED: 'Cancelled',
   };
 
   // Status badge colors
   const statusClasses = {
-    PENDING: 'bg-yellow-100 text-yellow-600',
-    ACCEPTED: 'bg-green-100 text-green-600',
     CONFIRMED: 'bg-green-100 text-green-600',
     COMPLETED: 'bg-gray-200 text-gray-600',
     CANCELLED: 'bg-red-100 text-red-600 line-through',
   };
 
-  // Convert frontend “Confirm” to backend “ACCEPTED”
+  // No longer need to map CONFIRMED to ACCEPTED, backend sends CONFIRMED directly
   const frontendToBackendStatusMap = {
-    ACCEPTED: 'ACCEPTED',
-    CONFIRMED: 'ACCEPTED',
-    PENDING: 'CONFIRMED',
+    CONFIRMED: 'CONFIRMED',
+    COMPLETED: 'COMPLETED',
+    CANCELLED: 'CANCELLED',
   };
 
   const duration = (() => {

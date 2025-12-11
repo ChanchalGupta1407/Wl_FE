@@ -8,7 +8,7 @@ import Loading from '../../../components/Loading';
 
 // UPDATED: Filter “Confirmed” actually sends “ACCEPTED”
 const resevationsDropdownOptions = [
-  { value: 'ACCEPTED', label: 'Confirmed' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ];

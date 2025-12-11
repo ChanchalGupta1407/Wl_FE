@@ -84,11 +84,12 @@ const BookingCredits = () => {
 
   // fallback to empty credit data so UI renders empty state
   const safeCreditData = isNotFoundError
-    ? { bookings: [], totalCreditPoints: 0 }
-    : creditData || { bookings: [], totalCreditPoints: 0 };
+    ? { bookings: [], totalCreditPoints: 0, creditBalance: 0 }
+    : creditData || { bookings: [], totalCreditPoints: 0, creditBalance: 0 };
 
   const creditHistoryData = safeCreditData.bookings || [];
-  const totalAvailablePoints = safeCreditData.totalCreditPoints || 0;
+  // Use creditBalance if present, otherwise fallback to totalCreditPoints
+  const totalAvailablePoints = safeCreditData.creditBalance ?? safeCreditData.totalCreditPoints ?? 0;
   const displayedHistory = showAll ? creditHistoryData : creditHistoryData.slice(0, 3);
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));

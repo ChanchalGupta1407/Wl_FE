@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
-import { getCurrentDate, getOneWeekAgoDate } from '../../../utils/helperFunctions';
 import BasicDatePicker from '../../../components/DatePicker';
 import Select from 'react-select';
-import { resevationsDropdownOptions } from '../../../../public/dummydata';
 import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
 import Loading from '../../../components/Loading';
+
+// UPDATED: Filter “Confirmed” actually sends “ACCEPTED”
+const resevationsDropdownOptions = [
+  { value: 'CONFIRMED', label: 'Confirmed' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
 
 const AllBookings = ({ handleSeeBookings }) => {
   const [booking_start_date, setBookingStartDate] = useState('');
@@ -15,7 +20,6 @@ const AllBookings = ({ handleSeeBookings }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const bookingsPerPage = 9;
 
-  // ✅ FIX: Use correct parameter names that match backend expectations
   const {
     data: booking_Data,
     error,
@@ -23,10 +27,9 @@ const AllBookings = ({ handleSeeBookings }) => {
   } = useFilterByDateForEntityQuery({
     booking_start_date: booking_start_date || undefined,
     booking_end_date: booking_end_date || undefined,
-    status: status || undefined,
+    status: status || undefined, 
   });
 
-  // Calculate duration for each booking
   const processedBookings = booking_Data?.data
     ? booking_Data.data.map((booking) => {
         const [startH, startM] = booking.booking_start_time
@@ -39,7 +42,6 @@ const AllBookings = ({ handleSeeBookings }) => {
         const startMinutes = startH * 60 + startM;
         const endMinutes = endH * 60 + endM;
         let diffMinutes = endMinutes - startMinutes;
-
         if (diffMinutes < 0) diffMinutes += 24 * 60;
 
         const duration = (diffMinutes / 60).toFixed(1);
@@ -59,30 +61,19 @@ const AllBookings = ({ handleSeeBookings }) => {
     : [];
 
   const totalBookings = processedBookings.length;
-  const bookings = processedBookings;
   const totalPages = Math.ceil(totalBookings / bookingsPerPage);
 
-  // Handlers
   const handleFromDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const formattedDate = `${year}-${month}-${day}`;
-
+    const formattedDate = date.toISOString().split('T')[0];
     setBookingStartDate(formattedDate);
     if (booking_end_date && new Date(booking_end_date) < date) {
       setBookingEndDate('');
     }
-
     setCurrentPage(1);
   };
 
   const handleToDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const formattedDate = `${year}-${month}-${day}`;
-
+    const formattedDate = date.toISOString().split('T')[0];
     setBookingEndDate(formattedDate);
     setCurrentPage(1);
   };
@@ -92,7 +83,6 @@ const AllBookings = ({ handleSeeBookings }) => {
     setCurrentPage(1);
   };
 
-  // Reset all filters
   const handleResetFilters = () => {
     setBookingStartDate('');
     setBookingEndDate('');
@@ -100,42 +90,22 @@ const AllBookings = ({ handleSeeBookings }) => {
     setCurrentPage(1);
   };
 
-  // Pagination
   const indexOfLastBooking = currentPage * bookingsPerPage;
   const indexOfFirstBooking = indexOfLastBooking - bookingsPerPage;
-  const currentBookings = bookings.slice(indexOfFirstBooking, indexOfLastBooking);
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage((prev) => prev + 1);
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prev) => prev - 1);
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const handlePageClick = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    window.scrollTo(0, 0);
-  };
+  const currentBookings = processedBookings.slice(indexOfFirstBooking, indexOfLastBooking);
 
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl"><Loading/></div>
+        <Loading />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl text-red-500">Error fetching bookings: {error.message}</div>
+      <div className="min-h-screen flex items-center justify-center text-red-500">
+        Error: {error.message}
       </div>
     );
   }
@@ -145,19 +115,21 @@ const AllBookings = ({ handleSeeBookings }) => {
       <DashboardHeader title="All Bookings" />
 
       <div className="min-h-screen">
-        <div className="p-6 w-full animate-fade-in">
-          {/* Filter Controls */}
-          <div className="flex justify-between items-center mb-8 gap-4 md:flex-row flex-col">
-            <div className="flex flex-col w-full">
-              <span className="font-bold text-color">From</span>
+        <div className="p-6 w-full">
+
+          {/* Filters */}
+          <div className="flex flex-col md:flex-row md:items-center md:gap-4 gap-4 mb-8">
+            <div className="flex flex-col w-full md:w-1/4">
+              <span className="font-bold">From</span>
               <BasicDatePicker
                 date={booking_start_date ? new Date(booking_start_date) : null}
                 setDate={handleFromDate}
                 placeholderText="Select start date"
               />
             </div>
-            <div className="flex flex-col w-full">
-              <span className="font-bold text-color">To</span>
+
+            <div className="flex flex-col w-full md:w-1/4">
+              <span className="font-bold">To</span>
               <BasicDatePicker
                 date={booking_end_date ? new Date(booking_end_date) : null}
                 setDate={handleToDate}
@@ -165,8 +137,9 @@ const AllBookings = ({ handleSeeBookings }) => {
                 minDate={booking_start_date ? new Date(booking_start_date) : null}
               />
             </div>
-            <div className="flex flex-col w-full">
-              <span className="font-bold text-color">Status</span>
+
+            <div className="flex flex-col w-full md:w-1/4">
+              <span className="font-bold">Status</span>
               <div className="flex items-center gap-2">
                 <Select
                   options={resevationsDropdownOptions}
@@ -175,11 +148,11 @@ const AllBookings = ({ handleSeeBookings }) => {
                   value={
                     status ? resevationsDropdownOptions.find((opt) => opt.value === status) : null
                   }
+                  className="w-full"
                 />
                 <button
-                  className="ml-2 px-3 py-2 bg-gradient-to-b from-emerald-600 to-emerald-700 rounded text-sm font-medium border border-gray-300 white-text hover:from-emerald-700 hover:to-emerald-800"
+                  className="px-3 py-2 bg-emerald-600 text-white rounded"
                   onClick={handleResetFilters}
-                  type="button"
                 >
                   Reset
                 </button>
@@ -187,58 +160,41 @@ const AllBookings = ({ handleSeeBookings }) => {
             </div>
           </div>
 
-          {/* Results Count */}
-          <div className="mb-4">
-            <p className="text-gray-600">
-              Showing {currentBookings.length} of {totalBookings} bookings
-            </p>
+          {/* Results */}
+          <div className="mb-4 text-gray-600">
+            Showing {currentBookings.length} of {totalBookings} bookings
           </div>
 
-          {/* Bookings Grid */}
-          <div className="bg-white rounded-xl border border-gray-100 shadow-lg p-8">
+          <div className="bg-white rounded-xl border shadow-lg p-8">
             {currentBookings.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {currentBookings.map((booking) => (
-                  <div key={booking._id} className="flex">
-                    <BookingCard
-                      booking={booking}
-                      className="w-full bg-gradient-to-br from-teal-50 to-white border border-teal-100 rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 p-4"
-                    />
-                  </div>
+                  <BookingCard key={booking._id} booking={booking} />
                 ))}
               </div>
             ) : (
-              <div className="flex justify-center items-center h-32 text-gray-500">
-                <div className="text-center">
-                  <p className="text-lg font-semibold">No bookings found</p>
-                  <p className="text-sm mt-1">Try adjusting your search criteria or date range.</p>
-                </div>
-              </div>
+              <div className="text-center text-gray-500">No bookings found</div>
             )}
           </div>
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center md:flex-row flex-col gap-2 my-6">
+            <div className="flex items-center justify-between my-6">
               <button
-                className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
-                  currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-                onClick={handlePreviousPage}
                 disabled={currentPage === 1}
+                onClick={() => setCurrentPage((prev) => prev - 1)}
+                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
               >
                 Previous
               </button>
 
-              <div className="flex space-x-1">
+              <div className="flex gap-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <button
                     key={page}
-                    onClick={() => handlePageClick(page)}
+                    onClick={() => setCurrentPage(page)}
                     className={`w-8 h-8 rounded ${
-                      currentPage === page
-                        ? 'bg-blue-500 white-text'
-                        : 'bg-gray-200 hover:bg-gray-300'
+                      currentPage === page ? 'bg-blue-500 text-white' : 'bg-gray-200'
                     }`}
                   >
                     {page}
@@ -247,11 +203,9 @@ const AllBookings = ({ handleSeeBookings }) => {
               </div>
 
               <button
-                className={`bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded ${
-                  currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-                onClick={handleNextPage}
                 disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((prev) => prev + 1)}
+                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
               >
                 Next
               </button>

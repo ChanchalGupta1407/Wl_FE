@@ -287,9 +287,9 @@ const OrganisationDashboard = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]" /> Total Time
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]" /> Daily Booking
-                </div>
+                </div> */}
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]" /> Live Booking tracker
                 </div>

@@ -59,7 +59,7 @@ const WorkspaceList = ({
                       <div className="flex items-center text-gray-600 text-sm">
                         <Icon name="MapPin" className="w-6 h-6 mr-1" />
                         {typeof workspace.address === 'object'
-                          ? workspace.address?.city || 'Location not specified'
+                          ? workspace.address?.formattedAddress || 'Location not specified'
                           : workspace.address || 'Location not specified'}
                       </div>
 

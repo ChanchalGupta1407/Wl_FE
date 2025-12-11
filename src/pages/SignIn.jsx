@@ -93,17 +93,13 @@ const SignIn = () => {
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
-      console.log('Starting Google Sign-In...');
       
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      
-      console.log('Firebase user obtained:', user.email);
-      
+       
       // Get ID Token from Firebase
       const idToken = await user.getIdToken();
-      console.log('ID Token obtained');
 
       // Send to backend
       const response = await googleLogin({
@@ -112,8 +108,6 @@ const SignIn = () => {
         name: user.displayName,
         photoURL: user.photoURL,
       }).unwrap();
-
-      console.log('Backend response:', response);
 
       if (response.success) {
         toastService.success('Google Sign-In successful!');

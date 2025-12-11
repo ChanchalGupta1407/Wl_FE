@@ -27,7 +27,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   } = useFilterByDateForEntityQuery({
     booking_start_date: booking_start_date || undefined,
     booking_end_date: booking_end_date || undefined,
-    status: status || undefined, // sends ACCEPTED
+    status: status || undefined, 
   });
 
   const processedBookings = booking_Data?.data
@@ -79,7 +79,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   };
 
   const handleStatusChange = (selectedOption) => {
-    setStatus(selectedOption.value); // this will be ACCEPTED
+    setStatus(selectedOption.value);
     setCurrentPage(1);
   };
 

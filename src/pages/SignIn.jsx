@@ -93,11 +93,10 @@ const SignIn = () => {
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
-      
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-       
+
       // Get ID Token from Firebase
       const idToken = await user.getIdToken();
 
@@ -120,9 +119,9 @@ const SignIn = () => {
       }
     } catch (error) {
       console.error('Error during Google Sign-In:', error);
-      
+
       let errorMessage = 'Google Sign-In failed.';
-      
+
       // Handle specific Firebase errors
       if (error.code === 'auth/popup-closed-by-user') {
         errorMessage = 'Sign-in cancelled.';
@@ -135,7 +134,7 @@ const SignIn = () => {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       dispatch(loginRejected({ message: errorMessage }));
       toastService.error(errorMessage);
     } finally {
@@ -160,7 +159,7 @@ const SignIn = () => {
 
     try {
       const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
-      
+
       if (responseAction.data) {
         const responseData = responseAction.data;
 
@@ -189,7 +188,7 @@ const SignIn = () => {
           const openBooking = intent?.openBooking === true;
           const workspaceId = intent?.workspaceId;
           const fallback = intent?.fallback || '/booking/dashboard';
-          
+
           if (userRole === 'entity_manager') {
             navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');
           } else if (userRole === 'referral_partner') {
@@ -244,7 +243,7 @@ const SignIn = () => {
             name="email"
             value={formData.email}
             onChange={onChange}
-            className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
             required
           />
         </motion.div>
@@ -259,11 +258,11 @@ const SignIn = () => {
               name="password"
               value={formData.password}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-10"
+              className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
               required
             />
             <span
-              className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
+              className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-black-hover-teal"
               onClick={() => setShowPassword((prev) => !prev)}
               tabIndex={0}
               role="button"
@@ -280,7 +279,7 @@ const SignIn = () => {
         <div className="flex justify-end">
           <button
             type="button"
-            className="text-color font-semibold text-end hover:underline"
+            className=" font-semibold text-end hover:underline"
             onClick={onHandleClick}
           >
             Forgot Password?
@@ -288,7 +287,7 @@ const SignIn = () => {
         </div>
         <button
           type="submit"
-          className="button w-full white-text py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+          className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
           disabled={isLoading || !isRecaptchaReady}
         >
           {isLoading ? 'Signing In..' : 'Sign In'}
@@ -298,7 +297,7 @@ const SignIn = () => {
       <div className="flex flex-col gap-4 mt-8 justify-center items-center w-full">
         <button
           type="button"
-          className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="flex justify-center gap-3 items-center py-2 px-4 border border-gray rounded-md shadow-sm white-bg text-sm font-medium gray-button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
         >

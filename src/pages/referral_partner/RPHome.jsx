@@ -44,7 +44,7 @@ const RPHome = () => {
         <div className="absolute inset-0 bg-black/45" />
         <div className="relative z-10 w-full">
           <div className="px-0 md:px-0 lg:px-0">
-            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-[#00000080] mt-44 md:mt-60 lg:mt-0">
+            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 black-bg mt-44 md:mt-60 lg:mt-0">
               <h1
                 className={`
                   white-text font-semibold md:font-bold leading-tight
@@ -57,7 +57,7 @@ const RPHome = () => {
               </h1>
               <p
                 className={`
-                  white-text/90 mt-3 md:mt-4 leading-relaxed
+                  white-text mt-3 md:mt-4 leading-relaxed
                   text-sm md:text-base lg:text-lg
                   text-center md:text-left lg:text-left
                   ml-0 md:ml-16 lg:ml-9 xl:ml-28
@@ -71,9 +71,9 @@ const RPHome = () => {
                 <Link to="/register" onClick={() => dispatch(addRole('referral_partner'))}>
                   <button
                     className={`
-                      bg-[#20B08EB2] hover:bg-[#20B08E] white-text font-semibold
+                      bg-primary white-text font-semibold
                       px-6 md:px-8 py-1 md:py-2 rounded-[20px]
-                      focus:outline-none focus:ring-2 focus:ring-teal-300 tracking-wider text-lg
+                      focus:ring-2 focus:ring-[var(--focus-color)] focus:outline-none tracking-wider text-lg
                       mt-4
                       ml-0 lg:ml-8 xl:ml-28
                     `}

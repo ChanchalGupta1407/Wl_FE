@@ -33,25 +33,25 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
     <div
       className={`${
         sticky ? 'sticky top-0' : ''
-      } z-${zIndex} bg-white pb-4 ${className} shadow-xl mb-3`}
+      } z-${zIndex} white-bg pb-4 ${className} shadow-xl mb-3`}
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl text-black font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>
+        <h2 className="text-3xl  font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>
         <div className="relative">
           <div className="cursor-pointer mr-4" onClick={handleSettingsClick}>
             <RiUserSettingsLine size={'28px'} />
           </div>
           {dropdownOpen && (
-            <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
+            <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
               <ul>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  className="px-4 py-2 hover:bg-gray cursor-pointer"
                   onClick={handleChangePassword}
                 >
                   Change Password
                 </li>
                 <li
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  className="px-4 py-2 hover:bg-gray cursor-pointer"
                   onClick={() => logoutClick()}
                 >
                   Logout

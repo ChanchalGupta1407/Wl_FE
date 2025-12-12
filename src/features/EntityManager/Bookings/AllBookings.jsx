@@ -27,7 +27,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   } = useFilterByDateForEntityQuery({
     booking_start_date: booking_start_date || undefined,
     booking_end_date: booking_end_date || undefined,
-    status: status || undefined, 
+    status: status || undefined,
   });
 
   const processedBookings = booking_Data?.data
@@ -104,7 +104,7 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-red-500">
+      <div className="min-h-screen flex items-center justify-center text-danger">
         Error: {error.message}
       </div>
     );
@@ -113,10 +113,8 @@ const AllBookings = ({ handleSeeBookings }) => {
   return (
     <>
       <DashboardHeader title="All Bookings" />
-
       <div className="min-h-screen">
-        <div className="p-6 w-full">
-
+        <div className="px-4 py-4 w-full">
           {/* Filters */}
           <div className="flex flex-col md:flex-row md:items-center md:gap-4 gap-4 mb-8">
             <div className="flex flex-col w-full md:w-1/4">
@@ -151,7 +149,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                   className="w-full"
                 />
                 <button
-                  className="px-3 py-2 bg-emerald-600 text-white rounded"
+                  className="px-3 py-2 bg-primary white-text rounded"
                   onClick={handleResetFilters}
                 >
                   Reset
@@ -161,11 +159,11 @@ const AllBookings = ({ handleSeeBookings }) => {
           </div>
 
           {/* Results */}
-          <div className="mb-4 text-gray-600">
+          <div className="mb-4 text-gray">
             Showing {currentBookings.length} of {totalBookings} bookings
           </div>
 
-          <div className="bg-white rounded-xl border shadow-lg p-8">
+          <div className="white-bg rounded-xl border shadow-lg p-8">
             {currentBookings.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {currentBookings.map((booking) => (
@@ -173,7 +171,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                 ))}
               </div>
             ) : (
-              <div className="text-center text-gray-500">No bookings found</div>
+              <div className="text-center text-gray">No bookings found</div>
             )}
           </div>
 
@@ -183,7 +181,7 @@ const AllBookings = ({ handleSeeBookings }) => {
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((prev) => prev - 1)}
-                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
               >
                 Previous
               </button>
@@ -194,7 +192,7 @@ const AllBookings = ({ handleSeeBookings }) => {
                     key={page}
                     onClick={() => setCurrentPage(page)}
                     className={`w-8 h-8 rounded ${
-                      currentPage === page ? 'bg-blue-500 text-white' : 'bg-gray-200'
+                      currentPage === page ? 'bg-primary white-text' : 'bg-gray'
                     }`}
                   >
                     {page}
@@ -205,7 +203,7 @@ const AllBookings = ({ handleSeeBookings }) => {
               <button
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((prev) => prev + 1)}
-                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
               >
                 Next
               </button>

@@ -46,14 +46,8 @@ const MyBooking = () => {
     error,
     isLoading,
   } = isUpcomingOrPrevious
-      ? useGetUserBookingsByTypeQuery(
-        { userId, type: tab },
-        { skip: !userId }
-      )
-      : useGetUserBookingsQuery(
-        { userId, status: tab.toUpperCase() },
-        { skip: !userId }
-      );
+    ? useGetUserBookingsByTypeQuery({ userId, type: tab }, { skip: !userId })
+    : useGetUserBookingsQuery({ userId, status: tab.toUpperCase() }, { skip: !userId });
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
@@ -101,11 +95,9 @@ const MyBooking = () => {
       bookings
         .filter((b) => getBookingTabStatus(b) === tab)
         .filter(
-          (b) =>
-            filter === 'all' ||
-            b.booking_name?.toLowerCase().includes(filter.toLowerCase())
+          (b) => filter === 'all' || b.booking_name?.toLowerCase().includes(filter.toLowerCase()),
         ),
-    [bookings, filter, tab]
+    [bookings, filter, tab],
   );
 
   // Feedback
@@ -167,7 +159,9 @@ const MyBooking = () => {
 
   // Placeholder for Complete Payment
   const handleCompletePayment = (booking) => {
-    toastService.info(`Complete payment for booking ${booking._id} - functionality not yet implemented.`);
+    toastService.info(
+      `Complete payment for booking ${booking._id} - functionality not yet implemented.`,
+    );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
 
@@ -200,8 +194,8 @@ const MyBooking = () => {
   const NoData = () => (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
-      <h2 className="text-2xl font-bold text-gray-700 mb-2">No Bookings Found</h2>
-      <p className="text-gray-500 mb-4">
+      <h2 className="text-2xl font-bold text-gray mb-2">No Bookings Found</h2>
+      <p className="text-gray mb-4">
         You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
@@ -211,11 +205,17 @@ const MyBooking = () => {
 
   return (
     <>
-      <div className="w-full bg-gray-50 min-h-screen border rounded-lg shadow-md">
+      <div className="w-full bg-gray min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
         <div className="p-4 flex justify-end items-center gap-3">
           {BOOKING_STATUS_TABS.map((status) => (
-            <TabButton key={status} label={status} currentTab={tab} setTab={setTab} tabKey={status} />
+            <TabButton
+              key={status}
+              label={status}
+              currentTab={tab}
+              setTab={setTab}
+              tabKey={status}
+            />
           ))}
         </div>
 
@@ -234,7 +234,7 @@ const MyBooking = () => {
             </div>
           ) : error ? (
             <div className="col-span-full text-center py-16">
-              <p className="text-red-600">Error fetching bookings.</p>
+              <p className="text-danger">Error fetching bookings.</p>
             </div>
           ) : filteredBookings.length ? (
             filteredBookings.map((b) => (
@@ -259,9 +259,7 @@ const MyBooking = () => {
         {/* Cancel Modal */}
         {cancelBooking && (
           <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
-            <p className="text-sm text-gray-600">
-              Are you sure you want to cancel this booking?
-            </p>
+            <p className="text-sm text-gray">Are you sure you want to cancel this booking?</p>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setCancelBooking(null)}>
                 No
@@ -284,8 +282,9 @@ const MyBooking = () => {
               {[1, 2, 3, 4, 5].map((star) => (
                 <span
                   key={star}
-                  className={`cursor-pointer text-3xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'
-                    }`}
+                  className={`cursor-pointer text-3xl ${
+                    star <= rating ? 'text-warning' : 'text-gray'
+                  }`}
                   onClick={() => setRating(star)}
                 >
                   ★
@@ -313,8 +312,12 @@ const MyBooking = () => {
         {/* Redeem Points Modal */}
         {redeemModalBooking && (
           <Modal title="Redeem Points" onClose={() => setRedeemModalBooking(null)}>
-            <p className="mb-2">You have <strong>{availablePoints || 0}</strong> points available.</p>
-            <p className="mb-4">Total Amount: <strong>₹{bookingTotalAmount || 0}</strong></p>
+            <p className="mb-2">
+              You have <strong>{availablePoints || 0}</strong> points available.
+            </p>
+            <p className="mb-4">
+              Total Amount: <strong>₹{bookingTotalAmount || 0}</strong>
+            </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setRedeemModalBooking(null)}>
                 Cancel

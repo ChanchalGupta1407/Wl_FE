@@ -114,21 +114,18 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black bg-opacity-20" onClick={onClose} />
+      <div className="fixed inset-0 z-40 black-bg bg-opacity-20" onClick={onClose} />
 
       {/* Dropdown */}
-      <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden">
+      <div className="absolute right-0 top-full mt-2 w-80 white-bg border border-gray rounded-lg shadow-xl z-50 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-            <FaBell size={20} className="text-gray-600" />
+        <div className="flex items-center justify-between p-4 border-b border-gray bg-gray">
+          <h3 className="text-lg font-semibold text-teal-primary flex items-center gap-2">
+            <FaBell size={20} className="text-gray" />
             Notification
           </h3>
-          <Button
-            onClick={onClose}
-            className="p-1 hover:bg-gray-200 rounded-full transition-colors"
-          >
-            <FaCross size={16} className="text-gray-500" />
+          <Button onClick={onClose} className="p-1 hover:bg-gray rounded-full transition-colors">
+            <FaCross size={16} className="text-gray" />
           </Button>
         </div>
 
@@ -137,13 +134,13 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           {displayNotifications.map((notification) => (
             <div
               key={notification.id}
-              className={`flex items-start gap-3 p-4 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 ${
-                notification.isUnread ? 'bg-blue-50' : ''
+              className={`flex items-start gap-3 p-4 hover:bg-gray transition-colors border-b border-gray last:border-b-0 ${
+                notification.isUnread ? 'bg-teal-light' : ''
               }`}
             >
               {/* Avatar */}
               <div className="relative flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                <div className="w-10 h-10 rounded-full bg-gray overflow-hidden">
                   <img
                     src={notification.user.avatar}
                     alt={notification.user.name}
@@ -164,7 +161,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                   </div>
                 </div>
                 {notification.isUnread && (
-                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-white"></div>
+                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange rounded-full border-2 border-gray"></div>
                 )}
               </div>
 
@@ -172,31 +169,31 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
               <div className="flex-1 min-w-0">
                 <div className="text-sm">
                   <span className="font-semibold ">{notification.user.name}</span>
-                  <span className="text-gray-600 ml-1">{notification.action}</span>
+                  <span className="text-gray ml-1">{notification.action}</span>
                   <span
                     className={`ml-1 font-medium ${
-                      notification.type === 'order' ? 'text-blue-600' : 'text-gray-600'
+                      notification.type === 'order' ? 'text-teal-primary' : 'text-gray'
                     }`}
                   >
                     {notification.orderNumber}
                   </span>
                 </div>
-                <div className="text-xs text-gray-500 mt-1">{notification.timestamp}</div>
+                <div className="text-xs text-gray mt-1">{notification.timestamp}</div>
               </div>
 
               {/* Unread indicator */}
               {notification.isUnread && (
-                <div className="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                <div className="w-2 h-2 bg-teal-primary rounded-full mt-2"></div>
               )}
             </div>
           ))}
         </ScrollArea>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-100 bg-gray-50">
+        <div className="p-4 border-t border-gray bg-gray">
           <Button
             onClick={() => setShowAll(!showAll)}
-            className="w-full text-center text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
+            className="w-full text-center text-teal-hover-600 font-medium text-sm transition-colors"
           >
             {showAll ? 'Show Less' : 'All Notification'}
           </Button>

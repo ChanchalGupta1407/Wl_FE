@@ -1,8 +1,5 @@
 export const BOOKING_STATUS_TABS = [
-  'pending',
   'confirmed',
-  'active',
-  'upcoming',
   'cancelled',
   'completed',
 ];

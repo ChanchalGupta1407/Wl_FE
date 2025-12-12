@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
-import { useGetAmenitiesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
+import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
@@ -30,8 +30,10 @@ const WorkspaceListingPage = () => {
 
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
+  const { data: spaceTypesData, isLoading: isLoadingSpaceTypes } = useGetSpaceTypesQuery();
 
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
+  const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
 
   // Debounced fetch
   const debouncedFetch = useCallback(
@@ -138,11 +140,12 @@ const WorkspaceListingPage = () => {
         filters={filters}
         setFilters={handleSetFilters}
         allAmenities={allAmenities}
+        allSpaceTypes={allSpaceTypes} // Pass allSpaceTypes here
         clearFilters={handleClearFilters}
         handleBack={handleBack} // Pass handleBack to filter if needed in header
         filteredWorkspacesCount={entitiesData?.pagination?.total || 0} // Pass total count from API
       />
-      {isLoading || isLoadingAmenities ? (
+      {isLoading || isLoadingAmenities || isLoadingSpaceTypes ? (
         <LoadingIndicator />
       ) : (
         <WorkspaceList

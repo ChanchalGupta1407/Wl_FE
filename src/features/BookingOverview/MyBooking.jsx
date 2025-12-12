@@ -22,7 +22,7 @@ import Loading from '../../components/Loading';
 import toastService from '../../utils/toastService';
 
 const MyBooking = () => {
-  const [tab, setTab] = useState('upcoming');
+  const [tab, setTab] = useState('confirmed');
   const [filter, setFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
@@ -80,15 +80,24 @@ const MyBooking = () => {
     return 'upcoming'; // All other statuses are considered upcoming
   }, []);
 
-  // The API already filters by type (tab), so we don't need to filter again
+  // Normalize booking status for filtering
+  const getBookingTabStatus = (booking) => {
+    const status = booking.booking_status?.toLowerCase();
+    if (status === 'confirmed' || status === 'accepted') return 'confirmed';
+    if (status === 'cancelled') return 'cancelled';
+    if (status === 'completed') return 'completed';
+    return '';
+  };
+
+  // Filter bookings by selected tab and filter type
   const filteredBookings = useMemo(
     () =>
-      bookings.filter((b) => {
-        // Only apply the booking_name filter (Individual/Team/All)
-        // API already filtered by type (active/upcoming/previous/etc)
-        return filter === 'all' || b.booking_name?.toLowerCase().includes(filter.toLowerCase());
-      }),
-    [bookings, filter],
+      bookings
+        .filter((b) => getBookingTabStatus(b) === tab)
+        .filter(
+          (b) => filter === 'all' || b.booking_name?.toLowerCase().includes(filter.toLowerCase()),
+        ),
+    [bookings, filter, tab],
   );
 
   // Feedback
@@ -199,10 +208,14 @@ const MyBooking = () => {
       <div className="w-full bg-gray min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
         <div className="p-4 flex justify-end items-center gap-3">
-          {BOOKING_STATUS_TABS.filter(
-            (status) => status.toLowerCase() !== 'pending' && status.toLowerCase() !== 'confirmed',
-          ).map((status) => (
-            <TabButton key={status} label={status} currentTab={tab} setTab={setTab} />
+          {BOOKING_STATUS_TABS.map((status) => (
+            <TabButton
+              key={status}
+              label={status}
+              currentTab={tab}
+              setTab={setTab}
+              tabKey={status}
+            />
           ))}
         </div>
 

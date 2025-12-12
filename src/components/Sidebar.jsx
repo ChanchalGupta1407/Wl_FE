@@ -68,7 +68,7 @@ const Sidebar = () => {
 
   const commonClass = 'flex items-center py-1 px-4 transition-all';
   const activeClass = 'bg-white/20 border-r-4 border-white';
-  const hoverClass = 'hover:bg-emerald-500/50';
+  const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
   const renderMenu = (menus) =>
     menus.map(({ title, icon, path }, index) => (
@@ -83,11 +83,9 @@ const Sidebar = () => {
           }
         >
           {/* Fix icon stretch when collapsed */}
-          <span className={collapsed ? "flex items-center justify-center w-8 h-8" : "text-lg"}>
+          <span className={collapsed ? 'flex items-center justify-center w-8 h-8' : 'text-lg'}>
             {React.cloneElement(icon, {
-              className: collapsed
-                ? "w-6 h-6"
-                : icon.props.className || "w-10 h-10"
+              className: collapsed ? 'w-6 h-6' : icon.props.className || 'w-10 h-10',
             })}
           </span>
           {!collapsed && <span className="ml-4">{title}</span>}
@@ -280,7 +278,7 @@ const Sidebar = () => {
 
   return (
     <div
-      className={`z-20 bg-gradient-to-b from-emerald-600 to-emerald-700 white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? 'w-16' : 'w-52 md:w-64'
       }`}
     >
@@ -289,7 +287,7 @@ const Sidebar = () => {
           {!collapsed && <p className="text-xl font-bold whitespace-nowrap">WorkLeisure</p>}
           <button
             onClick={toggleSidebar}
-            className="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center ml-auto"
+            className="w-10 h-10 rounded-full bg-primary border flex items-center justify-center ml-auto"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (

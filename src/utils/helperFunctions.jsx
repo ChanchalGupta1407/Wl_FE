@@ -10,7 +10,7 @@ export const debounce = (func, delay) => {
   };
 };
 export const RequiredLabel = () => {
-  return <span className="text-red-500 ml-1">*</span>;
+  return <span className="text-danger ml-1">*</span>;
 };
 export const isValidUrl = (url) => {
   if (!url) return true; // allow empty
@@ -22,28 +22,20 @@ export const isValidUrl = (url) => {
     return false;
   }
 };
-const linkedInDomains = ["linkedin.com", "linkedin.in"];
-const instagramDomains = ["instagram.com", "instagram.in"];
+const linkedInDomains = ['linkedin.com', 'linkedin.in'];
+const instagramDomains = ['instagram.com', 'instagram.in'];
 
 export const isLinkedInUrl = (url) => {
   if (!url) return true;
 
-  return (
-    isValidUrl(url) &&
-    linkedInDomains.some((domain) => url.includes(domain))
-  );
+  return isValidUrl(url) && linkedInDomains.some((domain) => url.includes(domain));
 };
 
 export const isInstagramUrl = (url) => {
   if (!url) return true;
 
-  return (
-    isValidUrl(url) &&
-    instagramDomains.some((domain) => url.includes(domain))
-  );
+  return isValidUrl(url) && instagramDomains.some((domain) => url.includes(domain));
 };
-
-
 
 /**
  * Generates and downloads a booking receipt as a PDF file.

@@ -8,7 +8,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
     <div className="min-h-screen w-full flex items-center justify-center p-4 bg-auth">
       <div className="w-full max-w-6xl flex rounded-2xl overflow-hidden shadow-2xl">
         {/* Illustration Side */}
-        <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-secondary p-12 relative overflow-hidden gap-4">
+        <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-teal-secondary p-12 relative overflow-hidden gap-4">
           <Link to="/" className="z-50 white-text">
             <div className="flex  items-center gap-2">
               <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
@@ -59,15 +59,15 @@ const AuthLayout = ({ children, title, subtitle }) => {
           </div>
 
           {/* Background pattern */}
-          <div className="absolute inset-0 bg-primary"></div>
+          <div className="absolute inset-0 bg-teal-primary"></div>
         </div>
 
         {/* Form Side */}
-        <div className="w-full lg:w-1/2 bg-white p-8 md:p-12">
+        <div className="w-full lg:w-1/2 white-bg p-8 md:p-12">
           <div className="max-w-lg mx-auto">
             <div className="text-center mb-8">
               <h2 className="text-3xl font-bold mb-2 ">{title}</h2>
-              {subtitle && <p className="text-gray-600">{subtitle}</p>}
+              {subtitle && <p className="text-gray">{subtitle}</p>}
             </div>
             {children}
           </div>

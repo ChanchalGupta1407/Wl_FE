@@ -57,7 +57,7 @@ const EditImagesOverlay = ({
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 bg-[#121112e6] bg-opacity-50 z-40"></div>}
+      {isOpen && <div className="fixed inset-0 black-bg bg-opacity-50 z-40"></div>}
       <dialog
         id="custom-backdrop"
         open={isOpen}

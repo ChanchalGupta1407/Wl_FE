@@ -84,7 +84,7 @@ const BookingDashboardForUser = () => {
               ? `₹${totalSpent}`
               : '',
         label: 'Total Spent',
-        accentColor: 'bg-[#10b981]',
+        accentColor: 'bg-[#0d9488]',
       },
     ],
     [
@@ -98,25 +98,25 @@ const BookingDashboardForUser = () => {
     ],
   );
 
- return (
-  <>
-    <div className="p-3 sm:p-6 bg-gray-50 min-h-screen">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {stats.map((stat, index) => (
-          <StatCardAdmin
-            key={index}
-            iconName={stat.iconName}
-            value={stat.value}
-            label={stat.label}
-            accentColor={stat.accentColor}
-            animation={index % 2 === 0 ? 'fade' : 'pulse'}
-            className="transform transition-all duration-300 hover:-translate-y-1 w-full"
-          />
-        ))}
+  return (
+    <>
+      <div className="p-3 md:px-4 md:py-4 bg-gray min-h-screen">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {stats.map((stat, index) => (
+            <StatCardAdmin
+              key={index}
+              iconName={stat.iconName}
+              value={stat.value}
+              label={stat.label}
+              accentColor={stat.accentColor}
+              animation={index % 2 === 0 ? 'fade' : 'pulse'}
+              className="transform transition-all duration-300 hover:-translate-y-1 w-full"
+            />
+          ))}
+        </div>
       </div>
-    </div>
-  </>
-);
+    </>
+  );
 };
 
 export default BookingDashboardForUser;

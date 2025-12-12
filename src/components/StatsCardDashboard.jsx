@@ -10,7 +10,7 @@ const StatsCardDashboard = ({
 }) => {
   return (
     <div>
-      <div className="rounded-lg border  bg-white bg-card text-card-foreground overflow-hidden shadow-lg transition-all hover:shadow-xl animate-fade-in">
+      <div className="rounded-lg border white-bg bg-card text-card-foreground overflow-hidden shadow-lg transition-all hover:shadow-xl animate-fade-in">
         <div className="flex flex-col space-y-1.5 p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -31,8 +31,8 @@ const StatsCardDashboard = ({
               <div
                 className={cn(
                   'flex items-center text-xs font-medium',
-                  trend === 'up' && 'text-emerald-500',
-                  trend === 'down' && 'text-rose-500',
+                  trend === 'up' && 'text-success',
+                  trend === 'down' && 'text-danger',
                 )}
               >
                 {trend === 'up' && (

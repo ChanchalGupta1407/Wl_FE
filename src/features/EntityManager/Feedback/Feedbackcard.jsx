@@ -4,7 +4,7 @@ import StarRating from '../Feedback/StarRating'; // Import the StarRating compon
 
 const Feedbackcard = ({ photo, name, rating, bookingId, suggestions }) => {
   return (
-    <div className="w-72 h-auto bg-white rounded-lg shadow-lg ml-3 flex flex-col">
+    <div className="w-72 h-auto white-bg rounded-lg shadow-lg ml-3 flex flex-col">
       <div className="p-2 mb-0 ml-2 mr-2">
         <img src={photo} className="w-16 h-16 object-cover rounded-full mb-1" />
         <h3 className="font-bold text-lg">{name}</h3>
@@ -15,7 +15,7 @@ const Feedbackcard = ({ photo, name, rating, bookingId, suggestions }) => {
         <p className="text-sm">{suggestions}</p>
       </div>
 
-      <div className="background text-base border-t-2 rounded-t-2xl p-1 border-gray-300 white-text  h-auto mt-3">
+      <div className="background text-base border-t-2 rounded-t-2xl p-1 border-gray white-text  h-auto mt-3">
         <Typography sx={{ padding: '3px', marginLeft: '10px' }}>Booking Id: {bookingId}</Typography>
       </div>
     </div>

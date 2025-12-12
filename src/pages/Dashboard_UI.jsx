@@ -101,10 +101,10 @@ function Dashboard_UI() {
       <DashboardHeader title="Welcome to Entity Dashboard" />
 
       {/* Upgrade Button */}
-      <div className="flex justify-end mb-4 mt-6">
+      <div className="flex justify-end mb-4 mt-6 relative right-2 md:right-3 lg:right-5">
         <button
           onClick={() => navigate('/entity-manager/subscriptions')}
-          className="bg-teal-600 hover:bg-teal-700 white-text px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+          className="bg-primary white-text px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
         >
           Upgrade Now
           <span>→</span>
@@ -150,10 +150,10 @@ function Dashboard_UI() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start mt-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start px-2 md:px-3 py-2 lg:p-4">
         {/* Monthly Revenue */}
-        <div className="bg-white p-4 rounded-lg shadow-md">
-          <h2 className="text-gray-600 text-lg font-semibold mb-4">Monthly Revenue</h2>
+        <div className="white-bg p-4 rounded-lg shadow-md">
+          <h2 className="text-gray text-lg font-semibold mb-4">Monthly Revenue</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
               data={monthlyRevenueData}
@@ -163,8 +163,8 @@ function Dashboard_UI() {
         </div>
 
         {/* Sales by Category */}
-        <div className="bg-white p-4 rounded-lg shadow-md">
-          <h2 className="text-gray-600 text-lg font-semibold mb-4">Sales by Category</h2>
+        <div className="white-bg p-4 rounded-lg shadow-md">
+          <h2 className="text-gray text-lg font-semibold mb-4">Sales by Category</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Bar data={barChartData} options={{ responsive: true, maintainAspectRatio: false }} />
           </div>
@@ -172,8 +172,8 @@ function Dashboard_UI() {
       </div>
 
       {/* Sales Over Time */}
-      <div className="bg-white p-4 rounded-lg shadow-md my-6">
-        <h2 className="text-gray-600 text-lg font-semibold mb-4">Sales Over Time</h2>
+      <div className="white-bg p-4 rounded-lg shadow-md my-6 mx-2 md:mx-4">
+        <h2 className="text-gray text-lg font-semibold mb-4">Sales Over Time</h2>
         <div className="relative w-full h-72 min-h-[300px]">
           <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />
         </div>

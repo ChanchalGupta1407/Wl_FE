@@ -135,7 +135,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
   return (
     <div className="mb-10">
-      <label className="text-sm font-medium text-gray-600 mb-4 block">Key Highlights</label>
+      <label className="text-sm font-medium text-gray mb-4 block">Key Highlights</label>
 
       {/* Display Current Highlights */}
       <div className="mb-4 flex flex-wrap gap-3">
@@ -143,7 +143,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
           highlights.map((highlight) => (
             <div
               key={highlight._id || highlight.id}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-100 text-blue-800 shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-gray text-teal-primary shadow-sm"
             >
               <Icon name="StarFilled" className="w-6 h-6" />
               <span className="text-sm font-medium">{highlight.label || highlight.name}</span>
@@ -157,7 +157,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
             </div>
           ))
         ) : (
-          <p className="text-gray-500 italic">No highlights added yet.</p>
+          <p className="text-gray italic">No highlights added yet.</p>
         )}
       </div>
 
@@ -165,9 +165,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       <Button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
-        textColor="white-text"
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg shadow-md transition-all duration-200"
+        className="inline-flex items-center bg-primary gap-2 px-4 py-2 rounded-lg shadow-md transition-all duration-200"
         title="Add Highlights"
       >
         Add Highlights
@@ -176,29 +174,29 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       {/* Add Highlight Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex justify-center items-center z-50">
-          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
+          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
             <Button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl transition-colors"
+              className="absolute top-4 right-4 text-gray hover:text-[var(--color-red)] text-2xl transition-colors"
               title="Close"
             >
               ✕
             </Button>
 
-            <h2 className="text-2xl font-bold mb-6 text-green-700 text-center">
+            <h2 className="text-2xl font-bold mb-6 text-teal-primary text-center">
               Add Key Highlights
             </h2>
 
             {/* Custom Highlight Input */}
-            <div className="mb-8 bg-gray-50 p-4 rounded-lg">
-              <h3 className="text-lg font-semibold mb-3 text-gray-700">Create Custom Highlight</h3>
+            <div className="mb-8 bg-gray p-4 rounded-lg">
+              <h3 className="text-lg font-semibold mb-3 text-gray">Create Custom Highlight</h3>
               <div className="flex gap-3">
                 <input
                   type="text"
                   value={customHighlight}
                   onChange={(e) => setCustomHighlight(e.target.value)}
                   placeholder="Enter your custom highlight..."
-                  className="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="flex-1 p-3 border border-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
                   onKeyDown={(e) => e.key === 'Enter' && handleAddCustomHighlight()}
                 />
                 <Button
@@ -207,7 +205,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                   disabled={!customHighlight.trim()}
                   bgColor="bg-green-600 hover:bg-green-700"
                   textColor="white-text"
-                  className="px-6 py-3 rounded-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="px-6 py-3 rounded-lg bg-primary transition-colors  disabled:cursor-not-allowed disabled:bg-[var(--color-gray)]"
                   title="Add custom highlight"
                 >
                   Add
@@ -217,9 +215,7 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
 
             {/* Admin Highlights */}
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-gray-700">
-                Select from Admin Highlights
-              </h3>
+              <h3 className="text-lg font-semibold mb-4 text-gray">Select from Admin Highlights</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {availableAdminHighlights.map((highlight) => {
                   const selected = isSelected(highlight);
@@ -232,22 +228,24 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
                       disabled={selected}
                       className={`p-4 border-2 rounded-xl text-center transition-all duration-200 ${
                         selected
-                          ? 'bg-gray-100 border-gray-300 opacity-60'
-                          : 'bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
+                          ? 'bg-gray border-gray opacity-60'
+                          : 'white-bg border-gray hover:border-[var(--focus-color)] hover:shadow-md'
                       }`}
-                      title={selected ? 'Already added' : `Select ${highlight.label || highlight.name}`}
+                      title={
+                        selected ? 'Already added' : `Select ${highlight.label || highlight.name}`
+                      }
                     >
-                      <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray-100">
+                      <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray">
                         <Icon name={highlight.icon || 'Star'} size={24} />
                       </div>
                       <p
                         className={`text-sm font-medium ${
-                          selected ? 'text-gray-500' : 'text-gray-700'
+                          selected ? 'text-light-gray' : 'text-dark-gray'
                         }`}
                       >
                         {highlight.label || highlight.name}
                       </p>
-                      {selected && <p className="text-xs text-gray-400 mt-1">Already added</p>}
+                      {selected && <p className="text-xs text-gray mt-1">Already added</p>}
                     </Button>
                   );
                 })}
@@ -258,9 +256,8 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
               <Button
                 type="button"
                 onClick={handleDoneClick}
-                bgColor="bg-green-600 hover:bg-green-700"
                 textColor="white-text"
-                className="px-6 py-3 rounded-lg transition-all duration-200"
+                className="px-6 py-3 rounded-lg transition-all duration-200 bg-primary"
                 title="Done"
               >
                 Done

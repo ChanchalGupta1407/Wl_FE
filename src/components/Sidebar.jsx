@@ -68,7 +68,7 @@ const Sidebar = () => {
 
   const commonClass = 'flex items-center py-1 px-4 transition-all';
   const activeClass = 'bg-white/20 border-r-4 border-white';
-  const hoverClass = 'hover:bg-[#13c2b3]';
+  const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
   const renderMenu = (menus) =>
     menus.map(({ title, icon, path }, index) => (

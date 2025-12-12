@@ -68,13 +68,19 @@ const OrganisationPage = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray-800">Employees</h2>
           <button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-emerald-600 hover:bg-emerald-700 white-text font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => navigate('/org/employee/add')}
+            disabled={organisation?.status?.toLowerCase() === 'pending'}
           >
             <Icon name="PlusWhite" className="w-7 h-7" />
             Add Employee
           </button>
         </div>
+        {organisation?.status?.toLowerCase() === 'pending' && (
+          <div className="mb-4 px-4 py-2 bg-yellow-100 text-yellow-800 rounded">
+            Your organisation is not approved. Please contact your administrator.
+          </div>
+        )}
         <p className="text-gray-600">
           Employee list and management features are now available on the Employee Management page.
         </p>

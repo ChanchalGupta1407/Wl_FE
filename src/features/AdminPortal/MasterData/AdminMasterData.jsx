@@ -105,7 +105,7 @@ export default function AdminMasterData() {
                   setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold text-white bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold white-text bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
@@ -143,7 +143,7 @@ export default function AdminMasterData() {
                   setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
@@ -184,7 +184,7 @@ export default function AdminMasterData() {
                 setEditingMasterData(null); // Clear editing data when adding new
                 setIsOpenModal(true);
               }}
-              className="button w-24 h-10 font-bold mt-0.5 text-white bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+              className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
             >
               Add
             </button>{' '}

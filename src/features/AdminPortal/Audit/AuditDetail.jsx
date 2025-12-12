@@ -181,7 +181,7 @@ export function AuditDetail() {
         {auditType === 'Amenity' && (
           <div className="bg-white border border-gray-200 rounded-[20px] p-5">
             <h2
-              className={`text-xl font-semibold mb-6 ${auditType === 'Amenity' ? 'text-teal-600' : 'text-gray-900'}`}
+              className={`text-xl font-semibold mb-6 ${auditType === 'Amenity' ? 'text-teal-600' : ''}`}
             >
               Amenities {auditType === 'Amenity' && '(Selected for Audit)'}
             </h2>
@@ -219,14 +219,14 @@ export function AuditDetail() {
                           {amenity.icon && (
                             <Icon
                               name={amenity.icon}
-                              className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                              className={`w-5 h-5 ${isSelected ? 'white-text' : 'text-gray-600'}`}
                             />
                           )}
                         </div>
                       </div>
                       <h3
                         className={`font-semibold mb-1 ${
-                          isSelected ? 'text-green-900' : 'text-gray-900'
+                          isSelected ? 'text-green-900' : ''
                         }`}
                       >
                         {amenity.value}
@@ -245,7 +245,7 @@ export function AuditDetail() {
         {auditType === 'SpaceType' && (
           <div className="bg-white border border-gray-200 rounded-[20px] p-5">
             <h2
-              className={`text-xl font-semibold mb-6 ${auditType === 'SpaceType' ? 'text-teal-600' : 'text-gray-900'}`}
+              className={`text-xl font-semibold mb-6 ${auditType === 'SpaceType' ? 'text-teal-600' : ''}`}
             >
               Space Types {auditType === 'SpaceType' && '(Selected for Audit)'}
             </h2>
@@ -275,12 +275,12 @@ export function AuditDetail() {
                           {space.icon && (
                             <Icon
                               name={space.icon}
-                              className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                              className={`w-5 h-5 ${isSelected ? 'white-text' : 'text-gray-600'}`}
                             />
                           )}
                         </div>
                       </div>
-                      <h3 className="font-semibold text-gray-900 mb-1">{space.value}</h3>
+                      <h3 className="font-semibold  mb-1">{space.value}</h3>
                       <p className="text-sm text-gray-600">{space.description}</p>
                     </div>
                   </div>
@@ -345,7 +345,7 @@ export function AuditDetail() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 font-semibold"
+                  className="bg-green-600 white-text px-6 py-2 rounded-lg hover:bg-green-700 font-semibold"
                   disabled={isUpdating}
                 >
                   {isUpdating ? 'Submitting...' : 'Submit'}
@@ -378,7 +378,7 @@ export function AuditDetail() {
             {/* Close button */}
             <button
               onClick={() => setEnlargedImage(null)}
-              className="absolute top-2 right-2 bg-green-500 text-white rounded-full p-2 shadow-md transition transform hover:scale-110 hover:bg-green-600 hover:text-white"
+              className="absolute top-2 right-2 bg-green-500 white-text rounded-full p-2 shadow-md transition transform hover:scale-110 hover:bg-green-600 hover:white-text"
             >
               ✕
             </button>

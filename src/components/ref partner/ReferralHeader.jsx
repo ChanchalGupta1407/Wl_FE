@@ -86,7 +86,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {showButton && (
             <Button
               onClick={onHandleClick}
-              className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
+              className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
             >
               <FaPlus /> {/* TODO: Replace with Deotech Solutions Icon. */} Add Entity
             </Button>
@@ -106,7 +106,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
               </span>
               <Button
                 onClick={() => setShowPayoutModal(true)}
-                className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
+                className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
                 disabled={requestingPayout}
               >
                 {requestingPayout ? 'Requesting...' : 'Request Payout'}

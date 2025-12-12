@@ -40,7 +40,7 @@ export default function Subscription({ userType }) {
   const [verifySubscriptionPayment] = useVerifySubscriptionPaymentMutation();
   const { data: pastPaymentsData, isLoading: isLoadingPastPayments } = useGetPastPaymentsQuery(
     undefined, // Assuming no arguments are needed for get past payments
-    { skip: !isAuthenticated }
+    { skip: !isAuthenticated },
   );
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -238,7 +238,11 @@ export default function Subscription({ userType }) {
   }
 
   if (isLoadingPlans || isLoadingStatus) {
-    return <div><Loading/></div>; // Replace with a proper spinner/skeleton component
+    return (
+      <div>
+        <Loading />
+      </div>
+    ); // Replace with a proper spinner/skeleton component
   }
 
   if (isErrorPlans) {
@@ -283,7 +287,7 @@ export default function Subscription({ userType }) {
           <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
             <div
               style={{ backgroundColor: plan.displayColor }}
-              className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+              className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
             >
               {plan.badge}
             </div>{' '}
@@ -304,7 +308,7 @@ export default function Subscription({ userType }) {
 
         {/* Plan name and description */}
         <div className="text-center mb-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+          <h3 className="text-xl font-bold  mb-2">{plan.name}</h3>
           <p className="text-gray-600">{plan.desc}</p>
         </div>
 
@@ -320,12 +324,12 @@ export default function Subscription({ userType }) {
         <div className="text-center mb-8">
           {plan.isCustomPricing ? (
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-2xl font-bold text-gray-900">Contact Us for Pricing</span>
+              <span className="text-2xl font-bold ">Contact Us for Pricing</span>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <span className="text-2xl font-bold text-gray-900">₹{plan.planPrice}</span>
+                <span className="text-2xl font-bold ">₹{plan.planPrice}</span>
                 <span className="text-gray-600">/{plan.period}</span>
               </div>
               <div className="flex items-center justify-center gap-2">
@@ -378,7 +382,7 @@ export default function Subscription({ userType }) {
             }}
             className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
               plan.recommended
-                ? `text-white shadow-lg hover:shadow-xl focus:ring-emerald-200`
+                ? `white-text shadow-lg hover:shadow-xl focus:ring-emerald-200`
                 : `border-2 border-gray-200 text-emerald-600 hover:border-gray-300 bg-white hover:bg-gray-50 focus:ring-gray-200`
             }`}
             style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
@@ -428,9 +432,7 @@ export default function Subscription({ userType }) {
       {/* Current Subscription Card */}
       {currentSubscription && currentSubscription?.status === 'active' && (
         <div className="max-w-4xl mx-auto mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            Your Current Subscription
-          </h2>
+          <h2 className="text-2xl font-bold  mb-6 text-center">Your Current Subscription</h2>
           <div className="relative">
             {/* Current Plan Card */}
             <div
@@ -444,7 +446,7 @@ export default function Subscription({ userType }) {
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <div
                   style={{ backgroundColor: currentSubscription?.plan.displayColor || 'gray' }}
-                  className={`text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
+                  className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2`}
                 >
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                   ACTIVE PLAN
@@ -454,14 +456,12 @@ export default function Subscription({ userType }) {
               <div className="grid md:grid-cols-2 gap-8 mt-4">
                 {/* Plan Details */}
                 <div>
-                  <h3 className="text-3xl font-bold text-gray-900 mb-2">
-                    {currentSubscription?.plan.name}
-                  </h3>
+                  <h3 className="text-3xl font-bold  mb-2">{currentSubscription?.plan.name}</h3>
                   <p className="text-gray-600 mb-4">{currentSubscription?.plan.description}</p>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-2 mb-6">
-                    <span className="text-4xl font-bold text-gray-900">
+                    <span className="text-4xl font-bold ">
                       ₹{currentSubscription?.plan.planPrice}/{currentSubscription?.plan.period}
                     </span>
                   </div>
@@ -480,7 +480,7 @@ export default function Subscription({ userType }) {
                           isExpiryNear() ? 'bg-amber-400' : 'bg-green-500'
                         }`}
                       ></div>
-                      <span className="font-medium text-gray-900">
+                      <span className="font-medium ">
                         {isExpiryNear() ? 'Renewal Required' : 'Active'}
                       </span>
                     </div>
@@ -505,8 +505,8 @@ export default function Subscription({ userType }) {
                       }}
                       className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
                         isExpiryNear()
-                          ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-lg hover:shadow-xl'
-                          : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl'
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-500 white-text shadow-lg hover:shadow-xl'
+                          : 'bg-gradient-to-r from-green-500 to-emerald-600 white-text shadow-lg hover:shadow-xl'
                       }`}
                     >
                       {isExpiryNear() ? '🔄 Renew Now' : '🔄 Renew Plan'}
@@ -538,7 +538,7 @@ export default function Subscription({ userType }) {
 
                     {/* Current Features */}
                     <div className="mt-6">
-                      <h4 className="font-semibold text-gray-900 mb-3">Your Active Features:</h4>
+                      <h4 className="font-semibold  mb-3">Your Active Features:</h4>
                       <div className="grid gap-2">
                         {(showAllFeatures[currentSubscription?.plan.planId]
                           ? currentSubscription?.plan.features
@@ -577,7 +577,7 @@ export default function Subscription({ userType }) {
 
                     {/* Past Payments */}
                     <div className="mt-6">
-                      <h4 className="font-semibold text-gray-900 mb-3">Past Payments:</h4>
+                      <h4 className="font-semibold  mb-3">Past Payments:</h4>
                       {isLoadingPastPayments ? (
                         <div>Loading payments...</div>
                       ) : pastPaymentsData?.data?.length > 0 ? (
@@ -611,7 +611,7 @@ export default function Subscription({ userType }) {
       {/* Pricing Cards */}
       {userType ? (
         <div className="max-w-6xl mx-auto mt-4">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">All Available Plans</h2>
+          <h2 className="text-2xl font-bold  mb-8 text-center">All Available Plans</h2>
           <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
             {[...plans]
               .sort((a, b) => {
@@ -646,9 +646,7 @@ export default function Subscription({ userType }) {
         <div className="max-w-6xl mx-auto mb-12">
           {Object.keys(groupedPlans).map((type) => (
             <div key={type} className="mb-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center capitalize">
-                {type} Plans
-              </h2>
+              <h2 className="text-2xl font-bold  mb-8 text-center capitalize">{type} Plans</h2>
               <div className="grid gap-8 md:grid-cols-3">
                 {[...(groupedPlans[type] || [])]
                   .sort((a, b) => {
@@ -694,7 +692,7 @@ export default function Subscription({ userType }) {
                 <div className="flex items-center justify-between mb-8">
                   <Button
                     onClick={resetModal}
-                    className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+                    className="flex items-center gap-2 text-gray-600 hover: transition-colors"
                   >
                     <Icon name="LeftArrow" className="w-10 h-10" /> Back
                   </Button>
@@ -712,11 +710,9 @@ export default function Subscription({ userType }) {
                     style={{ backgroundColor: selectedPlan.displayColor }}
                     className={`w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center`}
                   >
-                    <Icon name="GiftWhite" className="w-8 h-8 text-white" />
+                    <Icon name="GiftWhite" className="w-8 h-8 white-text" />
                   </div>
-                  <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                    Upgrade to {selectedPlan.name}
-                  </h2>
+                  <h2 className="text-3xl font-bold  mb-2">Upgrade to {selectedPlan.name}</h2>
                   <p className="text-gray-600">You're about to unlock amazing features!</p>
                 </div>
 
@@ -726,14 +722,10 @@ export default function Subscription({ userType }) {
                     <span className="text-gray-700">{selectedPlan.name} Plan</span>
                     <div className="text-right">
                       {selectedPlan.isCustomPricing ? (
-                        <div className="text-2xl font-bold text-gray-900">
-                          Contact Us for Pricing
-                        </div>
+                        <div className="text-2xl font-bold ">Contact Us for Pricing</div>
                       ) : (
                         <>
-                          <div className="text-2xl font-bold text-gray-900">
-                            ₹{selectedPlan.planPrice}
-                          </div>
+                          <div className="text-2xl font-bold ">₹{selectedPlan.planPrice}</div>
                           {selectedPlan.originalPrice && (
                             <div className="text-gray-400 line-through">
                               {selectedPlan.originalPrice}
@@ -745,7 +737,7 @@ export default function Subscription({ userType }) {
                   </div>
                   <div className="border-t border-gray-200 pt-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-lg font-semibold text-gray-900">Total Today</span>
+                      <span className="text-lg font-semibold ">Total Today</span>
                       {selectedPlan.isCustomPricing ? (
                         <span className="text-2xl font-bold text-green-600">Contact Us</span>
                       ) : (
@@ -764,7 +756,7 @@ export default function Subscription({ userType }) {
 
                 {/* Features included */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">What's included:</h3>
+                  <h3 className="text-lg font-semibold  mb-4">What's included:</h3>
                   <div className="grid gap-3">
                     {selectedPlan.features.map((feature, index) => (
                       <div
@@ -777,7 +769,7 @@ export default function Subscription({ userType }) {
                           <Icon name="Checkmark" className="w-5 h-5" />
                         </div>
                         <div>
-                          <div className="font-medium text-gray-900">{feature}</div>
+                          <div className="font-medium ">{feature}</div>
                         </div>
                         <Icon name="CheckmarkWhite" className="w-8 h-8 ml-auto" />
                       </div>
@@ -787,8 +779,8 @@ export default function Subscription({ userType }) {
 
                 <Button
                   onClick={handleUpgradeClick}
-                  bgColor= "bg-teal-500"
-                  textColor= "text-white"
+                  bgColor="bg-teal-500"
+                  textColor="white-text"
                   disabled={isCreatingSubscription || isChangingSubscription}
                   className={`w-full py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
                   style={{ backgroundColor: selectedPlan.displayColor }}

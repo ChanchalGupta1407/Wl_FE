@@ -62,7 +62,7 @@ const ContactUs = () => {
         canonical="https://workleisure.in/contact-us"
       />
       <Navbar />
-      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white pb-8 pt-44 lg:pt-44">
+      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 white-text pb-8 pt-44 lg:pt-44">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-2">Get in Touch</h1>
@@ -153,7 +153,7 @@ const ContactUs = () => {
 
                 <button
                   type="submit"
-                  className="py-2 rounded-md text-white inline-flex items-center justify-center whitespace-nowrap w-full bg-teal-600 hover:bg-teal-700"
+                  className="py-2 rounded-md white-text inline-flex items-center justify-center whitespace-nowrap w-full bg-teal-600 hover:bg-teal-700"
                   disabled={isLoading}
                 >
                   {isLoading ? 'Sending...' : 'Send Message'}

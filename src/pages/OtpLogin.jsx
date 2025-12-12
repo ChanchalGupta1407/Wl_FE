@@ -38,7 +38,7 @@ const OtpLogin = () => {
       } else if (error.code === 'auth/quota-exceeded') {
         message = 'SMS quota exceeded. Please try again later.';
       } else if (error.code === 'auth/user-disabled') {
-        message = 'This user is disabled. Please contact support.';
+        message = 'This user is disabled. Please contact us for support.';
       } else if (error.message) {
         message = error.message;
       }
@@ -70,7 +70,7 @@ const OtpLogin = () => {
           message = 'No user found with this phone number.';
         } else if (err?.data?.message === 'User is not verified. Please verify your email.') {
           message = 'Your account is not verified. Please verify your email.';
-        } else if (err?.data?.message === 'User is blocked. Please contact support.') {
+        } else if (err?.data?.message === 'User is blocked. Please contact  support.') {
           message = 'Your account is blocked. Please contact support.';
         } else if (err?.data?.message) {
           message = err.data.message;
@@ -143,7 +143,7 @@ const OtpLogin = () => {
           />
           <button
             type="submit"
-            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
+            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
             disabled={loading || isVerifyingAndSigningIn}
           >
             {loading ? 'Sending...' : 'Send OTP'}
@@ -165,7 +165,7 @@ const OtpLogin = () => {
           />
           <button
             type="submit"
-            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
             disabled={loading}
           >
             {loading || isVerifyingAndSigningIn ? 'Verifying...' : 'Verify OTP'}

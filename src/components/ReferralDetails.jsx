@@ -302,7 +302,7 @@ const handleSave = async () => {
                             filePreviews: updatedPreviews,
                           });
                         }}
-                        className="absolute top-0 right-0 background text-white "
+                        className="absolute top-0 right-0 background white-text "
                       >
                         &times;
                       </Button>

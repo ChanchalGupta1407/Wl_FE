@@ -1,33 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-
 import { HashLink } from 'react-router-hash-link';
 import Button from './common/Button';
-
 import Logo from '../../public/WL.webp';
 import Icon from './Icon/Icon';
-
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
-
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
   }, [open]);
-
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
-
   const pathname = location.pathname;
   const isReferralPartnerHome = pathname === '/referral-partner-home';
-
   const showMinimal =
     pathname === '/working-professional' || pathname === '/entity' || pathname === '/organisation';
-
   //  Dynamic subscription path
   const subscriptionPath = (() => {
     switch (pathname) {
@@ -41,10 +33,12 @@ export default function Navbar() {
         return '/subscription-plans';
     }
   })();
-
   return (
     <div className="fixed inset-x-0 top-5 md:top-8 z-50 px-3 sm:px-4">
-      <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-white/60 bg-[#FFFFFFE5] shadow-lg">
+      <div
+        className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-color
+       bg-color-custom shadow-lg"
+      >
         <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
           <Link
             to="/"
@@ -59,20 +53,18 @@ export default function Navbar() {
               className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
             />
           </Link>
-
-          <nav className="hidden md:flex items-center gap-8 text-nowrap md:px-6 lg:px-8 px-0">
+          <nav className="hidden md:flex items-center gap-8 text-nowrap md:px-10 lg:px-8 px-0">
             {isReferralPartnerHome ? (
               <>
                 <Link
                   to="/"
                   onClick={() => window.scrollTo(0, 0)}
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
                 >
                   Home
                 </Link>
-
                 <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
                   to="/signin"
                 >
                   Sign In
@@ -81,13 +73,13 @@ export default function Navbar() {
             ) : showMinimal ? (
               <>
                 <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
                   to="/signin"
                 >
                   Sign In
                 </Link>
                 <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
                   to={subscriptionPath}
                 >
                   Subscription Plans
@@ -96,7 +88,7 @@ export default function Navbar() {
             ) : (
               <>
                 <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
                   to="/"
                   onClick={() => window.scrollTo(0, 0)}
                 >
@@ -105,30 +97,24 @@ export default function Navbar() {
                 <HashLink
                   smooth
                   to="/#about"
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
                 >
                   About Us
                 </HashLink>
-
                 <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4"
+                  className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
                   to="/contact-us"
                 >
                   Contact Us
                 </Link>
                 {/* <Link
-                  className="md:text-lg lg:text-lg font-medium hover:text-teal-600 underline-offset-4 whitespace-nowrap"
+                  // className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
                   to="/subscription-plans"
                 >
                   Subscription Plan
                 </Link> */}
                 <Link to="/referral-partner-home">
-                  <Button
-                    variant="teal"
-                    bgColor="bg-teal-600"
-                    textColor="text-white"
-                    className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
-                  >
+                  <Button className="flex gap-2 md:px-8 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
                     Refer & Earn
                     <Icon name="MousePointerWhite" className="w-8 h-8" fill-white />
                   </Button>
@@ -136,11 +122,10 @@ export default function Navbar() {
               </>
             )}
           </nav>
-
           <Button
             type="button"
             onClick={() => setOpen(true)}
-            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 focus:outline-none"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-color focus:outline-none"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-sheet"
@@ -156,21 +141,19 @@ export default function Navbar() {
           </Button>
         </div>
       </div>
-
       <div
         className={`md:hidden fixed inset-0 z-[60] transition-opacity duration-300 ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         aria-hidden="true"
         onClick={() => setOpen(false)}
         style={{ backgroundColor: 'rgba(0,0,0,0.65)' }}
       />
-
       <aside
         id="mobile-sheet"
         className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[65%] max-w-[320px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
         role="dialog"
         aria-modal="true"
       >
-        <div className="h-full bg-black opacity-85 text-white shadow-2xl flex flex-col">
+        <div className="h-full bg-black opacity-85 white-text shadow-2xl flex flex-col">
           <div className="flex flex-col px-6 py-6">
             <div className="flex items-center justify-between">
               <Link
@@ -198,7 +181,6 @@ export default function Navbar() {
                 </svg>
               </Button>
             </div>
-
             {isReferralPartnerHome ? (
               <>
                 <Link
@@ -211,7 +193,6 @@ export default function Navbar() {
                 >
                   Home
                 </Link>
-
                 <Link
                   to="/signin"
                   onClick={() => setOpen(false)}
@@ -247,7 +228,6 @@ export default function Navbar() {
                 >
                   About Us
                 </HashLink>
-
                 <Link
                   to="/contact-us"
                   onClick={() => setOpen(false)}
@@ -265,7 +245,7 @@ export default function Navbar() {
                 <Link to="/referral-partner-home">
                   <Button
                     variant="teal"
-                    className="flex gap-2 px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
+                    className="flex gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     Refer & Earn
                     <Icon name="MousePointer" className="h-10 w-6" />

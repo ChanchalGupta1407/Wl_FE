@@ -42,7 +42,7 @@ const OverlaySeatMap = ({ onClose }) => {
         <div className="mt-6 flex justify-end">
           <button
             onClick={onClose}
-            className="button text-white bg-primary font-bold py-2 px-4 rounded"
+            className="button white-text bg-primary font-bold py-2 px-4 rounded"
           >
             Close
           </button>

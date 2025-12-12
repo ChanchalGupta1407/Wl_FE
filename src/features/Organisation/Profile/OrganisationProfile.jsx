@@ -9,7 +9,12 @@ import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
 import { useNavigate } from 'react-router-dom';
-import {RequiredLabel, isValidUrl,isLinkedInUrl,isInstagramUrl} from '../../../utils/helperFunctions';
+import {
+  RequiredLabel,
+  isValidUrl,
+  isLinkedInUrl,
+  isInstagramUrl,
+} from '../../../utils/helperFunctions';
 import Icon from '../../../components/Icon/Icon';
 
 const OrganisationProfile = () => {
@@ -17,10 +22,10 @@ const OrganisationProfile = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [errors, setErrors] = useState({
-  website: '',
-  linkedin: '',
-  instagram: '',
-});
+    website: '',
+    linkedin: '',
+    instagram: '',
+  });
   const [formData, setFormData] = useState({
     name: '',
     companyName: '',
@@ -92,78 +97,70 @@ const OrganisationProfile = () => {
   };
 
   const handleChange = (e) => {
-  const { name, value } = e.target;
+    const { name, value } = e.target;
 
-  // Handle nested address
-  if (name.startsWith('address.')) {
-    const addressField = name.split('.')[1];
-    setFormData((prev) => ({
-      ...prev,
-      address: {
-        ...prev.address,
-        [addressField]: value,
-      },
-    }));
-    return;
-  }
+    // Handle nested address
+    if (name.startsWith('address.')) {
+      const addressField = name.split('.')[1];
+      setFormData((prev) => ({
+        ...prev,
+        address: {
+          ...prev.address,
+          [addressField]: value,
+        },
+      }));
+      return;
+    }
 
-  setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
-  if (name === 'website') {
-    setErrors((prev) => ({
-      ...prev,
-      website: isValidUrl(value) ? '' : 'Please enter a valid website URL',
-    }));
-  }
+    if (name === 'website') {
+      setErrors((prev) => ({
+        ...prev,
+        website: isValidUrl(value) ? '' : 'Please enter a valid website URL',
+      }));
+    }
 
-  if (name === 'linkedin') {
-    setErrors((prev) => ({
-      ...prev,
-      linkedin: isLinkedInUrl(value)
-        ? ''
-        : 'Please enter a valid LinkedIn profile URL',
-    }));
-  }
+    if (name === 'linkedin') {
+      setErrors((prev) => ({
+        ...prev,
+        linkedin: isLinkedInUrl(value) ? '' : 'Please enter a valid LinkedIn profile URL',
+      }));
+    }
 
-  if (name === 'instagram') {
-    setErrors((prev) => ({
-      ...prev,
-      instagram: isInstagramUrl(value)
-        ? ''
-        : 'Please enter a valid Instagram profile URL',
-    }));
-  }
-};
+    if (name === 'instagram') {
+      setErrors((prev) => ({
+        ...prev,
+        instagram: isInstagramUrl(value) ? '' : 'Please enter a valid Instagram profile URL',
+      }));
+    }
+  };
 
   const handleSave = async () => {
-  const newErrors = {
-    website: isValidUrl(formData.website)
-      ? ''
-      : 'Please enter a valid website URL',
-    linkedin: isLinkedInUrl(formData.linkedin)
-      ? ''
-      : 'Please enter a valid LinkedIn profile URL',
-    instagram: isInstagramUrl(formData.instagram)
-      ? ''
-      : 'Please enter a valid Instagram profile URL',
+    const newErrors = {
+      website: isValidUrl(formData.website) ? '' : 'Please enter a valid website URL',
+      linkedin: isLinkedInUrl(formData.linkedin) ? '' : 'Please enter a valid LinkedIn profile URL',
+      instagram: isInstagramUrl(formData.instagram)
+        ? ''
+        : 'Please enter a valid Instagram profile URL',
+    };
+    setErrors(newErrors);
+    // Stop submission if any URL is invalid
+    if (Object.values(newErrors).some((msg) => msg)) {
+      toastService.error('Please fix the invalid URLs in the form');
+      return;
+    }
+    try {
+      await updateMyOrganisation({
+        organisationId: organisation._id,
+        ...formData,
+      }).unwrap();
+      toastService.success('Profile updated successfully');
+      setIsEditMode(false);
+    } catch (error) {
+      toastService.error('Failed to update profile');
+    }
   };
-  setErrors(newErrors);
-  // Stop submission if any URL is invalid
-  if (Object.values(newErrors).some((msg) => msg)) {
-    toastService.error('Please fix the invalid URLs in the form');
-    return;
-  }
-  try {
-    await updateMyOrganisation({
-      organisationId: organisation._id,
-      ...formData,
-    }).unwrap();
-    toastService.success('Profile updated successfully');
-    setIsEditMode(false);
-  } catch (error) {
-    toastService.error('Failed to update profile');
-  }
-};
 
   const handleRemoveProfileImage = async () => {
     setProfileImage(null);
@@ -178,7 +175,11 @@ const OrganisationProfile = () => {
   };
 
   if (isLoading) {
-    return <div className="text-center py-8"><Loading /></div>;
+    return (
+      <div className="text-center py-8">
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {
@@ -206,7 +207,10 @@ const OrganisationProfile = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Icon name="Profile" className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600" />
+                    <Icon
+                      name="Profile"
+                      className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600"
+                    />
                   )}
                 </div>
 
@@ -228,7 +232,9 @@ const OrganisationProfile = () => {
               <div className="mt-4 text-center ">
                 <p className="font-semibold">{organisation.owner?.name}</p>
                 <p className="text-sm text-gray-500 break-words">{organisation?.companyName}</p>
-                <p className="text-sm text-gray-500 break-all whitespace-normal w-full text-center">{organisation?.email}</p>
+                <p className="text-sm text-gray-500 break-all whitespace-normal w-full text-center">
+                  {organisation?.email}
+                </p>
               </div>
 
               {profileImage && (
@@ -261,39 +267,48 @@ const OrganisationProfile = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm mb-1 block px-2">Owner's Name <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Owner's Name <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Name <RequiredLabel /></label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Name <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="companyName"
                     value={formData.companyName}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Type <RequiredLabel /></label>
-            
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Type <RequiredLabel />
+                  </label>
+
                   <select
                     name="companyType"
                     value={formData.companyType}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   >
                     <option>Pvt. Ltd.</option>
                     <option>LLP</option>
@@ -301,7 +316,9 @@ const OrganisationProfile = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Email <RequiredLabel /></label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Email <RequiredLabel />
+                  </label>
                   <input
                     type="email"
                     name="email"
@@ -312,39 +329,48 @@ const OrganisationProfile = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Mobile Number <RequiredLabel /></label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Mobile Number <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="contact_no"
                     value={formData.contact_no}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company GST Number <RequiredLabel /></label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company GST Number <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="gstNumber"
                     value={formData.gstNumber}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Website <RequiredLabel /></label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Website <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="website"
                     value={formData.website}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
@@ -355,8 +381,9 @@ const OrganisationProfile = () => {
                     value={formData.linkedin}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
                 <div>
@@ -367,14 +394,17 @@ const OrganisationProfile = () => {
                     value={formData.instagram}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${
+                      !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                    }`}
                   />
                 </div>
               </div>
 
               <div className="mt-4">
-                <h3 className="md:text-lg font-medium">Address <RequiredLabel /></h3>
+                <h3 className="md:text-lg font-medium">
+                  Address <RequiredLabel />
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                   <div>
                     <label className="text-sm mb-1 block px-2">Street</label>
@@ -384,44 +414,54 @@ const OrganisationProfile = () => {
                       value={formData.address.street}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">City <RequiredLabel /></label>
+                    <label className="text-sm mb-1 block px-2">
+                      City <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.city"
                       value={formData.address.city}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">State <RequiredLabel /></label>
+                    <label className="text-sm mb-1 block px-2">
+                      State <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.state"
                       value={formData.address.state}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">Pincode <RequiredLabel /></label>
+                    <label className="text-sm mb-1 block px-2">
+                      Pincode <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.pincode"
                       value={formData.address.pincode}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${
+                        !isEditMode ? 'bg-gray-100 text-gray-500' : ''
+                      }`}
                     />
                   </div>
                 </div>
@@ -430,8 +470,9 @@ const OrganisationProfile = () => {
               <div className="flex justify-end mt-4">
                 <button
                   onClick={handleSave}
-                  className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${!isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                  className={`bg-teal-600 white-text px-6 py-2 rounded-md hover:bg-teal-700 ${
+                    !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
                   disabled={!isEditMode || isUpdating}
                 >
                   {isUpdating ? 'Saving...' : 'Save'}

@@ -61,7 +61,7 @@ const BrandPartner = () => {
               </div>
 
               <div>
-                <p className="text-lg font-Montserrat, sans-serif text-center mt-7 button  border-t-2 rounded-t-2xl p-1 border-gray-300 text-white  h-auto">
+                <p className="text-lg font-Montserrat, sans-serif text-center mt-7 button  border-t-2 rounded-t-2xl p-1 border-gray-300 white-text  h-auto">
                   📍 {partner.location}
                 </p>
               </div>

@@ -36,6 +36,7 @@ const WorkspaceFilter = ({
   setSearchTerm,
   filters,
   allAmenities,
+  allSpaceTypes, // Add allSpaceTypes here
   clearFilters,
   handleBack,
 }) => {
@@ -92,12 +93,11 @@ const WorkspaceFilter = ({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">All Types</SelectItem>
-                <SelectItem value="Co-working Space">Co-working Space</SelectItem>
-                <SelectItem value="Café">Café</SelectItem>
-                <SelectItem value="Tech Hub">Tech Hub</SelectItem>
-                <SelectItem value="Study Space">Study Space</SelectItem>
-                <SelectItem value="Creative Space">Creative Space</SelectItem>
-                <SelectItem value="Business Center">Business Center</SelectItem>
+                {allSpaceTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {type}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
 
@@ -124,7 +124,7 @@ const WorkspaceFilter = ({
                   </span>
                   <span className="font-medium text-teal-700">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
-                    <Badge className="bg-teal-600 text-white ml-1">
+                    <Badge className="bg-teal-600 white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}
                     </Badge>
                   )}

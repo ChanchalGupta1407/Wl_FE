@@ -40,7 +40,7 @@ const OrganisationDashboard = () => {
   } = useGetOrganisationDashboardStatsQuery(organisationId);
 
   if (isLoading) {
-    return <div><Loading/></div>;
+    return <div><Loading /></div>;
   }
 
   if (isError) {
@@ -48,6 +48,7 @@ const OrganisationDashboard = () => {
   }
   const dashboard = dashboardData?.body ?? dashboardData;
 
+  // Only show the required stats
   const stats = [
     {
       label: 'Total Employees',
@@ -55,19 +56,29 @@ const OrganisationDashboard = () => {
       iconName: 'TotalEmployee',
     },
     {
-      label: 'Total Booking',
+      label: 'Total Bookings',
       value: dashboard?.totalBookings || 0,
-      iconName: 'TotalBookings',
+      iconName: 'AddNewPlans',
     },
     {
-      label: 'Total Time',
-      value: dashboard?.totalTime || '0 Hrs',
-      iconName: 'TotalTime',
+      label: 'Active Bookings',
+      value: dashboard?.activeBookings || 0,
+      iconName: 'Books',
     },
     {
-      label: 'Daily Booking',
-      value: dashboard?.dailyBookings || 0,
-      iconName: 'DailyBooking',
+      label: 'Completed Bookings',
+      value: dashboard?.completedBookings || 0,
+      iconName: 'BookingCompleted',
+    },
+    {
+      label: 'Cancelled Bookings',
+      value: dashboard?.cancelledBookings || 0,
+      iconName: 'BookingCancelled',
+    },
+    {
+      label: 'Total Revenue',
+      value: dashboard?.totalRevenue || 0,
+      iconName: 'TotalRevenue',
     },
   ];
 
@@ -77,11 +88,11 @@ const OrganisationDashboard = () => {
       value: dashboard?.dailyBookings || 0,
       iconName: 'DailyBooking',
     },
-    {
-      label: 'Live Booking Tracker',
-      value: dashboard?.liveBookingStatus || 'Booking Status',
-      iconName: 'LiveBookingTrack',
-    },
+    // {
+    //   label: 'Live Booking Tracker',
+    //   value: dashboard?.liveBookingStatus || 'Booking Status',
+    //   iconName: 'LiveBookingTrack',
+    // },
     {
       label: 'Credit Usage Overview',
       value: dashboard?.creditUsageOverview || 'Track how much of the allocated credits are used',
@@ -276,9 +287,9 @@ const OrganisationDashboard = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#7AC7FF]" /> Total Time
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#FF8F6B]" /> Daily Booking
-                </div>
+                </div> */}
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#DCFCE7]" /> Live Booking tracker
                 </div>

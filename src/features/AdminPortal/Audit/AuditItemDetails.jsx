@@ -27,14 +27,14 @@ const AuditItemDetails = ({ item, masterData, enlargedImage, setEnlargedImage })
           )}
           {masterDataItem && (
             <div>
-              <h3 className="font-semibold text-gray-900 mb-1">{masterDataItem.value}</h3>
+              <h3 className="font-semibold  mb-1">{masterDataItem.value}</h3>
               <p className="text-sm text-gray-600">{masterDataItem.description}</p>
             </div>
           )}
         </div>
         {bedrock_response && (
           <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Bedrock Analysis</h3>
+            <h3 className="font-semibold  mb-2">Bedrock Analysis</h3>
             <div className="prose prose-sm max-w-none">
               <pre className="bg-gray-100 p-4 rounded-lg text-sm text-gray-800 overflow-x-auto">
                 {bedrock_response}

@@ -19,7 +19,7 @@ const PrivacyPolicy = () => {
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
           <button
-            className=" text-white  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
+            className=" white-text  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
             onClick={() => navigate('/')} // Use `useNavigate` if using React Router
           >
             ← Back
@@ -33,7 +33,7 @@ const PrivacyPolicy = () => {
                     /> */}
 
           {/* Title */}
-          <h1 className="text-white text-2xl  font-bold">Privacy Policy</h1>
+          <h1 className="white-text text-2xl  font-bold">Privacy Policy</h1>
         </div>
       </header>
 

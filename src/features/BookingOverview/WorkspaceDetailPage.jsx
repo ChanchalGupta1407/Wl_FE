@@ -14,7 +14,6 @@ import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 
-
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -42,14 +41,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-      workspace.address.street,
-      workspace.address.city,
-      workspace.address.state,
-      workspace.address.pincode,
-      workspace.address.country,
-    ]
-      .filter(Boolean)
-      .join(', ')
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
     : 'Address not available';
 
   useEffect(() => {
@@ -118,8 +117,9 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
-              }`}
+            className={`w-7 h-7 ${
+              star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
+            }`}
           />
         ))}
       </div>
@@ -186,20 +186,16 @@ const WorkspaceDetailPage = () => {
                   className="w-full h-96 object-cover rounded-[20px]"
                 />
               ) : (
-                <Icon
-                  name="ImageGallery"
-                  className="w-40 h-40 opacity-40"
-                />
+                <Icon name="ImageGallery" className="w-40 h-40 opacity-40" />
               )}
             </div>
 
-
             <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl  -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
+              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
                 <h1 className="text-3xl font-bold text-white mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   {renderStars(averageRating)}
-                  <span className="ml-1 text-white">({totalReviews} reviews)</span>
+                  <span className="ml-1 white-text">({totalReviews} reviews)</span>
                 </div>
               </div>
 
@@ -264,27 +260,32 @@ const WorkspaceDetailPage = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 px-6">
                       {workspaceAmenities.length ? (
                         workspaceAmenities.map((amenity, index) => {
+                          // Prefer icon if present, otherwise fallback to image or default
+                          const iconName = amenity.icon;
                           const imageUrl =
+                            amenity?.imageUrl ||
                             amenity?.image ||
-                            amenity?.icon ||
                             'https://cdn-icons-png.flaticon.com/512/565/565547.png';
 
                           return (
                             <div key={index} className="flex flex-col items-center text-center">
-                              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#1DBA8E] shadow-sm">
-                                <img
-                                  src={imageUrl}
-                                  alt={amenity?.name || 'Amenity'}
-                                  className="w-6 h-6 object-contain filter brightness-0 invert"
-                                  onError={(e) =>
-                                  (e.currentTarget.src =
-                                    'https://cdn-icons-png.flaticon.com/512/565/565547.png')
-                                  }
-                                />
+                              <div className="w-12 h-12 flex items-center justify-center rounded-xl border border-[#1DBA8E] shadow-sm">
+                                {iconName ? (
+                                  <Icon name={iconName} className="w-8 h-8 text-white" />
+                                ) : (
+                                  <img
+                                    src={imageUrl}
+                                    alt={amenity?.value || amenity?.name || 'Amenity'}
+                                    className="w-6 h-6 object-contain filter brightness-0 invert"
+                                    onError={(e) =>
+                                      (e.currentTarget.src =
+                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                    }
+                                  />
+                                )}
                               </div>
-
                               <p className="mt-2 text-sm font-medium text-gray-700">
-                                {amenity?.name || `Amenity ${index + 1}`}
+                                {amenity?.value || amenity?.name || `Amenity ${index + 1}`}
                               </p>
                             </div>
                           );
@@ -345,7 +346,7 @@ const WorkspaceDetailPage = () => {
                         <div key={review.id} className="border-b pb-4 last:border-0">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center text-white font-bold">
+                              <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
                                 {review.userId?.name?.charAt(0) || 'A'}
                               </div>
                               <div>
@@ -399,7 +400,7 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-[#20B08E] text-white py-6 text-lg font-semibold rounded-lg shadow"
+                  className="w-full bg-[#20B08E] white-text py-6 text-lg font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Workspace' : 'Fully Booked'}
@@ -430,7 +431,7 @@ const WorkspaceDetailPage = () => {
               </div>
               <CardContent className="flex flex-col items-center px-8 pb-8">
                 <Button
-                  className="flex items-center justify-center rounded-[20px] py-2 px-5 w-full max-w-xs bg-[#20B08E] hover:bg-[#17997A] text-white text-lg font-semibold shadow-none"
+                  className="flex items-center justify-center rounded-[20px] py-2 px-5 w-full max-w-xs bg-[#20B08E] hover:bg-[#17997A] white-text text-lg font-semibold shadow-none"
                   style={{
                     boxShadow: 'none',
                   }}
@@ -451,20 +452,21 @@ const WorkspaceDetailPage = () => {
       </div>
       {showContactModal && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center pointer-events-none">
-          <div className="absolute pointer-events-auto bg-white rounded-xl shadow-lg p-4 flex flex-col items-center"
+          <div
+            className="absolute pointer-events-auto bg-white rounded-xl shadow-lg p-4 flex flex-col items-center"
             style={{
               minWidth: '260px',
               top: '20%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
-              border: '1.5px solid #20B08E'
+              border: '1.5px solid #20B08E',
             }}
           >
             <Icon name="PhoneNumber" className="w-8 h-8 text-[#20B08E] mb-2" />
             <div className="text-base font-bold text-[#20B08E] mb-1">Call Host</div>
             <div className="text-lg font-medium mb-3">+91 7877531410</div>
             <Button
-              className="bg-[#20B08E] hover:bg-[#17997A] text-white rounded-lg px-4 py-1 font-semibold text-sm"
+              className="bg-[#20B08E] hover:bg-[#17997A] white-text rounded-lg px-4 py-1 font-semibold text-sm"
               onClick={() => setShowContactModal(false)}
             >
               Close
@@ -473,7 +475,11 @@ const WorkspaceDetailPage = () => {
         </div>
       )}
       {showBookingModal && (
-        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} prefilledData={prefilledData} />
+        <BookingModal
+          workspace={workspace}
+          onClose={() => setShowBookingModal(false)}
+          prefilledData={prefilledData}
+        />
       )}
     </div>
   );

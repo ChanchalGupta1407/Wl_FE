@@ -316,7 +316,7 @@ const AddEmployeeForm = () => {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700"
+                  className="bg-teal-600 font-medium white-text px-6 py-1.5 rounded-md hover:bg-teal-700"
                 >
                   {isLoading ? 'Submitting...' : 'Submit'}
                 </Button>

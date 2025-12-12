@@ -121,7 +121,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
             />
             <Button
               onClick={handleRenameGroup}
-              className="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600"
+              className="bg-blue-500 white-text px-3 py-1 rounded-md text-sm hover:bg-blue-600"
               disabled={!newGroupName.trim()}
             >
               Rename
@@ -130,7 +130,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
         )}
         <Button
           onClick={handleAddParticipants}
-          className="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600"
+          className="bg-blue-500 white-text px-3 py-1 rounded-md text-sm hover:bg-blue-600"
           disabled={selectedUsersToAdd.length === 0}
         >
           Add ({selectedUsersToAdd.length})
@@ -139,7 +139,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
           conversation.participants.some((p) => p._id === user_id) && (
             <Button
               onClick={handleLeaveGroup}
-              className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 ml-2"
+              className="bg-red-500 white-text px-3 py-1 rounded-md text-sm hover:bg-red-600 ml-2"
             >
               Leave Group
             </Button>

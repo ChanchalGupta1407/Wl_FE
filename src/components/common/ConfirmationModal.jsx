@@ -33,7 +33,7 @@ const ConfirmationModal = ({
           </button>
           <button
             onClick={onConfirm}
-            className={`px-4 py-2 text-white rounded-md transition-colors duration-200 ${confirmButtonClass}`}
+            className={`px-4 py-2 white-text rounded-md transition-colors duration-200 ${confirmButtonClass}`}
           >
             {confirmButtonText}
           </button>

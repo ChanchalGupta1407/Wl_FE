@@ -39,7 +39,7 @@ const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
           </div>
         </label>
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray">
           Upload an image up to <span className="font-semibold">2MB</span>
         </p>
         {fileName && (

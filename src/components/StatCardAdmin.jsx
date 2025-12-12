@@ -13,7 +13,7 @@ const StatCardAdmin = ({
   return (
     <div
       className={cn(
-        'bg-white text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl border border-border/40 relative overflow-hidden p-4 sm:p-6 min-h-[120px] sm:min-h-[140px] flex flex-col',
+        'white-bg text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl border border-border/40 relative overflow-hidden p-4 sm:p-6 min-h-[120px] sm:min-h-[140px] flex flex-col',
         animation === 'pulse' && 'hover:animate-pulse-scale',
         animation === 'fade' && 'animate-fade-in-up',
         className,
@@ -27,9 +27,7 @@ const StatCardAdmin = ({
       </div>
       <div className="mt-auto ml-2 sm:ml-4">
         <h2 className="text-xl sm:text-3xl font-bold">{value}</h2>
-        <div className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">
-          {label}
-        </div>
+        <div className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">{label}</div>
       </div>
     </div>
   );

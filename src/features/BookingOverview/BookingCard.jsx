@@ -69,7 +69,7 @@ const BookingCard = React.memo(function BookingCard({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
           <Button
             size="sm"
-            className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white px-3 w-full sm:w-auto"
+            className="bg-primary px-3 w-full sm:w-auto"
             onClick={() => setSelectedBooking(b)}
           >
             View Details
@@ -79,9 +79,7 @@ const BookingCard = React.memo(function BookingCard({
             <>
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
-                textColor="text-white"
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto bg-primary"
                 onClick={() => handleCompletePayment(b)}
               >
                 Complete Payment
@@ -115,9 +113,7 @@ const BookingCard = React.memo(function BookingCard({
             <>
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
-                textColor="text-white"
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto bg-primary"
                 onClick={() => handleDownloadReceipt(b)}
               >
                 Download Receipt

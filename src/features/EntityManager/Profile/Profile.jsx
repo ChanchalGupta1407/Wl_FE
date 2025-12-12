@@ -421,9 +421,8 @@ const Profile = () => {
   return (
     <>
       <DashboardHeader title="Profile" />
-
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 xl:p-6 px-2 py-2">
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
+      <div className="flex items-center justify-center min-h-screen  xl:p-4 px-2 py-2">
+        <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
           <div className="p-2 xl:p-4">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
@@ -435,7 +434,7 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Entity Name</label> 
+                    <label className="text-sm font-medium text-gray">Entity Name</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -443,11 +442,11 @@ const Profile = () => {
                       value={entityData.name || ''}
                       onChange={handleNameChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Email</label>
+                    <label className="text-sm font-medium text-gray">Email</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -457,12 +456,13 @@ const Profile = () => {
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${
+                          errorVibrate ? 'animate-vibrate' : ''
+                        }`}
                       >
                         {entityData.emailError}
                       </p>
@@ -471,7 +471,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Address</label>
+                    <label className="text-sm font-medium text-gray">Address</label>
                     <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
@@ -479,21 +479,21 @@ const Profile = () => {
                         name="formattedAddress"
                         value={entityData.address.formattedAddress || ''}
                         readOnly
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray-100 focus:outline-none"
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-3 bg-gradient-to-b from-emerald-600 to-emerald-700 white-text rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                        className="mt-1 px-4 py-3 bg-primary white-text font-bold rounded-md shadow-md  focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       >
                         Edit
                       </button>
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
+                    <label className="text-sm font-medium text-gray">
                       Price Per Hour (₹)
-                      <span className="text-xs text-gray-500 ml-1">(optional)</span>
+                      <span className="text-xs text-gray ml-1">(optional)</span>
                     </label>
                     <input
                       type="text"
@@ -501,14 +501,14 @@ const Profile = () => {
                       value={entityData.pricePerHour ?? ''}
                       onChange={handlePricePerHourChange}
                       placeholder="e.g., 250.00"
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-gray mt-1">
                       Leave empty if you don't want to charge per hour
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Contact No.</label>
+                    <label className="text-sm font-medium text-gray">Contact No.</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -518,13 +518,14 @@ const Profile = () => {
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
 
                     {entityData.contactError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${
+                          errorVibrate ? 'animate-vibrate' : ''
+                        }`}
                       >
                         {entityData.contactError}
                       </p>
@@ -535,10 +536,9 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 white-text font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-teal-primary white-text font-bold py-1 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-10 h-10" />{' '}
-                      Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-10 h-10" /> Generate QR Code
                     </button>
                   </div>
                 </div>
@@ -556,7 +556,7 @@ const Profile = () => {
               {/* Weekly Availability Section */}
               <div className="mt-6">
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
+                  <label className="text-sm font-medium text-gray">Weekly Availability</label>
                   <button
                     type="button"
                     onClick={() => setIsAvailabilityModalOpen(true)}
@@ -565,16 +565,16 @@ const Profile = () => {
                     Edit Availability
                   </button>
                 </div>
-                <div className="bg-gray-50 p-4 rounded-lg shadow-inner">
+                <div className="bg-gray p-4 rounded-lg shadow-inner">
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>
                       {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
+                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-sm">
                           Closed
                         </span>
                       ) : (
-                        <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-sm">
                           {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
                         </span>
                       )}
@@ -596,15 +596,15 @@ const Profile = () => {
         {/* Availability Modal */}
         {isAvailabilityModalOpen && (
           <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
+            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
               <button
                 onClick={() => setIsAvailabilityModalOpen(false)}
-                className="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl"
+                className="absolute top-4 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
               >
                 ✕
               </button>
 
-              <h2 className="text-2xl font-bold mb-6 text-green-700 text-center">
+              <h2 className="text-2xl font-bold mb-6 text-teal-primary text-center">
                 Set Weekly Availability
               </h2>
 
@@ -612,35 +612,35 @@ const Profile = () => {
                 {Object.keys(weeklyAvailability).map((day) => (
                   <div
                     key={day}
-                    className="bg-gray-50 border border-gray-200 p-5 rounded-lg shadow-sm hover:shadow-md transition"
+                    className="bg-gray border border-gray p-5 rounded-lg shadow-sm hover:shadow-md transition"
                   >
-                    <h3 className="font-semibold mb-3 text-green-700">{day}</h3>
+                    <h3 className="font-semibold mb-3 text-teal-primary">{day}</h3>
                     <div className="flex space-x-4 mb-3">
                       <div>
-                        <label className="text-sm text-gray-600">Opening</label>
+                        <label className="text-sm text-gray">Opening</label>
                         <input
                           type="time"
                           value={weeklyAvailability[day].open}
                           onChange={(e) => handleAvailabilityChange(day, 'open', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
                       </div>
                       <div>
-                        <label className="text-sm text-gray-600">Closing</label>
+                        <label className="text-sm text-gray">Closing</label>
                         <input
                           type="time"
                           value={weeklyAvailability[day].close}
                           onChange={(e) => handleAvailabilityChange(day, 'close', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-600">Status</label>
+                      <label className="text-sm text-gray">Status</label>
                       <select
                         value={weeklyAvailability[day].status}
                         onChange={(e) => handleAvailabilityChange(day, 'status', e.target.value)}
-                        className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       >
                         <option value="Open">Open</option>
                         <option value="Closed">Closed</option>
@@ -653,13 +653,13 @@ const Profile = () => {
               <div className="flex justify-end mt-8 space-x-4">
                 <button
                   onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
+                  className="px-5 py-2 rounded-lg bg-gray gray-button border transition"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-b from-emerald-600 to-emerald-700 white-text font-semibold shadow-md hover:shadow-lg transition"
+                  className="px-6 py-2 rounded-lg bg-primary white-text font-semibold shadow-md hover:shadow-lg transition"
                 >
                   Save Changes
                 </button>
@@ -670,11 +670,11 @@ const Profile = () => {
 
         {/* QR Code Display Modal */}
         {showQrCodeModal && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-            <div className="bg-white p-8 rounded-lg shadow-xl relative">
+          <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50">
+            <div className="white-bg p-8 rounded-lg shadow-xl relative">
               <button
                 onClick={() => setShowQrCodeModal(false)}
-                className="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-2xl"
+                className="absolute top-2 right-2 text-gray hover:text-[var(--color-red)] text-2xl"
               >
                 ✕
               </button>
@@ -682,11 +682,17 @@ const Profile = () => {
               {isQrCodeLoading ? (
                 <Loading />
               ) : qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="QR Code" className="w-64 h-64 mx-auto" width={256} height={256} />
+                <img
+                  src={qrCodeDataUrl}
+                  alt="QR Code"
+                  className="w-64 h-64 mx-auto"
+                  width={256}
+                  height={256}
+                />
               ) : (
-                <p className="text-red-500 text-center">Failed to load QR Code.</p>
+                <p className="text-danger text-center">Failed to load QR Code.</p>
               )}
-              <p className="text-center text-gray-600 mt-4">
+              <p className="text-center text-gray mt-4">
                 Customers can scan this QR code to send money to your entity.
               </p>
             </div>

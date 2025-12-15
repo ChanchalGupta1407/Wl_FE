@@ -8,7 +8,7 @@ function AboutUs() {
       className="w-full h-auto py-8 px-4 lg:px-100 flex flex-col lg:flex-row items-center justify-center  gap-8"
     >
       <div className="w-full lg:w-1/2 flex items-center justify-center">
-        <div className="w-full max-w-md bg-white p-4 rounded-lg shadow-lg overflow-hidden relative transform transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
+        <div className="w-full max-w-md white-bg p-4 rounded-lg shadow-lg overflow-hidden relative transform transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-2xl">
           {/* <div className="absolute inset-0 bg-gradient-to-r from-teal-400 via-blue-500 to-purple-600 opacity-20 rounded-lg"></div> */}
 
           <img src={about} alt="About Us" />

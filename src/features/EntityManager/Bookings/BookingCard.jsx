@@ -69,29 +69,28 @@ const BookingCard = ({ booking }) => {
     : table_no;
 
   return (
-    <div className="bg-gray-100 shadow-md rounded-lg p-4 m-2 w-[320px]">
+    <div className="bg-gray shadow-md rounded-lg py-2 px-2 md:p-4 m-2 w-[240px] md:w-[420px] lg:w-[320px] mx-auto">
       <div className="flex justify-between">
-
         {/* LEFT SECTION */}
         <div className="w-[40%]">
           <div className="flex items-center">
             {user_id?.photo ? (
               <img src={user_id.photo} className="w-8 h-8 rounded-full" />
             ) : (
-              <FaUserCircle className="text-gray-500 w-8 h-8" />
+              <FaUserCircle className="text-gray w-8 h-8" />
             )}
             <h2 className="ml-3 font-semibold">{customerName}</h2>
           </div>
 
           <div className="mt-2 text-center">
-            <div className="text-3xl font-bold">
+            <div className="text-base md:text-3xl font-bold">
               {format(new Date(booking_start_date), 'dd')}
             </div>
-            <div className="text-xl font-semibold">
+            <div className="md:text-xl font-semibold">
               {format(new Date(booking_start_date), 'MMM')}
             </div>
 
-            <div className={`mt-2 p-1 px-3 font-bold rounded ${statusClasses[booking_status]}`}>
+            <div className={`mt-2 p-1 px-3 md:font-bold rounded ${statusClasses[booking_status]}`}>
               {statusLabelMap[booking_status] || booking_status}
             </div>
           </div>
@@ -99,24 +98,24 @@ const BookingCard = ({ booking }) => {
 
         {/* RIGHT SECTION */}
         <div className="w-[55%]">
-          <div className="text-gray-800">
+          <div className="text-gray">
             <span className="font-semibold">Table:</span> {tableNo}
           </div>
 
-          <div className="text-gray-800">
+          <div className="text-gray">
             <span className="font-semibold">Persons:</span> {no_of_guests}
           </div>
 
-          <div className="text-gray-800">
+          <div className="text-gray">
             <span className="font-semibold">Time:</span> {booking_start_time} - {booking_end_time}
           </div>
 
-          <div className="text-gray-800">
+          <div className="text-gray">
             <span className="font-semibold">Duration:</span> {duration} hrs
           </div>
 
           {booking_purpose && (
-            <div className="text-gray-800">
+            <div className="text-gray">
               <span className="font-semibold">Purpose:</span> {booking_purpose}
             </div>
           )}
@@ -127,7 +126,11 @@ const BookingCard = ({ booking }) => {
                 Confirm
               </Button>
 
-              <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus('CANCELLED')}>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => handleUpdateStatus('CANCELLED')}
+              >
                 Reject
               </Button>
             </div>

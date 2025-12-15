@@ -75,9 +75,9 @@ export default function AdminMasterData() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Master Data Management" />
-      <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray-100">
+      <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray">
         <div className="flex rounded-lg">
-          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
+          <div className="white-bg w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               AMENITY
             </h2>
@@ -113,7 +113,7 @@ export default function AdminMasterData() {
           </div>
         </div>
         <div className="flex rounded-lg p-4">
-          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
+          <div className="white-bg w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Space Type
             </h2>
@@ -153,7 +153,7 @@ export default function AdminMasterData() {
       </div>
 
       <div className="flex rounded-lg p-4">
-        <div className="bg-white w-full p-6 rounded-lg shadow-lg">
+        <div className="white-bg w-full p-6 rounded-lg shadow-lg">
           <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
             Key Highlights
           </h2>

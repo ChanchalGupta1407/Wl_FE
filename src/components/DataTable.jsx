@@ -26,33 +26,35 @@ const DataTable = ({
   return (
     <>
       <div className="w-full h-full">
-         <div className="justify-between items-center pb-3 w-full h-fit">
+        <div className="justify-between items-center pb-3 w-full h-fit">
           <FilterComponent
             filters={filters}
             onApply={onApplyFilters}
             onReset={onResetFilters} // Add this prop
           />
-        </div> 
+        </div>
 
         <div className="w-full overflow-auto rounded-lg border animate-fade-in">
-          <table className="min-w-full text-left text-sm bg-[#f5f8fc] table-fixed">
-            <thead className="background text-[#047857] uppercase text-xs border-b">
+          <table className="min-w-full text-left text-sm bg-color-custom table-fixed">
+            <thead className="background text-teal-primary uppercase text-xs border-b">
               <tr>
                 {columns.map((col, index) => (
-                  <th key={index} className="py-3 px-6 text-wrap-nowrap">
+                  <th key={index} className="py-3 px-6 text-nowrap">
                     {col.label}
                   </th>
                 ))}
-                {actions && actions.length > 0 && <th className="py-3 px-20 text-center">Actions</th>}
+                {actions && actions.length > 0 && (
+                  <th className="py-3 px-20 text-center">Actions</th>
+                )}
               </tr>
             </thead>
 
-            <tbody className="bg-white">
+            <tbody className="white-bg">
               {data.length === 0 ? (
                 <tr>
                   <td
                     colSpan={columns.length + (actions && actions.length > 0 ? 1 : 0)}
-                    className="text-center py-4 text-gray-500"
+                    className="text-center py-4 text-gray"
                   >
                     No records found.
                   </td>

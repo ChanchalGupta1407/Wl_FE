@@ -406,10 +406,10 @@ export default function Subscription({ userType }) {
           <Icon name="StarFilled" className="w-4 h-4 text-warning" />
           Your trust is our first milestone
         </div>
-        <h2 className="text-3xl md:text-5xl font-bold gradient-primary bg-clip-text text-transparent mb-4">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold gradient-primary bg-clip-text text-transparent mb-4">
           Choose Your Perfect Plan
         </h2>
-        <p className="text-xl text-gray max-w-2xl mx-auto">
+        <p className="text-lg lg:text-xl text-gray max-w-2xl mx-auto">
           Scale your business with our powerful tools and dedicated support
         </p>
       </div>
@@ -610,7 +610,7 @@ export default function Subscription({ userType }) {
       {userType ? (
         <div className="max-w-6xl mx-auto mt-4">
           <h2 className="text-2xl font-bold  mb-8 text-center">All Available Plans</h2>
-          <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-3 mb-12">
+          <div className="max-w-7xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
             {[...plans]
               .sort((a, b) => {
                 const pa = Number(a.planPrice);

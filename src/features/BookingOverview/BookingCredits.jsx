@@ -198,7 +198,7 @@ const BookingCredits = () => {
                   <Icon name="Coins" className="w-10 h-10 text-teal-primary" />
                 </div>
 
-                <h4 className="text-lg sm:text-xl font-semibold text-gray mt-4">
+                <h4 className="text-sm md:text-xl font-semibold text-gray mt-4">
                   No Credit History Yet
                 </h4>
 
@@ -249,10 +249,10 @@ const BookingCredits = () => {
 
             <div className="flex items-center justify-center gap-3 mt-3">
               <div className="white-bg p-1 rounded-full">
-                <Icon name="Coins" className="w-12 h-12" />
+                <Icon name="Coins" className="h-10 w-10 lg:w-12 lg:h-12" />
               </div>
 
-              <p className="text-4xl sm:text-5xl font-bold">{totalAvailablePoints}</p>
+              <p className="text-2xl md:text-4xl lg:text-3xl font-bold">{totalAvailablePoints}</p>
             </div>
 
             <p className="white-text text-sm sm:text-lg mt-2">

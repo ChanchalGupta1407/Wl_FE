@@ -207,7 +207,7 @@ const MyBooking = () => {
     <>
       <div className="w-full bg-gray min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
-        <div className="p-4 flex justify-end items-center gap-3">
+        <div className="p-4 flex flex-wrap justify-end sm:justify-end items-center gap-2 sm:gap-3">
           {BOOKING_STATUS_TABS.map((status) => (
             <TabButton
               key={status}
@@ -220,16 +220,16 @@ const MyBooking = () => {
         </div>
 
         {/* Filter */}
-        <div className="p-4 flex gap-2">
+        <div className="p-4 flex flex-wrap gap-2 sm:gap-3">
           {BOOKING_FILTER_TYPES.map((type) => (
             <FilterButton key={type} label={type} currentFilter={filter} setFilter={setFilter} />
           ))}
         </div>
 
         {/* Bookings */}
-        <div className="grid md:grid-cols-2 gap-4 p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 sm:p-4">
           {isLoading ? (
-            <div className="col-span-full flex justify-center items-center py-16">
+            <div className="col-span-full flex flex-col items-center justify-center py-10 sm:py-16 text-center">
               <Loading />
             </div>
           ) : error ? (
@@ -258,7 +258,11 @@ const MyBooking = () => {
 
         {/* Cancel Modal */}
         {cancelBooking && (
-          <Modal title="Cancel Booking?" onClose={() => setCancelBooking(null)}>
+          <Modal
+            title="Cancel Booking?"
+            onClose={() => setCancelBooking(null)}
+            className="px-3 sm:px-6"
+          >
             <p className="text-sm text-gray">Are you sure you want to cancel this booking?</p>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setCancelBooking(null)}>

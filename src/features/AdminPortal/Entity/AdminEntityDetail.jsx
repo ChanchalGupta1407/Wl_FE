@@ -508,111 +508,107 @@ const AdminEntityDetail = () => {
   if (isLoading) return <Loading />;
   if (isError)
     return (
-      <div className="text-red-500">Error: {error?.data?.message || 'Failed to load entity.'}</div>
+      <div className="text-danger">Error: {error?.data?.message || 'Failed to load entity.'}</div>
     );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
       <div className="max-w-7xl mx-auto">
         <Button
           onClick={() => navigate(-1)}
-          className="mb-6 inline-flex items-center text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors duration-200"
+          className="mb-6 inline-flex items-center text-gray hover:text-[var(--tersary-color)] text-sm font-medium transition-colors duration-200"
           title="Back"
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
         </Button>
-        <h1 className="text-3xl sm:text-4xl font-extrabold  mb-8">Entity Details</h1>
+        <h1 className="text-2xl md:text-3xl font-extrabold mb-6 text-center">Entity Details</h1>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Basic Information
-            </h2>
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8 lg:px-4 lg:py-4">
+            <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Basic Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-gray mb-1">Name</label>
                 <input
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <label className="block text-sm font-medium text-gray mb-1">Email</label>
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Contact No.</label>
+                <label className="block text-sm font-medium text-gray mb-1">Contact No.</label>
                 <input
                   type="text"
                   name="contact_no"
                   value={formData.contact_no}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Opening Time</label>
+                <label className="block text-sm font-medium text-gray mb-1">Opening Time</label>
                 <input
                   type="time"
                   name="opening_time"
                   value={formData.opening_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Closing Time</label>
+                <label className="block text-sm font-medium text-gray mb-1">Closing Time</label>
                 <input
                   type="time"
                   name="closing_time"
                   value={formData.closing_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label className="block text-sm font-medium text-gray mb-1">Status</label>
                 <select
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
                 >
                   <option value="Open">Open</option>
                   <option value="Closed">Closed</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Activity Status
-                </label>
+                <label className="block text-sm font-medium text-gray mb-1">Activity Status</label>
                 <select
                   name="activity_status"
                   value={formData.activity_status}
                   onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
                 >
                   <option value="Active">Active</option>
                   <option value="Deactive">Deactive</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Audit Status</label>
+                <label className="block text-sm font-medium text-gray mb-1">Audit Status</label>
                 <select
                   name="audit_status"
                   value={formData.audit_status}
                   onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
                 >
                   <option value="Pending">Pending</option>
                   <option value="Approved">Approved</option>
@@ -623,82 +619,80 @@ const AdminEntityDetail = () => {
           </div>
 
           {/* Address Information Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Address Information
-            </h2>
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Address Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Street</label>
+                <label className="block text-sm font-medium text-gray mb-1">Street</label>
                 <input
                   type="text"
                   name="street"
                   value={formData.address.street}
                   onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                <label className="block text-sm font-medium text-gray mb-1">City</label>
                 <input
                   type="text"
                   name="city"
                   value={formData.address.city}
                   onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+                <label className="block text-sm font-medium text-gray mb-1">State</label>
                 <input
                   type="text"
                   name="state"
                   value={formData.address.state}
                   onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+                <label className="block text-sm font-medium text-gray mb-1">Pincode</label>
                 <input
                   type="text"
                   name="pincode"
                   value={formData.address.pincode}
                   onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                <label className="block text-sm font-medium text-gray mb-1">Country</label>
                 <input
                   type="text"
                   name="country"
                   value={formData.address.country}
                   onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Key Highlights Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">Key Highlights</h2>
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Key Highlights</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {formData.keyHighlights.map((highlight, index) => (
                 <div
                   key={index}
-                  className="flex items-center p-3 border border-gray-200 rounded-md bg-gray-50"
+                  className="flex items-center p-3 border border-gray rounded-md bg-gray"
                 >
-                  <span className="text-gray-700 font-medium">{highlight.name}</span>
+                  <span className="text-gray font-medium">{highlight.name}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Images Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">Images</h2>
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Images</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {formData.images.map((imageUrl, index) => (
                 <div
@@ -726,20 +720,18 @@ const AdminEntityDetail = () => {
           </div>
 
           {/* Weekly Availability Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Weekly Availability
-            </h2>
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Weekly Availability</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {Object.entries(entityData?.data?.weeklyAvailability || {}).map(
                 ([day, availability]) => (
                   <div
                     key={day}
-                    className="flex justify-between items-center p-3 border border-gray-200 rounded-lg shadow-sm bg-gray-50"
+                    className="flex justify-between items-center p-3 border border-gray rounded-lg shadow-sm bg-gray"
                   >
-                    <span className="font-medium text-gray-700">{day}</span>
+                    <span className="font-medium text-gray">{day}</span>
                     <span
-                      className={`font-semibold ${availability.status === 'Open' ? 'text-green-600' : 'text-red-600'}`}
+                      className={`font-semibold ${availability.status === 'Open' ? 'text-success' : 'text-danger'}`}
                     >
                       {availability.status === 'Open'
                         ? `${availability.open} - ${availability.close}`
@@ -752,7 +744,7 @@ const AdminEntityDetail = () => {
           </div>
 
           {/* Audit Verification Section Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
             <SectionHeader
               title="Audit Verification"
               isOpen={isAuditVerificationOpen}
@@ -871,9 +863,8 @@ const AdminEntityDetail = () => {
                 <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
                   <Button
                     onClick={handleSubmitAudit}
-                    bgColor="bg-indigo-600 hover:bg-indigo-700"
                     textColor="white-text"
-                    className="px-6 py-2 rounded font-semibold"
+                    className="px-6 py-2 rounded font-semibold bg-primary"
                     disabled={isUploading}
                     title="Submit for Verification"
                   >
@@ -883,16 +874,16 @@ const AdminEntityDetail = () => {
               </div>
             )}
           </div>
-
-          <Button
-            type="submit"
-            bgColor="bg-emerald-500 hover:bg-emerald-600"
-            textColor="white-text"
-            className="w-full mt-4 py-2 text-lg font-bold rounded"
-            title="Save Changes"
-          >
-            Save Changes
-          </Button>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              textColor="white-text"
+              className=" mt-4 py-2 px-4 text-lg font-bold rounded bg-primary"
+              title="Save Changes"
+            >
+              Save Changes
+            </Button>
+          </div>
         </form>
 
         <ConfirmationModal
@@ -908,7 +899,7 @@ const AdminEntityDetail = () => {
         >
           <input
             type="text"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full p-2 border border-gray rounded-md focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
             placeholder="Enter rejection reason"
             value={rejectionReasonInput}
             onChange={(e) => setRejectionReasonInput(e.target.value)}

@@ -8,7 +8,6 @@ import {
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { LuEye } from 'react-icons/lu';
 import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -269,7 +268,7 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <LuEye className="text-teal-primary" />
+            <Icon name="EyeVisible" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText>View Details</ListItemText>
         </MenuItem>
@@ -281,8 +280,9 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <FaEdit className="text-teal-primary" />
+            <Icon name="Edit" className="w-10 h-10" />
           </ListItemIcon>
+
           <ListItemText>Change Status</ListItemText>
         </MenuItem>
 
@@ -293,7 +293,7 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <FaTrash className="text-teal-primary" />
+            <Icon name="Delete" className="w-10 h-10 " />
           </ListItemIcon>
           <ListItemText>Delete</ListItemText>
         </MenuItem>

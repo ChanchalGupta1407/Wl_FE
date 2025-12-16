@@ -60,38 +60,38 @@ const OrganisationTable = ({
     {
       icon: (
         <IconButton className="text-primary">
-          <Icon name="EyeVisible" className="w-10 h-10" />
+          <Icon name="EyeVisible" className="w-12 h-12" />
         </IconButton>
       ),
       onClick: (row) => handleView(row._id),
-      tooltip: 'View Organisation',
+      tooltip: 'View',
     },
     onVerify && {
       icon: (
         <IconButton color="success">
-          <Icon name="Checkmark" className="w-8 h-8" />
+          <Icon name="Checkmark" className="w-9 h-9" />
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Verified'),
-      tooltip: 'Verify Organisation',
+      tooltip: 'Verify ',
     },
     onVerify && {
       icon: (
         <IconButton color="error">
-          <Icon name="Close" className="w-8 h-8" />
+          <Icon name="Close" className="w-9 h-9" />
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Rejected'),
-      tooltip: 'Reject Organisation',
+      tooltip: 'Reject ',
     },
     onDelete && {
       icon: (
         <IconButton color="error">
-          <Icon name="Delete" className="w-8 h-8" />
+          <Icon name="Delete" className="w-9 h-9" />
         </IconButton>
       ),
       onClick: (row) => onDelete(row._id),
-      tooltip: 'Delete Organisation',
+      tooltip: 'Delete ',
     },
   ].filter(Boolean);
 

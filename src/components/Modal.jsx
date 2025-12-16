@@ -12,7 +12,7 @@ function Modal({ children, onClose }) {
       >
         <Button
           className="absolute top-4 lg:top-2  lg:mt-1 right-3 p-2 z-20 rounded-full black-bg
-           hover:bg-[var(--color-light-gray)] transition-all duration-200"
+            transition-all duration-200"
           onClick={onClose}
         >
           <HiXMark className="xl:w-5 xl:h-5 white-text" />

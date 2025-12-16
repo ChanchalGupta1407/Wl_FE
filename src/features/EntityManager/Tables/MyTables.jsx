@@ -340,17 +340,23 @@ export function TableDemo() {
   return (
     <>
       <DashboardHeader title="My Tables" />
-      <div className="p-2 xl:p-4 ">
+      <div className="px-3 py-4 xl:p-4 ">
         {isLoading ? (
           <Loading />
         ) : (
           <div className="border bg-card text-card-foreground white-bg shadow-lg rounded-lg">
             <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray gap-2">
-              <Button onClick={handleAdd} variant="contained" className="bg-primary">
-                <Icon name="PlusWhite" className="w-10 h-10 mr-2" /> Add Table
-              </Button>
+              <div className="flex justify-center">
+                <button
+                  onClick={handleAdd}
+                  className="bg-primary py-1.5 px-3 rounded-lg flex items-center gap-2"
+                >
+                  Add Table
+                  <Icon name="PlusWhite" className="w-5 h-5" />
+                </button>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-10">
+              <div className="flex  items-center gap-10">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}
@@ -368,7 +374,6 @@ export function TableDemo() {
                 )}
                 <Button
                   onClick={handleEdit}
-                  variant="outlined"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
                   <Icon name="Edit" className="text-color w-10 h-10  mr-1" />
@@ -385,7 +390,7 @@ export function TableDemo() {
                       <TableRow>
                         <TableCell
                           align="center"
-                          className="bg-teal-primary white-text font-semibold"
+                          className="bg-teal-primary white-text font-semibold text-nowrap"
                           style={{ color: 'white !important' }}
                         >
                           Table Number
@@ -508,33 +513,37 @@ export function TableDemo() {
               aria-describedby="alert-dialog-description"
               fullWidth
               maxWidth="xs"
-              PaperProps={{}}
             >
-              <div className="flex items-start gap-3 py-6 px-2">
-                <Icon name="Warning" style={{ color: '#ff9800' }} className="w-16 h-16 mt-1" />
-                <div className="flex-1">
-                  <strong className="text-base font-fold">
-                    Are you sure you want to delete this table?
-                  </strong>
-                  <div className="text-sm text-gray mt-3">
-                    This action cannot be undone. Deleting this table may affect current or future
-                    bookings associated with it.
-                  </div>
-                </div>
+              <div className="flex flex-col items-center text-center py-2 px-4">
+                <Icon name="Warning" style={{ color: '#ff9800' }} className="w-16 h-16 mb-0" />
+
+                <strong className="text-lg font-bold">
+                  Are you sure you want to delete this table?
+                </strong>
+
+                <p className="text-sm text-gray mt-3">
+                  This action cannot be undone. Deleting this table may affect current or future
+                  bookings associated with it.
+                </p>
               </div>
 
-              <DialogActions className="mt-3 flex justify-end gap-2 mb-5">
-                <Button onClick={handleNo} size="small" style={{ color: '#616161' }}>
+              <DialogActions className="flex justify-center gap-4 mb-4 mr-10 md:mr-32">
+                <Button
+                  onClick={handleNo}
+                  size="small"
+                  style={{ color: '#616161', border: '1px solid #4b5563' }}
+                >
                   No
                 </Button>
+
                 <Button
                   onClick={handleRemoveClick}
                   size="small"
                   style={{
                     backgroundColor: '#d32f2f',
                     color: '#fff',
-                    paddingLeft: 12,
-                    paddingRight: 12,
+                    paddingLeft: 16,
+                    paddingRight: 16,
                   }}
                   autoFocus
                 >

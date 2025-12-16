@@ -536,7 +536,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-teal-primary white-text font-bold py-1 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-teal-primary white-text font-bold py-0 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
                     >
                       <Icon name="CameraWhite" className="mr-2 w-10 h-10" /> Generate QR Code
                     </button>
@@ -670,7 +670,7 @@ const Profile = () => {
 
         {/* QR Code Display Modal */}
         {showQrCodeModal && (
-          <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50">
+          <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50 px-6 md:px-0">
             <div className="white-bg p-8 rounded-lg shadow-xl relative">
               <button
                 onClick={() => setShowQrCodeModal(false)}

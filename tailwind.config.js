@@ -10,7 +10,7 @@ export default {
         black: 'var(--color-body)',
         // secondary: 'var(--color-light)',
         text: 'var(--color-text)',
-        tersary: 'var(--tersary-color)',
+        tertiary: 'var(--tertiary-color)',
         'custom-black': '#584DACAB',
         customGray: '#efeff1',
         dashboard: {

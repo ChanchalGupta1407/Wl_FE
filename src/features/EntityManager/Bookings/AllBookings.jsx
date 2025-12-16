@@ -113,103 +113,108 @@ const AllBookings = ({ handleSeeBookings }) => {
   return (
     <>
       <DashboardHeader title="All Bookings" />
-      <div className="min-h-screen">
-        <div className="px-4 py-4 w-full">
-          {/* Filters */}
-          <div className="flex flex-col md:flex-row md:items-center md:gap-4 gap-4 mb-8">
-            <div className="flex flex-col w-full md:w-1/4">
-              <span className="font-bold">From</span>
-              <BasicDatePicker
-                date={booking_start_date ? new Date(booking_start_date) : null}
-                setDate={handleFromDate}
-                placeholderText="Select start date"
+
+      <div className="min-h-screen px-4 py-6">
+        {/* Filters */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          {/* From Date */}
+          <div className="flex flex-col">
+            <span className="font-bold mb-1">From</span>
+            <BasicDatePicker
+              date={booking_start_date ? new Date(booking_start_date) : null}
+              setDate={handleFromDate}
+              placeholderText="Select start date"
+            />
+          </div>
+
+          {/* To Date */}
+          <div className="flex flex-col">
+            <span className="font-bold mb-1">To</span>
+            <BasicDatePicker
+              date={booking_end_date ? new Date(booking_end_date) : null}
+              setDate={handleToDate}
+              placeholderText="Select end date"
+              minDate={booking_start_date ? new Date(booking_start_date) : null}
+            />
+          </div>
+
+          {/* Status */}
+          <div className="flex flex-col lg:col-span-2">
+            <span className="font-bold mb-1">Status</span>
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <Select
+                options={resevationsDropdownOptions}
+                onChange={handleStatusChange}
+                placeholder="Select status"
+                value={
+                  status ? resevationsDropdownOptions.find((opt) => opt.value === status) : null
+                }
+                className="w-full sm:flex-1"
               />
-            </div>
-
-            <div className="flex flex-col w-full md:w-1/4">
-              <span className="font-bold">To</span>
-              <BasicDatePicker
-                date={booking_end_date ? new Date(booking_end_date) : null}
-                setDate={handleToDate}
-                placeholderText="Select end date"
-                minDate={booking_start_date ? new Date(booking_start_date) : null}
-              />
-            </div>
-
-            <div className="flex flex-col w-full md:w-1/4">
-              <span className="font-bold">Status</span>
-              <div className="flex items-center gap-2">
-                <Select
-                  options={resevationsDropdownOptions}
-                  onChange={handleStatusChange}
-                  placeholder="Select status"
-                  value={
-                    status ? resevationsDropdownOptions.find((opt) => opt.value === status) : null
-                  }
-                  className="w-full"
-                />
-                <button
-                  className="px-3 py-2 bg-primary white-text rounded"
-                  onClick={handleResetFilters}
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Results */}
-          <div className="mb-4 text-gray">
-            Showing {currentBookings.length} of {totalBookings} bookings
-          </div>
-
-          <div className="white-bg rounded-xl border shadow-lg p-8">
-            {currentBookings.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {currentBookings.map((booking) => (
-                  <BookingCard key={booking._id} booking={booking} />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center text-gray">No bookings found</div>
-            )}
-          </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between my-6">
-              <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
-              >
-                Previous
-              </button>
-
-              <div className="flex gap-1">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 rounded ${
-                      currentPage === page ? 'bg-primary white-text' : 'bg-gray'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-              </div>
 
               <button
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
+                className="px-4 py-2 bg-primary white-text rounded w-full sm:w-auto"
+                onClick={handleResetFilters}
               >
-                Next
+                Reset
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        <div className="mb-4 text-gray">
+          Showing {currentBookings.length} of {totalBookings} bookings
+        </div>
+
+        {/* Booking Cards */}
+        <div className="white-bg rounded-xl border shadow-lg p-6 sm:p-8">
+          {currentBookings.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+              {currentBookings.map((booking) => (
+                <BookingCard key={booking._id} booking={booking} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center text-gray py-6">No bookings found</div>
           )}
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 my-8">
+            <button
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((prev) => prev - 1)}
+              className="px-4 py-2 bg-gray rounded disabled:opacity-50 w-full sm:w-auto"
+            >
+              Previous
+            </button>
+
+            <div className="flex flex-wrap justify-center gap-2">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`w-10 h-10 rounded ${
+                    currentPage === page ? 'bg-primary white-text' : 'bg-gray'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+            </div>
+
+            <button
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((prev) => prev + 1)}
+              className="px-4 py-2 bg-gray rounded disabled:opacity-50 w-full sm:w-auto"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

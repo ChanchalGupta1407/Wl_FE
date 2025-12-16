@@ -239,7 +239,7 @@ function AdminPortalEntity() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Entities" />
-      <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6 lg:px-4 lg:py-4">
         <DataTable
           columns={columns}
           data={entityStatusData.data}
@@ -300,11 +300,11 @@ function AdminPortalEntity() {
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
-          <div className="p-6">
+          <div className="px-4 py-4">
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
-                <label htmlFor="newStatus" className="block text-gray-700 text-sm font-bold mb-2">
+                <label htmlFor="newStatus" className="block text-gray text-sm font-bold mb-2">
                   Select New Status:
                 </label>
                 <select
@@ -312,7 +312,7 @@ function AdminPortalEntity() {
                   name="newStatus"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
                 >
                   <option value="">-- Select --</option>
                   <option value="Approved">Approved</option>
@@ -324,13 +324,13 @@ function AdminPortalEntity() {
                 <button
                   type="button"
                   onClick={() => setShowStatusModal(false)}
-                  className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary hover:bg-blue-700 white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-primary white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>
@@ -351,14 +351,14 @@ function AdminPortalEntity() {
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="bg-red-500 hover:bg-red-700 white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="bg-danger hover:bg-[var(--color-red)] white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
               >
                 Delete
               </button>

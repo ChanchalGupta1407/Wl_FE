@@ -25,6 +25,7 @@ import { setActiveConversation, setWidgetOpen } from '../../../store/slices/chat
 import toastService from '@/utils/toastService';
 import { debounce } from '@/utils/helperFunctions';
 import { createPortal } from 'react-dom';
+import TablePagination from '../../../components/Pagination';
 
 const OrganisationEmployee = () => {
   const navigate = useNavigate();
@@ -224,12 +225,12 @@ const OrganisationEmployee = () => {
     <>
       <OrganisationHeader title="Employee Management" />
       <div className="p-3 md:p-4 mx-auto mt-0 overflow-x-hidden">
-        <div className="py-2 px-3 border rounded-lg bg-white">
+        <div className="py-2 px-3 border rounded-lg white-bg">
           <div className="mt-0 flex flex-col lg:flex-row gap-3 justify-between items-center">
             {/* Left: Search and Status Filter */}
             <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
               <div className="relative w-full md:w-80 lg:w-72 xl:w-96">
-                <span className="absolute inset-y-0 right-3 flex items-center text-gray-400">
+                <span className="absolute inset-y-0 right-3 flex items-center text-gray">
                   <svg
                     className="w-4 h-4"
                     fill="none"
@@ -247,7 +248,7 @@ const OrganisationEmployee = () => {
                 <input
                   type="text"
                   placeholder="Search by Name or ID"
-                  className="text-sm border border-gray-300 rounded-lg pl-3 pr-3 py-2 w-full"
+                  className="text-sm border border-gray rounded-lg pl-3 pr-3 py-2 w-full"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                 />
@@ -283,9 +284,8 @@ const OrganisationEmployee = () => {
               <Button
                 type="button"
                 title="Reset"
-                bgColor="bg-teal-600 hover:bg-teal-700"
                 textColor="white-text"
-                className="h-10 px-6 text-sm border border-teal-600 flex items-center justify-center"
+                className="h-10 px-6 text-sm border border-primary flex items-center justify-center bg-primary rounded-lg"
                 onClick={() => {
                   setSearchInput('');
                   setSearchTerm('');
@@ -298,9 +298,8 @@ const OrganisationEmployee = () => {
               {/* Add Employee */}
               <Button
                 title="Add Employee"
-                bgColor="bg-teal-600 hover:bg-teal-700"
                 textColor="white-text"
-                className="h-10 px-6 text-sm font-medium rounded-lg flex items-center gap-2 justify-center"
+                className="h-10 px-8 text-sm font-medium rounded-lg flex items-center gap-2 justify-center bg-primary text-nowrap"
                 onClick={() => navigate('/org/employee/add')}
               >
                 <Icon name="PlusWhite" className="w-8 h-8" />
@@ -319,19 +318,18 @@ const OrganisationEmployee = () => {
               <Button
                 type="button"
                 title="Upload"
-                textColor="text-teal-600"
-                className="h-10 px-6 text-sm border border-teal-600 hover:bg-gray-100 rounded-lg flex items-center gap-2 font-medium justify-center"
+                className="h-10 px-6 text-sm border border-primary hover:bg-[var(--bg-gray)] rounded-lg flex items-center gap-2 font-medium justify-center text-teal-primary"
                 onClick={() => fileInputRef.current && fileInputRef.current.click()}
               >
                 Upload
-                <Icon name="ProfileUpload" className="w-8 h-8" />
+                <Icon name="ProfileUpload" className="w-10 h-10" />
               </Button>
             </div>
           </div>
         </div>
-        <div className="mt-8 overflow-x-auto rounded-md border border-gray-300">
+        <div className="mt-8 overflow-x-auto rounded-md border border-gray">
           <table className="min-w-full text-sm text-left">
-            <thead className="bg-gray-100 text-nowrap">
+            <thead className="bg-gray text-nowrap">
               <tr>
                 <th className="px-4 py-2 text-left">Employee Name</th>
                 <th className="px-4 py-2 text-left">Employee ID</th>
@@ -349,7 +347,7 @@ const OrganisationEmployee = () => {
             </thead>
             <tbody>
               {employeeData.map((employe, index) => (
-                <tr key={index} className="border-t hover:bg-gray-50">
+                <tr key={index} className="border-t hover:bg-[var(--bg-gray)]">
                   <td className="px-4 py-3 whitespace-nowrap text-left">{employe.name}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-left">{employe.employeeId}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-left">{employe.email}</td>
@@ -376,7 +374,7 @@ const OrganisationEmployee = () => {
                     {employe.dob ? new Date(employe.dob).toLocaleDateString() : 'N/A'}
                   </td>
 
-                  <td className="px-4 py-3 text-teal-500 font-medium text-left whitespace-nowrap">
+                  <td className="px-4 py-3 text-teal-primary font-medium text-left whitespace-nowrap">
                     <Icon name="Coins" className="inline-block mr-1 h-5 w-5" />
                     {(employe.monthlyCreditPoints || 0).toString().padStart(3, '0')}
                   </td>
@@ -388,8 +386,8 @@ const OrganisationEmployee = () => {
                       }}
                       className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
                         !employe.isBlocked
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-red-100 text-red-700'
+                          ? 'hover:bg-[var(--color-light-green)] text-succes'
+                          : 'hover:bg-[var(--color-light-red)] text-danger'
                       }`}
                     >
                       {!employe.isBlocked ? 'Active' : 'Blocked'}
@@ -402,7 +400,7 @@ const OrganisationEmployee = () => {
                     <Button
                       aria-label="More Actions"
                       variant="ghost"
-                      className="text-gray-600 hover: focus:outline-none p-1"
+                      className="text-gray hover: focus:outline-none p-1"
                       onClick={(e) => handleMoreOptionsClick(e, employe)}
                     >
                       <Icon name="MoreOptions" />
@@ -417,7 +415,7 @@ const OrganisationEmployee = () => {
         {/* Block/Unblock Confirmation Popup */}
         {showPopup && selectedEmployee && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm">
-            <div className="bg-white rounded-lg shadow-teal-600 shadow-sm p-5 md:p-8 lg:p-8 w-11/12 max-w-sm lg:max-w-md text-center">
+            <div className="white-bg rounded-lg shadow-[var(--color-primary)] shadow-sm p-5 md:p-8 lg:p-8 w-11/12 max-w-sm lg:max-w-md text-center">
               <h2 className="lg:text-lg font-medium mb-4">
                 Are you sure you want to {selectedEmployee.isBlocked ? 'unblock' : 'block'} this
                 employee?
@@ -425,13 +423,13 @@ const OrganisationEmployee = () => {
               <div className="flex justify-center gap-4">
                 <Button
                   onClick={() => setShowPopup(false)}
-                  className="px-6 py-2 text-gray-600 rounded-md border border-gray-300 hover:bg-gray-100"
+                  className="px-6 py-2 text-gray rounded-md border border-gray hover:bg-gray"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={() => handleToggleBlockStatus(selectedEmployee)}
-                  className="px-6 py-2 border border-gray-300 rounded-md bg-teal-600 white-text hover:bg-teal-700"
+                  className="px-6 py-2 border border-gray rounded-md bg-primary white-text "
                 >
                   Confirm
                 </Button>
@@ -443,14 +441,14 @@ const OrganisationEmployee = () => {
         {/* Remove Employee Confirmation Popup */}
         {showRemoveConfirm && selectedEmployee && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm">
-            <div className="bg-white rounded-lg shadow-red-600 shadow-sm p-5 md:p-8 lg:p-8 w-11/12 max-w-sm lg:max-w-md text-center">
+            <div className="white-bg rounded-lg shadow-[var(--color-red)] shadow-sm p-5 md:p-8 lg:p-8 w-11/12 max-w-sm lg:max-w-md text-center">
               <h2 className="lg:text-lg font-medium mb-4">
                 Are you sure you want to remove this employee?
               </h2>
               <div className="flex justify-center gap-4">
                 <button
                   onClick={() => setShowRemoveConfirm(false)}
-                  className="px-6 py-2 text-gray-600 rounded-md border border-gray-300 hover:bg-gray-100"
+                  className="px-6 py-2 text-gray rounded-md border border-gray hover:bg-gray"
                 >
                   Cancel
                 </button>
@@ -460,7 +458,7 @@ const OrganisationEmployee = () => {
                     setShowRemoveConfirm(false);
                     setSelectedEmployee(null);
                   }}
-                  className="px-6 py-2 border border-gray-300 rounded-md bg-red-600 white-text hover:bg-red-700"
+                  className="px-6 py-2 border border-gray rounded-md bg-danger white-text hover:bg-[var(--color-red)]"
                 >
                   Confirm
                 </button>
@@ -472,7 +470,7 @@ const OrganisationEmployee = () => {
         {/* Edit Employee Modal */}
         {showEditModal && editFormData && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm p-4">
-            <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="white-bg rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold">Edit Employee Details</h2>
                 <Button
@@ -480,7 +478,7 @@ const OrganisationEmployee = () => {
                     setShowEditModal(false);
                     setEditFormData(null);
                   }}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="gray-button"
                 >
                   <X size={24} />
                 </Button>
@@ -488,67 +486,57 @@ const OrganisationEmployee = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Employee Name
-                  </label>
+                  <label className="block text-sm font-medium text-gray mb-1">Employee Name</label>
                   <input
                     type="text"
                     value={editFormData.name}
                     onChange={(e) => handleEditFormChange('name', e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Mobile Number
-                  </label>
+                  <label className="block text-sm font-medium text-gray mb-1">Mobile Number</label>
                   <input
                     type="text"
                     value={editFormData.contact_no}
                     onChange={(e) => handleEditFormChange('contact_no', e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Designation
-                  </label>
+                  <label className="block text-sm font-medium text-gray mb-1">Designation</label>
                   <input
                     type="text"
                     value={editFormData.designation}
                     onChange={(e) => handleEditFormChange('designation', e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Work Location
-                  </label>
+                  <label className="block text-sm font-medium text-gray mb-1">Work Location</label>
                   <input
                     type="text"
                     value={editFormData.workLocation}
                     onChange={(e) => handleEditFormChange('workLocation', e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Date of Birth
-                  </label>
+                  <label className="block text-sm font-medium text-gray mb-1">Date of Birth</label>
                   <input
                     type="date"
                     value={editFormData.dob}
                     onChange={(e) => handleEditFormChange('dob', e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray mb-1">
                     Monthly Credit Points
                   </label>
                   <input
@@ -557,7 +545,7 @@ const OrganisationEmployee = () => {
                     onChange={(e) =>
                       handleEditFormChange('monthlyCreditPoints', parseInt(e.target.value) || 0)
                     }
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
                   />
                 </div>
               </div>
@@ -568,13 +556,13 @@ const OrganisationEmployee = () => {
                     setShowEditModal(false);
                     setEditFormData(null);
                   }}
-                  className="px-6 py-2 text-gray-600 rounded-md border border-gray-300 hover:bg-gray-100"
+                  className="px-6 py-2 text-gray rounded-md border border-gray hover:bg-gray"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSaveEdit}
-                  className="px-6 py-2 bg-teal-600 white-text rounded-md hover:bg-teal-700"
+                  className="px-6 py-2 bg-primary  white-text rounded-md "
                 >
                   Save Changes
                 </button>
@@ -582,32 +570,14 @@ const OrganisationEmployee = () => {
             </div>
           </div>
         )}
-        <div className="flex justify-center mt-4 gap-2">
-          <button
-            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-            className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
-          >
-            <Icon name="LeftArrow" className="w-5 h-5" />
-          </button>
-          {[...Array(totalPages)].map((_, n) => (
-            <Button
-              key={n + 1}
-              onClick={() => setPage(n + 1)}
-              className={`w-8 h-8 rounded text-sm ${
-                page === n + 1
-                  ? 'bg-teal-600 text-white'
-                  : 'border border-gray-300 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {n + 1}
-            </Button>
-          ))}
-          <Button
-            onClick={() => setPage((prev) => (prev < totalPages ? prev + 1 : prev))}
-            className="border rounded w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200"
-          >
-            <Icon name="RightArrow" className="w-5 h-5" />
-          </Button>
+
+        <div className="mt-4">
+          <TablePagination
+            page={page}
+            totalCount={totalCount}
+            itemsPerPage={itemsPerPage}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
         </div>
       </div>
 
@@ -621,7 +591,7 @@ const OrganisationEmployee = () => {
             {/* Dropdown */}
             <div
               ref={dropdownRef}
-              className="absolute bg-white rounded-lg shadow-xl border border-gray-200"
+              className="absolute white-bg rounded-lg shadow-xl border border-gray"
               style={{
                 zIndex: 1001,
                 top: dropdownPos.top,
@@ -636,15 +606,15 @@ const OrganisationEmployee = () => {
                     handleEditClick(selectedEmployee);
                     setSelectedEmployee(null);
                   }}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray justify-start hover:bg-gray"
                   variant="ghost"
                 >
-                  <Icon name="Edit" className="w-6 h-6 text-teal-600" />
+                  <Icon name="Edit" className="w-8 h-8 text-teal-primary" />
                   Edit Details
                 </Button>
 
                 {/* Role Select */}
-                <div className="px-4 py-2.5 border-t border-b border-gray-100">
+                <div className="px-4 py-2.5 border-t border-b border-gray">
                   <Select
                     value={selectedEmployee.role}
                     onValueChange={(value) => {
@@ -669,10 +639,10 @@ const OrganisationEmployee = () => {
                     handleResendVerification(selectedEmployee._id);
                     setSelectedEmployee(null);
                   }}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 justify-start hover:bg-gray-100"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray justify-start hover:bg-gray"
                   variant="ghost"
                 >
-                  <Icon name="Email" className="w-6 h-6 text-teal-600" />
+                  <Icon name="Email" className="w-8 h-8 text-teal-primary" />
                   Resend Verification
                 </Button>
 
@@ -681,10 +651,10 @@ const OrganisationEmployee = () => {
                   onClick={() => {
                     setShowRemoveConfirm(true);
                   }}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 justify-start hover:bg-red-50 rounded-b-lg"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-danger justify-start hover:bg-[var(--color-light-red)] rounded-b-lg"
                   variant="ghost"
                 >
-                  <Icon name="Delete" className="w-6 h-6 text-red-600" />
+                  <Icon name="Delete" className="w-8 h-8 text-danger" />
                   Remove
                 </Button>
               </div>

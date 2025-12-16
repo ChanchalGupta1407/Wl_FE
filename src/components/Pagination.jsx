@@ -6,12 +6,12 @@ import PropTypes from 'prop-types';
 
 const CustomPagination = styled(Pagination)(({ theme }) => ({
   '& .MuiPaginationItem-root': {
-    border: '1px solid #D9D9D999',
+    border: '1px solid #0d9488',
     margin: '0 10px',
   },
   '& .Mui-selected': {
-    border: '1px solid #13D8AA',
-    color: '#13D8AA',
+    border: '1px solid #0d9488',
+    color: '#134e4a',
     fontWeight: 'bold',
   },
   '& .MuiPaginationItem-previousNext': {

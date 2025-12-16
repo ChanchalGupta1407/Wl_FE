@@ -52,20 +52,20 @@ const WorkspaceFilter = ({
     <div className="shadow-sm border-b w-full">
       <div className="py-6">
         <div className="flex items-center justify-between mb-4 relative">
-          <h1 className="text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-600 flex-grow">
+          <h1 className="text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-primary flex-grow">
             Find Your Perfect Workspace
           </h1>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
-          <div className="flex items-center border border-teal-600 rounded-lg bg-white shadow text-lg">
+          <div className="flex items-center border border-primary rounded-lg white-bg shadow text-lg">
             <Button
               className="flex items-center gap-1 text-[18px] font-medium px-4"
               variant="teal"
               onClick={() => navigate('/')}
               title="Back"
             >
-              <Icon name="LeftArrow" className="w-5 h-5 text-teal-600" />
+              <Icon name="LeftArrow" className="w-5 h-5 text-teal-primary" />
               <span>Back</span>
             </Button>
           </div>
@@ -73,13 +73,13 @@ const WorkspaceFilter = ({
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-5 h-5"
             />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-3 w-full border border-indigo-200 shadow-md hover:bg-white/80 focus:ring-teal-600"
+              className="pl-10 pr-4 py-3 w-full border border-gray shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
             />
           </div>
 
@@ -116,15 +116,15 @@ const WorkspaceFilter = ({
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 px-6 py-2 border border-teal-600 rounded-lg shadow bg-white hover:bg-teal-50 transition"
+                  className="flex items-center gap-2 px-6 py-2 border border-primary rounded-lg shadow white-bg hover:bg-[var(--bg-hover)] transition"
                   title="Filters"
                 >
                   <span className="flex items-center justify-center">
-                    <Icon name="Filter" className="w-5 h-5 text-teal-600" />
+                    <Icon name="Filter" className="w-5 h-5 text-teal-primary" />
                   </span>
-                  <span className="font-medium text-teal-700">Filters</span>
+                  <span className="font-medium text-teal-primary">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
-                    <Badge className="bg-teal-600 white-text ml-1">
+                    <Badge className="bg-teal-primary white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}
                     </Badge>
                   )}
@@ -173,7 +173,12 @@ const WorkspaceFilter = ({
                     </div>
                   </div>
 
-                  <Button onClick={clearFilters} variant="outline" className="w-full" title="Clear All Filters">
+                  <Button
+                    onClick={clearFilters}
+                    variant="outline"
+                    className="w-full"
+                    title="Clear All Filters"
+                  >
                     Clear All Filters
                   </Button>
                 </div>

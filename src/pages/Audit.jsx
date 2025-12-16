@@ -602,11 +602,10 @@ const Audit = () => {
             )}
           </div>
         )}
-        <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end mb-2 ">
+        <div className="flex items-center justify-end mt-8 md:mt-0 md:justify-end mb-2 ">
           <Button
-            className="bg-primary"
+            className="bg-primary text-nowrap"
             onClick={handleSubmit}
-            variant="contained"
             disabled={isAnyUploading}
           >
             {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}

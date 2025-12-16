@@ -17,11 +17,11 @@ const AdminSpaceTypeCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <Icon name="Checkmark" className="text-green-500 mr-1" />;
+        return <Icon name="Checkmark" className="text-success mr-1 w-6 h-6" />;
       case 'rejected':
-        return <Icon name="Close" className="text-red-500 mr-1" />;
+        return <Icon name="Close" className="text-danger mr-1 w-6 h-6" />;
       default:
-        return <Icon name="QuestionMark" className="text-yellow-500 mr-1" />;
+        return <Icon name="QuestionMark" className="text-warning mr-1 w-6 h-6" />;
     }
   };
 
@@ -37,12 +37,12 @@ const AdminSpaceTypeCard = ({
   };
 
   return (
-    <div className="flex flex-col items-center p-4 border border-gray-200 rounded-lg shadow-sm bg-gray-50 hover:shadow-md transition-shadow duration-200">
+    <div className="flex flex-col items-center p-4 border border-gray rounded-lg shadow-sm bg-gray hover:shadow-md transition-shadow duration-200">
       <div className="relative w-full h-32 mb-3 rounded-md overflow-hidden">
         {imageUrl ? (
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500">
+          <div className="w-full h-full bg-gray flex items-center justify-center text-gray">
             No Image Uploaded
           </div>
         )}
@@ -62,21 +62,21 @@ const AdminSpaceTypeCard = ({
       </div>
 
       <div className="flex items-center mb-3">
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray">{title}</h3>
       </div>
 
-      {description && <p className="text-sm text-gray-600 text-center mb-2">{description}</p>}
+      {description && <p className="text-sm text-gray text-center mb-2">{description}</p>}
 
-      <div className="flex items-center text-sm text-gray-700 mb-2">
+      <div className="flex items-center text-sm text-gray mb-2">
         {getStatusIcon(auditStatus)}
         <span>Status: {getStatusText(auditStatus)}</span>
       </div>
 
       {rejectionReason && (
-        <p className="text-red-500 text-xs text-center mb-2">Reason: {rejectionReason}</p>
+        <p className="text-danger text-xs text-center mb-2">Reason: {rejectionReason}</p>
       )}
       {approvalMessage && (
-        <p className="text-green-500 text-xs text-center mb-2">{approvalMessage}</p>
+        <p className="text-success text-xs text-center mb-2">{approvalMessage}</p>
       )}
 
       <div className="flex space-x-2 mt-2">

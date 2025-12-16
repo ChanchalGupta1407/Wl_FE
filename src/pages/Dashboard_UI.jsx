@@ -113,7 +113,7 @@ function Dashboard_UI() {
 
       <div className="flex flex-col px-2 md:px-3 py-2 lg:p-4">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
           <StatsCardDashboard
             icon={<Icon name="TotalBookings" alt="Total Bookings" className="w-12 h-12" />}
             title="Total Bookings"

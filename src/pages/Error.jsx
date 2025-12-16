@@ -8,7 +8,7 @@ const ErrorPage = ({ error, resetErrorBoundary }) => {
     navigate('/');
   };
   return (
-    <div className="flex flex-col bg-white h-screen items-center justify-center">
+    <div className="flex flex-col white-bg h-screen items-center justify-center">
       <div>
         <img src="/Error.gif" className="h-[500px] " />
       </div>
@@ -20,7 +20,7 @@ const ErrorPage = ({ error, resetErrorBoundary }) => {
         >
           <span
             onClick={handleClick}
-            className="flex items-center gap-4 relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
+            className="flex items-center gap-4 relative px-5 py-2.5 transition-all ease-in duration-75 bg-primary rounded-md group-hover:bg-opacity-0 "
           >
             <IoArrowBackOutline size={18} /> Back To Home Page
           </span>

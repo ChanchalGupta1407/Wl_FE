@@ -608,9 +608,9 @@ export default function Subscription({ userType }) {
       )}
       {/* Pricing Cards */}
       {userType ? (
-        <div className="max-w-6xl mx-auto mt-4">
+        <div className="max-w-7xl mx-auto mt-4">
           <h2 className="text-2xl font-bold  mb-8 text-center">All Available Plans</h2>
-          <div className="max-w-7xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
+          <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
             {[...plans]
               .sort((a, b) => {
                 const pa = Number(a.planPrice);

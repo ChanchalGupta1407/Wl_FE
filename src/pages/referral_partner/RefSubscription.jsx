@@ -141,8 +141,8 @@ function RefSubscription() {
               </div>
 
               <div className="flex justify-center">
-                <Button className=" bg-primary white-text py-1.5 px-12 rounded-lg font-medium flex items-center justify-center gap-2">
-                  Button text →
+                <Button className="bg-primary white-text py-1.5 px-8 rounded-lg font-medium flex items-center justify-center gap-2">
+                  Confirm Upgrade →
                 </Button>
               </div>
             </div>

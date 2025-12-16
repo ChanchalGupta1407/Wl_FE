@@ -37,6 +37,7 @@ const GSTCard = ({
       default:
         return <Icon name="QuestionMark" className="text-warning mr-1 w-14 h-14 mt-9" />;
     }
+    // w-6 h-6
   };
 
   const getStatusText = (status) => {
@@ -85,9 +86,9 @@ const GSTCard = ({
         {!isUploading && (
           <div className="text-center space-y-1 ">
             {onManualVerify ? (
-              <div className="flex items-center text-sm text-gray mb-2 justify-center">
+              <div className="flex items-center text-sm text-gray mb-2 mt-9 justify-center">
                 {getStatusIcon(auditStatus)}
-                <span className="mt-9">Status: {getStatusText(auditStatus)}</span>
+                <span>Status: {getStatusText(auditStatus)}</span>
               </div>
             ) : (
               <>

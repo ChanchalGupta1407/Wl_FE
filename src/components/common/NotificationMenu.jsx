@@ -74,12 +74,13 @@ const NotificationMenu = () => {
     <div className="relative" ref={menuRef}>
       <div
         onClick={toggleMenu}
-        className="relative text-gray hover: focus:outline-none cursor-pointer"
+        className="relative text-gray hover:opacity-80 focus:outline-none cursor-pointer"
         role="button"
         tabIndex="0"
       >
         <div className="flex justify-around relative ">
           <Icon name="BellGrey" className="w-28 h-10" />
+          {/* w-7 h-7 */}
           {unreadCount > 0 && (
             <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none white-text bg-danger rounded-full z-10">
               {unreadCount}
@@ -126,7 +127,9 @@ const NotificationMenu = () => {
                   className={`p-4 border-b border-gray ${!notification.read ? 'bg-[var(--bg-blue)]' : 'white-bg'} hover:bg-[var(--bg-hover)] cursor-pointer`}
                   onClick={() => handleNotificationClick(notification)}
                 >
-                  <p className={`text-sm ${!notification.read ? 'font-medium ' : 'text-gray'}`}>
+                  <p
+                    className={`text-sm ${!notification.read ? 'font-medium text-gray' : 'text-gray'}`}
+                  >
                     {notification.message}
                   </p>
                   {/* You can add more details here, e.g., timestamp, sender */}

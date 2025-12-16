@@ -115,7 +115,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
         <div className="flex justify-end mt-8 space-x-4">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-lg bg-gray text-gray hover:bg-[var(--bg-light-gray)] transition"
+            className="px-5 py-2 rounded-lg bg-light-gray text-gray border border-gra hover:bg-[var(--bg-light-gray)] transition"
           >
             Cancel
           </button>

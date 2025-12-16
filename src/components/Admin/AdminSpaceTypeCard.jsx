@@ -17,11 +17,11 @@ const AdminSpaceTypeCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <Icon name="Checkmark" className="text-success mr-1" />;
+        return <Icon name="Checkmark" className="text-success mr-1 w-6 h-6" />;
       case 'rejected':
-        return <Icon name="Close" className="text-danger mr-1" />;
+        return <Icon name="Close" className="text-danger mr-1 w-6 h-6" />;
       default:
-        return <Icon name="QuestionMark" className="text-warning mr-1 w-14 h-14" />;
+        return <Icon name="QuestionMark" className="text-warning mr-1 w-6 h-6" />;
     }
   };
 

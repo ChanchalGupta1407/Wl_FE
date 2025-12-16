@@ -516,7 +516,7 @@ const AdminEntityDetail = () => {
       <div className="max-w-7xl mx-auto">
         <Button
           onClick={() => navigate(-1)}
-          className="mb-6 inline-flex items-center text-gray hover:text-[var(--tersary-color)] text-sm font-medium transition-colors duration-200"
+          className="mb-6 inline-flex items-center text-gray hover:text-[var(--tertiary-color)] text-sm font-medium transition-colors duration-200"
           title="Back"
         >
           <FaArrowLeft className="mr-2" /> Back to Entities

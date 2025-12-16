@@ -63,12 +63,12 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
             </button>
           </div>
           <div className="relative">
-            <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-primary">
+            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
                 className="flex h-full w-full items-center justify-center rounded-full bg-color-custom text-teal-primary cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                <Icon name="Profile" className="w-10 h-10" />
+                <Icon name="Profile" className="w-6 h-6" />
               </div>
             </div>
             {dropdownOpen && (

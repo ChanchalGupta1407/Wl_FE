@@ -9,13 +9,13 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
       <div className="white-bg p-6 rounded-lg shadow-lg w-11/12 max-w-md">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray">Confirm Deletion</h2>
-          <button onClick={onClose} className="text-gray hover:text-[var(--color-gray)]">
+          <button onClick={onClose} className="text-gray hover:text-[var(--color-light-gray)]">
             <MdOutlineClose size={24} />
           </button>
         </div>
         <p className="text-gray mb-6">
-          Are you sure you want to delete the {itemType} "
-          <span className="font-semibold">{itemName}</span>"? This action cannot be undone.
+          Are you sure you want to delete the {itemType}
+          <span className="font-semibold">{itemName}</span>? This action cannot be undone.
         </p>
         <div className="flex justify-end space-x-4">
           <button

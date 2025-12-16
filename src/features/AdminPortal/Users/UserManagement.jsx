@@ -57,9 +57,10 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
   return (
     <>
       <IconButton aria-label="more actions" onClick={handleOpen}>
-        <Icon name="MoreOptions" className="w-12 h-12" />
+        <Icon name="MoreOptions" className="w-10 h-10" />
       </IconButton>
       <Menu
+        className="w-56"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
@@ -74,7 +75,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="Edit" className="w-12 h-12" />
+            <Icon name="Edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -88,9 +89,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <Icon name="User" className="w-12 h-12" />
+              <Icon name="User" className="w-10 h-10" />
             ) : (
-              <Icon name="Lock" className="w-12 h-12" />
+              <Icon name="Lock" className="w-10 h-10" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -104,7 +105,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="UserGroup" className="w-12 h-12" />
+            <Icon name="UserGroup" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -117,7 +118,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="Delete" className="w-12 h-12" />
+            <Icon name="Delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>
@@ -282,7 +283,7 @@ function AdminUserManagement() {
               ? 'bg-green-100 text-green-600'
               : 'bg-gray-100 text-gray-600';
         return (
-          <span className={`px-0 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
+          <span className={`px-1.5 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
             {formattedRole}
           </span>
         );

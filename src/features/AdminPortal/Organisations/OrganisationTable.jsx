@@ -73,7 +73,7 @@ const OrganisationTable = ({
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Verified'),
-      tooltip: 'Verify ',
+      tooltip: 'Verify',
     },
     onVerify && {
       icon: (
@@ -82,7 +82,7 @@ const OrganisationTable = ({
         </IconButton>
       ),
       onClick: (row) => onVerify(row._id, 'Rejected'),
-      tooltip: 'Reject ',
+      tooltip: 'Reject',
     },
     onDelete && {
       icon: (
@@ -91,7 +91,7 @@ const OrganisationTable = ({
         </IconButton>
       ),
       onClick: (row) => onDelete(row._id),
-      tooltip: 'Delete ',
+      tooltip: 'Delete',
     },
   ].filter(Boolean);
 

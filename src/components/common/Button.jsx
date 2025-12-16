@@ -13,7 +13,7 @@ const Button = ({
   return (
     <button
       type={type}
-      className={`p-1  rounded ${textColor} ${bgColor} ${className} ${
+      className={`p-1 rounded ${textColor} ${bgColor} ${className} ${
         disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
       }`}
       onClick={disabled ? undefined : onClick}

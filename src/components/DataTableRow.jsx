@@ -95,9 +95,9 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center w-full gray-button  justify-center gap-2 text-center py-3 text-sm "
+                      className="flex items-center w-full gray-button justify-center gap-2 text-center py-3 text-sm "
                     >
-                      <span className="flex items-center  justify-center h-10 w-10">
+                      <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}
                       </span>
                       <span className="text-nowrap mr-3">{action.tooltip || 'Action'}</span>

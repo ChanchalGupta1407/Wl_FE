@@ -137,7 +137,7 @@ const WorkspaceFilter = ({
                 </SheetHeader>
 
                 <div className="mt-6 space-y-6">
-                  <div>
+                  {/* <div>
                     <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
                     <Select
                       value={filters.priceRange}
@@ -153,7 +153,7 @@ const WorkspaceFilter = ({
                         <SelectItem value="over25">Over ₹2500</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
+                  </div> */}
 
                   <div>
                     <h3 className="font-semibold mb-3">Amenities</h3>

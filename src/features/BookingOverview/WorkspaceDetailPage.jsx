@@ -378,9 +378,7 @@ const WorkspaceDetailPage = () => {
                 <CardTitle className="mb-1">Book This Space</CardTitle>
                 <div className="">
                   <div className="text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
-                  <div className="text-sm text-gray">
-                    ₹{workspace.pricePerDay}/day • ₹{workspace.pricePerMonth}/month
-                  </div>
+
                 </div>
               </CardHeader>
 

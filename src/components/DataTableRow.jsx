@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
+import { IconButton } from '@mui/material';
 
 const DataTableRow = ({
   row,
@@ -68,17 +69,20 @@ const DataTableRow = ({
         <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
             <div className="relative justify-center items-center flex">
-              <Button
+              {/* <Button
                 type="button"
                 onClick={toggleMenu}
                 className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
               >
                 <HiDotsVertical className="h-5 w-5 text-gray" />
-              </Button>
+              </Button> */}
+              <IconButton aria-label="more actions" onClick={toggleMenu}>
+                <Icon name="MoreOptions" className="w-10 h-10" />
+              </IconButton>
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-0 w-40 rounded-md white-bg shadow-lg border z-20 ${
+                  className={`absolute left-0 w-48 rounded-md white-bg shadow-lg border z-20 ${
                     openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
                   }`}
                   onClick={(e) => e.stopPropagation()}
@@ -91,12 +95,12 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center justify-center w-full text-center px-4 py-3 text-sm gray-button"
+                      className="flex items-center justify-center gap-4 w-full text-center px-4 py-3 text-sm gray-button"
                     >
                       <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}
                       </span>
-                      <span>{action.tooltip || 'Action'}</span>
+                      <span className="text-nowrap">{action.tooltip || 'Action'}</span>
                     </Button>
                   ))}
                 </div>

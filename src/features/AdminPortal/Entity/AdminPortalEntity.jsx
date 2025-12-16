@@ -8,12 +8,12 @@ import {
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { LuEye, LuEllipsisVertical as LuMoreVertical } from 'react-icons/lu';
 import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
+import Icon from '../../../components/Icon/Icon';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
@@ -186,8 +186,8 @@ function AdminPortalEntity() {
   const actions = [
     {
       icon: (
-        <IconButton color="default" aria-label="more actions">
-          <LuMoreVertical />
+        <IconButton aria-label="more actions">
+          <Icon name="MoreOptions" className="w-10 h-10" />
         </IconButton>
       ),
 
@@ -268,7 +268,7 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <LuEye />
+            <Icon name="EyeVisible" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText>View Details</ListItemText>
         </MenuItem>
@@ -280,8 +280,9 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <FaEdit />
+            <Icon name="Edit" className="w-10 h-10" />
           </ListItemIcon>
+
           <ListItemText>Change Status</ListItemText>
         </MenuItem>
 
@@ -292,7 +293,7 @@ function AdminPortalEntity() {
           }}
         >
           <ListItemIcon>
-            <FaTrash />
+            <Icon name="Delete" className="w-10 h-10 " />
           </ListItemIcon>
           <ListItemText>Delete</ListItemText>
         </MenuItem>

@@ -82,7 +82,7 @@ const DataTableRow = ({
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-0 w-48 rounded-md white-bg shadow-lg border z-20 ${
+                  className={`absolute left-4 top-4 w-28 rounded-md white-bg shadow-lg border z-20 ${
                     openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
                   }`}
                   onClick={(e) => e.stopPropagation()}
@@ -95,12 +95,12 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center justify-center gap-4 w-full text-center px-4 py-3 text-sm gray-button"
+                      className="flex items-center w-full gray-button justify-center gap-2 text-center py-3 text-sm "
                     >
                       <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}
                       </span>
-                      <span className="text-nowrap">{action.tooltip || 'Action'}</span>
+                      <span className="text-nowrap mr-3">{action.tooltip || 'Action'}</span>
                     </Button>
                   ))}
                 </div>

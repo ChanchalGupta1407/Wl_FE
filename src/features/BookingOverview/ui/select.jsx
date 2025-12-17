@@ -84,9 +84,7 @@ SelectTrigger.displayName = 'SelectTrigger';
 const SelectValue = ({ placeholder = 'Select an option...' }) => {
   const { selectedValue } = React.useContext(SelectContext);
   return (
-    <span className={selectedValue ? '' : 'text-gray-400'}>
-      {selectedValue || placeholder}
-    </span>
+    <span className={selectedValue ? '' : 'text-gray-400'}>{selectedValue || placeholder}</span>
   );
 };
 

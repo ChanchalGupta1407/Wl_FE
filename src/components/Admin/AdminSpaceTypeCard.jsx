@@ -1,6 +1,5 @@
 import React from 'react';
 import Icon from '../Icon/Icon';
-
 import { Button } from '@mui/material';
 
 const AdminSpaceTypeCard = ({
@@ -21,7 +20,7 @@ const AdminSpaceTypeCard = ({
       case 'rejected':
         return <Icon name="Close" className="text-danger mr-1 w-6 h-6" />;
       default:
-        return <Icon name="QuestionMark" className="text-warning mr-1 w-6 h-6" />;
+        return <Icon name="QuestionMark" className="text-warning mr-1 w-12 h-12" />;
     }
   };
 

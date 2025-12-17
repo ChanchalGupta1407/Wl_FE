@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { Card } from '../../features/BookingOverview/ui/card';
+import TablePagination from '../../components/Pagination';
+import StarRating from '../EntityManager/Feedback/StarRating';
 
 const WorkspaceList = ({
   filteredWorkspaces,
@@ -37,36 +39,42 @@ const WorkspaceList = ({
                       <img
                         src={workspace.images[0]}
                         alt={workspace.name}
-                        className="w-48 h-48 object-cover rounded-md"
+                        className="w-56 h-64 object-cover rounded-md"
                       />
                     ) : (
-                      <div className="w-48 h-48 flex items-center justify-center bg-gray rounded-md">
-                        <Icon name="ImageGallery" className="w-10 h-10 text-gray" />
+                      <div className="w-56 h-64 flex items-center justify-center bg-gray rounded-md">
+                        <Icon name="ImageGallery" className="w-24 h-24 text-gray" />
                       </div>
                     )}
 
                     <div className="flex flex-col gap-1 flex-1">
-                      <div className="flex justify-between items-center ">
-                        <h2 className="font-bold text-lg line-clamp-1 border-b-2 pb-1 border-primary">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2
+                          className="font-bold text-base border-b-2 pb-1 border-primary 
+                 truncate max-w-[60%]"
+                        >
                           {workspace.name}
                         </h2>
-                        <div className="flex items-center gap-1 mr-4 text-sm text-warning whitespace-nowrap">
-                          {renderStars(averageRating)}
+
+                        <div className="flex items-center gap-1 mr-4 text-sm text-warning whitespace-nowrap flex-shrink-0">
+                          <StarRating rating={averageRating} size={16} />
                           <span className="text-gray">({reviewCount})</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center text-gray text-sm">
-                        <Icon name="MapPin" className="w-6 h-6 mr-1" />
+                      <div className="flex items-center text-gray text-sm relative right-4 top-2">
+                        <Icon name="MapPin" className="w-12 h-12 mr-1" />
                         {typeof workspace.address === 'object'
                           ? workspace.address?.formattedAddress || 'Location not specified'
                           : workspace.address || 'Location not specified'}
                       </div>
 
-                      <div className="flex items-center gap-4 mt-1 text-sm text-gray">
+                      <div className="flex items-center gap-4 mt-1 text-sm text-gray relative right-3">
                         <div className="flex items-center">
-                          <Icon name="UserGroup" className="w-6 h-6 mr-1" />
-                          {workspace.availableSeats}/{workspace.totalSeats} available
+                          <Icon name="UserGroup" className="w-12 h-12 mr-1" />
+                          {workspace.availableSeats && workspace.totalSeats
+                            ? `${workspace.availableSeats}/${workspace.totalSeats} available`
+                            : 'Seat info not available'}
                         </div>
 
                         {workspace.isOpenNow && (
@@ -77,12 +85,12 @@ const WorkspaceList = ({
                       </div>
 
                       {workspace.pricePerHour > 0 ? (
-                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1">
-                          <Icon name="Rupee" className="w-4 h-4" />
+                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative right-3">
+                          <Icon name="Rupee" className="w-12 h-12" />
                           {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                         </div>
                       ) : (
-                        <span className="text-sm text-gray">Price on request</span>
+                        <span className="text-sm text-gray ml-10">Price on request</span>
                       )}
 
                       <div className="flex justify-end mr-4 mb-1">
@@ -99,24 +107,13 @@ const WorkspaceList = ({
           </div>
 
           {entitiesData?.pagination && (
-            <div className="flex justify-between items-center mt-6">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span>
-                Page {page} of {Math.ceil(entitiesData.pagination.total / itemPerPage)}
-              </span>
-              <button
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page * itemPerPage >= entitiesData.pagination.total}
-                className="px-4 py-2 bg-gray rounded disabled:opacity-50"
-              >
-                Next
-              </button>
+            <div className="mt-8 flex justify-center">
+              <TablePagination
+                page={page}
+                totalCount={entitiesData.pagination.total}
+                itemsPerPage={itemPerPage}
+                onPageChange={(newPage) => setPage(newPage)}
+              />
             </div>
           )}
         </>

@@ -16,7 +16,12 @@ const MenuManagement = () => {
   const filteredItems =
     items?.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase())) || [];
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (error) return <div>Error loading menu items.</div>;
 
   return (

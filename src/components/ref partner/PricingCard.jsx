@@ -21,14 +21,10 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
           </div>
         )}
         <div className="mt-4 p-4 text-center">
-          <div
-            className={`text-5xl md:text-6xl font-bold ${isSelected ? 'white-text' : ''}`}
-          >
+          <div className={`text-5xl md:text-6xl font-bold ${isSelected ? 'white-text' : ''}`}>
             ₹{plan.minPrice} - ₹{plan.maxPrice}
           </div>
-          <div
-            className={`text-sm md:text-base font-medium ${isSelected ? 'white-text' : ''}`}
-          >
+          <div className={`text-sm md:text-base font-medium ${isSelected ? 'white-text' : ''}`}>
             / month
           </div>
         </div>

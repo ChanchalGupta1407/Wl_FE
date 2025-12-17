@@ -213,7 +213,7 @@ export default function Hero() {
         <div className="mt-7 md:mt-8 flex justify-center items-center">
           <Link to="/workspace" className="group" aria-label="Go to Workspace">
             <span className="inline-flex gap-3 rounded-[20px] bg-primary hover:bg-primary/90 white-text px-6 md:px-7 py-2.5 md:py-2 lg:py-[8px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
-              Explore Now
+              Book Now
               <span className="grid place-items-center rounded-full bg-color-custom text-teal-primary w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
                 <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
               </span>

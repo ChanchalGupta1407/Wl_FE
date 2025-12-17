@@ -38,7 +38,12 @@ function MenuItemsDetails() {
     refetch(); // Trigger a re-fetch of the product details
   };
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (!product) return <div>Product not found.</div>;
 
   return (

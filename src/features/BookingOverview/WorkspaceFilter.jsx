@@ -60,12 +60,11 @@ const WorkspaceFilter = ({
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="flex items-center border border-primary rounded-lg white-bg shadow text-lg">
             <Button
-              className="flex items-center gap-1 text-[18px] font-medium px-4"
-              variant="teal"
+              className="flex items-center gap-1 bg-primary text-[18px] font-medium px-4"
               onClick={() => navigate('/')}
               title="Back"
             >
-              <Icon name="LeftArrow" className="w-5 h-5 text-teal-primary" />
+              <Icon name="ArrrowLeftWhite" className="w-5 h-5" />
               <span>Back</span>
             </Button>
           </div>

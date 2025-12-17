@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
-import Button from './common/Button';
 import Icon from './Icon/Icon';
+import { Button } from '@mui/material';
 
 const GSTCard = ({
   setGstNumber = () => {},
@@ -35,7 +35,7 @@ const GSTCard = ({
       case 'rejected':
         return <Icon name="Close" className="text-danger mr-1" />;
       default:
-        return <Icon name="QuestionMark" className="text-warning mr-1 w-14 h-14 mt-9" />;
+        return <Icon name="QuestionMark" className="text-warning mr-1 w-12 h-12 mt-9" />;
     }
     // w-6 h-6
   };
@@ -86,9 +86,9 @@ const GSTCard = ({
         {!isUploading && (
           <div className="text-center space-y-1 ">
             {onManualVerify ? (
-              <div className="flex items-center text-sm text-gray mb-2 mt-9 justify-center">
+              <div className="flex items-center text-sm text-gray mt-9 justify-center">
                 {getStatusIcon(auditStatus)}
-                <span>Status: {getStatusText(auditStatus)}</span>
+                <span className="relative top-4 ">Status: {getStatusText(auditStatus)}</span>
               </div>
             ) : (
               <>
@@ -104,22 +104,22 @@ const GSTCard = ({
         )}
 
         {onManualVerify && (
-          <div className="flex space-x-2 mt-2">
+          <div className="flex space-x-2 mt-2 relative bottom-2">
             <Button
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
-              bgColor="bg-green-500"
-              textColor="white-text"
-              className="px-2 py-1 text-sm"
+              variant="contained"
+              color="success"
+              size="small"
             >
               Approve
             </Button>
             <Button
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
-              bgColor="bg-red-500"
-              textColor="white-text"
-              className="px-2 py-1 text-sm"
+              variant="contained"
+              color="error"
+              size="small"
             >
               Reject
             </Button>

@@ -864,7 +864,7 @@ const AdminEntityDetail = () => {
                   <Button
                     onClick={handleSubmitAudit}
                     textColor="white-text"
-                    className="px-6 py-2 rounded font-semibold bg-primary"
+                    className="px-6 py-1.5 rounded font-semibold bg-primary"
                     disabled={isUploading}
                     title="Submit for Verification"
                   >
@@ -878,7 +878,7 @@ const AdminEntityDetail = () => {
             <Button
               type="submit"
               textColor="white-text"
-              className=" mt-4 py-2 px-4 text-lg font-bold rounded bg-primary"
+              className=" mt-4 py-1.5 px-6 rounded font-semibold bg-primary"
               title="Save Changes"
             >
               Save Changes

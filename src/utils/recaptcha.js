@@ -1,5 +1,5 @@
 const executeRecaptcha = (action) => {
-  const siteKey = '6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9'; 
+  const siteKey = '6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9';
 
   return new Promise((resolve, reject) => {
     if (!window.grecaptcha || !window.grecaptcha.enterprise) {

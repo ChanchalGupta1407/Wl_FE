@@ -60,12 +60,11 @@ const WorkspaceFilter = ({
         <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
           <div className="flex items-center border border-primary rounded-lg white-bg shadow text-lg">
             <Button
-              className="flex items-center gap-1 text-[18px] font-medium px-4"
-              variant="teal"
+              className="flex items-center gap-1 bg-primary text-[18px] font-medium px-4"
               onClick={() => navigate('/')}
               title="Back"
             >
-              <Icon name="LeftArrow" className="w-5 h-5 text-teal-primary" />
+              <Icon name="ArrrowLeftWhite" className="w-5 h-5" />
               <span>Back</span>
             </Button>
           </div>
@@ -73,13 +72,13 @@ const WorkspaceFilter = ({
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-5 h-5"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-8 h-8"
             />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-3 w-full border border-gray shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
+              className="pl-12 pr-4 py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
             />
           </div>
 
@@ -122,7 +121,7 @@ const WorkspaceFilter = ({
                   <span className="flex items-center justify-center">
                     <Icon name="Filter" className="w-5 h-5 text-teal-primary" />
                   </span>
-                  <span className="font-medium text-teal-primary">Filters</span>
+                  <span className="font-medium ">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-primary white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}

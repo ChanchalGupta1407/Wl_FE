@@ -41,7 +41,12 @@ function EditMenuItem({ onEditComplete }) {
     }
   };
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (error) return <div>Error loading product for edit.</div>;
 
   return (

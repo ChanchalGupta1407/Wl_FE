@@ -1,8 +1,6 @@
 import React from 'react';
 import Icon from './Icon/Icon';
 const AboutUsSection = () => {
-  
-
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },
     { year: '2024', event: 'MVP created and market validation ' },

@@ -224,11 +224,7 @@ export function AuditDetail() {
                           )}
                         </div>
                       </div>
-                      <h3
-                        className={`font-semibold mb-1 ${
-                          isSelected ? 'text-green-900' : ''
-                        }`}
-                      >
+                      <h3 className={`font-semibold mb-1 ${isSelected ? 'text-green-900' : ''}`}>
                         {amenity.value}
                       </h3>
                       <p className={`text-sm ${isSelected ? 'text-green-700' : 'text-gray-600'}`}>

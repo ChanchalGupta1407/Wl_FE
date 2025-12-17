@@ -6,7 +6,6 @@ import AmenityCard from '../components/AmenityCard';
 import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
-import { Button } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetAmenityMasterDataQuery,
@@ -19,6 +18,7 @@ import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
 import { getIconUrl } from '@deotech-solutions/icon-library';
+import Button from '../components/common/Button';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');

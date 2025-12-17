@@ -82,7 +82,12 @@ const AdminAuditPage = () => {
     }
   };
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (isError) return <div>Error: {error?.data?.message || 'Failed to fetch audits'}</div>;
 
   return (

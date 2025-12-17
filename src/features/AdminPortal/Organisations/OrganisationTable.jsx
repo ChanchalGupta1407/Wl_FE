@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
-import { IconButton } from '@mui/material';
 import Icon from '../../../components/Icon/Icon';
+import { IconButton } from '@mui/material';
+import Button from '../../../components/common/Button';
 
 const OrganisationTable = ({
   organisations,
@@ -15,8 +16,43 @@ const OrganisationTable = ({
 }) => {
   const navigate = useNavigate();
 
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [actionType, setActionType] = useState(null);
+
   const handleView = (organisationId) => {
     navigate(`/admin/organisations/${organisationId}`);
+  };
+
+  const openPopup = (row, type) => {
+    setSelectedRow(row);
+    setActionType(type);
+    setOpenDialog(true);
+  };
+
+  const handleConfirm = () => {
+    if (!selectedRow) return;
+
+    switch (actionType) {
+      case 'view':
+        handleView(selectedRow._id);
+        break;
+      case 'verify':
+        onVerify(selectedRow._id, 'Verified');
+        break;
+      case 'reject':
+        onVerify(selectedRow._id, 'Rejected');
+        break;
+      case 'delete':
+        onDelete(selectedRow._id);
+        break;
+      default:
+        break;
+    }
+
+    setOpenDialog(false);
+    setSelectedRow(null);
+    setActionType(null);
   };
 
   const renderStatusBadge = (status) => {
@@ -72,7 +108,7 @@ const OrganisationTable = ({
           <Icon name="Checkmark" className="w-9 h-9" />
         </IconButton>
       ),
-      onClick: (row) => onVerify(row._id, 'Verified'),
+      onClick: (row) => openPopup(row, 'verify'),
       tooltip: 'Verify',
     },
     onVerify && {
@@ -81,7 +117,7 @@ const OrganisationTable = ({
           <Icon name="Close" className="w-9 h-9" />
         </IconButton>
       ),
-      onClick: (row) => onVerify(row._id, 'Rejected'),
+      onClick: (row) => openPopup(row, 'reject'),
       tooltip: 'Reject',
     },
     onDelete && {
@@ -90,23 +126,64 @@ const OrganisationTable = ({
           <Icon name="Delete" className="w-9 h-9" />
         </IconButton>
       ),
-      onClick: (row) => onDelete(row._id),
+      onClick: (row) => openPopup(row, 'delete'),
       tooltip: 'Delete',
     },
   ].filter(Boolean);
 
   return (
-    <DataTable
-      columns={columns}
-      data={organisations}
-      keyField="_id"
-      actions={actions}
-      actionsMenu
-      page={page}
-      itemsPerPage={itemsPerPage}
-      totalCount={totalCount}
-      onPageChange={onPageChange}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        data={organisations}
+        keyField="_id"
+        actions={actions}
+        actionsMenu
+        page={page}
+        itemsPerPage={itemsPerPage}
+        totalCount={totalCount}
+        onPageChange={onPageChange}
+      />
+
+      {openDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl animate-scaleIn">
+            <h3 className="mb-2 text-center text-lg font-semibold">
+              {actionType === 'view' && 'View Organisation'}
+              {actionType === 'verify' && 'Verify Organisation'}
+              {actionType === 'reject' && 'Reject Organisation'}
+              {actionType === 'delete' && 'Delete Organisation'}
+            </h3>
+
+            <p className="mb-6 text-center text-base black-text">
+              Are you sure you want to{' '}
+              <span className="font-medium hover:text-[var(--color-red)] capitalize">
+                {actionType}
+              </span>{' '}
+              this organisation?
+            </p>
+
+            <div className="flex justify-center gap-3">
+              <Button
+                onClick={() => setOpenDialog(false)}
+                className="min-w-[100px] rounded-lg border border-gray px-4 py-1.5 text-sm font-medium gray-button transition"
+              >
+                Cancel
+              </Button>
+
+              <Button
+                onClick={handleConfirm}
+                className={`min-w-[100px] rounded-lg px-4 py-1.5 text-sm font-medium white-text transition ${
+                  actionType === 'delete' || actionType === 'reject' ? 'bg-primary' : 'bg-primary'
+                }`}
+              >
+                Confirm
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

@@ -1,17 +1,22 @@
 import { FaStar, FaRegStar } from 'react-icons/fa';
 
-const StarRating = ({ rating }) => {
-  const stars = Array.from({ length: 5 }, (v, i) => i < rating);
+const StarRating = ({ rating, size = 16 }) => {
+  const normalizedRating = Number(rating) || 0;
+  const filledStars = Math.floor(normalizedRating);
+
+  const stars = Array.from({ length: 5 }, (_, i) => i < filledStars);
 
   return (
-    <div>
-      <div className="flex text-yellow-500 text-xl mb-2">
-        {stars.map((isFilled, index) => (
-          <p key={index}>
-            {isFilled ? <FaStar className="mr-1" /> : <FaRegStar className="mr-1" />}
-          </p>
-        ))}
-      </div>
+    <div className="flex">
+      {stars.map((isFilled, index) => (
+        <span key={index} className="mr-1">
+          {isFilled ? (
+            <FaStar size={size} className="text-teal-primary" />
+          ) : (
+            <FaRegStar size={size} className="text-gray" />
+          )}
+        </span>
+      ))}
     </div>
   );
 };

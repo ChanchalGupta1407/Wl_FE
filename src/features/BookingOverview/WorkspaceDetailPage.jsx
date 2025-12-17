@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
@@ -13,6 +12,7 @@ import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import StarRating from '../EntityManager/Feedback/StarRating';
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
@@ -192,9 +192,9 @@ const WorkspaceDetailPage = () => {
 
             <div className="flex items-center justify-between p-0">
               <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-2xl -bottom-[27px]  black-bg xl:-bottom-[30px]">
-                <h1 className="text-3xl font-bold white-text mb-2">{workspace.name}</h1>
+                <h1 className="text-2xl font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
-                  {renderStars(averageRating)}
+                  <StarRating rating={averageRating} size={16} />
                   <span className="ml-1 white-text">({totalReviews} reviews)</span>
                 </div>
               </div>
@@ -269,9 +269,12 @@ const WorkspaceDetailPage = () => {
 
                           return (
                             <div key={index} className="flex flex-col items-center text-center">
-                              <div className="w-12 h-12 flex items-center justify-center rounded-xl border border-[#1DBA8E] shadow-sm">
+                              <div className="h-8 w-8 md:w-16 md:h-16 flex items-center justify-center rounded-xl border border-[#1DBA8E] shadow-sm">
                                 {iconName ? (
-                                  <Icon name={iconName} className="w-8 h-8 white-text" />
+                                  <Icon
+                                    name={iconName}
+                                    className="h-8 w-8 md:w-16 md:h-16 white-text"
+                                  />
                                 ) : (
                                   <img
                                     src={imageUrl}
@@ -334,8 +337,12 @@ const WorkspaceDetailPage = () => {
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
-                      <div className="flex items-center gap-2">
+                      {/* <div className="flex items-center gap-2">
                         {renderStars(averageRating)}
+                        <span className="text-lg font-bold">{averageRating}</span>
+                      </div> */}
+                      <div className="flex items-center gap-2">
+                        <StarRating rating={averageRating} size={16} />
                         <span className="text-lg font-bold">{averageRating}</span>
                       </div>
                     </CardTitle>
@@ -343,7 +350,7 @@ const WorkspaceDetailPage = () => {
                   <CardContent>
                     {workspaceReviews.length ? (
                       workspaceReviews.map((review) => (
-                        <div key={review.id} className="border-b pb-4 last:border-0">
+                        <div key={review.id} className="border-b pb-4 last:border-0 ml-6">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
@@ -358,9 +365,14 @@ const WorkspaceDetailPage = () => {
                                 </div>
                               </div>
                             </div>
-                            {renderStars(review.ratings?.overall || review.ratings)}
+                            <div className="relative right-7">
+                              <StarRating
+                                rating={review.ratings?.overall || review.ratings}
+                                size={18}
+                              />
+                            </div>
                           </div>
-                          <p className="text-gray">{review.feedbackText}</p>
+                          <p className=" ml-2 mt-4 text-lg">{review.feedbackText}</p>
                         </div>
                       ))
                     ) : (
@@ -378,12 +390,11 @@ const WorkspaceDetailPage = () => {
                 <CardTitle className="mb-1">Book This Space</CardTitle>
                 <div className="">
                   <div className="text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
-
                 </div>
               </CardHeader>
 
               <CardContent className="space-y-6 px-6 mb-2">
-                <div className="p-3 bg-teal-light rounded-lg">
+                <div className="p-3 bg-gray rounded-lg">
                   <div className="flex items-center justify-between text-sm">
                     <span>Available Seats:</span>
                     <span
@@ -403,7 +414,7 @@ const WorkspaceDetailPage = () => {
                   className="w-full bg-primary white-text py-1.5 text-lg font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
-                  {totalAvailableSeats ? 'Book Workspace' : 'Fully Booked'}
+                  {totalAvailableSeats ? 'Book Now' : 'Fully Booked'}
                 </Button>
 
                 <div className="text-xs text-gray text-center">

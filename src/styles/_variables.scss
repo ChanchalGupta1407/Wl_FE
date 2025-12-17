@@ -10,26 +10,26 @@
   --color-light: #054738;
   --color-text: #0d9488;
   --color-green: #22c55e;
-  --color-hover-green:#15803d;
-  --color-red:#ef4444;
+  --color-hover-green: #15803d;
+  --color-red: #ef4444;
   --color-yellow: #eab308;
-  --color-orange:#f97316;
-  --color-light-red:#fef2f2;
-  --color-light-green:#dcfce7;
+  --color-orange: #f97316;
+  --color-light-red: #fef2f2;
+  --color-light-green: #dcfce7;
 
   /* Backgrounds */
-  --bg-color:#FFFFFFE5;
-  --bg-white:#ffffff;
-  --bg-gray:#f9fafb;
-  --bg-black:#00000080;
-  --bg-hover: #f9fafb;  
-  --bg-light-gray:#e5e7eb;
-  --bg-blue:#eff6ff;
+  --bg-color: #ffffffe5;
+  --bg-white: #ffffff;
+  --bg-gray: #f9fafb;
+  --bg-black: #00000080;
+  --bg-hover: #f9fafb;
+  --bg-light-gray: #e5e7eb;
+  --bg-blue: #eff6ff;
 
   /* Gray / neutral */
-  --color-gray:#4b5563;
-  --color-light-gray:#6b7280;
-  --color-dark-gray:#374151;
+  --color-gray: #4b5563;
+  --color-light-gray: #6b7280;
+  --color-dark-gray: #374151;
 
   /* Gradients */
   --gradient-bg: linear-gradient(#20b08e, #1f3f2d);
@@ -48,11 +48,11 @@
   --black-default: #000000;
   --teal-hover: #0d9488;
   --border-color: #0d9488;
-  --border-teal-primary:#0f766e;
-  --border-teal-light:#d1fae5;
+  --border-teal-primary: #0f766e;
+  --border-teal-light: #d1fae5;
 
- --focus-color: #14b8a6;
- --gradient-from: var(--color-gray);
-  --gradient-via: var(--focus-color);   
+  --focus-color: #14b8a6;
+  --gradient-from: var(--color-gray);
+  --gradient-via: var(--focus-color);
   --gradient-to: var(--teal-primary);
 }

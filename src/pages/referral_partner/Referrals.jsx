@@ -35,7 +35,6 @@ const Referrals = () => {
   });
 
   const columns = [
-
     { label: 'Entity Name', field: 'name' },
     {
       label: 'Referred On',
@@ -136,7 +135,11 @@ const Referrals = () => {
 
   // Handle loading and error states
   if (isLoading) {
-    return <div><Loading/></div>;
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {

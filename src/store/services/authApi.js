@@ -34,12 +34,12 @@ export const authApi = api.injectEndpoints({
         try {
           // WAIT for the API call to complete successfully
           await queryFulfilled;
-          
+
           // Only AFTER success, clear everything
           performLogoutCleanup(dispatch);
         } catch (error) {
           console.error('Logout API failed:', error);
-          
+
           // Even if API fails (401 or other), still clear local state
           // User clicked logout, so respect their intent
           performLogoutCleanup(dispatch);
@@ -65,22 +65,18 @@ export const authApi = api.injectEndpoints({
 // Helper function to perform all cleanup operations
 function performLogoutCleanup(dispatch) {
   try {
-    
     // 1. Reset auth slices FIRST
     dispatch(resetCurrentUserData());
     dispatch(logout());
-    
+
     // 2. Clear ALL localStorage
     localStorage.clear();
-    
+
     // 3. Dispatch PURGE to clear redux-persist
     dispatch({ type: PURGE, key: 'root', result: () => null });
 
-    
     // 4. Reset the main API state (this resets all injected endpoints)
     dispatch(api.util.resetApiState());
-    
-    
   } catch (error) {
     console.error('Error during logout cleanup:', error);
     // Even if cleanup fails, ensure localStorage is cleared

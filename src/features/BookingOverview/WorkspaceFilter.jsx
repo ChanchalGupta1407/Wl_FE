@@ -72,13 +72,13 @@ const WorkspaceFilter = ({
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-5 h-5"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-8 h-8"
             />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-3 w-full border border-gray shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
+              className="pl-12 pr-4 py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
             />
           </div>
 
@@ -121,7 +121,7 @@ const WorkspaceFilter = ({
                   <span className="flex items-center justify-center">
                     <Icon name="Filter" className="w-5 h-5 text-teal-primary" />
                   </span>
-                  <span className="font-medium text-teal-primary">Filters</span>
+                  <span className="font-medium ">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-primary white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}

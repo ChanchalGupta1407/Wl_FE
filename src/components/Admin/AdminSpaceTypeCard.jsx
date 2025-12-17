@@ -1,6 +1,6 @@
 import React from 'react';
 import Icon from '../Icon/Icon';
-import { Button } from '@mui/material';
+import Button from '../common/Button';
 
 const AdminSpaceTypeCard = ({
   title = '',
@@ -36,7 +36,7 @@ const AdminSpaceTypeCard = ({
   };
 
   return (
-    <div className="flex flex-col items-center p-4 border border-gray rounded-lg shadow-sm bg-gray hover:shadow-md transition-shadow duration-200">
+    <div className="flex flex-col items-center p-4 border border-primary rounded-lg shadow-sm bg-gray hover:shadow-md transition-shadow duration-200">
       <div className="relative w-full h-32 mb-3 rounded-md overflow-hidden">
         {imageUrl ? (
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
@@ -45,8 +45,8 @@ const AdminSpaceTypeCard = ({
             No Image Uploaded
           </div>
         )}
-        <div className="absolute top-2 left-2 p-2 rounded-lg bg-primary white-text">
-          {icon && <Icon name={icon} className="h-6 w-6" />}
+        <div className="absolute top-0 left-0 border border-primary rounded-lg">
+          {icon && <Icon name={icon} className="h-14 w-14" />}
         </div>
         {imageUrl && (
           <a
@@ -80,18 +80,14 @@ const AdminSpaceTypeCard = ({
 
       <div className="flex space-x-2 mt-2">
         <Button
-          variant="contained"
-          color="success"
-          size="small"
+          className="bg-primary white-text px-6 py-1"
           onClick={() => onManualVerify(spaceTypeId, 'Approved')}
           disabled={auditStatus.toLowerCase() === 'approved'}
         >
           Approve
         </Button>
         <Button
-          variant="contained"
-          color="error"
-          size="small"
+          className="bg-danger white-text px-6 py-1"
           onClick={() => onManualVerify(spaceTypeId, 'Rejected')}
           disabled={auditStatus.toLowerCase() === 'rejected'}
         >

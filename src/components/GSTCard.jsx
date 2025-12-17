@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
 import Icon from './Icon/Icon';
-import { Button } from '@mui/material';
+import Button from './common/Button';
 
 const GSTCard = ({
   setGstNumber = () => {},
@@ -52,7 +52,7 @@ const GSTCard = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 p-2 border-2 border-gray rounded-lg lg:space-x-12">
+    <div className="flex flex-col lg:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 py-6 px-4 border border-gray rounded-lg lg:space-x-12">
       {/* GST Input Section */}
       <div className="flex flex-col space-y-2">
         <label className="text-sm font-medium text-gray">GST Number</label>
@@ -106,20 +106,16 @@ const GSTCard = ({
         {onManualVerify && (
           <div className="flex space-x-2 mt-2 relative bottom-2">
             <Button
+              className="bg-primary white-text px-6 py-1"
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
-              variant="contained"
-              color="success"
-              size="small"
             >
               Approve
             </Button>
             <Button
+              className="bg-danger white-text px-6 py-1"
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
-              variant="contained"
-              color="error"
-              size="small"
             >
               Reject
             </Button>

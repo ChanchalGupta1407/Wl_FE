@@ -33,25 +33,25 @@ const WorkspaceList = ({
                 return (
                   <Card
                     key={workspace._id}
-                    className="flex  gap-8 items-center shadow-md border rounded-xl relative overflow-hidden hover:shadow-lg transition"
+                    className="flex gap-8 items-center shadow-md border rounded-xl relative  hover:shadow-lg transition"
                   >
                     {workspace.images?.[0] ? (
                       <img
                         src={workspace.images[0]}
                         alt={workspace.name}
-                        className="w-56 h-64 object-cover rounded-md"
+                        className="h-64 w-48 object-cover rounded-xl flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-56 h-64 flex items-center justify-center bg-gray rounded-md">
+                      <div className="min-h-64 min-w-48 flex items-center justify-center bg-gray rounded-xl">
                         <Icon name="ImageGallery" className="w-24 h-24 text-gray" />
                       </div>
                     )}
 
-                    <div className="flex flex-col gap-1 flex-1">
+                    <div className="flex flex-col gap-1 flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
                         <h2
-                          className="font-bold text-base border-b-2 pb-1 border-primary 
-                 truncate max-w-[60%]"
+                          title={workspace.name}
+                          className="font-bold text-base border-b-2 pb-1 border-primary truncate cursor-pointer"
                         >
                           {workspace.name}
                         </h2>
@@ -85,8 +85,8 @@ const WorkspaceList = ({
                       </div>
 
                       {workspace.pricePerHour > 0 ? (
-                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative right-3">
-                          <Icon name="Rupee" className="w-12 h-12" />
+                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative right-2">
+                          <Icon name="Rupee" className="w-10 h-10" />
                           {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                         </div>
                       ) : (

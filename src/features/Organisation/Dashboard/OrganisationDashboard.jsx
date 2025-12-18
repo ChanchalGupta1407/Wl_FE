@@ -13,7 +13,7 @@ import {
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import Icon from '../../../components/Icon/Icon'; // Import the Icon component
-import Loading from "./../../../components/Loading"
+import Loading from './../../../components/Loading';
 
 ChartJS.register(
   annotationPlugin,
@@ -40,7 +40,11 @@ const OrganisationDashboard = () => {
   } = useGetOrganisationDashboardStatsQuery(organisationId);
 
   if (isLoading) {
-    return <div><Loading /></div>;
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {
@@ -120,7 +124,7 @@ const OrganisationDashboard = () => {
           dashboard?.doughnutChartData?.liveBookingTracker || 0,
           dashboard?.doughnutChartData?.totalTime || 0,
         ],
-        backgroundColor: ['#047E5B', '#8884D8', '#FEF9C3', '#FF8F6B', '#DCFCE7', '#7AC7FF'],
+        backgroundColor: ['#0d9488', '#8884D8', '#FEF9C3', '#FF8F6B', '#DCFCE7', '#7AC7FF'],
         borderWidth: 1,
       },
     ],
@@ -222,7 +226,7 @@ const OrganisationDashboard = () => {
           {stats.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white shadow-md rounded-lg p-5 flex justify-between border border-gray-300"
+              className="white-bg shadow-md rounded-lg p-5 flex justify-between border border-gray"
             >
               <div className="text-center">
                 <h2 className="text-base xl:ml-10 font-medium ">{item.label}</h2>
@@ -239,7 +243,7 @@ const OrganisationDashboard = () => {
           {infoCards.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white shadow-md rounded-lg p-5 xl:p-3 flex justify-between gap-3 border border-gray-300"
+              className="white-bg shadow-md rounded-lg p-5 xl:p-3 flex justify-between gap-3 border border-gray"
             >
               <div className="text-center xl:mt-4">
                 <h2 className="text-base font-medium xl:ml-12">{item.label}</h2>
@@ -255,14 +259,14 @@ const OrganisationDashboard = () => {
 
         <div className="w-full overflow-x-auto mt-6 px-3">
           <div className="flex flex-col xl:flex-row gap-4 w-full">
-            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[62%]">
+            <div className="white-bg p-4 shadow-md rounded-lg border border-gray w-full xl:min-w-[62%]">
               <h2 className="text-black opacity-95 font-semibold mb-2 text-lg">Daily Reports</h2>
               <div className="h-[250px] mt-4">
                 <Line data={lineData} options={lineOptions} />
               </div>
             </div>
 
-            <div className="bg-white p-4 shadow-md rounded-lg border border-gray-300 w-full xl:min-w-[30%]">
+            <div className="white-bg p-4 shadow-md rounded-lg border border-gray w-full xl:min-w-[30%]">
               <h2 className="text-black opacity-95 font-semibold mb-2 text-lg">Analytics</h2>
               <div className="h-[250px] flex items-center justify-center relative">
                 <Doughnut
@@ -279,7 +283,7 @@ const OrganisationDashboard = () => {
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm px-1 font-semibold mt-6">
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-sm bg-[#047E5B]" /> Total Booking
+                  <span className="w-4 h-4 rounded-sm bg-teal-primary" /> Total Booking
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-sm bg-[#FEF9C3]" /> Total Employees

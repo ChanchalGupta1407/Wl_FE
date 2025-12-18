@@ -50,7 +50,11 @@ const EmailVerificationPage = () => {
   return (
     <AuthLayout title="Email Verification" subtitle={verificationStatus}>
       <div className="text-center">
-        {isLoading && <p><Loading/></p>}
+        {isLoading && (
+          <p>
+            <Loading />
+          </p>
+        )}
         {!isLoading && (
           <Link
             to="/signin"

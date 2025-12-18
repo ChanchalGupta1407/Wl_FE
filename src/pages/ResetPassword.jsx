@@ -126,7 +126,11 @@ const ResetPassword = () => {
       </div>
     );
   } else {
-    return <div><Loading/></div>;
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   }
 };
 

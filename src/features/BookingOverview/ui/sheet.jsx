@@ -125,7 +125,7 @@ const SheetTitle = React.forwardRef(({ className = '', children, ...props }, ref
         onClick={() => onOpenChange?.(false)}
         className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
       >
-        <Icon name="Close" className="h-4 w-4" />
+        <Icon name="Close" className="h-10 w-10" />
         <span className="sr-only">Close</span>
       </button>
     </div>

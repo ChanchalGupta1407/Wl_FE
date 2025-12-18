@@ -7,7 +7,7 @@ const SaveAndNextButton = ({ label, type, navigationHandler }) => {
       <Button
         type={type}
         onClick={navigationHandler}
-        className="py-1.5 mb-4 lg:mb-4 xl:mb-4 xl:py-2.5 px-6 button white-text rounded-md lg:font-semibold lg:text-lg shadow-md  focus:outline-none bg-primary focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] transition-all"
+        className="py-1.5 mb-4 lg:mb-4 xl:mb-4 xl:py-1.5 px-6 button white-text rounded-md lg:font-semibold lg:text-lg shadow-md  focus:outline-none bg-primary focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] transition-all"
       >
         {label}
       </Button>

@@ -48,7 +48,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50">
+    <div className="fixed inset-0 black-bg px-6 md:px-0 backdrop-blur-sm flex justify-center items-center z-50">
       <div className="white-bg w-full max-w-md rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
         <button
           onClick={onClose}
@@ -115,7 +115,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
         <div className="flex justify-end mt-8 space-x-4">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-lg bg-gray text-gray hover:bg-[var(--bg-light-gray)] transition"
+            className="px-5 py-2 rounded-lg bg-light-gray text-gray border border-gra hover:bg-[var(--bg-light-gray)] transition"
           >
             Cancel
           </button>

@@ -74,14 +74,15 @@ const NotificationMenu = () => {
     <div className="relative" ref={menuRef}>
       <div
         onClick={toggleMenu}
-        className="relative  text-gray-600 hover: focus:outline-none cursor-pointer"
+        className="relative text-gray hover:opacity-80 focus:outline-none cursor-pointer"
         role="button"
         tabIndex="0"
       >
-        <div className="flex justify-around relative">
-          <Icon name="BellGrey" className="w-6 h-6" />
+        <div className="flex justify-around relative ">
+          <Icon name="BellGrey" className="w-28 h-10" />
+          {/* w-7 h-7 */}
           {unreadCount > 0 && (
-            <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full z-10">
+            <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none white-text bg-danger rounded-full z-10">
               {unreadCount}
             </span>
           )}
@@ -89,27 +90,27 @@ const NotificationMenu = () => {
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
-          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+        <div className="absolute right-0 mt-2 w-80 white-bg rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+          <div className="p-4 border-b border-gray flex justify-between items-center">
             <h2 className="text-lg font-medium ">Notifications</h2>
-            <div className="flex space-x-2">
+            <div className="flex space-x-2 relative left-5">
               <button
                 onClick={handleMarkAllAsRead}
-                className="text-gray-500 hover:text-gray-700 text-sm"
+                className="gray-button text-sm"
                 title="Mark all as read"
               >
                 <Icon name="Checkmark" />
               </button>
               <button
                 onClick={handleClearNotifications}
-                className="text-gray-500 hover:text-gray-700 text-sm"
+                className="gray-button text-sm"
                 title="Clear all notifications"
               >
                 <Icon name="Delete" />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-500 hover:text-gray-700 text-sm"
+                className="gray-button text-sm"
                 title="Close"
               >
                 <Icon name="Close" />
@@ -118,16 +119,16 @@ const NotificationMenu = () => {
           </div>
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
-              <p className="p-4 text-gray-500 text-center">No new notifications</p>
+              <p className="p-4 text-gray text-center">No new notifications</p>
             ) : (
               notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`p-4 border-b border-gray-200 ${!notification.read ? 'bg-blue-50' : 'bg-white'} hover:bg-gray-50 cursor-pointer`}
+                  className={`p-4 border-b border-gray ${!notification.read ? 'bg-[var(--bg-blue)]' : 'white-bg'} hover:bg-[var(--bg-hover)] cursor-pointer`}
                   onClick={() => handleNotificationClick(notification)}
                 >
                   <p
-                    className={`text-sm ${!notification.read ? 'font-medium ' : 'text-gray-600'}`}
+                    className={`text-sm ${!notification.read ? 'font-medium text-gray' : 'text-gray'}`}
                   >
                     {notification.message}
                   </p>

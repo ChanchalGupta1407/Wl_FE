@@ -7,7 +7,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
-import Icon from './Icon/Icon'; 
+import Icon from './Icon/Icon';
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   };
   return (
     <>
-      <div className="bg-white py-4 px-4 flex items-center">
+      <div className="white-bg py-4 px-4 flex items-center">
         <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
           {showButton && (
             <button
@@ -54,36 +54,42 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           {title}
         </h1>
         <div className="flex gap-3">
+          <div className="hidden md:block">
+            <button
+              className="w-10 h-10 rounded-full border border-gray flex items-center justify-center text-gray hover:bg-[var(--bg-hover)] transition-colors"
+              aria-label="Notifications"
+            >
+              <Icon name="BellGrey" className="w-10 h-10" />
+            </button>
+          </div>
           <div className="relative">
-            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
-                className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
+                className="flex h-full w-full items-center justify-center rounded-full bg-color-custom text-teal-primary cursor-pointer"
                 onClick={handleSettingsClick}
               >
-                <Icon name="User" className="w-8 h-8" />
+                <Icon name="Profile" className="w-9 h-9" />
               </div>
             </div>
             {dropdownOpen && (
-              <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
+              <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
                 <ul>
                   <li
-                    className="px-2 py-2 hover:bg-gray-100 rounded-xl cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-[var(--bg-hover)] rounded-xl cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
                     <Icon name="User" className="w-10 h-10" /> Profile
                   </li>
                   <li
-                    className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2"
                     onClick={handleChangePassword}
                   >
-                  
                     <Icon name="Lock" className="w-10 h-10" /> Change Password
                   </li>
                   <li
-                    className="px-2 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-2 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2"
                     onClick={() => logoutClick()}
                   >
-                  
                     <Icon name="Logout" className="w-10 h-10" />
                     Logout
                   </li>
@@ -92,14 +98,6 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
             )}
           </div>
 
-          <div className="hidden md:block">
-            <button
-              className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
-              aria-label="Notifications"
-            >
-              <Icon name="BellGrey" className="w-10 h-10" />
-            </button>
-          </div>
           {isOpenModal && (
             <Modal onClose={() => setIsOpenModal(false)}>
               <CurrentUserProfile onClose={() => setIsOpenModal(false)} />

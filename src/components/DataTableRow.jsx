@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
+import { IconButton } from '@mui/material';
 
 const DataTableRow = ({
   row,
@@ -35,9 +36,9 @@ const DataTableRow = ({
   };
 
   const renderIcon = (icon) => {
-    const size = "h-15 w-15"; 
+    const size = 'h-15 w-15';
 
-    if (typeof icon === "string") {
+    if (typeof icon === 'string') {
       return <Icon name={icon} className={size} />;
     }
 
@@ -48,8 +49,8 @@ const DataTableRow = ({
     <tr
       ref={rowRef}
       key={rowId}
-      className={`hover:bg-gray-100 transition duration-300 ${
-        rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
+      className={`hover:bg-[var(--bg-hover)] transition duration-300 ${
+        rowIndex % 2 === 0 ? 'bg-gray' : 'white-bg'
       } ${openRowId === rowId ? 'z-30' : ''}`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
@@ -68,17 +69,20 @@ const DataTableRow = ({
         <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
             <div className="relative justify-center items-center flex">
-              <Button
+              {/* <Button
                 type="button"
                 onClick={toggleMenu}
-                className="rounded-full hover:bg-gray-200 focus:outline-none flex items-center justify-center p-2"
+                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
               >
-                <HiDotsVertical className="h-5 w-5 text-gray-600" />
-              </Button>
+                <HiDotsVertical className="h-5 w-5 text-gray" />
+              </Button> */}
+              <IconButton aria-label="more actions" onClick={toggleMenu}>
+                <Icon name="MoreOptions" className="w-10 h-10" />
+              </IconButton>
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-0 w-40 rounded-md bg-white shadow-lg border z-20 ${
+                  className={`absolute left-4 top-4 w-28 rounded-md white-bg shadow-lg border z-20 ${
                     openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
                   }`}
                   onClick={(e) => e.stopPropagation()}
@@ -91,12 +95,12 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center justify-center w-full text-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-100"
+                      className="flex items-center w-full gray-button justify-center gap-2 text-center py-3 text-sm "
                     >
                       <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}
                       </span>
-                      <span>{action.tooltip || 'Action'}</span>
+                      <span className="text-nowrap mr-3">{action.tooltip || 'Action'}</span>
                     </Button>
                   ))}
                 </div>
@@ -109,7 +113,7 @@ const DataTableRow = ({
                   key={idx}
                   type="button"
                   title={action.tooltip || ''}
-                  className="rounded-md hover:bg-gray-200 focus:outline-none flex items-center justify-center p-2"
+                  className="rounded-md hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
                   onClick={(e) => {
                     e.stopPropagation();
                     action.onClick?.(row, e);

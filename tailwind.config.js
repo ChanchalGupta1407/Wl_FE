@@ -10,7 +10,7 @@ export default {
         black: 'var(--color-body)',
         // secondary: 'var(--color-light)',
         text: 'var(--color-text)',
-        tersary: 'var(--tersary-color)',
+        tertiary: 'var(--tertiary-color)',
         'custom-black': '#584DACAB',
         customGray: '#efeff1',
         dashboard: {
@@ -23,7 +23,6 @@ export default {
         },
       },
 
-      // ✅ all keyframes in one place
       keyframes: {
         spinX: {
           '0%': { transform: 'rotateY(0deg)' },
@@ -60,7 +59,6 @@ export default {
         },
       },
 
-      // ✅ single animation object, nothing lost
       animation: {
         'spin-y': 'spinX 2s linear infinite',
         vibrate: 'vibrate 0.3s ease-in-out 2',

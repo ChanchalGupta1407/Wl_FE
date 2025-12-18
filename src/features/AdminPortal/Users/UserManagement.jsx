@@ -57,9 +57,10 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
   return (
     <>
       <IconButton aria-label="more actions" onClick={handleOpen}>
-        <Icon name="MoreOptions" className="w-12 h-12" />
+        <Icon name="MoreOptions" className="w-10 h-10" />
       </IconButton>
       <Menu
+        className="w-56"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
@@ -74,7 +75,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="Edit" className="w-12 h-12" />
+            <Icon name="Edit" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Edit" />
         </MenuItem>
@@ -88,9 +89,9 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
         >
           <ListItemIcon>
             {row.isBlocked ? (
-              <Icon name="User" className="w-12 h-12" />
+              <Icon name="User" className="w-10 h-10" />
             ) : (
-              <Icon name="Lock" className="w-12 h-12" />
+              <Icon name="Lock" className="w-10 h-10" />
             )}
           </ListItemIcon>
           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
@@ -104,7 +105,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="UserGroup" className="w-12 h-12" />
+            <Icon name="UserGroup" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Change Role" />
         </MenuItem>
@@ -117,7 +118,7 @@ const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
           }}
         >
           <ListItemIcon>
-            <Icon name="Delete" className="w-12 h-12" />
+            <Icon name="Delete" className="w-10 h-10" />
           </ListItemIcon>
           <ListItemText primary="Delete" />
         </MenuItem>
@@ -231,7 +232,7 @@ function AdminUserManagement() {
       title: 'Change User Role',
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
-      confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
+      confirmButtonClass: 'bg-primary',
       type: 'changeRole', // Add a type to identify the action
       action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
@@ -282,7 +283,7 @@ function AdminUserManagement() {
               ? 'bg-green-100 text-green-600'
               : 'bg-gray-100 text-gray-600';
         return (
-          <span className={`px-0 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
+          <span className={`px-1.5 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
             {formattedRole}
           </span>
         );
@@ -299,7 +300,7 @@ function AdminUserManagement() {
             handleBlockUser(row.id, value);
           }}
           className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
-            value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
+            value ? 'text-danger hover:underline' : 'text-success hover:underline'
           }`}
           title={value ? 'Click to Unblock' : 'Click to Block'}
           aria-label={value ? 'Unblock user' : 'Block user'}

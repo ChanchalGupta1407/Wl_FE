@@ -94,7 +94,7 @@ function AdminPortalDashboard() {
       iconName: 'TotalBookings',
       value: total_bookings,
       label: 'Total Bookings',
-      accentColor: 'bg-[#10b981]',
+      accentColor: 'bg-[#0d9488]',
     },
   ];
 
@@ -120,14 +120,14 @@ function AdminPortalDashboard() {
 
         {/* Graphs Container */}
         <div className="mt-10">
-          <h2 className="md:text-xl text-center md:text-left font-semibold text-gray-800 mb-4">
+          <h2 className="md:text-xl md:ml-2 text-center md:text-left font-semibold text-gray mb-4">
             Statistics Overview
           </h2>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-baseline">
             {/* Line Chart - Visitors by Date */}
-            <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="md:text-lg font-medium text-gray-800 mb-4">Visitors by Date</h3>
+            <div className="white-bg shadow-md rounded-lg p-4">
+              <h3 className="md:text-lg font-medium text-gray mb-4">Visitors by Date</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={visitorsByDate}>
                   <XAxis dataKey="_id" />
@@ -139,23 +139,21 @@ function AdminPortalDashboard() {
             </div>
 
             {/* Bar Chart - entity Growth */}
-            <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="md:text-lg font-medium text-gray-800 mb-4">Entity Growth</h3>
+            <div className="white-bg shadow-md rounded-lg p-4">
+              <h3 className="md:text-lg font-medium text-gray mb-4">Entity Growth</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={entityGrowth}>
                   <XAxis dataKey="date" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="entities" fill="#82ca9d" />
+                  <Bar dataKey="entities" fill="#0d9488" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
 
             {/* Pie Chart - Active vs Deactive entities */}
-            <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="md:text-lg font-medium text-gray-800 mb-4">
-                Active vs Deactive Entities
-              </h3>
+            <div className="white-bg shadow-md rounded-lg p-4">
+              <h3 className="md:text-lg font-medium text-gray mb-4">Active vs Deactive Entities</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie
@@ -176,14 +174,14 @@ function AdminPortalDashboard() {
             </div>
 
             {/* Line Chart - Bookings by Time */}
-            <div className="bg-white shadow-md rounded-lg p-4">
-              <h3 className="md:text-lg font-medium text-gray-800 mb-4">Bookings by Time</h3>
+            <div className="white-bg shadow-md rounded-lg p-4">
+              <h3 className="md:text-lg font-medium text-gray mb-4">Bookings by Time</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={bookingsByTime}>
                   <XAxis dataKey="time" />
                   <YAxis />
                   <Tooltip />
-                  <Line type="monotone" dataKey="bookings" stroke="#82ca9d" strokeWidth={2} />
+                  <Line type="monotone" dataKey="bookings" stroke="#0d9488" strokeWidth={2} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

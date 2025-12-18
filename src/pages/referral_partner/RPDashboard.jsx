@@ -49,7 +49,11 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   if (isLoading) {
-    return <div className="text-center py-8"><Loading/></div>;
+    return (
+      <div className="text-center py-8">
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {

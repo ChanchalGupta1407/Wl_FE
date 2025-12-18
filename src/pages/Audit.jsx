@@ -6,7 +6,6 @@ import AmenityCard from '../components/AmenityCard';
 import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
-import { Button } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetAmenityMasterDataQuery,
@@ -19,6 +18,7 @@ import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
 import { getIconUrl } from '@deotech-solutions/icon-library';
+import Button from '../components/common/Button';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
@@ -602,11 +602,10 @@ const Audit = () => {
             )}
           </div>
         )}
-        <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end mb-2 ">
+        <div className="flex items-center justify-end mt-8 md:mt-0 md:justify-end mb-2 ">
           <Button
-            className="bg-primary"
+            className="bg-primary text-nowrap"
             onClick={handleSubmit}
-            variant="contained"
             disabled={isAnyUploading}
           >
             {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}

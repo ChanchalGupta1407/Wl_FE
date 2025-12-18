@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';

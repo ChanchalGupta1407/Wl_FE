@@ -16,10 +16,10 @@ import TabButton from '../../components/TabButton';
 import FilterButton from '../../components/FilterButton';
 import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/bookingConstants';
 import { downloadReceipt } from '../../utils/helperFunctions';
-import { Button } from './ui/button';
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
 import toastService from '../../utils/toastService';
+import Button from '../../components/common/Button';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('confirmed');
@@ -199,7 +199,9 @@ const MyBooking = () => {
         You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
-      <Button onClick={() => navigate('/workspace')}>Create a Booking</Button>
+      <Button className="bg-primary px-6 py-1.5" onClick={() => navigate('/workspace')}>
+        Create a Booking
+      </Button>
     </div>
   );
 
@@ -263,12 +265,21 @@ const MyBooking = () => {
             onClose={() => setCancelBooking(null)}
             className="px-3 sm:px-6"
           >
-            <p className="text-sm text-gray">Are you sure you want to cancel this booking?</p>
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setCancelBooking(null)}>
+            <p className="text-base text-gray relative bottom-1">
+              Are you sure you want to cancel this booking?
+            </p>
+            <div className="flex justify-end gap-4 mt-9">
+              <Button
+                className="border border-[var(--color-red)] px-4 py-1 text-danger"
+                onClick={() => setCancelBooking(null)}
+              >
                 No
               </Button>
-              <Button variant="destructive" disabled={isCancelling} onClick={handleCancelBooking}>
+              <Button
+                className="px-4 py-1 bg-primary"
+                disabled={isCancelling}
+                onClick={handleCancelBooking}
+              >
                 {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
               </Button>
             </div>

@@ -62,7 +62,7 @@ const BookingCard = React.memo(function BookingCard({
           {b.booking_end_time && `- ${b.booking_end_time}`}
         </div>
 
-        <p className="text-xs sm:text-sm text-gray-600 mt-2">
+        <p className="text-xs sm:text-sm text-gray mt-2">
           {b.booking_name} | {b.booking_type} | {b.no_of_guests} guests
         </p>
 
@@ -120,8 +120,8 @@ const BookingCard = React.memo(function BookingCard({
 
               <Button
                 size="sm"
-                bgColor="bg-red-500 hover:bg-red-600"
-                textColor="text-white"
+                bgColor="bg-danger"
+                textColor="white-text"
                 className="w-full sm:w-auto"
                 onClick={() => setCancelBooking(b)}
               >
@@ -134,7 +134,7 @@ const BookingCard = React.memo(function BookingCard({
             <>
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
+                bgColor="bg-primary"
                 textColor="text-white"
                 className="w-full sm:w-auto"
                 onClick={() => handleExtendBooking(b)}
@@ -144,7 +144,7 @@ const BookingCard = React.memo(function BookingCard({
 
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
+                bgColor="bg-primary"
                 textColor="text-white"
                 className="w-full sm:w-auto"
                 onClick={() => handleDownloadReceipt(b)}
@@ -158,7 +158,7 @@ const BookingCard = React.memo(function BookingCard({
             <>
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
+                bgColor="bg-primary"
                 textColor="text-white"
                 className="w-full sm:w-auto"
                 onClick={() => setFeedbackBooking(b)}
@@ -168,7 +168,7 @@ const BookingCard = React.memo(function BookingCard({
 
               <Button
                 size="sm"
-                bgColor="bg-green-500 hover:bg-green-600"
+                bgColor="bg-primary"
                 textColor="text-white"
                 className="w-full sm:w-auto"
                 onClick={() => handleRebook(b)}
@@ -178,7 +178,7 @@ const BookingCard = React.memo(function BookingCard({
 
               <Button
                 size="sm"
-                bgColor="bg-gradient-to-b from-emerald-600 to-emerald-700"
+                bgColor="bg-primary"
                 textColor="text-white"
                 className="w-full sm:w-auto"
                 onClick={() => handleDownloadReceipt(b)}

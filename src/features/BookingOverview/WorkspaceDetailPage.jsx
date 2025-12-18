@@ -191,7 +191,7 @@ const WorkspaceDetailPage = () => {
             </div>
 
             <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-2xl -bottom-[27px]  black-bg xl:-bottom-[30px]">
+              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-2xl -bottom-[27px] black-bg xl:-bottom-[30px]">
                 <h1 className="text-2xl font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />

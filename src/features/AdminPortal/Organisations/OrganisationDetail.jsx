@@ -60,7 +60,7 @@ const OrganisationDetail = () => {
       <h1 className="text-3xl font-bold text-gray mb-6">Organisation Details</h1>
       <Button
         onClick={() => navigate(-1)}
-        className="mb-4 text-color hover:underline text-sm sm:text-lg font-bold"
+        className="mb-4 bg-primary px-4 py-1 hover:underline text-sm sm:text-lg font-bold"
         title="Back"
       >
         &larr; Back
@@ -89,9 +89,7 @@ const OrganisationDetail = () => {
           {organisation.owner && (
             <div className="flex items-center space-x-2">
               <Icon name="User" alt="Owner" className="text-teal-primary h-10 w-10" />
-              <span>
-                Owner: {organisation.owner.name} ({organisation.owner.email})
-              </span>
+              <span>Owner: {organisation.owner.name}</span>
             </div>
           )}
           {organisation.companyType && (

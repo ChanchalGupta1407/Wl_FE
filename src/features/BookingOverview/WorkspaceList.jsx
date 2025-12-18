@@ -6,14 +6,7 @@ import { Card } from '../../features/BookingOverview/ui/card';
 import TablePagination from '../../components/Pagination';
 import StarRating from '../EntityManager/Feedback/StarRating';
 
-const WorkspaceList = ({
-  filteredWorkspaces,
-  entitiesData,
-  page,
-  itemPerPage,
-  setPage,
-  renderStars,
-}) => {
+const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, setPage }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {filteredWorkspaces.filter((ws) => ws.audit_status === 'Approved').length === 0 ? (
@@ -29,6 +22,13 @@ const WorkspaceList = ({
               .map((workspace) => {
                 const averageRating = workspace.mockReview?.rating || 0;
                 const reviewCount = workspace.mockReview?.totalReviews || 0;
+                const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
+
+                const totalSeats = tables.reduce((sum, table) => sum + (table.occupancy || 0), 0);
+
+                const availableSeats = tables
+                  .filter((table) => table.isAvailable)
+                  .reduce((sum, table) => sum + (table.occupancy || 0), 0);
 
                 return (
                   <Card
@@ -72,9 +72,17 @@ const WorkspaceList = ({
                       <div className="flex items-center gap-4 mt-1 text-sm text-gray relative right-3">
                         <div className="flex items-center">
                           <Icon name="UserGroup" className="w-12 h-12 mr-1" />
-                          {workspace.availableSeats && workspace.totalSeats
-                            ? `${workspace.availableSeats}/${workspace.totalSeats} available`
-                            : 'Seat info not available'}
+                          {totalSeats > 0 ? (
+                            availableSeats > 0 ? (
+                              <span className="text-teal-primary font-medium">
+                                {availableSeats} seats available
+                              </span>
+                            ) : (
+                              <span className="text-danger font-medium">Fully booked</span>
+                            )
+                          ) : (
+                            <span className="text-gray">Seat details not provided</span>
+                          )}
                         </div>
 
                         {workspace.isOpenNow && (

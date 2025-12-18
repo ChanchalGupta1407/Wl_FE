@@ -25,6 +25,7 @@ import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
+import ActionMenu from '../../../components/common/ActionMenu';
 
 const style = {
   position: 'absolute',
@@ -40,92 +41,92 @@ const style = {
   overflowY: 'auto',
 };
 
-const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
+// const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
+//   const [anchorEl, setAnchorEl] = useState(null);
+//   const open = Boolean(anchorEl);
 
-  const handleOpen = (e) => {
-    e.stopPropagation();
-    setAnchorEl(e.currentTarget);
-  };
+//   const handleOpen = (e) => {
+//     e.stopPropagation();
+//     setAnchorEl(e.currentTarget);
+//   };
 
-  const handleClose = (e) => {
-    if (e) e.stopPropagation();
-    setAnchorEl(null);
-  };
+//   const handleClose = (e) => {
+//     if (e) e.stopPropagation();
+//     setAnchorEl(null);
+//   };
 
-  return (
-    <>
-      <IconButton aria-label="more actions" onClick={handleOpen}>
-        <Icon name="MoreOptions" className="w-10 h-10" />
-      </IconButton>
-      <Menu
-        className="w-56"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit(row.id);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Edit" className="w-10 h-10" />
-          </ListItemIcon>
-          <ListItemText primary="Edit" />
-        </MenuItem>
+//   return (
+//     <>
+//       <IconButton aria-label="more actions" onClick={handleOpen}>
+//         <Icon name="MoreOptions" className="w-10 h-10" />
+//       </IconButton>
+//       <Menu
+//         className="w-56"
+//         anchorEl={anchorEl}
+//         open={open}
+//         onClose={handleClose}
+//         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+//         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+//       >
+//         <MenuItem
+//           onClick={(e) => {
+//             e.stopPropagation();
+//             onEdit(row.id);
+//             handleClose(e);
+//           }}
+//         >
+//           <ListItemIcon>
+//             <Icon name="Edit" className="w-10 h-10" />
+//           </ListItemIcon>
+//           <ListItemText primary="Edit" />
+//         </MenuItem>
 
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onBlock(row.id, row.isBlocked);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            {row.isBlocked ? (
-              <Icon name="User" className="w-10 h-10" />
-            ) : (
-              <Icon name="Lock" className="w-10 h-10" />
-            )}
-          </ListItemIcon>
-          <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
-        </MenuItem>
+//         <MenuItem
+//           onClick={(e) => {
+//             e.stopPropagation();
+//             onBlock(row.id, row.isBlocked);
+//             handleClose(e);
+//           }}
+//         >
+//           <ListItemIcon>
+//             {row.isBlocked ? (
+//               <Icon name="User" className="w-10 h-10" />
+//             ) : (
+//               <Icon name="Lock" className="w-10 h-10" />
+//             )}
+//           </ListItemIcon>
+//           <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
+//         </MenuItem>
 
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onChangeRole(row.id, row.role);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="UserGroup" className="w-10 h-10" />
-          </ListItemIcon>
-          <ListItemText primary="Change Role" />
-        </MenuItem>
+//         <MenuItem
+//           onClick={(e) => {
+//             e.stopPropagation();
+//             onChangeRole(row.id, row.role);
+//             handleClose(e);
+//           }}
+//         >
+//           <ListItemIcon>
+//             <Icon name="UserGroup" className="w-10 h-10" />
+//           </ListItemIcon>
+//           <ListItemText primary="Change Role" />
+//         </MenuItem>
 
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(row.id);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Delete" className="w-10 h-10" />
-          </ListItemIcon>
-          <ListItemText primary="Delete" />
-        </MenuItem>
-      </Menu>
-    </>
-  );
-};
+//         <MenuItem
+//           onClick={(e) => {
+//             e.stopPropagation();
+//             onDelete(row.id);
+//             handleClose(e);
+//           }}
+//         >
+//           <ListItemIcon>
+//             <Icon name="Delete" className="w-10 h-10" />
+//           </ListItemIcon>
+//           <ListItemText primary="Delete" />
+//         </MenuItem>
+//       </Menu>
+//     </>
+//   );
+// };
 
 function AdminUserManagement() {
   const [fromDate, setFromDate] = useState(null);
@@ -312,13 +313,35 @@ function AdminUserManagement() {
     {
       label: 'Actions',
       field: 'action',
-      render: (value, row) => (
-        <RowActionsMenu
+      render: (_, row) => (
+        <ActionMenu
           row={row}
-          onEdit={handleEditUser}
-          onBlock={handleBlockUser}
-          onChangeRole={handleChangeUserRole}
-          onDelete={handleDeleteUser}
+          actions={[
+            {
+              label: 'Edit',
+              icon: <Icon name="Edit" className="w-10 h-10" />,
+              onClick: () => handleEditUser(row.id),
+            },
+            {
+              label: row.isBlocked ? 'Unblock' : 'Block',
+              icon: row.isBlocked ? (
+                <Icon name="User" className="w-10 h-10" />
+              ) : (
+                <Icon name="Lock" className="w-10 h-10" />
+              ),
+              onClick: () => handleBlockUser(row.id, row.isBlocked),
+            },
+            {
+              label: 'Change Role',
+              icon: <Icon name="UserGroup" className="w-10 h-10" />,
+              onClick: () => handleChangeUserRole(row.id, row.role),
+            },
+            {
+              label: 'Delete',
+              icon: <Icon name="Delete" className="w-10 h-10" />,
+              onClick: () => handleDeleteUser(row.id),
+            },
+          ]}
         />
       ),
     },
@@ -391,7 +414,7 @@ function AdminUserManagement() {
 
   return (
     <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="User" />
+      <AdminPortalHeader title="Users" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
         <DataTable
@@ -406,20 +429,7 @@ function AdminUserManagement() {
           onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
-
-      <Modal
-        open={showEditModal}
-        onClose={handleCloseEditModal}
-        aria-labelledby="user-edit-modal-title"
-        aria-describedby="user-edit-modal-description"
-      >
-        <Box sx={style}>
-          <Typography id="user-edit-modal-title" variant="h6" component="h2">
-            Edit User
-          </Typography>
-          <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />
-        </Box>
-      </Modal>
+      {showEditModal && <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />}
 
       {showConfirmationModal && (
         <ConfirmationModal

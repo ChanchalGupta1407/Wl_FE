@@ -301,7 +301,7 @@ function AdminPortalEntity() {
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
-          <div className="px-4 py-4">
+          <div className="px-4 py-4 ">
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
@@ -321,17 +321,17 @@ function AdminPortalEntity() {
                   <option value="Pending">Pending</option>
                 </select>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-4">
                 <button
                   type="button"
                   onClick={() => setShowStatusModal(false)}
-                  className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)]  py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-primary white-text py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>
@@ -343,23 +343,27 @@ function AdminPortalEntity() {
 
       {showDeleteModal && (
         <Modal onClose={() => setShowDeleteModal(false)}>
-          <div className="p-6 text-center">
-            <h2 className="text-lg font-semibold mb-4">Confirm Deletion</h2>
-            <p className="mb-6">
-              Are you sure you want to delete this entity? This action cannot be undone.
-            </p>
-            <div className="flex justify-center gap-4">
+          <div className="w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4">
+              <h2 className="text-xl font-semibold black-text">Delete User</h2>
+            </div>
+
+            <div className="px-6 text-base text-gray">
+              Are you sure you want to delete this user? This action cannot be undone.
+            </div>
+
+            <div className="flex justify-end gap-3  py-2 mt-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md border border-[var(--color-red)] px-4 py-1 text-base text-danger hover:bg-red-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="bg-danger hover:bg-[var(--color-red)] white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md bg-primary px-4 py-1 text-base"
               >
                 Delete
               </button>

@@ -516,7 +516,7 @@ const AdminEntityDetail = () => {
       <div className="max-w-7xl mx-auto">
         <Button
           onClick={() => navigate(-1)}
-          className="mb-6 inline-flex items-center text-gray hover:text-[var(--tertiary-color)] text-sm font-medium transition-colors duration-200"
+          className="mb-6 inline-flex items-center bg-primary py-1.5 px-4 text-sm font-medium transition-colors duration-200"
           title="Back"
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
@@ -558,7 +558,7 @@ const AdminEntityDetail = () => {
                   className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-gray mb-1">Opening Time</label>
                 <input
                   type="time"
@@ -577,7 +577,7 @@ const AdminEntityDetail = () => {
                   onChange={handleChange}
                   className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
-              </div>
+              </div> */}
               <div>
                 <label className="block text-sm font-medium text-gray mb-1">Status</label>
                 <select

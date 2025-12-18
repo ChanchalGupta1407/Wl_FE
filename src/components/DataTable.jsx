@@ -34,7 +34,7 @@ const DataTable = ({
           />
         </div>
 
-        <div className="w-full overflow-auto rounded-lg border animate-fade-in">
+        <div className="w-full overflow-auto rounded-lg border animate-fade-in ">
           <table className="min-w-full text-left text-sm bg-color-custom table-fixed">
             <thead className="background text-teal-primary uppercase text-xs border-b">
               <tr>

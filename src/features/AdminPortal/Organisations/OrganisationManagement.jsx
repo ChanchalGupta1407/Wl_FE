@@ -56,11 +56,11 @@ const OrganisationManagement = () => {
 
       <div className="p-4 sm:p-6 lg:p-8 overflow-x-hidden">
         <div className="flex flex-col sm:flex-row sm:justify-end sm:items-center mb-4 space-y-4 sm:space-y-0 ">
-          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full md:w-auto lg:w-full">
             <input
               type="text"
               placeholder="Search organisations..."
-              className="form-input px-4 py-2 border rounded-md w-full sm:w-auto"
+              className="form-input px-4 py-2 border rounded-md w-full md:w-auto lg:w-full"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -87,7 +87,7 @@ const OrganisationManagement = () => {
             </button>
 
             <button
-              className="bg-primary flex gap-2 white-text py-1 px-4 rounded w-full sm:w-auto items-center justify-center"
+              className="bg-primary flex gap-2 white-text py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
               onClick={() => setIsModalOpen(true)}
             >
               <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation

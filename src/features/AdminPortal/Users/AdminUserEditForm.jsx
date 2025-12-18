@@ -79,15 +79,18 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         sx={{
           position: 'absolute',
           right: 8,
-          top: 8,
-          color: 'grey[500]',
+          top: 0,
+          color: '#6b7280',
+          width: 100,
+          height: 100,
         }}
       >
-        <Icon name="Close" />
+        <Icon name="Close" width={50} height={50} /> {/* FIXED SIZE */}
       </IconButton>
+
       <form onSubmit={handleSubmit} className="space-y-4 mt-4">
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="name" className="block text-sm font-medium text-gray">
             Name
           </label>
           <input
@@ -96,12 +99,12 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="name"
             value={formData.name}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
             required
           />
         </div>
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="email" className="block text-sm font-medium text-gray">
             Email
           </label>
           <input
@@ -110,12 +113,12 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="email"
             value={formData.email}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
             required
           />
         </div>
         <div>
-          <label htmlFor="contact_no" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="contact_no" className="block text-sm font-medium text-gray">
             Contact No.
           </label>
           <input
@@ -124,12 +127,12 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="contact_no"
             value={formData.contact_no}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
             required
           />
         </div>
         <div>
-          <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="role" className="block text-sm font-medium text-gray">
             Role
           </label>
           <select
@@ -137,7 +140,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="role"
             value={formData.role}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
             required
           >
             {roleOptions.map((option) => (
@@ -154,18 +157,20 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="isBlocked"
             checked={formData.isBlocked}
             onChange={handleChange}
-            className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            className="h-4 w-4 text-teal-primary border-gray rounded"
           />
-          <label htmlFor="isBlocked" className="ml-2 block text-sm text-gray-900">
+          <label htmlFor="isBlocked" className="ml-2 block text-sm ">
             Is Blocked
           </label>
         </div>
-        <button
-          type="submit"
-          className="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          Update User
-        </button>
+        <div className="flex justify-center">
+          <button
+            type="submit"
+            className=" py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+          >
+            Update User
+          </button>
+        </div>
       </form>
     </Box>
   );

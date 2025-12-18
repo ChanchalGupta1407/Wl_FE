@@ -340,42 +340,40 @@ export function TableDemo() {
   return (
     <>
       <DashboardHeader title="My Tables" />
-      <div className="p-2 xl:p-4 ">
+      <div className="px-3 py-4 xl:p-4 ">
         {isLoading ? (
           <Loading />
         ) : (
-          <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
-            <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-              <Button
-                onClick={handleAdd}
-                variant="contained"
-                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !text-white"
-                style={{
-                  background: 'linear-gradient(to bottom, #059669, #047857)',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                }}
-              >
-                <Icon name="PlusWhite" className="w-10 h-10 mr-2" /> Add Table
-              </Button>
+          <div className="border bg-card text-card-foreground white-bg shadow-lg rounded-lg">
+            <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray gap-2">
+              <div className="flex justify-center">
+                <button
+                  onClick={handleAdd}
+                  className="bg-primary py-1.5 px-3 rounded-lg flex items-center gap-2"
+                >
+                  Add Table
+                  <Icon name="PlusWhite" className="w-5 h-5" />
+                </button>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-10">
+              <div className="flex  items-center gap-10">
                 {rows.length > 0 && (
                   <Button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${disable ? 'text-gray-400' : 'text-green-500 w-10 h-10'
-                      }`}
+                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
+                      disable ? 'text-gray' : 'text-success w-10 h-10'
+                    }`}
                   >
                     <Icon
                       name="Save"
-                      className={disable ? 'text-gray-400 mr-1 w-10 h-10' : 'text-green-500'}
+                      className={disable ? 'text-gray mr-1 w-10 h-10' : 'text-success'}
                     />
                     <span>Save</span>
                   </Button>
                 )}
                 <Button
                   onClick={handleEdit}
-                  variant="outlined"
                   className="text-lg font-semibold text flex items-center space-x-2"
                 >
                   <Icon name="Edit" className="text-color w-10 h-10  mr-1" />
@@ -384,7 +382,7 @@ export function TableDemo() {
               </div>
             </div>
 
-            <div className="overflow-x-auto bg-gray-50  ">
+            <div className="overflow-x-auto bg-gray">
               <div className="min-w-full inline-block align-middle">
                 <div className="overflow-hidden border rounded-lg">
                   <Table className="min-w-full divide-y divide-gray-200 ">
@@ -392,14 +390,14 @@ export function TableDemo() {
                       <TableRow>
                         <TableCell
                           align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          className="bg-teal-primary white-text font-semibold text-nowrap"
                           style={{ color: 'white !important' }}
                         >
                           Table Number
                         </TableCell>
                         <TableCell
                           align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                          className="bg-teal-primary white-text font-semibold"
                           style={{ color: 'white !important' }}
                         >
                           Seat Count
@@ -407,7 +405,7 @@ export function TableDemo() {
                         {showActions && (
                           <TableCell
                             align="center"
-                            className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
+                            className="bg-teal-primary white-text font-semibold"
                             style={{ color: 'white !important' }}
                           >
                             Actions
@@ -419,7 +417,7 @@ export function TableDemo() {
                       {rows.map((row, index) => (
                         <TableRow
                           key={row._id || row.__tmpId || `new-${index}`}
-                          className="bg-gray-100 hover:bg-white"
+                          className="bg-gray hover:bg-[var(--bg-white)]"
                         >
                           <TableCell align="center">
                             {editableRowIndex === index ? (
@@ -427,7 +425,7 @@ export function TableDemo() {
                                 value={row.table_no}
                                 name="table_no"
                                 onChange={(e) => handleInputChange(e, index)}
-                                className="w-full border border-gray-300 rounded p-2"
+                                className="w-full border border-gray rounded p-2"
                                 disabled={editableRowIndex !== index}
                                 required
                               />
@@ -470,7 +468,10 @@ export function TableDemo() {
                                   className="h-8 w-8 hover:bg-red-50"
                                   disabled={editableRowIndex !== null && editableRowIndex !== index}
                                 >
-                                  <Icon name="Delete" className="text-red-500 hover:text-red-600" />
+                                  <Icon
+                                    name="Delete"
+                                    className="text-danger hover:text-[var(--color-red)]"
+                                  />
                                 </Button>
                                 {editableRowIndex === index ? (
                                   <Button
@@ -479,7 +480,7 @@ export function TableDemo() {
                                   >
                                     <Icon
                                       name="Checkmark"
-                                      className="w-12 h-12 text-green-500 hover:text-green-600"
+                                      className="w-12 h-12 text-success hover:text-[var(--color-green)]"
                                     />
                                   </Button>
                                 ) : (
@@ -490,10 +491,7 @@ export function TableDemo() {
                                       editableRowIndex !== null && editableRowIndex !== index
                                     }
                                   >
-                                    <Icon
-                                      name="Edit"
-                                      className="text-blue-500 hover:text-blue-600"
-                                    />
+                                    <Icon name="Edit" className="text-teal-hover-600" />
                                   </Button>
                                 )}
                               </div>
@@ -513,34 +511,42 @@ export function TableDemo() {
               onClose={handleNo}
               aria-labelledby="alert-dialog-title"
               aria-describedby="alert-dialog-description"
+              fullWidth
+              maxWidth="xs"
             >
-              <DialogTitle id="alert-dialog-title" className="flex items-center">
-                <Box display="flex" alignItems="center">
-                  <Icon name="Warning" style={{ color: '#ff9800', marginRight: '8px' }} />{' '}
-                  <span>{'Delete Table Confirmation'}</span>
-                </Box>
-              </DialogTitle>
-              <DialogContent>
-                <DialogContentText id="alert-dialog-description">
-                  <Typography variant="body1" color="textPrimary" style={{ marginBottom: '16px' }}>
-                    <strong>Are you sure you want to delete this table?</strong>
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    This action cannot be undone. Deleting this table may affect current or future
-                    bookings associated with it.
-                  </Typography>
-                </DialogContentText>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleNo} style={{ color: '#757575' }}>
-                  <Icon name="Close" className="w-12 h-12" style={{ marginRight: '4px' }} /> No
+              <div className="flex flex-col items-center text-center py-2 px-4">
+                <Icon name="Warning" style={{ color: '#ff9800' }} className="w-16 h-16 mb-0" />
+
+                <strong className="text-lg font-bold">
+                  Are you sure you want to delete this table?
+                </strong>
+
+                <p className="text-sm text-gray mt-3">
+                  This action cannot be undone. Deleting this table may affect current or future
+                  bookings associated with it.
+                </p>
+              </div>
+
+              <DialogActions className="flex justify-center gap-4 mb-4 mr-10 md:mr-32">
+                <Button
+                  onClick={handleNo}
+                  size="small"
+                  style={{ color: '#616161', border: '1px solid #4b5563' }}
+                >
+                  No
                 </Button>
+
                 <Button
                   onClick={handleRemoveClick}
-                  style={{ backgroundColor: '#d32f2f', color: '#fff' }}
+                  size="small"
+                  style={{
+                    backgroundColor: '#d32f2f',
+                    color: '#fff',
+                    paddingLeft: 16,
+                    paddingRight: 16,
+                  }}
                   autoFocus
                 >
-                  <Icon name="Delete" className="w-12 h-12" style={{ marginRight: '4px' }} />
                   Yes
                 </Button>
               </DialogActions>

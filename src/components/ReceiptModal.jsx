@@ -4,18 +4,16 @@ import Icon from './Icon/Icon';
 
 const ReceiptModal = ({ booking, onClose, onDownload }) => (
   <div className="fixed inset-0 bg-black/50 flex justify-end z-50">
-    <div className="bg-white w-full md:w-[420px] max-w-lg h-full shadow-xl overflow-y-auto p-6 relative mx-auto">
-      <button className="absolute top-5 right-4 text-gray-500 hover:text-black" onClick={onClose}>
-        <Icon name="Close" className="w-10 h-10" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+    <div className="white-bg w-full md:w-[420px] max-w-lg h-full shadow-xl overflow-y-auto p-6 relative mx-auto">
+      <button className="absolute top-5 right-4 text-gray hover:text-black" onClick={onClose}>
+        <Icon name="Close" className="w-10 h-10" />{' '}
+        {/* TODO: Replace with Deotech Solutions Icon. */}
       </button>
-      <div className="flex justify-start gap-8 items-center border-b border-gray-200 pb-3 mb-4">
+      <div className="flex justify-start gap-8 items-center border-b border-gray pb-3 mb-4">
         <h2 className="text-xl font-bold">Booking Receipt</h2>
-        <Button
-          className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white gap-2"
-          size="sm"
-          onClick={() => onDownload(booking)}
-        >
-          Download <Icon name="Download"  className="w-10 h-10" /> {/* TODO: Replace with Deotech Solutions Icon. */}
+        <Button className="bg-primary gap-2" size="sm" onClick={() => onDownload(booking)}>
+          Download <Icon name="Download" className="w-10 h-10" />{' '}
+          {/* TODO: Replace with Deotech Solutions Icon. */}
         </Button>
       </div>
 
@@ -65,7 +63,7 @@ const ReceiptItem = ({ label, value }) => (
 );
 
 const Section = ({ title, children }) => (
-  <div className="bg-gray-50 p-4 rounded-lg mt-4">
+  <div className="bg-gray p-4 rounded-lg mt-4">
     <h3 className="font-semibold text-lg mb-2">{title}</h3>
     {children}
   </div>

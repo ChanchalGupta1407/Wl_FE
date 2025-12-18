@@ -107,22 +107,22 @@ const AdminSidebar = ({ open, setOpen }) => {
           />
 
           <div className={`flex items-center space-x-2 mt-2 ${open ? 'block' : 'hidden'}`}>
-            <h2 className="text-white font-bold text-xl">{roleName}</h2>
-            <FiEdit className="text-white cursor-pointer" />
-            <FaRegSave className="text-white cursor-pointer" />
+            <h2 className="white-text font-bold text-xl">{roleName}</h2>
+            <FiEdit className="white-text cursor-pointer" />
+            <FaRegSave className="white-text cursor-pointer" />
           </div>
           {/* User Details */}
-          <div className={`mt-4 w-full ${open ? 'block' : 'hidden'} text-white text-center`}>
+          <div className={`mt-4 w-full ${open ? 'block' : 'hidden'} white-text text-center`}>
             {/* <div> */}
 
             <div className="p-4">
-              <h3 className="border bg-opacity-15 text-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 mb-2   text-lg font-semibold">
+              <h3 className="border bg-opacity-15 white-text rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 mb-2   text-lg font-semibold">
                 {userName}
               </h3>
-              <h3 className="border bg- text-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 mb-2 p-1 text-sm">
+              <h3 className="border bg- white-text rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 mb-2 p-1 text-sm">
                 {userContact}
               </h3>
-              <h3 className="border bg-inherit text-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-1 text-sm">
+              <h3 className="border bg-inherit white-text rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-1 text-sm">
                 {userEmail}
               </h3>
             </div>
@@ -137,7 +137,7 @@ const AdminSidebar = ({ open, setOpen }) => {
               key={index}
               className={`${
                 location.pathname === menu.path ? 'sidebar-text' : ''
-              } text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
+              } white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
               activeClassName="bg-gray-800"
             >
               <span className="text-xl">{menu.icon}</span>
@@ -153,7 +153,7 @@ const AdminSidebar = ({ open, setOpen }) => {
           {Logout.map((menu, index) => (
             <div
               key={index}
-              className="text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
+              className="white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
               onClick={handleLogout}
             >
               <span className="text-xl">{menu.icon}</span>
@@ -175,14 +175,14 @@ export default AdminSidebar;
                 type="text"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
-                className="background rounded text-center text-white w-full p-1 mb-2"
+                className="background rounded text-center white-text w-full p-1 mb-2"
                 placeholder="Name"
               />
               <input
                 type="text"
                 value={userContact}
                 onChange={(e) => setUserContact(e.target.value)}
-                className="background rounded text-center text-white w-full p-1 mb-2"
+                className="background rounded text-center white-text w-full p-1 mb-2"
                 placeholder="Contact"
               /> */
 }
@@ -193,7 +193,7 @@ export default AdminSidebar;
                 type="text"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
-                className="background rounded text-center text-white w-full p-1"
+                className="background rounded text-center white-text w-full p-1"
                 placeholder="Email"
               />
             </div> */

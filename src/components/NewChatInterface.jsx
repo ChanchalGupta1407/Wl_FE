@@ -54,18 +54,14 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
   return (
     <div className="new-chat-interface flex flex-col h-full">
       <div className="chat-header flex items-center p-2 border-b border-gray-200">
-        <Button
-          onClick={onBack}
-          className="mr-2 p-1 rounded-full hover:bg-gray-200"
-          title="Back"
-        >
+        <Button onClick={onBack} className="mr-2 p-1 rounded-full hover:bg-gray-200" title="Back">
           <Icon name="LeftArrow" alt="Back" />
         </Button>
         <h3 className="text-lg font-semibold flex-1">New Chat</h3>
         <Button
           onClick={handleCreateChat}
           bgColor="bg-blue-500"
-          textColor="text-white"
+          textColor="white-text"
           className="px-3 py-1 rounded-md text-sm hover:bg-blue-600"
           title="Create"
         >

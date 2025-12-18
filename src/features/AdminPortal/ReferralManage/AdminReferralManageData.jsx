@@ -135,15 +135,11 @@ function AdminReferralManageData() {
       field: 'action',
       render: (value, row) => (
         <div className="flex gap-3">
-          <button
-            onClick={() => handleUpdateStatus(row)}
-          >
+          <button onClick={() => handleUpdateStatus(row)}>
             <Icon name="Edit" className="w-9 h-9" />
           </button>
 
-          <button
-            onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name)}
-          >
+          <button onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name)}>
             <Icon name="Delete" className="w-9 h-9" />
           </button>
         </div>
@@ -228,11 +224,11 @@ function AdminReferralManageData() {
           <div className="p-4">
             <h2 className="text-xl font-bold mb-4">Update Referral Status</h2>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Status:</label>
+              <label className="block text-gray text-sm font-bold mb-2">Status:</label>
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
               >
                 {statusOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -242,20 +238,20 @@ function AdminReferralManageData() {
               </select>
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Earnings:</label>
+              <label className="block text-gray text-sm font-bold mb-2">Earnings:</label>
               <input
                 type="number"
                 value={newEarnings}
                 onChange={(e) => setNewEarnings(parseFloat(e.target.value))}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Payout Status:</label>
+              <label className="block text-gray text-sm font-bold mb-2">Payout Status:</label>
               <select
                 value={newPayoutStatus}
                 onChange={(e) => setNewPayoutStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
               >
                 {payoutStatusOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -268,13 +264,13 @@ function AdminReferralManageData() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setShowUpdateStatusModal(false)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-4 py-2 rounded-lg transition"
+                className="bg-gray hover:bg-[var(--bg-hover)] text-gray border font-semibold px-4 py-2 rounded-lg transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveUpdateStatus}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded-lg transition"
+                className="bg-primary white-text font-semibold px-6 py-1.5 rounded-lg transition"
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Updating...' : 'Save Changes'}

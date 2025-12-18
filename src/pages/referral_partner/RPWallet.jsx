@@ -104,7 +104,7 @@ const AddCardModal = ({ isOpen, onClose }) => {
           </div>
 
           <div className="mb-6">
-            <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-lg p-6 text-white shadow-lg">
+            <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-lg p-6 white-text shadow-lg">
               <div className="flex justify-between items-start mb-8">
                 <div className="text-xs font-medium">CARD</div>
                 <div className="w-8 h-6 bg-white bg-opacity-20 rounded"></div>
@@ -203,7 +203,7 @@ const AddCardModal = ({ isOpen, onClose }) => {
 
             <button
               type="submit"
-              className="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 transition-colors font-medium"
+              className="w-full bg-green-600 white-text py-3 px-4 rounded-md hover:bg-green-700 transition-colors font-medium"
               disabled={isLoading}
             >
               {isLoading ? 'Adding...' : 'Add'}
@@ -311,12 +311,12 @@ const RefWallet = () => {
                               card.cardType === 'Mastercard' ? 'bg-red-500' : 'bg-blue-500'
                             } flex items-center justify-center`}
                           >
-                            <span className="text-white text-xs font-bold">
+                            <span className="white-text text-xs font-bold">
                               {card.cardType === 'Mastercard' ? 'MC' : 'V'}
                             </span>
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-medium ">
                               {card.cardType} ...{card.last4}
                             </p>
                             <p className="text-xs text-gray-500">
@@ -358,7 +358,7 @@ const RefWallet = () => {
                       <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
                         <span className="text-sm">💳</span>
                       </div>
-                      <span className="text-sm font-medium text-gray-900">Wallet</span>
+                      <span className="text-sm font-medium ">Wallet</span>
                     </div>
                   </div>
                 </div>
@@ -378,7 +378,7 @@ const RefWallet = () => {
                       ) : walletError ? (
                         <p className="text-red-500">Error</p>
                       ) : (
-                        <p className="text-lg font-bold text-gray-900">
+                        <p className="text-lg font-bold ">
                           ₹{walletDetails?.data?.creditBalance.toFixed(2) || '0.00'}
                         </p>
                       )}
@@ -410,7 +410,7 @@ const RefWallet = () => {
                         onClick={() => setActiveStatusFilter(filter)}
                         className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
                           activeStatusFilter === filter
-                            ? 'bg-gray-800 text-white'
+                            ? 'bg-gray-800 white-text'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                       >
@@ -447,13 +447,13 @@ const RefWallet = () => {
                               index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
                             }`}
                           >
-                            <div className="font-medium text-gray-900">
+                            <div className="font-medium ">
                               {transaction.entityId?.entity_name || 'N/A'}
                             </div>
                             <div className="text-gray-600">
                               {new Date(transaction.createdAt).toLocaleDateString()}
                             </div>
-                            <div className="font-medium text-gray-900">
+                            <div className="font-medium ">
                               ₹{(transaction.amount / 100).toFixed(2)}
                             </div>
                             <div className="text-gray-600">{transaction.type}</div>

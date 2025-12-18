@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLoginMutation } from '@/store/services/authApi';
+import { useLoginMutation, useGoogleLoginMutation } from '@/store/services/authApi';
 import { motion } from 'framer-motion';
 import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
@@ -25,6 +25,7 @@ const SignIn = () => {
   const redirectFrom =
     location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
   const [login] = useLoginMutation();
+  const [googleLogin] = useGoogleLoginMutation();
   const [isLoading, setIsLoading] = useState(false);
   const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
@@ -77,6 +78,8 @@ const SignIn = () => {
         navigate(fallback, { replace: true });
       } else if (lowerCaseRole === 'employee') {
         navigate('/employee/dashboard');
+      } else if (lowerCaseRole === 'organisation') {
+        navigate('/org/dashboard');
       }
     }
   }, [isAuthenticated, role, redirectIntent, navigate, dispatch, redirectFrom]);
@@ -94,18 +97,46 @@ const SignIn = () => {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      toastService.success('Google Sign-In successful!');
+      // Get ID Token from Firebase
+      const idToken = await user.getIdToken();
 
-      dispatch(loginFulfilled({ user: { email: user.email, role: 'professional' } })); // Mocking role for navigation
-      // honor redirect if present (from Navbar)
-      if (redirectFrom) {
-        navigate(redirectFrom);
+      // Send to backend
+      const response = await googleLogin({
+        idToken: idToken,
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+      }).unwrap();
+
+      if (response.success) {
+        toastService.success('Google Sign-In successful!');
+        dispatch(loginFulfilled(response));
+        // Let useEffect handle navigation based on role
       } else {
-        navigate('/booking/dashboard');
+        const errorMessage = response.message || 'Google Sign-In failed.';
+        dispatch(loginRejected({ message: errorMessage }));
+        toastService.error(errorMessage);
       }
     } catch (error) {
       console.error('Error during Google Sign-In:', error);
-      toastService.error(error.message || 'Google Sign-In failed.');
+
+      let errorMessage = 'Google Sign-In failed.';
+
+      // Handle specific Firebase errors
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = 'Sign-in cancelled.';
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMessage = 'Popup blocked. Please allow popups for this site.';
+      } else if (error.code === 'auth/unauthorized-domain') {
+        errorMessage = 'This domain is not authorized. Please contact support.';
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      dispatch(loginRejected({ message: errorMessage }));
+      toastService.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +144,7 @@ const SignIn = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true); // Start loading here
+    setIsLoading(true);
 
     let currentRecaptchaToken;
     try {
@@ -128,7 +159,7 @@ const SignIn = () => {
 
     try {
       const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
-      // Handle successful response
+
       if (responseAction.data) {
         const responseData = responseAction.data;
 
@@ -142,7 +173,6 @@ const SignIn = () => {
           const userRole = responseData.user?.role?.toLowerCase()?.trim();
           const isNewUser = responseData.user?.isNewUser === true;
 
-          // If user was sent here from a subscription page, return them there
           if (redirectFrom) {
             navigate(redirectFrom);
             return;
@@ -158,7 +188,7 @@ const SignIn = () => {
           const openBooking = intent?.openBooking === true;
           const workspaceId = intent?.workspaceId;
           const fallback = intent?.fallback || '/booking/dashboard';
-          // Handle navigation based on user role
+
           if (userRole === 'entity_manager') {
             navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');
           } else if (userRole === 'referral_partner') {
@@ -213,7 +243,7 @@ const SignIn = () => {
             name="email"
             value={formData.email}
             onChange={onChange}
-            className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
             required
           />
         </motion.div>
@@ -228,11 +258,11 @@ const SignIn = () => {
               name="password"
               value={formData.password}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-10"
+              className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
               required
             />
             <span
-              className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
+              className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-black-hover-teal"
               onClick={() => setShowPassword((prev) => !prev)}
               tabIndex={0}
               role="button"
@@ -249,7 +279,7 @@ const SignIn = () => {
         <div className="flex justify-end">
           <button
             type="button"
-            className="text-color font-semibold text-end hover:underline"
+            className=" font-semibold text-end hover:underline"
             onClick={onHandleClick}
           >
             Forgot Password?
@@ -257,38 +287,17 @@ const SignIn = () => {
         </div>
         <button
           type="submit"
-          className="button w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+          className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
           disabled={isLoading || !isRecaptchaReady}
         >
           {isLoading ? 'Signing In..' : 'Sign In'}
         </button>
       </form>
-      {/* <p className="mt-6 text-center text-m font-semibold">
-        Don&apos;t have an account?{' '}
-        <span
-          className="text-primary hover:underline cursor-pointer "
-          onClick={() => navigate('/register')}
-        >
-          Sign Up
-        </span>
-      </p> */}
-      {/* <div className="flex items-center my-8">
-        <div className="flex-grow border-t border-gray-200"></div>
-        <span className="px-4 text-sm text-gray-500">Or continue with</span>
-        <div className="flex-grow border-t border-gray-200"></div>
-      </div> */}
 
-      {/* <div className="flex flex-col gap-4 justify-center items-center w-full">
-         <button
-          type="button"
-          className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
-          onClick={() => navigate('/otp-login')}
-        >
-          <TbDeviceMobileMessage className="w-6 h-6" /> <span>MOBILE OTP LOGIN</span>
-        </button> 
+      <div className="flex flex-col gap-4 mt-8 justify-center items-center w-full">
         <button
           type="button"
-          className="flex justify-center gap-2 items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="flex justify-center gap-3 items-center py-2 px-4 border border-gray rounded-md shadow-sm white-bg text-sm font-medium gray-button"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
         >
@@ -299,7 +308,7 @@ const SignIn = () => {
           />
           <span>Sign in with Google</span>
         </button>
-      </div> */}
+      </div>
     </AuthLayout>
   );
 };

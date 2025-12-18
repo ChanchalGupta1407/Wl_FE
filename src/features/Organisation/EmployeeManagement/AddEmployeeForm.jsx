@@ -12,7 +12,7 @@ import {
   clearProfileImage,
 } from '@/store/slices/employeeFormSlice';
 import { RequiredLabel } from '@/utils/helperFunctions';
-import Button from '../../../components/common/Button'; 
+import Button from '../../../components/common/Button';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -94,9 +94,9 @@ const AddEmployeeForm = () => {
       toastService.error('Employee email is required.');
       return;
     }
-     if (!formData.contact_no.trim()) {
-    toastService.error('Contact number is required.');
-    return;
+    if (!formData.contact_no.trim()) {
+      toastService.error('Contact number is required.');
+      return;
     }
     if (!organisationId) {
       toastService.error('Organisation ID not found.');
@@ -133,18 +133,18 @@ const AddEmployeeForm = () => {
       <div className="pb-8 min-h-screen">
         <button
           onClick={handleclick}
-          className="mt-4 pl-6 text-base font-medium hover:underline text-teal-600"
+          className="mt-4 pl-6 text-base font-medium hover:underline text-teal-primary"
         >
           ← Back
         </button>
         <form
           onSubmit={handleSubmit}
-          className="p-3 md:p-6 border border-gray-300 rounded-lg max-w-5xl mx-auto mt-6 bg-white"
+          className="p-3 md:p-6 lg:mx-3 lg:py-6 border border-gray rounded-lg max-w-7xl mx-auto mt-6 white-bg"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
+            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] white-bg">
               <div className="relative">
-                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray flex items-center justify-center">
                   {ProfileImage ? (
                     <img
                       src={ProfileImage}
@@ -152,12 +152,12 @@ const AddEmployeeForm = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-600" />
+                    <FaUser className="text-4xl md:text-5xl xl:text-7xl text-teal-primary" />
                   )}
                 </div>
                 <label
                   htmlFor="employee-profile-upload"
-                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-white p-2 rounded-full cursor-pointer border shadow-md"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 white-bg p-2 rounded-full cursor-pointer border shadow-md"
                 >
                   <Icon name="ProfileUpload" />
                 </label>
@@ -173,74 +173,88 @@ const AddEmployeeForm = () => {
               <div className="mt-4 text-center">
                 <h2 className="font-semibold">{formData.name || 'Employee Name'}</h2>
 
-                <p className="text-sm text-gray-500">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
+                <p className="text-sm text-gray">{`Employee Email: ${formData.email || 'employee@example.com'}`}</p>
               </div>
             </div>
             <div className="md:col-span-2 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm mb-1 block px-2">Name <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Name <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 focus:outline-none focus:border-transparent rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray focus:outline-none focus:border-transparent rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Designation <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Designation <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="designation"
                     value={formData.designation}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Employee ID <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Employee ID <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="employeeId"
                     value={formData.employeeId}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">DOB <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    DOB <RequiredLabel />
+                  </label>
                   <input
                     type="date"
                     name="dob"
                     value={formData.dob}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Email <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Email <RequiredLabel />
+                  </label>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Contact Number <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Contact Number <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="contact_no"
                     value={formData.contact_no}
                     onChange={handleChange}
                     required
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="text-sm mb-1 block px-2">Address <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Address <RequiredLabel />
+                  </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -248,7 +262,7 @@ const AddEmployeeForm = () => {
                       placeholder="Street"
                       value={formData.address.street}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent md:col-span-2"
+                      className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent md:col-span-2"
                     />
                     <input
                       type="text"
@@ -256,7 +270,7 @@ const AddEmployeeForm = () => {
                       placeholder="City"
                       value={formData.address.city}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     <input
                       type="text"
@@ -264,7 +278,7 @@ const AddEmployeeForm = () => {
                       placeholder="State"
                       value={formData.address.state}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     <input
                       type="text"
@@ -272,7 +286,7 @@ const AddEmployeeForm = () => {
                       placeholder="Pincode"
                       value={formData.address.pincode}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     <input
                       type="text"
@@ -280,18 +294,20 @@ const AddEmployeeForm = () => {
                       placeholder="Country"
                       value={formData.address.country}
                       onChange={handleAddressChange}
-                      className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                      className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm mb-1 block px-2">Work Location <RequiredLabel /></label>
+                  <label className="text-sm mb-1 block px-2">
+                    Work Location <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="workLocation"
                     value={formData.workLocation}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                   />
                 </div>
                 <div>
@@ -301,7 +317,7 @@ const AddEmployeeForm = () => {
                     name="monthlyCreditPoints"
                     value={formData.monthlyCreditPoints}
                     onChange={handleChange}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500"
+                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:border-transparent focus:ring-2 focus:ring-[var(--focus-color)]"
                   />
                 </div>
               </div>
@@ -309,14 +325,14 @@ const AddEmployeeForm = () => {
                 <Button
                   type="button"
                   onClick={handleclick}
-                  className="text-red-600 font-medium border border-gray-300 px-6 py-1.5 rounded-md"
+                  className="text-danger font-medium border border-gray px-6 py-1.5 rounded-md"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="bg-teal-600 font-medium text-white px-6 py-1.5 rounded-md hover:bg-teal-700"
+                  className="bg-primary font-medium white-text px-6 py-1.5 rounded-md "
                 >
                   {isLoading ? 'Submitting...' : 'Submit'}
                 </Button>

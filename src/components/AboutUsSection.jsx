@@ -1,8 +1,6 @@
 import React from 'react';
 import Icon from './Icon/Icon';
 const AboutUsSection = () => {
-  
-
   const milestones = [
     { year: '2023', event: 'WorkLeisure concept conceived' },
     { year: '2024', event: 'MVP created and market validation ' },
@@ -11,14 +9,14 @@ const AboutUsSection = () => {
   ];
 
   return (
-    <section id="about" className="py-10 px-4 bg-gray-50 overflow-hidden">
+    <section id="about" className="py-10 px-4 bg-gray overflow-hidden">
       <div className="container mx-auto">
         <div className="text-center mb-16 fade-in">
-          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-teal-800">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-teal-primary">
             About Us
           </h2>
-          <div className="w-24 h-1 bg-teal-600 mx-auto mb-8"></div>
-          <p className="text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto">
+          <div className="w-32 h-1 bg-teal-primary mx-auto mb-8"></div>
+          <p className="text-lg lg:text-xl text-gray max-w-3xl mx-auto">
             WorkLeisure was born from a vision to transform how professionals experience work,
             blending productivity with comfort in inspiring environments.
           </p>
@@ -26,36 +24,36 @@ const AboutUsSection = () => {
 
         <div className="flex flex-col lg:flex-row gap-12">
           <div className="lg:w-1/2">
-            <div className="bg-white shadow-xl rounded-xl p-8 h-full">
+            <div className="white-bg shadow-xl rounded-xl p-8 h-full">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl lg:text-2xl font-bold text-teal-800">Our Story</h3>
+                <h3 className="text-xl lg:text-2xl font-bold text-teal-primary">Our Story</h3>
                 <Icon
                   name="OurStory"
                   alt="Globe"
                   className="h-16 w-16 lg:h-20 lg:w-20 object-contain"
                 />
               </div>
-              <p className="text-gray-700 mb-4">
+              <p className="text-gray mb-4">
                 WorkLeisure began when our founder noticed a gap in the market: professionals needed
                 flexible workspaces that weren't just functional but also enjoyable. Starting with
                 just five partner cafes, we've grown into a network spanning dozens of locations.
               </p>
-              <p className="text-gray-700 mb-4">
+              <p className="text-gray mb-4">
                 Our mission is to create perfect work environments for remote professionals while
                 helping venue owners maximize their space usage and revenue potential.
               </p>
-              <p className="text-gray-700 mb-8">
+              <p className="text-gray mb-8">
                 Today, we're proud to connect thousands of professionals with perfect workspaces
                 that enhance their productivity and well-being.
               </p>
-              {/* <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-800 transition-colors">
+              {/* <Link to="/about" className="inline-flex items-center text-teal-600 font-medium hover:text-teal-primary transition-colors">
                 Read our full story <LuArrowUpRight className="ml-2 h-4 w-4" />
               </Link> */}
             </div>
           </div>
 
           <div className="lg:w-1/2">
-            <div className="bg-teal-700 shadow-xl rounded-xl p-8 text-white h-full">
+            <div className="bg-primary shadow-xl rounded-xl p-8  h-full">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl lg:text-2xl font-bold">Our Growth Journey</h3>
                 <Icon
@@ -70,10 +68,10 @@ const AboutUsSection = () => {
                     key={index}
                     className="flex md:items-start items-center transition-all duration-300 hover:translate-x-2"
                   >
-                    <div className="bg-teal-900 text-teal-100 font-medium lg:font-bold py-1 px-3 rounded mr-4 text-sm">
+                    <div className="bg-teal-dark text-teal-light font-medium lg:font-bold py-1 px-3 rounded mr-4 text-sm">
                       {milestone.year}
                     </div>
-                    <div className="text-teal-50">{milestone.event}</div>
+                    <div className="white-text">{milestone.event}</div>
                   </div>
                 ))}
               </div>
@@ -82,10 +80,10 @@ const AboutUsSection = () => {
         </div>
 
         {/* <div>
-          <h3 className="text-2xl font-bold text-center mb-10 text-teal-800">Meet Our Team</h3>
+          <h3 className="text-2xl font-bold text-center mb-10 text-teal-primary">Meet Our Team</h3>
           <div className="grid md:grid-cols-3 gap-8">
             {teamMembers.map((member, index) => (
-              <div key={index} className="bg-white rounded-xl overflow-hidden shadow-lg transform transition-all duration-500 hover:-translate-y-2 group">
+              <div key={index} className="white-bg rounded-xl overflow-hidden shadow-lg transform transition-all duration-500 hover:-translate-y-2 group">
                 <div className="h-64 overflow-hidden">
                   <img 
                     src={member.image} 
@@ -94,7 +92,7 @@ const AboutUsSection = () => {
                   />
                 </div>
                 <div className="p-6">
-                  <h4 className="text-xl font-bold mb-1 text-teal-800">{member.name}</h4>
+                  <h4 className="text-xl font-bold mb-1 text-teal-primary">{member.name}</h4>
                   <p className="text-teal-600">{member.position}</p>
                 </div>
                 <div className="bg-gradient-to-r from-teal-500 to-teal-700 h-1 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>

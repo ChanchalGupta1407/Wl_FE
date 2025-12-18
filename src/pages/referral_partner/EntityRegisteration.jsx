@@ -523,7 +523,7 @@ const EntityRegistration = () => {
                       <button
                         type="button"
                         onClick={() => handleImageDelete(image.cloudinaryUrl)}
-                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 sm:w-6 h-5 sm:h-6 flex justify-center items-center opacity-75 hover:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 bg-red-500 white-text rounded-full w-5 sm:w-6 h-5 sm:h-6 flex justify-center items-center opacity-75 hover:opacity-100 transition-opacity"
                       >
                         &times;
                       </button>
@@ -602,7 +602,7 @@ const EntityRegistration = () => {
             <Button
               type="submit"
               bgColor="bg-primary hover:bg-primary-dark"
-              textColor="text-white"
+              textColor="white-text"
               className="w-full md:w-auto font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
               title="Register Entity"
             >

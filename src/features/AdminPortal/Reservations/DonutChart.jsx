@@ -50,7 +50,7 @@ const DonutChart = ({
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="text-center">
             <div className="text-xs text-gray-500 mb-1">{title}</div>
-            <div className="text-xl font-bold text-gray-900">
+            <div className="text-xl font-bold ">
               {currency && <span className="text-base">₹ </span>}
               {value}
               {valueUnit}

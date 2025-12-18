@@ -59,8 +59,8 @@ const SelectTrigger = React.forwardRef(({ className = '', children, ...props }, 
       ref={ref}
       type="button"
       className={`
-        flex h-10 items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm
-        focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
+        flex h-10 items-center justify-between border border-primary rounded-lg white-bg px-3 text-sm
+        focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:ring-offset-0
         disabled:cursor-not-allowed disabled:opacity-50
         ${className}
       `}
@@ -84,9 +84,7 @@ SelectTrigger.displayName = 'SelectTrigger';
 const SelectValue = ({ placeholder = 'Select an option...' }) => {
   const { selectedValue } = React.useContext(SelectContext);
   return (
-    <span className={selectedValue ? 'text-gray-900' : 'text-gray-400'}>
-      {selectedValue || placeholder}
-    </span>
+    <span className={selectedValue ? '' : 'text-gray-400'}>{selectedValue || placeholder}</span>
   );
 };
 
@@ -98,7 +96,7 @@ const SelectContent = ({ className = '', children, ...props }) => {
     <div
       className={`
         absolute left-0 top-full mt-1 w-full z-50
-        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white text-gray-900 shadow-lg
+        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white  shadow-lg
         ${className}
       `}
       {...props}

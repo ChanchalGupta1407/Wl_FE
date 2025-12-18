@@ -57,7 +57,7 @@ const EditImagesOverlay = ({
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 bg-[#121112e6] bg-opacity-50 z-40"></div>}
+      {isOpen && <div className="fixed inset-0 black-bg bg-opacity-50 z-40"></div>}
       <dialog
         id="custom-backdrop"
         open={isOpen}
@@ -80,7 +80,7 @@ const EditImagesOverlay = ({
             </button>
             <button
               onClick={handleSave}
-              className="button bg-primary text-white font-bold py-2 px-4 rounded"
+              className="button bg-primary white-text font-bold py-2 px-4 rounded"
             >
               Save
             </button>

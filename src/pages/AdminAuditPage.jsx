@@ -82,7 +82,12 @@ const AdminAuditPage = () => {
     }
   };
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (isError) return <div>Error: {error?.data?.message || 'Failed to fetch audits'}</div>;
 
   return (
@@ -112,13 +117,13 @@ const AdminAuditPage = () => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleApprove(entity._id, amenity._id, 'amenity')}
-                              className="bg-green-500 text-white px-3 py-1 rounded-md text-sm hover:bg-green-600"
+                              className="bg-green-500 white-text px-3 py-1 rounded-md text-sm hover:bg-green-600"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => handleRejectClick(entity._id, amenity._id, 'amenity')}
-                              className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600"
+                              className="bg-red-500 white-text px-3 py-1 rounded-md text-sm hover:bg-red-600"
                             >
                               Reject
                             </button>
@@ -144,7 +149,7 @@ const AdminAuditPage = () => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleApprove(entity._id, spacetype._id, 'spacetype')}
-                              className="bg-green-500 text-white px-3 py-1 rounded-md text-sm hover:bg-green-600"
+                              className="bg-green-500 white-text px-3 py-1 rounded-md text-sm hover:bg-green-600"
                             >
                               Approve
                             </button>
@@ -152,7 +157,7 @@ const AdminAuditPage = () => {
                               onClick={() =>
                                 handleRejectClick(entity._id, spacetype._id, 'spacetype')
                               }
-                              className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600"
+                              className="bg-red-500 white-text px-3 py-1 rounded-md text-sm hover:bg-red-600"
                             >
                               Reject
                             </button>
@@ -181,13 +186,13 @@ const AdminAuditPage = () => {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleApprove(entity._id, null, 'gst')}
-                        className="bg-green-500 text-white px-3 py-1 rounded-md text-sm hover:bg-green-600"
+                        className="bg-green-500 white-text px-3 py-1 rounded-md text-sm hover:bg-green-600"
                       >
                         Approve
                       </button>
                       <button
                         onClick={() => handleRejectClick(entity._id, null, 'gst')}
-                        className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600"
+                        className="bg-red-500 white-text px-3 py-1 rounded-md text-sm hover:bg-red-600"
                       >
                         Reject
                       </button>
@@ -223,7 +228,7 @@ const AdminAuditPage = () => {
               </button>
               <button
                 onClick={handleRejectConfirm}
-                className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600"
+                className="bg-red-500 white-text px-4 py-2 rounded-md hover:bg-red-600"
               >
                 Confirm Reject
               </button>

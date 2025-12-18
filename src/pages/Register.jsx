@@ -258,7 +258,7 @@ const Register = () => {
 
     let currentRecaptchaToken;
     try {
-      currentRecaptchaToken = await executeRecaptcha("signup");
+      currentRecaptchaToken = await executeRecaptcha('signup');
       setRecaptchaToken(currentRecaptchaToken);
     } catch (error) {
       console.error('reCAPTCHA execution error:', error);
@@ -281,7 +281,7 @@ const Register = () => {
       contact_no: formData.contact_no,
       role: (formData.role || '').toLowerCase(),
       recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
-      recaptchaAction: "signup", // Pass the action for backend verification
+      recaptchaAction: 'signup', // Pass the action for backend verification
     };
 
     // Add referredBy if a valid referral code was applied
@@ -557,7 +557,7 @@ const Register = () => {
           )}
           <Link
             to="/signin"
-            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button white-text bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>
@@ -574,7 +574,8 @@ const Register = () => {
           )}
           <div>
             <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
-              <Icon name="User" className="h-12 w-12" /> User Name<RequiredLabel />
+              <Icon name="User" className="h-12 w-12" /> User Name
+              <RequiredLabel />
             </label>
             <input
               type="text"
@@ -591,7 +592,8 @@ const Register = () => {
           {/* Entity Name field for entity_manager role */}
           {formData.role === 'entity_manager' && (
             <div>
-              <Icon name="EntityOwners" className="h-12 w-12" /> Entity Name<RequiredLabel />
+              <Icon name="EntityOwners" className="h-12 w-12" /> Entity Name
+              <RequiredLabel />
               <input
                 type="text"
                 placeholder="Entity Name"
@@ -609,7 +611,8 @@ const Register = () => {
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
               <label htmlFor="companyName" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="EntityOwners" className="h-12 w-12" /> Company / Organization Name <RequiredLabel />
+                <Icon name="EntityOwners" className="h-12 w-12" /> Company / Organization Name{' '}
+                <RequiredLabel />
               </label>
               <input
                 type="text"
@@ -650,7 +653,8 @@ const Register = () => {
             </div>
             <div className="w-full">
               <label htmlFor="contactNo" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Contact" className="h-12 w-12" /> Contact No.<RequiredLabel />
+                <Icon name="Contact" className="h-12 w-12" /> Contact No.
+                <RequiredLabel />
               </label>
               <input
                 type="number"
@@ -764,7 +768,7 @@ const Register = () => {
               </div>
               <div>
                 <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> State  <RequiredLabel />
+                  <Icon name="AddressBook" className="h-12 w-12" /> State <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -836,7 +840,7 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
             disabled={isLoading}
           >
             {isLoading ? 'Registering...' : 'Register'}

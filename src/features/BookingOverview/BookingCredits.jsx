@@ -43,20 +43,22 @@ const BookingCredits = () => {
   // If API returns 404 (route not found / no credit record), treat it as empty data
   const isNotFoundError =
     !!error &&
-    (error.status === 400 || error.originalStatus === 400 || error?.data?.status === 400 ||
+    (error.status === 400 ||
+      error.originalStatus === 400 ||
+      error?.data?.status === 400 ||
       (typeof error?.data === 'string' && /not ?found/i.test(error.data)));
 
   // Non-404 errors: show error UI with retry
   if (error && !isNotFoundError) {
     return (
       <div className="text-center p-8">
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+        <div className="bg-red-50 border-l-4 border-red p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
-              <Icon name="Warning" className="h-5 w-5 text-red-500" />
+              <Icon name="Warning" className="h-5 w-5 text-danger" />
             </div>
             <div className="ml-3">
-              <p className="text-sm text-red-700">
+              <p className="text-sm text-danger">
                 Error loading credits: {error.message || 'Please try again'}
               </p>
             </div>
@@ -65,7 +67,7 @@ const BookingCredits = () => {
         <button
           onClick={refetch}
           disabled={isLoading}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
         >
           {isLoading ? (
             <>
@@ -81,10 +83,14 @@ const BookingCredits = () => {
   }
 
   // fallback to empty credit data so UI renders empty state
-  const safeCreditData = isNotFoundError ? { bookings: [], totalCreditPoints: 0 } : creditData || { bookings: [], totalCreditPoints: 0 };
+  const safeCreditData = isNotFoundError
+    ? { bookings: [], totalCreditPoints: 0, creditBalance: 0 }
+    : creditData || { bookings: [], totalCreditPoints: 0, creditBalance: 0 };
 
   const creditHistoryData = safeCreditData.bookings || [];
-  const totalAvailablePoints = safeCreditData.totalCreditPoints || 0;
+  // Use creditBalance if present, otherwise fallback to totalCreditPoints
+  const totalAvailablePoints =
+    safeCreditData.creditBalance ?? safeCreditData.totalCreditPoints ?? 0;
   const displayedHistory = showAll ? creditHistoryData : creditHistoryData.slice(0, 3);
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));
@@ -110,169 +116,167 @@ const BookingCredits = () => {
   // };
 
   return (
-    <>
-      <div className="min-h-screen bg-gray-50 overflow-x-hidden">
-        <div className="bg-emerald-100 text-black px-4 py-4 text-base text-center shadow-sm">
-          <p className="max-sm:px-2">
-            Earn <b>1 point for every ₹1 spent</b> — redeemable as wallet money for future bookings.
-          </p>
-        </div>
-
-        <main className="max-sm:p-4 max-sm:mx-auto max-sm:max-w-[420px] sm:p-6 sm:grid sm:grid-cols-12 sm:gap-6">
-          {/* Credit History Section */}
-          <section className="bg-white rounded-xl shadow p-6 sm:col-span-8 max-sm:p-4">
-            <div className="flex justify-between items-center mb-4 max-sm:flex-col max-sm:items-center max-sm:text-center max-sm:gap-2">
-              <h2 className="font-semibold text-xl flex items-center gap-4 max-sm:text-lg max-sm:justify-center">
-                Credit History{' '}
-                <Icon name="DoubleDownArrow" className="w-6 h-6 text-emerald-600" />{' '}
-              </h2>
-              <button
-                onClick={() => setShowAll(!showAll)}
-                className="text-white text-sm font-medium hover:underline bg-emerald-600 rounded-md 
-                 px-3 py-1 shadow-lg max-sm:w-36"
-              >
-                {showAll ? 'Show Less' : 'View All'}
-              </button>
-            </div>
-
-            <div className="divide-y">
-              {isLoading ? (
-                <div className="space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="animate-pulse bg-gray-100 rounded-lg p-4 h-24"></div>
-                  ))}
-                </div>
-              ) : displayedHistory.length > 0 ? (
-                displayedHistory.map((item) => (
-                  <div
-                    key={item.bookingId}
-                    className="flex justify-between items-center py-3 max-sm:flex-col max-sm:items-center max-sm:text-center max-sm:gap-1"
-                  >
-                    <div className="max-sm:w-full">
-                      <p className="font-medium tracking-wide text-base break-words">
-                        {item.bookingName} - {item.bookingType}
-                      </p>
-                      <p className="text-emerald-600 text-sm">
-                        {new Date(item.bookingStartDate).toLocaleDateString()} -{' '}
-                        {new Date(item.bookingEndDate).toLocaleDateString()}
-                      </p>
-                      <p className="text-gray-500 text-xs">Amount: ₹{item.bookingAmount}</p>
-                    </div>
-
-                    <div className="text-right max-sm:text-center">
-                      {/* Earned Points */}
-                      {item.creditPoints > 0 && (
-                        <p className="font-semibold text-emerald-500 max-sm:text-base">
-                          +{item.creditPoints} Points Earned
-                        </p>
-                      )}
-
-                      {/* Redeemed Points */}
-                      {item.redeemedPoints > 0 && (
-                        <p className="font-semibold text-red-500 text-sm">
-                          −{item.redeemedPoints} Points Redeemed
-                        </p>
-                      )}
-
-                      {/* Credited Date */}
-                      {item.creditedAt && (
-                        <p className="text-green-600 text-xs">
-                          Credited on {new Date(item.creditedAt).toLocaleDateString()}
-                        </p>
-                      )}
-
-                      {/* Redeemed Date */}
-                      {item.redeemedAt && (
-                        <p className="text-red-600 text-xs">
-                          Redeemed on {new Date(item.redeemedAt).toLocaleDateString()}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center p-8 bg-gradient-to-br from-gray-50 to-emerald-50 rounded-xl border-2 border-dashed border-gray-200">
-                  <div className="bg-white p-5 rounded-full inline-flex items-center justify-center shadow-sm border border-gray-100">
-                    <Icon name="Coins" className="w-10 h-10 text-emerald-500" />
-                  </div>
-                  <h4 className="text-xl font-semibold text-gray-800 mt-4">
-                    No Credit History Yet
-                  </h4>
-                  <p className="text-gray-600 mt-2 max-w-md mx-auto">
-                    Start earning points with your first booking! Every ₹1 spent = 1 point (1 point
-                    = ₹1).
-                  </p>
-
-                  <div className="mt-6 bg-white p-4 rounded-lg border border-gray-100 max-w-sm mx-auto">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-700">Your Progress</span>
-                      <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full">
-                        {totalAvailablePoints} / 100 points
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2.5">
-                      <div
-                        className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500 ease-in-out"
-                        style={{ width: `${progressPercentage}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2 text-center">
-                      {pointsToNextReward > 0
-                        ? `${pointsToNextReward} more points to earn your first reward!`
-                        : 'You can redeem your points now!'}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => navigate('/workspace')}
-                    className="mt-6 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center mx-auto group"
-                  >
-                    Start Earning Points
-                    <Icon
-                      name="RightArrow"
-                      className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform"
-                    />
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Sidebar: Available Points */}
-          <section className="sm:col-span-4 sm:space-y-6 max-sm:mt-4 max-sm:space-y-4">
-            <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-xl p-6 shadow-lg text-center max-sm:p-4">
-              <h2 className="text-lg font-medium max-sm:text-base text-emerald-100">
-                Available Points
-              </h2>
-              <p className="text-5xl font-bold flex items-center justify-center gap-3 mt-2 max-sm:text-4xl">
-                <div className="bg-white/20 p-3 rounded-full">
-                  <Icon name="Coins" className="w-8 h-8 text-white" />
-                </div>
-                {totalAvailablePoints}
-              </p>
-              <p className="text-emerald-100 text-lg font-medium mt-3">
-                ₹{totalAvailablePoints} Wallet Money
-              </p>
-              <p className="text-emerald-100 text-sm mt-1 mb-4">(1 point = ₹1)</p>
-            </div>
-
-            {/* Rewards Info */}
-            <div className="bg-emerald-100 text-black rounded-xl p-6 shadow space-y-2 max-sm:p-4">
-              <h2 className="font-semibold text-2xl max-sm:text-lg">How Credits Work</h2>
-              <ul className="list-disc list-inside space-y-2 text-base max-sm:text-sm text-left max-sm:mx-2">
-                <li>Earn 1 point for every ₹1 spent</li>
-                <li>1 point = ₹1 wallet money</li>
-                <li>Redeemable only within the app</li>
-                <li>Points never expire</li>
-              </ul>
-              <p className="text-base opacity-90 mt-2 text-black max-sm:text-sm">
-                Wallet money cannot be withdrawn; it’s valid only for future bookings.
-              </p>
-            </div>
-          </section>
-        </main>
+    <div className="min-h-screen bg-gray overflow-x-hidden">
+      {/* Top Banner */}
+      <div className="bg-teal-light  px-3 sm:px-4 py-4 text-sm sm:text-base text-center shadow-sm">
+        <p className="max-w-4xl mx-auto">
+          Earn <b>1 point for every ₹1 spent</b> — redeemable as wallet money for future bookings.
+        </p>
       </div>
-    </>
+
+      <main className="p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 max-w-7xl mx-auto">
+        <section className="white-bg rounded-xl shadow p-4 sm:p-6 lg:col-span-8">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 text-center sm:text-left">
+            <h2 className="font-semibold text-lg sm:text-xl flex items-center justify-center sm:justify-start gap-2">
+              Credit History
+              <Icon name="DoubleDownArrow" className="w-5 h-5 text-teal-primary" />
+            </h2>
+
+            <button
+              onClick={() => setShowAll(!showAll)}
+              className="text-white text-sm font-medium bg-primary rounded-md 
+            px-4 py-2 shadow  transition w-full sm:w-auto"
+            >
+              {showAll ? 'Show Less' : 'View All'}
+            </button>
+          </div>
+
+          <div className="divide-y">
+            {isLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="animate-pulse bg-gray rounded-lg p-4 h-24"></div>
+                ))}
+              </div>
+            ) : displayedHistory.length > 0 ? (
+              displayedHistory.map((item) => (
+                <div
+                  key={item.bookingId}
+                  className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 py-4 text-center sm:text-left"
+                >
+                  <div className="w-full">
+                    <p className="font-medium text-sm sm:text-base break-words">
+                      {item.bookingName} - {item.bookingType}
+                    </p>
+                    <p className="text-teal-primary text-xs sm:text-sm">
+                      {new Date(item.bookingStartDate).toLocaleDateString()} -{' '}
+                      {new Date(item.bookingEndDate).toLocaleDateString()}
+                    </p>
+                    <p className="text-gray text-xs">Amount: ₹{item.bookingAmount}</p>
+                  </div>
+
+                  <div className="text-center sm:text-right text-xs sm:text-sm">
+                    {item.creditPoints > 0 && (
+                      <p className="font-semibold text-teal-primary">
+                        +{item.creditPoints} Points Earned
+                      </p>
+                    )}
+
+                    {item.redeemedPoints > 0 && (
+                      <p className="font-semibold text-danger">
+                        −{item.redeemedPoints} Points Redeemed
+                      </p>
+                    )}
+
+                    {item.creditedAt && (
+                      <p className="text-success text-xs">
+                        Credited on {new Date(item.creditedAt).toLocaleDateString()}
+                      </p>
+                    )}
+
+                    {item.redeemedAt && (
+                      <p className="text-danger text-xs">
+                        Redeemed on {new Date(item.redeemedAt).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center p-6 sm:p-8 bg-gray-50-to-white rounded-xl border-2 border-dashed border-gray">
+                <div className="white-bg p-5 rounded-full inline-flex items-center justify-center shadow border">
+                  <Icon name="Coins" className="w-10 h-10 text-teal-primary" />
+                </div>
+
+                <h4 className="text-sm md:text-xl font-semibold text-gray mt-4">
+                  No Credit History Yet
+                </h4>
+
+                <p className="text-gray mt-2 text-sm sm:text-base max-w-md mx-auto">
+                  Start earning points with your first booking!
+                </p>
+
+                <div className="mt-6 white-bg p-4 rounded-lg border max-w-sm mx-auto">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium">Your Progress</span>
+                    <span className="text-xs bg-teal-light text-teal-primary px-2 py-1 rounded-full">
+                      {totalAvailablePoints} / 100
+                    </span>
+                  </div>
+
+                  <div className="w-full bg-gray rounded-full h-2.5">
+                    <div
+                      className="bg-primary h-2.5 rounded-full transition-all"
+                      style={{ width: `${progressPercentage}%` }}
+                    />
+                  </div>
+
+                  <p className="text-xs text-gray mt-2 text-center">
+                    {pointsToNextReward > 0
+                      ? `${pointsToNextReward} more points to earn reward`
+                      : 'You can redeem now!'}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => navigate('/workspace')}
+                  className="mt-6 px-6 py-1.5 bg-primary  rounded-lg  text-sm font-medium shadow transition flex items-center justify-center gap-2 mx-auto"
+                >
+                  Start Earning Points
+                  <div>
+                    <Icon name="ArrrowRightWhite" className="w-8 h-8 " />
+                  </div>
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="lg:col-span-4 space-y-4">
+          {/* Available Points */}
+          <div className="bg-teal-600-800-gradient white-text rounded-xl p-4 sm:p-6 shadow-lg text-center">
+            <h2 className="text-sm sm:text-base white-text">Available Points</h2>
+
+            <div className="flex items-center justify-center gap-3 mt-3">
+              <div className="white-bg p-1 rounded-full">
+                <Icon name="Coins" className="h-10 w-10 lg:w-12 lg:h-12" />
+              </div>
+
+              <p className="text-2xl md:text-4xl lg:text-3xl font-bold">{totalAvailablePoints}</p>
+            </div>
+
+            <p className="white-text text-sm sm:text-lg mt-2">
+              ₹{totalAvailablePoints} Wallet Money
+            </p>
+            <p className="white-text text-xs mt-1">(1 point = ₹1)</p>
+          </div>
+
+          {/* Rewards Info */}
+          <div className="white-bg rounded-xl p-4 sm:p-6 shadow">
+            <h2 className="font-semibold text-lg sm:text-xl mb-2">How Credits Work</h2>
+
+            <ul className="list-disc list-inside space-y-1 text-sm sm:text-base">
+              <li>Earn 1 point per ₹1</li>
+              <li>1 point = ₹1 wallet money</li>
+              <li>Redeemable only in app</li>
+              <li>Points never expire</li>
+            </ul>
+
+            <p className="text-xs sm:text-sm mt-3">Wallet money cannot be withdrawn.</p>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 };
 

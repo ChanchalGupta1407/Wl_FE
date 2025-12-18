@@ -46,11 +46,11 @@ const ChangeProfilePassword = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen sidebar-background px-4 sm:px-6 lg:px-8">
-      <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-gray-800 text-center mb-6">Change Password</h1>
+      <div className="white-bg shadow-lg rounded-lg p-8 w-full max-w-md">
+        <h1 className="text-2xl font-bold text-gray text-center mb-6">Change Password</h1>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-600">
+            <label htmlFor="currentPassword" className="block text-sm font-medium text-gray">
               Current Password <RequiredLabel />
             </label>
             <input
@@ -58,12 +58,12 @@ const ChangeProfilePassword = () => {
               id="currentPassword"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               required
             />
           </div>
           <div className="mb-4">
-            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-600">
+            <label htmlFor="newPassword" className="block text-sm font-medium text-gray">
               New Password <RequiredLabel />
             </label>
             <input
@@ -71,12 +71,12 @@ const ChangeProfilePassword = () => {
               id="newPassword"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               required
             />
           </div>
           <div className="mb-4">
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-600">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray">
               Confirm New Password <RequiredLabel />
             </label>
             <input
@@ -84,13 +84,13 @@ const ChangeProfilePassword = () => {
               id="confirmPassword"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               required
             />
           </div>
           <button
             type="submit"
-            className="w-full button text-white p-3 rounded-md shadow-md bg-teal-600  hover:bg-[#1b9275] transition"
+            className="w-full button white-text p-3 rounded-md shadow-md bg-primary transition"
             disabled={isLoading}
           >
             {isLoading ? 'Updating...' : 'Update Password'}

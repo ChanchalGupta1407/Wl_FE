@@ -10,7 +10,7 @@ export default {
         black: 'var(--color-body)',
         // secondary: 'var(--color-light)',
         text: 'var(--color-text)',
-        tersary: 'var( --tersary-color)',
+        tertiary: 'var(--tertiary-color)',
         'custom-black': '#584DACAB',
         customGray: '#efeff1',
         dashboard: {
@@ -22,13 +22,7 @@ export default {
           green: '#10b981',
         },
       },
-      animation: {
-        'spin-y': 'spinX 2s linear infinite',
-        vibrate: 'vibrate 0.3s ease-in-out 2',
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'scale-in': 'scaleIn 0.3s ease-out',
-        'fade-in-up': 'fadeInUp 0.4s ease-out',
-      },
+
       keyframes: {
         spinX: {
           '0%': { transform: 'rotateY(0deg)' },
@@ -63,26 +57,29 @@ export default {
           '0%, 100%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(1.05)' },
         },
-        'fade-in-up': {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
       },
+
       animation: {
+        'spin-y': 'spinX 2s linear infinite',
+        vibrate: 'vibrate 0.3s ease-in-out 2',
+        'fade-in': 'fadeIn 0.3s ease-out',
+        'scale-in': 'scaleIn 0.3s ease-out',
+        'fade-in-up': 'fadeInUp 0.6s ease-out',
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'pulse-scale': 'pulse-scale 2s infinite',
-        'fade-in-up': 'fade-in-up 0.6s ease-out',
       },
+
       boxShadow: {
         'neon-blue': '0 0 10px #20d2f4, 0 0 20px #20d2f4, 0 0 30px #20d2f4, 0 0 40px #20d2f4',
       },
+
       zIndex: {
         '-1': '-1',
       },
+
       backgroundImage: {
-        // Define a gradient using your custom color
-        'custom-gradient': 'linear-gradient(to left, #20B08E, #1F3F2D)', // Adjust the second color as needed
+        'custom-gradient': 'linear-gradient(to left, #20B08E, #1F3F2D)',
       },
     },
   },

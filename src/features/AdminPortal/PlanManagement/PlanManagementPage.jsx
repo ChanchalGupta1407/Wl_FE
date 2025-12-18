@@ -83,7 +83,7 @@ const PlanManagementPage = () => {
     {
       key: 'planPrice',
       label: 'Plan Price',
-      render: (value, row) => <span style={{ color: 'green' }}>₹{row.planPrice}</span>,
+      render: (value, row) => <span style={{ color: '#0d9488' }}>₹{row.planPrice}</span>,
     },
     { key: 'period', label: 'Period' },
     { key: 'description', label: 'Description' },
@@ -129,9 +129,8 @@ const PlanManagementPage = () => {
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         <Button
-          bgColor="bg-emerald-500"
-          textColor="text-white"
-          className="flex items-center mb-6"
+          textColor="white-text"
+          className="flex items-center mb-6 bg-teal-primary"
           onClick={() => handleOpenModal()}
         >
           <Icon name="PlusWhite" className="w-6 h-6" />

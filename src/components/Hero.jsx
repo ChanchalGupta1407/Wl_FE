@@ -132,7 +132,7 @@ export default function Hero() {
       <div className="relative mx-auto max-w-6xl px-2 md:px-6 lg:px-8">
         <h1
           key={index}
-          className="text-white font-medium lg:font-bold leading-tight tracking-normal text-[26px] md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center lg:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
+          className="white-text font-medium lg:font-bold leading-tight tracking-normal text-[26px] md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center lg:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
         >
           {slides[index].line1}
           <br />
@@ -142,18 +142,18 @@ export default function Hero() {
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <Link to="/working-professional">
             <div
-              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      hover-scale-shadow"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
                   <Icon
                     name="WorkingProfessional"
                     alt="Working Professional"
                     className="w-12 h-12 object-contain"
                   />
                 </div>
-                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                <p className=" font-medium text-base lg:text-lg leading-snug">
                   Are you a
                   <br />
                   Working Professional ?
@@ -167,14 +167,14 @@ export default function Hero() {
 
           <Link to="/entity">
             <div
-              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-600"
+              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+      hover-scale-shadow"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E] grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
                   <Icon name="EntityOwner" alt="Entity" className="w-12 h-12 object-contain" />
                 </div>
-                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                <p className=" font-medium text-base lg:text-lg leading-snug">
                   Are you an
                   <br />
                   Entity ?
@@ -186,18 +186,18 @@ export default function Hero() {
 
           <Link to="/organisation">
             <div
-              className="bg-[#FFFFFFE5] backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-      transition-transform duration-300 hover:scale-[1.03] hover:shadow-lg  hover:shadow-emerald-600"
+              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
+     hover-scale-shadow"
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-[#20B08E]  grid place-items-center overflow-hidden transition-colors duration-300 hover:bg-[#169a78]">
+                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
                   <Icon
                     name="OrganisationStartup"
                     alt="Organisation"
                     className="w-12 h-12 object-contain"
                   />
                 </div>
-                <p className="text-gray-900 font-medium text-base lg:text-lg leading-snug">
+                <p className=" font-medium text-base lg:text-lg leading-snug">
                   Are You a
                   <br />
                   Organisation ?
@@ -212,9 +212,9 @@ export default function Hero() {
 
         <div className="mt-7 md:mt-8 flex justify-center items-center">
           <Link to="/workspace" className="group" aria-label="Go to Workspace">
-            <span className="inline-flex gap-3 rounded-[20px] bg-[#20B08EE5] hover:bg-[#20B08E] text-white px-6 md:px-7 py-2.5 md:py-2 lg:py-[8px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
-              Explore Now
-              <span className="grid place-items-center rounded-full bg-white text-[#20B08E] w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
+            <span className="inline-flex gap-3 rounded-[20px] bg-primary hover:bg-primary/90 white-text px-6 md:px-7 py-2.5 md:py-2 lg:py-[8px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
+              Book Now
+              <span className="grid place-items-center rounded-full bg-color-custom text-teal-primary w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
                 <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
               </span>
             </span>
@@ -222,7 +222,7 @@ export default function Hero() {
         </div>
 
         <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
-          <div className="bg-[#FFFFFFE5] rounded-xl shadow-md overflow-hidden">
+          <div className="bg-color-custom rounded-xl shadow-md overflow-hidden">
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
               {features.map((f, i) => (
                 <div
@@ -234,13 +234,13 @@ export default function Hero() {
                       <Icon
                         name={f.iconName}
                         alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                        className="w-6 h-6 md:w-14 md:h-14 text-teal-primary object-contain"
                       />
                     ) : (
                       <img
                         src={f.img}
                         alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 object-contain"
+                        className="w-6 h-6 md:w-14 md:h-14 text-teal-primary object-contain"
                       />
                     )}
                   </div>

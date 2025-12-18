@@ -123,7 +123,7 @@ const ReferralEntityDetail = () => {
 
           {/* Amenities */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Amenities</h3>
+            <h3 className="text-lg font-semibold  mb-4">Amenities</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {[
                 'Free Wi-Fi',
@@ -151,7 +151,7 @@ const ReferralEntityDetail = () => {
 
           {/* Space Types */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Space Types</h3>
+            <h3 className="text-lg font-semibold  mb-4">Space Types</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {['Meeting Room', 'Cafeteria', 'Cafe', 'Food', 'Types 4', 'Types 5'].map((space) => (
                 <label key={space} className="flex items-center space-x-2 cursor-pointer">
@@ -197,7 +197,7 @@ const ReferralEntityDetail = () => {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                    className="bg-teal-600 white-text px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
                   >
                     Submit
                   </button>

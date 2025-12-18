@@ -3,7 +3,7 @@ import BasicDatePicker from './DatePicker';
 import Button from './common/Button';
 const FilterComponent = ({ filters, onApply, onReset }) => {
   return (
-    <div className="w-full px-2 md:px-0 py-2 md:flex justify-between  items-center bg-white rounded-lg shadow-sm border">
+    <div className="w-full px-2 md:px-0 py-2 md:flex justify-between  items-center white-bg rounded-lg shadow-sm border">
       {/* Filter Inputs */}
       <div className="flex flex-col md:flex-row gap-2 md:gap-2 lg:gap-4 items-start md:items-center flex-grow ps-2">
         {filters.map((filter, index) => (
@@ -22,7 +22,7 @@ const FilterComponent = ({ filters, onApply, onReset }) => {
                   placeholder={filter.placeholder}
                   value={filter.value}
                   onChange={(e) => filter.onChange(e.target.value)}
-                  className="w-full h-9  bg-white rounded-md shadow-sm border border-gray-300 p-2 text-base md:text-[12px] lg:text-base"
+                  className="w-full h-9  white-bg rounded-md shadow-sm border border-gray p-2 text-base md:text-[12px] lg:text-base"
                 />
               )}
             </div>
@@ -74,7 +74,7 @@ const FilterComponent = ({ filters, onApply, onReset }) => {
         {onReset && (
           <Button
             onClick={onReset}
-            className="text-sm lg:text-base border border-gray-300 bg-gradient-to-b from-emerald-600 to-emerald-700 h-9 w-20 lg:w-24 lg:h-10 lg:font-medium rounded-lg text-white"
+            className="text-sm lg:text-base border border-gray bg-primary h-9 w-20 lg:w-24 lg:h-10 lg:font-medium rounded-lg white-text"
           >
             Reset
           </Button>

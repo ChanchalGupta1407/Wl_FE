@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AiOutlineCloudUpload } from 'react-icons/ai';
-import Button from './common/Button';
 import Icon from './Icon/Icon';
+import Button from './common/Button';
 
 const GSTCard = ({
   setGstNumber = () => {},
@@ -31,12 +31,13 @@ const GSTCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <Icon name="Checkmark" className="text-green-500 mr-1" />;
+        return <Icon name="Checkmark" className="text-success mr-1" />;
       case 'rejected':
-        return <Icon name="Close" className="text-red-500 mr-1" />;
+        return <Icon name="Close" className="text-danger mr-1" />;
       default:
-        return <Icon name="QuestionMark" className="text-yellow-500 mr-1" />;
+        return <Icon name="QuestionMark" className="text-warning mr-1 w-12 h-12 mt-9" />;
     }
+    // w-6 h-6
   };
 
   const getStatusText = (status) => {
@@ -51,14 +52,14 @@ const GSTCard = ({
   };
 
   return (
-    <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 p-6 border-2 border-gray-200 rounded-lg">
+    <div className="flex flex-col lg:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 py-6 px-4 border border-gray rounded-lg lg:space-x-12">
       {/* GST Input Section */}
       <div className="flex flex-col space-y-2">
-        <label className="text-sm font-medium text-gray-700">GST Number</label>
+        <label className="text-sm font-medium text-gray">GST Number</label>
         <input
           type="text"
           placeholder="Enter GST No."
-          className="border-2 shadow-md px-4 py-2 text-sm border-gray-300 rounded-md outline-none w-full md:w-80 focus:border-primary"
+          className="border-2 shadow-md px-4 py-2 text-sm border-gray rounded-md outline-none w-full md:w-80 focus:border-primary"
           value={gstInput}
           onChange={handleInputChange}
         />
@@ -66,9 +67,9 @@ const GSTCard = ({
 
       {/* Upload Section */}
       <div className="flex flex-col items-center space-y-4">
-        <label className="flex items-center gap-2 text-sm text-white bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors">
+        <label className="flex items-center gap-2 text-sm white-text bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors md:relative md:top-6 md:right-8 lg:relative lg:top-8">
           <AiOutlineCloudUpload size="20px" />
-          <span>Upload Certificate</span>
+          <span className="text-nowrap">Upload Certificate</span>
           <input
             type="file"
             className="hidden"
@@ -79,20 +80,20 @@ const GSTCard = ({
         </label>
 
         {/* Upload Status */}
-        {isUploading && <div className="text-blue-500 text-sm font-medium">Uploading...</div>}
+        {isUploading && <div className="text-teal-primary text-sm font-medium">Uploading...</div>}
 
         {/* Verification Status */}
         {!isUploading && (
-          <div className="text-center space-y-1">
+          <div className="text-center space-y-1 ">
             {onManualVerify ? (
-              <div className="flex items-center text-sm text-gray-700 mb-2 justify-center">
+              <div className="flex items-center text-sm text-gray mt-9 justify-center">
                 {getStatusIcon(auditStatus)}
-                <span>Status: {getStatusText(auditStatus)}</span>
+                <span className="relative top-4 ">Status: {getStatusText(auditStatus)}</span>
               </div>
             ) : (
               <>
                 {auditStatus === 'approved' && (
-                  <div className="text-sm text-green-600 font-semibold flex items-center justify-center gap-1">
+                  <div className="text-sm text-success font-semibold flex items-center justify-center gap-1">
                     <Icon name="Checkmark" />
                     {approvalMessage || 'Verified'}
                   </div>
@@ -103,22 +104,18 @@ const GSTCard = ({
         )}
 
         {onManualVerify && (
-          <div className="flex space-x-2 mt-2">
+          <div className="flex space-x-2 mt-2 relative bottom-2">
             <Button
+              className="bg-primary white-text px-6 py-1"
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
-              bgColor="bg-green-500"
-              textColor="text-white"
-              className="px-2 py-1 text-sm"
             >
               Approve
             </Button>
             <Button
+              className="bg-danger white-text px-6 py-1"
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
-              bgColor="bg-red-500"
-              textColor="text-white"
-              className="px-2 py-1 text-sm"
             >
               Reject
             </Button>

@@ -49,7 +49,11 @@ const RefDashboard = () => {
   // }, [entityStoreData]);
 
   if (isLoading) {
-    return <div className="text-center py-8"><Loading/></div>;
+    return (
+      <div className="text-center py-8">
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {
@@ -64,23 +68,23 @@ const RefDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+            <div className="w-14 h-14 white-text rounded-full flex items-center justify-center text-2xl mr-4 ">
               <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
             </div>
             <div>
               <h3 className="text-gray-800 text-sm">Your Referral Code</h3>
-              <p className="text-2xl font-semibold text-gray-900">{referral_code}</p>
+              <p className="text-2xl font-semibold ">{referral_code}</p>
             </div>
           </div>
         </div>
         <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
+            <div className="w-14 h-14 white-text rounded-full flex items-center justify-center text-2xl mr-4 ">
               <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
             </div>
             <div>
               <h3 className="text-gray-800 text-sm">Your Credit Balance</h3>
-              <p className="text-2xl font-semibold text-gray-900">{creditBalance}</p>
+              <p className="text-2xl font-semibold ">{creditBalance}</p>
             </div>
           </div>
         </div>{' '}
@@ -94,7 +98,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-800 text-sm">Total Referrals </h3>
-                <p className="text-2xl font-semibold text-gray-900">{total_entities}</p>
+                <p className="text-2xl font-semibold ">{total_entities}</p>
               </div>
             </div>
             <div className="text-3xl lg:text-3xl text-blue-500">
@@ -108,7 +112,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-800 text-sm">Approved Referrals </h3>
-                <p className="text-2xl font-semibold text-gray-900">{total_approved_entities}</p>
+                <p className="text-2xl font-semibold ">{total_approved_entities}</p>
               </div>
             </div>
             <div className="text-green-700 text-3xl lg:text-3xl">
@@ -122,7 +126,7 @@ const RefDashboard = () => {
               </div>
               <div>
                 <h3 className="text-gray-800 text-sm">Rejected Referrals</h3>
-                <p className="text-2xl font-semibold text-gray-900">{total_rejected_entities}</p>
+                <p className="text-2xl font-semibold ">{total_rejected_entities}</p>
               </div>
             </div>
             <div className="text-red-900 text-3xl lg:text-3xl">

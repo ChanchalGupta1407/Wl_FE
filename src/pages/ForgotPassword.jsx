@@ -82,7 +82,7 @@ const ForgotPassword = () => {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Email" className= 'w-10 h-10' /> Email <RequiredLabel />
+                <Icon name="Email" className="w-10 h-10" /> Email <RequiredLabel />
               </label>
               <input
                 type="email"
@@ -90,15 +90,15 @@ const ForgotPassword = () => {
                 name="email"
                 value={email}
                 onChange={handleEmailChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
-                isValidEmail ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+              className={`w-full white-text py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
+                isValidEmail ? 'button cursor-pointer' : 'bg-gray cursor-not-allowed'
               }`}
             >
               Next
@@ -106,14 +106,14 @@ const ForgotPassword = () => {
           </form>
         ) : (
           <form onSubmit={handleSendResetLink} className="space-y-6">
-            <p className="text-gray-600 text-center">
+            <p className="text-gray text-center">
               Sending reset link to <span className="font-bold">{email}</span>
             </p>
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+              className={`w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition duration-200 ${
+                !isLoading ? 'button cursor-pointer' : 'bg-gray cursor-not-allowed'
               }`}
             >
               {isLoading ? 'Sending...' : 'Send Reset Link'}
@@ -122,7 +122,7 @@ const ForgotPassword = () => {
         )}
 
         <p
-          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
+          className="mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
           onClick={() => navigate('/signin')}
         >
           Back to Sign In

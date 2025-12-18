@@ -6,7 +6,6 @@ import AmenityCard from '../components/AmenityCard';
 import SpaceTypeCard from '../components/SpaceTypeCard';
 import DashboardHeader from '../components/DashboardHeader';
 import GSTCard from '../components/GSTCard';
-import { Button } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetAmenityMasterDataQuery,
@@ -19,6 +18,7 @@ import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
 import { getIconUrl } from '@deotech-solutions/icon-library';
+import Button from '../components/common/Button';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
@@ -463,7 +463,7 @@ const Audit = () => {
   return (
     <>
       <DashboardHeader title="Audit" />
-      <div className="p-6">
+      <div className="px-4 py-2">
         {/* Amenities */}
         <SectionHeader
           title="Amenities"
@@ -504,7 +504,7 @@ const Audit = () => {
                 );
               })
             ) : (
-              <p className="text-gray-600">No pending amenities to display.</p>
+              <p className="text-gray">No pending amenities to display.</p>
             )}
           </div>
         )}
@@ -550,7 +550,7 @@ const Audit = () => {
                 );
               })
             ) : (
-              <p className="text-gray-600">No pending space types to display.</p>
+              <p className="text-gray">No pending space types to display.</p>
             )}
           </div>
         )}
@@ -564,16 +564,16 @@ const Audit = () => {
         {isGSTOpen && (
           <div className="mb-8">
             {isGstVerified && !isNewGstUploadPending ? (
-              <div className="p-6 border-2 border-gray-200 rounded-lg flex flex-col md:flex-row items-center justify-between">
+              <div className="p-6 border-2 border-gray rounded-lg flex flex-col md:flex-row items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Icon name="Checkmark" className="text-green-500 text-xl w-12 h-12" />
-                  <span className="text-lg font-semibold text-green-700">GST Verified</span>
+                  <Icon name="Checkmark" className="text-success text-xl w-12 h-12" />
+                  <span className="text-lg font-semibold text-success">GST Verified</span>
                 </div>
                 <a
                   href={fetchedResData.data.gst?.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline text-sm"
+                  className="text-teal-primary hover:underline text-sm"
                 >
                   View Certificate
                 </a>
@@ -602,11 +602,10 @@ const Audit = () => {
             )}
           </div>
         )}
-        <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
+        <div className="flex items-center justify-end mt-8 md:mt-0 md:justify-end mb-2 ">
           <Button
+            className="bg-primary text-nowrap"
             onClick={handleSubmit}
-            variant="contained"
-            sx={{ bgcolor: '#20b08e' }}
             disabled={isAnyUploading}
           >
             {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}

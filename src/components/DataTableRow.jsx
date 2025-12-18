@@ -19,16 +19,21 @@ const DataTableRow = ({
   const rowRef = useRef(null);
   const [openUpwards, setOpenUpwards] = useState(false);
 
-  useEffect(() => {
-    if (openRowId === rowId && rowRef.current) {
-      const rect = rowRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+ useEffect(() => {
+  if (openRowId !== rowId || !rowRef.current) {
+    setOpenUpwards(false);
+    return;
+  }
 
-      setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160);
-    } else if (openRowId !== rowId) {
-      setOpenUpwards(false);
-    }
-  }, [openRowId, rowId]);
+  requestAnimationFrame(() => {
+    const rect = rowRef.current.getBoundingClientRect();
+    const viewportHeight =
+      window.innerHeight || document.documentElement.clientHeight;
+
+    setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160);
+  });
+}, [openRowId, rowId]);
+
 
   const toggleMenu = (e) => {
     e.stopPropagation();

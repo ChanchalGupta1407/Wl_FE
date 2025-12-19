@@ -33,26 +33,25 @@ const loadRazorpayScript = (src) =>
     document.body.appendChild(script);
   });
 
-  /* ✅ ADD HERE */
 const toISODate = (date) => {
   if (!date) return '';
 
-  // ✅ If Date object
+  //If Date object
   if (date instanceof Date) {
     return date.toISOString().split('T')[0];
   }
 
-  // ✅ If ISO string with time
+  //If ISO string with time
   if (typeof date === 'string' && date.includes('T')) {
     return date.split('T')[0];
   }
 
-  // ✅ If already YYYY-MM-DD
+  //If already YYYY-MM-DD
   if (typeof date === 'string' && date.match(/^\d{4}-\d{2}-\d{2}$/)) {
     return date;
   }
 
-  // ✅ If DD-MM-YYYY
+  //If DD-MM-YYYY
   if (typeof date === 'string' && date.match(/^\d{2}-\d{2}-\d{4}$/)) {
     const [dd, mm, yyyy] = date.split('-');
     return `${yyyy}-${mm}-${dd}`;
@@ -145,7 +144,7 @@ useEffect(() => {
     return hours * (workspace.pricePerHour || 0);
   }
 
-  // 🔥 EXTENSION CALCULATION ONLY
+  // EXTENSION CALCULATION ONLY
   const parse = (t) => {
     const [h, m] = t.split(':').map(Number);
     return h * 60 + m;
@@ -377,12 +376,8 @@ if (isExtension) {
         pointsToRedeem,
       }).unwrap();
 
-    /* =====================================================
-       ✅ CREDIT-ONLY FLOW (UNCHANGED)
-    ===================================================== */
     if (finalAmount === 0) {
       if (isExtension) {
-        // 🔥 EXTENSION WITHOUT RAZORPAY
         await extendBookingHours({
           bookingId,
           extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
@@ -420,10 +415,6 @@ if (isExtension) {
       }
       return;
     }
-
-    /* =====================================================
-       🔥 RAZORPAY FLOW
-    ===================================================== */
     const scriptLoaded = await loadRazorpayScript(
       'https://checkout.razorpay.com/v1/checkout.js',
     );
@@ -447,9 +438,6 @@ if (isExtension) {
 
       handler: async (response) => {
         try {
-          /* =========================================
-             🔥 EXTENSION AFTER PAYMENT
-          ========================================= */
           if (isExtension) {
             await extendBookingHours({
               bookingId,
@@ -466,10 +454,6 @@ if (isExtension) {
             onClose?.();
             return;
           }
-
-          /* =========================================
-             ✅ NORMAL BOOKING AFTER PAYMENT
-          ========================================= */
           const result = await verifyPaymentAndCreateBooking({
             orderId: response.razorpay_order_id,
             paymentId: response.razorpay_payment_id,
@@ -521,17 +505,11 @@ if (isExtension) {
     if (!formData.entity_id || !userId) {
       throw new Error('Booking info missing or user not authenticated.');
     }
-
-    /* =====================================================
-       🔥 EXTENSION FLOW (ADDED – DOES NOT BREAK EXISTING)
-    ===================================================== */
     if (isExtension) {
       if (baseAmount <= 0) {
         toast.error('Please select a valid extended end time');
         return;
       }
-
-      // 👉 Extension ALWAYS goes via Razorpay
       await handlePayment({
         isExtension: true,
         bookingId: prefilledData.bookingId,
@@ -539,10 +517,6 @@ if (isExtension) {
 
       return;
     }
-
-    /* =====================================================
-       ✅ EXISTING BOOKING FLOW (UNCHANGED)
-    ===================================================== */
 
     const amountToPay = Math.max(
       0,

@@ -66,14 +66,18 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                           <Icon name="UserGroup" className="w-12 h-12 mr-1" />
                           {totalSeats > 0 ? (
                             availableSeats > 0 ? (
-                              <span className="text-teal-primary font-medium">
+                              <span className="text-success font-medium">
                                 {availableSeats} seats available
                               </span>
                             ) : (
-                              <span className="text-danger font-medium">Fully booked</span>
+                              <span className="text-danger font-medium">
+                                Fully booked
+                              </span>
                             )
                           ) : (
-                            <span className="text-gray">Seat details not provided</span>
+                            <span className="text-gray">
+                              Seat details not provided
+                            </span>
                           )}
                         </div>
                         {workspace.isOpenNow && (

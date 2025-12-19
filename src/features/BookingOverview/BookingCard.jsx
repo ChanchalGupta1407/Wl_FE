@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Button from '../../components/common/Button';
 import { Card, CardContent } from './ui/card';
 import Icon from '../../components/Icon/Icon';
@@ -13,9 +13,59 @@ const BookingCard = React.memo(function BookingCard({
   handleCompletePayment,
   handleExtendBooking,
   handleRebook,
+  userRole, // Add this prop
 }) {
   const bookingType = getBookingType(b);
+  const [canShowExtendBooking, setCanShowExtendBooking] = useState(false);
+  const [remainingTime, setRemainingTime] = useState(null);
 
+  useEffect(() => {
+    if (!b?.booking_end_date || !b?.booking_end_time) return;
+    const endDate = new Date(b.booking_end_date);
+    const [endHour, endMinute] = b.booking_end_time.split(':').map(Number);
+    endDate.setHours(endHour, endMinute, 0, 0);
+
+    const bookingEndDateTime = endDate;
+
+    const thirtyMinBeforeEnd = new Date(
+      bookingEndDateTime.getTime() - 30 * 60 * 1000
+    );
+
+    const interval = setInterval(() => {
+      const now = new Date();
+
+      const isNotEnded = now < bookingEndDateTime;
+      const isWithinLast30Min = now >= thirtyMinBeforeEnd;
+      const isValidStatus =
+        b.booking_status !== 'CANCELLED' &&
+        b.booking_status !== 'COMPLETED';
+
+      if (isNotEnded && isWithinLast30Min && isValidStatus) {
+        setCanShowExtendBooking(true);
+        setRemainingTime(bookingEndDateTime - now);
+      } else {
+        setCanShowExtendBooking(false);
+        setRemainingTime(null);
+      }
+
+      if (now >= bookingEndDateTime) {
+        setCanShowExtendBooking(false);
+        setRemainingTime(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [b]);
+
+  const formatTime = (ms) => {
+    if (!ms) return '';
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const seconds = String(totalSeconds % 60).padStart(2, '0');
+    return `${minutes}:${seconds}`;
+  };
+  
   const typeClasses = {
     pending: 'bg-yellow-100 text-yellow-600',
     accepted: 'bg-blue-100 text-blue-600',
@@ -130,17 +180,26 @@ const BookingCard = React.memo(function BookingCard({
             </>
           )}
 
-          {bookingType === 'active' && (
-            <>
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => handleExtendBooking(b)}
-              >
-                Extend Booking
-              </Button>
+          {(bookingType === 'active' || bookingType === 'confirmed') &&
+            canShowExtendBooking && (
+              <div className="col-span-full p-2 rounded bg-red-50 border border-red-200">
+                <p className="text-xs font-semibold text-red-600">
+                  Booking ends in {formatTime(remainingTime)}
+                </p>
+
+                {/* Show different button for working professionals */}
+               <Button
+  type="button"
+  size="sm"
+  className="w-full sm:w-auto mt-2 bg-primary text-white hover:bg-primary/90"
+  onClick={(e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleExtendBooking(b, userRole === 'professional');
+  }}
+>
+  {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
+</Button>
 
               <Button
                 size="sm"
@@ -151,7 +210,8 @@ const BookingCard = React.memo(function BookingCard({
               >
                 Download Receipt
               </Button>
-            </>
+            </div>
+            
           )}
 
           {bookingType === 'completed' && (

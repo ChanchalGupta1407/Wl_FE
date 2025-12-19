@@ -29,7 +29,7 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                 return (
                   <Card
                     key={workspace._id}
-                    className="flex flex-col lg:flex-row gap-8 items-center shadow-md border rounded-xl relative hover:shadow-lg transition overflow-hidden"
+                    className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden"
                   >
                     {workspace.images?.[0] ? (
                       <img
@@ -43,7 +43,7 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                       </div>
                     )}
                     <div className="flex flex-col gap-1 flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 px-4 lg:px-0">
                         <h2
                           title={workspace.name}
                           className="font-bold text-base border-b-2 pb-1 border-primary truncate cursor-pointer"
@@ -55,13 +55,13 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                           <span className="text-gray">({reviewCount})</span>
                         </div>
                       </div>
-                      <div className="flex items-center text-gray text-sm relative right-4 top-2">
+                      <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
                         <Icon name="MapPin" className="w-12 h-12 mr-1" />
                         {typeof workspace.address === 'object'
                           ? workspace.address?.formattedAddress || 'Location not specified'
                           : workspace.address || 'Location not specified'}
                       </div>
-                      <div className="flex items-center gap-4 mt-1 text-sm text-gray relative right-3">
+                      <div className="flex items-center gap-4 mt-1 text-sm text-gray lg:relative lg:right-3">
                         <div className="flex items-center">
                           <Icon name="UserGroup" className="w-12 h-12 mr-1" />
                           {totalSeats > 0 ? (
@@ -87,14 +87,16 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                         )}
                       </div>
                       {workspace.pricePerHour > 0 ? (
-                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative right-2">
+                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-2 md:relative md:left-2 lg:relative lg:right-2">
                           <Icon name="Rupee" className="w-10 h-10" />
                           {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                         </div>
                       ) : (
-                        <span className="text-sm text-gray ml-10">Price on request</span>
+                        <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 relative left-14 md:relative md:left-14 lg:left-10 ">
+                          Price on request
+                        </span>
                       )}
-                      <div className="flex justify-end mr-4 mb-1">
+                      <div className="flex justify-center md:justify-end md:mr-4 mb-4 lg:mb-1">
                         <Link to={`/workspace/${workspace._id}`} className="mt-2">
                           <Button size="sm" className="shadow-md w-48">
                             View Details

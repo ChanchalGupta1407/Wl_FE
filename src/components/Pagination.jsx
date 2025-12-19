@@ -1,24 +1,5 @@
-import * as React from 'react';
-import Pagination from '@mui/material/Pagination';
-import Stack from '@mui/material/Stack';
-import { styled } from '@mui/material/styles';
+import React from 'react';
 import PropTypes from 'prop-types';
-
-const CustomPagination = styled(Pagination)(({ theme }) => ({
-  '& .MuiPaginationItem-root': {
-    border: '1px solid #0d9488',
-    margin: '0 10px',
-  },
-  '& .Mui-selected': {
-    border: '1px solid #0d9488',
-    color: '#134e4a',
-    fontWeight: 'bold',
-  },
-  '& .MuiPaginationItem-previousNext': {
-    color: 'black',
-    backgroundColor: '#D9D9D9',
-  },
-}));
 
 export default function TablePagination({
   page = 1,
@@ -29,29 +10,86 @@ export default function TablePagination({
   const safePage = Math.max(1, Number(page) || 1);
   const safeItemsPerPage = Math.max(1, Number(itemsPerPage) || 10);
   const safeTotalCount = Math.max(0, Number(totalCount) || 0);
+
   const totalPages = Math.max(1, Math.ceil(safeTotalCount / safeItemsPerPage));
+
   const currentPage = Math.min(safePage, totalPages);
 
+  const changePage = (p) => {
+    if (p >= 1 && p <= totalPages) onPageChange(p);
+  };
+
+  const getPages = () => {
+    const pages = [];
+    const startPages = [1, 2].filter((p) => p <= totalPages);
+    const endPages = [totalPages - 1, totalPages].filter(
+      (p) => p > 2 && p > startPages[startPages.length - 1],
+    );
+
+    if (!startPages.includes(currentPage) && currentPage > 2 && currentPage < totalPages - 1) {
+      pages.push(currentPage);
+    }
+
+    return {
+      startPages,
+      middle: pages,
+      endPages,
+    };
+  };
+
+  const { startPages, middle, endPages } = getPages();
+
   return (
-    <Stack
-      spacing={2}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2px',
-      }}
+    <div className="flex flex-wrap items-center justify-center gap-2 p-2">
+      <button
+        onClick={() => changePage(currentPage - 1)}
+        disabled={currentPage === 1}
+        className="px-3 py-1 rounded-md border bg-gray 
+          disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)]"
+      >
+        Prev
+      </button>
+
+      {startPages.map((p) => (
+        <PageButton key={p} page={p} currentPage={currentPage} onClick={changePage} />
+      ))}
+
+      {currentPage > 3 && totalPages > 4 && <span className="px-2 text-gray">…</span>}
+
+      {middle.map((p) => (
+        <PageButton key={p} page={p} currentPage={currentPage} onClick={changePage} />
+      ))}
+
+      {currentPage < totalPages - 2 && totalPages > 4 && <span className="px-2 text-gray">…</span>}
+
+      {endPages.map((p) => (
+        <PageButton key={p} page={p} currentPage={currentPage} onClick={changePage} />
+      ))}
+
+      <button
+        onClick={() => changePage(currentPage + 1)}
+        disabled={currentPage === totalPages}
+        className="px-3 py-1 rounded-md border bg-gray 
+          disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)] "
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+
+function PageButton({ page, currentPage, onClick }) {
+  const isActive = page === currentPage;
+
+  return (
+    <button
+      onClick={() => onClick(page)}
+      className={`px-3 py-1 rounded-md border border-primary
+        ${isActive ? 'font-bold text-teal-primary bg-gray' : 'white-bg black-text hover:bg-[var(--teal-hover)]'}`}
+      aria-current={isActive ? 'page' : undefined}
     >
-      <CustomPagination
-        count={totalPages}
-        page={currentPage}
-        onChange={(_, newPage) => onPageChange(newPage)}
-        variant="outlined"
-        shape="rounded"
-        siblingCount={0}
-        boundaryCount={2}
-      />
-    </Stack>
+      {page}
+    </button>
   );
 }
 

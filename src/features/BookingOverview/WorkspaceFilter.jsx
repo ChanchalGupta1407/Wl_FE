@@ -81,7 +81,7 @@ const WorkspaceFilter = ({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-5 w-full sm:w-auto">
+          <div className="flex flex-wrap justify-between items-center gap-2 sm:gap-5 w-full sm:w-auto">
             <Select
               value={filters.spaceType}
               onValueChange={(value) => dispatch(setSpaceType(value))}
@@ -99,14 +99,14 @@ const WorkspaceFilter = ({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center space-x-2 w-full sm:w-auto">
+            <div className="flex items-center gap-2 mt-2">
               <Checkbox
                 id="openNow"
                 checked={filters.openNow}
                 onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
               />
               <label htmlFor="openNow" className="text-sm font-medium">
-                Open Now
+                Open now
               </label>
             </div>
 

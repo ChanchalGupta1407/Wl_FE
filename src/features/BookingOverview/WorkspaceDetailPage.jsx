@@ -191,8 +191,11 @@ const WorkspaceDetailPage = () => {
             </div>
 
             <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-2xl -bottom-[27px] black-bg xl:-bottom-[30px]">
-                <h1 className="text-2xl font-bold white-text mb-2">{workspace.name}</h1>
+              <div
+                className="absolute mb-40 w-72 md:w-96 px-3  md:px-7 py-3 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
+              -bottom-[117px] xl:-bottom-[30px] "
+              >
+                <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   <span className="ml-1 white-text">({totalReviews} reviews)</span>
@@ -210,7 +213,7 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Hours</TabsTrigger>
@@ -218,7 +221,7 @@ const WorkspaceDetailPage = () => {
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
                     <CardTitle>About This Space</CardTitle>
                   </CardHeader>

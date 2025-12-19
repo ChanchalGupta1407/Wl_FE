@@ -555,11 +555,7 @@ if (isExtension) {
         points_redeemed: useCreditPoints ? creditPointsToUse : 0,
         total_price: amountToPay,
       };
-
-      await createBooking(confirmedBookingData).unwrap();
-      toast.success('Booking confirmed!');
-      navigate('/booking/my-bookings');
-      onClose?.();
+       await handlePayment();
     }
   } catch (err) {
     toast.error(err?.data?.message || err.message || 'Booking failed.');
@@ -623,7 +619,7 @@ if (isExtension) {
                         <Button
                           key={type}
                           type="button"
-                          disabled
+                          disabled={isExtension}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
                           className={`py-3 rounded-lg font-medium transition ${
                             formData.booking_type === type

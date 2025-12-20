@@ -68,16 +68,6 @@ const DataTableRow = ({
         <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
             <div className="relative justify-center items-center flex">
-              {/* <Button
-                type="button"
-                onClick={toggleMenu}
-                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
-              >
-                <HiDotsVertical className="h-5 w-5 text-gray" />
-              </Button> */}
-              {/* <IconButton aria-label="more actions" onClick={toggleMenu}>
-                <Icon name="MoreOptions" className="w-10 h-10" />
-              </IconButton> */}
               <button
                 type="button"
                 aria-label="more actions"

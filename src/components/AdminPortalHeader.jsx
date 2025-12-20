@@ -1,4 +1,3 @@
-import { Divider } from '@mui/material';
 import { useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
@@ -105,7 +104,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           )}
         </div>
       </div>
-      <Divider />
+      <div className="h-px w-full bg-gray" />
 
       <ConfirmationModal
         text={'Are you sure you want to log out?'}

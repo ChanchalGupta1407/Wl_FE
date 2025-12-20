@@ -1,5 +1,4 @@
 import * as React from 'react';
-import Checkbox from '@mui/material/Checkbox';
 
 const AvailableCheckbox = ({ checked, checkHandler }) => {
   const handleChange = (event) => {
@@ -7,10 +6,12 @@ const AvailableCheckbox = ({ checked, checkHandler }) => {
   };
 
   return (
-    <Checkbox
+    <input
+      type="checkbox"
       checked={checked}
       onChange={handleChange}
-      inputProps={{ 'aria-label': 'controlled' }}
+      aria-label="controlled"
+      className="h-4 w-4 cursor-pointer text-teal-primary"
     />
   );
 };

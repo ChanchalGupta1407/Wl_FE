@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
-import { Box, Typography, Modal, Alert } from '@mui/material';
 import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -9,20 +8,7 @@ import PlanForm from './PlanForm';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
-
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 600,
-  bgcolor: 'background.paper',
-  border: '2px solid #000',
-  boxShadow: 24,
-  p: 4,
-  maxHeight: '80vh', // Set maximum height to enable scrolling
-  overflowY: 'auto', // Enable vertical scrolling
-};
+import Modal from '../../../components/Modal';
 
 const PlanManagementPage = () => {
   const [page, setPage] = useState(1);
@@ -122,7 +108,12 @@ const PlanManagementPage = () => {
   ];
 
   if (isLoading) return <Loading />;
-  if (error) return <Alert severity="error">Error loading plans: {error.message}</Alert>;
+  if (error)
+    return (
+      <div className="m-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-danger">
+        Error loading plans: {error.message}
+      </div>
+    );
 
   return (
     <div className="w-full h-full min-h-screen">
@@ -147,19 +138,17 @@ const PlanManagementPage = () => {
           onPageChange={(newPage) => setPage(newPage)}
         />
 
-        <Modal
-          open={openModal}
-          onClose={handleCloseModal}
-          aria-labelledby="plan-modal-title"
-          aria-describedby="plan-modal-description"
-        >
-          <Box sx={style}>
-            <Typography id="plan-modal-title" variant="h6" component="h2">
-              {currentPlan ? 'Edit Plan' : 'Add New Plan'}
-            </Typography>
-            <PlanForm plan={currentPlan} onClose={handleCloseModal} refetchPlans={refetch} />
-          </Box>
-        </Modal>
+        {openModal && (
+          <Modal onClose={handleCloseModal}>
+            <div className="w-full max-w-xl max-h-[80vh] overflow-y-auto">
+              <h2 className="text-lg font-semibold mb-4">
+                {currentPlan ? 'Edit Plan' : 'Add New Plan'}
+              </h2>
+
+              <PlanForm plan={currentPlan} onClose={handleCloseModal} refetchPlans={refetch} />
+            </div>
+          </Modal>
+        )}
       </div>
 
       <ConfirmationModal

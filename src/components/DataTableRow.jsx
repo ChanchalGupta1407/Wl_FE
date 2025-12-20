@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
-import { IconButton } from '@mui/material';
 
 const DataTableRow = ({
   row,
@@ -76,9 +75,17 @@ const DataTableRow = ({
               >
                 <HiDotsVertical className="h-5 w-5 text-gray" />
               </Button> */}
-              <IconButton aria-label="more actions" onClick={toggleMenu}>
+              {/* <IconButton aria-label="more actions" onClick={toggleMenu}>
                 <Icon name="MoreOptions" className="w-10 h-10" />
-              </IconButton>
+              </IconButton> */}
+              <button
+                type="button"
+                aria-label="more actions"
+                onClick={toggleMenu}
+                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center"
+              >
+                <Icon name="MoreOptions" className="w-10 h-10" />
+              </button>
 
               {openRowId === rowId && (
                 <div

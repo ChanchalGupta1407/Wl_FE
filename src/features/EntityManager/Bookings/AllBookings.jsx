@@ -5,6 +5,7 @@ import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
 import Loading from '../../../components/Loading';
+import TablePagination from '../../../components/Pagination';
 
 // UPDATED: Filter “Confirmed” actually sends “ACCEPTED”
 const resevationsDropdownOptions = [
@@ -182,37 +183,14 @@ const AllBookings = ({ handleSeeBookings }) => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 my-8">
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((prev) => prev - 1)}
-              className="px-4 py-2 bg-gray rounded disabled:opacity-50 w-full sm:w-auto"
-            >
-              Previous
-            </button>
-
-            <div className="flex flex-wrap justify-center gap-2">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-10 h-10 rounded ${
-                    currentPage === page ? 'bg-primary white-text' : 'bg-gray'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
-
-            <button
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((prev) => prev + 1)}
-              className="px-4 py-2 bg-gray rounded disabled:opacity-50 w-full sm:w-auto"
-            >
-              Next
-            </button>
+        {totalBookings > bookingsPerPage && (
+          <div className="my-8">
+            <TablePagination
+              page={currentPage}
+              totalCount={totalBookings}
+              itemsPerPage={bookingsPerPage}
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
       </div>

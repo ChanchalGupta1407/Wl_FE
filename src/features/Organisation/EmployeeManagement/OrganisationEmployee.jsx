@@ -55,7 +55,6 @@ const OrganisationEmployee = () => {
 
   // Frontend filtering and pagination removed, now handled by backend
 
-  const totalPages = employeesData?.totalPages || 1;
   const totalCount = employeesData?.totalCount || 0;
   const [createConversation] = useCreateConversationMutation();
   const [updateEmployee] = useUpdateOrganisationEmployeeMutation();
@@ -71,6 +70,7 @@ const OrganisationEmployee = () => {
 
   useEffect(() => {
     Search(searchInput);
+    setPage(1);
   }, [searchInput, Search]);
 
   const handleUpdateEmployee = async (employeeId, role) => {
@@ -290,6 +290,7 @@ const OrganisationEmployee = () => {
                   setSearchInput('');
                   setSearchTerm('');
                   setStatusFilter('');
+                  setPage(1);
                 }}
               >
                 Reset
@@ -571,14 +572,16 @@ const OrganisationEmployee = () => {
           </div>
         )}
 
-        <div className="mt-4">
-          <TablePagination
-            page={page}
-            totalCount={totalCount}
-            itemsPerPage={itemsPerPage}
-            onPageChange={(newPage) => setPage(newPage)}
-          />
-        </div>
+        {totalCount > itemsPerPage && (
+          <div className="mt-6">
+            <TablePagination
+              page={page}
+              totalCount={totalCount}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
       </div>
 
       {/* Actions Dropdown Portal */}

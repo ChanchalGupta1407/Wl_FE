@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
-import { CircularProgress, Alert } from '@mui/material';
 import Icon from '../../../components/Icon/Icon';
 
 const PlanForm = ({ plan, onClose, refetchPlans }) => {
@@ -109,9 +108,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-      {error && <Alert severity="error">Error: {error.message}</Alert>}
+      {error && (
+        <div className="rounded-md bg-red-50 border border-red-200 p-3 text-sm text-danger">
+          Error: {error.message}
+        </div>
+      )}
+
       <div>
-        <label htmlFor="planId" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="planId" className="block text-sm font-medium text-gray">
           Plan ID
         </label>
         <div className="flex items-center mt-1">
@@ -327,7 +331,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           disabled={isLoading}
         >
           {isLoading ? (
-            <CircularProgress size={20} color="inherit" />
+            <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : plan ? (
             'Update Plan'
           ) : (

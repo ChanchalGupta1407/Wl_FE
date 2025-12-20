@@ -87,7 +87,7 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                         )}
                       </div>
                       {workspace.pricePerHour > 0 ? (
-                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-2 md:relative md:left-2 lg:relative lg:right-2">
+                        <div className="flex items-center text-lg font-bold text-teal-primary mt-1 lg:relative ml-2 lg:ml-0 lg:right-2">
                           <Icon name="Rupee" className="w-10 h-10" />
                           {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                         </div>

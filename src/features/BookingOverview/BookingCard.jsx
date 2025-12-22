@@ -200,16 +200,6 @@ const BookingCard = React.memo(function BookingCard({
 >
   {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
 </Button>
-
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => handleDownloadReceipt(b)}
-              >
-                Download Receipt
-              </Button>
             </div>
             
           )}

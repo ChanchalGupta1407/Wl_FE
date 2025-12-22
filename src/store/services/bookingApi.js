@@ -105,7 +105,7 @@ export const bookingApi = api.injectEndpoints({
       newEndTime,
     },
   }),
-  invalidatesTags: ['Bookings'],
+  invalidatesTags: ['UserBookings'],
 }),
     submitFeedback: builder.mutation({
       query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({

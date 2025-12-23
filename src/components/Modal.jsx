@@ -1,23 +1,36 @@
 import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
 import Button from './common/Button';
-
 import { HiXMark } from 'react-icons/hi2';
 
 function Modal({ children, onClose }) {
+  useEffect(() => {
+    const handleEsc = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center black-bg bg-opacity-40 backdrop-blur-sm transition-all duration-500 ">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center black-bg bg-opacity-40 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
       <div
-        className="relative p-[12px] bg-color-custom rounded-lg max-w-md w-full transform transition-all duration-500"
+        className="relative py-6 px-4 bg-color-custom rounded-lg max-w-md w-full border border-primary"
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
+        onClick={(e) => e.stopPropagation()}
       >
         <Button
-          className="absolute top-4 lg:top-2  lg:mt-1 right-3 p-2 z-20 rounded-full black-bg
-            transition-all duration-200"
+          className="absolute top-4 right-3 p-2 rounded-full bg-primary"
           onClick={onClose}
+          aria-label="Close modal"
         >
-          <HiXMark className="xl:w-5 xl:h-5 white-text" />
+          <HiXMark className="xl:w-4 xl:h-4 white-text" />
         </Button>
-        <div>{children}</div>
+
+        {children}
       </div>
     </div>,
     document.body,

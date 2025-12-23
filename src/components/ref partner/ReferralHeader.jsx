@@ -1,4 +1,3 @@
-import { Divider, IconButton } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@services/userApi';
 import CurrentUserProfile from '../../pages/CurrentUserProfile';
@@ -81,7 +80,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
 
   return (
     <>
-      <div className="bg-white py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
+      <div className="white-bg py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
         <div className="flex justify-center md:justify-start md:pl-3">
           {showButton && (
             <Button
@@ -101,12 +100,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {currentuser?.role === 'referral_partner' && (
             <div className="flex items-center gap-2">
               <span className="font-semibold">Referral Code:</span>
-              <span className="bg-gray-200 px-2 py-1 rounded-md">
+              <span className="bg-gray px-2 py-1 rounded-md">
                 {referralCode || 'Generating...'}
               </span>
               <Button
                 onClick={() => setShowPayoutModal(true)}
-                className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-blue-500 flex items-center gap-2"
+                className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
                 disabled={requestingPayout}
               >
                 {requestingPayout ? 'Requesting...' : 'Request Payout'}
@@ -114,26 +113,26 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
             </div>
           )}
           <div className="relative">
-            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-emerald-500">
+            <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
-                className="flex h-full w-full items-center justify-center rounded-full bg-emerald-100 text-emerald-700 cursor-pointer"
+                className="flex h-full w-full items-center justify-center rounded-full bg-gray text-teal-primary cursor-pointer"
                 onClick={handleSettingsClick}
               >
                 <FaRegUser size={20} /> {/* TODO: Replace with Deotech Solutions Icon. */}
               </div>
             </div>
             {dropdownOpen && (
-              <div className="absolute -left-16 md:-left-28 z-30 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg">
+              <div className="absolute -left-16 md:-left-28 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
                 <ul>
                   <li
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-4 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2"
                     onClick={() => setIsOpenModal((show) => !show)}
                   >
                     <RiLockPasswordLine /> {/* TODO: Replace with Deotech Solutions Icon. */}{' '}
                     Profile
                   </li>
                   <li
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                    className="px-4 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2"
                     onClick={() => setIsModalOpen(true)}
                   >
                     <LuLogOut /> {/* TODO: Replace with Deotech Solutions Icon. */} Logout
@@ -144,9 +143,13 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           </div>
 
           <div className="hidden md:block">
-            <IconButton edge="end" sx={{ color: '#20B08E' }}>
-              <Icon name="Notification" className="w-10 h-10" />
-            </IconButton>
+            <button
+              type="button"
+              className="flex items-center justify-center rounded-full focus:outline-none"
+              aria-label="Notifications"
+            >
+              <Icon name="Notification" className="w-10 h-10 text-teal-primary" />
+            </button>
           </div>
 
           {isOpenModal && (
@@ -156,7 +159,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           )}
         </div>
       </div>
-      <Divider />
+      <div className="h-px w-full bg-gray" />
       <ConfirmationModal
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}

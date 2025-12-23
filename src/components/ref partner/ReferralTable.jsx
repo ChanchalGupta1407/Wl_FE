@@ -1,18 +1,6 @@
-import React, { useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  TablePagination,
-  TextField,
-  IconButton,
-  Button,
-} from '@mui/material';
+import React, { useState, useEffect } from 'react';
 import Icon from '../Icon/Icon';
+import TablePagination from '../Pagination';
 
 const initialData = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
@@ -23,12 +11,11 @@ const initialData = Array.from({ length: 50 }, (_, i) => ({
 }));
 
 const ReferralTable = () => {
-  const [data, setData] = useState(initialData);
+  const [data] = useState(initialData);
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
 
-  // Filtered data based on search input
   const filteredData = data.filter(
     (row) =>
       row.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -36,66 +23,80 @@ const ReferralTable = () => {
       row.category.toLowerCase().includes(search.toLowerCase()),
   );
 
-  // Pagination
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
+  const paginatedData = filteredData.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   return (
-    <Paper>
-      <TextField
-        label="Search"
-        variant="outlined"
-        fullWidth
-        margin="normal"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <TableContainer>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell>Price</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row) => (
-              <TableRow key={row.id}>
-                <TableCell>{row.name}</TableCell>
-                <TableCell>{row.description}</TableCell>
-                <TableCell>{row.category}</TableCell>
-                <TableCell>{row.price}</TableCell>
-                <TableCell>
-                  <IconButton color="primary" aria-label="edit">
-                    <Icon name="Edit" className="w-12 h-12" />
-                  </IconButton>
-                  <IconButton color="secondary" aria-label="delete">
-                    <Icon name="Delete" className="w-12 h-12" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+    <div className="white-bg rounded-md shadow">
+      <div className="p-4">
+        <input
+          type="text"
+          placeholder="Search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full border border-gray rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
+        />
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full border-collapse">
+          <thead className="bg-gray">
+            <tr>
+              <th className="py-3 px-4 text-left font-semibold">Name</th>
+              <th className="py-3 px-4 text-left font-semibold">Description</th>
+              <th className="py-3 px-4 text-left font-semibold">Category</th>
+              <th className="py-3 px-4 text-left font-semibold">Price</th>
+              <th className="py-3 px-4 text-left font-semibold">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {paginatedData.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-6 text-center text-gray">
+                  No records found
+                </td>
+              </tr>
+            ) : (
+              paginatedData.map((row) => (
+                <tr key={row.id} className="border-t hover:bg-[var(--bg-hover)]">
+                  <td className="py-3 px-4">{row.name}</td>
+                  <td className="py-3 px-4">{row.description}</td>
+                  <td className="py-3 px-4">{row.category}</td>
+                  <td className="py-3 px-4">{row.price}</td>
+                  <td className="py-3 px-4 flex gap-2">
+                    <button
+                      type="button"
+                      className="p-2 rounded hover:bg-[var(--bg-hover)]"
+                      aria-label="Edit"
+                    >
+                      <Icon name="Edit" className="w-6 h-6" />
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 rounded hover:bg-[var(--bg-hover)]"
+                      aria-label="Delete"
+                    >
+                      <Icon name="Delete" className="w-6 h-6" />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
       <TablePagination
-        component="div"
-        count={filteredData.length}
         page={page}
-        onPageChange={handleChangePage}
-        rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        itemsPerPage={itemsPerPage}
+        totalCount={filteredData.length}
+        onPageChange={setPage}
       />
-    </Paper>
+    </div>
   );
 };
 

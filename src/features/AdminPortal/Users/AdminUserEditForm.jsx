@@ -2,19 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetUserByIdQuery, useUpdateUserDetailsMutation } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
-import Icon from '../../../components/Icon/Icon';
-import { IconButton, Typography, Box, CircularProgress } from '@mui/material';
 import toastService from '../../../utils/toastService';
+import Modal from '@/components/Modal';
 
 const AdminUserEditForm = ({ userId, onClose }) => {
   const dispatch = useDispatch();
+
   const {
     data: fetchedUser,
     isLoading,
     error,
     refetch,
   } = useGetUserByIdQuery(userId, { skip: !userId });
-  const [updateUserDetails] = useUpdateUserDetailsMutation();
+
+  const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -45,10 +46,17 @@ const AdminUserEditForm = ({ userId, onClose }) => {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     try {
-      await updateUserDetails({ userId, ...formData }).unwrap();
+      const updatedUser = await updateUserDetails({
+        userId,
+        ...formData,
+      }).unwrap();
+
+      dispatch(addCurrentUser(updatedUser));
+
+      refetch();
+
       toastService.success('User updated successfully!');
       onClose();
     } catch (err) {
@@ -56,9 +64,6 @@ const AdminUserEditForm = ({ userId, onClose }) => {
       toastService.error(err?.data?.message || 'Failed to update user.');
     }
   };
-
-  if (isLoading) return <CircularProgress />;
-  if (error) return <Typography color="error">Error loading user: {error.message}</Typography>;
 
   const roleOptions = [
     { value: 'professional', label: 'Professional' },
@@ -69,79 +74,86 @@ const AdminUserEditForm = ({ userId, onClose }) => {
     { value: 'admin', label: 'Admin' },
   ];
 
-  return (
-    <Box sx={{ p: 4 }}>
-      <Typography variant="h6" component="h3" gutterBottom>
-        Edit User: {formData.name}
-      </Typography>
-      <IconButton
-        onClick={onClose}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 0,
-          color: '#6b7280',
-          width: 100,
-          height: 100,
-        }}
-      >
-        <Icon name="Close" width={50} height={50} /> {/* FIXED SIZE */}
-      </IconButton>
+  if (isLoading) return null;
+  if (error) {
+    toastService.error('Error loading user');
+    return null;
+  }
 
-      <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray">
-            Name
-          </label>
+  return (
+    <Modal onClose={onClose}>
+      <div className="p-4">
+        <h2 className="text-xl font-bold mb-4">Edit User: {formData.name}</h2>
+
+        <div className="mb-4">
+          <label className="block text-gray text-sm font-bold mb-2">Name</label>
           <input
             type="text"
             name="name"
             id="name"
             value={formData.name}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
             required
+            className="
+    shadow
+    border
+    rounded
+    w-full
+    py-2
+    px-3
+    text-gray
+    focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]
+  "
           />
         </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray">
-            Email
-          </label>
+
+        <div className="mb-4">
+          <label className="block text-gray text-sm font-bold mb-2">Email</label>
           <input
             type="email"
             name="email"
             id="email"
+            required
             value={formData.email}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
-            required
+            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]"
           />
         </div>
-        <div>
-          <label htmlFor="contact_no" className="block text-sm font-medium text-gray">
-            Contact No.
-          </label>
+
+        <div className="mb-4">
+          <label className="block text-gray text-sm font-bold mb-2">Contact No.</label>
           <input
             type="text"
             name="contact_no"
             id="contact_no"
+            required
             value={formData.contact_no}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
-            required
+            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]"
           />
         </div>
-        <div>
-          <label htmlFor="role" className="block text-sm font-medium text-gray">
-            Role
-          </label>
+
+        <div className="mb-4">
+          <label className="block text-gray text-sm font-bold mb-2">Role</label>
           <select
             name="role"
             id="role"
+            required
             value={formData.role}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray rounded-md shadow-sm p-2"
-            required
+            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]"
           >
             {roleOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -150,29 +162,37 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             ))}
           </select>
         </div>
-        <div className="flex items-center">
+
+        <div className="flex items-center mb-4 ml-1">
           <input
             type="checkbox"
             name="isBlocked"
             id="isBlocked"
             checked={formData.isBlocked}
             onChange={handleChange}
-            className="h-4 w-4 text-teal-primary border-gray rounded"
+            className="h-4 w-4 border-gray rounded"
           />
-          <label htmlFor="isBlocked" className="ml-2 block text-sm ">
-            Is Blocked
-          </label>
+          <label className="ml-2 text-sm">Is Blocked</label>
         </div>
-        <div className="flex justify-center">
+
+        <div className="flex justify-end gap-3 mt-6">
           <button
-            type="submit"
-            className=" py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+            onClick={onClose}
+            className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)] px-4 py-1 rounded-md transition"
           >
-            Update User
+            Cancel
+          </button>
+
+          <button
+            onClick={handleSubmit}
+            disabled={isUpdating}
+            className="bg-primary white-text px-6 py-1 rounded-md transition"
+          >
+            {isUpdating ? 'Updating...' : 'Update User'}
           </button>
         </div>
-      </form>
-    </Box>
+      </div>
+    </Modal>
   );
 };
 

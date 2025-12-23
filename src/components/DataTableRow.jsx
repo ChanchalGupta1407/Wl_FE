@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
-import { IconButton } from '@mui/material';
 
 const DataTableRow = ({
   row,
@@ -20,14 +19,17 @@ const DataTableRow = ({
   const [openUpwards, setOpenUpwards] = useState(false);
 
   useEffect(() => {
-    if (openRowId === rowId && rowRef.current) {
+    if (openRowId !== rowId || !rowRef.current) {
+      setOpenUpwards(false);
+      return;
+    }
+
+    requestAnimationFrame(() => {
       const rect = rowRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
       setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160);
-    } else if (openRowId !== rowId) {
-      setOpenUpwards(false);
-    }
+    });
   }, [openRowId, rowId]);
 
   const toggleMenu = (e) => {
@@ -69,16 +71,14 @@ const DataTableRow = ({
         <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
             <div className="relative justify-center items-center flex">
-              {/* <Button
+              <button
                 type="button"
+                aria-label="more actions"
                 onClick={toggleMenu}
-                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
+                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center"
               >
-                <HiDotsVertical className="h-5 w-5 text-gray" />
-              </Button> */}
-              <IconButton aria-label="more actions" onClick={toggleMenu}>
                 <Icon name="MoreOptions" className="w-10 h-10" />
-              </IconButton>
+              </button>
 
               {openRowId === rowId && (
                 <div

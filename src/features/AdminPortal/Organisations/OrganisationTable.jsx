@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
-import { IconButton } from '@mui/material';
 import Button from '../../../components/common/Button';
+import ActionMenu from '../../../components/common/ActionMenu';
 
 const OrganisationTable = ({
   organisations,
@@ -56,31 +56,46 @@ const OrganisationTable = ({
   };
 
   const renderStatusBadge = (status) => {
-    let badgeClass = '';
-    let text = status;
-
-    switch (status) {
-      case 'Pending':
-        badgeClass = 'bg-yellow-100 text-yellow-700';
-        break;
-      case 'Verified':
-        badgeClass = 'bg-green-100 text-green-700';
-        break;
-      case 'Rejected':
-        badgeClass = 'bg-red-100 text-red-700';
-        break;
-      case 'Deleted':
-        badgeClass = 'bg-gray-200 text-gray-700';
-        break;
-      default:
-        badgeClass = 'bg-gray-100 text-gray-600';
-        break;
-    }
+    const map = {
+      Pending: 'bg-yellow-100 text-yellow-700',
+      Verified: 'bg-green-100 text-green-700',
+      Rejected: 'bg-red-100 text-red-700',
+      Deleted: 'bg-gray-200 text-gray-700',
+    };
 
     return (
-      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}`}>{text}</span>
+      <span
+        className={`px-3 py-1 rounded-full text-xs font-semibold ${
+          map[status] || 'bg-gray text-gray'
+        }`}
+      >
+        {status}
+      </span>
     );
   };
+
+  const actionItems = [
+    {
+      label: 'View',
+      icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+      onClick: (row) => handleView(row._id),
+    },
+    {
+      label: 'Verify',
+      icon: <Icon name="Checkmark" className="w-10 h-10" />,
+      onClick: (row) => openPopup(row, 'verify'),
+    },
+    {
+      label: 'Reject',
+      icon: <Icon name="Close" className="w-10 h-10" />,
+      onClick: (row) => openPopup(row, 'reject'),
+    },
+    {
+      label: 'Delete',
+      icon: <Icon name="Delete" className="w-10 h-10" />,
+      onClick: (row) => openPopup(row, 'delete'),
+    },
+  ];
 
   const columns = [
     { label: 'Name', key: 'companyName' },
@@ -90,46 +105,12 @@ const OrganisationTable = ({
       key: 'status',
       render: (value) => renderStatusBadge(value),
     },
-  ];
-
-  const actions = [
     {
-      icon: (
-        <IconButton className="text-primary">
-          <Icon name="EyeVisible" className="w-12 h-12" />
-        </IconButton>
-      ),
-      onClick: (row) => handleView(row._id),
-      tooltip: 'View',
+      label: 'Actions',
+      key: 'actions',
+      render: (_, row) => <ActionMenu row={row} actions={actionItems} />,
     },
-    onVerify && {
-      icon: (
-        <IconButton color="success">
-          <Icon name="Checkmark" className="w-9 h-9" />
-        </IconButton>
-      ),
-      onClick: (row) => openPopup(row, 'verify'),
-      tooltip: 'Verify',
-    },
-    onVerify && {
-      icon: (
-        <IconButton color="error">
-          <Icon name="Close" className="w-9 h-9" />
-        </IconButton>
-      ),
-      onClick: (row) => openPopup(row, 'reject'),
-      tooltip: 'Reject',
-    },
-    onDelete && {
-      icon: (
-        <IconButton color="error">
-          <Icon name="Delete" className="w-9 h-9" />
-        </IconButton>
-      ),
-      onClick: (row) => openPopup(row, 'delete'),
-      tooltip: 'Delete',
-    },
-  ].filter(Boolean);
+  ];
 
   return (
     <>
@@ -137,8 +118,6 @@ const OrganisationTable = ({
         columns={columns}
         data={organisations}
         keyField="_id"
-        actions={actions}
-        actionsMenu
         page={page}
         itemsPerPage={itemsPerPage}
         totalCount={totalCount}
@@ -147,36 +126,23 @@ const OrganisationTable = ({
 
       {openDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl animate-scaleIn">
-            <h3 className="mb-2 text-center text-lg font-semibold">
-              {actionType === 'view' && 'View Organisation'}
-              {actionType === 'verify' && 'Verify Organisation'}
-              {actionType === 'reject' && 'Reject Organisation'}
-              {actionType === 'delete' && 'Delete Organisation'}
+          <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl">
+            <h3 className="mb-2 text-center text-lg font-semibold capitalize">
+              {actionType} Organisation
             </h3>
 
-            <p className="mb-6 text-center text-base black-text">
-              Are you sure you want to{' '}
-              <span className="font-medium hover:text-[var(--color-red)] capitalize">
-                {actionType}
-              </span>{' '}
-              this organisation?
+            <p className="mb-6 text-center">
+              Are you sure you want to {actionType} this organisation?
             </p>
 
             <div className="flex justify-center gap-3">
               <Button
+                className="border px-4 py-1 text-danger border-[var(--color-red)]"
                 onClick={() => setOpenDialog(false)}
-                className="min-w-[100px] rounded-lg border border-gray px-4 py-1.5 text-sm font-medium gray-button transition"
               >
                 Cancel
               </Button>
-
-              <Button
-                onClick={handleConfirm}
-                className={`min-w-[100px] rounded-lg px-4 py-1.5 text-sm font-medium white-text transition ${
-                  actionType === 'delete' || actionType === 'reject' ? 'bg-primary' : 'bg-primary'
-                }`}
-              >
+              <Button className="bg-primary px-4 py-1" onClick={handleConfirm}>
                 Confirm
               </Button>
             </div>

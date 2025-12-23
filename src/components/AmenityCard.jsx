@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { CircularProgress } from '@mui/material';
 import { getIconUrl } from '@deotech-solutions/icon-library';
 import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
@@ -157,7 +156,7 @@ const AmenityCard = ({
                 className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray cursor-pointer'}`}
               >
                 {isUploading ? (
-                  <CircularProgress size={20} />
+                  <span className="h-5 w-5 border-2 border-gray border-t-transparent rounded-full animate-spin" />
                 ) : uploadIconUrl ? (
                   <img src={uploadIconUrl} alt="Upload" className="h-10 w-10" />
                 ) : (

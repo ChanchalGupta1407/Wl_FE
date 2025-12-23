@@ -7,8 +7,6 @@ import {
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
@@ -186,11 +184,14 @@ function AdminPortalEntity() {
   const actions = [
     {
       icon: (
-        <IconButton aria-label="more actions">
+        <button
+          type="button"
+          aria-label="more actions"
+          className="flex items-center justify-center rounded-full hover:bg-[var(--bg-hover)]"
+        >
           <Icon name="MoreOptions" className="w-10 h-10" />
-        </IconButton>
+        </button>
       ),
-
       onClick: (row, event) => openActionsMenu(row, event),
       tooltip: 'More',
     },
@@ -254,54 +255,58 @@ function AdminPortalEntity() {
         />
       </div>
 
-      <Menu
-        anchorEl={menuAnchorEl}
-        open={isMenuOpen}
-        onClose={closeActionsMenu}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="EyeVisible" className="w-10 h-10" />
-          </ListItemIcon>
-          <ListItemText>View Details</ListItemText>
-        </MenuItem>
+      {isMenuOpen && (
+        <div className="fixed inset-0 z-40" onClick={closeActionsMenu}>
+          <div
+            className="absolute z-50 w-48 rounded-md white-bg shadow-lg border"
+            style={{
+              top: menuAnchorEl?.getBoundingClientRect().bottom + window.scrollY,
+              left: menuAnchorEl?.getBoundingClientRect().right - 192 + window.scrollX,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
+                closeActionsMenu();
+              }}
+              className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+            >
+              <Icon name="EyeVisible" className="w-10 h-10" />
+              <span>View Details</span>
+            </button>
 
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Edit" className="w-10 h-10" />
-          </ListItemIcon>
+            <button
+              type="button"
+              onClick={() => {
+                if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
+                closeActionsMenu();
+              }}
+              className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+            >
+              <Icon name="Edit" className="w-10 h-10" />
+              <span>Change Status</span>
+            </button>
 
-          <ListItemText>Change Status</ListItemText>
-        </MenuItem>
-
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) handleDeleteEntity(menuRow._id);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Delete" className="w-10 h-10 " />
-          </ListItemIcon>
-          <ListItemText>Delete</ListItemText>
-        </MenuItem>
-      </Menu>
+            <button
+              type="button"
+              onClick={() => {
+                if (menuRow?._id) handleDeleteEntity(menuRow._id);
+                closeActionsMenu();
+              }}
+              className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)] text-danger"
+            >
+              <Icon name="Delete" className="w-10 h-10" />
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
-          <div className="px-4 py-4">
+          <div className="px-4 py-4 ">
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
@@ -321,17 +326,17 @@ function AdminPortalEntity() {
                   <option value="Pending">Pending</option>
                 </select>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-4">
                 <button
                   type="button"
                   onClick={() => setShowStatusModal(false)}
-                  className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)]  py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-primary white-text py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>
@@ -343,23 +348,27 @@ function AdminPortalEntity() {
 
       {showDeleteModal && (
         <Modal onClose={() => setShowDeleteModal(false)}>
-          <div className="p-6 text-center">
-            <h2 className="text-lg font-semibold mb-4">Confirm Deletion</h2>
-            <p className="mb-6">
-              Are you sure you want to delete this entity? This action cannot be undone.
-            </p>
-            <div className="flex justify-center gap-4">
+          <div className="w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4">
+              <h2 className="text-xl font-semibold black-text">Delete User</h2>
+            </div>
+
+            <div className="px-6 text-base text-gray">
+              Are you sure you want to delete this user? This action cannot be undone.
+            </div>
+
+            <div className="flex justify-end gap-3  py-2 mt-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray hover:bg-[var(--bg-hover)] text-gray font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md border border-[var(--color-red)] px-4 py-1 text-base text-danger hover:bg-red-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="bg-danger hover:bg-[var(--color-red)] white-text font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md bg-primary px-4 py-1 text-base"
               >
                 Delete
               </button>

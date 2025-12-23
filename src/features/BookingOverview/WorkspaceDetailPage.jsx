@@ -224,17 +224,10 @@ const WorkspaceDetailPage = () => {
               <TabsContent value="overview" className="mt-6">
                 <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
-                    <CardTitle>About This Space</CardTitle>
+                    <CardTitle>KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray mb-4 px-6">
-                      {workspace.description || 'No description available for this workspace.'}
-                    </p>
-
                     <div className="space-y-3">
-                      <h2 className="font-bold tracking-normal text-teal-primary px-6 text-xl">
-                        Key Highlights
-                      </h2>
                       <div className="flex flex-wrap gap-2 px-6">
                         <div className="flex flex-wrap gap-2 px-6">
   {workspace.keyHighlights?.length > 0 ? (

@@ -60,7 +60,6 @@ const toISODate = (date) => {
   return '';
 };
 
-
 const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const isExtension = Boolean(prefilledData?.isExtension);
   const bookingId = prefilledData?.bookingId;
@@ -90,22 +89,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     entity_id: workspace?.entity_id || '',
     durationType: prefilledData?.durationType || 'hourly',
   });
-useEffect(() => {
-  if (!isExtension || !prefilledData) return;
+  useEffect(() => {
+    if (!isExtension || !prefilledData) return;
 
-  setFormData((prev) => ({
-    ...prev,
-    booking_start_date: toISODate(prefilledData.booking_start_date),
-    booking_end_date: toISODate(prefilledData.booking_end_date),
-    booking_start_time: prefilledData.booking_start_time,
-    booking_end_time: prefilledData.booking_end_time,
-    booking_type: prefilledData.booking_type || prev.booking_type,
-    booking_name: prefilledData.booking_name || prev.booking_name,
-    no_of_guests: prefilledData.no_of_guests || prev.no_of_guests,
-    booking_purpose: prefilledData.booking_purpose || prev.booking_purpose,
-  }));
-}, [isExtension, prefilledData]);
-
+    setFormData((prev) => ({
+      ...prev,
+      booking_start_date: toISODate(prefilledData.booking_start_date),
+      booking_end_date: toISODate(prefilledData.booking_end_date),
+      booking_start_time: prefilledData.booking_start_time,
+      booking_end_time: prefilledData.booking_end_time,
+      booking_type: prefilledData.booking_type || prev.booking_type,
+      booking_name: prefilledData.booking_name || prev.booking_name,
+      no_of_guests: prefilledData.no_of_guests || prev.no_of_guests,
+      booking_purpose: prefilledData.booking_purpose || prev.booking_purpose,
+    }));
+  }, [isExtension, prefilledData]);
 
   const scrollRef = useRef(null);
   const [errors, setErrors] = useState({});
@@ -124,43 +122,42 @@ useEffect(() => {
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
   const baseAmount = useMemo(() => {
-  if (!isExtension) {
-    // EXISTING NORMAL BOOKING LOGIC
-    const {
-      durationType,
-      booking_start_date,
-      booking_end_date,
-      booking_start_time,
-      booking_end_time,
-    } = formData;
+    if (!isExtension) {
+      // EXISTING NORMAL BOOKING LOGIC
+      const {
+        durationType,
+        booking_start_date,
+        booking_end_date,
+        booking_start_time,
+        booking_end_time,
+      } = formData;
 
-    if (!workspace) return 0;
+      if (!workspace) return 0;
 
-    const start = new Date(`${booking_start_date}T${booking_start_time}`);
-    const end = new Date(`${booking_end_date}T${booking_end_time}`);
-    if (end <= start) return 0;
+      const start = new Date(`${booking_start_date}T${booking_start_time}`);
+      const end = new Date(`${booking_end_date}T${booking_end_time}`);
+      if (end <= start) return 0;
 
-    const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-    return hours * (workspace.pricePerHour || 0);
-  }
+      const hours = Math.ceil((end - start) / (1000 * 60 * 60));
+      return hours * (workspace.pricePerHour || 0);
+    }
 
-  // EXTENSION CALCULATION ONLY
-  const parse = (t) => {
-    const [h, m] = t.split(':').map(Number);
-    return h * 60 + m;
-  };
+    // EXTENSION CALCULATION ONLY
+    const parse = (t) => {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    };
 
-  const originalEnd = parse(prefilledData.booking_end_time);
-  const newEnd = parse(formData.booking_end_time);
+    const originalEnd = parse(prefilledData.booking_end_time);
+    const newEnd = parse(formData.booking_end_time);
 
-  if (newEnd <= originalEnd) return 0;
+    if (newEnd <= originalEnd) return 0;
 
-  const extraMinutes = newEnd - originalEnd;
-  const extraHours = Math.ceil(extraMinutes / 60);
+    const extraMinutes = newEnd - originalEnd;
+    const extraHours = Math.ceil(extraMinutes / 60);
 
-  return extraHours * (workspace?.pricePerHour || 150);
-}, [isExtension, formData.booking_end_time, formData, workspace, prefilledData]);
-
+    return extraHours * (workspace?.pricePerHour || 150);
+  }, [isExtension, formData.booking_end_time, formData, workspace, prefilledData]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {
@@ -212,38 +209,35 @@ useEffect(() => {
   }, [workspace, onClose]);
 
   // Auto-calculate end date based on booking type
-useEffect(() => {
-  if (isExtension) return;
+  useEffect(() => {
+    if (isExtension) return;
 
-  const today = new Date();
-  const formattedToday = today.toISOString().split('T')[0];
+    const today = new Date();
+    const formattedToday = today.toISOString().split('T')[0];
 
-  if (formData.booking_type === 'Daily') {
-    const startDate = formData.booking_start_date || formattedToday;
+    if (formData.booking_type === 'Daily') {
+      const startDate = formData.booking_start_date || formattedToday;
 
-    setFormData((prev) => ({
-      ...prev,
-      booking_start_date: startDate,
-      booking_end_date: startDate,
-    }));
-  } else if (formData.booking_type === 'Weekly') {
-    const startDate = formData.booking_start_date
-      ? new Date(formData.booking_start_date)
-      : today;
+      setFormData((prev) => ({
+        ...prev,
+        booking_start_date: startDate,
+        booking_end_date: startDate,
+      }));
+    } else if (formData.booking_type === 'Weekly') {
+      const startDate = formData.booking_start_date ? new Date(formData.booking_start_date) : today;
 
-    if (startDate < today) startDate.setDate(today.getDate());
+      if (startDate < today) startDate.setDate(today.getDate());
 
-    const endDate = new Date(startDate);
-    endDate.setDate(startDate.getDate() + 6);
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + 6);
 
-    setFormData((prev) => ({
-      ...prev,
-      booking_start_date: startDate.toISOString().split('T')[0],
-      booking_end_date: endDate.toISOString().split('T')[0],
-    }));
-  }
-}, [formData.booking_type, formData.booking_start_date, isExtension]);
-
+      setFormData((prev) => ({
+        ...prev,
+        booking_start_date: startDate.toISOString().split('T')[0],
+        booking_end_date: endDate.toISOString().split('T')[0],
+      }));
+    }
+  }, [formData.booking_type, formData.booking_start_date, isExtension]);
 
   // Form validation function
   const validateForm = () => {
@@ -266,36 +260,31 @@ useEffect(() => {
     if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
     const todayStr = new Date().toISOString().split('T')[0];
     if (!isExtension && formData.booking_start_date === todayStr) {
-  const now = new Date();
-  const [startHour, startMin] = formData.booking_start_time.split(':').map(Number);
-  const [endHour, endMin] = formData.booking_end_time.split(':').map(Number);
+      const now = new Date();
+      const [startHour, startMin] = formData.booking_start_time.split(':').map(Number);
+      const [endHour, endMin] = formData.booking_end_time.split(':').map(Number);
 
-  if (
-    startHour < now.getHours() ||
-    (startHour === now.getHours() && startMin <= now.getMinutes())
-  ) {
-    newErrors.booking_start_time = 'Start time must be in the future.';
-  }
+      if (
+        startHour < now.getHours() ||
+        (startHour === now.getHours() && startMin <= now.getMinutes())
+      ) {
+        newErrors.booking_start_time = 'Start time must be in the future.';
+      }
 
-  if (
-    endHour < startHour ||
-    (endHour === startHour && endMin <= startMin)
-  ) {
-    newErrors.booking_end_time = 'End time must be after start time.';
-  }
-}
-if (isExtension) {
-  const originalEnd = prefilledData.booking_end_time;
+      if (endHour < startHour || (endHour === startHour && endMin <= startMin)) {
+        newErrors.booking_end_time = 'End time must be after start time.';
+      }
+    }
+    if (isExtension) {
+      const originalEnd = prefilledData.booking_end_time;
 
-  if (!formData.booking_end_time || formData.booking_end_time <= originalEnd) {
-    newErrors.booking_end_time =
-      'Extended end time must be later than current end time.';
-  }
-}
+      if (!formData.booking_end_time || formData.booking_end_time <= originalEnd) {
+        newErrors.booking_end_time = 'Extended end time must be later than current end time.';
+      }
+    }
 
-    setErrors(newErrors); 
+    setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-
   };
 
   // Handle credit points input change
@@ -357,16 +346,15 @@ if (isExtension) {
 
   // Payment processing with Razorpay
   const handlePayment = async () => {
-  try {
-    if (!formData.entity_id || !userId) {
-      throw new Error('Booking info missing or user not authenticated.');
-    }
+    try {
+      if (!formData.entity_id || !userId) {
+        throw new Error('Booking info missing or user not authenticated.');
+      }
 
-    const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
-    const amountToPay = payableAmount;
+      const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
+      const amountToPay = payableAmount;
 
-    const { order, transactionId, finalAmount } =
-      await createPaymentOrder({
+      const { order, transactionId, finalAmount } = await createPaymentOrder({
         amount: amountToPay,
         originalAmount: baseAmount,
         workspace: workspace?.name,
@@ -376,191 +364,182 @@ if (isExtension) {
         pointsToRedeem,
       }).unwrap();
 
-    if (finalAmount === 0) {
-      if (isExtension) {
-        await extendBookingHours({
-          bookingId,
-          extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
-          newEndTime: formData.booking_end_time,
-          newEndDate: formData.booking_end_date,
-          paid_amount: 0,
-          payment_method: 'CREDIT_ONLY',
-        }).unwrap();
-
-        toast.success('Booking extended using credits');
-        onClose?.();
-        return;
-      }
-
-      const result = await verifyPaymentAndCreateBooking({
-        orderId: order.id,
-        paymentId: 'CREDIT_ONLY',
-        signature: 'N/A',
-        transactionId,
-        bookingData: {
-          ...formData,
-          payment_id: 'CREDIT_ONLY',
-          points_redeemed: pointsToRedeem,
-          paid_amount: 0,
-          total_price: baseAmount,
-        },
-      }).unwrap();
-
-      if (result.success) {
-        setBookingConfirmed(true);
-        setTransactionHistory((prev) => [result.transaction, ...prev]);
-        toast.success('Booking confirmed with credits!');
-        navigate('/booking/my-bookings');
-        onClose?.();
-      }
-      return;
-    }
-    const scriptLoaded = await loadRazorpayScript(
-      'https://checkout.razorpay.com/v1/checkout.js',
-    );
-    if (!scriptLoaded) {
-      return toast.error('Razorpay SDK failed to load.');
-    }
-
-    const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: order.amount,
-      currency: order.currency,
-      name: workspace?.name || 'Workspace Booking',
-      description: isExtension ? 'Extend Booking' : `Booking ${formData.booking_type}`,
-      order_id: order.id,
-      prefill: {
-        name: userId?.name,
-        email: userId?.email,
-        contact: userId?.contact_no,
-      },
-      theme: { color: '#10B981' },
-
-      handler: async (response) => {
-        try {
-          if (isExtension) {
-            await extendBookingHours({
-              bookingId,
-              extendedHours: Math.ceil(
-                baseAmount / (workspace?.pricePerHour || 150),
-              ),
-              newEndTime: formData.booking_end_time,
-              newEndDate: formData.booking_end_date,
-              paymentId: response.razorpay_payment_id,
-              paid_amount: finalAmount,
-            }).unwrap();
-
-            toast.success('Booking extended successfully');
-            onClose?.();
-            return;
-          }
-          const result = await verifyPaymentAndCreateBooking({
-            orderId: response.razorpay_order_id,
-            paymentId: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-            transactionId,
-            bookingData: {
-              ...formData,
-              payment_id: response.razorpay_payment_id,
-              points_redeemed: pointsToRedeem,
-              paid_amount: finalAmount,
-              total_price: finalAmount,
-            },
+      if (finalAmount === 0) {
+        if (isExtension) {
+          await extendBookingHours({
+            bookingId,
+            extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
+            newEndTime: formData.booking_end_time,
+            newEndDate: formData.booking_end_date,
+            paid_amount: 0,
+            payment_method: 'CREDIT_ONLY',
           }).unwrap();
 
-          if (result.success) {
-            setBookingConfirmed(true);
-            setTransactionHistory((prev) => [result.transaction, ...prev]);
-            toast.success('Payment successful! Booking confirmed.');
-            navigate('/booking/my-bookings');
-            onClose?.();
-          }
-        } catch (err) {
-          toast.error(err?.data?.message || 'Payment verification failed');
+          toast.success('Booking extended using credits');
+          onClose?.();
+          return;
         }
-      },
 
-      modal: {
-        ondismiss: () =>
-          toast.info('Payment cancelled. Booking not confirmed.'),
-      },
-    };
+        const result = await verifyPaymentAndCreateBooking({
+          orderId: order.id,
+          paymentId: 'CREDIT_ONLY',
+          signature: 'N/A',
+          transactionId,
+          bookingData: {
+            ...formData,
+            payment_id: 'CREDIT_ONLY',
+            points_redeemed: pointsToRedeem,
+            paid_amount: 0,
+            total_price: baseAmount,
+          },
+        }).unwrap();
 
-    const paymentObject = new window.Razorpay(options);
-    paymentObject.on('payment.failed', (err) =>
-      toast.error(`Payment failed: ${err.error.description}`),
-    );
-    paymentObject.open();
-  } catch (err) {
-    toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
-  }
-};
+        if (result.success) {
+          setBookingConfirmed(true);
+          setTransactionHistory((prev) => [result.transaction, ...prev]);
+          toast.success('Booking confirmed with credits!');
+          navigate('/booking/my-bookings');
+          onClose?.();
+        }
+        return;
+      }
+      const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+      if (!scriptLoaded) {
+        return toast.error('Razorpay SDK failed to load.');
+      }
 
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: workspace?.name || 'Workspace Booking',
+        description: isExtension ? 'Extend Booking' : `Booking ${formData.booking_type}`,
+        order_id: order.id,
+        prefill: {
+          name: userId?.name,
+          email: userId?.email,
+          contact: userId?.contact_no,
+        },
+        theme: { color: '#10B981' },
+
+        handler: async (response) => {
+          try {
+            if (isExtension) {
+              await extendBookingHours({
+                bookingId,
+                extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
+                newEndTime: formData.booking_end_time,
+                newEndDate: formData.booking_end_date,
+                paymentId: response.razorpay_payment_id,
+                paid_amount: finalAmount,
+              }).unwrap();
+
+              toast.success('Booking extended successfully');
+              onClose?.();
+              return;
+            }
+            const result = await verifyPaymentAndCreateBooking({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+              transactionId,
+              bookingData: {
+                ...formData,
+                payment_id: response.razorpay_payment_id,
+                points_redeemed: pointsToRedeem,
+                paid_amount: finalAmount,
+                total_price: finalAmount,
+              },
+            }).unwrap();
+
+            if (result.success) {
+              setBookingConfirmed(true);
+              setTransactionHistory((prev) => [result.transaction, ...prev]);
+              toast.success('Payment successful! Booking confirmed.');
+              navigate('/booking/my-bookings');
+              onClose?.();
+            }
+          } catch (err) {
+            toast.error(err?.data?.message || 'Payment verification failed');
+          }
+        },
+
+        modal: {
+          ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+        },
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', (err) =>
+        toast.error(`Payment failed: ${err.error.description}`),
+      );
+      paymentObject.open();
+    } catch (err) {
+      toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
+    }
+  };
 
   // Handle form submission
   const handleSubmit = async () => {
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  try {
-    if (!formData.entity_id || !userId) {
-      throw new Error('Booking info missing or user not authenticated.');
-    }
-    if (isExtension) {
-      if (baseAmount <= 0) {
-        toast.error('Please select a valid extended end time');
+    try {
+      if (!formData.entity_id || !userId) {
+        throw new Error('Booking info missing or user not authenticated.');
+      }
+      if (isExtension) {
+        if (baseAmount <= 0) {
+          toast.error('Please select a valid extended end time');
+          return;
+        }
+        await handlePayment({
+          isExtension: true,
+          bookingId: prefilledData.bookingId,
+        });
+
         return;
       }
-      await handlePayment({
-        isExtension: true,
-        bookingId: prefilledData.bookingId,
-      });
 
-      return;
-    }
+      const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
 
-    const amountToPay = Math.max(
-      0,
-      baseAmount - (useCreditPoints ? creditPointsToUse : 0),
-    );
+      // Fully paid by credits
+      if (useCreditPoints && amountToPay === 0) {
+        await handlePayment();
+        return;
+      }
 
-    // Fully paid by credits
-    if (useCreditPoints && amountToPay === 0) {
-      await handlePayment();
-      return;
-    }
-
-    const bookingData = {
-      ...formData,
-      user_id: userId,
-      booking_end_date: formData.booking_end_date || formData.booking_start_date,
-      booking_end_time: formData.booking_end_time,
-      status: 'pending_payment',
-      ...(useCreditPoints && {
-        credit_points_used: creditPointsToUse,
-        pointsToRedeem: creditPointsToUse,
-      }),
-    };
-
-    if (formData.payment_method === 'razorpay') {
-      await handlePayment();
-    } else {
-      const confirmedBookingData = {
+      const bookingData = {
         ...formData,
         user_id: userId,
         booking_end_date: formData.booking_end_date || formData.booking_start_date,
         booking_end_time: formData.booking_end_time,
-        status: 'confirmed',
-        payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID',
-        paid_amount: amountToPay,
-        points_redeemed: useCreditPoints ? creditPointsToUse : 0,
-        total_price: amountToPay,
+        status: 'pending_payment',
+        ...(useCreditPoints && {
+          credit_points_used: creditPointsToUse,
+          pointsToRedeem: creditPointsToUse,
+        }),
       };
-       await handlePayment();
+
+      if (formData.payment_method === 'razorpay') {
+        await handlePayment();
+      } else {
+        const confirmedBookingData = {
+          ...formData,
+          user_id: userId,
+          booking_end_date: formData.booking_end_date || formData.booking_start_date,
+          booking_end_time: formData.booking_end_time,
+          status: 'confirmed',
+          payment_status: amountToPay === 0 ? 'paid_with_credits' : 'PAID',
+          paid_amount: amountToPay,
+          points_redeemed: useCreditPoints ? creditPointsToUse : 0,
+          total_price: amountToPay,
+        };
+        await handlePayment();
+      }
+    } catch (err) {
+      toast.error(err?.data?.message || err.message || 'Booking failed.');
     }
-  } catch (err) {
-    toast.error(err?.data?.message || err.message || 'Booking failed.');
-  }
-};
+  };
 
   // Close popup and reset state
   const handleClose = () => {

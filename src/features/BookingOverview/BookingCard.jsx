@@ -27,18 +27,14 @@ const BookingCard = React.memo(function BookingCard({
 
     const bookingEndDateTime = endDate;
 
-    const thirtyMinBeforeEnd = new Date(
-      bookingEndDateTime.getTime() - 30 * 60 * 1000
-    );
+    const thirtyMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 30 * 60 * 1000);
 
     const interval = setInterval(() => {
       const now = new Date();
 
       const isNotEnded = now < bookingEndDateTime;
       const isWithinLast30Min = now >= thirtyMinBeforeEnd;
-      const isValidStatus =
-        b.booking_status !== 'CANCELLED' &&
-        b.booking_status !== 'COMPLETED';
+      const isValidStatus = b.booking_status !== 'CANCELLED' && b.booking_status !== 'COMPLETED';
 
       if (isNotEnded && isWithinLast30Min && isValidStatus) {
         setCanShowExtendBooking(true);
@@ -65,7 +61,7 @@ const BookingCard = React.memo(function BookingCard({
     const seconds = String(totalSeconds % 60).padStart(2, '0');
     return `${minutes}:${seconds}`;
   };
-  
+
   const typeClasses = {
     pending: 'bg-yellow-100 text-yellow-600',
     accepted: 'bg-blue-100 text-blue-600',
@@ -180,28 +176,26 @@ const BookingCard = React.memo(function BookingCard({
             </>
           )}
 
-          {(bookingType === 'active' || bookingType === 'confirmed') &&
-            canShowExtendBooking && (
-              <div className="col-span-full p-2 rounded bg-red-50 border border-red-200">
-                <p className="text-xs font-semibold text-red-600">
-                  Booking ends in {formatTime(remainingTime)}
-                </p>
+          {(bookingType === 'active' || bookingType === 'confirmed') && canShowExtendBooking && (
+            <div className="col-span-full p-2 rounded bg-red-50 border border-red-200">
+              <p className="text-xs font-semibold text-red-600">
+                Booking ends in {formatTime(remainingTime)}
+              </p>
 
-                {/* Show different button for working professionals */}
-               <Button
-  type="button"
-  size="sm"
-  className="w-full sm:w-auto mt-2 bg-primary text-white hover:bg-primary/90"
-  onClick={(e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    handleExtendBooking(b, userRole === 'professional');
-  }}
->
-  {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
-</Button>
+              {/* Show different button for working professionals */}
+              <Button
+                type="button"
+                size="sm"
+                className="w-full sm:w-auto mt-2 bg-primary text-white hover:bg-primary/90"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleExtendBooking(b, userRole === 'professional');
+                }}
+              >
+                {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
+              </Button>
             </div>
-            
           )}
 
           {bookingType === 'completed' && (

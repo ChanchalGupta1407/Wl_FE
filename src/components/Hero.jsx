@@ -115,28 +115,27 @@ export default function Hero() {
   return (
     <section className="relative pt-32 md:pt-[150px] lg:pt-[180px] pb-10 md:pb-12 overflow-hidden">
       <img
-      src={slides[0].bg}
-      alt="WorkLeisure Hero Background"
-      className="absolute inset-0 w-full h-full object-cover"
-      loading="eager"
-      fetchpriority="high"
-      decoding="async"
-    />
+        src={slides[0].bg}
+        alt="WorkLeisure Hero Background"
+        className="absolute inset-0 w-full h-full object-cover"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
 
       <div className="absolute inset-0">
         {slides.map((s, i) =>
-  i === 0 ? null : (
-    <div
-      key={s.bg}
-      className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
-        i === index ? 'opacity-100' : 'opacity-0'
-      }`}
-      style={{ backgroundImage: `url(${s.bg})` }}
-      aria-hidden
-    />
-  ),
-)}
-
+          i === 0 ? null : (
+            <div
+              key={s.bg}
+              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
+                i === index ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{ backgroundImage: `url(${s.bg})` }}
+              aria-hidden
+            />
+          ),
+        )}
       </div>
 
       <div className="absolute inset-0 bg-black/45" />

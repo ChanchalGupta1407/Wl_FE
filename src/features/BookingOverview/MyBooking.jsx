@@ -7,6 +7,7 @@ import {
   useSubmitFeedbackMutation,
   useRedeemPointsMutation,
   useGetUserBookingsByTypeQuery,
+  useExtendBookingHoursMutation,
 } from '../../store/services/bookingApi';
 import BookingHeader from '../../components/BookingHeader';
 import BookingCard from './BookingCard';
@@ -14,12 +15,13 @@ import Modal from '../../components/Modal';
 import ReceiptModal from '../../components/ReceiptModal';
 import TabButton from '../../components/TabButton';
 import FilterButton from '../../components/FilterButton';
+import BookingPopup from '../../features/BookingOverview/BookingModal';
 import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/bookingConstants';
 import { downloadReceipt } from '../../utils/helperFunctions';
-import { Button } from './ui/button';
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
 import toastService from '../../utils/toastService';
+import Button from '../../components/common/Button';
 
 const MyBooking = () => {
   const [tab, setTab] = useState('confirmed');
@@ -32,12 +34,15 @@ const MyBooking = () => {
   const [availablePoints, setAvailablePoints] = useState(0);
   const [redeeming, setRedeeming] = useState(false);
   const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
+  const [extendBookingData, setExtendBookingData] = useState(null);
+  const [professionalExtendData, setProfessionalExtendData] = useState(null); // New state
 
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
 
   const navigate = useNavigate();
   const userId = useSelector((store) => store.auth.user?.id);
+  const userRole = useSelector((store) => store.auth.user?.role); // Get user role
 
   const isUpcomingOrPrevious = ['upcoming', 'previous', 'active'].includes(tab);
 
@@ -53,7 +58,7 @@ const MyBooking = () => {
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
   const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
 
-  // Booking Type Helper - Kept for reference but not used in filtering anymore
+  // Booking Type Helper
   const getBookingType = useCallback((booking) => {
     const now = new Date();
     const bookingStartDate = new Date(booking.booking_start_date);
@@ -164,11 +169,28 @@ const MyBooking = () => {
     );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
-
-  // Placeholder for Extend Booking
   const handleExtendBooking = (booking) => {
-    toastService.info(`Extend booking ${booking._id} - functionality not yet implemented.`);
-    // In a real scenario, this would open a modal to select extension duration and process payment
+    setSelectedBooking(null);
+
+    setExtendBookingData({
+      isExtension: true,
+      bookingId: booking._id,
+
+      booking_start_date: booking.booking_start_date,
+      booking_start_time: booking.booking_start_time,
+      booking_end_date: booking.booking_end_date,
+      booking_end_time: booking.booking_end_time,
+
+      no_of_guests: booking.no_of_guests,
+      booking_name: booking.booking_name,
+      booking_purpose: booking.booking_purpose,
+
+      workspace: {
+        entity_id: booking.entity_id?._id || booking.entity_id,
+        name: booking.entity_id?.name,
+        pricePerHour: booking.entity_id?.pricePerHour || 150,
+      },
+    });
   };
 
   // Rebook - Navigate to workspace detail page to rebook the same venue
@@ -199,7 +221,9 @@ const MyBooking = () => {
         You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
-      <Button onClick={() => navigate('/workspace')}>Create a Booking</Button>
+      <Button className="bg-primary px-6 py-1.5" onClick={() => navigate('/workspace')}>
+        Create a Booking
+      </Button>
     </div>
   );
 
@@ -263,12 +287,21 @@ const MyBooking = () => {
             onClose={() => setCancelBooking(null)}
             className="px-3 sm:px-6"
           >
-            <p className="text-sm text-gray">Are you sure you want to cancel this booking?</p>
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setCancelBooking(null)}>
+            <p className="text-base text-gray relative bottom-1">
+              Are you sure you want to cancel this booking?
+            </p>
+            <div className="flex justify-end gap-4 mt-9">
+              <Button
+                className="border border-[var(--color-red)] px-4 py-1 text-danger"
+                onClick={() => setCancelBooking(null)}
+              >
                 No
               </Button>
-              <Button variant="destructive" disabled={isCancelling} onClick={handleCancelBooking}>
+              <Button
+                className="px-4 py-1 bg-primary"
+                disabled={isCancelling}
+                onClick={handleCancelBooking}
+              >
                 {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
               </Button>
             </div>
@@ -339,6 +372,15 @@ const MyBooking = () => {
             booking={selectedBooking}
             onClose={() => setSelectedBooking(null)}
             onDownload={handleDownloadReceipt}
+          />
+        )}
+
+        {/* Regular User Extension Modal */}
+        {extendBookingData && (
+          <BookingPopup
+            workspace={extendBookingData.workspace}
+            prefilledData={extendBookingData}
+            onClose={() => setExtendBookingData(null)}
           />
         )}
       </div>

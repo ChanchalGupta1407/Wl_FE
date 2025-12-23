@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
@@ -36,7 +35,7 @@ const WorkspaceFilter = ({
   setSearchTerm,
   filters,
   allAmenities,
-  allSpaceTypes, // Add allSpaceTypes here
+  allSpaceTypes,
   clearFilters,
   handleBack,
 }) => {
@@ -50,17 +49,17 @@ const WorkspaceFilter = ({
 
   return (
     <div className="shadow-sm border-b w-full">
-      <div className="py-6">
-        <div className="flex items-center justify-between mb-4 relative">
-          <h1 className="text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-primary flex-grow">
+      <div className="py-4 sm:py-6">
+        <div className="flex items-center justify-between mb-3 sm:mb-4 relative">
+          <h1 className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold text-center text-teal-primary flex-grow">
             Find Your Perfect Workspace
           </h1>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-center lg:flex lg:justify-center gap-4 lg:gap-10 pt-4 w-full">
-          <div className="flex items-center border border-primary rounded-lg white-bg shadow text-lg">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center lg:flex lg:justify-center lg:gap-10 pt-3 sm:pt-4 w-full px-3 sm:px-4">
+          <div className="flex items-center md:border md:border-primary md:rounded-lg md:white-bg md:shadow text-lg w-full sm:w-auto">
             <Button
-              className="flex items-center gap-1 bg-primary text-[18px] font-medium px-4"
+              className="flex items-center justify-center gap-1 bg-primary text-[16px] sm:text-[18px] font-medium px-3 sm:px-4  md:w-auto"
               onClick={() => navigate('/')}
               title="Back"
             >
@@ -72,17 +71,17 @@ const WorkspaceFilter = ({
           <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-8 h-8"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-6 h-6 sm:w-8 sm:h-8"
             />
             <Input
               placeholder="Search by name, location, or type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 pr-4 py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
+              className="pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div className="flex flex-wrap justify-between items-center gap-2 sm:gap-5 w-full sm:w-auto">
             <Select
               value={filters.spaceType}
               onValueChange={(value) => dispatch(setSpaceType(value))}
@@ -100,14 +99,14 @@ const WorkspaceFilter = ({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-2 mt-2">
               <Checkbox
                 id="openNow"
                 checked={filters.openNow}
                 onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
               />
               <label htmlFor="openNow" className="text-sm font-medium">
-                Open Now
+                Open now
               </label>
             </div>
 
@@ -115,13 +114,13 @@ const WorkspaceFilter = ({
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 px-6 py-2 border border-primary rounded-lg shadow white-bg hover:bg-[var(--bg-hover)] transition"
+                  className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 border border-primary rounded-lg shadow white-bg hover:bg-[var(--bg-hover)] transition w-full sm:w-auto"
                   title="Filters"
                 >
                   <span className="flex items-center justify-center">
                     <Icon name="Filter" className="w-5 h-5 text-teal-primary" />
                   </span>
-                  <span className="font-medium ">Filters</span>
+                  <span className="font-medium">Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
                     <Badge className="bg-teal-primary white-text ml-1">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}

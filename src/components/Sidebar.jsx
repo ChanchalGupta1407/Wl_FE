@@ -32,6 +32,7 @@ const Sidebar = () => {
 
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
+
   // Detect role from user, with fallbacks based on path
   const role =
     user?.role?.toLowerCase() ||
@@ -71,11 +72,11 @@ const Sidebar = () => {
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
   const renderMenu = (menus) =>
-    menus.map(({ title, icon, path }, index) => (
+    menus.map(({ title, icon, path, exact }, index) => (
       <li key={index}>
         <NavLink
           to={path}
-          end
+          end={exact}
           className={({ isActive }) =>
             `${commonClass} ${isActive ? activeClass : hoverClass} ${
               collapsed ? 'justify-center ' : ''
@@ -85,7 +86,7 @@ const Sidebar = () => {
           {/* Fix icon stretch when collapsed */}
           <span className={collapsed ? 'flex items-center justify-center w-8 h-8' : 'text-lg'}>
             {React.cloneElement(icon, {
-              className: collapsed ? 'w-6 h-6' : icon.props.className || 'w-10 h-10',
+              className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
             })}
           </span>
           {!collapsed && <span className="ml-4">{title}</span>}
@@ -98,23 +99,21 @@ const Sidebar = () => {
       title: 'Dashboard',
       icon: <Icon name="Dashboard" className="w-10 h-10 " />,
       path: '/entity-manager',
+      exact: true,
     },
     {
       title: 'Profile',
       icon: <Icon name="ProfileWhite" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/profile',
     },
     {
       title: 'Tables',
       icon: <Icon name="Tables" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/table-management',
     },
     {
       title: 'Amenities',
       icon: <Icon name="Amenities" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/amenity',
     },
     {
@@ -130,25 +129,27 @@ const Sidebar = () => {
     {
       title: 'Bookings',
       icon: <Icon name="Bookings" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/all-bookings',
     },
     {
       title: 'My Subscription',
       icon: <Icon name="Subscription" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/subscriptions',
     },
     {
       title: 'Feedbacks',
       icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
-
       path: '/entity-manager/feedbacks',
     },
   ];
 
   const referralPartnerMenus = [
-    { title: 'Dashboard', icon: <IoHome />, path: '/referral-partner' },
+    {
+      title: 'Dashboard',
+      icon: <IoHome />,
+      path: '/referral-partner/dashboard',
+      exact: true,
+    },
     {
       title: 'My Referrals',
       icon: <PiListStarBold />,
@@ -171,6 +172,7 @@ const Sidebar = () => {
       title: 'Dashboard',
       icon: <Icon name="Dashboard" className="w-10 h-10  " />,
       path: '/admin/dashboard',
+      exact: true,
     },
     {
       title: 'Entities',
@@ -180,7 +182,6 @@ const Sidebar = () => {
     {
       title: 'Organisations',
       icon: <Icon name="Organization" className="w-10 h-10 " />,
-
       path: '/admin/organisations',
     },
     {
@@ -201,16 +202,13 @@ const Sidebar = () => {
     {
       title: 'Referrals',
       icon: <Icon name="Referrals" className="w-10 h-10 " />,
-
       path: '/admin/referral-management',
     },
     {
-      title: 'Plans', // New menu item
+      title: 'Plans',
       icon: <Icon name="Plans" className="w-10 h-10 " />,
-      // Using an existing icon, can be changed if a more suitable one is available
       path: '/admin/plans',
     },
-
     // {
     //   title: "Bookings",
     //   icon: <IoCalendarSharp />,
@@ -223,6 +221,7 @@ const Sidebar = () => {
       title: 'Dashboard',
       icon: <Icon name="Dashboard" alt="Dashboard" className="w-10 h-10 " />,
       path: '/org/dashboard',
+      exact: true,
     },
     {
       title: 'Profile',
@@ -251,6 +250,7 @@ const Sidebar = () => {
       title: 'Dashboard',
       icon: <Icon name="Dashboard" alt="Dashboard" className="w-10 h-10 rounded" />,
       path: '/booking/dashboard',
+      exact: true,
     },
     {
       title: 'Profile',

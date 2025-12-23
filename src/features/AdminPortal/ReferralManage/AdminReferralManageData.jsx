@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import Modal from '../../../components/Modal';
 import toastService from '../../../utils/toastService';
 import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
+import { useEffect } from 'react';
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
@@ -51,6 +52,10 @@ function AdminReferralManageData() {
   });
   const [updateReferralStatus, { isLoading: isUpdating }] = useUpdateReferralStatusMutation();
   const [deleteReferral] = useDeleteReferralMutation();
+
+  useEffect(() => {
+    setPage(1);
+  }, [status, referrerId, entityAuditStatus, search]);
 
   const handleUpdateStatus = (row) => {
     setSelectedReferralForUpdate(row);
@@ -136,11 +141,11 @@ function AdminReferralManageData() {
       render: (value, row) => (
         <div className="flex gap-3">
           <button onClick={() => handleUpdateStatus(row)}>
-            <Icon name="Edit" className="w-9 h-9" />
+            <Icon name="Edit" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
 
           <button onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name)}>
-            <Icon name="Delete" className="w-9 h-9" />
+            <Icon name="Delete" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
         </div>
       ),
@@ -195,6 +200,14 @@ function AdminReferralManageData() {
     setReferrerId('');
     setEntityAuditStatus(null);
   };
+
+  useEffect(() => {
+    const totalPages = Math.ceil((referralsData?.data?.length || 0) / itemsPerPage);
+
+    if (page > totalPages) {
+      setPage(totalPages || 1);
+    }
+  }, [referralsData?.data?.length, itemsPerPage, page]);
 
   if (isLoading) return <Loading />;
 

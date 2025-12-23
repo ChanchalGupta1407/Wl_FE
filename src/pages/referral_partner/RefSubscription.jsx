@@ -95,14 +95,14 @@ function RefSubscription() {
               <div className="flex items-center gap-3 mb-4 sm:mb-6">
                 <Button
                   onClick={() => setShowUpgradeModal(false)}
-                  className="flex items-center gap-2 gray-button"
+                  className="flex items-center gap-2 bg-primary px-4 py-1 rounded-md"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                   <span>Back</span>
                 </Button>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-semibold text-center mb-4 sm:mb-6 leading-snug">
+              <h2 className="text-lg sm:text-xl font-semibold text-center text-teal-primary mb-4 sm:mb-6 leading-snug">
                 Upgrade to get more out of <br className="hidden sm:block" />
                 your subscription
               </h2>

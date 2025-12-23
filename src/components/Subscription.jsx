@@ -402,8 +402,8 @@ export default function Subscription({ userType }) {
     <div className="min-h-screen overflow-y-hidden bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
       {/* Hero Section */}
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-2 rounded-full text-sm font-medium text-gray mb-4 mt-12 md:mt-4">
-          <Icon name="StarFilled" className="w-4 h-4 text-warning" />
+        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-1 rounded-full text-sm font-medium text-gray mb-4 mt-12 md:mt-4">
+          <Icon name="StarFilled" className="w-8 h-8 text-warning" />
           Your trust is our first milestone
         </div>
         <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold gradient-primary bg-clip-text text-transparent mb-4">
@@ -416,15 +416,15 @@ export default function Subscription({ userType }) {
       <div className="text-center text-gray text-base">
         <div className="flex justify-center items-center gap-8 flex-wrap ">
           <div className="flex items-center gap-2">
-            <Icon name="Garantee" className="w-6 h-6" />
+            <Icon name="Garantee" className="w-10 h-10" />
             <span>30-day money back guarantee</span>
           </div>
           <div className="flex items-center gap-2">
-            <Icon name="Lock" className="w-6 h-6" />
+            <Icon name="Lock" className="w-10 h-10" />
             <span>SSL secured payments</span>
           </div>
           <div className="flex items-center gap-2">
-            <Icon name="UsersThemeColour" className="w-6 h-6" />
+            <Icon name="UsersThemeColour" className="w-10 h-10" />
             <span>Join us at the beginning of something exciting</span>
           </div>
         </div>

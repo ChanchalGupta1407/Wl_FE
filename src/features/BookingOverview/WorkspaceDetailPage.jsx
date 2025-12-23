@@ -24,6 +24,7 @@ const WorkspaceDetailPage = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showContactModal, setShowContactModal] = useState(false); // add state
   const [prefilledData, setPrefilledData] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
@@ -223,31 +224,39 @@ const WorkspaceDetailPage = () => {
               <TabsContent value="overview" className="mt-6">
                 <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
-                    <CardTitle>About This Space</CardTitle>
+                    <CardTitle>KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray mb-4 px-6">
-                      {workspace.description || 'No description available for this workspace.'}
-                    </p>
-
                     <div className="space-y-3">
-                      <h2 className="font-bold tracking-normal text-teal-primary px-6 text-xl">
-                        Key Highlights
-                      </h2>
                       <div className="flex flex-wrap gap-2 px-6">
-                        {workspace.keyHighlights?.length > 0 ? (
-                          workspace.keyHighlights.map((highlight, index) => (
-                            <Badge
-                              key={index}
-                              variant="outline"
-                              className="border-teal-primary/30 text-teal-primary"
-                            >
-                              {highlight.name || highlight.title || `Highlight ${index + 1}`}
-                            </Badge>
-                          ))
-                        ) : (
-                          <p className="text-gray">No highlights available</p>
-                        )}
+                        <div className="flex flex-wrap gap-2 px-6">
+  {workspace.keyHighlights?.length > 0 ? (
+    workspace.keyHighlights.map((highlight, index) => (
+      <div
+        key={index}
+        className="flex items-center gap-2 px-3 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm"
+      >
+        {highlight.image ? (
+          <img
+            src={highlight.image}
+            alt={highlight.name}
+            className="w-9 h-9 rounded-full object-cover border cursor-pointer hover:scale-110 transition"
+            onClick={() => setPreviewImage(highlight.image)}
+          />
+        ) : (
+          <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+        )}
+
+        <span className="text-sm font-medium">
+          {highlight.name || highlight.title || `Highlight ${index + 1}`}
+        </span>
+      </div>
+    ))
+  ) : (
+    <p className="text-gray">No highlights available</p>
+  )}
+</div>
+
                       </div>
                     </div>
                   </CardContent>
@@ -495,6 +504,33 @@ const WorkspaceDetailPage = () => {
           prefilledData={prefilledData}
         />
       )}
+      {previewImage && (
+  <div
+    className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
+    onClick={() => setPreviewImage(null)}
+  >
+    <div
+      className="bg-white rounded-xl p-3 max-w-[90vw] max-h-[90vh]"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <img
+        src={previewImage}
+        alt="Preview"
+        className="max-w-full max-h-[80vh] object-contain rounded-lg"
+      />
+
+      <div className="text-center mt-3">
+        <Button
+          className="bg-primary white-text px-6 py-1.5 rounded-lg"
+          onClick={() => setPreviewImage(null)}
+        >
+          Close
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
+
     </div>
   );
 };

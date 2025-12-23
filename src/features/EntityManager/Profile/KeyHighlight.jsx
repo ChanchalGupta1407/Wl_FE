@@ -5,22 +5,33 @@ import {
   useAddCustomHighlightMutation,
   useGetAllMasterDataQuery,
 } from '@services/adminApi';
+import { useUploadFileMutation } from '@/store/services/api';
 
 import Button from '../../../components/common/Button';
 import toastService from '../../../utils/toastService';
 import Icon from '../../../components/Icon/Icon';
 
-const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
+const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
   const [highlights, setHighlights] = useState([]);
   const [customHighlight, setCustomHighlight] = useState('');
+  const [customImage, setCustomImage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: allMasterDataResponse, refetch: refetchAllMasterData } = useGetAllMasterDataQuery();
+  // Image preview state
+  const [previewImage, setPreviewImage] = useState(null);
+
+  const { data: allMasterDataResponse, refetch: refetchAllMasterData } =
+    useGetAllMasterDataQuery();
+
   const allMasterData = allMasterDataResponse?.data?.masterData || [];
-  const availableAdminHighlights = allMasterData.filter((item) => item.type === 'Highlight');
+  const availableAdminHighlights = allMasterData.filter(
+    (item) => item.type === 'Highlight',
+  );
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
   const [addCustomHighlight] = useAddCustomHighlightMutation();
+  const [uploadFile] = useUploadFileMutation();
 
   useEffect(() => {
     if (Array.isArray(keyHighlights)) {
@@ -28,70 +39,92 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
     }
   }, [keyHighlights]);
 
-  const isSelected = (highlight) => {
-    return highlights.some(
-      (h) =>
-        h._id === highlight._id ||
-        h._id === highlight.id ||
-        h.id === highlight._id ||
-        h.id === highlight.id,
-    );
-  };
+  const getId = (h) => h?._id || h?.id;
+
+  const isSelected = (highlight) =>
+    highlights.some((h) => getId(h) === getId(highlight));
 
   const handleAddCustomHighlight = async () => {
     if (!customHighlight.trim()) {
       return toastService.error('Please enter a name for your custom highlight');
     }
 
+    if (isSubmitting) return;
+
     try {
+      setIsSubmitting(true);
+
+      let imageUrl = null;
+
+      if (customImage) {
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (!allowedTypes.includes(customImage.type)) {
+          return toastService.error('Only JPG, PNG, WebP images are allowed');
+        }
+
+        if (customImage.size > 2 * 1024 * 1024) {
+          return toastService.error('Image size must be less than 2MB');
+        }
+
+        const formData = new FormData();
+        formData.append('file', customImage);
+
+        const uploadRes = await uploadFile(formData).unwrap();
+        imageUrl = uploadRes?.data?.fileUrl || uploadRes?.fileUrl;
+      }
+
       const payload = {
         entityId,
         name: customHighlight.trim(),
         icon: 'Star',
         color: '#000000',
+        image: imageUrl,
       };
 
       const result = await addCustomHighlight(payload).unwrap();
 
-      const newCustomHighlight = {
+      const newHighlight = {
         _id: result._id,
-        name: result.name || customHighlight.trim(),
-        label: result.name || customHighlight.trim(),
-        icon: result.icon || 'Star',
-        color: result.color || '#000000',
+        name: result.name,
+        label: result.name,
+        icon: 'Star',
+        color: '#000000',
+        image: imageUrl,
         isCustom: true,
       };
 
-      const updated = [...highlights, newCustomHighlight];
+      const updated = [...highlights, newHighlight];
       setHighlights(updated);
       onUpdate?.(updated);
 
       setCustomHighlight('');
-      refetchAllMasterData();
+      setCustomImage(null);
       setIsModalOpen(false);
+      refetchAllMasterData();
 
       toastService.success('Custom highlight added successfully!');
-    } catch (err) {
+    } catch {
       toastService.error('Failed to add custom highlight');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleSelectAdmin = async (highlight) => {
     try {
-      const payload = {
+      await selectAdminHighlight({
         entityId,
-        adminHighlightId: highlight._id || highlight.id,
+        adminHighlightId: getId(highlight),
         userId: entityId,
-      };
-
-      await selectAdminHighlight(payload).unwrap();
+      }).unwrap();
 
       const newHighlight = {
-        _id: highlight._id || highlight.id,
+        _id: getId(highlight),
         name: highlight.label || highlight.name,
         label: highlight.label || highlight.name,
         icon: highlight.icon,
         color: highlight.color,
+        image: highlight.image || null,
         isCustom: false,
       };
 
@@ -105,127 +138,149 @@ const KeyHighlights = ({ entityId, keyHighlights, onUpdate }) => {
       toastService.error('Failed to select admin highlight');
     }
   };
-
   const handleRemoveHighlight = (highlight) => {
-    try {
-      const updated = highlights.filter((h) => h._id !== highlight._id && h.id !== highlight.id);
-      setHighlights(updated);
-      onUpdate?.(updated);
-      toastService.success('Highlight removed successfully');
-    } catch {
-      toastService.error('Failed to remove highlight');
-    }
+    const updated = highlights.filter((h) => getId(h) !== getId(highlight));
+    setHighlights(updated);
+    onUpdate?.(updated);
+    toastService.success('Highlight removed successfully');
   };
 
   return (
     <div className="mb-10 w-full">
-      <label className="text-sm font-medium text-gray block mb-4">Key Highlights</label>
+      <label className="text-sm font-medium text-gray block mb-4">
+        Key Highlights
+      </label>
 
       {/* CURRENT SELECTED HIGHLIGHTS */}
       <div className="flex flex-wrap gap-3 mb-4">
-        {highlights.length > 0 ? (
-          highlights.map((highlight) => (
-            <div
-              key={highlight._id || highlight.id}
-              className="flex items-center gap-2 px-3 py-2 rounded-full border bg-gray text-teal-primary shadow-sm max-w-full"
-            >
-              <Icon name="StarFilled" className="w-5 h-5" />
-              <span className="text-sm font-medium truncate max-w-[150px] sm:max-w-none">
-                {highlight.label || highlight.name}
-              </span>
+        {highlights.map((highlight) => (
+          <div
+            key={getId(highlight)}
+            className="flex items-center gap-2 px-3 py-2 rounded-full border bg-gray shadow-sm"
+          >
+            {highlight.image ? (
+              <img
+                src={highlight.image}
+                alt={highlight.label}
+                onClick={() => setPreviewImage(highlight.image)}
+                className="w-9 h-9 rounded-full object-cover cursor-pointer border"
+              />
+            ) : (
+              <Icon name="StarFilled" className="w-6 h-6" />
+            )}
 
-              <Button
-                onClick={() => handleRemoveHighlight(highlight)}
-                className="ml-1 p-1 rounded-full hover:bg-white/70 transition-colors"
-              >
-                <Icon name="Close" className="w-5 h-5" />
-              </Button>
-            </div>
-          ))
-        ) : (
-          <p className="text-gray italic">No highlights added yet.</p>
-        )}
+            <span className="text-sm font-medium truncate">
+              {highlight.label || highlight.name}
+            </span>
+
+            <Button
+              onClick={() => handleRemoveHighlight(highlight)}
+              className="ml-1 p-1 rounded-full"
+            >
+              <Icon name="Close" className="w-5 h-5" />
+            </Button>
+          </div>
+        ))}
       </div>
 
-      {/* Add Highlight Button */}
       <Button
         onClick={() => setIsModalOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary shadow-md"
+        className="px-4 py-2 bg-primary rounded-lg"
       >
         Add Highlights
       </Button>
 
-      {/* MODAL */}
+      {/* IMAGE PREVIEW MODAL */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="bg-white p-4 rounded-xl max-w-lg w-full relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setPreviewImage(null)}
+              className="absolute top-2 right-2 text-xl"
+            >
+              ✕
+            </button>
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="w-full max-h-[70vh] object-contain rounded"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ADD HIGHLIGHT MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="white-bg w-full max-w-4xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
-            {/* Close Button */}
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="white-bg w-full max-w-4xl rounded-2xl p-6 relative">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
+              className="absolute top-4 right-4 text-2xl"
             >
               ✕
             </button>
 
-            {/* Header */}
-            <h2 className="text-lg sm:text-2xl font-bold mb-6 text-teal-primary text-center">
+            <h2 className="text-xl font-bold mb-6 text-center">
               Add Key Highlights
             </h2>
 
-            {/* Custom Highlight Section */}
-            <div className="mb-8 bg-gray p-4 rounded-lg">
-              <h3 className="text-lg font-semibold mb-3 text-gray">Create Custom Highlight</h3>
+            {/* Custom */}
+            <div className="mb-6">
+              <input
+                type="text"
+                value={customHighlight}
+                onChange={(e) => setCustomHighlight(e.target.value)}
+                placeholder="Custom highlight"
+                className="w-full p-3 border rounded mb-3"
+              />
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  value={customHighlight}
-                  onChange={(e) => setCustomHighlight(e.target.value)}
-                  placeholder="Enter custom highlight..."
-                  className="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-primary"
-                />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setCustomImage(e.target.files[0])}
+                className="mb-3"
+              />
 
-                <Button
-                  onClick={handleAddCustomHighlight}
-                  disabled={!customHighlight.trim()}
-                  className="px-6 py-1.5 rounded-lg bg-success hover:bg-[var(--color-hover-green)] white-text disabled:bg-gray disabled:cursor-not-allowed"
-                >
-                  Add
-                </Button>
-              </div>
+              <Button
+                onClick={handleAddCustomHighlight}
+                className="bg-success px-6 py-2"
+              >
+                Add Custom
+              </Button>
             </div>
 
-            {/* Admin Highlights */}
-            <h3 className="text-lg font-semibold mb-4 text-gray ml-5">
-              Select from Admin Highlights
-            </h3>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {/* ADMIN HIGHLIGHTS */}
+            <h3 className="font-semibold mb-4">Admin Highlights</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {availableAdminHighlights.map((highlight) => {
                 const selected = isSelected(highlight);
 
                 return (
                   <Button
-                    key={highlight.id || highlight._id}
+                    key={getId(highlight)}
                     disabled={selected}
-                    onClick={() => !selected && handleSelectAdmin(highlight)}
-                    className={`p-4 border-2 rounded-xl text-center transition-all ${
-                      selected
-                        ? 'bg-gray border-gray opacity-60'
-                        : 'white-bg hover:border-primary hover:shadow-md'
+                    onClick={() => handleSelectAdmin(highlight)}
+                    className={`p-4 rounded-xl border ${
+                      selected ? 'opacity-50' : ''
                     }`}
                   >
-                    <div className="w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center bg-gray">
-                      <Icon name={highlight.icon || 'Star'} size={24} />
+                    <div className="w-12 h-12 mx-auto mb-2 rounded-full overflow-hidden bg-gray">
+                      {highlight.image ? (
+                        <img
+                          src={highlight.image}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Icon name={highlight.icon || 'Star'} />
+                      )}
                     </div>
-
-                    <p
-                      className={`text-sm font-medium ${selected ? 'text-light-gray' : 'text-dark-gray'}`}
-                    >
-                      {highlight.label || highlight.name}
-                    </p>
-
-                    {selected && <p className="text-xs text-gray mt-1">Already added</p>}
+                    <p className="text-sm">{highlight.label || highlight.name}</p>
                   </Button>
                 );
               })}

@@ -70,14 +70,10 @@ const WorkspaceList = ({ filteredWorkspaces, entitiesData, page, itemPerPage, se
                                 {availableSeats} seats available
                               </span>
                             ) : (
-                              <span className="text-danger font-medium">
-                                Fully booked
-                              </span>
+                              <span className="text-danger font-medium">Fully booked</span>
                             )
                           ) : (
-                            <span className="text-gray">
-                              Seat details not provided
-                            </span>
+                            <span className="text-gray">Seat details not provided</span>
                           )}
                         </div>
                         {workspace.isOpenNow && (

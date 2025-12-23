@@ -169,30 +169,29 @@ const MyBooking = () => {
     );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
-const handleExtendBooking = (booking) => {
-  setSelectedBooking(null);
+  const handleExtendBooking = (booking) => {
+    setSelectedBooking(null);
 
-  setExtendBookingData({
-    isExtension: true,
-    bookingId: booking._id,
+    setExtendBookingData({
+      isExtension: true,
+      bookingId: booking._id,
 
-    booking_start_date: booking.booking_start_date,
-    booking_start_time: booking.booking_start_time,
-    booking_end_date: booking.booking_end_date,
-    booking_end_time: booking.booking_end_time,
+      booking_start_date: booking.booking_start_date,
+      booking_start_time: booking.booking_start_time,
+      booking_end_date: booking.booking_end_date,
+      booking_end_time: booking.booking_end_time,
 
-    no_of_guests: booking.no_of_guests,
-    booking_name: booking.booking_name,
-    booking_purpose: booking.booking_purpose,
+      no_of_guests: booking.no_of_guests,
+      booking_name: booking.booking_name,
+      booking_purpose: booking.booking_purpose,
 
-    workspace: {
-      entity_id: booking.entity_id?._id || booking.entity_id,
-      name: booking.entity_id?.name,
-      pricePerHour: booking.entity_id?.pricePerHour || 150,
-    },
-  });
-};
-
+      workspace: {
+        entity_id: booking.entity_id?._id || booking.entity_id,
+        name: booking.entity_id?.name,
+        pricePerHour: booking.entity_id?.pricePerHour || 150,
+      },
+    });
+  };
 
   // Rebook - Navigate to workspace detail page to rebook the same venue
   const handleRebook = (booking) => {

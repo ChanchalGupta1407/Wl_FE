@@ -378,10 +378,7 @@ const WorkspaceDetailPage = () => {
                               </div>
                             </div>
                             <div className="relative right-7">
-                              <StarRating
-                                rating={review.ratings?.overall || review.ratings}
-                                size={18}
-                              />
+                              <StarRating rating={review.ratings?.overallExperience} size={18} />
                             </div>
                           </div>
                           <p className=" ml-2 mt-4 text-lg">{review.feedbackText}</p>

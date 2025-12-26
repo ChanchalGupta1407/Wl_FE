@@ -191,29 +191,57 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
       </Button>
 
       {/* IMAGE PREVIEW MODAL */}
-      {previewImage && (
-        <div
-          className="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center"
-          onClick={() => setPreviewImage(null)}
-        >
-          <div
-            className="bg-white p-4 rounded-xl max-w-lg w-full relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setPreviewImage(null)}
-              className="absolute top-2 right-2 text-xl"
-            >
-              ✕
-            </button>
-            <img
-              src={previewImage}
-              alt="Preview"
-              className="w-full max-h-[70vh] object-contain rounded"
-            />
-          </div>
-        </div>
-      )}
+    {previewImage && (
+  <div className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-sm">
+    
+    {/* ❌ CLOSE ICON (TOP RIGHT) */}
+    <button
+      onClick={() => setPreviewImage(null)}
+      className="
+        fixed top-5 right-6 
+        text-white text-4xl 
+        font-light
+        hover:opacity-80 
+        transition
+        z-[1000]
+      "
+      aria-label="Close preview"
+    >
+      ×
+    </button>
+
+    {/* IMAGE + CLOSE BUTTON */}
+    <div
+      className="w-full h-full flex flex-col items-center justify-center px-4"
+      onClick={() => setPreviewImage(null)}
+    >
+      <img
+        src={previewImage}
+        alt="Preview"
+        onClick={(e) => e.stopPropagation()}
+        className="
+          max-h-[75vh] 
+          w-auto 
+          object-contain 
+          rounded-2xl 
+          shadow-[0_20px_60px_rgba(0,0,0,0.6)]
+        "
+      />
+
+      {/* ✅ SAME CLOSE BUTTON AS UI */}
+      <Button
+        className="mt-6 bg-primary white-text px-6 py-1.5 rounded-lg"
+        onClick={(e) => {
+          e.stopPropagation();
+          setPreviewImage(null);
+        }}
+      >
+        Close
+      </Button>
+    </div>
+  </div>
+)}
+
 
       {/* ADD HIGHLIGHT MODAL */}
       {isModalOpen && (
@@ -248,11 +276,13 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               />
 
               <Button
-                onClick={handleAddCustomHighlight}
-                className="bg-success px-6 py-2"
-              >
-                Add Custom
-              </Button>
+  onClick={handleAddCustomHighlight}
+  className="bg-primary white-text px-6 py-2 rounded-lg"
+  disabled={isSubmitting}
+>
+  {isSubmitting ? 'Adding...' : 'Add Custom'}
+</Button>
+
             </div>
 
             {/* ADMIN HIGHLIGHTS */}

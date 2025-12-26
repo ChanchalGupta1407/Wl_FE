@@ -501,22 +501,24 @@ const WorkspaceDetailPage = () => {
           prefilledData={prefilledData}
         />
       )}
-      {previewImage && (
+   {previewImage && (
   <div
-    className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center"
+    className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center"
     onClick={() => setPreviewImage(null)}
   >
     <div
-      className="bg-white rounded-xl p-3 max-w-[90vw] max-h-[90vh]"
+      className="relative max-w-[90vw] max-h-[90vh]"
       onClick={(e) => e.stopPropagation()}
     >
+      {/* IMAGE – NO BORDER / NO CARD */}
       <img
         src={previewImage}
         alt="Preview"
-        className="max-w-full max-h-[80vh] object-contain rounded-lg"
+        className="max-w-full max-h-[80vh] object-contain"
       />
 
-      <div className="text-center mt-3">
+      {/* CLOSE BUTTON – SAME AS BEFORE */}
+      <div className="text-center mt-4">
         <Button
           className="bg-primary white-text px-6 py-1.5 rounded-lg"
           onClick={() => setPreviewImage(null)}
@@ -527,6 +529,8 @@ const WorkspaceDetailPage = () => {
     </div>
   </div>
 )}
+
+
 
     </div>
   );

@@ -97,20 +97,19 @@ const Profile = () => {
     });
 
     // Normalize keyHighlights
-  const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
-  (h) => ({
-    _id: h?._id || '',
-    id: h?._id || '',
-    name: h?.name || h?.label || '',
-    label: h?.label || h?.name || '',
-    icon: h?.icon || '',
-    color: h?.color || '',
-    isCustom: Boolean(h?.isCustom),
-    image: h?.image || null,   
-    text: h?.text || '',      
-  }),
-);
-
+    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
+      (h) => ({
+        _id: h?._id || '',
+        id: h?._id || '',
+        name: h?.name || h?.label || '',
+        label: h?.label || h?.name || '',
+        icon: h?.icon || '',
+        color: h?.color || '',
+        isCustom: Boolean(h?.isCustom),
+        image: h?.image || null,
+        text: h?.text || '',
+      }),
+    );
 
     // Set entity data with defaults and unified highlights
     setEntityData({
@@ -272,17 +271,16 @@ const Profile = () => {
       const updatePayload = {
         entityID: resId,
         body: {
-         keyHighlights: newHighlights.map((hl) => ({
-  _id: hl._id,
-  name: hl.name || hl.label,
-  label: hl.label || hl.name,
-  icon: hl.icon || 'Star',
-  color: hl.color || '#000000',
-  isCustom: Boolean(hl.isCustom),
-  image: hl.image || null,   
-  text: hl.text || '',       
-})),
-
+          keyHighlights: newHighlights.map((hl) => ({
+            _id: hl._id,
+            name: hl.name || hl.label,
+            label: hl.label || hl.name,
+            icon: hl.icon || 'Star',
+            color: hl.color || '#000000',
+            isCustom: Boolean(hl.isCustom),
+            image: hl.image || null,
+            text: hl.text || '',
+          })),
         },
       };
 
@@ -350,14 +348,14 @@ const Profile = () => {
     try {
       // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
-       _id: h._id,
-  name: h.name,
-  label: h.label,
-  icon: h.icon,
-  color: h.color,
-  isCustom: h.isCustom,
-  image: h.image || null,   
-  text: h.text || '',       
+        _id: h._id,
+        name: h.name,
+        label: h.label,
+        icon: h.icon,
+        color: h.color,
+        isCustom: h.isCustom,
+        image: h.image || null,
+        text: h.text || '',
       }));
 
       const body = {

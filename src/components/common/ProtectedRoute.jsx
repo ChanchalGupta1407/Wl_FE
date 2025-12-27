@@ -3,9 +3,9 @@ import { useSelector } from 'react-redux';
 import { Navigate, Outlet } from 'react-router-dom';
 
 const ProtectedRoute = ({ allowedRoles }) => {
-  const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const token = useSelector((state) => state.auth.token);
 
-  if (!isAuthenticated) {
+  if (!token) {
     return <Navigate to="/signin" replace />;
   }
 
@@ -15,5 +15,4 @@ const ProtectedRoute = ({ allowedRoles }) => {
 
   return <Outlet />;
 };
-
 export default ProtectedRoute;

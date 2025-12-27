@@ -230,33 +230,32 @@ const WorkspaceDetailPage = () => {
                     <div className="space-y-3">
                       <div className="flex flex-wrap gap-2 px-6">
                         <div className="flex flex-wrap gap-2 px-6">
-  {workspace.keyHighlights?.length > 0 ? (
-    workspace.keyHighlights.map((highlight, index) => (
-      <div
-        key={index}
-        className="flex items-center gap-2 px-3 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm"
-      >
-        {highlight.image ? (
-          <img
-            src={highlight.image}
-            alt={highlight.name}
-            className="w-9 h-9 rounded-full object-cover border cursor-pointer hover:scale-110 transition"
-            onClick={() => setPreviewImage(highlight.image)}
-          />
-        ) : (
-          <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
-        )}
+                          {workspace.keyHighlights?.length > 0 ? (
+                            workspace.keyHighlights.map((highlight, index) => (
+                              <div
+                                key={index}
+                                className="flex items-center gap-2 px-3 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm"
+                              >
+                                {highlight.image ? (
+                                  <img
+                                    src={highlight.image}
+                                    alt={highlight.name}
+                                    className="w-9 h-9 rounded-full object-cover border cursor-pointer hover:scale-110 transition"
+                                    onClick={() => setPreviewImage(highlight.image)}
+                                  />
+                                ) : (
+                                  <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+                                )}
 
-        <span className="text-sm font-medium">
-          {highlight.name || highlight.title || `Highlight ${index + 1}`}
-        </span>
-      </div>
-    ))
-  ) : (
-    <p className="text-gray">No highlights available</p>
-  )}
-</div>
-
+                                <span className="text-sm font-medium">
+                                  {highlight.name || highlight.title || `Highlight ${index + 1}`}
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-gray">No highlights available</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -501,37 +500,31 @@ const WorkspaceDetailPage = () => {
           prefilledData={prefilledData}
         />
       )}
-   {previewImage && (
-  <div
-    className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center"
-    onClick={() => setPreviewImage(null)}
-  >
-    <div
-      className="relative max-w-[90vw] max-h-[90vh]"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* IMAGE – NO BORDER / NO CARD */}
-      <img
-        src={previewImage}
-        alt="Preview"
-        className="max-w-full max-h-[80vh] object-contain"
-      />
-
-      {/* CLOSE BUTTON – SAME AS BEFORE */}
-      <div className="text-center mt-4">
-        <Button
-          className="bg-primary white-text px-6 py-1.5 rounded-lg"
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center"
           onClick={() => setPreviewImage(null)}
         >
-          Close
-        </Button>
-      </div>
-    </div>
-  </div>
-)}
+          <div className="relative max-w-[90vw] max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+            {/* IMAGE – NO BORDER / NO CARD */}
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="max-w-full max-h-[80vh] object-contain"
+            />
 
-
-
+            {/* CLOSE BUTTON – SAME AS BEFORE */}
+            <div className="text-center mt-4">
+              <Button
+                className="bg-primary white-text px-6 py-1.5 rounded-lg"
+                onClick={() => setPreviewImage(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

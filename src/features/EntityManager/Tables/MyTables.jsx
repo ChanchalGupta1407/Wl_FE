@@ -124,28 +124,19 @@ export function TableDemo() {
   };
 
   const handleInputChange = (e, index) => {
-  const { name, value } = e.target;
-  const updatedValue = name === 'table_no' ? value.toUpperCase() : value;
+    const { name, value } = e.target;
+    const updatedValue = name === 'table_no' ? value.toUpperCase() : value;
 
-  // Update rows (UI)
-  setRows((prev) =>
-    prev.map((r, i) =>
-      i === index ? { ...r, [name]: updatedValue } : r
-    ),
-  );
+    // Update rows (UI)
+    setRows((prev) => prev.map((r, i) => (i === index ? { ...r, [name]: updatedValue } : r)));
 
-  // 🔥 Update newTables ALSO
-  setNewTables((prev) =>
-    prev.map((r) =>
-      r.__tmpId === rows[index]?.__tmpId
-        ? { ...r, [name]: updatedValue }
-        : r
-    ),
-  );
+    // 🔥 Update newTables ALSO
+    setNewTables((prev) =>
+      prev.map((r) => (r.__tmpId === rows[index]?.__tmpId ? { ...r, [name]: updatedValue } : r)),
+    );
 
-  if (!showActions) setDisable(false);
-};
-
+    if (!showActions) setDisable(false);
+  };
 
   const handleEditRow = (index) => {
     if (rows[index]?._id) {

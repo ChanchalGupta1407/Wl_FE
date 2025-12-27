@@ -155,6 +155,9 @@ const WorkspaceListingPage = () => {
           itemPerPage={itemPerPage}
           setPage={setPage}
           renderStars={renderStars}
+          selectedDate={filters.selectedDate}
+  selectedFrom={filters.selectedFrom}
+  selectedTo={filters.selectedTo}
         />
       )}
       <Footer />

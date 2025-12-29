@@ -9,7 +9,20 @@ const ChangeProfilePassword = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changePassword, { isLoading }] = useChangePasswordMutation();
+  const [confirmError, setConfirmError] = useState('');
   const navigate = useNavigate();
+
+  const handleConfirmPasswordChange = (e) => {
+  const value = e.target.value;
+  setConfirmPassword(value);
+
+  if (newPassword && value !== newPassword) {
+    setConfirmError('Passwords do not match');
+  } else {
+    setConfirmError('');
+  }
+};
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,6 +40,11 @@ const ChangeProfilePassword = () => {
       toastService.error('Passwords do not match.');
       return;
     }
+    if (newPassword !== confirmPassword) {
+  setConfirmError('Passwords do not match');
+  toastService.error('Passwords do not match.');
+  return;
+}
 
     try {
       const response = await changePassword({
@@ -80,21 +98,35 @@ const ChangeProfilePassword = () => {
               Confirm New Password <RequiredLabel />
             </label>
             <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-              required
-            />
+  type="password"
+  id="confirmPassword"
+  value={confirmPassword}
+  onChange={handleConfirmPasswordChange}
+  className={`mt-1 block w-full p-3 border rounded-md shadow-md 
+    focus:outline-none focus:ring-2 
+    ${
+      confirmError
+        ? 'border-red-500 focus:ring-red-500'
+        : 'focus:ring-[var(--focus-color)]'
+    }`}
+  required
+/>
+            {confirmError && <p className="text-red-500 text-sm mt-1">{confirmError}</p>}
+
           </div>
           <button
-            type="submit"
-            className="w-full button white-text p-3 rounded-md shadow-md bg-primary transition"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Updating...' : 'Update Password'}
-          </button>
+  type="submit"
+  disabled={isLoading || confirmError}
+  className={`w-full p-3 rounded-md shadow-md transition
+    ${
+      confirmError
+        ? 'bg-gray-400 cursor-not-allowed'
+        : 'bg-primary white-text'
+    }`}
+>
+  {isLoading ? 'Updating...' : 'Update Password'}
+</button>
+
         </form>
         <h2
           className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"

@@ -79,7 +79,7 @@ const NotificationMenu = () => {
         tabIndex="0"
       >
         <div className="flex justify-around relative ">
-          <Icon name="BellGrey" className="w-28 h-10" />
+          <Icon name="BellGrey" className="w-10 h-10" />
           {/* w-7 h-7 */}
           {unreadCount > 0 && (
             <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none white-text bg-danger rounded-full z-10">
@@ -96,24 +96,24 @@ const NotificationMenu = () => {
             <div className="flex space-x-2 relative left-5">
               <button
                 onClick={handleMarkAllAsRead}
-                className="gray-button text-sm"
+                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Mark all as read"
               >
-                <Icon name="Checkmark" />
+                <Icon name="Checkmark" className="w-10 h-10" />
               </button>
               <button
                 onClick={handleClearNotifications}
-                className="gray-button text-sm"
+                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Clear all notifications"
               >
-                <Icon name="Delete" />
+                <Icon name="Delete" className="w-10 h-10" />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="gray-button text-sm"
+                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Close"
               >
-                <Icon name="Close" />
+                <Icon name="Close" className="w-10 h-10" />
               </button>
             </div>
           </div>

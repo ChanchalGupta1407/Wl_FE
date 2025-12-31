@@ -19,6 +19,7 @@ const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [itemPerPage] = useState(10);
+  const [userLocation, setUserLocation] = useState(null);
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
@@ -59,6 +60,28 @@ const WorkspaceListingPage = () => {
   useEffect(() => {
     debouncedFetch(searchTerm, filters);
   }, [searchTerm, filters, debouncedFetch]);
+
+  // Get user location if nearby filter is active
+  useEffect(() => {
+    if (filters.nearby) {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            setUserLocation({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            });
+          },
+          (error) => {
+            console.error('Error getting location:', error);
+            toastService.error('Unable to get your location. Please enable location services.');
+          }
+        );
+      } else {
+        toastService.error('Geolocation is not supported by this browser.');
+      }
+    }
+  }, [filters.nearby]);
 
   // Add error handling for the API call
   useEffect(() => {

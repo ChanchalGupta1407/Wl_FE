@@ -61,7 +61,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: invitedRole || roleFromRedux,
+    role: invitedRole || roleFromRedux || 'professional', // Default to 'professional' for regular signups
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -279,7 +279,7 @@ const Register = () => {
       email: formData.email,
       password: formData.password,
       contact_no: formData.contact_no,
-      role: (formData.role || '').toLowerCase(),
+      role: (formData.role || 'professional').toLowerCase(), // Default to 'professional' if role not set
       recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
       recaptchaAction: 'signup', // Pass the action for backend verification
     };

@@ -24,6 +24,7 @@ import {
   addAmenity,
   removeAmenity,
   setPriceRange,
+  setNearby,
 } from '../../store/slices/workspaceFilterSlice';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '/public/WL.webp';
@@ -104,9 +105,22 @@ const WorkspaceFilter = ({
                 id="openNow"
                 checked={filters.openNow}
                 onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
+                className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer"
               />
-              <label htmlFor="openNow" className="text-sm font-medium">
+              <label htmlFor="openNow" className="text-sm font-medium cursor-pointer select-none">
                 Open now
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2 mt-2">
+              <Checkbox
+                id="nearby"
+                checked={filters.nearby}
+                onCheckedChange={(checked) => dispatch(setNearby(checked))}
+                className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer"
+              />
+              <label htmlFor="nearby" className="text-sm font-medium cursor-pointer select-none">
+                Nearby
               </label>
             </div>
 
@@ -134,51 +148,57 @@ const WorkspaceFilter = ({
                   <SheetTitle>Advanced Filters</SheetTitle>
                 </SheetHeader>
 
-                <div className="mt-6 space-y-6">
-                  {/* <div>
-                    <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
-                    <Select
-                      value={filters.priceRange}
-                      onValueChange={(value) => dispatch(setPriceRange(value))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select price range" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">Any Price</SelectItem>
-                        <SelectItem value="under15">Under ₹1500</SelectItem>
-                        <SelectItem value="15to25">₹1500 - ₹2500</SelectItem>
-                        <SelectItem value="over25">Over ₹2500</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div> */}
-
-                  <div>
-                    <h3 className="font-semibold mb-3">Amenities</h3>
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {allAmenities.map((amenity) => (
-                        <div key={amenity} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={amenity}
-                            checked={filters.amenities.includes(amenity)}
-                            onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
-                          />
-                          <label htmlFor={amenity} className="text-sm">
-                            {amenity}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
+                <div className="mt-6 flex flex-col h-full">
                   <Button
                     onClick={clearFilters}
                     variant="outline"
-                    className="w-full"
+                    className="w-full mb-6 border-teal-primary text-teal-primary hover:bg-teal-50"
                     title="Clear All Filters"
                   >
                     Clear All Filters
                   </Button>
+
+                  <div className="space-y-6 flex-1 overflow-y-auto scrollbar-hide">
+                    {/* <div>
+                      <h3 className="font-semibold mb-3">Price Range (per hour)</h3>
+                      <Select
+                        value={filters.priceRange}
+                        onValueChange={(value) => dispatch(setPriceRange(value))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select price range" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">Any Price</SelectItem>
+                          <SelectItem value="under15">Under ₹1500</SelectItem>
+                          <SelectItem value="15to25">₹1500 - ₹2500</SelectItem>
+                          <SelectItem value="over25">Over ₹2500</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div> */}
+
+                    <div>
+                      <h3 className="font-semibold mb-3 text-gray-900">Amenities</h3>
+                      <div className="space-y-3">
+                        {allAmenities.map((amenity) => (
+                          <div key={amenity} className="flex items-center space-x-3 group">
+                            <Checkbox
+                              id={amenity}
+                              checked={filters.amenities.includes(amenity)}
+                              onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
+                              className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary"
+                            />
+                            <label 
+                              htmlFor={amenity} 
+                              className="text-sm text-gray-600 group-hover:text-teal-primary transition-colors cursor-pointer select-none"
+                            >
+                              {amenity}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

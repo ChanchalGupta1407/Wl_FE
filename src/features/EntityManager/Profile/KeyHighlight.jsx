@@ -77,21 +77,26 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         image: imageUrl,
       };
 
-      const result = await addCustomHighlight(payload).unwrap();
+      const response = await addCustomHighlight(payload).unwrap();
 
-      const newHighlight = {
-        _id: result._id,
-        name: result.name,
-        label: result.name,
-        icon: 'Star',
-        color: '#000000',
-        image: imageUrl,
-        isCustom: true,
-      };
+const updatedEntity = response?.data;
+const savedHighlight =
+  updatedEntity?.keyHighlights?.[updatedEntity.keyHighlights.length - 1];
 
-      const updated = [...highlights, newHighlight];
-      setHighlights(updated);
-      onUpdate?.(updated);
+const newHighlight = {
+  _id: savedHighlight?._id,
+  name: savedHighlight?.name || customHighlight.trim(),
+  label: savedHighlight?.label || customHighlight.trim(),
+  icon: 'Star',
+  color: '#000000',
+  image: imageUrl,
+  isCustom: true,
+};
+
+const updated = [...highlights, newHighlight];
+setHighlights(updated);
+onUpdate?.(updated);
+
 
       setCustomHighlight('');
       setCustomImage(null);

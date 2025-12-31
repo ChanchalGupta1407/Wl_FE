@@ -115,7 +115,7 @@ const EmployeeDetails = lazy(
 const AddEmployeeForm = lazy(
   () => import('./features/Organisation/EmployeeManagement/AddEmployeeForm.jsx'),
 );
-const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
+import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
@@ -133,6 +133,7 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
+import AppLayout from './components/common/AppLayout.jsx';
 
 const router = createBrowserRouter([
   {
@@ -264,164 +265,158 @@ const router = createBrowserRouter([
   { path: '/workspace', element: <WorkspaceListingPage /> },
   { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
   {
-    path: '/employee',
-    element: <EmployeeLayout />,
+    element: <AppLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
-        element: <ProtectedRoute allowedRoles={['employee']} />,
+        path: '/employee',
         children: [
           {
-            path: 'dashboard',
-            element: <EmployeeOverview />,
+            element: <ProtectedRoute allowedRoles={['employee']} />,
+            children: [
+              {
+                path: 'dashboard',
+                element: <EmployeeOverview />,
+              },
+            ],
           },
         ],
       },
-    ],
-  },
-  {
-    path: '/entity-manager',
-    element: <EntityManagerLayout />,
-    errorElement: <ErrorPage />,
-    children: [
       {
-        element: <ProtectedRoute allowedRoles={['entity_manager']} />,
+        path: '/entity-manager',
         children: [
           {
-            path: '',
-            element: <Dashboard_UI />,
-          },
-          {
-            path: 'profile',
-            element: <Profile />,
-          },
-          {
-            path: 'menu',
-            element: <MenuManagement />,
-          },
-          {
-            path: 'create-menu-item',
-            element: <CreateMenuItem />,
-          },
-          {
-            path: 'menu-items-details/:id',
-            element: <MenuItemsDetails />,
-          },
-          {
-            path: 'amenity',
-            element: <AmenitiesManagement />,
-          },
+            element: <ProtectedRoute allowedRoles={['entity_manager']} />,
+            children: [
+              {
+                path: '',
+                element: <Dashboard_UI />,
+              },
+              {
+                path: 'profile',
+                element: <Profile />,
+              },
+              {
+                path: 'menu',
+                element: <MenuManagement />,
+              },
+              {
+                path: 'create-menu-item',
+                element: <CreateMenuItem />,
+              },
+              {
+                path: 'menu-items-details/:id',
+                element: <MenuItemsDetails />,
+              },
+              {
+                path: 'amenity',
+                element: <AmenitiesManagement />,
+              },
 
-          {
-            path: 'space',
-            element: <SpacesManagement />,
-          },
-          {
-            path: 'all-bookings',
-            element: <AllBookings />,
-          },
-          {
-            path: 'subscriptions',
-            element: <SubscriptionDashboard />,
-          },
-          {
-            path: 'table-management',
-            element: <Tables />,
-          },
-          {
-            path: 'audit',
-            element: <Audit />,
-          },
-          {
-            path: 'feedbacks',
-            element: <Feedback />,
+              {
+                path: 'space',
+                element: <SpacesManagement />,
+              },
+              {
+                path: 'all-bookings',
+                element: <AllBookings />,
+              },
+              {
+                path: 'subscriptions',
+                element: <SubscriptionDashboard />,
+              },
+              {
+                path: 'table-management',
+                element: <Tables />,
+              },
+              {
+                path: 'audit',
+                element: <Audit />,
+              },
+              {
+                path: 'feedbacks',
+                element: <Feedback />,
+              },
+            ],
           },
         ],
       },
-    ],
-  },
-  {
-    path: '/admin',
-    element: <AdminPortalLayout />,
-    errorElement: <ErrorPage />,
-    children: [
       {
-        element: <ProtectedRoute allowedRoles={['admin']} />,
+        path: '/admin',
         children: [
-          { path: '', element: <Navigate to="/admin/dashboard" /> },
-          { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entity-audit', element: <EntityAudits /> },
-          { path: 'users-management', element: <UserManagement /> },
-          { path: 'entities', element: <AdminPortalEntity /> },
-          { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
-          { path: 'master-data', element: <AdminMasterData /> },
-          { path: 'visitors', element: <AdminVisitors /> },
-          { path: 'reservations', element: <AdminReservations /> },
-          { path: 'referral-management', element: <AdminReferralManageData /> },
           {
-            path: 'referral-management-detail',
-            element: <ReferralEntityDetail />,
+            element: <ProtectedRoute allowedRoles={['admin']} />,
+            children: [
+              { path: '', element: <Navigate to="/admin/dashboard" /> },
+              { path: 'dashboard', element: <AdminPortalDashboard /> },
+              { path: 'entity-audit', element: <EntityAudits /> },
+              { path: 'users-management', element: <UserManagement /> },
+              { path: 'entities', element: <AdminPortalEntity /> },
+              { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
+              { path: 'master-data', element: <AdminMasterData /> },
+              { path: 'visitors', element: <AdminVisitors /> },
+              { path: 'reservations', element: <AdminReservations /> },
+              { path: 'referral-management', element: <AdminReferralManageData /> },
+              {
+                path: 'referral-management-detail',
+                element: <ReferralEntityDetail />,
+              },
+              { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
+              { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
+              { path: 'bookings-overview', element: <BookingOverview /> },
+              { path: 'plans', element: <PlanManagementPage /> },
+              { path: 'organisations', element: <OrganisationManagement /> },
+              { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
+            ],
           },
-          { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
-          { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
-          { path: 'bookings-overview', element: <BookingOverview /> },
-          { path: 'plans', element: <PlanManagementPage /> },
-          { path: 'organisations', element: <OrganisationManagement /> },
-          { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
         ],
       },
-    ],
-  },
-  {
-    path: '/referral-partner',
-    element: <RPLayout />,
-    errorElement: <ErrorPage />,
-    children: [
       {
-        element: <ProtectedRoute allowedRoles={['referral_partner']} />,
+        path: '/referral-partner',
         children: [
-          { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
-          { path: 'dashboard', element: <RefDashboard /> },
-          // { path: "profile", element: <RefProfile /> },
-          { path: 'referrals', element: <Referrals /> },
-          { path: 'add-entity', element: <EntityRegistration /> },
-          { path: 'subscriptions', element: <RefSubscription /> },
-          { path: 'wallet', element: <RefWallet /> },
+          {
+            element: <ProtectedRoute allowedRoles={['referral_partner']} />,
+            children: [
+              { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
+              { path: 'dashboard', element: <RefDashboard /> },
+              // { path: "profile", element: <RefProfile /> },
+              { path: 'referrals', element: <Referrals /> },
+              { path: 'add-entity', element: <EntityRegistration /> },
+              { path: 'subscriptions', element: <RefSubscription /> },
+              { path: 'wallet', element: <RefWallet /> },
+            ],
+          },
         ],
       },
-    ],
-  },
-  {
-    path: '/org',
-    element: <OrganisationLayout />,
-    errorElement: <ErrorPage />,
-    children: [
       {
-        element: <ProtectedRoute allowedRoles={['organisation']} />,
+        path: '/org',
         children: [
-          { path: '', element: <Navigate to="/org/dashboard" /> },
-          { path: 'dashboard', element: <OrganisationDashboard /> },
-          { path: 'profile', element: <OrganisationProfile /> },
-          { path: 'employee', element: <OrganisationEmployee /> },
-          { path: 'my-organisation', element: <OrganisationPage /> },
-          { path: 'employee/details', element: <EmployeeDetails /> },
-          { path: 'employee/add', element: <AddEmployeeForm /> },
-          { path: 'subscription', element: <OrganisationSubscription /> },
+          {
+            element: <ProtectedRoute allowedRoles={['organisation']} />,
+            children: [
+              { path: '', element: <Navigate to="/org/dashboard" /> },
+              { path: 'dashboard', element: <OrganisationDashboard /> },
+              { path: 'profile', element: <OrganisationProfile /> },
+              { path: 'employee', element: <OrganisationEmployee /> },
+              { path: 'my-organisation', element: <OrganisationPage /> },
+              { path: 'employee/details', element: <EmployeeDetails /> },
+              { path: 'employee/add', element: <AddEmployeeForm /> },
+              { path: 'subscription', element: <OrganisationSubscription /> },
+            ],
+          },
         ],
       },
-    ],
-  },
-  {
-    path: '/booking',
-    element: <BookingLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      { path: '', element: <Navigate to="/booking/dashboard" /> },
-      { path: 'dashboard', element: <BookingDashboard /> },
-      { path: '/booking/my-bookings', element: <MyBooking /> },
-      { path: '/booking/profile', element: <ProfessionalProfile /> },
-      { path: '/booking/credits', element: <BookingCredits /> },
-      { path: '/booking/subscription', element: <BookingSubscription /> },
+      {
+        path: '/booking',
+        children: [
+          { path: '', element: <Navigate to="/booking/dashboard" /> },
+          { path: 'dashboard', element: <BookingDashboard /> },
+          { path: 'my-bookings', element: <MyBooking /> },
+          { path: 'profile', element: <ProfessionalProfile /> },
+          { path: 'credits', element: <BookingCredits /> },
+          { path: 'subscription', element: <BookingSubscription /> },
+        ],
+      },
     ],
   },
 ]);

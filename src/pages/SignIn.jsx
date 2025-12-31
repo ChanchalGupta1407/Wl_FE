@@ -308,6 +308,18 @@ const SignIn = () => {
           />
           <span>Sign in with Google</span>
         </button>
+
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600">
+            Don't have an account?{' '}
+            <button
+              onClick={() => navigate('/register')}
+              className="text-teal-primary font-semibold hover:underline"
+            >
+              Sign Up
+            </button>
+          </p>
+        </div>
       </div>
     </AuthLayout>
   );

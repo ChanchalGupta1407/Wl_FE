@@ -290,6 +290,14 @@ const MyBooking = () => {
             <p className="text-base text-gray relative bottom-1">
               Are you sure you want to cancel this booking?
             </p>
+            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
+              <p className="font-semibold mb-1">Cancellation Rules:</p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Free cancellation up to 24 hours before start time.</li>
+                <li>50% refund for cancellations within 24 hours.</li>
+                <li>Points redeemed will be refunded to your account.</li>
+              </ul>
+            </div>
             <div className="flex justify-end gap-4 mt-9">
               <Button
                 className="border border-[var(--color-red)] px-4 py-1 text-danger"

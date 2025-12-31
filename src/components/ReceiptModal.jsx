@@ -10,6 +10,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
         {/* TODO: Replace with Deotech Solutions Icon. */}
       </button>
       <div className="flex justify-start gap-8 items-center border-b border-gray pb-3 mb-4">
+        <img src="/WL.webp" alt="Logo" className="w-12 h-12" />
         <h2 className="text-xl font-bold">Booking Receipt</h2>
         <Button className="bg-primary gap-2" size="sm" onClick={() => onDownload(booking)}>
           Download <Icon name="Download" className="w-10 h-10" />{' '}
@@ -46,9 +47,18 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
         </Section>
 
         <Section title="Payment Details">
-          <ReceiptItem label="Total Amount" value={`₹${booking.total_price || 0}`} />
+          <ReceiptItem label="Total Price" value={`₹${booking.total_price || 0}`} />
           <ReceiptItem label="Payment Status" value={booking.payment_status} />
-          <ReceiptItem label="Payment Method" value={booking.payment_id ? 'Online' : 'N/A'} />
+          <ReceiptItem
+            label="Payment Method"
+            value={
+              booking.payment_status === 'paid_with_credits'
+                ? 'Credits'
+                : booking.payment_id
+                  ? 'Razorpay'
+                  : 'N/A'
+            }
+          />
           <ReceiptItem label="Transaction ID" value={booking.payment_id || 'N/A'} />
         </Section>
       </div>

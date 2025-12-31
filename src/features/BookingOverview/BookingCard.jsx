@@ -69,7 +69,7 @@ const BookingCard = React.memo(function BookingCard({
     active: 'bg-indigo-100 text-indigo-600',
     upcoming: 'bg-purple-100 text-purple-600',
     completed: 'bg-gray-200 text-gray-600',
-    cancelled: 'bg-red-100 text-red-600 line-through',
+    cancelled: 'bg-red-100 text-red-600 no-underline',
   };
 
   const bookingTypeClass = typeClasses[bookingType] || 'bg-gray-100 text-gray-600';
@@ -100,6 +100,7 @@ const BookingCard = React.memo(function BookingCard({
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Icon name="CalenderIcon" className="w-5 h-5 sm:w-6 sm:h-6" />
           {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
+          {b.booking_start_time && ` at ${b.booking_start_time}`}
         </div>
 
         <div className="flex items-center gap-2 text-xs sm:text-sm">

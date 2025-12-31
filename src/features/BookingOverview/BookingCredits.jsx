@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
-import { useGetUserCreditBalanceQuery } from '../../store/services/bookingApi';
+import { useGetUserCreditBalanceQuery, useGetUserCreditHistoryQuery } from '../../store/services/bookingApi';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 
@@ -19,6 +19,13 @@ const BookingCredits = () => {
   } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId,
     refetchOnMountOrArgChange: true,
+  });
+
+  const {
+    data: historyData,
+    isLoading: isHistoryFetching,
+  } = useGetUserCreditHistoryQuery(userId, {
+    skip: !userId,
   });
 
   useEffect(() => {
@@ -87,7 +94,7 @@ const BookingCredits = () => {
     ? { bookings: [], totalCreditPoints: 0, creditBalance: 0 }
     : creditData || { bookings: [], totalCreditPoints: 0, creditBalance: 0 };
 
-  const creditHistoryData = safeCreditData.bookings || [];
+  const creditHistoryData = historyData?.data || [];
   // Use creditBalance if present, otherwise fallback to totalCreditPoints
   const totalAvailablePoints =
     safeCreditData.creditBalance ?? safeCreditData.totalCreditPoints ?? 0;
@@ -95,25 +102,6 @@ const BookingCredits = () => {
   // Points to next reward (showing progress to next 100 points)
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));
   const progressPercentage = Math.min(100, totalAvailablePoints % 100 || 0);
-
-  // Handle points redemption
-  // const handleRedeem = async (points) => {
-  //   if (!userId || points <= 0) return;
-
-  //   try {
-  //     await addCredit({
-  //       userId,
-  //       amount: points,
-  //     }).unwrap();
-
-  //     toast.success(`Successfully redeemed ${points} points!`);
-  //     setShowRedeemModal(false);
-  //     refetch();
-  //   } catch (err) {
-  //     console.error('Failed to redeem points:', err);
-  //     toast.error(err?.data?.message || 'Failed to redeem points. Please try again.');
-  //   }
-  // };
 
   return (
     <div className="min-h-screen bg-gray overflow-x-hidden">
@@ -142,7 +130,7 @@ const BookingCredits = () => {
           </div>
 
           <div className="divide-y">
-            {isLoading ? (
+            {isLoading || isHistoryFetching ? (
               <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="animate-pulse bg-gray rounded-lg p-4 h-24"></div>
@@ -151,44 +139,33 @@ const BookingCredits = () => {
             ) : displayedHistory.length > 0 ? (
               displayedHistory.map((item) => (
                 <div
-                  key={item.bookingId}
+                  key={item._id}
                   className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 py-4 text-center sm:text-left"
                 >
                   <div className="w-full">
                     <p className="font-medium text-sm sm:text-base break-words">
-                      {item.bookingName} - {item.bookingType}
+                      {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
                     </p>
                     <p className="text-teal-primary text-xs sm:text-sm">
-                      {new Date(item.bookingStartDate).toLocaleDateString()} -{' '}
-                      {new Date(item.bookingEndDate).toLocaleDateString()}
+                      {new Date(item.createdAt).toLocaleDateString()}
                     </p>
-                    <p className="text-gray text-xs">Amount: ₹{item.bookingAmount}</p>
+                    {item.bookingId && (
+                      <p className="text-gray text-xs">
+                        {item.bookingId.booking_type} | ₹{item.bookingId.total_price}
+                      </p>
+                    )}
                   </div>
 
                   <div className="text-center sm:text-right text-xs sm:text-sm">
-                    {item.creditPoints > 0 && (
-                      <p className="font-semibold text-teal-primary">
-                        +{item.creditPoints} Points Earned
-                      </p>
-                    )}
-
-                    {item.redeemedPoints > 0 && (
-                      <p className="font-semibold text-danger">
-                        −{item.redeemedPoints} Points Redeemed
-                      </p>
-                    )}
-
-                    {item.creditedAt && (
-                      <p className="text-success text-xs">
-                        Credited on {new Date(item.creditedAt).toLocaleDateString()}
-                      </p>
-                    )}
-
-                    {item.redeemedAt && (
-                      <p className="text-danger text-xs">
-                        Redeemed on {new Date(item.redeemedAt).toLocaleDateString()}
-                      </p>
-                    )}
+                    <p
+                      className={`font-semibold ${
+                        item.points > 0 ? 'text-teal-primary' : 'text-danger'
+                      }`}
+                    >
+                      {item.points > 0 ? '+' : ''}
+                      {item.points} Points
+                    </p>
+                    <p className="text-gray text-xs capitalize">{item.status.toLowerCase()}</p>
                   </div>
                 </div>
               ))

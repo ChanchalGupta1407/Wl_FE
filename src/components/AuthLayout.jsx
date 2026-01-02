@@ -5,10 +5,10 @@ import Icon from './Icon/Icon';
 
 const AuthLayout = ({ children, title, subtitle }) => {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-auth">
-      <div className="w-full max-w-6xl flex rounded-2xl overflow-hidden shadow-2xl">
+    <div className="min-h-screen w-full flex items-center justify-center px-4 py-6 bg-auth">
+      <div className="w-full max-w-6xl flex flex-col lg:flex-row rounded-2xl overflow-hidden shadow-2xl mx-2">
         {/* Illustration Side */}
-        <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-teal-secondary p-12 relative overflow-hidden gap-4">
+        <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-teal-secondary p-8 lg:p-12 relative overflow-hidden gap-4">
           <Link to="/" className="z-50 white-text">
             <div className="flex  items-center gap-2">
               <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
@@ -63,11 +63,11 @@ const AuthLayout = ({ children, title, subtitle }) => {
         </div>
 
         {/* Form Side */}
-        <div className="w-full lg:w-1/2 white-bg p-8 md:p-12">
-          <div className="max-w-lg mx-auto">
+        <div className="w-full lg:w-1/2 white-bg p-6 md:p-12 flex items-center">
+          <div className="max-w-lg mx-auto w-full">
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold mb-2 ">{title}</h2>
-              {subtitle && <p className="text-gray">{subtitle}</p>}
+              <h2 className="text-2xl md:text-3xl font-bold mb-2">{title}</h2>
+              {subtitle && <p className="text-gray text-sm md:text-base">{subtitle}</p>}
             </div>
             {children}
           </div>

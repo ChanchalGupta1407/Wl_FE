@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
+  useDownloadEntityQRCodeMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useGetAdminAmenityMasterDataQuery,
@@ -27,7 +28,7 @@ import {
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
 import { processEntityData } from '@/utils/auditHelpers';
-import { FaArrowLeft } from 'react-icons/fa'; // Import FaArrowLeft
+import { FaArrowLeft, FaDownload } from 'react-icons/fa'; // Import FaArrowLeft and FaDownload
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 import Button from '../../../components/common/Button';
 
@@ -46,6 +47,7 @@ const AdminEntityDetail = () => {
   const { data: masterDataSpaceTypes = {} } = useGetAdminSpaceMasterDataQuery();
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
+  const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
 
   // Audit states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
@@ -79,6 +81,27 @@ const AdminEntityDetail = () => {
   const [rejectSpaceTypeAudit] = useRejectSpaceTypeAuditMutation();
   const [approveGstAudit] = useApproveGstAuditMutation();
   const [rejectGstAudit] = useRejectGstAuditMutation();
+
+  const handleDownloadQRCode = async () => {
+    try {
+      const blob = await downloadEntityQRCode(entityId).unwrap();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute(
+        'download',
+        `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toastService.success('QR Code downloaded successfully');
+    } catch (err) {
+      console.error('Download error:', err);
+      toastService.error('Failed to download QR Code');
+    }
+  };
 
   const handleManualVerifyAmenity = async (amenityId, status) => {
     if (status === 'Approved') {
@@ -521,7 +544,20 @@ const AdminEntityDetail = () => {
         >
           <FaArrowLeft className="mr-2" /> Back to Entities
         </Button>
-        <h1 className="text-2xl md:text-3xl font-extrabold mb-6 text-center">Entity Details</h1>
+        <div className="flex flex-col md:flex-row justify-between items-center mb-6">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-center md:text-left">
+            Entity Details
+          </h1>
+          <Button
+            onClick={handleDownloadQRCode}
+            disabled={isDownloadingQR}
+            className="mt-4 md:mt-0 inline-flex items-center bg-success py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+            title="Download QR Code"
+          >
+            <FaDownload className="mr-2" />
+            {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
+          </Button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information Card */}

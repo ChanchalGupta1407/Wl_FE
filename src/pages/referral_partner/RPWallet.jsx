@@ -243,6 +243,7 @@ const RefWallet = () => {
   const statusFilters = ['All', 'Complete', 'Pending', 'Rejected'];
 
   const getStatusStyle = (status) => {
+    if (!status) return 'text-gray-600';
     switch (status.toLowerCase()) {
       case 'success':
         return 'text-green-600';

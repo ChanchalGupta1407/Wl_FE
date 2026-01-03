@@ -23,6 +23,8 @@ import Loading from '../../components/Loading';
 import toastService from '../../utils/toastService';
 import Button from '../../components/common/Button';
 
+import DashboardHeader from '../../components/DashboardHeader';
+
 const MyBooking = () => {
   const [tab, setTab] = useState('confirmed');
   const [filter, setFilter] = useState('all');
@@ -229,6 +231,7 @@ const MyBooking = () => {
 
   return (
     <>
+      <DashboardHeader title="My Bookings" />
       <div className="w-full bg-gray min-h-screen border rounded-lg shadow-md">
         {/* Tabs */}
         <div className="p-4 flex flex-wrap justify-end sm:justify-end items-center gap-2 sm:gap-3">

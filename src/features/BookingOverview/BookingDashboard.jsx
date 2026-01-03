@@ -3,6 +3,8 @@ import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
 
+import DashboardHeader from '../../components/DashboardHeader';
+
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
 
@@ -100,6 +102,7 @@ const BookingDashboardForUser = () => {
 
   return (
     <>
+      <DashboardHeader title="Dashboard" />
       <div className="p-3 md:px-4 md:py-4 bg-gray min-h-screen">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-6">
           {stats.map((stat, index) => (

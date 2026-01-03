@@ -11,6 +11,8 @@ import Loading from '../../components/Loading';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 
+import DashboardHeader from '../../components/DashboardHeader';
+
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
@@ -157,7 +159,9 @@ const ProfessionalProfile = () => {
   }
 
   return (
-    <div className="p-6 white-bg shadow-md rounded-lg">
+    <>
+      <DashboardHeader title="My Profile" />
+      <div className="p-6 white-bg shadow-md rounded-lg">
       <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-6 mb-6">
         <div className="text-center ">
           <div className="h-20 w-20 lg:w-24 lg:h-24 black-bg rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm overflow-hidden relative group">
@@ -480,6 +484,7 @@ const ProfessionalProfile = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

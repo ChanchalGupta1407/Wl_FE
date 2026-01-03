@@ -288,6 +288,15 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       providesTags: ['Tables'],
     }),
+    getAvailableTables: builder.query({
+  query: ({ entityId, date, startTime, endTime }) => ({
+    url: `/entities/${entityId}/available-tables`,
+    params: { date, startTime, endTime },
+  }),
+  providesTags: (result, error, { entityId }) => [
+    { type: 'Tables', id: `AVAILABLE_${entityId}` },
+  ],
+}),
     getAmenityMasterData: builder.query({
       query: () => 'masterdata?type=Amenity',
       providesTags: ['Amenities'],
@@ -408,6 +417,14 @@ export const entityManagerApi = api.injectEndpoints({
     generateEntityQRCode: builder.query({
       query: (entityId) => `/entities/${entityId}/qrcode`,
     }),
+    downloadEntityQRCode: builder.mutation({
+      query: (entityId) => ({
+        url: `/entities/${entityId}/qrcode/download`,
+        method: 'GET',
+        cache: 'no-cache',
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
   }),
 });
 
@@ -450,5 +467,7 @@ export const {
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
   useUpdateBookingStatusMutation,
-  useGenerateEntityQRCodeQuery, // Export the new hook
+  useGenerateEntityQRCodeQuery,
+  useDownloadEntityQRCodeMutation, // Export the new hook
+  useGetAvailableTablesQuery,
 } = entityManagerApi;

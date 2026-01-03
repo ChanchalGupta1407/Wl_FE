@@ -14,7 +14,7 @@ const MenuManagement = () => {
   };
 
   const filteredItems =
-    items?.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase())) || [];
+    items?.filter((item) => item.name?.toLowerCase().includes(searchQuery.toLowerCase())) || [];
 
   if (isLoading)
     return (

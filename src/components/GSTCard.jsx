@@ -31,13 +31,12 @@ const GSTCard = ({
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return <Icon name="Checkmark" className="text-success mr-1" />;
+        return <Icon name="Checkmark" className="text-success w-5 h-5" />;
       case 'rejected':
-        return <Icon name="Close" className="text-danger mr-1" />;
+        return <Icon name="Close" className="text-danger w-5 h-5" />;
       default:
-        return <Icon name="QuestionMark" className="text-warning mr-1 w-12 h-12 mt-9" />;
+        return <Icon name="QuestionMark" className="text-warning w-5 h-5" />;
     }
-    // w-6 h-6
   };
 
   const getStatusText = (status) => {
@@ -52,22 +51,22 @@ const GSTCard = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row items-start space-y-4 md:space-y-0 md:space-x-8 py-6 px-4 border border-gray rounded-lg lg:space-x-12">
+    <div className="flex flex-col lg:flex-row items-stretch gap-8 py-6 px-4 border border-gray rounded-lg">
       {/* GST Input Section */}
-      <div className="flex flex-col space-y-2">
+      <div className="flex flex-col space-y-2 flex-1">
         <label className="text-sm font-medium text-gray">GST Number</label>
         <input
           type="text"
           placeholder="Enter GST No."
-          className="border-2 shadow-md px-4 py-2 text-sm border-gray rounded-md outline-none w-full md:w-80 focus:border-primary"
+          className="border-2 shadow-md px-4 py-2 text-sm border-gray rounded-md outline-none w-full focus:border-primary"
           value={gstInput}
           onChange={handleInputChange}
         />
       </div>
 
       {/* Upload Section */}
-      <div className="flex flex-col items-center space-y-4">
-        <label className="flex items-center gap-2 text-sm white-text bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors md:relative md:top-6 md:right-8 lg:relative lg:top-8">
+      <div className="flex flex-col items-center justify-start space-y-4 flex-1">
+        <label className="flex items-center gap-2 text-sm white-text bg-primary px-4 py-2 rounded-md cursor-pointer hover:bg-primary-dark transition-colors">
           <AiOutlineCloudUpload size="20px" />
           <span className="text-nowrap">Upload Certificate</span>
           <input
@@ -84,17 +83,17 @@ const GSTCard = ({
 
         {/* Verification Status */}
         {!isUploading && (
-          <div className="text-center space-y-1 ">
+          <div className="text-center space-y-3">
             {onManualVerify ? (
-              <div className="flex items-center text-sm text-gray mt-9 justify-center">
+              <div className="flex items-center justify-center gap-2 text-sm text-gray">
                 {getStatusIcon(auditStatus)}
-                <span className="relative top-4 ">Status: {getStatusText(auditStatus)}</span>
+                <span>Status: {getStatusText(auditStatus)}</span>
               </div>
             ) : (
               <>
                 {auditStatus === 'approved' && (
                   <div className="text-sm text-success font-semibold flex items-center justify-center gap-1">
-                    <Icon name="Checkmark" />
+                    <Icon name="Checkmark" className="w-5 h-5" />
                     {approvalMessage || 'Verified'}
                   </div>
                 )}
@@ -104,16 +103,16 @@ const GSTCard = ({
         )}
 
         {onManualVerify && (
-          <div className="flex space-x-2 mt-2 relative bottom-2">
+          <div className="flex gap-2 mt-2">
             <Button
-              className="bg-primary white-text px-6 py-1"
+              className="bg-primary white-text px-6 py-2"
               onClick={() => onManualVerify('Approved')}
               disabled={auditStatus.toLowerCase() === 'approved'}
             >
               Approve
             </Button>
             <Button
-              className="bg-danger white-text px-6 py-1"
+              className="bg-danger white-text px-6 py-2"
               onClick={() => onManualVerify('Rejected')}
               disabled={auditStatus.toLowerCase() === 'rejected'}
             >

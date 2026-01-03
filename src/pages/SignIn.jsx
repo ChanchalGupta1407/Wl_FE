@@ -232,10 +232,10 @@ const SignIn = () => {
 
   return (
     <AuthLayout title="Sign In" subtitle="Enter your credentials to access your account">
-      <form onSubmit={onSubmit} className="space-y-6 ">
+      <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0">
         <motion.div className="animate-fade-in">
-          <label htmlFor="email" className=" items-center gap-1 text-m font-bold flex">
-            <Icon name="Email" className="w-12 h-12" /> Email <RequiredLabel />
+          <label htmlFor="email" className=" items-center gap-2 text-sm md:text-m font-bold flex">
+            <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" /> Email <RequiredLabel />
           </label>
           <input
             type="email"
@@ -248,8 +248,8 @@ const SignIn = () => {
           />
         </motion.div>
         <motion.div className="animate-fade-in-delay-1">
-          <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-            <Icon name="Lock" className="w-12 h-12" /> Password <RequiredLabel />
+          <label htmlFor="password" className="flex items-center gap-2 text-sm md:text-m font-bold">
+            <Icon name="Lock" className="h-6 w-6 md:h-12 md:w-12" /> Password <RequiredLabel />
           </label>
           <div className="relative">
             <input
@@ -269,9 +269,9 @@ const SignIn = () => {
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? (
-                <Icon name="EyeHidden" className="w-12 h-12" />
+                <Icon name="EyeHidden" className="h-7 w-7 md:h-12 md:w-12" />
               ) : (
-                <Icon name="EyeVisible" className="w-12 h-12" />
+                <Icon name="EyeVisible" className="h-7 w-7 md:h-12 md:w-12" />
               )}
             </span>
           </div>
@@ -294,7 +294,7 @@ const SignIn = () => {
         </button>
       </form>
 
-      <div className="flex flex-col gap-4 mt-8 justify-center items-center w-full">
+      <div className="flex flex-col gap-4 mt-8 justify-center items-center w-full px-2 md:px-0">
         <button
           type="button"
           className="flex justify-center gap-3 items-center py-2 px-4 border border-gray rounded-md shadow-sm white-bg text-sm font-medium gray-button"
@@ -304,10 +304,22 @@ const SignIn = () => {
           <img
             src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
             alt="Google logo"
-            className="w-6 h-6"
+            className="w-5 h-5 md:w-6 md:h-6"
           />
           <span>Sign in with Google</span>
         </button>
+
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600">
+            Don't have an account?{' '}
+            <button
+              onClick={() => navigate('/register')}
+              className="text-teal-primary font-semibold hover:underline"
+            >
+              Sign Up
+            </button>
+          </p>
+        </div>
       </div>
     </AuthLayout>
   );

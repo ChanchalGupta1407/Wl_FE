@@ -61,7 +61,7 @@ const Register = () => {
     opening_time: '',
     closing_time: '',
     status: 'Closed',
-    role: invitedRole || roleFromRedux,
+    role: invitedRole || roleFromRedux || 'professional', // Default to 'professional' for regular signups
     emailError: '',
     contactError: '',
     contact_no: '',
@@ -279,7 +279,7 @@ const Register = () => {
       email: formData.email,
       password: formData.password,
       contact_no: formData.contact_no,
-      role: (formData.role || '').toLowerCase(),
+      role: (formData.role || 'professional').toLowerCase(), // Default to 'professional' if role not set
       recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
       recaptchaAction: 'signup', // Pass the action for backend verification
     };
@@ -565,7 +565,7 @@ const Register = () => {
       ) : (
         <form
           onSubmit={onSubmit}
-          className="space-y-4 overflow-y-auto max-h-[70vh] px-2"
+          className="space-y-4 overflow-y-auto md:max-h-[70vh] max-h-none px-2"
           autoComplete="off"
           noValidate
         >
@@ -573,8 +573,8 @@ const Register = () => {
             <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
           )}
           <div>
-            <label htmlFor="name" className="flex items-center gap-1 text-m font-bold">
-              <Icon name="User" className="h-12 w-12" /> User Name
+            <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
+              <Icon name="User" className="h-6 w-6 md:h-12 md:w-12" /> User Name
               <RequiredLabel />
             </label>
             <input
@@ -592,7 +592,7 @@ const Register = () => {
           {/* Entity Name field for entity_manager role */}
           {formData.role === 'entity_manager' && (
             <div>
-              <Icon name="EntityOwners" className="h-12 w-12" /> Entity Name
+              <Icon name="EntityOwners" className="h-6 w-6 md:h-12 md:w-12" /> Entity Name
               <RequiredLabel />
               <input
                 type="text"
@@ -610,8 +610,8 @@ const Register = () => {
           {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
-              <label htmlFor="companyName" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="EntityOwners" className="h-12 w-12" /> Company / Organization Name{' '}
+              <label htmlFor="companyName" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                <Icon name="EntityOwners" className="h-6 w-6 md:h-12 md:w-12" /> Company / Organization Name{' '}
                 <RequiredLabel />
               </label>
               <input
@@ -632,8 +632,8 @@ const Register = () => {
             <div
               className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
             >
-              <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Email" className="h-12 w-12" /> Email <RequiredLabel />
+              <label htmlFor="email" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" /> Email <RequiredLabel />
               </label>
               <input
                 type="email"
@@ -652,8 +652,8 @@ const Register = () => {
               )}
             </div>
             <div className="w-full">
-              <label htmlFor="contactNo" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Contact" className="h-12 w-12" /> Contact No.
+              <label htmlFor="contactNo" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                <Icon name="Contact" className="h-6 w-6 md:h-12 md:w-12" /> Contact No.
                 <RequiredLabel />
               </label>
               <input
@@ -674,8 +674,8 @@ const Register = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="flex items-center gap-1 text-m font-bold">
-              <Icon name="Lock" className="h-12 w-12" /> Password <RequiredLabel />
+            <label htmlFor="password" className="flex items-center gap-2 text-sm md:text-m font-bold">
+              <Icon name="Lock" className="h-6 w-6 md:h-12 md:w-12" /> Password <RequiredLabel />
             </label>
             <div className="relative">
               <input
@@ -684,11 +684,10 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${
-                  passwordError
+                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
                     ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
                     : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                } pr-10`}
+                  } pr-10`}
                 required
                 autoComplete="new-password"
               />
@@ -700,9 +699,9 @@ const Register = () => {
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? (
-                  <Icon name="EyeHidden" className="h-12 w-12" />
+                  <Icon name="EyeHidden" className="h-8 w-8 md:h-12 md:w-12" />
                 ) : (
-                  <Icon name="EyeVisible" className="h-12 w-12" />
+                  <Icon name="EyeVisible" className="h-8 w-8 md:h-12 md:w-12" />
                 )}
               </span>
             </div>
@@ -712,7 +711,7 @@ const Register = () => {
           {/* Referral Code Input Field */}
           {formData.role === 'entity_manager' && (
             <div>
-              <label htmlFor="referralCode" className="flex items-center gap-1 text-m font-bold">
+              <label htmlFor="referralCode" className="flex items-center gap-2 text-sm md:text-m font-bold">
                 Referral Code (Optional)
               </label>
               <input
@@ -737,8 +736,8 @@ const Register = () => {
             <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="street" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> Street <RequiredLabel />
+                <label htmlFor="street" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Street <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -752,8 +751,8 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="city" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> City <RequiredLabel />
+                <label htmlFor="city" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> City <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -767,8 +766,8 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="state" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> State <RequiredLabel />
+                <label htmlFor="state" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> State <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -782,8 +781,8 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="pincode" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> Pincode <RequiredLabel />
+                <label htmlFor="pincode" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Pincode <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -797,8 +796,8 @@ const Register = () => {
                 />
               </div>
               <div>
-                <label htmlFor="country" className="flex items-center gap-1 text-m font-bold">
-                  <Icon name="AddressBook" className="h-12 w-12" /> Country <RequiredLabel />
+                <label htmlFor="country" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Country <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -840,11 +839,23 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-3 rounded-lg text-lg font-semibold transition duration-200"
             disabled={isLoading}
+            className="
+    w-full
+    flex items-center justify-center
+    bg-teal-600 hover:bg-teal-700
+    disabled:bg-teal-400 disabled:cursor-not-allowed
+    text-white font-semibold
+    text-base sm:text-lg
+    py-2.5 sm:py-3
+    rounded-lg
+    transition-all duration-200
+    active:scale-95
+  "
           >
             {isLoading ? 'Registering...' : 'Register'}
           </button>
+
         </form>
       )}
       <div className="mt-6 text-center text-m font-semibold">

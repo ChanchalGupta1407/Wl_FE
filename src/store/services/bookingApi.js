@@ -123,9 +123,16 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-    getUserCreditBalance: builder.query({
+  getUserCreditBalance: builder.query({
+  query: (userId) => ({
+    url: `/user/${userId}/balance`,
+    method: 'GET',
+  }),
+  providesTags: ['UserBookings'],
+}),
+    getUserCreditHistory: builder.query({
       query: (userId) => ({
-        url: `/user/${userId}/balance`,
+        url: `/user/${userId}/history`,
         method: 'GET',
       }),
       providesTags: ['UserBookings'],
@@ -161,6 +168,7 @@ export const {
   useSubmitFeedbackMutation,
   useAddCreditMutation,
   useGetUserCreditBalanceQuery, // Updated export name
+  useGetUserCreditHistoryQuery,
   useGetProfessionalDashboardQuery,
   useGetUserBookingsByTypeQuery,
   useRedeemPointsMutation,

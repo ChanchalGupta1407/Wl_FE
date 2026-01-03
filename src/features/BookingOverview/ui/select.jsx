@@ -45,7 +45,7 @@ const Select = ({ children, value, onValueChange, defaultValue, className = '' }
         rect,
       }}
     >
-      <div ref={selectRef} className={`relative inline-block ${className}`}>
+      <div ref={selectRef} className={`relative md:inline-block ${className}`}>
         {children}
       </div>
     </SelectContext.Provider>
@@ -59,7 +59,7 @@ const SelectTrigger = React.forwardRef(({ className = '', children, ...props }, 
       ref={ref}
       type="button"
       className={`
-        flex h-10 w-56 items-center justify-between border border-primary rounded-lg white-bg px-3 text-sm
+        flex h-10 w-full md:w-56 items-center justify-between border border-primary rounded-lg white-bg px-3 text-sm
         focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:ring-offset-0
         disabled:cursor-not-allowed disabled:opacity-50
         ${className}
@@ -89,16 +89,20 @@ const SelectValue = ({ placeholder = 'Select an option...' }) => {
 };
 
 const SelectContent = ({ className = '', children, ...props }) => {
-  const { isOpen } = React.useContext(SelectContext);
+  const { isOpen, rect } = React.useContext(SelectContext);
   if (!isOpen) return null;
+
+  // Ensure dropdown is at least as wide as trigger and has a sensible minimum on small screens
+  const minWidthPx = rect?.width ? Math.max(rect.width, 220) : 220;
 
   return (
     <div
       className={`
-        absolute left-0 top-full mt-1 w-full z-50
-        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white  shadow-lg
+        absolute left-0 top-full mt-1 z-50
+        max-h-[60vh] overflow-auto rounded-md border border-gray-200 bg-white shadow-lg
         ${className}
       `}
+      style={{ minWidth: `${minWidthPx}px` }}
       {...props}
     >
       <div className="p-1">{children}</div>
@@ -112,7 +116,7 @@ const SelectItem = React.forwardRef(({ className = '', children, value, ...props
     <div
       ref={ref}
       className={`
-        relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm
+        relative flex w-full cursor-pointer select-none items-center rounded-sm py-2 pl-7 md:pl-8 pr-2 text-sm
         hover:bg-teal-50 hover:text-teal-700
         ${selectedValue === value ? 'bg-teal-100 text-teal-700' : ''}
         ${className}
@@ -120,7 +124,7 @@ const SelectItem = React.forwardRef(({ className = '', children, value, ...props
       onClick={() => onValueChange(value)}
       {...props}
     >
-      <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="absolute left-1 flex h-3.5 w-3.5 items-center justify-center">
         {selectedValue === value && <div className="h-2 w-2 rounded-full bg-current" />}
       </span>
       {children}

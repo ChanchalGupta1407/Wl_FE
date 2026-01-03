@@ -10,6 +10,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     userType: '',
     planPrice: '', // Replaced minPrice and maxPrice
     period: 'month',
+    billingType: 'recurring',
     description: '',
     features: [],
     isRecommended: false,
@@ -37,6 +38,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         userType: plan.userType || '',
         planPrice: plan.planPrice || '', // Replaced minPrice and maxPrice
         period: plan.period || 'month',
+        billingType: plan.billingType || 'recurring',
         description: plan.description || '',
         features: plan.features || [],
         isRecommended: plan.isRecommended || false,
@@ -216,6 +218,22 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           <option value="week">Week</option>
           <option value="month">Month</option>
           <option value="year">Year</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="billingType" className="block text-sm font-medium text-gray-700">
+          Billing Type
+        </label>
+        <select
+          id="billingType"
+          name="billingType"
+          value={formData.billingType}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        >
+          <option value="recurring">Recurring (Subscription)</option>
+          <option value="one_time">One Time</option>
         </select>
       </div>
       <div>

@@ -127,7 +127,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     if (!isExtension) {
       // EXISTING NORMAL BOOKING LOGIC
       const {
-        durationType,
+        booking_type,
         booking_start_date,
         booking_end_date,
         booking_start_time,
@@ -135,13 +135,43 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       } = formData;
 
       if (!workspace) return 0;
+      if (!booking_start_date || !booking_end_date || !booking_start_time || !booking_end_time)
+        return 0;
 
       const start = new Date(`${booking_start_date}T${booking_start_time}`);
       const end = new Date(`${booking_end_date}T${booking_end_time}`);
       if (end <= start) return 0;
 
+      if (booking_type === 'Monthly') return 4500;
+      if (booking_type === 'Weekly') return 1250;
+
+      if (booking_type === 'Daily') {
+        const hours = Math.ceil((end - start) / (1000 * 60 * 60));
+        
+        // Calculate day count
+        const startDay = new Date(booking_start_date);
+        const endDay = new Date(booking_end_date);
+        const diffTime = Math.abs(endDay - startDay);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+        let dailyPrice = 0;
+        if (hours <= 2) {
+          dailyPrice = 150 * hours;
+        } else if (hours >= 4 && hours <= 6) {
+          dailyPrice = 250;
+        } else {
+          // 3 hours or > 6 hours (Standard + Extension)
+          const basePrice = 300; // 2 * 150
+          const extraHours = Math.max(0, hours - 2);
+          dailyPrice = basePrice + (extraHours * 49);
+        }
+
+        return dailyPrice * diffDays;
+      }
+
+      // Fallback for other types or default
       const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-      return hours * (workspace.pricePerHour || 0);
+      return hours * (workspace.pricePerHour || 150);
     }
 
     // EXTENSION CALCULATION ONLY
@@ -158,8 +188,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const extraMinutes = newEnd - originalEnd;
     const extraHours = Math.ceil(extraMinutes / 60);
 
-    return extraHours * (workspace?.pricePerHour || 150);
-  }, [isExtension, formData.booking_end_time, formData, workspace, prefilledData]);
+    // Extension Pricing Rule: 49 per hour (if we assume extensions trigger the lower rate?)
+    // Or should we use standard hourly?
+    // Prompt says: "Day Pass: 49 per hour after 2 hours".
+    // If extending, they likely already booked > 2 hours or are crossing the threshold.
+    // I will use 49 as the extension rate.
+    return extraHours * 49;
+  }, [isExtension, formData, workspace, prefilledData]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {

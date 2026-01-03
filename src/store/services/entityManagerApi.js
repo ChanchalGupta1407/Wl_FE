@@ -417,6 +417,14 @@ export const entityManagerApi = api.injectEndpoints({
     generateEntityQRCode: builder.query({
       query: (entityId) => `/entities/${entityId}/qrcode`,
     }),
+    downloadEntityQRCode: builder.mutation({
+      query: (entityId) => ({
+        url: `/entities/${entityId}/qrcode/download`,
+        method: 'GET',
+        cache: 'no-cache',
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
   }),
 });
 
@@ -459,6 +467,7 @@ export const {
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
   useUpdateBookingStatusMutation,
-  useGenerateEntityQRCodeQuery, // Export the new hook
+  useGenerateEntityQRCodeQuery,
+  useDownloadEntityQRCodeMutation, // Export the new hook
   useGetAvailableTablesQuery,
 } = entityManagerApi;

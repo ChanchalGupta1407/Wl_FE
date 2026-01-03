@@ -5,6 +5,7 @@ import {
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
 } from '@services/adminApi';
+import { useDownloadEntityQRCodeMutation } from '@services/entityManagerApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 import { useNavigate } from 'react-router-dom';
@@ -29,6 +30,7 @@ function AdminPortalEntity() {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [approveRejectEntity] = useApproveRejectEntityMutation();
   const [deleteEntity] = useDeleteEntityMutation();
+  const [downloadEntityQRCode] = useDownloadEntityQRCodeMutation();
 
   const [menuAnchorEl, setMenuAnchorEl] = useState(null);
   const [menuRow, setMenuRow] = useState(null);
@@ -73,6 +75,34 @@ function AdminPortalEntity() {
   const closeActionsMenu = () => {
     setMenuAnchorEl(null);
     setMenuRow(null);
+  };
+
+  const handleDownloadQRCode = async (entityId, entityName) => {
+    const toastId = toastService.loading('Generating QR Code...');
+    try {
+      const blob = await downloadEntityQRCode(entityId).unwrap();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toastService.update(toastId, {
+        render: 'QR Code downloaded successfully!',
+        type: 'success',
+        isLoading: false,
+        autoClose: 3000,
+      });
+    } catch (err) {
+      toastService.update(toastId, {
+        render: 'Failed to download QR Code.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 3000,
+      });
+    }
   };
 
   const handleApproveReject = (entityId, currentStatus) => {
@@ -275,6 +305,18 @@ function AdminPortalEntity() {
             >
               <Icon name="EyeVisible" className="w-10 h-10" />
               <span>View Details</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (menuRow?._id) handleDownloadQRCode(menuRow._id, menuRow.name);
+                closeActionsMenu();
+              }}
+              className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+            >
+              <Icon name="Download" className="w-10 h-10" />
+              <span>Download QR</span>
             </button>
 
             <button

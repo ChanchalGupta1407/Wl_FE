@@ -17,17 +17,26 @@ import {
 import { processEntityData } from '../utils/auditHelpers';
 
 import toastService from '../utils/toastService';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import Button from '../components/common/Button';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchIcons = async () => {
-      setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
+      try {
+        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        if (mounted) {
+            setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
+        }
+      } catch (error) {
+        console.error('Failed to load icons', error);
+      }
     };
     fetchIcons();
+    return () => { mounted = false; };
   }, []);
   // Collapse/Expand states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);

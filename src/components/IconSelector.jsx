@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
-import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
-
-const allIcons = Object.keys(iconMap);
+// import { iconMap, getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 
 const customStyles = {
   option: (provided, state) => ({
@@ -21,6 +19,23 @@ const customStyles = {
 
 export default function IconSelector({ selectedIcon, setSelectedIcon }) {
   const [inputValue, setInputValue] = useState('');
+  const [allIcons, setAllIcons] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadIcons = async () => {
+        try {
+            const { iconMap } = await import('@deotech-solutions/icon-library');
+            if (mounted) {
+                setAllIcons(Object.keys(iconMap));
+            }
+        } catch (error) {
+            console.error("Failed to load icon map", error);
+        }
+    };
+    loadIcons();
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     if (selectedIcon) {
@@ -45,24 +60,31 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+      let mounted = true;
       const fetchIcon = async () => {
         if (value) {
           setLoading(true);
           try {
-            const url = await getIconUrl(value);
-            setIconUrl(url);
+            const { getIconUrl } = await import('@deotech-solutions/icon-library');
+            if (mounted) {
+                const url = await getIconUrl(value);
+                setIconUrl(url);
+            }
           } catch (error) {
             console.error('Error loading icon:', error);
-            setIconUrl('');
+            if (mounted) setIconUrl('');
           } finally {
-            setLoading(false);
+            if (mounted) setLoading(false);
           }
         } else {
-          setIconUrl('');
-          setLoading(false);
+          if (mounted) {
+              setIconUrl('');
+              setLoading(false);
+          }
         }
       };
       fetchIcon();
+      return () => { mounted = false; };
     }, [value]);
 
     return (

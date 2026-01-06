@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
 import Icon from './Icon/Icon';
+
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -27,23 +28,30 @@ const AmenityCard = ({
   const [imagesOutlineIconUrl, setImagesOutlineIconUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        if (icon) setDynamicIconUrl(await getIconUrl(icon));
-        setUploadIconUrl(await getIconUrl('Upload'));
-        setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
-        setCheckIconUrl(await getIconUrl('ApprovedBooking'));
-        setTimesIconUrl(await getIconUrl('RejectedReservation'));
-        setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        
+        if (mounted) {
+            if (icon) setDynamicIconUrl(await getIconUrl(icon));
+            setUploadIconUrl(await getIconUrl('Upload'));
+            setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
+            setCheckIconUrl(await getIconUrl('ApprovedBooking'));
+            setTimesIconUrl(await getIconUrl('RejectedReservation'));
+            setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+        }
       } catch (error) {
         console.error('Error loading icons:', error);
       } finally {
-        setLoadingIcon(false);
+        if (mounted) setLoadingIcon(false);
       }
     };
     fetchIcons();
+    return () => { mounted = false; };
   }, [icon]);
+
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file && !isUploading) {

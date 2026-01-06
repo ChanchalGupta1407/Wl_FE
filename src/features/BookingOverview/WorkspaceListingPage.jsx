@@ -150,7 +150,7 @@ const WorkspaceListingPage = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="overflow-y-hidden bg-gray-50">
       <SEO
         title="WorkLeisure | Redefining Remote Work Experience"
         description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."

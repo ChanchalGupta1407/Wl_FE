@@ -153,7 +153,7 @@ export default function AdminMasterData() {
       </div>
 
       <div className="flex rounded-lg p-4">
-        <div className="white-bg w-full p-6 rounded-lg shadow-lg">
+        {/* <div className="white-bg w-full p-6 rounded-lg shadow-lg">
           <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
             Key Highlights
           </h2>
@@ -189,7 +189,7 @@ export default function AdminMasterData() {
               Add
             </button>{' '}
           </div>
-        </div>
+        </div> */}
       </div>
       {isOpenModal && (
         <Modal onClose={() => setIsOpenModal(false)}>

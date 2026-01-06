@@ -20,7 +20,7 @@ const Logout = () => {
         await logout().unwrap();
         toastService.success('Logout successful!');
         dispatch(authResetState());
-        navigate('/signin'); // Redirect on success
+        navigate('/'); // Redirect on success
       } catch (err) {
         toastService.error('Logout failed');
       }

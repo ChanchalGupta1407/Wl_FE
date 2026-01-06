@@ -192,6 +192,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Plans" className="w-10 h-10 " />,
       path: '/admin/plans',
     },
+    {
+      title: 'Promo-Codes',
+      icon: <Icon name="Bookings" className="w-10 h-10 " />,
+      path: '/admin/promo-codes',
+    }
     // {
     //   title: "Bookings",
     //   icon: <IoCalendarSharp />,

@@ -18,6 +18,7 @@ import OrganisationHome from './components/common/OrganisationHome.jsx';
 import ChatWidget from './components/ChatWidget'; // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+import PromoCode from './components/Admin/PromoCode.jsx';
 import {
   addMessage,
   setConversations,
@@ -133,6 +134,7 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
+const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import AppLayout from './components/common/AppLayout.jsx';
 
 const router = createBrowserRouter([
@@ -348,6 +350,7 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={['admin']} />,
             children: [
               { path: '', element: <Navigate to="/admin/dashboard" /> },
+              {path: 'promo-codes', element: <PromoCodePage /> },
               { path: 'dashboard', element: <AdminPortalDashboard /> },
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },

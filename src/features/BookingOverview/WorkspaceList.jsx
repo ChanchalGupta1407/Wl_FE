@@ -6,6 +6,7 @@ import { Card } from '../../features/BookingOverview/ui/card';
 import TablePagination from '../../components/Pagination';
 import StarRating from '../EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from './WorkspaceAvailability';
+import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 
 const WorkspaceList = ({
   filteredWorkspaces = [],
@@ -21,19 +22,17 @@ const WorkspaceList = ({
     (ws) => ws.audit_status === 'Approved'
   );
 
-  if (approvedWorkspaces.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12 text-center">
-        <div className="text-gray text-xl mb-2">No workspaces found</div>
-        <p className="text-gray">Try adjusting your filters or search terms</p>
-      </div>
-    );
-  }
+  const { data: promoData } = useGetPromoCodesQuery();
+  const promoCodes = promoData?.data || [];
+
+  const hasResults = approvedWorkspaces.length > 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-        {approvedWorkspaces.map((workspace) => {
+      {/* Results grid - keep a consistent min height when there are no results to avoid layout jump */}
+      <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 ${!hasResults ? 'min-h-[40vh] place-items-center' : ''}`}>
+        {hasResults
+          ? approvedWorkspaces.map((workspace) => {
           const averageRating = workspace.mockReview?.rating || 0;
           const reviewCount = workspace.mockReview?.totalReviews || 0;
 
@@ -56,7 +55,7 @@ const WorkspaceList = ({
                 <img
                   src={workspace.images[0]}
                   alt={workspace.name}
-                  className="h-52 md:h-60 lg:h-64 lg:w-48 object-cover rounded-xl"
+                  className="w-full ml-2 md:w-auto lg:w-48 h-52 md:h-60 lg:h-64 object-cover rounded-xl self-center"
                 />
               ) : (
                 <div className="w-full lg:w-[192px] min-h-64 lg:min-w-48 flex items-center justify-center bg-gray rounded-xl">
@@ -66,7 +65,7 @@ const WorkspaceList = ({
 
               <div className="flex flex-col gap-1 flex-1 min-w-0">
                 {/* Title + Rating */}
-                <div className="flex items-center justify-between gap-2 px-4 lg:px-0">
+                <div className="flex items-center justify-between gap-2 pt-3 px-4 lg:px-0">
                   <h2
                     title={workspace.name}
                     className="font-bold text-base border-b-2 pb-1 border-primary truncate cursor-pointer"
@@ -79,6 +78,29 @@ const WorkspaceList = ({
                     <span className="text-gray">({reviewCount})</span>
                   </div>
                 </div>
+
+                {/* Promo codes for this workspace's entity */}
+                {(() => {
+                  const promosFor = promoCodes.filter(
+                    (p) => p.entity_id === workspace._id || p.entity_id === workspace.entity_id
+                  );
+                  if (!promosFor.length) return null;
+
+                  return (
+                    <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0">
+                      {promosFor.map((p) => (
+                        <div key={p._id} className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-2 rounded-md mr-5 w-full">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-semibold">{p.code}</span>
+                            <span className="text-xs text-gray-600">{p.discount_value}% OFF</span>
+                          </div>
+                          <div className="mt-1 text-sm text-gray-800">Flat discount on F &amp; B orders</div>
+                          <div className="mt-1 text-[11px] text-gray-500">T &amp; C apply</div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
 
                 {/* Address */}
                 <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
@@ -133,10 +155,16 @@ const WorkspaceList = ({
               </div>
             </Card>
           );
-        })}
+        })
+          : (
+            <div className="col-span-full text-center">
+              <div className="text-gray text-xl mb-2">No workspaces found</div>
+              <p className="text-gray">Try adjusting your filters or search terms</p>
+            </div>
+          )}
       </div>
 
-      {entitiesData?.pagination && (
+      {entitiesData?.pagination && entitiesData.pagination.total > 0 && (
         <div className="mt-8 flex justify-center">
           <TablePagination
             page={page}

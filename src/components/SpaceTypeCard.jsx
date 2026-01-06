@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import Button from './common/Button';
 import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
+
 const SpaceTypeCard = ({
   title,
   uploaded,
@@ -26,22 +27,29 @@ const SpaceTypeCard = ({
   const [timesIconUrl, setTimesIconUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        if (icon) setDynamicIconUrl(await getIconUrl(icon));
-        setUploadIconUrl(await getIconUrl('Upload'));
-        setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
-        setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
-        setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
-        setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
+        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        
+        if (mounted) {
+            if (icon) setDynamicIconUrl(await getIconUrl(icon));
+            setUploadIconUrl(await getIconUrl('Upload'));
+            setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
+            setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
+            setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
+            setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
+        }
       } catch (error) {
         console.error('Error loading icons:', error);
       } finally {
-        setLoadingIcon(false);
+        if (mounted) setLoadingIcon(false);
       }
     };
     fetchIcons();
+    
+    return () => { mounted = false; };
   }, [icon]);
 
   const handleFileChange = async (e) => {

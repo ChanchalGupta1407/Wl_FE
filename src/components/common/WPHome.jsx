@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import WP from '/public/WorkingProfessional.webp';
 
 import { workingCards } from '../../../public/content';
@@ -15,16 +15,21 @@ const WPHome = () => {
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchImage = async () => {
       try {
-        const url = await getIconUrl('WorkingProfessional');
-        setBackgroundImageUrl(url);
+        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        if (mounted) {
+            const url = await getIconUrl('WorkingProfessional');
+            setBackgroundImageUrl(url);
+        }
       } catch (error) {
         console.error('Failed to load background image', error);
       }
     };
 
     fetchImage();
+    return () => { mounted = false; };
   }, []);
 
   return (

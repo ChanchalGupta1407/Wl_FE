@@ -75,7 +75,7 @@ export default function AdminMasterData() {
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Master Data Management" />
-      <div className="grid gap-6 px-1 py-4 md:p-6 w-full h-full bg-gray">
+      <div className="grid px-1 py-4 md:p-6 w-full h-full bg-gray">
         <div className="flex rounded-lg">
           <div className="white-bg w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
@@ -112,7 +112,7 @@ export default function AdminMasterData() {
             </div>
           </div>
         </div>
-        <div className="flex rounded-lg p-4">
+        <div className="flex rounded-lg pt-6">
           <div className="white-bg w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Space Type
@@ -150,14 +150,12 @@ export default function AdminMasterData() {
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="flex rounded-lg p-4">
-        <div className="white-bg w-full p-6 rounded-lg shadow-lg">
+           <div className="flex rounded-lg pt-6">
+        <div className="white-bg w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
           <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
             Key Highlights
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 flex-grow">
             {highlightDataList &&
               highlightDataList.map((highlight) => (
                 <AmenityAndSpaceCard
@@ -177,7 +175,7 @@ export default function AdminMasterData() {
                 />
               ))}
           </div>
-          <div className="flex justify-center mx-10 md:justify-end">
+          <div className="flex justify-end mt-auto">
             <button
               onClick={() => {
                 setModalType('Highlight');
@@ -191,6 +189,9 @@ export default function AdminMasterData() {
           </div>
         </div>
       </div>
+      </div>
+
+   
       {isOpenModal && (
         <Modal onClose={() => setIsOpenModal(false)}>
           <AddNewMasterData

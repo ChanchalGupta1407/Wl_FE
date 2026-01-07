@@ -42,14 +42,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-        workspace.address.street,
-        workspace.address.city,
-        workspace.address.state,
-        workspace.address.pincode,
-        workspace.address.country,
-      ]
-        .filter(Boolean)
-        .join(', ')
+      workspace.address.street,
+      workspace.address.city,
+      workspace.address.state,
+      workspace.address.pincode,
+      workspace.address.country,
+    ]
+      .filter(Boolean)
+      .join(', ')
     : 'Address not available';
 
   useEffect(() => {
@@ -118,9 +118,8 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-7 h-7 ${
-              star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
-            }`}
+            className={`w-7 h-7 ${star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
+              }`}
           />
         ))}
       </div>
@@ -178,8 +177,8 @@ const WorkspaceDetailPage = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
         <Card>
-          <CardContent className="p-0">
-            <div className="w-full h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
+          <CardContent className="p-0 relative">
+            <div className="w-full  h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
               {workspaceImages[selectedImageIndex] ? (
                 <img
                   src={workspaceImages[selectedImageIndex]}
@@ -194,7 +193,7 @@ const WorkspaceDetailPage = () => {
             <div className="flex items-center justify-between p-0">
               <div
                 className="absolute mb-40 w-72 md:w-96 px-3  md:px-7 py-3 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
-              -bottom-[117px] xl:-bottom-[30px] "
+              -bottom-[160px] xl:-bottom-[160px] "
               >
                 <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
@@ -292,8 +291,8 @@ const WorkspaceDetailPage = () => {
                                     alt={amenity?.value || amenity?.name || 'Amenity'}
                                     className="w-6 h-6 object-contain filter brightness-0 invert"
                                     onError={(e) =>
-                                      (e.currentTarget.src =
-                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                    (e.currentTarget.src =
+                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                     }
                                   />
                                 )}
@@ -417,6 +416,26 @@ const WorkspaceDetailPage = () => {
                   </div>
                 </div>
 
+                {/* <div className="space-y-2">
+                  <label className="text-teal-primary font-medium">Promo Code</label>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder='Enter the promo Code'
+                      className="flex-1 lg:p-3 p-2 border-2 outline-none rounded-lg bg-gray-100"
+                    />
+
+                    <button
+                      type="button"
+                      className="px-4 lg:py-2 py-1 rounded-lg bg-primary text-white font-medium"
+                    >
+                      Apply
+                    </button>
+                  </div>
+
+                </div> */}
+
                 <Button
                   onClick={handleBookClick}
                   className="w-full bg-primary white-text py-1.5 text-lg font-semibold rounded-lg shadow"
@@ -444,11 +463,11 @@ const WorkspaceDetailPage = () => {
                   Contact Host
                 </CardTitle>
               </CardHeader>
-              <div className="flex items-center gap-2 px-8 mb-4">
+              <div className="flex items-center gap-2 px-6 mb-4">
                 <Icon name="MapPin" className="w-12 h-12 text-teal-primary" />
                 <span className="text-gray text-base">{workspaceAddress}</span>
               </div>
-              <CardContent className="flex flex-col items-center px-8 pb-8">
+              <CardContent className="flex flex-col items-center px-6 pb-8">
                 <Button
                   className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
                   style={{

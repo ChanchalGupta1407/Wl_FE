@@ -100,7 +100,7 @@ const WorkspaceFilter = ({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center gap-2 mt-2 sm:mt-0 whitespace-nowrap">
+            <div className="flex items-center gap-2 mt-2 sm:mt-0 whitespace-nowrap ">
               <Checkbox
                 id="openNow"
                 checked={filters.openNow}
@@ -116,7 +116,7 @@ const WorkspaceFilter = ({
 
             </div>
 
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2">
               <Checkbox
                 id="nearby"
                 checked={filters.nearby}
@@ -158,7 +158,7 @@ const WorkspaceFilter = ({
                   <Button
                     onClick={clearFilters}
                     variant="outline"
-                    className="w-full mb-6 border-teal-primary text-teal-primary hover:bg-teal-50"
+                    className="w-full mb-6 border-teal-primary text-teal-primary bg-primary hover:bg-teal-50"
                     title="Clear All Filters"
                   >
                     Clear All Filters
@@ -213,7 +213,7 @@ const WorkspaceFilter = ({
         </div>
         {/* selected amenity chips row shown below controls */}
         {filters.amenities && filters.amenities.length > 0 && (
-          <div className="mt-3 flex items-center gap-2 px-3 sm:px-4 flex-wrap">
+          <div className="mt-3 flex items-center gap-2 px-3 sm:px-4 xl:ml-20 lg:ml-0 flex-wrap">
             {filters.amenities.slice(0, 3).map((amenity) => (
               <Badge
                 key={amenity}

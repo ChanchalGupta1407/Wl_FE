@@ -13,11 +13,13 @@ import MyBooking from './features/BookingOverview/MyBooking.jsx';
 import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
 import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
 import WPHome from './components/common/WPHome.jsx';
+import Gift from './components/common/Gift.jsx';
 import EntityHome from './components/common/EntityHome.jsx';
 import OrganisationHome from './components/common/OrganisationHome.jsx';
 import ChatWidget from './components/ChatWidget'; // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+import PromoCode from './components/Admin/PromoCode.jsx';
 import {
   addMessage,
   setConversations,
@@ -133,6 +135,7 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
+const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import AppLayout from './components/common/AppLayout.jsx';
 
 const router = createBrowserRouter([
@@ -348,6 +351,7 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={['admin']} />,
             children: [
               { path: '', element: <Navigate to="/admin/dashboard" /> },
+              {path: 'promo-codes', element: <PromoCodePage /> },
               { path: 'dashboard', element: <AdminPortalDashboard /> },
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
@@ -412,6 +416,7 @@ const router = createBrowserRouter([
           { path: '', element: <Navigate to="/booking/dashboard" /> },
           { path: 'dashboard', element: <BookingDashboard /> },
           { path: 'my-bookings', element: <MyBooking /> },
+          { path: 'gift', element: <Gift /> },
           { path: 'profile', element: <ProfessionalProfile /> },
           { path: 'credits', element: <BookingCredits /> },
           { path: 'subscription', element: <BookingSubscription /> },

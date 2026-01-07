@@ -54,7 +54,7 @@ const OrganisationManagement = () => {
     <>
       <AdminPortalHeader title="Organisation" />
 
-      <div className="p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+      <div className="p-4 sm:p-6 lg:p-4 overflow-x-hidden">
         <div className="flex flex-col sm:flex-row sm:justify-end sm:items-center mb-4 space-y-4 sm:space-y-0 ">
           <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full md:w-auto lg:w-full">
             <input

@@ -13,6 +13,7 @@ import MyBooking from './features/BookingOverview/MyBooking.jsx';
 import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
 import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
 import WPHome from './components/common/WPHome.jsx';
+import Gift from './components/common/Gift.jsx';
 import EntityHome from './components/common/EntityHome.jsx';
 import OrganisationHome from './components/common/OrganisationHome.jsx';
 import ChatWidget from './components/ChatWidget'; // Import ChatWidget
@@ -415,6 +416,7 @@ const router = createBrowserRouter([
           { path: '', element: <Navigate to="/booking/dashboard" /> },
           { path: 'dashboard', element: <BookingDashboard /> },
           { path: 'my-bookings', element: <MyBooking /> },
+          { path: 'gift', element: <Gift /> },
           { path: 'profile', element: <ProfessionalProfile /> },
           { path: 'credits', element: <BookingCredits /> },
           { path: 'subscription', element: <BookingSubscription /> },

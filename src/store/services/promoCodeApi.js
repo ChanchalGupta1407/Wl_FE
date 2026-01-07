@@ -2,6 +2,19 @@ import { api } from '@/store/services/api';
 
 export const promoCodeApi = api.injectEndpoints({
 	endpoints: (builder) => ({
+				getPromoCodesByEntity: builder.query({
+					query: ({ entityId, is_active }) => {
+						let url = `/promo-codes/entity/${entityId}`;
+						if (typeof is_active !== 'undefined') {
+							url += `?is_active=${is_active}`;
+						}
+						return {
+							url,
+							method: 'GET',
+						};
+					},
+					providesTags: ['PromoCodes'],
+				}),
 		createPromoCode: builder.mutation({
 			query: (body) => ({
 				url: '/createPromoCode',
@@ -28,7 +41,7 @@ export const promoCodeApi = api.injectEndpoints({
 		}),
 
 		updatePromoCode: builder.mutation({
-			query: ({ id, ...body }) => ({
+			query: ({ id, body }) => ({
 				url: `/updatePromoCode/${id}`,
 				method: 'PUT',
 				body,
@@ -43,4 +56,5 @@ export const {
 	useGetPromoCodesQuery,
 	useDeletePromoCodeMutation,
 	useUpdatePromoCodeMutation,
+	useGetPromoCodesByEntityQuery,
 } = promoCodeApi;

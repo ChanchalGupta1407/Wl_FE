@@ -171,12 +171,12 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: '/Coworkingspace.webp',
+      image: '/MeetingRoom.webp',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: <Icon name="Dashboard" />,
+      image: '/CafeWorkspace.webp',
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
@@ -196,7 +196,7 @@ const Home = () => {
       description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image: <Icon name="Dashboard" />,
+      image: '/NatureFriendly.webp',
       title: 'Nature Friendly Workspace',
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },

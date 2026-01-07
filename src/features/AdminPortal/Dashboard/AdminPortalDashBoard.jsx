@@ -63,7 +63,7 @@ function AdminPortalDashboard() {
     {
       iconName: 'TotalCustomerVisited',
       value: total_customers_visited,
-      label: 'Total Customers Visited',
+      label: 'Total Users',
       accentColor: 'bg-[#4361ee]',
     },
     {

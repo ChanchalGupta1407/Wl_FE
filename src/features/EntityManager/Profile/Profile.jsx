@@ -6,7 +6,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
-  useGenerateEntityQRCodeQuery, // Import the new hook
+  useGenerateEntityQRCodeQuery,
+  useDownloadEntityQRCodeMutation, // Import the new hook
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel } from '../../../../src/utils/helperFunctions';
@@ -35,6 +36,7 @@ const Profile = () => {
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
+  const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
@@ -42,6 +44,27 @@ const Profile = () => {
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
+
+  const handleDownloadQRCode = async () => {
+    try {
+      const blob = await downloadEntityQRCode(resId).unwrap();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute(
+        'download',
+        `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toastService.success('QR Code downloaded successfully');
+    } catch (err) {
+      console.error('Download error:', err);
+      toastService.error('Failed to download QR Code');
+    }
+  };
 
   const handleEditAddressClick = () => {
     setIsEditingAddress(true);
@@ -97,20 +120,19 @@ const Profile = () => {
     });
 
     // Normalize keyHighlights
-  const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
-  (h) => ({
-    _id: h?._id || '',
-    id: h?._id || '',
-    name: h?.name || h?.label || '',
-    label: h?.label || h?.name || '',
-    icon: h?.icon || '',
-    color: h?.color || '',
-    isCustom: Boolean(h?.isCustom),
-    image: h?.image || null,   
-    text: h?.text || '',      
-  }),
-);
-
+    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
+      (h) => ({
+        _id: h?._id || '',
+        id: h?._id || '',
+        name: h?.name || h?.label || '',
+        label: h?.label || h?.name || '',
+        icon: h?.icon || '',
+        color: h?.color || '',
+        isCustom: Boolean(h?.isCustom),
+        image: h?.image || null,
+        text: h?.text || '',
+      }),
+    );
 
     // Set entity data with defaults and unified highlights
     setEntityData({
@@ -272,17 +294,16 @@ const Profile = () => {
       const updatePayload = {
         entityID: resId,
         body: {
-         keyHighlights: newHighlights.map((hl) => ({
-  _id: hl._id,
-  name: hl.name || hl.label,
-  label: hl.label || hl.name,
-  icon: hl.icon || 'Star',
-  color: hl.color || '#000000',
-  isCustom: Boolean(hl.isCustom),
-  image: hl.image || null,   
-  text: hl.text || '',       
-})),
-
+          keyHighlights: newHighlights.map((hl) => ({
+            _id: hl._id,
+            name: hl.name || hl.label,
+            label: hl.label || hl.name,
+            icon: hl.icon || 'Star',
+            color: hl.color || '#000000',
+            isCustom: Boolean(hl.isCustom),
+            image: hl.image || null,
+            text: hl.text || '',
+          })),
         },
       };
 
@@ -350,14 +371,14 @@ const Profile = () => {
     try {
       // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
-       _id: h._id,
-  name: h.name,
-  label: h.label,
-  icon: h.icon,
-  color: h.color,
-  isCustom: h.isCustom,
-  image: h.image || null,   
-  text: h.text || '',       
+        _id: h._id,
+        name: h.name,
+        label: h.label,
+        icon: h.icon,
+        color: h.color,
+        isCustom: h.isCustom,
+        image: h.image || null,
+        text: h.text || '',
       }));
 
       const body = {
@@ -690,13 +711,26 @@ const Profile = () => {
               {isQrCodeLoading ? (
                 <Loading />
               ) : qrCodeDataUrl ? (
-                <img
-                  src={qrCodeDataUrl}
-                  alt="QR Code"
-                  className="w-64 h-64 mx-auto"
-                  width={256}
-                  height={256}
-                />
+                <>
+                  <img
+                    src={qrCodeDataUrl}
+                    alt="QR Code"
+                    className="w-64 h-64 mx-auto"
+                    width={256}
+                    height={256}
+                  />
+                  <div className="mt-4 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleDownloadQRCode}
+                      disabled={isDownloadingQR}
+                      className="bg-primary white-text font-bold py-2 px-6 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                    >
+                      <Icon name="Download" className="mr-2 w-10 h-10" />
+                      {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
+                    </button>
+                  </div>
+                </>
               ) : (
                 <p className="text-danger text-center">Failed to load QR Code.</p>
               )}

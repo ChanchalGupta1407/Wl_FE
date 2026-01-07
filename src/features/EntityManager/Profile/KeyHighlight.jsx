@@ -21,13 +21,10 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
   // Image preview state
   const [previewImage, setPreviewImage] = useState(null);
 
-  const { data: allMasterDataResponse, refetch: refetchAllMasterData } =
-    useGetAllMasterDataQuery();
+  const { data: allMasterDataResponse, refetch: refetchAllMasterData } = useGetAllMasterDataQuery();
 
   const allMasterData = allMasterDataResponse?.data?.masterData || [];
-  const availableAdminHighlights = allMasterData.filter(
-    (item) => item.type === 'Highlight',
-  );
+  const availableAdminHighlights = allMasterData.filter((item) => item.type === 'Highlight');
 
   const [selectAdminHighlight] = useSelectAdminHighlightMutation();
   const [addCustomHighlight] = useAddCustomHighlightMutation();
@@ -41,8 +38,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
   const getId = (h) => h?._id || h?.id;
 
-  const isSelected = (highlight) =>
-    highlights.some((h) => getId(h) === getId(highlight));
+  const isSelected = (highlight) => highlights.some((h) => getId(h) === getId(highlight));
 
   const handleAddCustomHighlight = async () => {
     if (!customHighlight.trim()) {
@@ -81,21 +77,26 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         image: imageUrl,
       };
 
-      const result = await addCustomHighlight(payload).unwrap();
+      const response = await addCustomHighlight(payload).unwrap();
 
-      const newHighlight = {
-        _id: result._id,
-        name: result.name,
-        label: result.name,
-        icon: 'Star',
-        color: '#000000',
-        image: imageUrl,
-        isCustom: true,
-      };
+const updatedEntity = response?.data;
+const savedHighlight =
+  updatedEntity?.keyHighlights?.[updatedEntity.keyHighlights.length - 1];
 
-      const updated = [...highlights, newHighlight];
-      setHighlights(updated);
-      onUpdate?.(updated);
+const newHighlight = {
+  _id: savedHighlight?._id,
+  name: savedHighlight?.name || customHighlight.trim(),
+  label: savedHighlight?.label || customHighlight.trim(),
+  icon: 'Star',
+  color: '#000000',
+  image: imageUrl,
+  isCustom: true,
+};
+
+const updated = [...highlights, newHighlight];
+setHighlights(updated);
+onUpdate?.(updated);
+
 
       setCustomHighlight('');
       setCustomImage(null);
@@ -147,9 +148,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
   return (
     <div className="mb-10 w-full">
-      <label className="text-sm font-medium text-gray block mb-4">
-        Key Highlights
-      </label>
+      <label className="text-sm font-medium text-gray block mb-4">Key Highlights</label>
 
       {/* CURRENT SELECTED HIGHLIGHTS */}
       <div className="flex flex-wrap gap-3 mb-4">
@@ -183,34 +182,57 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         ))}
       </div>
 
-      <Button
-        onClick={() => setIsModalOpen(true)}
-        className="px-4 py-2 bg-primary rounded-lg"
-      >
+      <Button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-primary rounded-lg">
         Add Highlights
       </Button>
 
       {/* IMAGE PREVIEW MODAL */}
       {previewImage && (
-        <div
-          className="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center"
-          onClick={() => setPreviewImage(null)}
-        >
-          <div
-            className="bg-white p-4 rounded-xl max-w-lg w-full relative"
-            onClick={(e) => e.stopPropagation()}
+        <div className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-sm">
+          {/* ❌ CLOSE ICON (TOP RIGHT) */}
+          <button
+            onClick={() => setPreviewImage(null)}
+            className="
+        fixed top-5 right-6 
+        text-white text-4xl 
+        font-light
+        hover:opacity-80 
+        transition
+        z-[1000]
+      "
+            aria-label="Close preview"
           >
-            <button
-              onClick={() => setPreviewImage(null)}
-              className="absolute top-2 right-2 text-xl"
-            >
-              ✕
-            </button>
+            ×
+          </button>
+
+          {/* IMAGE + CLOSE BUTTON */}
+          <div
+            className="w-full h-full flex flex-col items-center justify-center px-4"
+            onClick={() => setPreviewImage(null)}
+          >
             <img
               src={previewImage}
               alt="Preview"
-              className="w-full max-h-[70vh] object-contain rounded"
+              onClick={(e) => e.stopPropagation()}
+              className="
+          max-h-[75vh] 
+          w-auto 
+          object-contain 
+          rounded-2xl 
+          shadow-[0_20px_60px_rgba(0,0,0,0.6)]
+        "
             />
+
+            {/* ✅ SAME CLOSE BUTTON AS UI */}
+            <Button
+              className="mt-6 bg-primary white-text px-6 py-1.5 rounded-lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreviewImage(null);
+              }}
+            >
+              Close
+            </Button>
           </div>
         </div>
       )}
@@ -226,9 +248,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               ✕
             </button>
 
-            <h2 className="text-xl font-bold mb-6 text-center">
-              Add Key Highlights
-            </h2>
+            <h2 className="text-xl font-bold mb-6 text-center">Add Key Highlights</h2>
 
             {/* Custom */}
             <div className="mb-6">
@@ -249,9 +269,10 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
               <Button
                 onClick={handleAddCustomHighlight}
-                className="bg-success px-6 py-2"
+                className="bg-primary white-text px-6 py-2 rounded-lg"
+                disabled={isSubmitting}
               >
-                Add Custom
+                {isSubmitting ? 'Adding...' : 'Add Custom'}
               </Button>
             </div>
 
@@ -266,16 +287,11 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                     key={getId(highlight)}
                     disabled={selected}
                     onClick={() => handleSelectAdmin(highlight)}
-                    className={`p-4 rounded-xl border ${
-                      selected ? 'opacity-50' : ''
-                    }`}
+                    className={`p-4 rounded-xl border ${selected ? 'opacity-50' : ''}`}
                   >
                     <div className="w-12 h-12 mx-auto mb-2 rounded-full overflow-hidden bg-gray">
                       {highlight.image ? (
-                        <img
-                          src={highlight.image}
-                          className="w-full h-full object-cover"
-                        />
+                        <img src={highlight.image} className="w-full h-full object-cover" />
                       ) : (
                         <Icon name={highlight.icon || 'Star'} />
                       )}

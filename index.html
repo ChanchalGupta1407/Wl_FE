@@ -27,8 +27,14 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="https://www.google.com/recaptcha/enterprise.js?render=6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9"></script>
+  <!-- 
+    PERFORMANCE NOTE: These third-party scripts use 'defer' to prevent render-blocking.
+    This means they load after HTML parsing, improving initial page load.
+    Trade-off: Payment modal or reCAPTCHA may have a slight delay on first interaction.
+    If this causes UX issues, consider preloading these scripts or removing defer.
+  -->
+  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script defer src="https://www.google.com/recaptcha/enterprise.js?render=6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z5T4MRC9QH"></script>
   <script>
     const trackingId = '%VITE_GA_TRACKING_ID%';

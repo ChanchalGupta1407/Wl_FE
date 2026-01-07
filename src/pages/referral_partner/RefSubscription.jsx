@@ -41,20 +41,6 @@ function RefSubscription() {
       advance: true,
     },
     {
-      icon: FiTag,
-      text: '10% discount on additional days',
-      standard: false,
-      economic: true,
-      advance: false,
-    },
-    {
-      icon: FiCoffee,
-      text: 'Free Hot Coffee',
-      standard: false,
-      economic: true,
-      advance: false,
-    },
-    {
       icon: FiMonitor,
       text: 'Free AC',
       standard: true,

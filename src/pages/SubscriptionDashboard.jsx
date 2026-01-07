@@ -19,8 +19,6 @@ function SubscriptionDashboard() {
   const features = [
     { icon: FiWifi, text: 'Free Wi-Fi' },
     { icon: FiDroplet, text: '200ml Mineral Water Bottle' },
-    { icon: FiTag, text: '10% discount on additional days' },
-    { icon: FiCoffee, text: 'Free Hot Coffee' },
     { icon: FiMonitor, text: 'Free AC' },
     { icon: FiZap, text: 'Charging Plug' },
   ];

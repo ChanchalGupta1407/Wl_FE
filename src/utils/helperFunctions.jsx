@@ -49,7 +49,7 @@ export const downloadReceipt = (booking) => {
 
   // Add Logo
   const img = new Image();
-  img.src = '/latestLogo.png'; // Path to your logo in the public folder
+  img.src = '/WL.webp'; // Path to your logo in the public folder
   doc.addImage(img, 'PNG', 15, y, 40, 20); // x, y, width, height
   y += 25; // Adjust y position after logo
 
@@ -107,7 +107,7 @@ export const downloadReceipt = (booking) => {
   doc.text('Payment Details', 20, y);
   doc.line(20, y + 2, 190, y + 2);
   y += 10;
-  addDetailRow('Total Amount', `₹${booking.total_price || 0}`);
+  addDetailRow('Total Price', `₹${booking.total_price || 0}`);
   addDetailRow('Payment Status', booking.payment_status || 'N/A');
   addDetailRow('Payment Method', booking.payment_id ? 'Online' : 'N/A');
   addDetailRow('Transaction ID', booking.payment_id || 'N/A');

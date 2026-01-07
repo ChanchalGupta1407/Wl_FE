@@ -61,6 +61,7 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     } else {
       // Refresh token failed, log out the user
       api.dispatch(logout());
+      window.location.href = '/signin';
     }
   }
 

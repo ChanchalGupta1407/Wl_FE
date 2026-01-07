@@ -88,8 +88,9 @@ export default function Subscription({ userType }) {
       }
 
       // If a Razorpay subscription is provided, initiate Razorpay checkout
-      if (response.data.razorpaySubscription) {
-        const { razorpaySubscription, plan, subscription } = response.data;
+      if (response.data.razorpaySubscription || response.data.razorpayOrder) {
+        const { razorpaySubscription, razorpayOrder, plan, subscription } = response.data;
+        const isOneTime = !!razorpayOrder;
 
         const options = {
           key: import.meta.env.VITE_RAZORPAY_KEY_ID, // Your Razorpay Key ID
@@ -97,16 +98,27 @@ export default function Subscription({ userType }) {
           currency: 'INR',
           name: plan.name, // Plan name
           description: plan.description, // Plan description
-          subscription_id: razorpaySubscription.id, // Razorpay Subscription ID
+          // For recurring subscriptions
+          subscription_id: isOneTime ? undefined : razorpaySubscription.id,
+          // For one-time orders
+          order_id: isOneTime ? razorpayOrder.id : undefined,
+          
           handler: async (razorpayResponse) => {
             // This function is called upon successful payment
             try {
-              const verificationResponse = await verifySubscriptionPayment({
+              const verificationPayload = {
                 razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-                razorpay_subscription_id: razorpayResponse.razorpay_subscription_id,
                 razorpay_signature: razorpayResponse.razorpay_signature,
                 subscriptionId: response.data.subscription._id, // Our internal subscription ID
-              }).unwrap();
+              };
+
+              if (isOneTime) {
+                verificationPayload.razorpay_order_id = razorpayResponse.razorpay_order_id;
+              } else {
+                verificationPayload.razorpay_subscription_id = razorpayResponse.razorpay_subscription_id;
+              }
+
+              const verificationResponse = await verifySubscriptionPayment(verificationPayload).unwrap();
 
               // Prefer structured status if available, fallback to message matching
               const paymentStatus =

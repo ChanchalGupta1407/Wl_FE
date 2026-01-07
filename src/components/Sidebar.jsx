@@ -12,24 +12,7 @@ import Icon from './Icon/Icon';
 
 // import useHandleLogout from '../hooks/useHandleLogout';
 
-const Sidebar = () => {
-  // Sidebar open by default on desktop, closed on mobile
-  const [collapsed, setCollapsed] = useState(window.innerWidth < 768);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setCollapsed(true);
-      } else {
-        setCollapsed(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    // Set initial state on mount
-    handleResize();
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
+const Sidebar = ({ collapsed, setCollapsed }) => {
   const location = useLocation();
   const user = useSelector((store) => store.auth.user);
 

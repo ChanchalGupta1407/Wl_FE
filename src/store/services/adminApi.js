@@ -468,7 +468,7 @@ export const {
   useSendNotificationToAllProfessionalsMutation,
   useBlockUserMutation,
   useChangeUserRoleMutation,
-  useDeleteUserMutationQuery,
+  useDeleteUserMutation,
   useGetAllAdminSubscriptionsQuery,
   useGetAdminSubscriptionByIdQuery
 } = adminApi;

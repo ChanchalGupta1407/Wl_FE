@@ -78,3 +78,10 @@ body {
 .react-datepicker-popper {
   z-index: 9999 !important;
 }
+
+/* Decrease placeholder font size for Register page on mobile */
+@media (max-width: 640px) {
+  input::placeholder {
+    font-size: 0.85rem;
+  }
+}

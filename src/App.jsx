@@ -59,6 +59,8 @@ const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAud
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
+const AdminSubscription = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionManagement.jsx'));
+const AdminSubscriptionDetail = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'));
 const ErrorPage = lazy(() => import('./pages/Error'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
@@ -371,6 +373,14 @@ const router = createBrowserRouter([
               { path: 'plans', element: <PlanManagementPage /> },
               { path: 'organisations', element: <OrganisationManagement /> },
               { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
+              {
+        path: 'subscriptions',
+        element: < AdminSubscription />,
+      },
+      {
+        path: 'subscriptions/:id',
+        element: <AdminSubscriptionDetail />,
+      },
             ],
           },
         ],

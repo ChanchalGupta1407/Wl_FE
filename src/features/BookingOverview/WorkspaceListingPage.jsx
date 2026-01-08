@@ -38,17 +38,26 @@ const WorkspaceListingPage = () => {
 
   // Debounced fetch
   const debouncedFetch = useCallback(
-    debounce(async (query, currentFilters) => {
+    debounce(async (query, currentFilters, currentUserLocation) => {
       try {
-        await getAllEntities({
+        const requestBody = {
           page,
           limit: itemPerPage,
           search: query,
           spaceType: currentFilters.spaceType,
           openNow: currentFilters.openNow,
-          amenities: currentFilters.amenities.join(','), // Send as comma-separated string
+          amenities: currentFilters.amenities.join(','),
           priceRange: currentFilters.priceRange,
-        });
+          nearby: currentFilters.nearby,
+        };
+
+        // Add location data if nearby filter is active and we have user location
+        if (currentFilters.nearby && currentUserLocation) {
+          requestBody.lat = currentUserLocation.lat;
+          requestBody.lng = currentUserLocation.lng;
+        }
+
+        await getAllEntities(requestBody);
       } catch (error) {
         console.error('Error fetching entities:', error);
       }
@@ -58,8 +67,8 @@ const WorkspaceListingPage = () => {
 
   // Trigger API call only after user stops typing or filters change
   useEffect(() => {
-    debouncedFetch(searchTerm, filters);
-  }, [searchTerm, filters, debouncedFetch]);
+    debouncedFetch(searchTerm, filters, userLocation);
+  }, [searchTerm, filters, debouncedFetch, userLocation]);
 
   // Get user location if nearby filter is active
   useEffect(() => {
@@ -94,7 +103,7 @@ const WorkspaceListingPage = () => {
   // Refetch function to be used elsewhere if needed
   const refetch = async () => {
     try {
-      await getAllEntities({
+      const requestBody = {
         page,
         limit: itemPerPage,
         search: searchTerm,
@@ -102,7 +111,16 @@ const WorkspaceListingPage = () => {
         openNow: filters.openNow,
         amenities: filters.amenities.join(','),
         priceRange: filters.priceRange,
-      });
+        nearby: filters.nearby,
+      };
+
+      // Add location data if nearby filter is active and we have user location
+      if (filters.nearby && userLocation) {
+        requestBody.lat = userLocation.lat;
+        requestBody.lng = userLocation.lng;
+      }
+
+      await getAllEntities(requestBody);
     } catch (error) {
       console.error('Error refetching data:', error);
     }

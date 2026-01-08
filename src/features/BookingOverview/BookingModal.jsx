@@ -10,6 +10,7 @@ import {
   useExtendBookingHoursMutation,
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
+import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
 
@@ -121,6 +122,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     skip: !userId,
   });
 
+  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !userId,
+  });
+  const activeSubscription = subscriptionData?.data;
+
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
   const baseAmount = useMemo(() => {
@@ -142,12 +148,29 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const end = new Date(`${booking_end_date}T${booking_end_time}`);
       if (end <= start) return 0;
 
+      // Check for Active Subscription coverage
+      if (
+        activeSubscription &&
+        activeSubscription.status === 'active' &&
+        booking_type === 'Daily'
+      ) {
+        const subStart = new Date(activeSubscription.startDate);
+        const subEnd = new Date(activeSubscription.endDate);
+
+        // Check if booking is fully within subscription window
+        if (start >= subStart && end <= subEnd) {
+          if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
+            return 0;
+          }
+        }
+      }
+
       if (booking_type === 'Monthly') return 4500;
       if (booking_type === 'Weekly') return 1250;
 
       if (booking_type === 'Daily') {
         const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-        
+
         // Calculate day count
         const startDay = new Date(booking_start_date);
         const endDay = new Date(booking_end_date);
@@ -163,7 +186,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           // 3 hours or > 6 hours (Standard + Extension)
           const basePrice = 300; // 2 * 150
           const extraHours = Math.max(0, hours - 2);
-          dailyPrice = basePrice + (extraHours * 49);
+          dailyPrice = basePrice + extraHours * 49;
         }
 
         return dailyPrice * diffDays;
@@ -949,17 +972,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ['Seats', formData.no_of_guests],
                       [
                         'Duration',
-                        `${
-                          Math.ceil(
-                            (new Date(
-                              `${formData.booking_end_date}T${formData.booking_end_time}`,
-                            ) -
-                              new Date(
-                                `${formData.booking_start_date}T${formData.booking_start_time}`,
-                              )) /
-                              (1000 * 60 * 60),
-                          )
-                        } Hours`,
+                        `${Math.ceil(
+                          (new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) -
+                            new Date(
+                              `${formData.booking_start_date}T${formData.booking_start_time}`,
+                            )) /
+                            (1000 * 60 * 60),
+                        )} Hours`,
                       ],
                       [
                         'Date & Time',
@@ -1000,7 +1019,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray">
-                        {payableAmount === 0 ? 'Paid with Credit Points' : 'Razorpay'}
+                        {payableAmount === 0
+                          ? baseAmount === 0
+                            ? 'Covered by Subscription'
+                            : 'Paid with Credit Points'
+                          : 'Razorpay'}
                       </div>
                     </InputCard>
                   </div>

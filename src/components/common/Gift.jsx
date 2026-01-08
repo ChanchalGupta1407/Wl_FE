@@ -35,7 +35,7 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         </div>
 
         <div className="mb-4">
-          <div className="xl:text-4xl lg:text-2xl text-xl font-bold text-primary">{discountLabel}</div>
+          <div className="xl:text-2xl lg:text-xl text-lg font-bold text-primary">{discountLabel}</div>
           <p className="text-sm text-gray-600">{voucher.message || voucher.description || ''}</p>
         </div>
 

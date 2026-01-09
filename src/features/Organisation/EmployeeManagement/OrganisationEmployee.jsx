@@ -481,7 +481,6 @@ const OrganisationEmployee = () => {
                   }}
                   className="gray-button"
                 >
-                  <X size={24} />
                 </Button>
               </div>
 
@@ -617,15 +616,15 @@ const OrganisationEmployee = () => {
                 </Button>
 
                 {/* Role Select */}
-                <div className="px-4 py-2.5 border-t border-b border-gray">
-                  <Select
+                <div className="">
+                  <Select 
                     value={selectedEmployee.role}
                     onValueChange={(value) => {
                       handleUpdateEmployee(selectedEmployee._id, value);
                       setSelectedEmployee(null);
                     }}
                   >
-                    <SelectTrigger className="w-full text-left text-sm h-9">
+                    <SelectTrigger className="w-full text-sm h-9">
                       <SelectValue placeholder="Select role" />
                     </SelectTrigger>
 

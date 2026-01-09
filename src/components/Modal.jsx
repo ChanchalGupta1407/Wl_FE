@@ -23,7 +23,8 @@ function Modal({ children, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <Button
-          className="absolute top-4 right-3 p-2 rounded-full bg-primary"
+          className="absolute top-2 right-4 p-1 rounded-full bg-primary"
+          type="button"
           onClick={onClose}
           aria-label="Close modal"
         >

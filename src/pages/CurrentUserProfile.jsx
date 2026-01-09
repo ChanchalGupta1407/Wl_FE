@@ -116,7 +116,7 @@ const CurrentUserProfile = () => {
     <>
       <div className="w-full flex md:flex-row">
         {/* Right Side: Form */}
-        <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden">
+        <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden mt-4">
           <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 white-text">
             <div className="text-center ">
               <div className="h-14 w-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">

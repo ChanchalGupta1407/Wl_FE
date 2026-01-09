@@ -206,7 +206,7 @@ const AmenitiesManagement = () => {
         />
 
         <h2 className="text-xl font-bold mb-4 mt-8">Added Amenities</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 pb-6 ">
           {(fetchedResData.data.amenities || []).map((item, index) => {
             const amenity = item.amenity || item; // Handle cases where amenity might be nested
             const masterAmenity = masterData?.masterData?.find(

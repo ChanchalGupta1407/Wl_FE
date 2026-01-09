@@ -161,16 +161,16 @@ export default function Hero() {
                   <Icon
                     name="WorkingProfessional"
                     alt="Working Professional"
-                    className="w-12 h-12 object-contain"
+                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
                   />
                 </div>
-                <p className=" font-medium text-base lg:text-lg leading-snug">
+                <p className="font-medium text-base lg:text-lg leading-snug">
                   Are you a
                   <br />
                   Working Professional ?
                 </p>
               </div>
-              <p className="text-xs md:text-[15px] mt-3 md:mt-4">
+              <p className="text-sm lg:text-[15px] mt-3 md:mt-4">
                 Freelancer, Remote Workers, Entrepreneur
               </p>
             </div>
@@ -183,7 +183,11 @@ export default function Hero() {
             >
               <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
                 <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
-                  <Icon name="EntityOwner" alt="Entity" className="w-12 h-12 object-contain" />
+                  <Icon
+                    name="EntityOwner"
+                    alt="Entity"
+                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
+                  />
                 </div>
                 <p className=" font-medium text-base lg:text-lg leading-snug">
                   Are you an
@@ -191,7 +195,7 @@ export default function Hero() {
                   Entity ?
                 </p>
               </div>
-              <p className="text-xs md:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
+              <p className="text-sm lg:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
             </div>
           </Link>
 
@@ -205,7 +209,7 @@ export default function Hero() {
                   <Icon
                     name="OrganisationStartup"
                     alt="Organisation"
-                    className="w-12 h-12 object-contain"
+                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
                   />
                 </div>
                 <p className=" font-medium text-base lg:text-lg leading-snug">
@@ -214,7 +218,7 @@ export default function Hero() {
                   Organisation ?
                 </p>
               </div>
-              <p className="text-xs md:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
+              <p className="text-sm lg:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
                 Organizations &amp; Corporates
               </p>
             </div>
@@ -245,13 +249,13 @@ export default function Hero() {
                       <Icon
                         name={f.iconName}
                         alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 text-teal-primary object-contain"
+                        className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
                       />
                     ) : (
                       <img
                         src={f.img}
                         alt={f.label}
-                        className="w-6 h-6 md:w-14 md:h-14 text-teal-primary object-contain"
+                        className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
                       />
                     )}
                   </div>

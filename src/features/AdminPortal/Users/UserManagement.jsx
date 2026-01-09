@@ -319,7 +319,7 @@ function AdminUserManagement() {
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Users" />
 
-      <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
         <DataTable
           columns={columns}
           data={userManagementData} // Now directly using the paginated data from backend

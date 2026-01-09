@@ -21,7 +21,7 @@ const StarRating = ({ rating, size = 16 }) => {
       {halfStar && <FaStarHalfAlt size={size} className="text-teal-primary mr-1" />}
 
       {[...Array(emptyStars)].map((_, i) => (
-        <FaRegStar key={`empty-${i}`} size={size} className="text-gray mr-1" />
+        <FaRegStar key={`empty-${i}`} size={size} className="text-white mr-1" />
       ))}
     </div>
   );

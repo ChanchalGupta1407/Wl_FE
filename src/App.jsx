@@ -361,7 +361,7 @@ const router = createBrowserRouter([
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
               { path: 'master-data', element: <AdminMasterData /> },
               { path: 'visitors', element: <AdminVisitors /> },
-              { path: 'reservations', element: <AdminReservations /> },
+              { path: 'bookings', element: <AdminReservations /> },
               { path: 'referral-management', element: <AdminReferralManageData /> },
               {
                 path: 'referral-management-detail',

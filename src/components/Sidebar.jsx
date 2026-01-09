@@ -202,11 +202,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Subscription" className="w-10 h-10" />,
       path: '/admin/subscriptions',
     },
-    // {
-    //   title: "Bookings",
-    //   icon: <IoCalendarSharp />,
-    //   path: "/admin/Reservations",
-    // },
+    {
+      title: 'Bookings',
+      icon: <Icon name="Bookings" className="w-10 h-10" />,
+      path: '/admin/bookings',
+    },
   ];
 
   const organisationMenus = [

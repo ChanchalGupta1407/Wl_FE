@@ -662,8 +662,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               {/* Step 1: Booking Details Form */}
               {step === 1 ? (
                 <div className="space-y-5">
-                  {/* Booking Name Selection */}
-                  <div className="flex gap-3">
+                  {/* Booking Name Selection - Removed as per requirement */}
+                  {/* <div className="flex gap-3">
                     {['Individual', 'Team'].map((name) => (
                       <Button
                         key={name}
@@ -682,7 +682,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     {errors.booking_name && (
                       <p className="text-danger text-sm">{errors.booking_name}</p>
                     )}
-                  </div>
+                  </div> */}
 
                   {/* Booking Type Selection */}
                   <div className="space-y-2">
@@ -993,7 +993,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ],
                       [
                         'Date & Time',
-                        `${formData.booking_start_date} ${formData.booking_start_time} - ${formData.booking_end_time}`,
+                        formData.booking_start_date === formData.booking_end_date
+                          ? `${formData.booking_start_date} | ${formData.booking_start_time} - ${formData.booking_end_time}`
+                          : `${formData.booking_start_date} ${formData.booking_start_time} - ${formData.booking_end_date} ${formData.booking_end_time}`,
                       ],
                     ].map(([label, value]) => (
                       <InputCard key={label} label={label}>

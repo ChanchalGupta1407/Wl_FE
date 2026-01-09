@@ -178,12 +178,12 @@ const WorkspaceList = ({
 
                   {/* Price */}
                   {workspace.pricePerHour > 0 ? (
-                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1">
-                      <Icon name="Rupee" className="w-10 h-10" />
+                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-1.5">
+                      <Icon name="Rupee" className="w-10 h-10 mr-1" />
                       {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                     </div>
                   ) : (
-                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4">
+                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 relative left-5 lg:relative lg:left-2">
                       Price on request
                     </span>
                   )}

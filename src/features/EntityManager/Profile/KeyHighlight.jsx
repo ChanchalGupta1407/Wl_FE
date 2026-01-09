@@ -79,24 +79,22 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
       const response = await addCustomHighlight(payload).unwrap();
 
-const updatedEntity = response?.data;
-const savedHighlight =
-  updatedEntity?.keyHighlights?.[updatedEntity.keyHighlights.length - 1];
+      const updatedEntity = response?.data;
+      const savedHighlight = updatedEntity?.keyHighlights?.[updatedEntity.keyHighlights.length - 1];
 
-const newHighlight = {
-  _id: savedHighlight?._id,
-  name: savedHighlight?.name || customHighlight.trim(),
-  label: savedHighlight?.label || customHighlight.trim(),
-  icon: 'Star',
-  color: '#000000',
-  image: imageUrl,
-  isCustom: true,
-};
+      const newHighlight = {
+        _id: savedHighlight?._id,
+        name: savedHighlight?.name || customHighlight.trim(),
+        label: savedHighlight?.label || customHighlight.trim(),
+        icon: 'Star',
+        color: '#000000',
+        image: imageUrl,
+        isCustom: true,
+      };
 
-const updated = [...highlights, newHighlight];
-setHighlights(updated);
-onUpdate?.(updated);
-
+      const updated = [...highlights, newHighlight];
+      setHighlights(updated);
+      onUpdate?.(updated);
 
       setCustomHighlight('');
       setCustomImage(null);
@@ -240,7 +238,7 @@ onUpdate?.(updated);
       {/* ADD HIGHLIGHT MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="white-bg w-full max-w-4xl rounded-2xl p-6 relative">
+          <div className="white-bg w-full max-w-4xl rounded-lg p-6 relative border border-primary">
             <button
               onClick={() => setIsModalOpen(false)}
               className="absolute top-4 right-4 text-2xl"

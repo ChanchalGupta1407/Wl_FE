@@ -638,9 +638,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       <div className="white-bg rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h1 className="text-xl font-semibold">Book Workspace</h1>
-          <Button onClick={handleClose} className="text-teal-primary" title="Close">
-            <Icon name="HiMarkRed" className="h-10 w-10" />
+          <Button
+            type="button"
+            onClick={prevStep}
+            className="text-sm bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2"
+            title="Previous"
+          >
+            <Icon name="LeftArrowWhite" className="w-5 h-5" />
+            Back
+          </Button>
+
+          <h1 className="text-xl font-semibold text-center flex-1">Book Workspace</h1>
+
+          <Button onClick={handleClose} className="text-teal-primary">
+            <Icon name="HiMarkRed" className="h-8 w-8" />
           </Button>
         </div>
 
@@ -658,7 +669,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         key={name}
                         type="button"
                         onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
-                        className={`flex-1 py-2.5 rounded-lg font-medium transition ${
+                        className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                           formData.booking_name === name
                             ? 'bg-primary white-text'
                             : 'white-bg border-2 border-gray text-gray'
@@ -683,7 +694,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           type="button"
                           disabled={isExtension}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
-                          className={`py-3 rounded-lg font-medium transition ${
+                          className={`py-1 rounded-lg font-medium transition ${
                             formData.booking_type === type
                               ? 'bg-primary white-text'
                               : 'white-bg border-2 border-gray text-gray'
@@ -845,8 +856,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }
                               className={`p-2 rounded-lg border text-sm font-medium transition ${
                                 isSelected
-                                  ? 'bg-teal-primary white-text border-teal-primary'
-                                  : 'bg-white border-gray text-gray hover:border-teal-primary'
+                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                  : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
                               }`}
                             >
                               Table {table.table_no} ({table.occupancy})
@@ -876,7 +887,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-primary white-text font-semibold py-3 rounded-full w-full  transition disabled:opacity-60 shadow-lg"
+                      className="bg-primary white-text font-semibold py-1.5 rounded-lg w-full  transition disabled:opacity-60 shadow-lg"
                       title="Next"
                     >
                       {isLoading ? 'Processing...' : userId ? 'Next' : 'Sign In to Book'}
@@ -1029,20 +1040,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div>
 
                   {/* Navigation Buttons */}
-                  <div className="flex justify-between mt-4">
-                    <Button
-                      type="button"
-                      onClick={prevStep}
-                      className="bg-gray text-gray py-2 px-4 rounded-xl hover:bg-[var(--bg-hover)] transition"
-                      title="Previous"
-                    >
-                      Previous
-                    </Button>
+                  <div className="flex justify-end mt-4">
                     <Button
                       type="button"
                       onClick={handlePayment}
                       disabled={isLoading}
-                      className="bg-primary white-text py-2 px-4 rounded-xl transition disabled:opacity-60"
+                      className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
                       {isLoading

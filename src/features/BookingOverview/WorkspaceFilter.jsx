@@ -57,7 +57,7 @@ const WorkspaceFilter = ({
           </h1>
         </div>
 
-        <div className="flex flex-col gap-2 md:flex-row md:items-center lg:flex lg:justify-center lg:gap-5 pt-3 sm:pt-4 w-full px-3 sm:px-4">
+        <div className="flex wflex-col gap-2 md:flex-row md:items-center lg:flex lg:justify-center lg:gap-5 pt-3 sm:pt-4 w-full px-3 sm:px-4">
           <div className="flex items-center md:border md:border-primary md:rounded-lg md:white-bg md:shadow text-lg w-full sm:w-auto">
             <Button
               className="flex items-center justify-center gap-1 bg-primary text-[16px] sm:text-[18px] font-medium px-3 sm:px-4  md:w-auto"

@@ -389,6 +389,37 @@ export const adminApi = api.injectEndpoints({
         body,
       }),
     }),
+getAllAdminSubscriptions: builder.query({
+  query: ({
+    page = 1,
+    limit = 10,
+    status,
+    subscriberType,
+    planId,
+    sortBy,
+    sortOrder,
+  }) => ({
+    url: '/admin/subscriptions',
+    params: {
+      page,
+      limit,
+      status,
+      subscriberType,
+      planId,
+      sortBy,
+      sortOrder,
+    },
+  }),
+  providesTags: ['AdminSubscriptions'],
+}),
+
+getAdminSubscriptionById: builder.query({
+  query: (subscriptionId) => ({
+    url: `/admin/subscriptions/${subscriptionId}`,
+  }),
+   transformResponse: (response) => response._doc,
+}),
+
   }),
 });
 
@@ -438,6 +469,8 @@ export const {
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,
+  useGetAllAdminSubscriptionsQuery,
+  useGetAdminSubscriptionByIdQuery
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

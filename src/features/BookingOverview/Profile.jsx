@@ -162,7 +162,7 @@ const ProfessionalProfile = () => {
     <>
       <DashboardHeader title="My Profile" />
       <div className="p-6 white-bg shadow-md rounded-lg">
-      <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-6 mb-6">
+      <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
         <div className="text-center ">
           <div className="h-20 w-20 lg:w-24 lg:h-24 black-bg rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm overflow-hidden relative group">
             {profilePicture && typeof profilePicture === 'string' ? (

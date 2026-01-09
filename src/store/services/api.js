@@ -24,6 +24,7 @@ export const api = createApi({
     'MenuItem',
     'Plan',
     'Conversations',
+    'PromoCodes',
     'Entities',
   ],
   endpoints: (builder) => ({

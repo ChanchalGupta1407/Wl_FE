@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import DashboardHeader from "../DashboardHeader";
+import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
+import Loading from '../Loading';
+import Icon from '../Icon/Icon';
+
+
+function GiftVoucherCard({ voucher, onViewDetails }) {
+  const discountLabel = voucher.discount || (voucher.discount_type === 'percentage'
+    ? `${voucher.discount_value}% OFF`
+    : (voucher.discount_value ? `Flat ${voucher.discount_value} OFF` : 'Discount'));
+
+  const validUntil = voucher.valid_until || voucher.validUntil
+    ? new Date(voucher.valid_until || voucher.validUntil).toLocaleDateString()
+    : 'No expiry';
+
+  return (
+    <div className="relative bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl w-full">
+      <div className="absolute top-0 left-0 w-full h-2 bg-primary" />
+
+      <div className="p-4 sm:p-6">
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <h3 className="xl:text-2xl lg:text-lg text-lg font-bold text-gray-800 mb-1">{voucher.code}</h3>
+            <p className="text-sm text-gray-500">{voucher.entity_name || (voucher.entity_id && voucher.entity_id.name) || ''}</p>
+          </div>
+
+          <button
+            onClick={() => onViewDetails(voucher)}
+            className="p-2 rounded-full bg-primary shadow-md"
+            aria-label="View details"
+          >
+            <Icon name="EyeOutLIneWhite" alt="View details" className="w-10 h-10" />
+          </button>
+        </div>
+
+        <div className="mb-4">
+          <div className="xl:text-2xl lg:text-xl text-lg font-bold text-primary">{discountLabel}</div>
+          <p className="text-sm text-gray-600">{voucher.message || voucher.description || ''}</p>
+        </div>
+
+        <div className="flex gap-2 items-center mb-3">
+          {voucher.apply_to_bookings && (
+            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">Applies to bookings</span>
+          )}
+
+          {voucher.apply_to_fnb_orders && (
+            <span className="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs">Applies to F&B orders</span>
+          )}
+        </div>
+
+        <div className="flex justify-between items-center text-sm text-gray-500 border-t pt-4">
+          <span>Valid until {validUntil}</span>
+          <span className={`px-3 py-1 rounded-full ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+            {voucher.is_active ? 'Active' : 'Inactive'}
+          </span>
+        </div>
+      </div>
+
+      <div className="h-12 sm:h-16 bg-primary flex items-center justify-center">
+        <span className="text-lg font-mono text-white">CODE: {voucher.code}</span>
+      </div>
+    </div>
+  );
+}
+
+/* =========================
+   VoucherModal
+========================= */
+function VoucherModal({ voucher, onClose }) {
+  if (!voucher) return null;
+  const validUntil = voucher.valid_until || voucher.validUntil
+    ? new Date(voucher.valid_until || voucher.validUntil).toLocaleString()
+    : 'No expiry';
+
+  const discountLabel = voucher.discount || (voucher.discount_type === 'percentage'
+    ? `${voucher.discount_value}% off`
+    : (voucher.discount_value ? `Flat ${voucher.discount_value} off` : 'Discount'));
+
+  const terms = [];
+  if (voucher.max_uses) terms.push(`Max uses: ${voucher.max_uses}`);
+  if (voucher.current_uses !== undefined) terms.push(`Used: ${voucher.current_uses}`);
+  if (voucher.apply_to_bookings) terms.push('Applies to bookings');
+  if (voucher.apply_to_fnb_orders) terms.push('Applies to F&B orders');
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md sm:max-w-2xl mx-14 max-h-[90vh] overflow-y-auto">
+        <button onClick={onClose} className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 rounded-full">
+          <Icon name="Close" alt="Close" className="w-10 h-10" />
+        </button>
+
+        <div className="h-2 sm:h-3 bg-gradient-to-r bg-primary" />
+
+        <div className="p-4 sm:p-8">
+          <div className="flex gap-2 sm:gap-4 mb-4 items-center sm:mb-6">
+            <div className="p-2 sm:p-3 bg-primary rounded-xl flex items-center justify-center">
+              <Icon name="GiftWhite" alt="Gift" className="w-6 h-6 sm:w-8 sm:h-8" />
+            </div>
+            <div>
+              <h2 className="text-xl sm:text-3xl font-bold text-gray-800">{voucher.title || voucher.code}</h2>
+              <p className="text-gray-600">{voucher.subtitle || voucher.entity_name || ''}</p>
+            </div>
+          </div>
+
+          <div className="bg-blue-50 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 text-center">
+            {(voucher.voucher_image || voucher.voucher_image_url) ? (
+              <div className="relative">
+                <img
+                  src={voucher.voucher_image || voucher.voucher_image_url}
+                  alt="voucher"
+                  className="mx-auto max-h-[30vh] sm:max-h-[60vh] w-auto object-contain rounded-md"
+                />
+              </div>
+            ) : (
+              <div className="text-gray-600">No voucher image available</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Gift() {
+  const [selectedVoucher, setSelectedVoucher] = useState(null);
+
+  const { data: promoData, isLoading, isError } = useGetPromoCodesQuery();
+
+  const promoList = Array.isArray(promoData?.data) ? promoData.data : [];
+
+  const listToShow = promoList;
+
+  return (
+    <>
+      <DashboardHeader title="Gift Vouchers & Offers" />
+      <div className="min-h-screen bg-gray-50 py-6 sm:py-12 px-2 sm:px-4">
+        <div className="max-w-7xl mx-auto">
+          {isLoading && <div className="mb-4 text-sm text-gray-500"><Loading /></div>}
+          {isError && <div className="mb-4 text-sm text-red-500">Failed to load promo codes.</div>}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {listToShow.map((voucher) => (
+              <GiftVoucherCard
+                key={voucher._id || voucher.id || voucher.code}
+                voucher={voucher}
+                onViewDetails={setSelectedVoucher}
+              />
+            ))}
+          </div>
+        </div>
+
+        {selectedVoucher && (
+          <VoucherModal voucher={selectedVoucher} onClose={() => setSelectedVoucher(null)} />
+        )}
+      </div>
+    </>
+  );
+}

@@ -40,18 +40,20 @@ function AdminVisitorsStats() {
     days: selectedDays,
   });
 
-  const {
-    activeUsers: activeUsersString,
-    totalVisitors: totalVisitorsString,
-    byCategoryData = [],
-    popularActivityData,
-    trendOfActiveUsers,
-    mostActiveUsersData,
-    realTimeUsersData,
-  } = analyticsData?.body || {};
+const {
+  allTimeVisitors = 0,
+  todayVisitors = 0,
+  totalVisitors = 0,
+  visitorsByDate = [],
+  activeUsers = 0,
+  byCategoryData = [],
+  popularActivityData = [],
+  trendOfActiveUsers = [],
+  mostActiveUsersData = [],
+  realTimeUsersData = [],
+} = analyticsData?.body || {};
 
-  const activeUsers = parseInt(activeUsersString, 10) || 0;
-  const totalVisitors = parseInt(totalVisitorsString, 10) || 0;
+
 
   const CountryOptions = [
     { value: 'India', label: 'India' },
@@ -383,7 +385,75 @@ function AdminVisitorsStats() {
                 </ResponsiveContainer>
               </div>
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  {/* USER ACTIVITY */}
+  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
+    <div className={title}>
+      <GoDotFill style={{ color: '#0606CE', width: '30px', height: '25px' }} />
+      USER ACTIVITY
+    </div>
+
+    <ResponsiveContainer width="95%" height={250}>
+      <LineChart data={popularActivityData}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="name" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        <Line type="monotone" dataKey="value" stroke="#ff7300" />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+
+  {/* TRENDS OF ACTIVE USERS */}
+  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
+    <div className={title}>
+      <GoDotFill style={{ color: '#FF0FCB', width: '30px', height: '25px' }} />
+      TRENDS OF ACTIVE USERS
+    </div>
+
+    <ResponsiveContainer width="95%" height={250}>
+      <LineChart data={trendOfActiveUsers}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="date" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        <Line type="linear" dataKey="activeUsers" stroke="#ff7300" />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+</div>
+
+{/* 🔥 VISITORS BY DATE (ADD HERE) */}
+<div className="mt-4">
+  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
+    <div className={title}>
+      <GoDotFill style={{ color: '#06ce4f', width: '30px', height: '25px' }} />
+      VISITORS BY DATE
+    </div>
+
+    <ResponsiveContainer width="95%" height={250}>
+      <LineChart data={visitorsByDate}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="date" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        <Line
+          type="monotone"
+          dataKey="visitors"
+          stroke="#06ce4f"
+          strokeWidth={2}
+          dot={{ r: 4 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+</div>
+
           </div>
+
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>

@@ -18,6 +18,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
 
@@ -30,6 +31,24 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   };
   const handleChangePassword = () => {
     navigate('/change-profile-password');
+  };
+
+  const handleConfirmLogout = () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+    setTimeout(async () => {
+      try {
+        await handleLogout();
+
+        setIsModalOpen(false);
+        setDropdownOpen(false);
+
+        navigate('/signin', { replace: true });
+      } catch (e) {
+        setIsLoggingOut(false);
+      }
+    }, 300);
   };
 
   const handleLogoutClose = () => {
@@ -106,13 +125,13 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
       </div>
       <div className="h-px w-full bg-gray" />
 
-      <ConfirmationModal
-        text={'Are you sure you want to log out?'}
+        <ConfirmationModal
+        text="Are you sure you want to log out?"
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={async () => {
-          handleLogout();
-        }}
+        confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
+        disableConfirm={isLoggingOut}
+        onConfirm={handleConfirmLogout}
       />
     </>
   );

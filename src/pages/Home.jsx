@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { IoArrowUp } from 'react-icons/io5'
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Icon from '../components/Icon/Icon';
@@ -29,6 +30,7 @@ import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
 import { useTrackVisitorMutation } from '@/store/services/trackVisitorApi';
 const Home = () => {
+  const [showScroll, setShowScroll] = useState(false);
   const [trackVisitor] = useTrackVisitorMutation();
   useEffect(() => {
     AOS.init();
@@ -38,6 +40,22 @@ const Home = () => {
     page: window.location.pathname || '/'
   });
 }, []);
+
+useEffect(() => {
+  const handleScroll = () => {
+    setShowScroll(window.scrollY > 300);
+  };
+
+  window.addEventListener('scroll', handleScroll);
+  return () => window.removeEventListener('scroll', handleScroll);
+}, []);
+
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth',
+  });
+};
   // =========================== Data ==========================
 
   const features = [
@@ -486,7 +504,7 @@ premium hospitality space for work India,"
       </section>
 
       {/* Branding Partners */}
-      <section className="py-10 px-4">
+      {/* <section className="py-10 px-4">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             Our Venue Partner
@@ -514,7 +532,7 @@ premium hospitality space for work India,"
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
       {/* Animated Testimonials Section */}
       <section className="py-16 px-4 bg-gray-50-to-white">
         <div className="container mx-auto">
@@ -538,6 +556,21 @@ premium hospitality space for work India,"
       <div id="footer">
         <Footer />
       </div>
+     {showScroll && (
+  <button
+    onClick={scrollToTop}
+    className="fixed bottom-24 right-6 z-[9999]
+               bg-teal-primary hover:bg-teal-700
+               text-white w-12 h-12 rounded-full
+               flex items-center justify-center
+               shadow-lg transition-all duration-300"
+    aria-label="Scroll to top"
+  >
+    <IoArrowUp className="w-6 h-6" />
+  </button>
+)}
+
+
     </div>
   );
 };

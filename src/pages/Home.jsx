@@ -28,18 +28,12 @@ import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
-import { useTrackVisitorMutation } from '@/store/services/trackVisitorApi';
 const Home = () => {
   const [showScroll, setShowScroll] = useState(false);
-  const [trackVisitor] = useTrackVisitorMutation();
   useEffect(() => {
     AOS.init();
   }, []);
-  useEffect(() => {
-  trackVisitor({
-    page: window.location.pathname || '/'
-  });
-}, []);
+ 
 
 useEffect(() => {
   const handleScroll = () => {

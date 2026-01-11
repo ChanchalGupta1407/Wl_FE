@@ -16,21 +16,18 @@ import {
   Bar,
 } from 'recharts';
 import { FaChevronDown } from 'react-icons/fa';
-
 import { GoDotFill } from 'react-icons/go';
 import { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import { FaCircleUser, FaUserSecret } from 'react-icons/fa6';
 import { useGetVisitorAnalyticsQuery } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
-
 function AdminVisitorsStats() {
   const [selectedCountry, setSelectedCountry] = useState('India');
   const [selectedDays, setSelectedDays] = useState('7');
   const title = 'text-black font-semibold inline-flex';
   const handleCountryChange = (e) => setSelectedCountry(e.target.value);
   const handleDaysChange = (e) => setSelectedDays(e.target.value);
-
   const {
     data: analyticsData,
     isLoading,
@@ -40,20 +37,18 @@ function AdminVisitorsStats() {
     days: selectedDays,
   });
 
-const {
-  allTimeVisitors = 0,
-  todayVisitors = 0,
-  totalVisitors = 0,
-  visitorsByDate = [],
-  activeUsers = 0,
-  byCategoryData = [],
-  popularActivityData = [],
-  trendOfActiveUsers = [],
-  mostActiveUsersData = [],
-  realTimeUsersData = [],
-} = analyticsData?.body || {};
+  const {
+    activeUsers: activeUsersString,
+    totalVisitors: totalVisitorsString,
+    byCategoryData = [],
+    popularActivityData,
+    trendOfActiveUsers,
+    mostActiveUsersData,
+    realTimeUsersData,
+  } = analyticsData?.body || {};
 
-
+  const activeUsers = parseInt(activeUsersString, 10) || 0;
+  const totalVisitors = parseInt(totalVisitorsString, 10) || 0;
 
   const CountryOptions = [
     { value: 'India', label: 'India' },
@@ -89,7 +84,6 @@ const {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
     return (
       <text
         x={x}
@@ -102,7 +96,6 @@ const {
       </text>
     );
   };
-
   if (isLoading) return <Loading />;
   if (error)
     return (
@@ -110,7 +103,6 @@ const {
         Error loading visitor analytics.
       </div>
     );
-
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Visitor Analytics" />
@@ -151,7 +143,6 @@ const {
             </div>
           </div>
         </div>
-
         <div className="grid flex-col gap-4 w-full h-full">
           <div className="md:flex md:gap-4 ">
             {/* <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
@@ -202,7 +193,6 @@ const {
                   endAngle={-180}
                 >
                   <RadialBar minAngle={15} dataKey="value" fill="#FFBB28" />
-
                   <text
                     x="50%"
                     y="50%"
@@ -385,75 +375,7 @@ const {
                 </ResponsiveContainer>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-  {/* USER ACTIVITY */}
-  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
-    <div className={title}>
-      <GoDotFill style={{ color: '#0606CE', width: '30px', height: '25px' }} />
-      USER ACTIVITY
-    </div>
-
-    <ResponsiveContainer width="95%" height={250}>
-      <LineChart data={popularActivityData}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="name" />
-        <YAxis />
-        <Tooltip />
-        <Legend />
-        <Line type="monotone" dataKey="value" stroke="#ff7300" />
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-
-  {/* TRENDS OF ACTIVE USERS */}
-  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
-    <div className={title}>
-      <GoDotFill style={{ color: '#FF0FCB', width: '30px', height: '25px' }} />
-      TRENDS OF ACTIVE USERS
-    </div>
-
-    <ResponsiveContainer width="95%" height={250}>
-      <LineChart data={trendOfActiveUsers}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="date" />
-        <YAxis />
-        <Tooltip />
-        <Legend />
-        <Line type="linear" dataKey="activeUsers" stroke="#ff7300" />
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-</div>
-
-{/* 🔥 VISITORS BY DATE (ADD HERE) */}
-<div className="mt-4">
-  <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
-    <div className={title}>
-      <GoDotFill style={{ color: '#06ce4f', width: '30px', height: '25px' }} />
-      VISITORS BY DATE
-    </div>
-
-    <ResponsiveContainer width="95%" height={250}>
-      <LineChart data={visitorsByDate}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="date" />
-        <YAxis />
-        <Tooltip />
-        <Legend />
-        <Line
-          type="monotone"
-          dataKey="visitors"
-          stroke="#06ce4f"
-          strokeWidth={2}
-          dot={{ r: 4 }}
-        />
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-</div>
-
           </div>
-
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -500,7 +422,6 @@ const {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
                 <GoDotFill style={{ color: '#0AB3DE', width: '30px', height: '25px' }} />
@@ -545,5 +466,4 @@ const {
     </div>
   );
 }
-
 export default AdminVisitorsStats;

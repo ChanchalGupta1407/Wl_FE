@@ -53,26 +53,27 @@ const WorkspaceList = ({
             );
 
             return (
-              <Card
-                key={workspace._id}
-                className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden"
-              >
-                {/* Image */}
-                {workspace.images?.[0] ? (
-                  <img
-                    src={workspace.images[0]}
-                    alt={workspace.name}
-                    className="w-full ml-2 md:w-auto lg:w-48 h-52 md:h-60 lg:h-64 object-cover rounded-xl self-center"
-                  />
-                ) : (
-                  <div className="w-full lg:w-[192px] min-h-64 lg:min-w-48 flex items-center justify-center bg-gray rounded-xl">
-                    <Icon name="ImageGallery" className="w-24 h-24 text-gray" />
-                  </div>
-                )}
+            <Card
+  key={workspace._id}
+  className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-[260px]"
+>
+               <div className="w-48 min-w-[192px] overflow-hidden">
+  {workspace.images?.[0] ? (
+    <img
+      src={workspace.images[0]}
+      alt={workspace.name}
+      className="w-full h-full object-cover"
+    />
+  ) : (
+    <div className="w-full h-full flex items-center justify-center bg-gray-100">
+      <Icon name="ImageGallery" className="w-16 h-16 text-gray-400" />
+    </div>
+  )}
+</div>
 
-                <div className="flex flex-col gap-1 flex-1 min-w-0">
+                <div className="flex flex-col flex-1 min-w-0 h-full relative">
                   {/* Title + Rating */}
-                  <div className="flex items-center justify-between gap-2 pt-3 px-4 lg:px-0">
+                  <div className="flex items-center justify-between pt-3 px-4 lg:px-0 min-h-[36px]">
                     <h2
                       title={workspace.name}
                       className="font-bold text-base border-b-2 pb-1 border-primary truncate cursor-pointer"
@@ -80,71 +81,69 @@ const WorkspaceList = ({
                       {workspace.name}
                     </h2>
 
-                    <div className="flex items-center gap-1 mr-4 text-sm text-warning whitespace-nowrap">
-                      <StarRating rating={averageRating} size={16} />
-                      <span className="text-gray">({reviewCount})</span>
-                    </div>
+                    <div className="flex items-center gap-1 mr-4 text-sm whitespace-nowrap min-w-[90px] justify-end">
+  {averageRating > 0 && reviewCount > 0 ? (
+    <>
+      <StarRating rating={averageRating} size={16} />
+      <span className="text-gray">({reviewCount})</span>
+    </>
+  ) : (
+    <span className="italic text-gray-700 text-sm">
+      No Rating
+    </span>
+  )}
+</div>
+
                   </div>
 
                   {/* Promo codes for this workspace's entity */}
                   {(() => {
-                    const [showTerms, setShowTerms] = useState(false);
-                    const promosFor = promoCodes.filter(
-                      (p) => p.entity_id === workspace._id || p.entity_id === workspace.entity_id
-                    );
-                    if (!promosFor.length) return null;
+  const promosFor = promoCodes.filter(
+    (p) =>
+      p.entity_id === workspace._id ||
+      p.entity_id === workspace.entity_id
+  );
 
-                    const getDiscountText = (promo) => {
-                      let parts = [];
-                      if (promo.apply_to_fnb_orders) parts.push('F & B orders');
-                      if (promo.apply_to_bookings) parts.push('Bookings');
-                      if (parts.length === 0) return null;
-                      return `Flat discount ${promo.discount_value}% on the ${parts.join(' and ')}`;
-                    };
+  if (!promosFor.length) return null;
 
-                    return (
-                      <>
-                        <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0">
-                          {promosFor.map((p) => (
-                            <div key={p._id} className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-2 rounded-md mr-2 flex flex-col">
-                              {getDiscountText(p) && (
-                                <span className="text-xs text-gray-700 mt-1">{getDiscountText(p)}</span>
-                              )}
-                              <button
-                                className="text-[11px] text-blue-600 underline mt-1 text-left w-fit"
-                                type="button"
-                                onClick={() => setShowTerms(true)}
-                              >
-                                Terms and conditions apply
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                        {showTerms && (
-                          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                            <div className="bg-white rounded-xl p-6 max-w-xs w-full relative">
-                              <button
-                                className="absolute top-2 right-2 text-gray-500 hover:text-black"
-                                onClick={() => setShowTerms(false)}
-                              >
-                                <Icon name="Close" className="w-6 h-6" />
-                              </button>
-                              <h3 className="font-bold mb-2">How to get discount?</h3>
-                              <p className="mb-3 text-sm">To avail the discount, please register at:</p>
-                              <Link
-                                href="https://www.workleisure.in/register"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-600 underline break-all"
-                              >
-                                https://www.workleisure.in/register
-                              </Link>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
+  const getDiscountText = (promo) => {
+    let parts = [];
+    if (promo.apply_to_fnb_orders) parts.push('F & B orders');
+    if (promo.apply_to_bookings) parts.push('Bookings');
+    if (parts.length === 0) return null;
+
+    return `To get ${promo.discount_value}% instant discount on your ${parts.join(
+      ' and '
+    )}`;
+  };
+
+  return (
+    <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0">
+      {promosFor.map((p) => (
+        <div
+          key={p._id}
+          className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-2 rounded-md flex flex-col"
+        >
+          {getDiscountText(p) && (
+            <span className="text-xs text-gray-700">
+              {getDiscountText(p)}
+            </span>
+          )}
+
+          <a
+  href="https://workleisure.in/register"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="text-[11px] text-blue-600 underline mt-1 w-fit"
+>
+  register now
+</a>
+
+        </div>
+      ))}
+    </div>
+  );
+})()}
 
                   {/* Address */}
                   <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
@@ -188,13 +187,14 @@ const WorkspaceList = ({
                     </span>
                   )}
 
-                  <div className="flex justify-center md:justify-end md:mr-4 mb-4">
-                    <Link to={`/workspace/${workspace._id}`} className="mt-2">
-                      <Button size="sm" className="shadow-md w-48">
-                        View Details
-                      </Button>
-                    </Link>
-                  </div>
+                  <div className="absolute bottom-4 right-4">
+  <Link to={`/workspace/${workspace._id}`}>
+    <Button size="sm" className="shadow-md w-44">
+      View Details
+    </Button>
+  </Link>
+</div>
+
                 </div>
               </Card>
             );

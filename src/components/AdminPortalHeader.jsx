@@ -6,6 +6,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
+import NotificationMenu from '../components/common/NotificationMenu';
 import Icon from './Icon/Icon';
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
@@ -73,13 +74,8 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </h1>
         <div className="flex gap-3">
           <div className="hidden md:block">
-            <button
-              className="w-10 h-10 rounded-full border border-gray flex items-center justify-center text-gray hover:bg-[var(--bg-hover)] transition-colors"
-              aria-label="Notifications"
-            >
-              <Icon name="BellGrey" className="w-10 h-10" />
-            </button>
-          </div>
+  <NotificationMenu />
+</div>
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div

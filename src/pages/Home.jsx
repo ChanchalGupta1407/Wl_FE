@@ -528,7 +528,7 @@ premium hospitality space for work India,"
         </div>
       </section> */}
       {/* Animated Testimonials Section */}
-      <section className="py-16 px-4 bg-gray-50-to-white">
+      {/* <section className="py-16 px-4 bg-gray-50-to-white">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             What Our Partners Say
@@ -536,7 +536,7 @@ premium hospitality space for work India,"
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
           <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
         </div>
-      </section>
+      </section> */}
       {/* ==FAQ======== */}
 
       <div>

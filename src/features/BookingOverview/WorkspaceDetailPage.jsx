@@ -156,6 +156,15 @@ const WorkspaceDetailPage = () => {
     setShowBookingModal(true);
   };
 
+  const handleCallHostClick = () => {
+  if (!isAuthenticated) {
+    toast.info('Please login to contact the host');
+    return; 
+  }
+
+  setShowContactModal(true);
+};
+
   return (
     <div>
       <SEO
@@ -474,17 +483,18 @@ const WorkspaceDetailPage = () => {
               </div>
               <CardContent className="flex flex-col items-center px-6 pb-8">
                 <Button
-                  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
-                  style={{
-                    boxShadow: 'none',
-                  }}
-                  onClick={() => setShowContactModal(true)}
-                >
-                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
-                    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
-                  </span>
-                  <span className="font-medium">Call Host</span>
-                </Button>
+  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
+  onClick={handleCallHostClick}
+  disabled={!hostPhone}
+>
+  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
+    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
+  </span>
+  <span className="font-medium">
+    {hostPhone ? 'Call Host' : 'Contact Not Available'}
+  </span>
+</Button>
+
               </CardContent>
             </Card>
           </div>
@@ -538,8 +548,6 @@ const WorkspaceDetailPage = () => {
     {hostPhone ? 'Call Host' : 'Contact Not Available'}
   </span>
 </Button>
-
-
           </div>
         </div>
       )}

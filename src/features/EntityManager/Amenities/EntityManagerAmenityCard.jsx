@@ -13,7 +13,7 @@ const EntityManagerAmenityCard = ({
   return (
     <>
       <div
-        className={`group transition-all duration-300 ${
+        className={`group transition-all  duration-300 ${
           isSaved ? 'cursor-not-allowed' : 'cursor-pointer'
         } border-2 rounded-lg ${
           selected

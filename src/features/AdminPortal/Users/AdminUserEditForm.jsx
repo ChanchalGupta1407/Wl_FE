@@ -4,6 +4,7 @@ import { useGetUserByIdQuery, useUpdateUserDetailsMutation } from '@/store/servi
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import toastService from '../../../utils/toastService';
 import Modal from '@/components/Modal';
+import UserCreditHistory from './UserCreditHistory';
 
 const AdminUserEditForm = ({ userId, onClose }) => {
   const dispatch = useDispatch();
@@ -174,6 +175,8 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           />
           <label className="ml-2 text-sm">Is Blocked</label>
         </div>
+
+        <UserCreditHistory userId={userId} />
 
         <div className="flex justify-end gap-3 mt-6">
           <button

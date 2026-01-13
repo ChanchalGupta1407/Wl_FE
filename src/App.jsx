@@ -98,6 +98,14 @@ const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New 
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
+const AdminSupportTickets = lazy(
+  () => import('./features/AdminPortal/SupportTickets/AdminSupportTickets.jsx'),
+);
+const AdminCashoutRequests = lazy(
+  () => import('./features/AdminPortal/Wallet/AdminCashoutRequests.jsx'),
+);
+const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
+
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
@@ -138,6 +146,7 @@ const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
 const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
+const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 import AppLayout from './components/common/AppLayout.jsx';
 
 const router = createBrowserRouter([
@@ -331,6 +340,10 @@ const router = createBrowserRouter([
                 element: <SubscriptionDashboard />,
               },
               {
+                path: 'wallet',
+                element: <EntityWalletPage />,
+              },
+              {
                 path: 'table-management',
                 element: <Tables />,
               },
@@ -381,8 +394,11 @@ const router = createBrowserRouter([
         path: 'subscriptions/:id',
         element: <AdminSubscriptionDetail />,
       },
+      { path: 'support-tickets', element: <AdminSupportTickets /> },
+      { path: 'cashout-requests', element: <AdminCashoutRequests /> },
             ],
           },
+
         ],
       },
       {
@@ -430,6 +446,7 @@ const router = createBrowserRouter([
           { path: 'profile', element: <ProfessionalProfile /> },
           { path: 'credits', element: <BookingCredits /> },
           { path: 'subscription', element: <BookingSubscription /> },
+          { path: 'support', element: <MyTickets /> },
         ],
       },
     ],

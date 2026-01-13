@@ -420,8 +420,45 @@ getAdminSubscriptionById: builder.query({
    transformResponse: (response) => response._doc,
 }),
 
+// Support Ticket Management
+getAdminSupportTickets: builder.query({
+  query: ({ page = 1, limit = 10, status, priority, category, search } = {}) => {
+    const params = new URLSearchParams({ page, limit });
+    if (status) params.append('status', status);
+    if (priority) params.append('priority', priority);
+    if (category) params.append('category', category);
+    if (search) params.append('search', search);
+    return `/admin/support-tickets?${params.toString()}`;
+  },
+  providesTags: ['SupportTickets'],
+}),
+
+getAdminSupportTicketById: builder.query({
+  query: (ticketId) => `/admin/support-tickets/${ticketId}`,
+  providesTags: (result, error, ticketId) => [{ type: 'SupportTickets', id: ticketId }],
+}),
+
+updateSupportTicketStatus: builder.mutation({
+  query: ({ ticketId, status }) => ({
+    url: `/admin/support-tickets/${ticketId}/status`,
+    method: 'PUT',
+    body: { status },
+  }),
+  invalidatesTags: ['SupportTickets'],
+}),
+
+respondToSupportTicket: builder.mutation({
+  query: ({ ticketId, adminResponse, status }) => ({
+    url: `/admin/support-tickets/${ticketId}/respond`,
+    method: 'PUT',
+    body: { adminResponse, status },
+  }),
+  invalidatesTags: ['SupportTickets'],
+}),
+
   }),
 });
+
 
 export const {
   useGetPendingAuditsQuery,
@@ -470,7 +507,12 @@ export const {
   useChangeUserRoleMutation,
   useDeleteUserMutation,
   useGetAllAdminSubscriptionsQuery,
-  useGetAdminSubscriptionByIdQuery
+  useGetAdminSubscriptionByIdQuery,
+  useGetAdminSupportTicketsQuery,
+  useGetAdminSupportTicketByIdQuery,
+  useUpdateSupportTicketStatusMutation,
+  useRespondToSupportTicketMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;
+

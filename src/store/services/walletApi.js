@@ -14,7 +14,47 @@ export const walletApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Wallet'],
     }),
+    getEntityWalletTransactions: builder.query({
+      query: () => '/wallet/entity/transactions',
+      providesTags: ['WalletTransactions'],
+    }),
+    createCashoutRequest: builder.mutation({
+      query: (amount) => ({
+        url: '/wallet/cashout-request',
+        method: 'POST',
+        body: { amount },
+      }),
+      invalidatesTags: ['WalletTransactions', 'Wallet'],
+    }),
+    getAllCashoutRequests: builder.query({
+      query: () => '/wallet/admin/cashout-requests',
+      providesTags: ['CashoutRequests'],
+    }),
+    completeCashout: builder.mutation({
+      query: (transactionId) => ({
+        url: '/wallet/cashout-complete',
+        method: 'POST',
+        body: { transactionId },
+      }),
+      invalidatesTags: ['CashoutRequests', 'WalletTransactions'],
+    }),
+    rejectCashout: builder.mutation({
+      query: (transactionId) => ({
+        url: '/wallet/cashout-reject',
+        method: 'POST',
+        body: { transactionId },
+      }),
+      invalidatesTags: ['CashoutRequests', 'WalletTransactions'],
+    }),
   }),
 });
 
-export const { useGetWalletBalanceQuery, useSendMoneyToEntityMutation } = walletApi;
+export const {
+  useGetWalletBalanceQuery,
+  useSendMoneyToEntityMutation,
+  useGetEntityWalletTransactionsQuery,
+  useCreateCashoutRequestMutation,
+  useGetAllCashoutRequestsQuery,
+  useCompleteCashoutMutation,
+  useRejectCashoutMutation,
+} = walletApi;

@@ -120,6 +120,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/entity-manager/subscriptions',
     },
     {
+      title: 'Wallet',
+      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/wallet',
+    },
+    {
       title: 'Feedbacks',
       icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
       path: '/entity-manager/feedbacks',
@@ -207,7 +212,18 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Bookings" className="w-10 h-10" />,
       path: '/admin/bookings',
     },
+    {
+      title: 'Cashout Requests',
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      path: '/admin/cashout-requests',
+    },
+    {
+      title: 'Help & Support',
+      icon: <Icon name="Feedback" className="w-10 h-10" />,
+      path: '/admin/support-tickets',
+    },
   ];
+
 
   const organisationMenus = [
     {
@@ -268,8 +284,14 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Gift Vouchers',
       icon: <Icon name="GiftWhite" alt="Gift" className="w-10 h-10 rounded" />,
       path: '/booking/gift',
+    },
+    {
+      title: 'Help & Support',
+      icon: <Icon name="Feedback" alt="Help" className="w-10 h-10 rounded" />,
+      path: '/booking/support',
     }
   ];
+
 
   // const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
 

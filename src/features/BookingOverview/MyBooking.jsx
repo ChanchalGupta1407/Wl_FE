@@ -282,6 +282,7 @@ const MyBooking = () => {
                 handleCompletePayment={handleCompletePayment}
                 handleExtendBooking={handleExtendBooking}
                 handleRebook={handleRebook}
+                userRole={userRole}
               />
             ))
           ) : (

@@ -519,23 +519,26 @@ const Profile = () => {
                       </button>
                     </div>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray">
-                      Price Per Hour (₹)
-                      <span className="text-xs text-gray ml-1">(optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="pricePerHour"
-                      value={entityData.pricePerHour ?? ''}
-                      onChange={handlePricePerHourChange}
-                      placeholder="e.g., 250.00"
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                    />
-                    <p className="text-xs text-gray mt-1">
-                      Leave empty if you don't want to charge per hour
-                    </p>
-                  </div>
+                  {/* Only show Price Per Hour if it's NOT the default 150 (set by admin) */}
+                  {entityData.pricePerHour != 150 && (
+                    <div>
+                      <label className="text-sm font-medium text-gray">
+                        Price Per Hour (₹)
+                        <span className="text-xs text-gray ml-1">(optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="pricePerHour"
+                        value={entityData.pricePerHour ?? ''}
+                        onChange={handlePricePerHourChange}
+                        placeholder="e.g., 250.00"
+                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      />
+                      <p className="text-xs text-gray mt-1">
+                        Leave empty if you don't want to charge per hour
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <label className="text-sm font-medium text-gray">Contact No.</label>
                     <RequiredLabel />

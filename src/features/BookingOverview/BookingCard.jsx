@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import Button from '../../components/common/Button';
 import { Card, CardContent } from './ui/card';
 import Icon from '../../components/Icon/Icon';
+import { useUpdateBookingStatusMutation } from '../../store/services/bookingApi';
+import toastService from '../../utils/toastService';
 
 const BookingCard = React.memo(function BookingCard({
   b,
@@ -13,11 +15,14 @@ const BookingCard = React.memo(function BookingCard({
   handleCompletePayment,
   handleExtendBooking,
   handleRebook,
-  userRole, // Add this prop
+  userRole,
 }) {
   const bookingType = getBookingType(b);
   const [canShowExtendBooking, setCanShowExtendBooking] = useState(false);
   const [remainingTime, setRemainingTime] = useState(null);
+  const [showWarning, setShowWarning] = useState(false);
+  
+  const [updateBookingStatus, { isLoading: isUpdatingStatus }] = useUpdateBookingStatusMutation();
 
   useEffect(() => {
     if (!b?.booking_end_date || !b?.booking_end_time) return;
@@ -28,31 +33,51 @@ const BookingCard = React.memo(function BookingCard({
     const bookingEndDateTime = endDate;
 
     const thirtyMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 30 * 60 * 1000);
+    const fifteenMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 15 * 60 * 1000);
 
     const interval = setInterval(() => {
       const now = new Date();
 
       const isNotEnded = now < bookingEndDateTime;
       const isWithinLast30Min = now >= thirtyMinBeforeEnd;
+      const isWithinLast15Min = now >= fifteenMinBeforeEnd;
       const isValidStatus = b.booking_status !== 'CANCELLED' && b.booking_status !== 'COMPLETED';
 
       if (isNotEnded && isWithinLast30Min && isValidStatus) {
         setCanShowExtendBooking(true);
         setRemainingTime(bookingEndDateTime - now);
+        
+        // Show warning if within last 15 minutes
+        if (isWithinLast15Min) {
+          setShowWarning(true);
+        } else {
+          setShowWarning(false);
+        }
       } else {
         setCanShowExtendBooking(false);
         setRemainingTime(null);
+        setShowWarning(false);
       }
 
       if (now >= bookingEndDateTime) {
         setCanShowExtendBooking(false);
         setRemainingTime(null);
+        setShowWarning(false);
         clearInterval(interval);
       }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [b]);
+
+  const handleFinishBooking = async () => {
+    try {
+      await updateBookingStatus({ bookingId: b._id, status: 'COMPLETED' }).unwrap();
+      toastService.success('Booking finished successfully!');
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to finish booking.');
+    }
+  };
 
   const formatTime = (ms) => {
     if (!ms) return '';
@@ -178,24 +203,45 @@ const BookingCard = React.memo(function BookingCard({
           )}
 
           {(bookingType === 'active' || bookingType === 'confirmed') && canShowExtendBooking && (
-            <div className="col-span-full p-2 rounded bg-red-50 border border-red-200">
-              <p className="text-xs font-semibold text-red-600">
+            <div className="col-span-full p-3 rounded bg-red-50 border border-red-200">
+              <p className="text-sm font-semibold text-red-600 mb-2">
                 Booking ends in {formatTime(remainingTime)}
               </p>
+              {showWarning && (
+                <p className="text-xs text-red-500 mb-3">
+                  Your booking ends in {Math.ceil(remainingTime / 60000)} mins. Extend now to avoid auto-extension.
+                </p>
+              )}
 
-              {/* Show different button for working professionals */}
-              <Button
-                type="button"
-                size="sm"
-                className="w-full sm:w-auto mt-2 bg-primary text-white hover:bg-primary/90"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleExtendBooking(b, userRole === 'professional');
-                }}
-              >
-                {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
-              </Button>
+              <div className="flex gap-2">
+                {/* Show different button for working professionals */}
+                <Button
+                  type="button"
+                  size="sm"
+                  className="flex-1 bg-primary text-white hover:bg-primary/90"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleExtendBooking(b, userRole === 'professional');
+                  }}
+                >
+                  {userRole === 'professional' ? 'Extend Hours' : 'Extend Booking'}
+                </Button>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isUpdatingStatus}
+                  className="flex-1 bg-gray-600 text-white hover:bg-gray-700"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleFinishBooking();
+                  }}
+                >
+                  {isUpdatingStatus ? 'Finishing...' : 'Finish Booking'}
+                </Button>
+              </div>
             </div>
           )}
 

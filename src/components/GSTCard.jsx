@@ -84,6 +84,15 @@ const GSTCard = ({
         {/* Verification Status */}
         {!isUploading && (
           <div className="text-center space-y-3">
+            {/* Show uploaded file info if available */}
+            {(gstUploaded || gstFileName) && (
+              <div className="flex items-center justify-center gap-2 text-sm text-teal-primary font-medium bg-teal-light px-3 py-1 rounded-full">
+                <Icon name="Document" className="w-4 h-4" />
+                <span className="truncate max-w-[150px]">{gstFileName || 'Document Uploaded'}</span>
+                <Icon name="Checkmark" className="w-4 h-4" />
+              </div>
+            )}
+
             {onManualVerify ? (
               <div className="flex items-center justify-center gap-2 text-sm text-gray">
                 {getStatusIcon(auditStatus)}

@@ -113,7 +113,11 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: { feedbackText, ratings, isAnonymous },
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'PendingFeedback'],
+    }),
+    getPendingFeedback: builder.query({
+      query: () => '/feedback/pending',
+      providesTags: ['PendingFeedback'],
     }),
     addCredit: builder.mutation({
       query: (payload) => ({
@@ -154,6 +158,14 @@ export const bookingApi = api.injectEndpoints({
       }),
       providesTags: ['ProfessionalDashboard'],
     }),
+    updateBookingStatus: builder.mutation({
+      query: ({ bookingId, status }) => ({
+        url: `/bookings/${bookingId}/update-status`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['UserBookings', 'Bookings'],
+    }),
   }),
 });
 
@@ -166,6 +178,7 @@ export const {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
+  useGetPendingFeedbackQuery,
   useAddCreditMutation,
   useGetUserCreditBalanceQuery, // Updated export name
   useGetUserCreditHistoryQuery,
@@ -173,4 +186,5 @@ export const {
   useGetUserBookingsByTypeQuery,
   useRedeemPointsMutation,
   useExtendBookingHoursMutation,
+  useUpdateBookingStatusMutation,
 } = bookingApi;

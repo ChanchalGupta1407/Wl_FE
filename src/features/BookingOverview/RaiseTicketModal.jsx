@@ -1,9 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import Icon from '../../components/Icon/Icon';
 import { useCreateSupportTicketMutation } from '../../store/services/supportTicketApi';
 import { useGetUserBookingsQuery } from '../../store/services/bookingApi';
+import useDocumentUpload from '../../hooks/useDocumentUpload';
 
 const CATEGORY_OPTIONS = [
   { value: 'BOOKING_ISSUE', label: 'Booking Issue' },
@@ -11,6 +12,14 @@ const CATEGORY_OPTIONS = [
   { value: 'TECHNICAL_ISSUE', label: 'Technical Issue' },
   { value: 'OTHER', label: 'Other' },
 ];
+
+const PRIORITY_OPTIONS = [
+  { value: 'LOW', label: 'Low' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HIGH', label: 'High' },
+];
+
+
 
 const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   const user = useSelector((store) => store.auth.user);
@@ -21,17 +30,31 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
     subject: '',
     description: '',
     bookingId: preselectedBookingId || '',
+    priority: 'MEDIUM',
   });
   const [images, setImages] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [createTicket] = useCreateSupportTicketMutation();
+  const { uploadFile } = useDocumentUpload();
 
   // Fetch user's recent bookings for the dropdown
   const { data: bookingsData } = useGetUserBookingsQuery(
-    { userId: user?.id, status: 'all' },
+    { userId: user?.id, status: '' },
     { skip: !user?.id }
   );
+
+  const bookings = useMemo(() => {
+    if (!bookingsData) return [];
+    // Sort by date descending (newest first)
+    return [...bookingsData].sort((a, b) => new Date(b.booking_start_date) - new Date(a.booking_start_date));
+  }, [bookingsData]);
+
+  useEffect(() => {
+    if (bookings.length > 0 && !formData.bookingId && !preselectedBookingId) {
+      setFormData((prev) => ({ ...prev, bookingId: bookings[0]._id }));
+    }
+  }, [bookings, preselectedBookingId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -97,19 +120,31 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
     setIsSubmitting(true);
 
     try {
-      // Create FormData for file upload
-      const submitData = new FormData();
-      submitData.append('category', formData.category);
-      submitData.append('subject', formData.subject.trim());
-      submitData.append('description', formData.description.trim());
-      if (formData.bookingId) {
-        submitData.append('bookingId', formData.bookingId);
+      // Upload images first
+      const uploadedImageUrls = [];
+      for (const img of images) {
+        const result = await uploadFile({
+          file: img.file,
+          successMessage: `Uploaded ${img.file.name}`,
+          errorMessage: `Failed to upload ${img.file.name}`,
+        });
+        
+        if (result?.data?.imageUrl || result?.data?.fileUrl) {
+          uploadedImageUrls.push(result.data.imageUrl || result.data.fileUrl);
+        }
       }
-      images.forEach((img) => {
-        submitData.append('images', img.file);
-      });
 
-      await createTicket(submitData).unwrap();
+      // Create payload
+      const payload = {
+        category: formData.category,
+        subject: formData.subject.trim(),
+        description: formData.description.trim(),
+        bookingId: formData.bookingId || null,
+        images: uploadedImageUrls,
+        priority: formData.priority,
+      };
+
+      await createTicket(payload).unwrap();
       toast.success('Support ticket submitted successfully');
       onClose();
     } catch (err) {
@@ -119,7 +154,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
     }
   };
 
-  const bookings = bookingsData || [];
+
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -221,6 +256,26 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <p className="text-xs text-gray-500 mt-1">
               {formData.description.length}/2000 characters
             </p>
+          </div>
+
+          {/* Priority */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Priority <span className="text-red-500">*</span>
+            </label>
+            <select
+              name="priority"
+              value={formData.priority}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              required
+            >
+              {PRIORITY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Image Upload */}

@@ -108,6 +108,7 @@ const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'))
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
+const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
   () => import('./features/Organisation/Dashboard/OrganisationDashboard.jsx'),
@@ -555,6 +556,11 @@ export default function App() {
       </Suspense>
 
       {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
+      {user?.role === 'professional' && (
+        <Suspense fallback={null}>
+          <GlobalFeedbackModal />
+        </Suspense>
+      )}
 
       <ToastContainer
         position="top-right"

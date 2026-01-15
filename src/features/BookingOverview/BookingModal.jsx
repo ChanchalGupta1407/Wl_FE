@@ -151,14 +151,25 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       // Check for Active Subscription coverage
       if (
         activeSubscription &&
-        activeSubscription.status === 'active' &&
-        booking_type === 'Daily'
+        activeSubscription.status === 'active'
       ) {
         const subStart = new Date(activeSubscription.startDate);
         const subEnd = new Date(activeSubscription.endDate);
+        
+        // For period plans, align start to beginning of day to allow booking on the same day even if time is earlier
+        if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
+          subStart.setHours(0, 0, 0, 0);
+          subEnd.setHours(23, 59, 59, 999);
+        } else {
+          // For other plans, just ensure end covers the full day if needed, or keep precise
+          // Existing logic had: subEnd.setHours(23, 59, 59, 999);
+          subEnd.setHours(23, 59, 59, 999);
+        }
+
+        const isCovered = start >= subStart && end <= subEnd;
 
         // Check if booking is fully within subscription window
-        if (start >= subStart && end <= subEnd) {
+        if (isCovered) {
           if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
             return 0;
           }
@@ -217,7 +228,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     // If extending, they likely already booked > 2 hours or are crossing the threshold.
     // I will use 49 as the extension rate.
     return extraHours * 49;
-  }, [isExtension, formData, workspace, prefilledData]);
+  }, [isExtension, formData, workspace, prefilledData, activeSubscription]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {

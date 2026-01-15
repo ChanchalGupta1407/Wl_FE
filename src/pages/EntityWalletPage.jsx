@@ -21,7 +21,7 @@ const EntityWalletPage = () => {
 
   // Balance is in paise (or smallest unit), need to check convention. 
   // Based on controller: walletBalance is in paise.
-  const walletBalance = (walletData?.data?.entityWalletBalance || 0) / 100;
+  const walletBalance = (walletData?.entityWalletBalance || 0) / 100;
   const transactions = transactionsData?.data || [];
 
   const handleCashout = async (e) => {
@@ -83,15 +83,20 @@ const EntityWalletPage = () => {
     {
       key: 'status',
       label: 'Status',
-      render: (status) => (
-        <span className={`px-2 py-1 rounded-full text-xs ${
-          status === 'completed' ? 'bg-green-100 text-green-800' :
-          status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-          'bg-red-100 text-red-800'
-        }`}>
-          {status}
-        </span>
-      )
+      render: (status, row) => {
+        const isPendingCashout = row.type === 'cashout-request' && status === 'pending';
+        const displayStatus = isPendingCashout ? 'Pending Approval' : status;
+        
+        return (
+          <span className={`px-2 py-1 rounded-full text-xs whitespace-nowrap ${
+            status === 'completed' ? 'bg-green-100 text-green-800' :
+            status === 'pending' ? 'bg-orange-100 text-orange-800' :
+            'bg-red-100 text-red-800'
+          }`}>
+            {displayStatus}
+          </span>
+        );
+      }
     }
   ];
 

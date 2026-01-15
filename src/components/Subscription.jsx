@@ -7,13 +7,13 @@ import toastService from '../utils/toastService';
 
 import {
   useGetSubscriptionPlansQuery,
-  useGetSubscriptionStatusQuery,
   useCreateSubscriptionMutation,
   useChangeSubscriptionMutation,
 } from '@services/entityManagerApi';
 import {
   useVerifySubscriptionPaymentMutation,
   useGetPastPaymentsQuery,
+  useGetSubscriptionStatusQuery,
 } from '../store/services/subscriptionApi';
 import Loading from './Loading';
 import Button from './common/Button';
@@ -194,7 +194,7 @@ export default function Subscription({ userType }) {
     data: statusData,
     isLoading: isLoadingStatus,
     isError: isErrorStatus,
-  } = useGetSubscriptionStatusQuery({ isAuthenticated, token }, { skip: !isAuthenticated });
+  } = useGetSubscriptionStatusQuery(undefined, { skip: !isAuthenticated });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
   const [changeSubscription, { isLoading: isChangingSubscription }] =

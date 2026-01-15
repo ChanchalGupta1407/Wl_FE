@@ -10,6 +10,7 @@ const OrganisationHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   // const dispatch = useDispatch();
   const [logout] = useLogoutMutation();
 
@@ -28,6 +29,23 @@ const OrganisationHeader = ({ title }) => {
   const handleLogoutClose = () => {
     setIsModalOpen(false);
     setDropdownOpen(false);
+  };
+  const handleConfirmLogout = () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+    setTimeout(async () => {
+      try {
+        await handleLogout();
+
+        setIsModalOpen(false);
+        setDropdownOpen(false);
+
+        navigate('/signin', { replace: true });
+      } catch (e) {
+        setIsLoggingOut(false);
+      }
+    }, 300);
   };
   return (
     <div className="border-b white-bg py-4 px-6 flex justify-between items-center shadow-sm">
@@ -70,15 +88,14 @@ const OrganisationHeader = ({ title }) => {
           )}{' '}
         </div>
       </div>
-      <ConfirmationModal
-        text={'Are you sure you want to log out?'}
-        isOpen={isModalOpen}
-        onClose={handleLogoutClose}
-        onConfirm={async () => {
-          await logout();
-          navigate('/');
-        }}
-      />
+       <ConfirmationModal
+             text="Are you sure you want to log out?"
+             isOpen={isModalOpen}
+             onClose={handleLogoutClose}
+             confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
+             disableConfirm={isLoggingOut}
+             onConfirm={handleConfirmLogout}
+           />
     </div>
   );
 };

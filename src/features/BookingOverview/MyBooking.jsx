@@ -244,6 +244,12 @@ const MyBooking = () => {
               tabKey={status}
             />
           ))}
+          <Button
+            className="bg-primary px-4 py-2 ml-2 text-sm sm:text-base"
+            onClick={() => navigate('/workspace')}
+          >
+            Create a Booking
+          </Button>
         </div>
 
         {/* Filter */}
@@ -276,6 +282,7 @@ const MyBooking = () => {
                 handleCompletePayment={handleCompletePayment}
                 handleExtendBooking={handleExtendBooking}
                 handleRebook={handleRebook}
+                userRole={userRole}
               />
             ))
           ) : (

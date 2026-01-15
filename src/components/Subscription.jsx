@@ -7,16 +7,178 @@ import toastService from '../utils/toastService';
 
 import {
   useGetSubscriptionPlansQuery,
-  useGetSubscriptionStatusQuery,
   useCreateSubscriptionMutation,
   useChangeSubscriptionMutation,
 } from '@services/entityManagerApi';
 import {
   useVerifySubscriptionPaymentMutation,
   useGetPastPaymentsQuery,
+  useGetSubscriptionStatusQuery,
 } from '../store/services/subscriptionApi';
 import Loading from './Loading';
 import Button from './common/Button';
+
+export const PlanCard = ({
+    plan,
+    hoveredPlan,
+    setHoveredPlan = () => {},
+    showAllFeatures,
+    setShowAllFeatures,
+    isProfessional = false,
+    isBasicPayAsYouGo = () => false,
+    setSelectedPlan = () => {},
+    setShowUpgradeModal = () => {},
+    navigate = () => {},
+    isPreview = false, // Add isPreview prop
+  }) => {
+    // If we are in preview mode, we might want to handle state locally if not provided
+    const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
+  
+    // Determine if we should show all features. 
+    // If showAllFeatures/setShowAllFeatures props are provided, use them (controlled).
+    // Otherwise use local state (uncontrolled/preview).
+    const isFeaturesExpanded = showAllFeatures ? showAllFeatures[plan.planId] : localShowAllFeatures;
+    
+    const toggleFeatures = () => {
+      if (setShowAllFeatures) {
+        setShowAllFeatures((prev) => ({
+          ...prev,
+          [plan.planId]: !prev[plan.planId],
+        }));
+      } else {
+        setLocalShowAllFeatures(!localShowAllFeatures);
+      }
+    };
+  
+    return (
+      <div
+        key={plan.planId}
+        className={`relative group cursor-pointer transition-all duration-500 transform ${!isPreview && 'hover:scale-105'} ${
+          hoveredPlan === plan.planId ? 'z-10' : ''
+        }`}
+        onMouseEnter={() => setHoveredPlan(plan.planId)}
+        onMouseLeave={() => setHoveredPlan(null)}
+        style={{ minWidth: isPreview ? '300px' : 'auto', maxWidth: isPreview ? '350px' : 'auto', margin: isPreview ? '0 auto' : '0' }}
+      >
+        {/* Glowing background effect */}
+        <div
+          style={{ backgroundColor: plan.displayColor }}
+          className={`absolute inset-0 rounded-3xl opacity-0 ${!isPreview && 'group-hover:opacity-20'} transition-opacity duration-500 blur-xl`}
+        ></div>
+  
+        <div
+          className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
+          style={{
+            backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff',
+            borderColor: plan.displayColor || '#e5e7eb',
+          }}
+        >
+          {/* Badge */}
+          {plan.badge && (
+            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+              <div
+                style={{ backgroundColor: plan.displayColor }}
+                className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+              >
+                {plan.badge}
+              </div>
+            </div>
+          )}
+  
+          {/* Popular indicator */}
+          {plan.popular && (
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+              <span className="text-teal-primary font-medium text-sm flex items-center gap-1">
+                <Icon name="Users" className="w-4 h-4" />
+                Most Popular
+              </span>
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+            </div>
+          )}
+  
+          {/* Plan name and description */}
+          <div className="text-center mb-6">
+            <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
+            <p className="text-gray">{plan.description || plan.desc}</p>
+          </div>
+  
+          {/* Pricing */}
+          <div className="text-center mb-8">
+            {plan.isCustomPricing ? (
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <span className="text-2xl font-bold">Contact Us for Pricing</span>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <span className="text-2xl font-bold">₹{plan.planPrice}</span>
+                  <span className="text-gray">/{plan.period}</span>
+                </div>
+                {plan.originalPrice && (
+                  <div className="flex items-center justify-center gap-2">
+                      <span className="text-lg text-gray line-through">{plan.originalPrice}</span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+  
+          {/* Key features */}
+          <div className="space-y-3 mb-8">
+            {((isFeaturesExpanded ? plan.features : plan.features?.slice(0, 3)) || []).map(
+              (feature, idx) => (
+                <div key={idx} className="flex items-center gap-3 justify-center">
+                  <div
+                    style={{ backgroundColor: plan.displayColor }}
+                    className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
+                  >
+                    <Icon name="CheckmarkWhite" className="w-8 h-8" />
+                  </div>
+                  <span className="text-gray flex-grow">{feature}</span>
+                </div>
+              ),
+            )}
+            {plan.features?.length > 3 && (
+              <Button
+                onClick={toggleFeatures}
+                className="text-sm text-teal-primary hover:underline w-full"
+              >
+                {isFeaturesExpanded ? 'Show less features' : 'Show all features'}
+              </Button>
+            )}
+          </div>
+  
+          {/* CTA Button */}
+          {/* In preview mode, disable the button or make it do nothing */}
+          <Button
+            onClick={() => {
+              if (isPreview) return;
+              if (plan.isCustomPricing) {
+                navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
+              } else {
+                setSelectedPlan(plan);
+                setShowUpgradeModal(true);
+              }
+            }}
+            disabled={isPreview}
+            className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
+              plan.recommended
+                ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
+                : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
+            }`}
+            style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+          >
+            {plan.isCustomPricing
+              ? 'Contact Us'
+              : plan.recommended
+                ? '🚀 Get Started Now'
+                : 'Choose Plan'}
+          </Button>
+        </div>
+      </div>
+    );
+  };
 
 export default function Subscription({ userType }) {
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
@@ -32,7 +194,7 @@ export default function Subscription({ userType }) {
     data: statusData,
     isLoading: isLoadingStatus,
     isError: isErrorStatus,
-  } = useGetSubscriptionStatusQuery({ isAuthenticated, token }, { skip: !isAuthenticated });
+  } = useGetSubscriptionStatusQuery(undefined, { skip: !isAuthenticated });
   const [createSubscription, { isLoading: isCreatingSubscription }] =
     useCreateSubscriptionMutation();
   const [changeSubscription, { isLoading: isChangingSubscription }] =
@@ -260,155 +422,6 @@ export default function Subscription({ userType }) {
   if (isErrorPlans) {
     return <div>Error loading subscription data. Please try again later.</div>;
   }
-
-  const PlanCard = ({
-    plan,
-    hoveredPlan,
-    setHoveredPlan,
-    showAllFeatures,
-    setShowAllFeatures,
-    isProfessional,
-    isBasicPayAsYouGo,
-    setSelectedPlan,
-    setShowUpgradeModal,
-    navigate,
-  }) => (
-    <div
-      key={plan.planId}
-      className={`relative group cursor-pointer transition-all duration-500 transform hover:scale-105 ${
-        hoveredPlan === plan.planId ? 'z-10' : ''
-      }`}
-      onMouseEnter={() => setHoveredPlan(plan.planId)}
-      onMouseLeave={() => setHoveredPlan(null)}
-    >
-      {/* Glowing background effect */}
-      <div
-        style={{ backgroundColor: plan.displayColor }}
-        className={`absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-xl`}
-      ></div>
-
-      <div
-        className={`relative rounded-3xl p-8 shadow-xl border-2 transition-all duration-500`}
-        style={{
-          backgroundColor: plan.displayColor ? `${plan.displayColor}20` : '#ffffff',
-          borderColor: plan.displayColor || '#e5e7eb',
-        }} // Fallback to white background with gray border
-      >
-        {/* Badge */}
-        {plan.badge && (
-          <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-            <div
-              style={{ backgroundColor: plan.displayColor }}
-              className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
-            >
-              {plan.badge}
-            </div>{' '}
-          </div>
-        )}
-
-        {/* Popular indicator */}
-        {plan.popular && (
-          <div className="flex items-center gap-2 mb-4">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-            <span className="text-teal-primary font-medium text-sm flex items-center gap-1">
-              <Icon name="Users" className="w-4 h-4" />
-              Most Popular
-            </span>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-          </div>
-        )}
-
-        {/* Plan name and description */}
-        <div className="text-center mb-6">
-          <h3 className="text-xl font-bold  mb-2">{plan.name}</h3>
-          <p className="text-gray">{plan.desc}</p>
-        </div>
-
-        {/* Savings badge */}
-
-        {/* <div className="flex justify-center mb-4">
-          <div className="bg-green-50 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
-            <span className="font-semibold">Savings:</span> {plan.savings}
-          </div>
-        </div> */}
-
-        {/* Pricing */}
-        <div className="text-center mb-8">
-          {plan.isCustomPricing ? (
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-2xl font-bold ">Contact Us for Pricing</span>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <span className="text-2xl font-bold ">₹{plan.planPrice}</span>
-                <span className="text-gray">/{plan.period}</span>
-              </div>
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-lg text-gray line-through">{plan.originalPrice}</span>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Key features */}
-        <div className="space-y-3 mb-8">
-          {(showAllFeatures[plan.planId] ? plan.features : plan.features.slice(0, 3)).map(
-            (feature, idx) => (
-              <div key={idx} className="flex items-center gap-3 justify-center">
-                <div
-                  style={{ backgroundColor: plan.displayColor }}
-                  className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center`}
-                >
-                  <Icon name="CheckmarkWhite" className="w-8 h-8" />
-                </div>
-                <span className="text-gray flex-grow">{feature}</span>
-              </div>
-            ),
-          )}
-          {plan.features.length > 3 && (
-            <Button
-              onClick={() =>
-                setShowAllFeatures((prev) => ({
-                  ...prev,
-                  [plan.planId]: !prev[plan.planId],
-                }))
-              }
-              className="text-sm text-teal-primary hover:underline"
-            >
-              {showAllFeatures[plan.planId] ? 'Show less features' : 'Show all features'}
-            </Button>
-          )}
-        </div>
-
-        {/* CTA Button */}
-        {(plan.isCustomPricing || !(isProfessional && isBasicPayAsYouGo(plan))) && (
-          <Button
-            onClick={() => {
-              if (plan.isCustomPricing) {
-                navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
-              } else {
-                setSelectedPlan(plan);
-                setShowUpgradeModal(true);
-              }
-            }}
-            className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 ${
-              plan.recommended
-                ? `white-text shadow-lg hover:shadow-xl focus:ring-[var(--color-gray)]`
-                : `border-2 border-gray text-teal-primary hover:border-gray white-bg hover:bg-gray focus:ring-[var(--color-gray)]`
-            }`}
-            style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
-          >
-            {plan.isCustomPricing
-              ? 'Contact Us'
-              : plan.recommended
-                ? '🚀 Get Started Now'
-                : 'Choose Plan'}
-          </Button>
-        )}
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen overflow-y-hidden bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">

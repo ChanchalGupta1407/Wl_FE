@@ -6,6 +6,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
+import NotificationMenu from '../components/common/NotificationMenu';
 import Icon from './Icon/Icon';
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
@@ -18,6 +19,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
 
@@ -30,6 +32,24 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   };
   const handleChangePassword = () => {
     navigate('/change-profile-password');
+  };
+
+  const handleConfirmLogout = () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+    setTimeout(async () => {
+      try {
+        await handleLogout();
+
+        setIsModalOpen(false);
+        setDropdownOpen(false);
+
+        navigate('/signin', { replace: true });
+      } catch (e) {
+        setIsLoggingOut(false);
+      }
+    }, 300);
   };
 
   const handleLogoutClose = () => {
@@ -54,13 +74,8 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </h1>
         <div className="flex gap-3">
           <div className="hidden md:block">
-            <button
-              className="w-10 h-10 rounded-full border border-gray flex items-center justify-center text-gray hover:bg-[var(--bg-hover)] transition-colors"
-              aria-label="Notifications"
-            >
-              <Icon name="BellGrey" className="w-10 h-10" />
-            </button>
-          </div>
+  <NotificationMenu />
+</div>
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
@@ -106,13 +121,13 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
       </div>
       <div className="h-px w-full bg-gray" />
 
-      <ConfirmationModal
-        text={'Are you sure you want to log out?'}
+        <ConfirmationModal
+        text="Are you sure you want to log out?"
         isOpen={isModalOpen}
         onClose={handleLogoutClose}
-        onConfirm={async () => {
-          handleLogout();
-        }}
+        confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
+        disableConfirm={isLoggingOut}
+        onConfirm={handleConfirmLogout}
       />
     </>
   );

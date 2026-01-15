@@ -125,7 +125,7 @@ const OrganisationTable = ({
       />
 
       {openDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6 md:px-0">
           <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl">
             <h3 className="mb-2 text-center text-lg font-semibold capitalize">
               {actionType} Organisation

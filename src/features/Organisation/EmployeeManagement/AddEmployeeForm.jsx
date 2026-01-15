@@ -115,7 +115,10 @@ const AddEmployeeForm = () => {
         errorMessage = error.data.error.message || errorMessage;
         suggestions = error.data.error.details?.suggestions || [];
       } else if (error.data?.message) {
-        errorMessage = error.data.message.message || errorMessage;
+        // Handle both string and object message formats
+        errorMessage = typeof error.data.message === 'string' 
+          ? error.data.message 
+          : error.data.message.message || errorMessage;
       }
 
       toastService.error(errorMessage);
@@ -142,7 +145,7 @@ const AddEmployeeForm = () => {
           className="p-3 md:p-6 lg:mx-3 lg:py-6 border border-gray rounded-lg max-w-7xl mx-auto mt-6 white-bg"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] white-bg">
+            <div className="flex flex-col items-center border rounded-md p-4 h-full white-bg justify-center">
               <div className="relative">
                 <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray flex items-center justify-center">
                   {ProfileImage ? (

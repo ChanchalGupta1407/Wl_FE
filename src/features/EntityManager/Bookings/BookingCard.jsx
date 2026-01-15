@@ -69,74 +69,78 @@ const BookingCard = ({ booking }) => {
     : table_no;
 
   return (
-    <div className="bg-gray shadow-md rounded-lg py-2 px-2 md:p-4 m-2 w-[240px] md:w-[420px] lg:w-[320px] mx-auto">
-      <div className="flex justify-between">
-        {/* LEFT SECTION */}
-        <div className="w-[40%]">
-          <div className="flex items-center">
-            {user_id?.photo ? (
-              <img src={user_id.photo} className="w-8 h-8 rounded-full" />
-            ) : (
-              <FaUserCircle className="text-gray w-8 h-8" />
-            )}
-            <h2 className="ml-3 font-semibold">{customerName}</h2>
-          </div>
-
-          <div className="mt-2 text-center">
-            <div className="text-base md:text-3xl font-bold">
+    <div className="white-bg shadow-md rounded-xl p-4 hover:shadow-lg transition-shadow duration-300 border border-gray h-full flex flex-col justify-between">
+      <div className="flex justify-between items-start gap-4">
+        {/* LEFT SECTION - Date & Status */}
+        <div className="flex flex-col items-center min-w-[80px]">
+           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
+            <div className="text-2xl font-bold text-primary">
               {format(new Date(booking_start_date), 'dd')}
             </div>
-            <div className="md:text-xl font-semibold">
+            <div className="text-sm font-semibold uppercase text-gray-500">
               {format(new Date(booking_start_date), 'MMM')}
             </div>
-
-            <div className={`mt-2 p-1 px-3 md:font-bold rounded ${statusClasses[booking_status]}`}>
+          </div>
+           <div className={`mt-3 px-3 py-1 rounded-full text-xs font-bold ${statusClasses[booking_status] || 'bg-gray-100 text-gray-600'}`}>
               {statusLabelMap[booking_status] || booking_status}
             </div>
-          </div>
         </div>
 
-        {/* RIGHT SECTION */}
-        <div className="w-[55%]">
-          <div className="text-gray">
-            <span className="font-semibold">Table:</span> {tableNo}
+        {/* RIGHT SECTION - Details */}
+        <div className="flex-1 space-y-2">
+           <div className="flex items-center gap-2 mb-2">
+            {user_id?.photo ? (
+              <img src={user_id.photo} className="w-8 h-8 rounded-full object-cover border border-gray-200" alt="User" />
+            ) : (
+              <FaUserCircle className="text-gray-400 w-8 h-8" />
+            )}
+            <h2 className="font-semibold text-gray-800 truncate" title={customerName}>{customerName}</h2>
           </div>
 
-          <div className="text-gray">
-            <span className="font-semibold">Persons:</span> {no_of_guests}
-          </div>
-
-          <div className="text-gray">
-            <span className="font-semibold">Time:</span> {booking_start_time} - {booking_end_time}
-          </div>
-
-          <div className="text-gray">
-            <span className="font-semibold">Duration:</span> {duration} hrs
+          <div className="text-sm text-gray-600 grid grid-cols-1 gap-1">
+            <div className="flex justify-between">
+              <span className="font-medium">Table:</span> 
+              <span>{tableNo || 'N/A'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="font-medium">Guests:</span> 
+              <span>{no_of_guests}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="font-medium">Time:</span> 
+              <span>{booking_start_time} - {booking_end_time}</span>
+            </div>
+             <div className="flex justify-between">
+              <span className="font-medium">Duration:</span> 
+              <span>{duration} hrs</span>
+            </div>
           </div>
 
           {booking_purpose && (
-            <div className="text-gray">
-              <span className="font-semibold">Purpose:</span> {booking_purpose}
-            </div>
-          )}
-
-          {booking_status === 'PENDING' && (
-            <div className="flex gap-2 mt-4">
-              <Button size="sm" onClick={() => handleUpdateStatus('ACCEPTED')}>
-                Confirm
-              </Button>
-
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => handleUpdateStatus('CANCELLED')}
-              >
-                Reject
-              </Button>
+            <div className="text-xs text-gray-500 italic mt-1 border-t pt-1">
+              "{booking_purpose}"
             </div>
           )}
         </div>
       </div>
+
+      {/* ACTION BUTTONS */}
+      {booking_status === 'PENDING' && (
+        <div className="flex gap-2 mt-4 pt-3 border-t border-gray-100">
+          <Button className="flex-1 bg-primary hover:bg-primary-dark text-white" size="sm" onClick={() => handleUpdateStatus('ACCEPTED')}>
+            Confirm
+          </Button>
+
+          <Button
+            className="flex-1 border border-red-500 text-red-500 hover:bg-red-50"
+            size="sm"
+            variant="outline"
+            onClick={() => handleUpdateStatus('CANCELLED')}
+          >
+            Reject
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

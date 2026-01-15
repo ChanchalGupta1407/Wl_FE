@@ -16,21 +16,18 @@ import {
   Bar,
 } from 'recharts';
 import { FaChevronDown } from 'react-icons/fa';
-
 import { GoDotFill } from 'react-icons/go';
 import { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import { FaCircleUser, FaUserSecret } from 'react-icons/fa6';
 import { useGetVisitorAnalyticsQuery } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
-
 function AdminVisitorsStats() {
   const [selectedCountry, setSelectedCountry] = useState('India');
   const [selectedDays, setSelectedDays] = useState('7');
   const title = 'text-black font-semibold inline-flex';
   const handleCountryChange = (e) => setSelectedCountry(e.target.value);
   const handleDaysChange = (e) => setSelectedDays(e.target.value);
-
   const {
     data: analyticsData,
     isLoading,
@@ -87,7 +84,6 @@ function AdminVisitorsStats() {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
     return (
       <text
         x={x}
@@ -100,7 +96,6 @@ function AdminVisitorsStats() {
       </text>
     );
   };
-
   if (isLoading) return <Loading />;
   if (error)
     return (
@@ -108,7 +103,6 @@ function AdminVisitorsStats() {
         Error loading visitor analytics.
       </div>
     );
-
   return (
     <div className="w-full h-full min-h-screen">
       <AdminPortalHeader title="Visitor Analytics" />
@@ -149,7 +143,6 @@ function AdminVisitorsStats() {
             </div>
           </div>
         </div>
-
         <div className="grid flex-col gap-4 w-full h-full">
           <div className="md:flex md:gap-4 ">
             {/* <div className="px-2 bg-white shadow-lg rounded-lg border border-gray-300 hover:border-teal-300">
@@ -200,7 +193,6 @@ function AdminVisitorsStats() {
                   endAngle={-180}
                 >
                   <RadialBar minAngle={15} dataKey="value" fill="#FFBB28" />
-
                   <text
                     x="50%"
                     y="50%"
@@ -430,7 +422,6 @@ function AdminVisitorsStats() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-
             <div className="bg-white rounded-md shadow-lg p-6 flex flex-col gap-3">
               <div className={title}>
                 <GoDotFill style={{ color: '#0AB3DE', width: '30px', height: '25px' }} />
@@ -475,5 +466,4 @@ function AdminVisitorsStats() {
     </div>
   );
 }
-
 export default AdminVisitorsStats;

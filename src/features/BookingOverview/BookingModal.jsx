@@ -10,6 +10,7 @@ import {
   useExtendBookingHoursMutation,
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
+import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
 
@@ -121,6 +122,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     skip: !userId,
   });
 
+  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !userId,
+  });
+  const activeSubscription = subscriptionData?.data;
+
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
   const baseAmount = useMemo(() => {
@@ -142,12 +148,40 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const end = new Date(`${booking_end_date}T${booking_end_time}`);
       if (end <= start) return 0;
 
+      // Check for Active Subscription coverage
+      if (
+        activeSubscription &&
+        activeSubscription.status === 'active'
+      ) {
+        const subStart = new Date(activeSubscription.startDate);
+        const subEnd = new Date(activeSubscription.endDate);
+        
+        // For period plans, align start to beginning of day to allow booking on the same day even if time is earlier
+        if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
+          subStart.setHours(0, 0, 0, 0);
+          subEnd.setHours(23, 59, 59, 999);
+        } else {
+          // For other plans, just ensure end covers the full day if needed, or keep precise
+          // Existing logic had: subEnd.setHours(23, 59, 59, 999);
+          subEnd.setHours(23, 59, 59, 999);
+        }
+
+        const isCovered = start >= subStart && end <= subEnd;
+
+        // Check if booking is fully within subscription window
+        if (isCovered) {
+          if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
+            return 0;
+          }
+        }
+      }
+
       if (booking_type === 'Monthly') return 4500;
       if (booking_type === 'Weekly') return 1250;
 
       if (booking_type === 'Daily') {
         const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-        
+
         // Calculate day count
         const startDay = new Date(booking_start_date);
         const endDay = new Date(booking_end_date);
@@ -163,7 +197,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           // 3 hours or > 6 hours (Standard + Extension)
           const basePrice = 300; // 2 * 150
           const extraHours = Math.max(0, hours - 2);
-          dailyPrice = basePrice + (extraHours * 49);
+          dailyPrice = basePrice + extraHours * 49;
         }
 
         return dailyPrice * diffDays;
@@ -194,7 +228,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     // If extending, they likely already booked > 2 hours or are crossing the threshold.
     // I will use 49 as the extension rate.
     return extraHours * 49;
-  }, [isExtension, formData, workspace, prefilledData]);
+  }, [isExtension, formData, workspace, prefilledData, activeSubscription]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {
@@ -615,9 +649,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       <div className="white-bg rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h1 className="text-xl font-semibold">Book Workspace</h1>
-          <Button onClick={handleClose} className="text-teal-primary" title="Close">
-            <Icon name="HiMarkRed" className="h-10 w-10" />
+          <Button
+            type="button"
+            onClick={prevStep}
+            className="text-sm bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2"
+            title="Previous"
+          >
+            <Icon name="LeftArrowWhite" className="w-5 h-5" />
+            Back
+          </Button>
+
+          <h1 className="text-xl font-semibold text-center flex-1">Book Workspace</h1>
+
+          <Button onClick={handleClose} className="text-teal-primary">
+            <Icon name="HiMarkRed" className="h-8 w-8" />
           </Button>
         </div>
 
@@ -628,14 +673,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               {/* Step 1: Booking Details Form */}
               {step === 1 ? (
                 <div className="space-y-5">
-                  {/* Booking Name Selection */}
-                  <div className="flex gap-3">
+                  {/* Booking Name Selection - Removed as per requirement */}
+                  {/* <div className="flex gap-3">
                     {['Individual', 'Team'].map((name) => (
                       <Button
                         key={name}
                         type="button"
                         onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
-                        className={`flex-1 py-2.5 rounded-lg font-medium transition ${
+                        className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                           formData.booking_name === name
                             ? 'bg-primary white-text'
                             : 'white-bg border-2 border-gray text-gray'
@@ -648,7 +693,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     {errors.booking_name && (
                       <p className="text-danger text-sm">{errors.booking_name}</p>
                     )}
-                  </div>
+                  </div> */}
 
                   {/* Booking Type Selection */}
                   <div className="space-y-2">
@@ -660,7 +705,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           type="button"
                           disabled={isExtension}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
-                          className={`py-3 rounded-lg font-medium transition ${
+                          className={`py-1 rounded-lg font-medium transition ${
                             formData.booking_type === type
                               ? 'bg-primary white-text'
                               : 'white-bg border-2 border-gray text-gray'
@@ -822,8 +867,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }
                               className={`p-2 rounded-lg border text-sm font-medium transition ${
                                 isSelected
-                                  ? 'bg-teal-primary white-text border-teal-primary'
-                                  : 'bg-white border-gray text-gray hover:border-teal-primary'
+                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                  : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
                               }`}
                             >
                               Table {table.table_no} ({table.occupancy})
@@ -853,7 +898,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-primary white-text font-semibold py-3 rounded-full w-full  transition disabled:opacity-60 shadow-lg"
+                      className="bg-primary white-text font-semibold py-1.5 rounded-lg w-full  transition disabled:opacity-60 shadow-lg"
                       title="Next"
                     >
                       {isLoading ? 'Processing...' : userId ? 'Next' : 'Sign In to Book'}
@@ -949,21 +994,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ['Seats', formData.no_of_guests],
                       [
                         'Duration',
-                        `${
-                          Math.ceil(
-                            (new Date(
-                              `${formData.booking_end_date}T${formData.booking_end_time}`,
-                            ) -
-                              new Date(
-                                `${formData.booking_start_date}T${formData.booking_start_time}`,
-                              )) /
-                              (1000 * 60 * 60),
-                          )
-                        } Hours`,
+                        `${Math.ceil(
+                          (new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) -
+                            new Date(
+                              `${formData.booking_start_date}T${formData.booking_start_time}`,
+                            )) /
+                            (1000 * 60 * 60),
+                        )} Hours`,
                       ],
                       [
                         'Date & Time',
-                        `${formData.booking_start_date} ${formData.booking_start_time} - ${formData.booking_end_time}`,
+                        formData.booking_start_date === formData.booking_end_date
+                          ? `${formData.booking_start_date} | ${formData.booking_start_time} - ${formData.booking_end_time}`
+                          : `${formData.booking_start_date} ${formData.booking_start_time} - ${formData.booking_end_date} ${formData.booking_end_time}`,
                       ],
                     ].map(([label, value]) => (
                       <InputCard key={label} label={label}>
@@ -1000,26 +1043,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray">
-                        {payableAmount === 0 ? 'Paid with Credit Points' : 'Razorpay'}
+                        {payableAmount === 0
+                          ? baseAmount === 0
+                            ? 'Covered by Subscription'
+                            : 'Paid with Credit Points'
+                          : 'Razorpay'}
                       </div>
                     </InputCard>
                   </div>
 
                   {/* Navigation Buttons */}
-                  <div className="flex justify-between mt-4">
-                    <Button
-                      type="button"
-                      onClick={prevStep}
-                      className="bg-gray text-gray py-2 px-4 rounded-xl hover:bg-[var(--bg-hover)] transition"
-                      title="Previous"
-                    >
-                      Previous
-                    </Button>
+                  <div className="flex justify-end mt-4">
                     <Button
                       type="button"
                       onClick={handlePayment}
                       disabled={isLoading}
-                      className="bg-primary white-text py-2 px-4 rounded-xl transition disabled:opacity-60"
+                      className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
                       {isLoading

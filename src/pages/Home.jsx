@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { IoArrowUp } from 'react-icons/io5'
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Icon from '../components/Icon/Icon';
@@ -27,11 +28,28 @@ import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
-
 const Home = () => {
+  const [showScroll, setShowScroll] = useState(false);
   useEffect(() => {
     AOS.init();
   }, []);
+ 
+
+useEffect(() => {
+  const handleScroll = () => {
+    setShowScroll(window.scrollY > 300);
+  };
+
+  window.addEventListener('scroll', handleScroll);
+  return () => window.removeEventListener('scroll', handleScroll);
+}, []);
+
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth',
+  });
+};
   // =========================== Data ==========================
 
   const features = [
@@ -171,12 +189,12 @@ const Home = () => {
 
   const workspaceImages = [
     {
-      image: '/Coworkingspace.webp',
+      image: '/MeetingRoom.webp',
       title: 'Meeting Room',
       description: 'Collaborative environment designed for productivity and networking',
     },
     {
-      image: <Icon name="Dashboard" />,
+      image: '/CafeWorkspace.webp',
       title: 'Cafe Workspace',
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
@@ -196,7 +214,7 @@ const Home = () => {
       description: 'A high-energy space where work and matchday excitement collide',
     },
     {
-      image: <Icon name="Dashboard" />,
+      image: '/NatureFriendly.webp',
       title: 'Nature Friendly Workspace',
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
@@ -480,7 +498,7 @@ premium hospitality space for work India,"
       </section>
 
       {/* Branding Partners */}
-      <section className="py-10 px-4">
+      {/* <section className="py-10 px-4">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             Our Venue Partner
@@ -508,9 +526,9 @@ premium hospitality space for work India,"
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
       {/* Animated Testimonials Section */}
-      <section className="py-16 px-4 bg-gray-50-to-white">
+      {/* <section className="py-16 px-4 bg-gray-50-to-white">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             What Our Partners Say
@@ -518,7 +536,7 @@ premium hospitality space for work India,"
           <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
           <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
         </div>
-      </section>
+      </section> */}
       {/* ==FAQ======== */}
 
       <div>
@@ -532,6 +550,21 @@ premium hospitality space for work India,"
       <div id="footer">
         <Footer />
       </div>
+     {showScroll && (
+  <button
+    onClick={scrollToTop}
+    className="fixed bottom-24 right-6 z-[9999]
+               bg-teal-primary hover:bg-teal-700
+               text-white w-12 h-12 rounded-full
+               flex items-center justify-center
+               shadow-lg transition-all duration-300"
+    aria-label="Scroll to top"
+  >
+    <IoArrowUp className="w-6 h-6" />
+  </button>
+)}
+
+
     </div>
   );
 };

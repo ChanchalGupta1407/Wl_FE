@@ -9,6 +9,10 @@ export const subscriptionApi = api.injectEndpoints({
       }),
       invalidatesTags: ['SubscriptionStatus'],
     }),
+    getSubscriptionStatus: builder.query({
+      query: () => '/subscriptions/status',
+      providesTags: ['SubscriptionStatus'],
+    }),
     getPastPayments: builder.query({
       query: () => '/subscriptions/payments/history',
       providesTags: ['PastPayments'],
@@ -16,4 +20,8 @@ export const subscriptionApi = api.injectEndpoints({
   }),
 });
 
-export const { useVerifySubscriptionPaymentMutation, useGetPastPaymentsQuery } = subscriptionApi;
+export const {
+  useVerifySubscriptionPaymentMutation,
+  useGetPastPaymentsQuery,
+  useGetSubscriptionStatusQuery,
+} = subscriptionApi;

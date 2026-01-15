@@ -574,7 +574,7 @@ const Register = () => {
           )}
           <div>
             <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
-              <Icon name="User" className="h-6 w-6 md:h-12 md:w-12" /> User Name
+              <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> User Name
               <RequiredLabel />
             </label>
             <input
@@ -583,7 +583,7 @@ const Register = () => {
               name="name"
               value={formData.name}
               onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
               required
               autoComplete="off"
             />
@@ -592,15 +592,17 @@ const Register = () => {
           {/* Entity Name field for entity_manager role */}
           {formData.role === 'entity_manager' && (
             <div>
-              <Icon name="EntityOwners" className="h-6 w-6 md:h-12 md:w-12" /> Entity Name
-              <RequiredLabel />
+              <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
+                <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Entity Name
+                <RequiredLabel />
+              </label>
               <input
                 type="text"
                 placeholder="Entity Name"
                 name="entity_name"
                 value={formData.entity_name}
                 onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                 required
                 autoComplete="off"
               />
@@ -611,7 +613,7 @@ const Register = () => {
           {(formData.role === 'organisation' || formData.role === 'organization') && (
             <div>
               <label htmlFor="companyName" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="EntityOwners" className="h-6 w-6 md:h-12 md:w-12" /> Company / Organization Name{' '}
+                <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Company / Organization Name{' '}
                 <RequiredLabel />
               </label>
               <input
@@ -620,7 +622,7 @@ const Register = () => {
                 name="companyName"
                 value={formData.companyName}
                 onChange={onChange}
-                className={`mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                className={`mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                 required
                 autoComplete="off"
                 readOnly={!!invitedCompanyName}
@@ -633,7 +635,7 @@ const Register = () => {
               className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
             >
               <label htmlFor="email" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" /> Email <RequiredLabel />
+                <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> Email <RequiredLabel />
               </label>
               <input
                 type="email"
@@ -642,7 +644,7 @@ const Register = () => {
                 value={formData.email}
                 onChange={invitedEmail ? undefined : handleEmailChange}
                 onBlur={validateEmail}
-                className="mt-1 border rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                 required
                 autoComplete="off"
                 readOnly={!!invitedEmail}
@@ -653,7 +655,7 @@ const Register = () => {
             </div>
             <div className="w-full">
               <label htmlFor="contactNo" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="Contact" className="h-6 w-6 md:h-12 md:w-12" /> Contact No.
+                <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> Contact No.
                 <RequiredLabel />
               </label>
               <input
@@ -663,7 +665,7 @@ const Register = () => {
                 value={formData.contact_no}
                 onChange={handleContactChange}
                 onBlur={() => validatePhoneNumber(formData.contact_no)}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                 required
                 autoComplete="off"
               />
@@ -675,7 +677,7 @@ const Register = () => {
 
           <div>
             <label htmlFor="password" className="flex items-center gap-2 text-sm md:text-m font-bold">
-              <Icon name="Lock" className="h-6 w-6 md:h-12 md:w-12" /> Password <RequiredLabel />
+              <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> Password <RequiredLabel />
             </label>
             <div className="relative">
               <input
@@ -684,10 +686,10 @@ const Register = () => {
                 name="password"
                 value={formData.password}
                 onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-3 focus:outline-none ${passwordError
-                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  } pr-10`}
+                className={`mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none ${passwordError
+                  ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  } pr-10 max-w-xs sm:max-w-full`}
                 required
                 autoComplete="new-password"
               />
@@ -720,7 +722,7 @@ const Register = () => {
                 name="referralCode"
                 value={referralCodeInput}
                 onChange={handleReferralCodeChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                 autoComplete="off"
               />
               {referralCodeError && (
@@ -737,7 +739,7 @@ const Register = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="street" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Street <RequiredLabel />
+                  <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> Street <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -745,14 +747,14 @@ const Register = () => {
                   name="street"
                   value={formData.address.street}
                   onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                   required
                   autoComplete="off"
                 />
               </div>
               <div>
                 <label htmlFor="city" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> City <RequiredLabel />
+                  <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> City <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -760,14 +762,14 @@ const Register = () => {
                   name="city"
                   value={formData.address.city}
                   onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                   required
                   autoComplete="off"
                 />
               </div>
               <div>
                 <label htmlFor="state" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> State <RequiredLabel />
+                  <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> State <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -775,14 +777,14 @@ const Register = () => {
                   name="state"
                   value={formData.address.state}
                   onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                   required
                   autoComplete="off"
                 />
               </div>
               <div>
                 <label htmlFor="pincode" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Pincode <RequiredLabel />
+                  <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> Pincode <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -790,14 +792,14 @@ const Register = () => {
                   name="pincode"
                   value={formData.address.pincode}
                   onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-500 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-500 focus:border-transparent max-w-xs sm:max-w-full"
                   required
                   autoComplete="off"
                 />
               </div>
               <div>
                 <label htmlFor="country" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                  <Icon name="AddressBook" className="h-6 w-6 md:h-12 md:w-12" /> Country <RequiredLabel />
+                  <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> Country <RequiredLabel />
                 </label>
                 <input
                   type="text"
@@ -805,7 +807,7 @@ const Register = () => {
                   name="country"
                   value={formData.address.country}
                   onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                   required
                   autoComplete="off"
                 />

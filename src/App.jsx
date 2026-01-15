@@ -13,11 +13,13 @@ import MyBooking from './features/BookingOverview/MyBooking.jsx';
 import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
 import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
 import WPHome from './components/common/WPHome.jsx';
+import Gift from './components/common/Gift.jsx';
 import EntityHome from './components/common/EntityHome.jsx';
 import OrganisationHome from './components/common/OrganisationHome.jsx';
 import ChatWidget from './components/ChatWidget'; // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+import PromoCode from './components/Admin/PromoCode.jsx';
 import {
   addMessage,
   setConversations,
@@ -57,6 +59,8 @@ const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAud
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
+const AdminSubscription = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionManagement.jsx'));
+const AdminSubscriptionDetail = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'));
 const ErrorPage = lazy(() => import('./pages/Error'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
@@ -94,8 +98,17 @@ const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New 
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
+const AdminSupportTickets = lazy(
+  () => import('./features/AdminPortal/SupportTickets/AdminSupportTickets.jsx'),
+);
+const AdminCashoutRequests = lazy(
+  () => import('./features/AdminPortal/Wallet/AdminCashoutRequests.jsx'),
+);
+const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
+
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
+const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
   () => import('./features/Organisation/Dashboard/OrganisationDashboard.jsx'),
@@ -133,6 +146,8 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
+const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
+const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 import AppLayout from './components/common/AppLayout.jsx';
 
 const router = createBrowserRouter([
@@ -326,6 +341,10 @@ const router = createBrowserRouter([
                 element: <SubscriptionDashboard />,
               },
               {
+                path: 'wallet',
+                element: <EntityWalletPage />,
+              },
+              {
                 path: 'table-management',
                 element: <Tables />,
               },
@@ -348,6 +367,7 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={['admin']} />,
             children: [
               { path: '', element: <Navigate to="/admin/dashboard" /> },
+              {path: 'promo-codes', element: <PromoCodePage /> },
               { path: 'dashboard', element: <AdminPortalDashboard /> },
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
@@ -355,7 +375,7 @@ const router = createBrowserRouter([
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
               { path: 'master-data', element: <AdminMasterData /> },
               { path: 'visitors', element: <AdminVisitors /> },
-              { path: 'reservations', element: <AdminReservations /> },
+              { path: 'bookings', element: <AdminReservations /> },
               { path: 'referral-management', element: <AdminReferralManageData /> },
               {
                 path: 'referral-management-detail',
@@ -367,8 +387,19 @@ const router = createBrowserRouter([
               { path: 'plans', element: <PlanManagementPage /> },
               { path: 'organisations', element: <OrganisationManagement /> },
               { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
+              {
+        path: 'subscriptions',
+        element: < AdminSubscription />,
+      },
+      {
+        path: 'subscriptions/:id',
+        element: <AdminSubscriptionDetail />,
+      },
+      { path: 'support-tickets', element: <AdminSupportTickets /> },
+      { path: 'cashout-requests', element: <AdminCashoutRequests /> },
             ],
           },
+
         ],
       },
       {
@@ -412,9 +443,11 @@ const router = createBrowserRouter([
           { path: '', element: <Navigate to="/booking/dashboard" /> },
           { path: 'dashboard', element: <BookingDashboard /> },
           { path: 'my-bookings', element: <MyBooking /> },
+          { path: 'gift', element: <Gift /> },
           { path: 'profile', element: <ProfessionalProfile /> },
           { path: 'credits', element: <BookingCredits /> },
           { path: 'subscription', element: <BookingSubscription /> },
+          { path: 'support', element: <MyTickets /> },
         ],
       },
     ],
@@ -523,6 +556,11 @@ export default function App() {
       </Suspense>
 
       {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
+      {user?.role === 'professional' && (
+        <Suspense fallback={null}>
+          <GlobalFeedbackModal />
+        </Suspense>
+      )}
 
       <ToastContainer
         position="top-right"

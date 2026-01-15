@@ -215,16 +215,7 @@ export const entityManagerApi = api.injectEndpoints({
       providesTags: ['SubscriptionPlan'],
     }),
 
-    // New endpoint to get the user's active subscription status
-    getSubscriptionStatus: builder.query({
-      queryFn: async (authStatus, _queryApi, _extraOptions, baseQuery) => {
-        if (!authStatus.isAuthenticated || !authStatus.token) {
-          return { data: null }; // Skip the query if not authenticated
-        }
-        return baseQuery('/subscriptions/status');
-      },
-      providesTags: ['SubscriptionStatus'],
-    }),
+
 
     // New mutation to create/purchase a subscription
     createSubscription: builder.mutation({
@@ -444,7 +435,7 @@ export const {
   useUpdateEntityDetailsMutation,
   useAddEntityMutation,
   useGetSubscriptionPlansQuery,
-  useGetSubscriptionStatusQuery,
+
   useCreateSubscriptionMutation,
   useCancelSubscriptionMutation,
   useChangeSubscriptionMutation,

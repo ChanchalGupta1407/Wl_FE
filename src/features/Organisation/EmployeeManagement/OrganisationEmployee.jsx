@@ -323,7 +323,7 @@ const OrganisationEmployee = () => {
                 onClick={() => fileInputRef.current && fileInputRef.current.click()}
               >
                 Upload
-                <Icon name="ProfileUpload" className="w-10 h-10" />
+                <Icon name="ProfileUpload" className="w-5 h-5" />
               </Button>
             </div>
           </div>
@@ -469,7 +469,7 @@ const OrganisationEmployee = () => {
         )}
 
         {/* Edit Employee Modal */}
-        {showEditModal && editFormData && (
+        {showEditModal && editFormData && createPortal(
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm p-4">
             <div className="white-bg rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-4">
@@ -481,7 +481,6 @@ const OrganisationEmployee = () => {
                   }}
                   className="gray-button"
                 >
-                  <X size={24} />
                 </Button>
               </div>
 
@@ -569,7 +568,8 @@ const OrganisationEmployee = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {totalCount > itemsPerPage && (
@@ -617,15 +617,15 @@ const OrganisationEmployee = () => {
                 </Button>
 
                 {/* Role Select */}
-                <div className="px-4 py-2.5 border-t border-b border-gray">
-                  <Select
+                <div className="">
+                  <Select 
                     value={selectedEmployee.role}
                     onValueChange={(value) => {
                       handleUpdateEmployee(selectedEmployee._id, value);
                       setSelectedEmployee(null);
                     }}
                   >
-                    <SelectTrigger className="w-full text-left text-sm h-9">
+                    <SelectTrigger className="w-full text-sm h-9">
                       <SelectValue placeholder="Select role" />
                     </SelectTrigger>
 

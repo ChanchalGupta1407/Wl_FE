@@ -18,28 +18,28 @@ const WorkspaceList = ({
   selectedFrom,
   selectedTo,
 }) => {
-  const approvedWorkspaces = filteredWorkspaces.filter(
-    (ws) => ws.audit_status === 'Approved'
-  );
-  // Collect all approved workspace IDs
-  const approvedWorkspaceIds = approvedWorkspaces.map(ws => ws._id);
+  // Use filteredWorkspaces directly, trusting the API response
+  const workspacesToDisplay = filteredWorkspaces;
+  
+  // Collect all workspace IDs
+  const workspaceIds = workspacesToDisplay.map(ws => ws._id);
 
   const { data: promoData } = useGetPromoCodesByEntityQuery(
-    { entityId: approvedWorkspaceIds[0] },
-    { skip: approvedWorkspaceIds.length === 0 }
+    { entityId: workspaceIds[0] },
+    { skip: workspaceIds.length === 0 }
   );
 
   // For now, we fetch for the first approved workspace as an example
   const promoCodes = promoData?.data || [];
 
-  const hasResults = approvedWorkspaces.length > 0;
+  const hasResults = workspacesToDisplay.length > 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Results grid - keep a consistent min height when there are no results to avoid layout jump */}
       <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 ${!hasResults ? 'min-h-[40vh] place-items-center' : ''}`}>
         {hasResults
-          ? approvedWorkspaces.map((workspace) => {
+          ? workspacesToDisplay.map((workspace) => {
             const averageRating = workspace.mockReview?.rating || 0;
             const reviewCount = workspace.mockReview?.totalReviews || 0;
 
@@ -55,9 +55,9 @@ const WorkspaceList = ({
             return (
             <Card
   key={workspace._id}
-  className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-[260px]"
+  className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[260px]"
 >
-               <div className="w-48 min-w-[192px] overflow-hidden">
+               <div className="w-full h-48 lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
   {workspace.images?.[0] ? (
     <img
       src={workspace.images[0]}
@@ -146,18 +146,20 @@ const WorkspaceList = ({
 })()}
 
                   {/* Address */}
-                  <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
-                    <Icon name="MapPin" className="w-12 h-12 mr-1" />
-                    {typeof workspace.address === 'object'
-                      ? workspace.address?.formattedAddress ||
-                      'Location not specified'
-                      : workspace.address || 'Location not specified'}
+                  <div className="flex items-center text-gray text-sm mt-2 px-4 lg:px-0 lg:relative lg:right-4">
+                    <Icon name="MapPin" className="w-5 h-5 mr-1 text-teal-primary shrink-0" />
+                    <span className="truncate">
+                      {typeof workspace.address === 'object'
+                        ? workspace.address?.formattedAddress ||
+                        'Location not specified'
+                        : workspace.address || 'Location not specified'}
+                    </span>
                   </div>
 
                   {/* ✅ Availability (REAL, date/time based) */}
-                  <div className="flex items-center gap-4 mt-1 text-sm text-gray lg:relative lg:right-3">
+                  <div className="flex items-center gap-4 mt-2 px-4 lg:px-0 text-sm text-gray lg:relative lg:right-3">
                     <div className="flex items-center">
-                      <Icon name="UserGroup" className="w-12 h-12 mr-1" />
+                      <Icon name="UserGroup" className="w-5 h-5 mr-1 text-teal-primary" />
 
                       <WorkspaceAvailability
                         entityId={workspace._id}
@@ -177,19 +179,19 @@ const WorkspaceList = ({
 
                   {/* Price */}
                   {workspace.pricePerHour > 0 ? (
-                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-1.5">
-                      <Icon name="Rupee" className="w-10 h-10 mr-1" />
+                    <div className="flex items-center text-lg font-bold text-teal-primary mt-2 px-4 lg:px-0 lg:relative lg:-left-1.5">
+                      <Icon name="Rupee" className="w-5 h-5 mr-1" />
                       {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                     </div>
                   ) : (
-                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 relative left-5 lg:relative lg:left-2">
+                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 mt-2 px-4 lg:px-0 lg:relative lg:left-2">
                       Price on request
                     </span>
                   )}
 
-                  <div className="absolute bottom-4 right-4">
-  <Link to={`/workspace/${workspace._id}`}>
-    <Button size="sm" className="shadow-md w-44">
+                  <div className="mt-4 px-4 mb-4 lg:mt-0 lg:px-0 lg:mb-0 lg:absolute lg:bottom-4 lg:right-4">
+  <Link to={`/workspace/${workspace._id}`} className="block w-full lg:w-auto">
+    <Button size="sm" className="shadow-md w-full lg:w-44">
       View Details
     </Button>
   </Link>

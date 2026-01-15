@@ -46,7 +46,7 @@ const Checkbox = React.forwardRef(
             ${className}
           `}
         >
-          {checked && <Icon name="Checkmark" className="h-3.5 w-3.5 md:h-8 md:w-8 text-white" />}
+          {checked && <Icon name="Checkmark" className="h-3 w-3 sm:h-4 sm:w-4 text-white" />}
         </label>
       </div>
     );

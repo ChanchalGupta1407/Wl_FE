@@ -276,7 +276,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="amenities" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
                     <CardTitle>Available Amenities</CardTitle>
                   </CardHeader>
@@ -328,7 +328,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="hours" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
                     <CardTitle>Opening Hours</CardTitle>
                   </CardHeader>
@@ -357,7 +357,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="reviews" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-16 md:mt-0">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
@@ -372,33 +372,35 @@ const WorkspaceDetailPage = () => {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {workspaceReviews.length ? (
-                      workspaceReviews.map((review) => (
-                        <div key={review.id} className="border-b pb-4 last:border-0 ml-6">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
-                                {review.userId?.name?.charAt(0) || 'A'}
+                    <div className="px-6">
+                      {workspaceReviews.length ? (
+                        workspaceReviews.map((review) => (
+                          <div key={review.id} className="border-b pb-4 last:border-0">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
+                                  {review.userId?.name?.charAt(0) || 'A'}
+                                </div>
+                                <div>
+                                  <div className="font-medium">
+                                    {review.userId?.name || 'Anonymous'}
+                                  </div>
+                                  <div className="text-sm text-gray">
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                  </div>
+                                </div>
                               </div>
-                              <div>
-                                <div className="font-medium">
-                                  {review.userId?.name || 'Anonymous'}
-                                </div>
-                                <div className="text-sm text-gray">
-                                  {new Date(review.createdAt).toLocaleDateString()}
-                                </div>
+                              <div className="relative">
+                                <StarRating rating={review.ratings?.overallExperience} size={18} />
                               </div>
                             </div>
-                            <div className="relative right-7">
-                              <StarRating rating={review.ratings?.overallExperience} size={18} />
-                            </div>
+                            <p className="mt-4 text-lg">{review.feedbackText}</p>
                           </div>
-                          <p className=" ml-2 mt-4 text-lg">{review.feedbackText}</p>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-gray ml-6">No reviews yet. Be the first to review!</p>
-                    )}
+                        ))
+                      ) : (
+                        <p className="text-gray">No reviews yet. Be the first to review!</p>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               </TabsContent>

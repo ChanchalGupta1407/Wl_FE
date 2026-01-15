@@ -164,7 +164,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'PUT',
         body: { status },
       }),
-      invalidatesTags: ['UserBookings', 'Bookings'],
+      invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback'],
     }),
   }),
 });

@@ -252,7 +252,7 @@ const BookingCredits = () => {
                 <li>Earn 1 point per ₹1</li>
                 <li>1 point = ₹1 wallet money</li>
                 <li>Redeemable only in app</li>
-                <li>Points never expire</li>
+                <li>Points will expire in 7 days of credit</li>
               </ul>
 
               <p className="text-xs sm:text-sm mt-3">Wallet money cannot be withdrawn.</p>

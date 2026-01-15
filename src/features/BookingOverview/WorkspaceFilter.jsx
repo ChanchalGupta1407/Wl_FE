@@ -61,7 +61,7 @@ const WorkspaceFilter = ({
           <div className="flex items-center md:border md:border-primary md:rounded-lg md:white-bg md:shadow text-lg w-full sm:w-auto">
             <Button
               className="flex items-center justify-center gap-1 bg-primary text-[16px] sm:text-[18px] font-medium px-3 sm:px-4  md:w-auto"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(-1)}
               title="Back"
             >
               <Icon name="ArrrowLeftWhite" className="w-5 h-5" />
@@ -75,7 +75,7 @@ const WorkspaceFilter = ({
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-6 h-6 sm:w-8 sm:h-8"
             />
             <Input
-              placeholder="Search by name, location, or type..."
+              placeholder="Filter by text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"

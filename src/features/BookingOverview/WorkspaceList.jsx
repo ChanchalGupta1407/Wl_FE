@@ -18,28 +18,28 @@ const WorkspaceList = ({
   selectedFrom,
   selectedTo,
 }) => {
-  const approvedWorkspaces = filteredWorkspaces.filter(
-    (ws) => ws.audit_status === 'Approved'
-  );
-  // Collect all approved workspace IDs
-  const approvedWorkspaceIds = approvedWorkspaces.map(ws => ws._id);
+  // Use filteredWorkspaces directly, trusting the API response
+  const workspacesToDisplay = filteredWorkspaces;
+  
+  // Collect all workspace IDs
+  const workspaceIds = workspacesToDisplay.map(ws => ws._id);
 
   const { data: promoData } = useGetPromoCodesByEntityQuery(
-    { entityId: approvedWorkspaceIds[0] },
-    { skip: approvedWorkspaceIds.length === 0 }
+    { entityId: workspaceIds[0] },
+    { skip: workspaceIds.length === 0 }
   );
 
   // For now, we fetch for the first approved workspace as an example
   const promoCodes = promoData?.data || [];
 
-  const hasResults = approvedWorkspaces.length > 0;
+  const hasResults = workspacesToDisplay.length > 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Results grid - keep a consistent min height when there are no results to avoid layout jump */}
       <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 ${!hasResults ? 'min-h-[40vh] place-items-center' : ''}`}>
         {hasResults
-          ? approvedWorkspaces.map((workspace) => {
+          ? workspacesToDisplay.map((workspace) => {
             const averageRating = workspace.mockReview?.rating || 0;
             const reviewCount = workspace.mockReview?.totalReviews || 0;
 

@@ -212,9 +212,9 @@ const BookingCard = React.memo(function BookingCard({
                   </p>
               }
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2 flex-wrap">
                 {/* Show different button for working professionals */}
-                  <div className="flex gap-2 mb-2">
+                  <div className="flex gap-2 flex-1 min-w-fit">
                     {[1, 2, 3].map((hours) => (
                       <Button
                         key={hours}
@@ -224,21 +224,6 @@ const BookingCard = React.memo(function BookingCard({
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          // Calculate new end time based on current end time + hours
-                          // This requires logic to be handled in handleExtendBooking or a new handler
-                          // For now, let's assume handleExtendBooking can take hours directly or we pass a flag
-                          // The current handleExtendBooking implementation likely opens a modal or handles logic
-                          // Let's check handleExtendBooking signature in parent or assume we need to pass hours
-                          // Since I cannot see handleExtendBooking implementation here, I will stick to the requested UI change
-                          // and assume the existing handleExtendBooking will be used or adapted.
-                          // Wait, the request is "Simplify UI for extending bookings (e.g., +1, +2, +3 hours) instead of showing the full booking modal."
-                          // This implies I might need to implement the logic too.
-                          // But for now, let's add the buttons and call handleExtendBooking with the hours if possible,
-                          // or just add the buttons as requested.
-                          // Given the constraints, I will add the buttons and pass the hours to handleExtendBooking
-                          // assuming it can handle it or I'll need to update it.
-                          // However, handleExtendBooking is passed as a prop.
-                          // Let's just add the buttons for now as per "Simplify UI" request.
                           handleExtendBooking(b, userRole === 'professional', hours);
                         }}
                       >
@@ -249,7 +234,7 @@ const BookingCard = React.memo(function BookingCard({
                   <Button
                     type="button"
                     size="sm"
-                    className="flex-1 bg-primary text-white hover:bg-primary/90"
+                    className="flex-1 sm:flex-none bg-primary text-white hover:bg-primary/90"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -263,7 +248,7 @@ const BookingCard = React.memo(function BookingCard({
                   type="button"
                   size="sm"
                   disabled={isUpdatingStatus}
-                  className="flex-1 bg-gray-600 text-white hover:bg-gray-700"
+                  className="flex-1 sm:flex-none bg-gray-600 text-white hover:bg-gray-700"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();

@@ -57,37 +57,40 @@ const WorkspaceFilter = ({
           </h1>
         </div>
 
-        <div className="flex wflex-col gap-2 md:flex-row md:items-center lg:flex lg:justify-center lg:gap-5 pt-3 sm:pt-4 w-full px-3 sm:px-4">
-          <div className="flex items-center md:border md:border-primary md:rounded-lg md:white-bg md:shadow text-lg w-full sm:w-auto">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center lg:flex lg:justify-center lg:gap-5 pt-3 sm:pt-4 w-full px-4 sm:px-4">
+          {/* Back Button */}
+          <div className="flex items-center w-full md:w-auto">
             <Button
-              className="flex items-center justify-center gap-1 bg-primary text-[16px] sm:text-[18px] font-medium px-3 sm:px-4  md:w-auto"
+              className="flex items-center justify-center gap-2 bg-teal-primary text-white text-base font-medium px-6 py-2 rounded-md shadow-sm hover:bg-teal-700 transition-colors w-fit md:w-auto"
               onClick={() => navigate(-1)}
               title="Back"
             >
-              <Icon name="ArrrowLeftWhite" className="w-5 h-5" />
+              <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
               <span>Back</span>
             </Button>
           </div>
 
-          <div className="relative flex-1 min-w-0 max-w-full md:max-w-xl w-full">
+          {/* Search Bar */}
+          <div className="relative w-full md:max-w-xl">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray w-6 h-6 sm:w-8 sm:h-8"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-primary w-5 h-5"
             />
             <Input
-              placeholder="Filter by text"
+              placeholder="Search by name or location"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 w-full border border-primary rounded-lg shadow-md hover:bg-white/80 focus:ring-[var(--focus-color)]"
+              className="pl-10 pr-4 py-2.5 w-full border !border-teal-primary rounded-lg shadow-sm focus:ring-1 focus:ring-teal-primary placeholder:text-gray-400"
             />
           </div>
 
-          <div className="flex justify-between items-center gap-1 sm:gap-5 w-full sm:w-auto flex-wrap">
+          {/* Filter Options Row: Space Type, Open Now, Nearby */}
+          <div className="flex items-center justify-between gap-2 w-full md:w-auto">
             <Select
               value={filters.spaceType}
               onValueChange={(value) => dispatch(setSpaceType(value))}
             >
-              <SelectTrigger className="w-full sm:w-44">
+              <SelectTrigger className="w-[120px] sm:w-44 !border-teal-primary text-gray-700 bg-white h-10 px-3 text-xs sm:text-sm">
                 <SelectValue placeholder="Space Type" />
               </SelectTrigger>
               <SelectContent>
@@ -100,47 +103,49 @@ const WorkspaceFilter = ({
               </SelectContent>
             </Select>
 
-            <div className="flex items-center gap-2 mt-2 sm:mt-0 whitespace-nowrap ">
-              <Checkbox
-                id="openNow"
-                checked={filters.openNow}
-                onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
-                className="shrink-0 data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer"
-              />
-              <label
-                htmlFor="openNow"
-                className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none"
-              >
-                Open now
-              </label>
+            <div className="flex items-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Checkbox
+                  id="openNow"
+                  checked={filters.openNow}
+                  onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
+                  className="shrink-0 !border-teal-primary data-[state=checked]:bg-teal-primary data-[state=checked]:!border-teal-primary cursor-pointer w-4 h-4 sm:w-5 sm:h-5 rounded"
+                />
+                <label
+                  htmlFor="openNow"
+                  className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none text-black"
+                >
+                  Open now
+                </label>
+              </div>
 
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Checkbox
+                  id="nearby"
+                  checked={filters.nearby}
+                  onCheckedChange={(checked) => dispatch(setNearby(checked))}
+                  className="shrink-0 !border-teal-primary data-[state=checked]:bg-teal-primary data-[state=checked]:!border-teal-primary cursor-pointer w-4 h-4 sm:w-5 sm:h-5 rounded"
+                />
+                <label htmlFor="nearby" className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none text-black">
+                  Nearby
+                </label>
+              </div>
             </div>
+          </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="nearby"
-                checked={filters.nearby}
-                onCheckedChange={(checked) => dispatch(setNearby(checked))}
-                className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer"
-              />
-              <label htmlFor="nearby" className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none">
-                Nearby
-              </label>
-            </div>
-
+          {/* Filters Button - Full Width on Mobile */}
+          <div className="w-full md:w-auto">
             <Sheet>
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 border border-primary rounded-lg shadow white-bg hover:bg-[var(--bg-hover)] transition w-full sm:w-auto"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 !border-teal-primary rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:w-auto text-teal-primary font-bold text-lg h-11"
                   title="Filters"
                 >
-                  <span className="flex items-center justify-center">
-                    <Icon name="Filter" className="w-5 h-5 text-teal-primary" />
-                  </span>
-                  <span className="font-medium">Filters</span>
+                  <Icon name="Filter" className="w-5 h-5 text-teal-primary fill-teal-primary" />
+                  <span>Filters</span>
                   {(filters.amenities.length > 0 || filters.priceRange) && (
-                    <Badge variant="primary" className="ml-1">
+                    <Badge variant="primary" className="ml-1 bg-teal-primary text-white">
                       {filters.amenities.length + (filters.priceRange ? 1 : 0)}
                     </Badge>
                   )}

@@ -220,18 +220,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
 
     // EXTENSION CALCULATION ONLY
-    const parse = (t) => {
-      const [h, m] = t.split(':').map(Number);
-      return h * 60 + m;
-    };
+    const originalEndDate = new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`);
+    const newEndDate = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
 
-    const originalEnd = parse(prefilledData.booking_end_time);
-    const newEnd = parse(formData.booking_end_time);
+    if (newEndDate <= originalEndDate) return 0;
 
-    if (newEnd <= originalEnd) return 0;
-
-    const extraMinutes = newEnd - originalEnd;
-    const extraHours = Math.ceil(extraMinutes / 60);
+    const diffMs = newEndDate - originalEndDate;
+    const extraHours = Math.ceil(diffMs / (1000 * 60 * 60));
 
     // Extension Pricing Rule: 49 per hour * ratio
     const pricePerHour = workspace?.pricePerHour || 150;
@@ -417,9 +412,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     }
     if (isExtension) {
-      const originalEnd = prefilledData.booking_end_time;
+      const originalEndDate = new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`);
+      const newEndDate = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
 
-      if (!formData.booking_end_time || formData.booking_end_time <= originalEnd) {
+      if (newEndDate <= originalEndDate) {
         newErrors.booking_end_time = 'Extended end time must be later than current end time.';
       }
     }
@@ -512,9 +508,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       if (finalAmount === 0) {
         if (isExtension) {
+          const originalEndDate = new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`);
+          const newEndDate = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+          const diffMs = newEndDate - originalEndDate;
+          const extendedHours = Math.ceil(diffMs / (1000 * 60 * 60));
+
           await extendBookingHours({
             bookingId,
-            extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
+            extendedHours,
             newEndTime: formData.booking_end_time,
             newEndDate: formData.booking_end_date,
             paid_amount: 0,
@@ -571,9 +572,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         handler: async (response) => {
           try {
             if (isExtension) {
+              const originalEndDate = new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`);
+              const newEndDate = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+              const diffMs = newEndDate - originalEndDate;
+              const extendedHours = Math.ceil(diffMs / (1000 * 60 * 60));
+
               await extendBookingHours({
                 bookingId,
-                extendedHours: Math.ceil(baseAmount / (workspace?.pricePerHour || 150)),
+                extendedHours,
                 newEndTime: formData.booking_end_time,
                 newEndDate: formData.booking_end_date,
                 paymentId: response.razorpay_payment_id,
@@ -796,7 +802,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       name="booking_end_date"
                       value={formData.booking_end_date || ''}
                       onChange={handleChange}
-                      disabled={isExtension || formData.booking_type === 'Weekly'}
+                      disabled={isExtension && formData.booking_type === 'Weekly'}
                       min={formData.booking_start_date || new Date().toISOString().split('T')[0]}
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
                         errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
@@ -838,6 +844,42 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </p>
                     )}
                   </div>
+
+                  {/* Quick Extend Buttons (Only for Extension) */}
+                  {isExtension && (
+                    <div className="space-y-2">
+                      <label className="text-teal-primary font-medium">Quick Extend</label>
+                      <div className="flex gap-2">
+                        {[30, 60, 120].map((minutes) => (
+                          <Button
+                            key={minutes}
+                            type="button"
+                            onClick={() => {
+                              const currentEnd = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+                              const newEnd = new Date(currentEnd.getTime() + minutes * 60000);
+                              
+                              // Format new date and time using local time components to avoid timezone shifts
+                              const year = newEnd.getFullYear();
+                              const month = String(newEnd.getMonth() + 1).padStart(2, '0');
+                              const day = String(newEnd.getDate()).padStart(2, '0');
+                              const newDateStr = `${year}-${month}-${day}`;
+                              
+                              const newTimeStr = newEnd.toTimeString().slice(0, 5);
+
+                              setFormData(prev => ({
+                                ...prev,
+                                booking_end_date: newDateStr,
+                                booking_end_time: newTimeStr
+                              }));
+                            }}
+                            className="flex-1 bg-teal-50 text-teal-primary border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
+                          >
+                            +{minutes >= 60 ? `${minutes/60}h` : `${minutes}m`}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Duration Type Selection */}
                   {/* <div className="space-y-2">

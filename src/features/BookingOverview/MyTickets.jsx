@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import Icon from '../../components/Icon/Icon';
 import { useGetUserSupportTicketsQuery } from '../../store/services/supportTicketApi';
 import RaiseTicketModal from './RaiseTicketModal';
+import DashboardHeader from '../../components/DashboardHeader';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
@@ -72,7 +73,9 @@ const MyTickets = () => {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <>
+      <DashboardHeader title="Help & Support" />
+      <div className="p-6 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
@@ -275,6 +278,7 @@ const MyTickets = () => {
         />
       )}
     </div>
+    </>
   );
 };
 

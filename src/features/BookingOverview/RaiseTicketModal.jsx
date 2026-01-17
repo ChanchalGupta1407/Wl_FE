@@ -142,6 +142,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
         bookingId: formData.bookingId || null,
         images: uploadedImageUrls,
         priority: formData.priority,
+        role: "booking",
       };
 
       await createTicket(payload).unwrap();

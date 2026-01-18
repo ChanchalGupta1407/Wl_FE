@@ -10,7 +10,7 @@ import {
   useApproveGstAuditMutation,
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
-import DashboardHeader from '@/components/DashboardHeader';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 import toastService from '@/utils/toastService';
 import Loading from '../components/Loading';
 
@@ -92,7 +92,7 @@ const AdminAuditPage = () => {
 
   return (
     <div className="p-4">
-      <DashboardHeader title="Admin Audit Management" />
+      <AdminPortalHeader title="Admin Audit Management" />
 
       <div className="mt-6">
         {pendingAudits && pendingAudits.length > 0 ? (

@@ -31,6 +31,7 @@ import { processEntityData } from '@/utils/auditHelpers';
 import { FaArrowLeft, FaDownload } from 'react-icons/fa'; // Import FaArrowLeft and FaDownload
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 import Button from '../../../components/common/Button';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -266,6 +267,9 @@ const AdminEntityDetail = () => {
           verificationResult: entity.gst?.verificationResult || '',
         },
         keyHighlights: entity.keyHighlights || [],
+        pricePerHour: entity.pricePerHour || '',
+        pricePerDay: entity.pricePerDay || '',
+        pricePerMonth: entity.pricePerMonth || '',
         // Populate other fields
       });
 
@@ -535,7 +539,9 @@ const AdminEntityDetail = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
+    <>
+      <AdminPortalHeader title="Entity Details" />
+      <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
       <div className="max-w-7xl mx-auto">
         <Button
           onClick={() => navigate(-1)}
@@ -650,6 +656,36 @@ const AdminEntityDetail = () => {
                   <option value="Approved">Approved</option>
                   <option value="Rejected">Rejected</option>
                 </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray mb-1">Price Per Hour (₹)</label>
+                <input
+                  type="number"
+                  name="pricePerHour"
+                  value={formData.pricePerHour}
+                  onChange={handleChange}
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray mb-1">Price Per Day (₹)</label>
+                <input
+                  type="number"
+                  name="pricePerDay"
+                  value={formData.pricePerDay}
+                  onChange={handleChange}
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray mb-1">Price Per Month (₹)</label>
+                <input
+                  type="number"
+                  name="pricePerMonth"
+                  value={formData.pricePerMonth}
+                  onChange={handleChange}
+                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                />
               </div>
             </div>
           </div>
@@ -942,7 +978,8 @@ const AdminEntityDetail = () => {
           />
         </ConfirmationModal>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

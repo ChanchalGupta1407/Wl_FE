@@ -85,6 +85,8 @@ const SendMoneyPage = () => {
       toastService.success(`Successfully sent ₹${amountToSend.toFixed(2)} to ${entityName}.`);
       refetchWalletBalance(); // Refetch balance to update UI
       setAmountToSend(0); // Reset slider
+      // Navigate to credit history page after successful transaction
+      navigate('/booking/credits');
     } catch (err) {
       console.error('Error sending money:', err);
       // Error handled by useEffect above
@@ -109,7 +111,7 @@ const SendMoneyPage = () => {
       <div className="bg-white shadow-md rounded-lg p-6 max-w-md mx-auto">
         <div className="mb-4">
           <p className="text-lg font-semibold">Your Current Balance:</p>
-          <p className="text-2xl text-green-600">₹{(currentBalance || 0).toFixed(2)}</p>
+          <p className="text-2xl text-teal-primary">₹{(currentBalance || 0).toFixed(2)}</p>
         </div>
 
         <div className="mb-6">
@@ -123,7 +125,7 @@ const SendMoneyPage = () => {
             max={currentBalance}
             value={amountToSend}
             onChange={(e) => setAmountToSend(parseFloat(e.target.value))}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
           />
           <input
             type="number"
@@ -146,7 +148,7 @@ const SendMoneyPage = () => {
         <button
           onClick={handleSendMoney}
           disabled={amountToSend <= 0 || amountToSend > currentBalance || overallLoading}
-          className="w-full bg-blue-600 hover:bg-blue-700 white-text font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline disabled:bg-gray-400 flex items-center justify-center"
+          className="w-full bg-primary hover:bg-teal-700 white-text font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline disabled:bg-gray-400 flex items-center justify-center"
         >
           {overallLoading ? (
             'Processing...'

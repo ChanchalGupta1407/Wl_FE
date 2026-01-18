@@ -17,6 +17,14 @@ export const subscriptionApi = api.injectEndpoints({
       query: () => '/subscriptions/payments/history',
       providesTags: ['PastPayments'],
     }),
+    cancelSubscription: builder.mutation({
+      query: (subscriptionId) => ({
+        url: '/subscriptions/cancel',
+        method: 'POST',
+        body: { subscriptionId },
+      }),
+      invalidatesTags: ['SubscriptionStatus'],
+    }),
   }),
 });
 
@@ -24,4 +32,5 @@ export const {
   useVerifySubscriptionPaymentMutation,
   useGetPastPaymentsQuery,
   useGetSubscriptionStatusQuery,
+  useCancelSubscriptionMutation,
 } = subscriptionApi;

@@ -18,6 +18,7 @@ import Loading from '../../../components/Loading';
 import { ErrorBoundary } from 'react-error-boundary';
 import toastService from '@/utils/toastService';
 import AuditItemDetails from './AuditItemDetails';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 export function AuditDetail() {
   const { entityId, auditType, auditItemId } = useParams();
@@ -132,7 +133,9 @@ export function AuditDetail() {
         : null;
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <>
+      <AdminPortalHeader title="Audit Detail" />
+      <div className="w-full h-full min-h-screen">
       <Link
         to="/admin/entity-audit"
         className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"
@@ -381,7 +384,8 @@ export function AuditDetail() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -2,6 +2,13 @@ import { api } from '@/store/services/api';
 
 export const bookingApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    calculateBookingPrice: builder.mutation({
+      query: (body) => ({
+        url: '/bookings/calculate-price',
+        method: 'POST',
+        body,
+      }),
+    }),
     getAllEntityData: builder.mutation({
       query: (body) => ({
         url: `/entities`,
@@ -164,12 +171,13 @@ export const bookingApi = api.injectEndpoints({
         method: 'PUT',
         body: { status },
       }),
-      invalidatesTags: ['UserBookings', 'Bookings'],
+      invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback'],
     }),
   }),
 });
 
 export const {
+  useCalculateBookingPriceMutation,
   useGetAllEntityDataMutation,
   useGetEntityDataByIdQuery,
   useCreateBookingMutation,

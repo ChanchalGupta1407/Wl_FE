@@ -2,10 +2,22 @@ import React from 'react';
 import { IoArrowBackOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 
-const ErrorPage = ({ error, resetErrorBoundary }) => {
-  const navigate = useNavigate();
+const ErrorPage = ({ error, resetErrorBoundary, onReset }) => {
+  let navigate;
+  try {
+    navigate = useNavigate();
+  } catch (e) {
+    // Not in router context
+  }
+
   const handleClick = () => {
-    navigate('/');
+    if (onReset) {
+      onReset();
+    } else if (navigate) {
+      navigate('/');
+    } else {
+      window.location.href = '/';
+    }
   };
   return (
     <div className="flex flex-col white-bg h-screen items-center justify-center">

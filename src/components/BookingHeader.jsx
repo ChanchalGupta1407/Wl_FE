@@ -9,7 +9,7 @@ const BookingHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  cons [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logout] = useLogoutMutation();
 
   const handleSettingsClick = () => {
@@ -34,7 +34,7 @@ const BookingHeader = ({ title }) => {
     setIsLoggingOut(true);
     setTimeout(async () => {
       try {
-        await handleLogout();
+        await logout();
 
         setIsModalOpen(false);
         setDropdownOpen(false);
@@ -51,12 +51,9 @@ const BookingHeader = ({ title }) => {
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray"> {title}</h1>
 
       <div className="flex items-center space-x-4">
-        <button
-          className="w-9 h-9 rounded-full border border-gray flex items-center justify-center gray-button transition-colors"
-          aria-label="Notifications"
-        >
+        <div className="flex items-center justify-center">
           <NotificationMenu />
-        </button>
+        </div>
         <div className="relative">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-primary">
             <div

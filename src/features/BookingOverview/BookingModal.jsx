@@ -8,6 +8,7 @@ import {
   useVerifyPaymentAndCreateBookingMutation,
   useGetUserCreditBalanceQuery,
   useExtendBookingHoursMutation,
+  useCalculateBookingPriceMutation,
 } from '../../store/services/bookingApi';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
@@ -59,6 +60,58 @@ const toISODate = (date) => {
   }
 
   return '';
+};
+
+const calculateDurationInHours = (
+  startDate,
+  endDate,
+  startTime,
+  endTime,
+  bookingType,
+  weeklyAvailability,
+) => {
+  if (!startDate || !endDate || !startTime || !endTime || !bookingType || !weeklyAvailability) {
+    return 0;
+  }
+
+  const start = new Date(`${startDate}T${startTime}`);
+  const end = new Date(`${endDate}T${endTime}`);
+
+  if (bookingType === 'Day') {
+    if (end <= start) return 0;
+    const duration = Math.ceil((end - start) / (1000 * 60 * 60));
+    return duration > 0 ? duration : 0;
+  }
+
+  if (bookingType === 'Weekly' || bookingType === 'Monthly') {
+    let totalHours = 0;
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const currentDate = new Date(startDate);
+    const finalEndDate = new Date(endDate);
+
+    const userStartTime = new Date(`1970-01-01T${startTime}`);
+    const userEndTime = new Date(`1970-01-01T${endTime}`);
+
+    if (userEndTime <= userStartTime) return 0;
+
+    const dailyHours = (userEndTime - userStartTime) / (1000 * 60 * 60);
+
+    while (currentDate <= finalEndDate) {
+      const dayOfWeek = dayNames[currentDate.getDay()];
+      const availability = weeklyAvailability[dayOfWeek];
+
+      if (availability && availability.status === 'Open') {
+        totalHours += dailyHours;
+      }
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    return Math.ceil(totalHours);
+  }
+
+  // Default for hourly or other types
+  if (end <= start) return 0;
+  const duration = Math.ceil((end - start) / (1000 * 60 * 60));
+  return duration > 0 ? duration : 0;
 };
 
 const BookingPopup = ({ onClose, workspace, prefilledData }) => {
@@ -129,110 +182,62 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
-  const baseAmount = useMemo(() => {
-    if (!isExtension) {
-      // EXISTING NORMAL BOOKING LOGIC
-      const {
-        booking_type,
-        booking_start_date,
-        booking_end_date,
-        booking_start_time,
-        booking_end_time,
-      } = formData;
+  const [calculateBookingPrice, { data: priceData }] = useCalculateBookingPriceMutation();
 
-      if (!workspace) return 0;
-      if (!booking_start_date || !booking_end_date || !booking_start_time || !booking_end_time)
-        return 0;
+  useEffect(() => {
+    const {
+      booking_type,
+      booking_start_date,
+      booking_end_date,
+      booking_start_time,
+      booking_end_time,
+      entity_id,
+    } = formData;
 
-      const start = new Date(`${booking_start_date}T${booking_start_time}`);
-      const end = new Date(`${booking_end_date}T${booking_end_time}`);
-      if (end <= start) return 0;
-
-      // Check for Active Subscription coverage
-      if (
-        activeSubscription &&
-        activeSubscription.status === 'active'
-      ) {
-        const subStart = new Date(activeSubscription.startDate);
-        const subEnd = new Date(activeSubscription.endDate);
-        
-        // For period plans, align start to beginning of day to allow booking on the same day even if time is earlier
-        if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
-          subStart.setHours(0, 0, 0, 0);
-          subEnd.setHours(23, 59, 59, 999);
-        } else {
-          // For other plans, just ensure end covers the full day if needed, or keep precise
-          // Existing logic had: subEnd.setHours(23, 59, 59, 999);
-          subEnd.setHours(23, 59, 59, 999);
-        }
-
-        const isCovered = start >= subStart && end <= subEnd;
-
-        // Check if booking is fully within subscription window
-      // Check if booking is fully within subscription window
-        if (isCovered) {
-          if (['day', 'week', 'month', 'year'].includes(activeSubscription.plan?.period)) {
-            return 0;
-          }
-        }
-      }
-
-      const pricePerHour = workspace.pricePerHour || 150;
-      const pricePerMonth = workspace.pricePerMonth || 4500;
-      // Weekly default: if pricePerDay exists, use 7 * pricePerDay, else 1250
-      const pricePerWeek = workspace.pricePerDay ? workspace.pricePerDay * 7 : 1250;
-
-      if (booking_type === 'Monthly') return pricePerMonth;
-      if (booking_type === 'Weekly') return pricePerWeek;
-
-      if (booking_type === 'Day') {
-        const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-
-        // Calculate day count
-        const startDay = new Date(booking_start_date);
-        const endDay = new Date(booking_end_date);
-        const diffTime = Math.abs(endDay - startDay);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-        let dailyPrice = 0;
-        
-        // Dynamic calculation based on pricePerHour ratio
-        const ratio = pricePerHour / 150;
-        
-        if (hours <= 2) {
-          dailyPrice = pricePerHour * hours;
-        } else if (hours >= 4 && hours <= 6) {
-          dailyPrice = 250 * ratio;
-        } else {
-          // 3 hours or > 6 hours (Standard + Extension)
-          const basePrice = 300 * ratio; // 2 * pricePerHour
-          const extraHours = Math.max(0, hours - 2);
-          const extensionRate = 49 * ratio;
-          dailyPrice = basePrice + extraHours * extensionRate;
-        }
-
-        return Math.round(dailyPrice * diffDays);
-      }
-
-      // Fallback for other types or default
-      const hours = Math.ceil((end - start) / (1000 * 60 * 60));
-      return hours * pricePerHour;
+    if (
+      !booking_type ||
+      !booking_start_date ||
+      !booking_end_date ||
+      !booking_start_time ||
+      !booking_end_time ||
+      !entity_id ||
+      !userId
+    ) {
+      return;
     }
 
-    // EXTENSION CALCULATION ONLY
-    const originalEndDate = new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`);
-    const newEndDate = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+    const start = new Date(`${booking_start_date}T${booking_start_time}`);
+    const end = new Date(`${booking_end_date}T${booking_end_time}`);
+    if (end <= start && booking_type !== 'Weekly' && booking_type !== 'Monthly') return;
 
-    if (newEndDate <= originalEndDate) return 0;
+    const durationInHours = calculateDurationInHours(
+      booking_start_date,
+      booking_end_date,
+      booking_start_time,
+      booking_end_time,
+      booking_type,
+      workspace.weeklyAvailability,
+    );
 
-    const diffMs = newEndDate - originalEndDate;
-    const extraHours = Math.ceil(diffMs / (1000 * 60 * 60));
+    calculateBookingPrice({
+      entityId: entity_id,
+      bookingType: booking_type.toLowerCase(),
+      duration: durationInHours,
+      userId,
+      isExtension,
+      booking_start_date,
+      booking_end_date,
+      booking_start_time,
+      booking_end_time,
+    });
+  }, [formData, userId, calculateBookingPrice, isExtension]);
 
-    // Extension Pricing Rule: 49 per hour * ratio
-    const pricePerHour = workspace?.pricePerHour || 150;
-    const ratio = pricePerHour / 150;
-    return Math.round(extraHours * 49 * ratio);
-  }, [isExtension, formData, workspace, prefilledData, activeSubscription]);
+  const baseAmount = useMemo(() => {
+    if (priceData) {
+      return priceData.payableAmount;
+    }
+    return 0;
+  }, [priceData]);
 
   // Calculate payable amount when credit points usage changes
   useEffect(() => {
@@ -394,6 +399,31 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
     }
     if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
+
+    const getDayOfWeek = (date) => {
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return days[new Date(date).getDay()];
+    };
+
+    const dayOfWeek = getDayOfWeek(formData.booking_start_date);
+    const availability = workspace.weeklyAvailability[dayOfWeek];
+
+    if (availability && availability.status === 'Closed') {
+      newErrors.booking_start_date = 'The workspace is closed on the selected day.';
+    } else if (availability) {
+      const openingTime = new Date(`1970-01-01T${availability.open}`);
+      const closingTime = new Date(`1970-01-01T${availability.close}`);
+      const bookingStartTime = new Date(`1970-01-01T${formData.booking_start_time}`);
+      const bookingEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+
+      if (bookingStartTime < openingTime) {
+        newErrors.booking_start_time = `The workspace opens at ${availability.open}.`;
+      }
+      if (bookingEndTime > closingTime) {
+        newErrors.booking_end_time = `The workspace closes at ${availability.close}.`;
+      }
+    }
+
     const todayStr = new Date().toISOString().split('T')[0];
     if (!isExtension && formData.booking_start_date === todayStr) {
       const now = new Date();
@@ -817,6 +847,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {/* Time Selection */}
                   <div className="space-y-2">
                     <label className="text-teal-primary font-medium">Working Hours</label>
+                    <div className="text-sm text-gray-500">
+                      {workspace.weeklyAvailability &&
+                        Object.entries(workspace.weeklyAvailability).map(([day, availability]) => (
+                          <div key={day} className="flex justify-between">
+                            <span>{day}</span>
+                            <span>
+                              {availability.status === 'Open'
+                                ? `${availability.open} - ${availability.close}`
+                                : 'Closed'}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       <input
                         type="time"
@@ -1095,12 +1138,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ['Seats', formData.no_of_guests],
                       [
                         'Duration',
-                        `${Math.ceil(
-                          (new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) -
-                            new Date(
-                              `${formData.booking_start_date}T${formData.booking_start_time}`,
-                            )) /
-                            (1000 * 60 * 60),
+                        `${calculateDurationInHours(
+                          formData.booking_start_date,
+                          formData.booking_end_date,
+                          formData.booking_start_time,
+                          formData.booking_end_time,
+                          formData.booking_type,
+                          workspace.weeklyAvailability,
                         )} Hours`,
                       ],
                       [

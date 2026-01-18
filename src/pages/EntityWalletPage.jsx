@@ -10,6 +10,7 @@ import Modal from '../components/Modal';
 import toastService from '../utils/toastService';
 import Loading from '../components/Loading';
 import DataTable from '../components/DataTable';
+import DashboardHeader from '../components/DashboardHeader';
 
 const EntityWalletPage = () => {
   const { data: walletData, isLoading: isLoadingBalance } = useGetWalletBalanceQuery();
@@ -103,7 +104,9 @@ const EntityWalletPage = () => {
   if (isLoadingBalance || isLoadingTransactions) return <Loading />;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto w-full">
+    <>
+      <DashboardHeader title="My Wallet" />
+      <div className="p-6 max-w-7xl mx-auto w-full">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">My Wallet</h1>
@@ -191,6 +194,7 @@ const EntityWalletPage = () => {
         </Modal>
       )}
     </div>
+    </>
   );
 };
 

@@ -11,7 +11,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@deotech-solutions/icon-library": "^0.2.12",
+    "@deotech-solutions/icon-library": "^0.2.13",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@hilla/react-components": "^2.3.22",

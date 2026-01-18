@@ -166,6 +166,10 @@ export const entityManagerApi = api.injectEndpoints({
       },
       providesTags: (result, error, { id }) => [{ type: 'Entity', id }],
     }),
+    getEntityProfile: builder.query({
+      query: (entityID) => `entities/${entityID}/profile`,
+      providesTags: ['EntityDetails'],
+    }),
     updateEntityDetails: builder.mutation({
       query: ({ entityID, body }) => {
         return {
@@ -432,6 +436,7 @@ export const {
   useGetDashBoardDataEntityManagerQuery,
   useGetEntitysQuery,
   useGetEntityDetailsQuery,
+  useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
   useAddEntityMutation,
   useGetSubscriptionPlansQuery,

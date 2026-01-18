@@ -4,7 +4,7 @@ import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  useGetEntityDetailsQuery,
+  useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
   useGenerateEntityQRCodeQuery,
   useDownloadEntityQRCodeMutation, // Import the new hook
@@ -90,7 +90,7 @@ const Profile = () => {
     isError: isEntityDetailsError,
     error: entityDetailsError,
     refetch,
-  } = useGetEntityDetailsQuery({ id: resId }, { skip: !resId });
+  } = useGetEntityProfileQuery(resId, { skip: !resId });
 
   const {
     data: qrCodeRes,
@@ -390,6 +390,7 @@ const Profile = () => {
         weeklyAvailability,
         keyHighlights: keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
+        bankDetails: entityData.bankDetails,
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
@@ -574,6 +575,58 @@ const Profile = () => {
                     </button>
                   </div>
                 </div>
+
+              {/* Bank Details Section */}
+              <div className="mt-6 mb-8">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Bank Details</h3>
+                <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                  <div>
+                    <label className="text-sm font-medium text-gray">Account Number</label>
+                    <input
+                      type="text"
+                      value={entityData.bankDetails?.accountNumber || ''}
+                      onChange={(e) =>
+                        setEntityData({
+                          ...entityData,
+                          bankDetails: { ...entityData.bankDetails, accountNumber: e.target.value },
+                        })
+                      }
+                      placeholder="Enter Account Number"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray">IFSC Code</label>
+                    <input
+                      type="text"
+                      value={entityData.bankDetails?.ifsc || ''}
+                      onChange={(e) =>
+                        setEntityData({
+                          ...entityData,
+                          bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
+                        })
+                      }
+                      placeholder="Enter IFSC Code"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="text-sm font-medium text-gray">Beneficiary Name</label>
+                    <input
+                      type="text"
+                      value={entityData.bankDetails?.beneficiaryName || ''}
+                      onChange={(e) =>
+                        setEntityData({
+                          ...entityData,
+                          bankDetails: { ...entityData.bankDetails, beneficiaryName: e.target.value },
+                        })
+                      }
+                      placeholder="Enter Beneficiary Name"
+                      className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                    />
+                  </div>
+                </div>
+              </div>
               </div>
 
               {/* Key Highlights Section */}

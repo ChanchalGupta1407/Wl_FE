@@ -10,7 +10,7 @@ import {
 import Icon from '../../../components/Icon/Icon';
 import Loading from '../../../components/Loading';
 import Button from '../../../components/common/Button';
-// import AdminPortalHeader from '@/components/AdminPortalHeader';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const OrganisationDetail = () => {
   const { organisationId } = useParams();
@@ -56,7 +56,9 @@ const OrganisationDetail = () => {
   const organisation = organisationData.body;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-gray min-h-screen">
+    <>
+      <AdminPortalHeader title="Organisation Details" />
+      <div className="p-4 sm:p-6 lg:p-8 bg-gray min-h-screen">
       <h1 className="text-3xl font-bold text-gray mb-6">Organisation Details</h1>
       <Button
         onClick={() => navigate(-1)}
@@ -179,7 +181,8 @@ const OrganisationDetail = () => {
           onDelete={handleRemoveEmployee}
         />
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

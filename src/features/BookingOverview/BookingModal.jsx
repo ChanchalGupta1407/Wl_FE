@@ -130,6 +130,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [useCreditPoints, setUseCreditPoints] = useState(false);
   const [creditPointsToUse, setCreditPointsToUse] = useState(0);
   const [payableAmount, setPayableAmount] = useState(500); // Default amount
+  const [promoCode, setPromoCode] = useState('');
+  const [promoApplied, setPromoApplied] = useState(null);
+  const [promoError, setPromoError] = useState('');
   const [formData, setFormData] = useState({
     booking_type: prefilledData?.booking_type || 'Day',
     booking_name: prefilledData?.booking_name || 'Individual',
@@ -229,14 +232,32 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       booking_end_date,
       booking_start_time,
       booking_end_time,
+      promo_code: promoCode || undefined,
+      no_of_guests: Number(formData.no_of_guests),
     });
-  }, [formData, userId, calculateBookingPrice, isExtension]);
+  }, [formData, userId, calculateBookingPrice, isExtension, promoCode]);
 
   const baseAmount = useMemo(() => {
     if (priceData) {
       return priceData.payableAmount;
     }
     return 0;
+  }, [priceData]);
+
+  // Extract promo info from price calculation
+  useEffect(() => {
+    if (priceData) {
+      if (priceData.promoApplied) {
+        setPromoApplied(priceData.promoApplied);
+        setPromoError('');
+      } else if (priceData.promoError) {
+        setPromoError(priceData.promoError);
+        setPromoApplied(null);
+      } else {
+        setPromoApplied(null);
+        setPromoError('');
+      }
+    }
   }, [priceData]);
 
   // Calculate payable amount when credit points usage changes
@@ -271,7 +292,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
     const activeBookings = workspace.bookings.filter(b => {
       if (b.booking_status === 'CANCELLED' || b.booking_status === 'COMPLETED' || b.booking_status === 'REJECTED') return false;
-      
+
       const bStart = new Date(`${b.booking_start_date.split('T')[0]}T${b.booking_start_time}`);
       const bEnd = new Date(`${b.booking_end_date.split('T')[0]}T${b.booking_end_time}`);
 
@@ -291,7 +312,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         b.tables.forEach(t => ids.add(typeof t === 'object' ? t._id : t));
       }
     });
-    
+
     return Array.from(ids);
   }, [workspace, formData.booking_start_date, formData.booking_end_date, formData.booking_start_time, formData.booking_end_time]);
 
@@ -301,11 +322,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const currentSelectedTableIds = Array.isArray(formData.table_no)
         ? formData.table_no
         : [formData.table_no];
-      
+
       // Check if current selection is valid and available
       const currentTableValid = suitableTables.some((table) =>
-        currentSelectedTableIds.includes(table._id) && 
-        table.isAvailable && 
+        currentSelectedTableIds.includes(table._id) &&
+        table.isAvailable &&
         !bookedTableIds.includes(table._id)
       );
 
@@ -315,7 +336,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         const bestFitTable = sortedTables.find(
           (table) => table.isAvailable && !bookedTableIds.includes(table._id)
         );
-        
+
         // If no available table found, we don't auto-select (or select first available if any)
         if (bestFitTable) {
           setFormData((prev) => ({
@@ -526,13 +547,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
       const amountToPay = payableAmount;
 
+
       const { order, transactionId, finalAmount } = await createPaymentOrder({
         amount: amountToPay,
         originalAmount: baseAmount,
         workspace: workspace?.name,
         bookingType: formData.booking_type,
         durationType: formData.durationType,
-        bookingData: formData,
+        bookingData: { ...formData, promo_code: promoCode },
         pointsToRedeem,
       }).unwrap();
 
@@ -557,18 +579,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           return;
         }
 
+        const payload = {
+          ...formData,
+          payment_id: 'CREDIT_ONLY',
+          points_redeemed: pointsToRedeem,
+          paid_amount: 0,
+          total_price: baseAmount,
+          promo_code: promoCode, // Include promo code
+        };
+
         const result = await verifyPaymentAndCreateBooking({
           orderId: order.id,
           paymentId: 'CREDIT_ONLY',
           signature: 'N/A',
           transactionId,
-          bookingData: {
-            ...formData,
-            payment_id: 'CREDIT_ONLY',
-            points_redeemed: pointsToRedeem,
-            paid_amount: 0,
-            total_price: baseAmount,
-          },
+          bookingData: payload,
         }).unwrap();
 
         if (result.success) {
@@ -620,18 +645,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               onClose?.();
               return;
             }
+            const payload = {
+              ...formData,
+              payment_id: response.razorpay_payment_id,
+              points_redeemed: pointsToRedeem,
+              paid_amount: finalAmount,
+              total_price: finalAmount,
+              promo_code: promoCode, // Include promo code
+            };
+
             const result = await verifyPaymentAndCreateBooking({
               orderId: response.razorpay_order_id,
               paymentId: response.razorpay_payment_id,
               signature: response.razorpay_signature,
               transactionId,
-              bookingData: {
-                ...formData,
-                payment_id: response.razorpay_payment_id,
-                points_redeemed: pointsToRedeem,
-                paid_amount: finalAmount,
-                total_price: finalAmount,
-              },
+              bookingData: payload,
             }).unwrap();
 
             if (result.success) {
@@ -793,11 +821,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           type="button"
                           disabled={isExtension}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
-                          className={`py-1 rounded-lg font-medium transition ${
-                            formData.booking_type === type
-                              ? 'bg-primary white-text'
-                              : 'white-bg border-2 border-gray text-gray'
-                          }`}
+                          className={`py-1 rounded-lg font-medium transition ${formData.booking_type === type
+                            ? 'bg-primary white-text'
+                            : 'white-bg border-2 border-gray text-gray'
+                            }`}
                           title={type}
                         >
                           {type}
@@ -819,10 +846,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       onChange={handleChange}
                       disabled={isExtension}
                       min={new Date().toISOString().split('T')[0]}
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}
                     />
+                    {errors.booking_start_date && (
+                      <p className="text-danger text-sm">{errors.booking_start_date}</p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -834,13 +863,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       onChange={handleChange}
                       disabled={isExtension && formData.booking_type === 'Weekly'}
                       min={formData.booking_start_date || new Date().toISOString().split('T')[0]}
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      } ${
-                        formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
+                        } ${formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
                           ? 'bg-gray cursor-not-allowed'
                           : ''
-                      }`}
+                        }`}
                     />
                   </div>
 
@@ -867,18 +894,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         disabled={isExtension}
                         value={formData.booking_start_time}
                         onChange={handleChange}
-                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray'
-                        }`}
+                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray'
+                          }`}
                       />
                       <input
                         type="time"
                         name="booking_end_time"
                         value={formData.booking_end_time}
                         onChange={handleChange}
-                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
-                        }`}
+                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
+                          }`}
                       />
                     </div>
                     {(errors.booking_start_time || errors.booking_end_time) && (
@@ -900,13 +925,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             onClick={() => {
                               const currentEnd = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
                               const newEnd = new Date(currentEnd.getTime() + minutes * 60000);
-                              
+
                               // Format new date and time using local time components to avoid timezone shifts
                               const year = newEnd.getFullYear();
                               const month = String(newEnd.getMonth() + 1).padStart(2, '0');
                               const day = String(newEnd.getDate()).padStart(2, '0');
                               const newDateStr = `${year}-${month}-${day}`;
-                              
+
                               const newTimeStr = newEnd.toTimeString().slice(0, 5);
 
                               setFormData(prev => ({
@@ -917,7 +942,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             }}
                             className="flex-1 bg-teal-50 text-teal-primary border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
                           >
-                            +{minutes >= 60 ? `${minutes/60}h` : `${minutes}m`}
+                            +{minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`}
                           </Button>
                         ))}
                       </div>
@@ -956,9 +981,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       value={formData.no_of_guests}
                       onChange={handleChange}
                       min="1"
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}
                     />
                     {errors.no_of_guests && (
                       <p className="text-danger text-sm">{errors.no_of_guests}</p>
@@ -974,9 +998,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       onChange={handleChange}
                       rows="3"
                       placeholder="e.g., Team meeting, client presentation, individual work"
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}
                     ></textarea>
                     {errors.booking_purpose && (
                       <p className="text-danger text-sm">{errors.booking_purpose}</p>
@@ -1006,13 +1029,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                   table_no: [table._id], // Single select for now
                                 }))
                               }
-                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${
-                                isSelected
-                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
-                                  : isDisabled
+                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${isSelected
+                                ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                : isDisabled
                                   ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
                                   : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
-                              }`}
+                                }`}
                             >
                               Table {table.table_no} ({table.occupancy})
                               {isBooked && <span className="block text-[10px] text-red-400">Booked</span>}
@@ -1076,11 +1098,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               setCreditPointsToUse(0);
                             }
                           }}
-                          className={`px-4 py-2 rounded-lg font-medium transition ${
-                            useCreditPoints
-                              ? 'bg-teal-primary white-text'
-                              : 'white-bg border border-primary text-teal-primary'
-                          }`}
+                          className={`px-4 py-2 rounded-lg font-medium transition ${useCreditPoints
+                            ? 'bg-teal-primary white-text'
+                            : 'white-bg border border-primary text-teal-primary'
+                            }`}
                           title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
                         >
                           {useCreditPoints ? 'Using Credits' : 'Use Credits'}
@@ -1131,6 +1152,60 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     </div>
                   )}
 
+
+                  {/* Promo Code Section */}
+                  <div className="border border-gray rounded-xl p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold text-teal-primary">Promo Code</h4>
+                      {promoApplied && (
+                        <span className="text-green-600 text-sm font-medium">✓ Applied</span>
+                      )}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoCode}
+                        onChange={(e) => {
+                          setPromoCode(e.target.value.toUpperCase());
+                          if (promoError) setPromoError('');
+                        }}
+                        placeholder="Enter promo code"
+                        disabled={!!promoApplied}
+                        className={`flex-1 p-3 border-2 rounded-lg focus:outline-none uppercase ${promoError ? 'border-red-400' : promoApplied ? 'border-green-400 bg-green-50' : 'border-gray'
+                          }`}
+                      />
+                      {promoApplied && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPromoCode('');
+                            setPromoApplied(null);
+                            setPromoError('');
+                          }}
+                          className="px-3 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+
+                    {promoError && (
+                      <p className="text-red-500 text-sm mt-2">{promoError}</p>
+                    )}
+
+                    {promoApplied && (
+                      <div className="mt-3 p-2 bg-green-50 rounded-lg">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-green-700">Discount Applied:</span>
+                          <span className="font-semibold text-green-700">
+                            {promoApplied.promo_type === 'free_hours' ? 'FREE BOOKING' : `-₹${promoApplied.discount_amount}`}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 gap-4">
                     {[
                       ['Booking Type', formData.booking_type],
@@ -1149,13 +1224,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ],
                       [
                         'Chargeable Duration',
-                        formData.booking_type === 'Day' 
-                          ? `${Math.ceil((new Date(formData.booking_end_date) - new Date(formData.booking_start_date))/(1000*60*60*24) + 1)} Day(s)`
+                        formData.booking_type === 'Day'
+                          ? `${Math.ceil((new Date(formData.booking_end_date) - new Date(formData.booking_start_date)) / (1000 * 60 * 60 * 24) + 1)} Day(s)`
                           : formData.booking_type === 'Weekly'
-                          ? '1 Week'
-                          : formData.booking_type === 'Monthly'
-                          ? '1 Month'
-                          : `${Math.ceil((new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) - new Date(`${formData.booking_start_date}T${formData.booking_start_time}`)) / (1000 * 60 * 60))} Hours`
+                            ? '1 Week'
+                            : formData.booking_type === 'Monthly'
+                              ? '1 Month'
+                              : `${Math.ceil((new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) - new Date(`${formData.booking_start_date}T${formData.booking_start_time}`)) / (1000 * 60 * 60))} Hours`
                       ],
                       [
                         'Date & Time',
@@ -1287,7 +1362,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </Button>
                   <Button
                     type="button"
-                    onClick={() => {}}
+                    onClick={() => { }}
                     className="mt-2 text-teal-primary hover:underline text-sm"
                     title="View Transaction History"
                   >
@@ -1326,13 +1401,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               </p>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded-full ${
-                                txn.status === 'completed'
-                                  ? 'bg-green-100 text-success'
-                                  : txn.status === 'failed'
-                                    ? 'bg-red-100 text-danger'
-                                    : 'bg-yellow-100 text-warning'
-                              }`}
+                              className={`text-xs px-2 py-1 rounded-full ${txn.status === 'completed'
+                                ? 'bg-green-100 text-success'
+                                : txn.status === 'failed'
+                                  ? 'bg-red-100 text-danger'
+                                  : 'bg-yellow-100 text-warning'
+                                }`}
                             >
                               {txn.status}
                             </span>

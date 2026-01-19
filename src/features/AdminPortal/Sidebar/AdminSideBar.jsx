@@ -64,14 +64,14 @@ const AdminSidebar = ({ open, setOpen }) => {
 
   return (
     <div
-      className={`grid-flow-col fixed overflow-scroll z-50 border-r-2 min-h-screen sidebar-background ${
+      className={`grid-flow-col fixed max-h-screen z-50 border-r-2 sidebar-background ${
         open ? 'transition-all duration-300 ease-in-out' : ''
       }`}
     >
       <div
         className={`${
           open ? 'w-[225px]' : 'w-14 sm:w-20 lg:w-24'
-        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out`}
+        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out flex flex-col`}
       >
         {/* Toggle Button */}
         <img
@@ -129,40 +129,43 @@ const AdminSidebar = ({ open, setOpen }) => {
           </div>
         </div>
 
-        {/* Sidebar Menu */}
-        <ul className="pt-6">
-          {Menus.map((menu, index) => (
-            <NavLink
-              to={menu.path}
-              key={index}
-              className={`${
-                location.pathname === menu.path ? 'sidebar-text' : ''
-              } white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
-              activeClassName="bg-gray-800"
-            >
-              <span className="text-xl">{menu.icon}</span>
-              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
-                {menu.title}
-              </span>
-            </NavLink>
-          ))}
-        </ul>
+        {/* Scrollable Menu Section */}
+        <div className="overflow-y-auto flex-grow">
+          {/* Sidebar Menu */}
+          <ul className="pt-6">
+            {Menus.map((menu, index) => (
+              <NavLink
+                to={menu.path}
+                key={index}
+                className={`${
+                  location.pathname === menu.path ? 'sidebar-text' : ''
+                } white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
+                activeClassName="bg-gray-800"
+              >
+                <span className="text-xl">{menu.icon}</span>
+                <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
+                  {menu.title}
+                </span>
+              </NavLink>
+            ))}
+          </ul>
 
-        {/* Logout Section */}
-        <ul className="pt-6">
-          {Logout.map((menu, index) => (
-            <div
-              key={index}
-              className="white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
-              onClick={handleLogout}
-            >
-              <span className="text-xl">{menu.icon}</span>
-              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
-                {menu.title}
-              </span>
-            </div>
-          ))}
-        </ul>
+          {/* Logout Section */}
+          <ul className="pt-6">
+            {Logout.map((menu, index) => (
+              <div
+                key={index}
+                className="white-text flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
+                onClick={handleLogout}
+              >
+                <span className="text-xl">{menu.icon}</span>
+                <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
+                  {menu.title}
+                </span>
+              </div>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

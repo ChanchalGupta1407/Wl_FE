@@ -61,8 +61,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           to={path}
           end={exact}
           className={({ isActive }) =>
-            `${commonClass} ${isActive ? activeClass : hoverClass} ${
-              collapsed ? 'justify-center ' : ''
+            `${commonClass} ${isActive ? activeClass : hoverClass} ${collapsed ? 'justify-center ' : ''
             }`
           }
         >
@@ -182,11 +181,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="MasterData" className="w-10 h-10 " />,
       path: '/admin/master-data',
     },
-    {
-      title: 'Visitors',
-      icon: <Icon name="Visitors" className="w-10 h-10 " />,
-      path: '/admin/visitors',
-    },
+    // {
+    //   title: 'Visitors',
+    //   icon: <Icon name="Visitors" className="w-10 h-10 " />,
+    //   path: '/admin/visitors',
+    // },
     {
       title: 'Referrals',
       icon: <Icon name="Referrals" className="w-10 h-10 " />,
@@ -280,7 +279,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Subscription',
       icon: <Icon name="MySubscription" alt="My Subscription" className="w-10 h-10 rounded" />,
       path: '/booking/subscription',
-    },{
+    }, {
       title: 'Gift Vouchers',
       icon: <Icon name="GiftWhite" alt="Gift" className="w-10 h-10 rounded" />,
       path: '/booking/gift',
@@ -297,9 +296,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   return (
     <div
-      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
-        collapsed ? 'w-16' : 'w-52 md:w-64'
-      }`}
+      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${collapsed ? 'w-16' : 'w-52 md:w-64'
+        }`}
     >
       <div>
         <div className="flex items-center p-4">

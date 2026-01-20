@@ -39,7 +39,11 @@ const MyBooking = () => {
   const [extendBookingData, setExtendBookingData] = useState(null);
   const [professionalExtendData, setProfessionalExtendData] = useState(null); // New state
 
-  const [rating, setRating] = useState(0);
+  const [ratings, setRatings] = useState({
+    workspaceExperience: 0,
+    foodExperience: 0,
+    overallExperience: 0,
+  });
   const [feedback, setFeedback] = useState('');
 
   const navigate = useNavigate();
@@ -114,11 +118,15 @@ const MyBooking = () => {
         userId,
         bookingId: feedbackBooking._id,
         feedbackText: feedback,
-        ratings: { overallExperience: rating },
+        ratings,
       }).unwrap();
       toastService.success('Feedback submitted successfully!');
       setFeedbackBooking(null);
-      setRating(0);
+      setRatings({
+        workspaceExperience: 0,
+        foodExperience: 0,
+        overallExperience: 0,
+      });
       setFeedback('');
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to submit feedback.');
@@ -171,8 +179,23 @@ const MyBooking = () => {
     );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
-  const handleExtendBooking = (booking) => {
+  const handleExtendBooking = (booking, isProfessional, hours) => {
     setSelectedBooking(null);
+
+    let newEndDate = booking.booking_end_date;
+    let newEndTime = booking.booking_end_time;
+
+    if (hours) {
+      const currentEnd = new Date(`${booking.booking_end_date}T${booking.booking_end_time}`);
+      const newEnd = new Date(currentEnd.getTime() + hours * 60 * 60 * 1000);
+      
+      const year = newEnd.getFullYear();
+      const month = String(newEnd.getMonth() + 1).padStart(2, '0');
+      const day = String(newEnd.getDate()).padStart(2, '0');
+      newEndDate = `${year}-${month}-${day}`;
+      
+      newEndTime = newEnd.toTimeString().slice(0, 5);
+    }
 
     setExtendBookingData({
       isExtension: true,
@@ -180,8 +203,8 @@ const MyBooking = () => {
 
       booking_start_date: booking.booking_start_date,
       booking_start_time: booking.booking_start_time,
-      booking_end_date: booking.booking_end_date,
-      booking_end_time: booking.booking_end_time,
+      booking_end_date: newEndDate,
+      booking_end_time: newEndTime,
 
       no_of_guests: booking.no_of_guests,
       booking_name: booking.booking_name,
@@ -333,18 +356,76 @@ const MyBooking = () => {
               How was your experience with{' '}
               <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
             </p>
-            <div className="flex gap-2 justify-center my-4">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  className={`cursor-pointer text-3xl ${
-                    star <= rating ? 'text-warning' : 'text-gray'
-                  }`}
-                  onClick={() => setRating(star)}
-                >
-                  ★
-                </span>
-              ))}
+            <div className="space-y-4 my-4">
+              {/* Workspace Rating */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Workspace
+                </label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={`workspace-${star}`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.workspaceExperience
+                          ? 'text-yellow-400'
+                          : 'text-gray-300'
+                      }`}
+                      onClick={() =>
+                        setRatings((prev) => ({ ...prev, workspaceExperience: star }))
+                      }
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Food Rating */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Food & Beverages
+                </label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={`food-${star}`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
+                      }`}
+                      onClick={() =>
+                        setRatings((prev) => ({ ...prev, foodExperience: star }))
+                      }
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Overall Rating */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Overall Experience
+                </label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={`overall-${star}`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.overallExperience
+                          ? 'text-yellow-400'
+                          : 'text-gray-300'
+                      }`}
+                      onClick={() =>
+                        setRatings((prev) => ({ ...prev, overallExperience: star }))
+                      }
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
             <textarea
               className="w-full border p-2 rounded-md text-sm"

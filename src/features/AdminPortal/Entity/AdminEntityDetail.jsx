@@ -31,6 +31,7 @@ import { processEntityData } from '@/utils/auditHelpers';
 import { FaArrowLeft, FaDownload } from 'react-icons/fa'; // Import FaArrowLeft and FaDownload
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 import Button from '../../../components/common/Button';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -538,7 +539,9 @@ const AdminEntityDetail = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
+    <>
+      <AdminPortalHeader title="Entity Details" />
+      <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
       <div className="max-w-7xl mx-auto">
         <Button
           onClick={() => navigate(-1)}
@@ -975,7 +978,8 @@ const AdminEntityDetail = () => {
           />
         </ConfirmationModal>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

@@ -6,6 +6,7 @@ import {
   useUpdateSupportTicketStatusMutation,
 } from '../../../store/services/adminApi';
 import TicketDetailsModal from './TicketDetailsModal';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'];
@@ -122,7 +123,9 @@ const AdminSupportTickets = () => {
   const statusCounts = data?.statusCounts || {};
 
   return (
-    <div className="p-6">
+    <>
+      <AdminPortalHeader title="Help & Support Tickets" />
+      <div className="p-6">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Help & Support Tickets</h1>
@@ -362,7 +365,8 @@ const AdminSupportTickets = () => {
           onUpdate={refetch}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 };
 

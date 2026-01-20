@@ -48,6 +48,15 @@ export const promoCodeApi = api.injectEndpoints({
 			}),
 			invalidatesTags: ['PromoCodes'],
 		}),
+
+		// New endpoint for booking-specific validation
+		validatePromoCodeForBooking: builder.mutation({
+			query: (body) => ({
+				url: '/promo-codes/validateForBooking',
+				method: 'POST',
+				body,
+			}),
+		}),
 	}),
 });
 
@@ -57,4 +66,5 @@ export const {
 	useDeletePromoCodeMutation,
 	useUpdatePromoCodeMutation,
 	useGetPromoCodesByEntityQuery,
+	useValidatePromoCodeForBookingMutation,
 } = promoCodeApi;

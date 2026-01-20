@@ -213,24 +213,6 @@ const BookingCard = React.memo(function BookingCard({
               }
 
               <div className="flex flex-col sm:flex-row gap-2 flex-wrap">
-                {/* Show different button for working professionals */}
-                  <div className="flex gap-2 flex-1 min-w-fit">
-                    {[1, 2, 3].map((hours) => (
-                      <Button
-                        key={hours}
-                        type="button"
-                        size="sm"
-                        className="flex-1 bg-teal-100 text-teal-700 hover:bg-teal-200 border border-teal-200"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleExtendBooking(b, userRole === 'professional', hours);
-                        }}
-                      >
-                        +{hours}h
-                      </Button>
-                    ))}
-                  </div>
                   <Button
                     type="button"
                     size="sm"
@@ -241,7 +223,7 @@ const BookingCard = React.memo(function BookingCard({
                       handleExtendBooking(b, userRole === 'professional');
                     }}
                   >
-                    {userRole === 'professional' ? 'Custom Extend' : 'Extend Booking'}
+                    Extend
                   </Button>
 
                 <Button

@@ -3,6 +3,7 @@ import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
 import { useGetPendingAuditsQuery } from '@services/adminApi';
 import Loading from '../../../components/Loading';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 function EntityAudits() {
   const [page, setPage] = useState(1);
@@ -152,7 +153,9 @@ function EntityAudits() {
   ];
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <>
+      <AdminPortalHeader title="Entity Audits" />
+      <div className="w-full h-full min-h-screen">
       {isLoading ? (
         <Loading />
       ) : (
@@ -170,7 +173,8 @@ function EntityAudits() {
           />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

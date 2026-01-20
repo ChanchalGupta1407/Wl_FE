@@ -34,9 +34,9 @@ const WorkspaceDetailPage = () => {
   const workspace = response?.data;
 
   const hostPhone =
-  workspace?.contact_no ||
-  workspace?.owner?.contact_no ||
-  null;
+    workspace?.contact_no ||
+    workspace?.owner?.contact_no ||
+    null;
 
   const averageRating = workspace?.mockReview?.rating || 0;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
@@ -157,13 +157,13 @@ const WorkspaceDetailPage = () => {
   };
 
   const handleCallHostClick = () => {
-  if (!isAuthenticated) {
-    toast.info('Please login to contact the host');
-    return; 
-  }
+    if (!isAuthenticated) {
+      toast.info('Please login to contact the host');
+      return;
+    }
 
-  setShowContactModal(true);
-};
+    setShowContactModal(true);
+  };
 
   return (
     <div>
@@ -230,7 +230,7 @@ const WorkspaceDetailPage = () => {
               <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Amenities</TabsTrigger>
-                <TabsTrigger value="hours">Hours</TabsTrigger>
+                <TabsTrigger value="hours">Available Hours</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
 
@@ -485,17 +485,17 @@ const WorkspaceDetailPage = () => {
               </div>
               <CardContent className="flex flex-col items-center px-6 pb-8">
                 <Button
-  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
-  onClick={handleCallHostClick}
-  disabled={!hostPhone}
->
-  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
-    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
-  </span>
-  <span className="font-medium">
-    {hostPhone ? 'Call Host' : 'Contact Not Available'}
-  </span>
-</Button>
+                  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
+                  onClick={handleCallHostClick}
+                  disabled={!hostPhone}
+                >
+                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
+                    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
+                  </span>
+                  <span className="font-medium">
+                    {hostPhone ? 'Call Host' : 'Contact Not Available'}
+                  </span>
+                </Button>
 
               </CardContent>
             </Card>
@@ -519,37 +519,37 @@ const WorkspaceDetailPage = () => {
           >
             <Icon name="PhoneNumber" className="w-8 h-8 text-teal-primary mb-2" />
             <button
-  onClick={() => setShowContactModal(false)}
-  className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full
+              onClick={() => setShowContactModal(false)}
+              className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full
              text-teal-primary hover:bg-teal-primary/10 transition"
-  aria-label="Close"
->
-  <Icon name="Close" className="w-4 h-4" />
-</button>
+              aria-label="Close"
+            >
+              <Icon name="Close" className="w-4 h-4" />
+            </button>
             <div className="text-base font-bold text-teal-primary mb-1">Call Host</div>
             {hostPhone ? (
-  <a
-    href={`tel:${hostPhone}`}
-    className="text-lg font-medium mb-3 text-teal-primary"
-  >
-    {hostPhone}
-  </a>
-) : (
-  <div className="text-gray mb-3">Phone number not available</div>
-)}
+              <a
+                href={`tel:${hostPhone}`}
+                className="text-lg font-medium mb-3 text-teal-primary"
+              >
+                {hostPhone}
+              </a>
+            ) : (
+              <div className="text-gray mb-3">Phone number not available</div>
+            )}
 
             <Button
-  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
-  onClick={() => setShowContactModal((prev) => !prev)}
-  disabled={!hostPhone}
->
-  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
-    <Icon name="PhoneNumberWhite" className="w-5 h-5" />
-  </span>
-  <span className="font-medium">
-    {hostPhone ? 'Call Host' : 'Contact Not Available'}
-  </span>
-</Button>
+              className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
+              onClick={() => setShowContactModal((prev) => !prev)}
+              disabled={!hostPhone}
+            >
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
+                <Icon name="PhoneNumberWhite" className="w-5 h-5" />
+              </span>
+              <span className="font-medium">
+                {hostPhone ? 'Call Host' : 'Contact Not Available'}
+              </span>
+            </Button>
           </div>
         </div>
       )}

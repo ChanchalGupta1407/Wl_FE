@@ -129,6 +129,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
       path: '/entity-manager/feedbacks',
     },
+    {
+      title: 'Help & Support',
+      icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/support',
+    }
   ];
 
   const referralPartnerMenus = [

@@ -22,7 +22,7 @@ const WorkspaceDetailPage = () => {
 
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [showContactModal, setShowContactModal] = useState(false); // add state
+
   const [prefilledData, setPrefilledData] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
 
@@ -156,14 +156,7 @@ const WorkspaceDetailPage = () => {
     setShowBookingModal(true);
   };
 
-  const handleCallHostClick = () => {
-    if (!isAuthenticated) {
-      toast.info('Please login to contact the host');
-      return;
-    }
 
-    setShowContactModal(true);
-  };
 
   return (
     <div>
@@ -484,10 +477,15 @@ const WorkspaceDetailPage = () => {
                 <span className="text-gray text-base">{workspaceAddress}</span>
               </div>
               <CardContent className="flex flex-col items-center px-6 pb-8">
-                <Button
-                  className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
-                  onClick={handleCallHostClick}
-                  disabled={!hostPhone}
+                <a
+                  href={hostPhone ? `tel:${hostPhone}` : undefined}
+                  className={`flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  onClick={(e) => {
+                    if (!isAuthenticated) {
+                      e.preventDefault();
+                      toast.info('Please login to contact the host');
+                    }
+                  }}
                 >
                   <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
                     <Icon name="PhoneNumberWhite" className="w-5 h-5" />
@@ -495,7 +493,7 @@ const WorkspaceDetailPage = () => {
                   <span className="font-medium">
                     {hostPhone ? 'Call Host' : 'Contact Not Available'}
                   </span>
-                </Button>
+                </a>
 
               </CardContent>
             </Card>
@@ -505,54 +503,7 @@ const WorkspaceDetailPage = () => {
       <div className="mt-4">
         <Footer />
       </div>
-      {showContactModal && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center pointer-events-none">
-          <div
-            className="absolute pointer-events-auto white-bg rounded-xl shadow-lg p-4 flex flex-col items-center"
-            style={{
-              minWidth: '260px',
-              top: '20%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              border: '1.5px solid #20B08E',
-            }}
-          >
-            <Icon name="PhoneNumber" className="w-8 h-8 text-teal-primary mb-2" />
-            <button
-              onClick={() => setShowContactModal(false)}
-              className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full
-             text-teal-primary hover:bg-teal-primary/10 transition"
-              aria-label="Close"
-            >
-              <Icon name="Close" className="w-4 h-4" />
-            </button>
-            <div className="text-base font-bold text-teal-primary mb-1">Call Host</div>
-            {hostPhone ? (
-              <a
-                href={`tel:${hostPhone}`}
-                className="text-lg font-medium mb-3 text-teal-primary"
-              >
-                {hostPhone}
-              </a>
-            ) : (
-              <div className="text-gray mb-3">Phone number not available</div>
-            )}
 
-            <Button
-              className="flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none"
-              onClick={() => setShowContactModal((prev) => !prev)}
-              disabled={!hostPhone}
-            >
-              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
-                <Icon name="PhoneNumberWhite" className="w-5 h-5" />
-              </span>
-              <span className="font-medium">
-                {hostPhone ? 'Call Host' : 'Contact Not Available'}
-              </span>
-            </Button>
-          </div>
-        </div>
-      )}
       {showBookingModal && (
         <BookingModal
           workspace={workspace}

@@ -121,7 +121,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
         bookingId: formData.bookingId || null,
         images: uploadedImageUrls,
         priority: formData.priority,
-        role: user.role === 'entity_manager' ? 'entity' : 'booking',
+        role: user.role === 'entity_manager' ? 'entity' : 'professional',
       };
       await createTicket(payload).unwrap();
       toast.success('Support ticket submitted successfully');

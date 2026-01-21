@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from '../../../components/Icon/Icon';
 import { useGetUserSupportTicketsQuery } from '../../../store/services/supportTicketApi';
-import RaiseTicketModalEntity from '../../BookingOverview/ui/RaiseTicketModalEntity';
+import RaiseTicketModal from '../../BookingOverview/RaiseTicketModal';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
@@ -267,7 +267,8 @@ const Support = () => {
 
       {/* Raise Ticket Modal */}
       {showRaiseModal && (
-        <RaiseTicketModalEntity
+        <RaiseTicketModal
+          userId={user?.id}
           onClose={() => {
             setShowRaiseModal(false);
             refetch();

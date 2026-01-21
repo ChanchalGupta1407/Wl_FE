@@ -5,26 +5,20 @@ import Icon from '../../components/Icon/Icon';
 import { useCreateSupportTicketMutation } from '../../store/services/supportTicketApi';
 import { useGetUserBookingsQuery } from '../../store/services/bookingApi';
 import useDocumentUpload from '../../hooks/useDocumentUpload';
-
 const CATEGORY_OPTIONS = [
   { value: 'BOOKING_ISSUE', label: 'Booking Issue' },
   { value: 'PAYMENT_DISPUTE', label: 'Payment Dispute' },
   { value: 'TECHNICAL_ISSUE', label: 'Technical Issue' },
   { value: 'OTHER', label: 'Other' },
 ];
-
 const PRIORITY_OPTIONS = [
   { value: 'LOW', label: 'Low' },
   { value: 'MEDIUM', label: 'Medium' },
   { value: 'HIGH', label: 'High' },
 ];
-
-
-
 const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   const user = useSelector((store) => store.auth.user);
   const fileInputRef = useRef(null);
-
   const [formData, setFormData] = useState({
     category: preselectedBookingId ? 'BOOKING_ISSUE' : '',
     subject: '',
@@ -34,33 +28,27 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   });
   const [images, setImages] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [createTicket] = useCreateSupportTicketMutation();
   const { uploadFile } = useDocumentUpload();
-
   // Fetch user's recent bookings for the dropdown
   const { data: bookingsData } = useGetUserBookingsQuery(
     { userId: user?.id, status: '' },
     { skip: !user?.id }
   );
-
   const bookings = useMemo(() => {
     if (!bookingsData) return [];
     // Sort by date descending (newest first)
     return [...bookingsData].sort((a, b) => new Date(b.booking_start_date) - new Date(a.booking_start_date));
   }, [bookingsData]);
-
   useEffect(() => {
     if (bookings.length > 0 && !formData.bookingId && !preselectedBookingId) {
       setFormData((prev) => ({ ...prev, bookingId: bookings[0]._id }));
     }
   }, [bookings, preselectedBookingId]);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
-
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files);
     
@@ -69,7 +57,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
       toast.error('Maximum 5 images allowed');
       return;
     }
-
     // Validate file types and sizes
     const validFiles = files.filter((file) => {
       if (!file.type.startsWith('image/')) {
@@ -82,16 +69,13 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
       }
       return true;
     });
-
     // Add preview URLs
     const newImages = validFiles.map((file) => ({
       file,
       preview: URL.createObjectURL(file),
     }));
-
     setImages((prev) => [...prev, ...newImages]);
   };
-
   const removeImage = (index) => {
     setImages((prev) => {
       const newImages = [...prev];
@@ -100,10 +84,8 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
       return newImages;
     });
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!formData.category) {
       toast.error('Please select a category');
       return;
@@ -116,9 +98,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
       toast.error('Please describe your issue');
       return;
     }
-
     setIsSubmitting(true);
-
     try {
       // Upload images first
       const uploadedImageUrls = [];
@@ -133,7 +113,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
           uploadedImageUrls.push(result.data.imageUrl || result.data.fileUrl);
         }
       }
-
       // Create payload
       const payload = {
         category: formData.category,
@@ -142,9 +121,8 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
         bookingId: formData.bookingId || null,
         images: uploadedImageUrls,
         priority: formData.priority,
-        role: "booking",
+        role: user.role === 'entity_manager' ? 'entity' : 'booking',
       };
-
       await createTicket(payload).unwrap();
       toast.success('Support ticket submitted successfully');
       onClose();
@@ -154,11 +132,9 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
       setIsSubmitting(false);
     }
   };
-
-
-
+  const isEntityManager = user.role === 'entity_manager';
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-blur bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-6 border-b flex justify-between items-center">
@@ -172,7 +148,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <Icon name="Cancel" className="w-6 h-6" />
           </button>
         </div>
-
         {/* Form */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6">
           {/* Category */}
@@ -195,32 +170,32 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               ))}
             </select>
           </div>
-
           {/* Related Booking */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Related Booking (Optional)
-            </label>
-            <select
-              name="bookingId"
-              value={formData.bookingId}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-            >
-              <option value="">Select a booking</option>
-              {bookings.map((booking) => (
-                <option key={booking._id} value={booking._id}>
-                  {booking.entity_id?.name || 'Unknown Venue'} -{' '}
-                  {new Date(booking.booking_start_date).toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </option>
-              ))}
-            </select>
-          </div>
-
+          {!isEntityManager && (
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Related Booking (Optional)
+              </label>
+              <select
+                name="bookingId"
+                value={formData.bookingId}
+                onChange={handleChange}
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                <option value="">Select a booking</option>
+                {bookings.map((booking) => (
+                  <option key={booking._id} value={booking._id}>
+                    {booking.entity_id?.name || 'Unknown Venue'} -{' '}
+                    {new Date(booking.booking_start_date).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {/* Subject */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -238,7 +213,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             />
             <p className="text-xs text-gray-500 mt-1">{formData.subject.length}/200 characters</p>
           </div>
-
           {/* Description */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -258,7 +232,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               {formData.description.length}/2000 characters
             </p>
           </div>
-
           {/* Priority */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -278,14 +251,12 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               ))}
             </select>
           </div>
-
           {/* Image Upload */}
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Attach Images (Optional)
             </label>
             <p className="text-xs text-gray-500 mb-2">Upload up to 5 images (max 5MB each)</p>
-
             {/* Upload Area */}
             <div
               onClick={() => fileInputRef.current?.click()}
@@ -303,7 +274,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               onChange={handleFileSelect}
               className="hidden"
             />
-
             {/* Image Previews */}
             {images.length > 0 && (
               <div className="grid grid-cols-3 md:grid-cols-5 gap-2 mt-4">
@@ -326,7 +296,6 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               </div>
             )}
           </div>
-
           {/* Submit Button */}
           <div className="flex justify-end gap-3">
             <button
@@ -359,5 +328,4 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
     </div>
   );
 };
-
 export default RaiseTicketModal;

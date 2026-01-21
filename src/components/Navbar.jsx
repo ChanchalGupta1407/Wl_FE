@@ -211,7 +211,7 @@ export default function Navbar() {
                   Sign In
                 </Link>
                 <Link
-                  to="/subscription-plans"
+                  to={subscriptionPath}
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >

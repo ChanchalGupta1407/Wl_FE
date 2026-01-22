@@ -150,48 +150,47 @@ export default function AdminMasterData() {
             </div>
           </div>
         </div>
-           <div className="flex rounded-lg pt-6">
-        <div className="white-bg w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
-          <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
-            Key Highlights
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 flex-grow">
-            {highlightDataList &&
-              highlightDataList.map((highlight) => (
-                <AmenityAndSpaceCard
-                  key={highlight._id}
-                  id={highlight._id}
-                  isAmenitiesOrSpace="highlights"
-                  icon={highlight.icon}
-                  title={highlight.value}
-                  description={highlight.description}
-                  onDelete={() =>
-                    handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
-                  }
-                  onEdit={handleEditMasterData} // Pass handleEditMasterData
-                  type={'highlight'}
-                  isActive={highlight.isActive} // Pass isActive prop
-                  onToggleActive={() => handleToggleActive(highlight._id, highlight.isActive)} // Pass toggle handler
-                />
-              ))}
-          </div>
-          <div className="flex justify-end mt-auto">
-            <button
-              onClick={() => {
-                setModalType('Highlight');
-                setEditingMasterData(null); // Clear editing data when adding new
-                setIsOpenModal(true);
-              }}
-              className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
-            >
-              Add
-            </button>{' '}
+        <div className="flex rounded-lg pt-6">
+          <div className="white-bg w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
+            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+              Key Highlights
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 flex-grow">
+              {highlightDataList &&
+                highlightDataList.map((highlight) => (
+                  <AmenityAndSpaceCard
+                    key={highlight._id}
+                    id={highlight._id}
+                    isAmenitiesOrSpace="highlights"
+                    icon={highlight.icon}
+                    title={highlight.value}
+                    description={highlight.description}
+                    onDelete={() =>
+                      handleDeleteMasterData(highlight._id, 'Highlight', highlight.value)
+                    }
+                    onEdit={handleEditMasterData} // Pass handleEditMasterData
+                    type={'highlight'}
+                    isActive={highlight.isActive} // Pass isActive prop
+                    onToggleActive={() => handleToggleActive(highlight._id, highlight.isActive)} // Pass toggle handler
+                  />
+                ))}
+            </div>
+            <div className="flex justify-end mt-auto">
+              <button
+                onClick={() => {
+                  setModalType('Highlight');
+                  setEditingMasterData(null); // Clear editing data when adding new
+                  setIsOpenModal(true);
+                }}
+                className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+              >
+                Add
+              </button>{' '}
+            </div>
           </div>
         </div>
       </div>
-      </div>
 
-   
       {isOpenModal && (
         <Modal onClose={() => setIsOpenModal(false)}>
           <AddNewMasterData

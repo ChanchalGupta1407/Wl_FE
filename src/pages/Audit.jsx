@@ -29,14 +29,16 @@ const Audit = () => {
       try {
         const { getIconUrl } = await import('@deotech-solutions/icon-library');
         if (mounted) {
-            setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
+          setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
         }
       } catch (error) {
         console.error('Failed to load icons', error);
       }
     };
     fetchIcons();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
   // Collapse/Expand states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);

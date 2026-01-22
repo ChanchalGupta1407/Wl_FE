@@ -24,17 +24,19 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
   useEffect(() => {
     let mounted = true;
     const loadIcons = async () => {
-        try {
-            const { iconMap } = await import('@deotech-solutions/icon-library');
-            if (mounted) {
-                setAllIcons(Object.keys(iconMap));
-            }
-        } catch (error) {
-            console.error("Failed to load icon map", error);
+      try {
+        const { iconMap } = await import('@deotech-solutions/icon-library');
+        if (mounted) {
+          setAllIcons(Object.keys(iconMap));
         }
+      } catch (error) {
+        console.error('Failed to load icon map', error);
+      }
     };
     loadIcons();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -67,8 +69,8 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
           try {
             const { getIconUrl } = await import('@deotech-solutions/icon-library');
             if (mounted) {
-                const url = await getIconUrl(value);
-                setIconUrl(url);
+              const url = await getIconUrl(value);
+              setIconUrl(url);
             }
           } catch (error) {
             console.error('Error loading icon:', error);
@@ -78,13 +80,15 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
           }
         } else {
           if (mounted) {
-              setIconUrl('');
-              setLoading(false);
+            setIconUrl('');
+            setLoading(false);
           }
         }
       };
       fetchIcon();
-      return () => { mounted = false; };
+      return () => {
+        mounted = false;
+      };
     }, [value]);
 
     return (

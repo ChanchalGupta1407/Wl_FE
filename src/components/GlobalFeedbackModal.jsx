@@ -34,12 +34,12 @@ const GlobalFeedbackModal = () => {
       const bookingId = data.data.booking._id;
       const skippedBookingId = localStorage.getItem('skipped_feedback_booking_id');
       const skippedTime = localStorage.getItem('skipped_feedback_timestamp');
-      
+
       // Check if user skipped this specific booking recently (e.g., within last 24 hours)
-      const isRecentlySkipped = 
-        skippedBookingId === bookingId && 
-        skippedTime && 
-        (Date.now() - parseInt(skippedTime)) < 24 * 60 * 60 * 1000;
+      const isRecentlySkipped =
+        skippedBookingId === bookingId &&
+        skippedTime &&
+        Date.now() - parseInt(skippedTime) < 24 * 60 * 60 * 1000;
 
       if (!isRecentlySkipped) {
         // Small delay to not be jarring on login
@@ -80,7 +80,7 @@ const GlobalFeedbackModal = () => {
         ratings,
         isAnonymous,
       }).unwrap();
-      
+
       toast.success('Thank you for your feedback!');
       setIsOpen(false);
     } catch (error) {
@@ -134,7 +134,7 @@ const GlobalFeedbackModal = () => {
             {renderStars('workspaceExperience', 'Workspace')}
             {renderStars('foodExperience', 'Food & Beverages')}
             {renderStars('overallExperience', 'Overall Experience')}
-            
+
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Any comments? (Optional)

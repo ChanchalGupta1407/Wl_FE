@@ -469,108 +469,117 @@ const OrganisationEmployee = () => {
         )}
 
         {/* Edit Employee Modal */}
-        {showEditModal && editFormData && createPortal(
-          <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm p-4">
-            <div className="white-bg rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold">Edit Employee Details</h2>
-                <Button
-                  onClick={() => {
-                    setShowEditModal(false);
-                    setEditFormData(null);
-                  }}
-                  className="gray-button"
-                >
-                </Button>
+        {showEditModal &&
+          editFormData &&
+          createPortal(
+            <div className="fixed inset-0 flex items-center justify-center z-50 bg-transparent backdrop-blur-sm p-4">
+              <div className="white-bg rounded-lg shadow-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-xl font-semibold">Edit Employee Details</h2>
+                  <Button
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setEditFormData(null);
+                    }}
+                    className="gray-button"
+                  ></Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">
+                      Employee Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editFormData.name}
+                      onChange={(e) => handleEditFormChange('name', e.target.value)}
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">
+                      Mobile Number
+                    </label>
+                    <input
+                      type="text"
+                      value={editFormData.contact_no}
+                      onChange={(e) => handleEditFormChange('contact_no', e.target.value)}
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">Designation</label>
+                    <input
+                      type="text"
+                      value={editFormData.designation}
+                      onChange={(e) => handleEditFormChange('designation', e.target.value)}
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">
+                      Work Location
+                    </label>
+                    <input
+                      type="text"
+                      value={editFormData.workLocation}
+                      onChange={(e) => handleEditFormChange('workLocation', e.target.value)}
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      value={editFormData.dob}
+                      onChange={(e) => handleEditFormChange('dob', e.target.value)}
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray mb-1">
+                      Monthly Credit Points
+                    </label>
+                    <input
+                      type="number"
+                      value={editFormData.monthlyCreditPoints}
+                      onChange={(e) =>
+                        handleEditFormChange('monthlyCreditPoints', parseInt(e.target.value) || 0)
+                      }
+                      className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 mt-6">
+                  <button
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setEditFormData(null);
+                    }}
+                    className="px-6 py-2 text-gray rounded-md border border-gray hover:bg-gray"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleSaveEdit}
+                    className="px-6 py-2 bg-primary  white-text rounded-md "
+                  >
+                    Save Changes
+                  </button>
+                </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Employee Name</label>
-                  <input
-                    type="text"
-                    value={editFormData.name}
-                    onChange={(e) => handleEditFormChange('name', e.target.value)}
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Mobile Number</label>
-                  <input
-                    type="text"
-                    value={editFormData.contact_no}
-                    onChange={(e) => handleEditFormChange('contact_no', e.target.value)}
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Designation</label>
-                  <input
-                    type="text"
-                    value={editFormData.designation}
-                    onChange={(e) => handleEditFormChange('designation', e.target.value)}
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Work Location</label>
-                  <input
-                    type="text"
-                    value={editFormData.workLocation}
-                    onChange={(e) => handleEditFormChange('workLocation', e.target.value)}
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={editFormData.dob}
-                    onChange={(e) => handleEditFormChange('dob', e.target.value)}
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray mb-1">
-                    Monthly Credit Points
-                  </label>
-                  <input
-                    type="number"
-                    value={editFormData.monthlyCreditPoints}
-                    onChange={(e) =>
-                      handleEditFormChange('monthlyCreditPoints', parseInt(e.target.value) || 0)
-                    }
-                    className="w-full border border-gray rounded-md px-3 py-2 text-sm focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 mt-6">
-                <button
-                  onClick={() => {
-                    setShowEditModal(false);
-                    setEditFormData(null);
-                  }}
-                  className="px-6 py-2 text-gray rounded-md border border-gray hover:bg-gray"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveEdit}
-                  className="px-6 py-2 bg-primary  white-text rounded-md "
-                >
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+            </div>,
+            document.body,
+          )}
 
         {totalCount > itemsPerPage && (
           <div className="mt-6">
@@ -618,7 +627,7 @@ const OrganisationEmployee = () => {
 
                 {/* Role Select */}
                 <div className="">
-                  <Select 
+                  <Select
                     value={selectedEmployee.role}
                     onValueChange={(value) => {
                       handleUpdateEmployee(selectedEmployee._id, value);

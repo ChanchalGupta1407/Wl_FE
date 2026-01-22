@@ -73,7 +73,7 @@ const BookingCard = ({ booking }) => {
       <div className="flex justify-between items-start gap-4">
         {/* LEFT SECTION - Date & Status */}
         <div className="flex flex-col items-center min-w-[80px]">
-           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
+          <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
             <div className="text-2xl font-bold text-primary">
               {format(new Date(booking_start_date), 'dd')}
             </div>
@@ -81,37 +81,47 @@ const BookingCard = ({ booking }) => {
               {format(new Date(booking_start_date), 'MMM')}
             </div>
           </div>
-           <div className={`mt-3 px-3 py-1 rounded-full text-xs font-bold ${statusClasses[booking_status] || 'bg-gray-100 text-gray-600'}`}>
-              {statusLabelMap[booking_status] || booking_status}
-            </div>
+          <div
+            className={`mt-3 px-3 py-1 rounded-full text-xs font-bold ${statusClasses[booking_status] || 'bg-gray-100 text-gray-600'}`}
+          >
+            {statusLabelMap[booking_status] || booking_status}
+          </div>
         </div>
 
         {/* RIGHT SECTION - Details */}
         <div className="flex-1 space-y-2">
-           <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-2">
             {user_id?.photo ? (
-              <img src={user_id.photo} className="w-8 h-8 rounded-full object-cover border border-gray-200" alt="User" />
+              <img
+                src={user_id.photo}
+                className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                alt="User"
+              />
             ) : (
               <FaUserCircle className="text-gray-400 w-8 h-8" />
             )}
-            <h2 className="font-semibold text-gray-800 truncate" title={customerName}>{customerName}</h2>
+            <h2 className="font-semibold text-gray-800 truncate" title={customerName}>
+              {customerName}
+            </h2>
           </div>
 
           <div className="text-sm text-gray-600 grid grid-cols-1 gap-1">
             <div className="flex justify-between">
-              <span className="font-medium">Table:</span> 
+              <span className="font-medium">Table:</span>
               <span>{tableNo || 'N/A'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="font-medium">Guests:</span> 
+              <span className="font-medium">Guests:</span>
               <span>{no_of_guests}</span>
             </div>
             <div className="flex justify-between">
-              <span className="font-medium">Time:</span> 
-              <span>{booking_start_time} - {booking_end_time}</span>
+              <span className="font-medium">Time:</span>
+              <span>
+                {booking_start_time} - {booking_end_time}
+              </span>
             </div>
-             <div className="flex justify-between">
-              <span className="font-medium">Duration:</span> 
+            <div className="flex justify-between">
+              <span className="font-medium">Duration:</span>
               <span>{duration} hrs</span>
             </div>
           </div>
@@ -127,7 +137,11 @@ const BookingCard = ({ booking }) => {
       {/* ACTION BUTTONS */}
       {booking_status === 'PENDING' && (
         <div className="flex gap-2 mt-4 pt-3 border-t border-gray-100">
-          <Button className="flex-1 bg-primary hover:bg-primary-dark text-white" size="sm" onClick={() => handleUpdateStatus('ACCEPTED')}>
+          <Button
+            className="flex-1 bg-primary hover:bg-primary-dark text-white"
+            size="sm"
+            onClick={() => handleUpdateStatus('ACCEPTED')}
+          >
             Confirm
           </Button>
 

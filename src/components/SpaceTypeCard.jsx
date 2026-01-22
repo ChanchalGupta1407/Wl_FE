@@ -32,14 +32,14 @@ const SpaceTypeCard = ({
       setLoadingIcon(true);
       try {
         const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        
+
         if (mounted) {
-            if (icon) setDynamicIconUrl(await getIconUrl(icon));
-            setUploadIconUrl(await getIconUrl('Upload'));
-            setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
-            setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
-            setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
-            setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
+          if (icon) setDynamicIconUrl(await getIconUrl(icon));
+          setUploadIconUrl(await getIconUrl('Upload'));
+          setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
+          setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
+          setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
+          setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
         }
       } catch (error) {
         console.error('Error loading icons:', error);
@@ -48,8 +48,10 @@ const SpaceTypeCard = ({
       }
     };
     fetchIcons();
-    
-    return () => { mounted = false; };
+
+    return () => {
+      mounted = false;
+    };
   }, [icon]);
 
   const handleFileChange = async (e) => {

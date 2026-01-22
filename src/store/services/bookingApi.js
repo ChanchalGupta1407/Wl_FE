@@ -134,13 +134,13 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
-  getUserCreditBalance: builder.query({
-  query: (userId) => ({
-    url: `/user/${userId}/balance`,
-    method: 'GET',
-  }),
-  providesTags: ['UserBookings'],
-}),
+    getUserCreditBalance: builder.query({
+      query: (userId) => ({
+        url: `/user/${userId}/balance`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+    }),
     getUserCreditHistory: builder.query({
       query: (userId) => ({
         url: `/user/${userId}/history`,

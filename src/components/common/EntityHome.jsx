@@ -19,8 +19,8 @@ const EntityHome = () => {
       try {
         const { getIconUrl } = await import('@deotech-solutions/icon-library');
         if (mounted) {
-            const url = await getIconUrl('EntityOwner');
-            setBackgroundImageUrl(url);
+          const url = await getIconUrl('EntityOwner');
+          setBackgroundImageUrl(url);
         }
       } catch (error) {
         console.error('Failed to load background image', error);
@@ -28,7 +28,9 @@ const EntityHome = () => {
     };
 
     fetchImage();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (

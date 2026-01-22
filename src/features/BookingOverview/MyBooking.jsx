@@ -188,12 +188,12 @@ const MyBooking = () => {
     if (hours) {
       const currentEnd = new Date(`${booking.booking_end_date}T${booking.booking_end_time}`);
       const newEnd = new Date(currentEnd.getTime() + hours * 60 * 60 * 1000);
-      
+
       const year = newEnd.getFullYear();
       const month = String(newEnd.getMonth() + 1).padStart(2, '0');
       const day = String(newEnd.getDate()).padStart(2, '0');
       newEndDate = `${year}-${month}-${day}`;
-      
+
       newEndTime = newEnd.toTimeString().slice(0, 5);
     }
 
@@ -359,21 +359,15 @@ const MyBooking = () => {
             <div className="space-y-4 my-4">
               {/* Workspace Rating */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Workspace
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Workspace</label>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`workspace-${star}`}
                       className={`cursor-pointer text-2xl ${
-                        star <= ratings.workspaceExperience
-                          ? 'text-yellow-400'
-                          : 'text-gray-300'
+                        star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
                       }`}
-                      onClick={() =>
-                        setRatings((prev) => ({ ...prev, workspaceExperience: star }))
-                      }
+                      onClick={() => setRatings((prev) => ({ ...prev, workspaceExperience: star }))}
                     >
                       ★
                     </span>
@@ -393,9 +387,7 @@ const MyBooking = () => {
                       className={`cursor-pointer text-2xl ${
                         star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
                       }`}
-                      onClick={() =>
-                        setRatings((prev) => ({ ...prev, foodExperience: star }))
-                      }
+                      onClick={() => setRatings((prev) => ({ ...prev, foodExperience: star }))}
                     >
                       ★
                     </span>
@@ -413,13 +405,9 @@ const MyBooking = () => {
                     <span
                       key={`overall-${star}`}
                       className={`cursor-pointer text-2xl ${
-                        star <= ratings.overallExperience
-                          ? 'text-yellow-400'
-                          : 'text-gray-300'
+                        star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
                       }`}
-                      onClick={() =>
-                        setRatings((prev) => ({ ...prev, overallExperience: star }))
-                      }
+                      onClick={() => setRatings((prev) => ({ ...prev, overallExperience: star }))}
                     >
                       ★
                     </span>

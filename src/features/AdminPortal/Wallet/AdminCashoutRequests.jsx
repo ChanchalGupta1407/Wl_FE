@@ -67,7 +67,7 @@ const AdminCashoutRequests = () => {
     {
       key: 'user',
       label: 'User',
-      render: (_, row) => (row.entityId?.owner?.name || 'N/A'),
+      render: (_, row) => row.entityId?.owner?.name || 'N/A',
     },
     {
       key: 'status',

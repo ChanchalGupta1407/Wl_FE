@@ -20,8 +20,8 @@ const WPHome = () => {
       try {
         const { getIconUrl } = await import('@deotech-solutions/icon-library');
         if (mounted) {
-            const url = await getIconUrl('WorkingProfessional');
-            setBackgroundImageUrl(url);
+          const url = await getIconUrl('WorkingProfessional');
+          setBackgroundImageUrl(url);
         }
       } catch (error) {
         console.error('Failed to load background image', error);
@@ -29,7 +29,9 @@ const WPHome = () => {
     };
 
     fetchImage();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (

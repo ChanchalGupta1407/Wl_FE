@@ -33,10 +33,7 @@ const WorkspaceDetailPage = () => {
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
 
-  const hostPhone =
-    workspace?.contact_no ||
-    workspace?.owner?.contact_no ||
-    null;
+  const hostPhone = workspace?.contact_no || workspace?.owner?.contact_no || null;
 
   const averageRating = workspace?.mockReview?.rating || 0;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
@@ -47,14 +44,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-      workspace.address.street,
-      workspace.address.city,
-      workspace.address.state,
-      workspace.address.pincode,
-      workspace.address.country,
-    ]
-      .filter(Boolean)
-      .join(', ')
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
     : 'Address not available';
 
   useEffect(() => {
@@ -123,8 +120,9 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-7 h-7 ${star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
-              }`}
+            className={`w-7 h-7 ${
+              star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
+            }`}
           />
         ))}
       </div>
@@ -155,8 +153,6 @@ const WorkspaceDetailPage = () => {
 
     setShowBookingModal(true);
   };
-
-
 
   return (
     <div>
@@ -298,8 +294,8 @@ const WorkspaceDetailPage = () => {
                                     alt={amenity?.value || amenity?.name || 'Amenity'}
                                     className="w-6 h-6 object-contain filter brightness-0 invert"
                                     onError={(e) =>
-                                    (e.currentTarget.src =
-                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                      (e.currentTarget.src =
+                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                     }
                                   />
                                 )}
@@ -494,7 +490,6 @@ const WorkspaceDetailPage = () => {
                     {hostPhone ? 'Call Host' : 'Contact Not Available'}
                   </span>
                 </a>
-
               </CardContent>
             </Card>
           </div>

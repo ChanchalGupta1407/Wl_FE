@@ -133,7 +133,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Help & Support',
       icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
       path: '/entity-manager/support',
-    }
+    },
   ];
 
   const referralPartnerMenus = [
@@ -219,7 +219,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="Referrals" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {

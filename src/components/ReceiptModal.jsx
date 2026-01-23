@@ -14,7 +14,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
         <div className="flex items-center gap-2">
           <Button className="bg-primary gap-2" size="sm" onClick={() => onDownload(booking)}>
             Download
-            <Icon name="Download" className="w-5 h-5" />
+            <Icon name="DownloadWhite" className="w-5 h-5" />
           </Button>
 
           <button className="text-gray-500 hover:text-black transition" onClick={onClose}>

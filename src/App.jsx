@@ -29,6 +29,7 @@ import {
 import { addNotification } from './store/slices/notificationSlice'; // Import addNotification
 import toastService from './utils/toastService'; // Corrected import for toastService
 // import NotificationMenu from './components/common/NotificationMenu'; // Import NotificationMenu
+import Support from './features/AdminPortal/Entity/Support.jsx';
 
 const NOTIFICATION_TYPES = {
   INVITATION: 'INVITATION',
@@ -356,6 +357,10 @@ const router = createBrowserRouter([
                 path: 'feedbacks',
                 element: <Feedback />,
               },
+              {
+                path: 'support',
+                element: <Support />,
+              }
             ],
           },
         ],

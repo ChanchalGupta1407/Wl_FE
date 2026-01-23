@@ -52,6 +52,7 @@ const AdminSupportTickets = () => {
     priority: '',
     category: '',
     search: '',
+    role: '',
   });
   const [selectedTicket, setSelectedTicket] = useState(null);
 
@@ -66,6 +67,14 @@ const AdminSupportTickets = () => {
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
+    setPage(1);
+  };
+
+  const handleRoleFilter = (roleValue) => {
+    setFilters((prev) => ({
+      ...prev,
+      role: prev.role === roleValue ? '' : roleValue,
+    }));
     setPage(1);
   };
 
@@ -146,7 +155,7 @@ const AdminSupportTickets = () => {
 
       {/* Filters */}
       <div className="bg-white rounded-lg shadow p-4 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
             <input
@@ -222,6 +231,9 @@ const AdminSupportTickets = () => {
                   User
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Role
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Category
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -241,7 +253,7 @@ const AdminSupportTickets = () => {
             <tbody className="bg-white divide-y divide-gray-200">
               {tickets.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan="8" className="px-6 py-8 text-center text-gray-500">
                     No support tickets found
                   </td>
                 </tr>
@@ -259,6 +271,15 @@ const AdminSupportTickets = () => {
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-900">{ticket.userId?.name || 'N/A'}</div>
                       <div className="text-sm text-gray-500">{ticket.userId?.email || ''}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                        ticket.role === 'entity_manager' 
+                          ? 'bg-blue-100 text-blue-800' 
+                          : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {ticket.role === 'entity_manager' ? 'Entity' : 'Working Professional'}
+                      </span>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-sm text-gray-900">{getCategoryLabel(ticket.category)}</span>

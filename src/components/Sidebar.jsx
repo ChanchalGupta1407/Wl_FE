@@ -121,7 +121,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="MyCreditsWhite" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {
@@ -219,7 +219,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="Referrals" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {

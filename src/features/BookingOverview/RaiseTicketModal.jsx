@@ -317,7 +317,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
                 </>
               ) : (
                 <>
-                  <Icon name="Send" className="w-4 h-4" />
+                  <Icon name="SendWhite" className="w-6 h-6" />
                   Submit Ticket
                 </>
               )}

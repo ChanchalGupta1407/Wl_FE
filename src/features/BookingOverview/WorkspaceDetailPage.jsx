@@ -129,6 +129,14 @@ const WorkspaceDetailPage = () => {
     );
   };
 
+  const formatTo12Hour = (time) => {
+    if (!time) return '';
+    const [hour, minute] = time.split(':').map(Number);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const formattedHour = hour % 12 || 12;
+    return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
+  };
+
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
 
@@ -336,7 +344,7 @@ const WorkspaceDetailPage = () => {
                           >
                             {hours.status === 'Closed'
                               ? 'Closed'
-                              : `${hours.open} - ${hours.close}`}
+                              : `${formatTo12Hour(hours.open)} - ${formatTo12Hour(hours.close)}`}
                           </span>
                         </div>
                       ))}

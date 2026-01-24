@@ -14,6 +14,7 @@ import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
+import toastService from '../../utils/toastService';
 
 // Reusable InputCard component for consistent styling
 // eslint-disable-next-line react/display-name
@@ -60,6 +61,20 @@ const toISODate = (date) => {
   }
 
   return '';
+};
+
+const formatTo12Hour = (time) => {
+  if (!time) return '';
+  const [hour, minute] = time.split(':').map(Number);
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const formattedHour = hour % 12 || 12;
+  return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
+};
+
+const formatToDDMMYY = (date) => {
+  if (!date) return '';
+  const [year, month, day] = date.split('-');
+  return `${day}/${month}/${year.slice(-2)}`;
 };
 
 const calculateDurationInHours = (
@@ -417,6 +432,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
   }, [formData.booking_type, formData.booking_start_date, isExtension]);
 
+  const isWithinBookingCutoff = useCallback((startDate, startTime, cutoffMinutes = 15) => {
+    if (!startDate || !startTime) return false;
+
+    const now = new Date();
+    const bookingStart = new Date(`${startDate}T${startTime}`);
+    const cutoffTime = new Date(bookingStart.getTime() - cutoffMinutes * 60 * 1000);
+
+    return now >= cutoffTime;
+  }, []);
+
   // Form validation function
   const validateForm = () => {
     const newErrors = {};
@@ -428,6 +453,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
     if (!formData.booking_start_time) newErrors.booking_start_time = 'Start time is required.';
     if (!formData.booking_end_time) newErrors.booking_end_time = 'End time is required.';
+    if (formData.booking_start_time && formData.booking_end_time) {
+      const [sh, sm] = formData.booking_start_time.split(':').map(Number);
+      const [eh, em] = formData.booking_end_time.split(':').map(Number);
+
+      const startMinutes = sh * 60 + sm;
+      const endMinutes = eh * 60 + em;
+
+      if (endMinutes <= startMinutes) {
+        const message = 'End time must be greater than start time.';
+        newErrors.booking_end_time = message;
+        toastService.error(message);
+      }
+    }
+
     if (!formData.durationType) newErrors.durationType = 'Duration type is required.';
     if (!formData.no_of_guests || formData.no_of_guests < 1) {
       newErrors.no_of_guests = 'Please enter a valid number of seats.';
@@ -454,30 +493,34 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const bookingEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
 
       if (bookingStartTime < openingTime) {
-        newErrors.booking_start_time = `The workspace opens at ${availability.open}.`;
+        newErrors.booking_start_time = `The workspace opens at ${formatTo12Hour(availability.open)}.`;
       }
       if (bookingEndTime > closingTime) {
-        newErrors.booking_end_time = `The workspace closes at ${availability.close}.`;
+        newErrors.booking_end_time = `The workspace closes at ${formatTo12Hour(availability.close)}.`;
       }
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
     if (!isExtension && formData.booking_start_date === todayStr) {
       const now = new Date();
-      const [startHour, startMin] = formData.booking_start_time.split(':').map(Number);
-      const [endHour, endMin] = formData.booking_end_time.split(':').map(Number);
+      const bookingStart = new Date(
+        `${formData.booking_start_date}T${formData.booking_start_time}`,
+      );
 
-      if (
-        startHour < now.getHours() ||
-        (startHour === now.getHours() && startMin <= now.getMinutes())
-      ) {
+      if (bookingStart <= now) {
         newErrors.booking_start_time = 'Start time must be in the future.';
       }
 
-      if (endHour < startHour || (endHour === startHour && endMin <= startMin)) {
-        newErrors.booking_end_time = 'End time must be after start time.';
+      if (
+        isWithinBookingCutoff(formData.booking_start_date, formData.booking_start_time, 15) &&
+        !errors.booking_start_time
+      ) {
+        const message = 'Booking must be made at least 15 minutes before the start time';
+        newErrors.booking_start_time = message;
+        toastService.error(message);
       }
     }
+
     if (isExtension) {
       const originalEndDate = new Date(
         `${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`,
@@ -908,38 +951,82 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             <span>{day}</span>
                             <span>
                               {availability.status === 'Open'
-                                ? `${availability.open} - ${availability.close}`
+                                ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
                                 : 'Closed'}
                             </span>
                           </div>
                         ))}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="time"
-                        name="booking_start_time"
-                        disabled={isExtension}
-                        value={formData.booking_start_time}
-                        onChange={handleChange}
-                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray'
-                        }`}
-                      />
-                      <input
-                        type="time"
-                        name="booking_end_time"
-                        value={formData.booking_end_time}
-                        onChange={handleChange}
-                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
-                        }`}
-                      />
+                      <div className="flex flex-col relative">
+                        <div className="relative">
+                          <input
+                            type="time"
+                            name="booking_start_time"
+                            disabled={isExtension}
+                            value={formData.booking_start_time}
+                            onChange={handleChange}
+                            min={
+                              formData.booking_start_date === new Date().toISOString().split('T')[0]
+                                ? new Date(Date.now() + 15 * 60 * 1000).toTimeString().slice(0, 5)
+                                : undefined
+                            }
+                            className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                              errors.booking_start_time
+                                ? 'border-[var(--color-red)]'
+                                : 'border-gray'
+                            }`}
+                          />
+
+                          {!formData.booking_start_time && (
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                              hh:mm
+                            </span>
+                          )}
+                        </div>
+
+                        {errors.booking_start_time ? (
+                          <p className="text-danger text-xs mt-1">{errors.booking_start_time}</p>
+                        ) : (
+                          formData.booking_start_time && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Selected: {formatTo12Hour(formData.booking_start_time)}
+                            </p>
+                          )
+                        )}
+                      </div>
+
+                      <div className="flex flex-col relative">
+                        <div className="relative">
+                          <input
+                            type="time"
+                            name="booking_end_time"
+                            value={formData.booking_end_time}
+                            onChange={handleChange}
+                            min={formData.booking_start_time || undefined}
+                            className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                              errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
+                            }`}
+                          />
+
+                          {!formData.booking_end_time && (
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                              hh:mm
+                            </span>
+                          )}
+                        </div>
+
+                        {errors.booking_end_time ? (
+                          <p className="text-danger text-xs mt-1">{errors.booking_end_time}</p>
+                        ) : (
+                          formData.booking_end_time && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Selected: {formatTo12Hour(formData.booking_end_time)}
+                            </p>
+                          )
+                        )}
+                      </div>
                     </div>
-                    {(errors.booking_start_time || errors.booking_end_time) && (
-                      <p className="text-danger text-sm">
-                        {errors.booking_start_time || errors.booking_end_time}
-                      </p>
-                    )}
                   </div>
 
                   {/* Quick Extend Buttons (Only for Extension) */}
@@ -1283,8 +1370,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       [
                         'Date & Time',
                         formData.booking_start_date === formData.booking_end_date
-                          ? `${formData.booking_start_date} | ${formData.booking_start_time} - ${formData.booking_end_time}`
-                          : `${formData.booking_start_date} ${formData.booking_start_time} - ${formData.booking_end_date} ${formData.booking_end_time}`,
+                          ? `${formatToDDMMYY(formData.booking_start_date)} | ${formatTo12Hour(formData.booking_start_time)} - ${formatTo12Hour(formData.booking_end_time)}`
+                          : `${formatToDDMMYY(formData.booking_start_date)} ${formatTo12Hour(formData.booking_start_time)} - ${formatToDDMMYY(formData.booking_end_date)} ${formatTo12Hour(formData.booking_end_time)}`,
                       ],
                     ].map(([label, value]) => (
                       <InputCard key={label} label={label}>

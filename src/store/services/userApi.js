@@ -29,10 +29,10 @@ export const userApi = api.injectEndpoints({
       ],
     }),
     forgetPassword: builder.mutation({
-      query: (email) => ({
+      query: (body) => ({
         url: 'forget_password',
         method: 'POST',
-        body: { email },
+        body,
       }),
       invalidatesTags: ['User'],
     }),

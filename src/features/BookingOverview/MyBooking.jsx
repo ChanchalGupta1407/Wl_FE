@@ -252,6 +252,34 @@ const MyBooking = () => {
     </div>
   );
 
+  const handleRescheduleBooking = (booking) => {
+    setCancelBooking(null);
+
+    if (booking?.entity_id?._id) {
+      navigate(`/workspace/${booking.entity_id._id}`, {
+        state: {
+          prefilledData: {
+            booking_type: booking.booking_type,
+            booking_name: booking.booking_name,
+            no_of_guests: String(booking.no_of_guests),
+            booking_purpose: booking.booking_purpose,
+            specialRequest: booking.specialRequest,
+            durationType: booking.durationType || 'hourly',
+
+            booking_start_date: booking.booking_start_date,
+            booking_start_time: booking.booking_start_time,
+            booking_end_date: booking.booking_end_date,
+            booking_end_time: booking.booking_end_time,
+          },
+          isReschedule: true,
+          originalBookingId: booking._id,
+        },
+      });
+    } else {
+      toastService.error('Unable to reschedule. Venue information not found.');
+    }
+  };
+
   return (
     <>
       <DashboardHeader title="My Bookings" />
@@ -338,6 +366,14 @@ const MyBooking = () => {
               >
                 No
               </Button>
+              <Button
+                className="border border-[var(--color-primary)] px-4 py-1  bg-primary"
+                variant="outline"
+                onClick={() => handleRescheduleBooking(cancelBooking)}
+              >
+                Reschedule
+              </Button>
+
               <Button
                 className="px-4 py-1 bg-primary"
                 disabled={isCancelling}

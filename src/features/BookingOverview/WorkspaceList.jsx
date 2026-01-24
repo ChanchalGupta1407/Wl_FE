@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -34,6 +33,30 @@ const WorkspaceList = ({
 
   const hasResults = workspacesToDisplay.length > 0;
 
+  const openGoogleMapsByCoords = (lat, lng) => {
+    if (!lat || !lng) return;
+
+    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+    window.open(url, '_blank');
+  };
+
+  const getTodayAvailability = (weeklyAvailability) => {
+    if (!weeklyAvailability) return null;
+
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    // e.g. "Monday"
+
+    return weeklyAvailability[today] || null;
+  };
+
+  const formatTo12Hour = (time) => {
+    if (!time) return '';
+    const [hour, minute] = time.split(':').map(Number);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const formattedHour = hour % 12 || 12;
+    return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Results grid - keep a consistent min height when there are no results to avoid layout jump */}
@@ -48,11 +71,16 @@ const WorkspaceList = ({
             const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
 
             const totalSeats = tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
+            const lng = workspace?.location?.coordinates?.[0];
+            const lat = workspace?.location?.coordinates?.[1];
+
+            const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+            const todayHours = getTodayAvailability(workspace.weeklyAvailability);
 
             return (
               <Card
                 key={workspace._id}
-                className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[260px]"
+                className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[290px]"
               >
                 <div className="w-full h-48 lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
                   {workspace.images?.[0] ? (
@@ -135,17 +163,44 @@ const WorkspaceList = ({
                   })()}
 
                   {/* Address */}
-                  <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
+                  <div className="flex items-center text-gray gap-2 text-sm lg:relative lg:right-4 top-0">
                     <Icon name="MapPin" className="w-12 h-12 mr-1" />
-                    {typeof workspace.address === 'object'
-                      ? workspace.address?.formattedAddress || 'Location not specified'
-                      : workspace.address || 'Location not specified'}
+
+                    <span className="truncate max-w-[420px] xl:max-w-[520px]">
+                      {workspace.address?.formattedAddress || 'Location not specified'}
+                    </span>
+
+                    {hasCoords && workspace?.address?.formattedAddress && (
+                      <button
+                        onClick={() => openGoogleMapsByCoords(lat, lng)}
+                        className="text-xs text-primary underline whitespace-nowrap"
+                      >
+                        Get Directions
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center text-gray text-sm ml-2 lg:relative lg:right-4 top-0">
+                    <Icon name="Clock" className="w-8 h-8 mr-5" />
+
+                    {todayHours ? (
+                      todayHours.status === 'Closed' ? (
+                        <span className="text-danger font-semibold">Closed Today</span>
+                      ) : (
+                        <span className="text-teal-primary font-semibold">
+                          Today: {formatTo12Hour(todayHours.open)} -{' '}
+                          {formatTo12Hour(todayHours.close)}
+                        </span>
+                      )
+                    ) : (
+                      <span className="text-gray-500 italic">Hours not available</span>
+                    )}
                   </div>
 
                   {/* ✅ Availability (REAL, date/time based) */}
-                  <div className="flex items-center gap-4 mt-1 text-sm text-gray lg:relative lg:right-3">
+                  <div className="flex items-center gap-4 mt-1 text-sm text-gray ml-1 lg:relative lg:right-4">
                     <div className="flex items-center">
-                      <Icon name="UserGroup" className="w-12 h-12 mr-1" />
+                      <Icon name="UserGroup" className="w-12 h-12 mr-2" />
 
                       <WorkspaceAvailability
                         entityId={workspace._id}
@@ -165,8 +220,8 @@ const WorkspaceList = ({
 
                   {/* Price */}
                   {workspace.pricePerHour > 0 ? (
-                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-1.5">
-                      <Icon name="Rupee" className="w-10 h-10 mr-1" />
+                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-2">
+                      <Icon name="Rupee" className="w-10 h-10 mr-2" />
                       {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                     </div>
                   ) : (
@@ -177,8 +232,8 @@ const WorkspaceList = ({
 
                   <div className="mt-4 px-4 mb-4 lg:mt-0 lg:px-0 lg:mb-0 lg:absolute lg:bottom-4 lg:right-4">
                     <Link to={`/workspace/${workspace._id}`} className="block w-full lg:w-auto">
-                      <Button size="sm" className="shadow-md w-full lg:w-44">
-                        View Details
+                      <Button size="sm" className="shadow-md w-full lg:w-28">
+                        Book Now
                       </Button>
                     </Link>
                   </div>

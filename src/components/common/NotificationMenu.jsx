@@ -8,7 +8,11 @@ import {
   clearNotifications,
 } from '../../store/slices/notificationSlice';
 import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice'; // Import chat actions
-import { useGetUserNotificationsQuery } from '../../store/services/api'; // Import the new hook
+import {
+  useClearUserNotificationsMutation,
+  useGetUserNotificationsQuery,
+} from '../../store/services/api'; // Import the new hook
+import { useMarkNotificationAsOpenedMutation } from '../../store/services/api';
 
 import Icon from '../Icon/Icon';
 
@@ -17,6 +21,7 @@ const NotificationMenu = () => {
   const { items: notifications, unreadCount } = useSelector((state) => state.notifications);
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
 
   // Fetch historical notifications
   const {
@@ -27,34 +32,62 @@ const NotificationMenu = () => {
     error,
   } = useGetUserNotificationsQuery();
 
+  const [clearUserNotificationsApi] = useClearUserNotificationsMutation();
+
+  const [markNotificationAsOpened] = useMarkNotificationAsOpenedMutation();
+
   useEffect(() => {
     if (isSuccess && historicalNotifications?.body?.notifications) {
-      dispatch(setNotifications(historicalNotifications.body.notifications));
+      const normalized = historicalNotifications.body.notifications.map((n) => ({
+        ...n,
+        read: n.opened,
+      }));
+
+      dispatch(setNotifications(normalized));
     }
-    if (isError) {
-      console.error('Failed to fetch historical notifications:', error);
-    }
-  }, [historicalNotifications, isSuccess, isError, dispatch]);
+  }, [isSuccess, historicalNotifications, dispatch]);
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleNotificationClick = (notification) => {
-    dispatch(markAsRead(notification.id));
-    if (notification.type === 'message' && notification.conversationId) {
-      dispatch(setWidgetOpen(true));
-      dispatch(setActiveConversation(notification.conversationId));
+  const handleNotificationClick = async (notification) => {
+    try {
+      if (!notification.read) {
+        await markNotificationAsOpened(notification._id).unwrap();
+        dispatch(markAsRead(notification._id));
+      }
+
+      if (notification.type === 'message' && notification.conversationId) {
+        dispatch(setWidgetOpen(true));
+        dispatch(setActiveConversation(notification.conversationId));
+      }
+
+      setIsOpen(false);
+    } catch (err) {
+      console.error(err);
     }
-    setIsOpen(false); // Close notification menu after clicking
   };
 
-  const handleMarkAllAsRead = () => {
-    dispatch(markAllAsRead());
+  const handleMarkAllAsRead = async () => {
+    try {
+      const unread = notifications.filter((n) => !n.read);
+
+      await Promise.all(unread.map((n) => markNotificationAsOpened(n._id).unwrap()));
+
+      dispatch(markAllAsRead());
+    } catch (err) {
+      console.error('Failed to mark all as read', err);
+    }
   };
 
-  const handleClearNotifications = () => {
-    dispatch(clearNotifications());
+  const handleClearNotifications = async () => {
+    try {
+      await clearUserNotificationsApi().unwrap();
+      dispatch(clearNotifications());
+    } catch (err) {
+      console.error('Failed to clear notifications', err);
+    }
   };
 
   // Close menu when clicking outside
@@ -102,12 +135,16 @@ const NotificationMenu = () => {
                 <Icon name="Checkmark" className="w-10 h-10" />
               </button>
               <button
-                onClick={handleClearNotifications}
-                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
+                disabled={notifications.length === 0}
+                onClick={() => setShowConfirmPopup(true)}
+                className={`gray-button p-1 rounded-full transition-colors ${
+                  notifications.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'
+                }`}
                 title="Clear all notifications"
               >
                 <Icon name="Delete" className="w-10 h-10" />
               </button>
+
               <button
                 onClick={() => setIsOpen(false)}
                 className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
@@ -123,7 +160,7 @@ const NotificationMenu = () => {
             ) : (
               notifications.map((notification) => (
                 <div
-                  key={notification.id}
+                  key={notification._id}
                   className={`p-4 border-b border-gray ${!notification.read ? 'bg-[var(--bg-blue)]' : 'white-bg'} hover:bg-[var(--bg-hover)] cursor-pointer`}
                   onClick={() => handleNotificationClick(notification)}
                 >
@@ -136,6 +173,47 @@ const NotificationMenu = () => {
                 </div>
               ))
             )}
+          </div>
+        </div>
+      )}
+      {showConfirmPopup && (
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black/50 z-50"
+          onClick={() => setShowConfirmPopup(false)}
+        >
+          <div
+            className="white-bg w-96 rounded-lg shadow-lg p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-semibold mb-2">Clear Notifications</h2>
+            <p className="text-sm text-gray mb-4">
+              Are you sure you want to clear all notifications?
+            </p>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setShowConfirmPopup(false)}
+                className="px-4 py-1 rounded-md border border-gray text-gray hover:bg-gray-100"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={async () => {
+                  try {
+                    await clearUserNotificationsApi().unwrap();
+                    dispatch(clearNotifications());
+                    setShowConfirmPopup(false);
+                    setIsOpen(false);
+                  } catch (err) {
+                    console.error('Failed to clear notifications', err);
+                  }
+                }}
+                className="px-4 py-1 rounded-md bg-primary white-text hover:opacity-90"
+              >
+                Yes, Clear
+              </button>
+            </div>
           </div>
         </div>
       )}

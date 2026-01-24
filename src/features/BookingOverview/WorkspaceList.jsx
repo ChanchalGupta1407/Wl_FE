@@ -135,19 +135,17 @@ const WorkspaceList = ({
                   })()}
 
                   {/* Address */}
-                  <div className="flex items-center text-gray text-sm mt-2 px-4 lg:px-0 lg:relative lg:right-4">
-                    <Icon name="MapPin" className="w-5 h-5 mr-1 text-teal-primary shrink-0" />
-                    <span className="truncate">
-                      {typeof workspace.address === 'object'
-                        ? workspace.address?.formattedAddress || 'Location not specified'
-                        : workspace.address || 'Location not specified'}
-                    </span>
+                  <div className="flex items-center text-gray text-sm lg:relative lg:right-4 top-2">
+                    <Icon name="MapPin" className="w-12 h-12 mr-1" />
+                    {typeof workspace.address === 'object'
+                      ? workspace.address?.formattedAddress || 'Location not specified'
+                      : workspace.address || 'Location not specified'}
                   </div>
 
                   {/* ✅ Availability (REAL, date/time based) */}
-                  <div className="flex items-center gap-4 mt-2 px-4 lg:px-0 text-sm text-gray lg:relative lg:right-3">
+                  <div className="flex items-center gap-4 mt-1 text-sm text-gray lg:relative lg:right-3">
                     <div className="flex items-center">
-                      <Icon name="UserGroup" className="w-5 h-5 mr-1 text-teal-primary" />
+                      <Icon name="UserGroup" className="w-12 h-12 mr-1" />
 
                       <WorkspaceAvailability
                         entityId={workspace._id}
@@ -167,12 +165,12 @@ const WorkspaceList = ({
 
                   {/* Price */}
                   {workspace.pricePerHour > 0 ? (
-                    <div className="flex items-center text-lg font-bold text-teal-primary mt-2 px-4 lg:px-0 lg:relative lg:-left-1.5">
-                      <Icon name="Rupee" className="w-5 h-5 mr-1" />
+                    <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-1.5">
+                      <Icon name="Rupee" className="w-10 h-10 mr-1" />
                       {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                     </div>
                   ) : (
-                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 mt-2 px-4 lg:px-0 lg:relative lg:left-2">
+                    <span className="flex items-center md:text-lg md:font-bold text-teal-primary mb-4 relative left-5 lg:relative lg:left-2">
                       Price on request
                     </span>
                   )}

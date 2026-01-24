@@ -121,7 +121,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="MyCreditsWhite" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {

@@ -83,7 +83,7 @@ const Support = () => {
           onClick={() => setShowRaiseModal(true)}
           className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"
         >
-          <Icon name="Plus" className="w-5 h-5" />
+          <Icon name="PlusWhite" className="w-5 h-5" />
           Raise Ticket
         </button>
       </div>

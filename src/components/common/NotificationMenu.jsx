@@ -130,7 +130,7 @@ const NotificationMenu = () => {
             <div className="flex space-x-2 relative left-3">
               <Button
                 onClick={handleMarkAllAsRead}
-                className=" p-1 hover:bg-gray-100 rounded-full transition-colors"
+                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Mark all as read"
               >
                 <Icon name="Checkmark" className="w-10 h-10" />

@@ -30,9 +30,7 @@ function AdminSubscriptionManagement() {
       label: 'Type',
       field: 'subscriberType',
       render: (v) => (
-        <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-700 text-sm">
-          {v}
-        </span>
+        <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-700 text-sm">{v}</span>
       ),
     },
     {
@@ -51,9 +49,7 @@ function AdminSubscriptionManagement() {
       render: (v) => (
         <span
           className={`px-2 py-1 rounded-full text-sm font-semibold ${
-            v === 'active'
-              ? 'bg-green-100 text-green-600'
-              : 'bg-yellow-100 text-yellow-600'
+            v === 'active' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'
           }`}
         >
           {v}
@@ -70,18 +66,18 @@ function AdminSubscriptionManagement() {
       field: 'endDate',
       render: (v) => (v ? new Date(v).toLocaleDateString() : '—'),
     },
-   {
-  label: 'Actions',
-  field: 'action',
-  render: (_, row) => (
-    <button
-      className="text-primary underline"
-      onClick={() => navigate(`/admin/subscriptions/${row._id}`)}
-    >
-      View
-    </button>
-  ),
-}
+    {
+      label: 'Actions',
+      field: 'action',
+      render: (_, row) => (
+        <button
+          className="text-primary underline"
+          onClick={() => navigate(`/admin/subscriptions/${row._id}`)}
+        >
+          View
+        </button>
+      ),
+    },
   ];
   return (
     <div className="w-full h-full min-h-screen">

@@ -8,6 +8,7 @@ import Icon from '@/components/Icon/Icon.jsx';
 import { RequiredLabel } from '../../src/utils/helperFunctions';
 
 import toastService from '../utils/toastService';
+import Button from '../components/common/Button';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -41,13 +42,23 @@ const ForgotPassword = () => {
 
   const handleSendResetLink = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
 
     try {
-      await forgetPassword(email).unwrap();
-      toastService.success('Password reset link has been sent to your email.');
+      const res = await forgetPassword({ email }).unwrap();
+
+      toastService.success(res.message);
       setResetLinkSent(true);
-    } catch (error) {
-      toastService.error(error?.data?.message || 'Failed to send reset link.');
+    } catch (err) {
+      if (err?.status === 404) {
+        toastService.error('Email not registered');
+      } else if (err?.status === 403) {
+        toastService.error('Please verify your email before resetting your password');
+      } else if (err?.status === 400) {
+        toastService.error(err?.data?.message || 'Invalid request');
+      } else {
+        toastService.error('Something went wrong');
+      }
     }
   };
 
@@ -121,12 +132,13 @@ const ForgotPassword = () => {
           </form>
         )}
 
-        <p
-          className="mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
+        <Button
+          type="button"
           onClick={() => navigate('/signin')}
+          className="mt-6 w-full text-center text-sm font-semibold text-primary hover:underline"
         >
           Back to Sign In
-        </p>
+        </Button>
       </div>
     </AuthLayout>
   );

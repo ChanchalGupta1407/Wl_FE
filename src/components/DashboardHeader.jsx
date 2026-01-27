@@ -85,14 +85,14 @@ const DashboardHeader = ({ title }) => {
           )}{' '}
         </div>
       </div>
-        <ConfirmationModal
-             text="Are you sure you want to log out?"
-             isOpen={isModalOpen}
-             onClose={handleLogoutClose}
-             confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
-             disableConfirm={isLoggingOut}
-             onConfirm={handleConfirmLogout}
-           />
+      <ConfirmationModal
+        text="Are you sure you want to log out?"
+        isOpen={isModalOpen}
+        onClose={handleLogoutClose}
+        confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
+        disableConfirm={isLoggingOut}
+        onConfirm={handleConfirmLogout}
+      />
     </div>
   );
 };

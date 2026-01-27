@@ -29,6 +29,7 @@ import {
 import { addNotification } from './store/slices/notificationSlice'; // Import addNotification
 import toastService from './utils/toastService'; // Corrected import for toastService
 // import NotificationMenu from './components/common/NotificationMenu'; // Import NotificationMenu
+import Support from './features/AdminPortal/Entity/Support.jsx';
 
 const NOTIFICATION_TYPES = {
   INVITATION: 'INVITATION',
@@ -59,8 +60,12 @@ const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAud
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
-const AdminSubscription = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionManagement.jsx'));
-const AdminSubscriptionDetail = lazy(() => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'));
+const AdminSubscription = lazy(
+  () => import('./features/AdminPortal/Subscription/AdminSubscriptionManagement.jsx'),
+);
+const AdminSubscriptionDetail = lazy(
+  () => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'),
+);
 const ErrorPage = lazy(() => import('./pages/Error'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
@@ -356,6 +361,10 @@ const router = createBrowserRouter([
                 path: 'feedbacks',
                 element: <Feedback />,
               },
+              {
+                path: 'support',
+                element: <Support />,
+              },
             ],
           },
         ],
@@ -367,7 +376,7 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={['admin']} />,
             children: [
               { path: '', element: <Navigate to="/admin/dashboard" /> },
-              {path: 'promo-codes', element: <PromoCodePage /> },
+              { path: 'promo-codes', element: <PromoCodePage /> },
               { path: 'dashboard', element: <AdminPortalDashboard /> },
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
@@ -388,18 +397,17 @@ const router = createBrowserRouter([
               { path: 'organisations', element: <OrganisationManagement /> },
               { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
               {
-        path: 'subscriptions',
-        element: < AdminSubscription />,
-      },
-      {
-        path: 'subscriptions/:id',
-        element: <AdminSubscriptionDetail />,
-      },
-      { path: 'support-tickets', element: <AdminSupportTickets /> },
-      { path: 'cashout-requests', element: <AdminCashoutRequests /> },
+                path: 'subscriptions',
+                element: <AdminSubscription />,
+              },
+              {
+                path: 'subscriptions/:id',
+                element: <AdminSubscriptionDetail />,
+              },
+              { path: 'support-tickets', element: <AdminSupportTickets /> },
+              { path: 'cashout-requests', element: <AdminCashoutRequests /> },
             ],
           },
-
         ],
       },
       {

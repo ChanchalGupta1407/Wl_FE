@@ -10,10 +10,7 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-xl font-bold text-gray-800">Booking Details</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
-          >
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 transition-colors">
             <Icon name="RejectedReservation" className="w-6 h-6" />
           </button>
         </div>
@@ -27,10 +24,10 @@ const BookingDetailsModal = ({ booking, onClose }) => {
                 booking.booking_status === 'CONFIRMED'
                   ? 'bg-green-100 text-green-800'
                   : booking.booking_status === 'PENDING'
-                  ? 'bg-yellow-100 text-yellow-800'
-                  : booking.booking_status === 'CANCELLED'
-                  ? 'bg-red-100 text-red-800'
-                  : 'bg-gray-100 text-gray-800'
+                    ? 'bg-yellow-100 text-yellow-800'
+                    : booking.booking_status === 'CANCELLED'
+                      ? 'bg-red-100 text-red-800'
+                      : 'bg-gray-100 text-gray-800'
               }`}
             >
               {booking.booking_status}

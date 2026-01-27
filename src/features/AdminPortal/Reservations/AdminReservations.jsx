@@ -45,7 +45,9 @@ const AdminReservations = () => {
   };
 
   const handleDeleteBooking = async (bookingId) => {
-    if (window.confirm('Are you sure you want to delete this booking? This action cannot be undone.')) {
+    if (
+      window.confirm('Are you sure you want to delete this booking? This action cannot be undone.')
+    ) {
       try {
         await deleteBooking(bookingId).unwrap();
         toastService.success('Booking deleted successfully');
@@ -64,25 +66,27 @@ const AdminReservations = () => {
   ];
 
   const columns = [
-    { 
-      label: 'User', 
-      field: 'user', 
+    {
+      label: 'User',
+      field: 'user',
       render: (_, row) => (
         <div className="flex flex-col">
           <span className="font-medium">{row.user_id?.name || 'N/A'}</span>
           <span className="text-xs text-gray-500">{row.user_id?.email}</span>
         </div>
-      ) 
+      ),
     },
-    { 
-      label: 'Entity', 
-      field: 'entity', 
+    {
+      label: 'Entity',
+      field: 'entity',
       render: (_, row) => (
         <div className="flex flex-col">
           <span className="font-medium">{row.entity_id?.name || 'N/A'}</span>
-          <span className="text-xs text-gray-500 truncate max-w-[150px]">{row.entity_id?.address?.formattedAddress}</span>
+          <span className="text-xs text-gray-500 truncate max-w-[150px]">
+            {row.entity_id?.address?.formattedAddress}
+          </span>
         </div>
-      ) 
+      ),
     },
     {
       label: 'Type',
@@ -91,7 +95,7 @@ const AdminReservations = () => {
         <span className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium">
           {row.booking_type}
         </span>
-      )
+      ),
     },
     {
       label: 'Date',
@@ -99,48 +103,55 @@ const AdminReservations = () => {
       render: (_, row) => (
         <div className="flex flex-col text-sm">
           <span>{new Date(row.booking_start_date).toLocaleDateString()}</span>
-          <span className="text-xs text-gray-500">{row.booking_start_time} - {row.booking_end_time}</span>
+          <span className="text-xs text-gray-500">
+            {row.booking_start_time} - {row.booking_end_time}
+          </span>
         </div>
       ),
     },
     {
       label: 'Price',
       field: 'total_price',
-      render: (_, row) => <span className="font-medium">₹{row.total_price}</span>
+      render: (_, row) => <span className="font-medium">₹{row.total_price}</span>,
     },
-    { 
-      label: 'Status', 
+    {
+      label: 'Status',
       field: 'status',
       render: (_, row) => (
         <select
           value={row.booking_status}
           onChange={(e) => handleStatusChange(row._id, e.target.value)}
           className={`text-xs font-medium px-2 py-1 rounded border-none focus:ring-2 focus:ring-offset-1 cursor-pointer ${
-            row.booking_status === 'CONFIRMED' ? 'bg-green-100 text-green-800 focus:ring-green-500' :
-            row.booking_status === 'PENDING' ? 'bg-yellow-100 text-yellow-800 focus:ring-yellow-500' :
-            row.booking_status === 'CANCELLED' ? 'bg-red-100 text-red-800 focus:ring-red-500' :
-            'bg-gray-100 text-gray-800 focus:ring-gray-500'
+            row.booking_status === 'CONFIRMED'
+              ? 'bg-green-100 text-green-800 focus:ring-green-500'
+              : row.booking_status === 'PENDING'
+                ? 'bg-yellow-100 text-yellow-800 focus:ring-yellow-500'
+                : row.booking_status === 'CANCELLED'
+                  ? 'bg-red-100 text-red-800 focus:ring-red-500'
+                  : 'bg-gray-100 text-gray-800 focus:ring-gray-500'
           }`}
         >
-          {statusOptions.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          {statusOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
           ))}
         </select>
-      )
+      ),
     },
     {
       label: 'Actions',
       field: 'action',
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={() => setSelectedBooking(row)}
             className="p-1.5 text-teal-600 hover:bg-teal-50 rounded transition-colors"
             title="View Details"
           >
             <Icon name="EyeOutlineThemeColour" className="w-5 h-5" />
           </button>
-          <button 
+          <button
             onClick={() => handleDeleteBooking(row._id)}
             className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
             title="Delete Booking"
@@ -207,10 +218,7 @@ const AdminReservations = () => {
       </div>
 
       {selectedBooking && (
-        <BookingDetailsModal 
-          booking={selectedBooking} 
-          onClose={() => setSelectedBooking(null)} 
-        />
+        <BookingDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} />
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -61,7 +61,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           to={path}
           end={exact}
           className={({ isActive }) =>
-            `${commonClass} ${isActive ? activeClass : hoverClass} ${collapsed ? 'justify-center ' : ''
+            `${commonClass} ${isActive ? activeClass : hoverClass} ${
+              collapsed ? 'justify-center ' : ''
             }`
           }
         >
@@ -127,6 +128,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Feedbacks',
       icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
       path: '/entity-manager/feedbacks',
+    },
+    {
+      title: 'Help & Support',
+      icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/support',
     },
   ];
 
@@ -223,7 +229,6 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
   ];
 
-
   const organisationMenus = [
     {
       title: 'Dashboard',
@@ -279,7 +284,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Subscription',
       icon: <Icon name="MySubscription" alt="My Subscription" className="w-10 h-10 rounded" />,
       path: '/booking/subscription',
-    }, {
+    },
+    {
       title: 'Gift Vouchers',
       icon: <Icon name="GiftWhite" alt="Gift" className="w-10 h-10 rounded" />,
       path: '/booking/gift',
@@ -288,23 +294,23 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Help & Support',
       icon: <Icon name="Feedback" alt="Help" className="w-10 h-10 rounded" />,
       path: '/booking/support',
-    }
+    },
   ];
-
 
   // const logoutMenu = [{ title: 'Logout', icon: <CiLogout />, action: handleLogoutClick }];
 
   return (
     <div
-      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${collapsed ? 'w-16' : 'w-52 md:w-64'
-        }`}
+      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
+        collapsed ? 'w-16' : 'w-52 md:w-64'
+      }`}
     >
       <div>
         <div className="flex items-center p-4">
-          {!collapsed && <p className="text-xl font-bold whitespace-nowrap">WorkLeisure</p>}
+          {!collapsed && <p className="text-xl font-bold whitespace-nowrap mx-2">WorkLeisure</p>}
           <button
             onClick={toggleSidebar}
-            className="w-10 h-10 rounded-full bg-primary border flex items-center justify-center ml-auto"
+            className="w-8 h-8 rounded-full bg-primary border flex items-center justify-center ml-auto"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (
@@ -315,8 +321,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           </button>
         </div>
 
-        <nav className="mt-6">
-          <ul className="space-y-1">
+        <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]">
+          <ul className="space-y-0">
             {role === 'entity_manager' && renderMenu(entityManagerMenus)}
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}

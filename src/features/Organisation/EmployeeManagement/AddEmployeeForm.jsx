@@ -116,9 +116,10 @@ const AddEmployeeForm = () => {
         suggestions = error.data.error.details?.suggestions || [];
       } else if (error.data?.message) {
         // Handle both string and object message formats
-        errorMessage = typeof error.data.message === 'string' 
-          ? error.data.message 
-          : error.data.message.message || errorMessage;
+        errorMessage =
+          typeof error.data.message === 'string'
+            ? error.data.message
+            : error.data.message.message || errorMessage;
       }
 
       toastService.error(errorMessage);

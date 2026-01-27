@@ -28,7 +28,15 @@ const Icon = ({ name, alt, ...props }) => {
     // Return null or a placeholder while loading
     // This prevents layout shift if dimensions are provided in props
     // Using a simple span as placeholder
-    return <span style={{ display: 'inline-block', width: props.width || '1em', height: props.height || '1em' }} />;
+    return (
+      <span
+        style={{
+          display: 'inline-block',
+          width: props.width || '1em',
+          height: props.height || '1em',
+        }}
+      />
+    );
   }
 
   return <img src={imageUrl} alt={alt || name} loading="lazy" {...props} />;

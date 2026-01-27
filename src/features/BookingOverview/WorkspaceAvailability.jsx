@@ -19,7 +19,7 @@ const WorkspaceAvailability = ({
     },
     {
       skip: shouldSkip,
-    }
+    },
   );
 
   if (isLoading) return <span>Checking availability…</span>;
@@ -30,11 +30,7 @@ const WorkspaceAvailability = ({
     return <span>{totalSeats} seats</span>;
   }
 
-  return (
-    <span className="font-semibold">
-      {data?.data?.availableSeats ?? 0} seats available
-    </span>
-  );
+  return <span className="font-semibold">{data?.data?.availableSeats ?? 0} seats available</span>;
 };
 
 export default WorkspaceAvailability;

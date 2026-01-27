@@ -84,7 +84,7 @@ const WorkspaceListingPage = () => {
           (error) => {
             console.error('Error getting location:', error);
             toastService.error('Unable to get your location. Please enable location services.');
-          }
+          },
         );
       } else {
         toastService.error('Geolocation is not supported by this browser.');
@@ -197,8 +197,8 @@ const WorkspaceListingPage = () => {
           setPage={setPage}
           renderStars={renderStars}
           selectedDate={filters.selectedDate}
-  selectedFrom={filters.selectedFrom}
-  selectedTo={filters.selectedTo}
+          selectedFrom={filters.selectedFrom}
+          selectedTo={filters.selectedTo}
         />
       )}
       <Footer />

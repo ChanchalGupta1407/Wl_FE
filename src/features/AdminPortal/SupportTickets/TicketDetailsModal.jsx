@@ -82,10 +82,14 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
           <div>
             <h2 className="text-xl font-bold text-gray-800">{ticket.subject}</h2>
             <div className="flex gap-2 mt-2">
-              <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(ticket.status)}`}>
+              <span
+                className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(ticket.status)}`}
+              >
                 {ticket.status.replace('_', ' ')}
               </span>
-              <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(ticket.priority)}`}>
+              <span
+                className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(ticket.priority)}`}
+              >
                 {ticket.priority}
               </span>
               <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
@@ -93,10 +97,7 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
               </span>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <Icon name="Cancel" className="w-6 h-6" />
           </button>
         </div>
@@ -133,7 +134,9 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-500">Venue:</span>{' '}
-                  <span className="text-gray-800">{ticket.bookingId?.entity_id?.name || 'N/A'}</span>
+                  <span className="text-gray-800">
+                    {ticket.bookingId?.entity_id?.name || 'N/A'}
+                  </span>
                 </div>
                 <div>
                   <span className="text-gray-500">Date:</span>{' '}
@@ -197,9 +200,7 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
           {/* Response Form */}
           <form onSubmit={handleSubmit} className="mt-6">
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Update Status
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Update Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
@@ -214,9 +215,7 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
             </div>
 
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Admin Response
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Admin Response</label>
               <textarea
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}

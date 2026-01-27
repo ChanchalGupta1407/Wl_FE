@@ -12,7 +12,14 @@ import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
 
 /* -------------------- CREATE MODAL -------------------- */
-function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities, selectedEntityId, setSelectedEntityId }) {
+function CreatePromoModal({
+  onClose,
+  onCreate,
+  entitiesLoading,
+  approvedEntities,
+  selectedEntityId,
+  setSelectedEntityId,
+}) {
   const [formData, setFormData] = useState({
     code: '',
     discount_type: 'percentage',
@@ -23,7 +30,7 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
   const [voucherFile, setVoucherFile] = useState(null);
   const [applyToBookings, setApplyToBookings] = useState(false);
   const [applyToFBOrders, setApplyToFBOrders] = useState(true);
-  
+
   // Global/Special promo state
   const [isGlobal, setIsGlobal] = useState(false);
   const [isSpecial, setIsSpecial] = useState(false);
@@ -35,7 +42,8 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
     e.preventDefault();
 
     // For free_hours type, use maxBookingHours as the free hours value
-    const freeHoursValue = formData.discount_type === 'free_hours' ? Number(maxBookingHours) || 6 : 0;
+    const freeHoursValue =
+      formData.discount_type === 'free_hours' ? Number(maxBookingHours) || 6 : 0;
 
     onCreate({
       code: formData.code.toUpperCase(),
@@ -49,19 +57,20 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
       applyToBookings,
       applyToFBOrders,
       is_global: isGlobal,
-      special_promo_config: isSpecial ? {
-        is_special: true,
-        one_time_per_user: oneTimePerUser,
-        max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
-        max_guests: maxGuests ? Number(maxGuests) : null,
-      } : null,
+      special_promo_config: isSpecial
+        ? {
+            is_special: true,
+            one_time_per_user: oneTimePerUser,
+            max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
+            max_guests: maxGuests ? Number(maxGuests) : null,
+          }
+        : null,
     });
 
     onClose();
   };
 
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -90,11 +99,20 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
       discountType={formData.discount_type}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Input label="Promo Code" name="code" required onChange={handleChange} placeholder="e.g., ISTART" />
+        <Input
+          label="Promo Code"
+          name="code"
+          required
+          onChange={handleChange}
+          placeholder="e.g., ISTART"
+        />
 
         {/* Discount Type Selector */}
         <div>
-          <label className="text-sm font-semibold block mb-2">Discount Type<RequiredLabel /></label>
+          <label className="text-sm font-semibold block mb-2">
+            Discount Type
+            <RequiredLabel />
+          </label>
           <select
             name="discount_type"
             value={formData.discount_type}
@@ -109,7 +127,9 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
 
         {formData.discount_type !== 'free_hours' && (
           <Input
-            label={formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'}
+            label={
+              formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
+            }
             name="discount_value"
             type="number"
             min={1}
@@ -119,14 +139,20 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
           />
         )}
 
-        <Input 
-          label="Total Usage Limit" 
-          name="max_uses" 
-          type="number" 
-          onChange={handleChange} 
+        <Input
+          label="Total Usage Limit"
+          name="max_uses"
+          type="number"
+          onChange={handleChange}
           placeholder="0 = unlimited"
         />
-        <Input label="Valid Until" name="valid_until" type="date" onChange={handleChange} min={today} />
+        <Input
+          label="Valid Until"
+          name="valid_until"
+          type="date"
+          onChange={handleChange}
+          min={today}
+        />
 
         <ModalActions onClose={onClose} submitLabel="Create" />
       </form>
@@ -135,7 +161,15 @@ function CreatePromoModal({ onClose, onCreate, entitiesLoading, approvedEntities
 }
 
 /* -------------------- EDIT MODAL -------------------- */
-function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEntities, selectedEntityId, setSelectedEntityId }) {
+function EditPromoModal({
+  promo,
+  onClose,
+  onUpdate,
+  entitiesLoading,
+  approvedEntities,
+  selectedEntityId,
+  setSelectedEntityId,
+}) {
   const [formData, setFormData] = useState({
     ...promo,
     discount_value: promo.discount_value ?? '',
@@ -146,17 +180,21 @@ function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEnt
   });
   const [voucherFile, setVoucherFile] = useState(null);
   const [applyToBookings, setApplyToBookings] = useState(
-    promo.apply_to_bookings ?? promo.applyToBookings ?? false
+    promo.apply_to_bookings ?? promo.applyToBookings ?? false,
   );
   const [applyToFBOrders, setApplyToFBOrders] = useState(
-    promo.apply_to_fnb_orders ?? promo.applyToFBOrders ?? true
+    promo.apply_to_fnb_orders ?? promo.applyToFBOrders ?? true,
   );
-  
+
   // Global/Special promo state
   const [isGlobal, setIsGlobal] = useState(promo.is_global ?? false);
   const [isSpecial, setIsSpecial] = useState(promo.special_promo_config?.is_special ?? false);
-  const [oneTimePerUser, setOneTimePerUser] = useState(promo.special_promo_config?.one_time_per_user ?? false);
-  const [maxBookingHours, setMaxBookingHours] = useState(promo.special_promo_config?.max_booking_hours ?? promo.free_hours_value ?? '');
+  const [oneTimePerUser, setOneTimePerUser] = useState(
+    promo.special_promo_config?.one_time_per_user ?? false,
+  );
+  const [maxBookingHours, setMaxBookingHours] = useState(
+    promo.special_promo_config?.max_booking_hours ?? promo.free_hours_value ?? '',
+  );
   const [maxGuests, setMaxGuests] = useState(promo.special_promo_config?.max_guests ?? '');
 
   const handleChange = (e) => {
@@ -166,9 +204,10 @@ function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEnt
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    const freeHoursValue = formData.discount_type === 'free_hours' ? Number(maxBookingHours) || 6 : 0;
-    
+
+    const freeHoursValue =
+      formData.discount_type === 'free_hours' ? Number(maxBookingHours) || 6 : 0;
+
     onUpdate({
       ...formData,
       voucherFile,
@@ -181,12 +220,14 @@ function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEnt
       valid_until: formData.valid_until || null,
       is_active: formData.is_active,
       is_global: isGlobal,
-      special_promo_config: isSpecial ? {
-        is_special: true,
-        one_time_per_user: oneTimePerUser,
-        max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
-        max_guests: maxGuests ? Number(maxGuests) : null,
-      } : null,
+      special_promo_config: isSpecial
+        ? {
+            is_special: true,
+            one_time_per_user: oneTimePerUser,
+            max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
+            max_guests: maxGuests ? Number(maxGuests) : null,
+          }
+        : null,
     });
     onClose();
   };
@@ -216,7 +257,13 @@ function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEnt
       discountType={formData.discount_type}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Input label="Promo Code" name="code" value={formData.code} onChange={handleChange} required />
+        <Input
+          label="Promo Code"
+          name="code"
+          value={formData.code}
+          onChange={handleChange}
+          required
+        />
 
         {/* Discount Type Selector */}
         <div>
@@ -235,7 +282,9 @@ function EditPromoModal({ promo, onClose, onUpdate, entitiesLoading, approvedEnt
 
         {formData.discount_type !== 'free_hours' && (
           <Input
-            label={formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'}
+            label={
+              formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
+            }
             name="discount_value"
             type="number"
             min={1}
@@ -303,25 +352,32 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
         <div className="mb-3">
           <div className="font-mono font-bold break-words text-lg">{promo.code}</div>
           {promo.is_global ? (
-            <span className="inline-block bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded mt-1">Global Promo</span>
+            <span className="inline-block bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded mt-1">
+              Global Promo
+            </span>
           ) : (
             <div className="text-sm text-gray-700 mt-1">
-              <span className="font-semibold">Entity:</span> {promo.entity_id?.name || promo.entity_name}
+              <span className="font-semibold">Entity:</span>{' '}
+              {promo.entity_id?.name || promo.entity_name}
             </div>
           )}
         </div>
-        
+
         {promo.special_promo_config?.is_special && (
           <div className="mb-3 p-3 bg-blue-50 rounded-lg">
             <div className="font-semibold text-blue-700 mb-2">Special Promo Configuration</div>
             <div className="text-sm space-y-1">
               {promo.special_promo_config.one_time_per_user && <div>✓ One-time use per user</div>}
-              {promo.special_promo_config.max_booking_hours && <div>✓ Max {promo.special_promo_config.max_booking_hours} hours per booking</div>}
-              {promo.special_promo_config.max_guests && <div>✓ Max {promo.special_promo_config.max_guests} guests per booking</div>}
+              {promo.special_promo_config.max_booking_hours && (
+                <div>✓ Max {promo.special_promo_config.max_booking_hours} hours per booking</div>
+              )}
+              {promo.special_promo_config.max_guests && (
+                <div>✓ Max {promo.special_promo_config.max_guests} guests per booking</div>
+              )}
             </div>
           </div>
         )}
-        
+
         <div className="mb-4">
           <div className="font-semibold mb-1">Voucher Image:</div>
           {promo.voucher_image ? (
@@ -354,7 +410,11 @@ export default function PromoCode() {
   const [viewPromo, setViewPromo] = useState(null);
   const [selectedEntityId, setSelectedEntityId] = useState('');
 
-  const { data: promoData, isLoading: promosLoading, refetch: refetchPromos } = useGetPromoCodesQuery();
+  const {
+    data: promoData,
+    isLoading: promosLoading,
+    refetch: refetchPromos,
+  } = useGetPromoCodesQuery();
   const [createPromoCode] = useCreatePromoCodeMutation();
   const [deletePromoCode] = useDeletePromoCodeMutation();
   const [updatePromoCode] = useUpdatePromoCodeMutation();
@@ -365,11 +425,14 @@ export default function PromoCode() {
     setPromoCodes(
       Array.isArray(list)
         ? list.map((item) => ({
-          ...item,
-          id: item._id || item.id,
-          entity_name: (item.entity_id && (item.entity_id.name || item.entity_id.entity_name)) || item.entity_name || '',
-        }))
-        : []
+            ...item,
+            id: item._id || item.id,
+            entity_name:
+              (item.entity_id && (item.entity_id.name || item.entity_id.entity_name)) ||
+              item.entity_name ||
+              '',
+          }))
+        : [],
     );
   }, [promoData]);
 
@@ -424,8 +487,8 @@ export default function PromoCode() {
   const updatePromo = async (updated) => {
     try {
       const id = updated.id || updated._id;
-      let entityIdToUse = updated.is_global ? null : (updated.entity_id || selectedEntityId);
-      
+      let entityIdToUse = updated.is_global ? null : updated.entity_id || selectedEntityId;
+
       if (entityIdToUse && typeof entityIdToUse === 'object') {
         entityIdToUse = entityIdToUse._id;
       }
@@ -527,35 +590,47 @@ export default function PromoCode() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-6 lg:px-8">
           {promoCodes.map((promo) => (
-            <div key={promo.id} className="border rounded-xl p-4 flex flex-col justify-between bg-white shadow-md">
+            <div
+              key={promo.id}
+              className="border rounded-xl p-4 flex flex-col justify-between bg-white shadow-md"
+            >
               <div>
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-mono font-bold text-lg">{promo.code}</div>
                     {promo.is_global && (
-                      <span className="inline-block bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded mt-1">Global</span>
+                      <span className="inline-block bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded mt-1">
+                        Global
+                      </span>
                     )}
                   </div>
-                  <button className="rounded-full bg-primary" onClick={() => setViewPromo(promo)} title="View">
+                  <button
+                    className="rounded-full bg-primary"
+                    onClick={() => setViewPromo(promo)}
+                    title="View"
+                  >
                     <Icon name="EyeOutLIneWhite" className="w-7 h-7" />
                   </button>
                 </div>
-                
+
                 <p className="mt-2 text-sm font-medium">
-                  {promo.discount_type === 'free_hours' 
-                    ? `${promo.free_hours_value || promo.special_promo_config?.max_booking_hours || 6} FREE Hours` 
+                  {promo.discount_type === 'free_hours'
+                    ? `${promo.free_hours_value || promo.special_promo_config?.max_booking_hours || 6} FREE Hours`
                     : promo.discount_type === 'fixed_amount'
                       ? `₹${promo.discount_value} OFF`
-                      : `${promo.discount_value}% OFF`
-                  }
+                      : `${promo.discount_value}% OFF`}
                 </p>
 
                 <div className="mt-2 text-sm text-gray-600 space-y-1">
                   {!promo.is_global && (
                     <div>Entity: {promo.entity_name || promo.entity_id?.name}</div>
                   )}
-                  <div>Uses: {promo.current_uses || 0}/{promo.max_uses || '∞'}</div>
-                  {promo.valid_until && <div>Expires: {new Date(promo.valid_until).toLocaleDateString()}</div>}
+                  <div>
+                    Uses: {promo.current_uses || 0}/{promo.max_uses || '∞'}
+                  </div>
+                  {promo.valid_until && (
+                    <div>Expires: {new Date(promo.valid_until).toLocaleDateString()}</div>
+                  )}
                   {promo.special_promo_config?.one_time_per_user && (
                     <span className="text-blue-600 text-xs">One-time per user</span>
                   )}
@@ -563,10 +638,16 @@ export default function PromoCode() {
               </div>
 
               <div className="flex gap-2 mt-4 justify-end">
-                <button onClick={() => setEditingPromo(promo)} className="bg-blue-100 px-3 py-1 rounded">
+                <button
+                  onClick={() => setEditingPromo(promo)}
+                  className="bg-blue-100 px-3 py-1 rounded"
+                >
                   <Icon name="Edit" className="w-6 h-6" />
                 </button>
-                <button onClick={() => deletePromo(promo.id)} className="bg-red-100 px-3 py-1 rounded">
+                <button
+                  onClick={() => deletePromo(promo.id)}
+                  className="bg-red-100 px-3 py-1 rounded"
+                >
                   <Icon name="Delete" className="w-6 h-6" />
                 </button>
               </div>
@@ -610,33 +691,61 @@ export default function PromoCode() {
 }
 
 /* -------------------- MODAL WRAPPER -------------------- */
-function ModalWrapper({ 
-  title, children, onClose, entitiesLoading, approvedEntities, selectedEntityId, setSelectedEntityId, 
-  applyToBookings, setApplyToBookings, applyToFBOrders, setApplyToFBOrders,
-  isGlobal, setIsGlobal, isSpecial, setIsSpecial, oneTimePerUser, setOneTimePerUser, 
-  maxBookingHours, setMaxBookingHours, maxGuests, setMaxGuests, discountType
+function ModalWrapper({
+  title,
+  children,
+  onClose,
+  entitiesLoading,
+  approvedEntities,
+  selectedEntityId,
+  setSelectedEntityId,
+  applyToBookings,
+  setApplyToBookings,
+  applyToFBOrders,
+  setApplyToFBOrders,
+  isGlobal,
+  setIsGlobal,
+  isSpecial,
+  setIsSpecial,
+  oneTimePerUser,
+  setOneTimePerUser,
+  maxBookingHours,
+  setMaxBookingHours,
+  maxGuests,
+  setMaxGuests,
+  discountType,
 }) {
   return (
     <div className="fixed inset-0 z-10 bg-black/40 flex items-start sm:items-center justify-center overflow-auto p-4 md:ml-52 lg:ml-64 ml-14">
       <div className="bg-white p-6 rounded-xl w-full max-w-xl md:max-w-2xl max-h-[90vh] overflow-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose}><Icon name="Close" className="w-7 h-7" /></button>
+          <button onClick={onClose}>
+            <Icon name="Close" className="w-7 h-7" />
+          </button>
         </div>
-        
+
         {/* Global Toggle */}
         <div className="mb-4 p-3 bg-purple-50 rounded-lg">
           <label className="flex gap-2 items-center cursor-pointer">
-            <input type="checkbox" checked={!!isGlobal} onChange={(e) => setIsGlobal(e.target.checked)} className="w-4 h-4" />
+            <input
+              type="checkbox"
+              checked={!!isGlobal}
+              onChange={(e) => setIsGlobal(e.target.checked)}
+              className="w-4 h-4"
+            />
             <span className="font-semibold text-purple-700">Global Promo Code</span>
           </label>
           <p className="text-xs text-gray-500 mt-1">Works across all entities</p>
         </div>
-        
+
         {/* Entity Selection */}
         {!isGlobal && (
           <div className="mb-4">
-            <label className="text-sm font-semibold block mb-1">Entity<RequiredLabel /></label>
+            <label className="text-sm font-semibold block mb-1">
+              Entity
+              <RequiredLabel />
+            </label>
             <select
               value={selectedEntityId}
               onChange={(e) => setSelectedEntityId(e.target.value)}
@@ -645,7 +754,9 @@ function ModalWrapper({
             >
               <option value="">{entitiesLoading ? 'Loading...' : 'Select entity'}</option>
               {approvedEntities.map((en) => (
-                <option key={en._id || en.id} value={en._id || en.id}>{en.name || en.entity_name}</option>
+                <option key={en._id || en.id} value={en._id || en.id}>
+                  {en.name || en.entity_name}
+                </option>
               ))}
             </select>
           </div>
@@ -654,33 +765,52 @@ function ModalWrapper({
         {/* Apply To */}
         <div className="mb-4 flex items-center gap-6">
           <label className="flex gap-2 items-center">
-            <input type="checkbox" checked={!!applyToBookings} onChange={(e) => setApplyToBookings(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={!!applyToBookings}
+              onChange={(e) => setApplyToBookings(e.target.checked)}
+            />
             <span className="text-sm">Apply to Bookings</span>
           </label>
           <label className="flex gap-2 items-center">
-            <input type="checkbox" checked={!!applyToFBOrders} onChange={(e) => setApplyToFBOrders(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={!!applyToFBOrders}
+              onChange={(e) => setApplyToFBOrders(e.target.checked)}
+            />
             <span className="text-sm">Apply to F&B Orders</span>
           </label>
         </div>
-        
+
         {/* Special Promo Config */}
         <div className="mb-4 p-3 bg-blue-50 rounded-lg">
           <label className="flex gap-2 items-center cursor-pointer mb-2">
-            <input type="checkbox" checked={!!isSpecial} onChange={(e) => setIsSpecial(e.target.checked)} className="w-4 h-4" />
+            <input
+              type="checkbox"
+              checked={!!isSpecial}
+              onChange={(e) => setIsSpecial(e.target.checked)}
+              className="w-4 h-4"
+            />
             <span className="font-semibold text-blue-700">Special Promo (ISTART-type)</span>
           </label>
-          
+
           {isSpecial && (
             <div className="space-y-3 mt-3 pl-4 border-l-2 border-blue-200">
               <label className="flex gap-2 items-center">
-                <input type="checkbox" checked={!!oneTimePerUser} onChange={(e) => setOneTimePerUser(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={!!oneTimePerUser}
+                  onChange={(e) => setOneTimePerUser(e.target.checked)}
+                />
                 <span className="text-sm">One-time use per user</span>
               </label>
-              
+
               <div className="flex gap-4">
                 <div className="flex-1">
                   <label className="text-xs font-semibold block mb-1">
-                    {discountType === 'free_hours' ? 'Free Hours / Max Duration' : 'Max Booking Hours'}
+                    {discountType === 'free_hours'
+                      ? 'Free Hours / Max Duration'
+                      : 'Max Booking Hours'}
                   </label>
                   <input
                     type="number"
@@ -718,8 +848,12 @@ function ModalWrapper({
 function ModalActions({ onClose, submitLabel }) {
   return (
     <div className="flex gap-2 pt-4">
-      <button type="button" onClick={onClose} className="border px-4 py-2 rounded flex-1">Cancel</button>
-      <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex-1">{submitLabel}</button>
+      <button type="button" onClick={onClose} className="border px-4 py-2 rounded flex-1">
+        Cancel
+      </button>
+      <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex-1">
+        {submitLabel}
+      </button>
     </div>
   );
 }
@@ -727,7 +861,10 @@ function ModalActions({ onClose, submitLabel }) {
 function Input({ label, name, required, ...props }) {
   return (
     <div>
-      <label className="text-sm font-semibold block mb-2">{label}{required && <RequiredLabel />}</label>
+      <label className="text-sm font-semibold block mb-2">
+        {label}
+        {required && <RequiredLabel />}
+      </label>
       <input name={name} {...props} className="w-full border p-3 rounded-xl" />
     </div>
   );

@@ -389,76 +389,66 @@ export const adminApi = api.injectEndpoints({
         body,
       }),
     }),
-getAllAdminSubscriptions: builder.query({
-  query: ({
-    page = 1,
-    limit = 10,
-    status,
-    subscriberType,
-    planId,
-    sortBy,
-    sortOrder,
-  }) => ({
-    url: '/admin/subscriptions',
-    params: {
-      page,
-      limit,
-      status,
-      subscriberType,
-      planId,
-      sortBy,
-      sortOrder,
-    },
-  }),
-  providesTags: ['AdminSubscriptions'],
-}),
+    getAllAdminSubscriptions: builder.query({
+      query: ({ page = 1, limit = 10, status, subscriberType, planId, sortBy, sortOrder }) => ({
+        url: '/admin/subscriptions',
+        params: {
+          page,
+          limit,
+          status,
+          subscriberType,
+          planId,
+          sortBy,
+          sortOrder,
+        },
+      }),
+      providesTags: ['AdminSubscriptions'],
+    }),
 
-getAdminSubscriptionById: builder.query({
-  query: (subscriptionId) => ({
-    url: `/admin/subscriptions/${subscriptionId}`,
-  }),
-   transformResponse: (response) => response._doc,
-}),
+    getAdminSubscriptionById: builder.query({
+      query: (subscriptionId) => ({
+        url: `/admin/subscriptions/${subscriptionId}`,
+      }),
+      transformResponse: (response) => response._doc,
+    }),
 
-// Support Ticket Management
-getAdminSupportTickets: builder.query({
-  query: ({ page = 1, limit = 10, status, priority, category, search } = {}) => {
-    const params = new URLSearchParams({ page, limit });
-    if (status) params.append('status', status);
-    if (priority) params.append('priority', priority);
-    if (category) params.append('category', category);
-    if (search) params.append('search', search);
-    return `/admin/support-tickets?${params.toString()}`;
-  },
-  providesTags: ['SupportTickets'],
-}),
+    // Support Ticket Management
+    getAdminSupportTickets: builder.query({
+      query: ({ page = 1, limit = 10, status, priority, category, search } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (priority) params.append('priority', priority);
+        if (category) params.append('category', category);
+        if (search) params.append('search', search);
+        return `/admin/support-tickets?${params.toString()}`;
+      },
+      providesTags: ['SupportTickets'],
+    }),
 
-getAdminSupportTicketById: builder.query({
-  query: (ticketId) => `/admin/support-tickets/${ticketId}`,
-  providesTags: (result, error, ticketId) => [{ type: 'SupportTickets', id: ticketId }],
-}),
+    getAdminSupportTicketById: builder.query({
+      query: (ticketId) => `/admin/support-tickets/${ticketId}`,
+      providesTags: (result, error, ticketId) => [{ type: 'SupportTickets', id: ticketId }],
+    }),
 
-updateSupportTicketStatus: builder.mutation({
-  query: ({ ticketId, status }) => ({
-    url: `/admin/support-tickets/${ticketId}/status`,
-    method: 'PUT',
-    body: { status },
-  }),
-  invalidatesTags: ['SupportTickets'],
-}),
+    updateSupportTicketStatus: builder.mutation({
+      query: ({ ticketId, status }) => ({
+        url: `/admin/support-tickets/${ticketId}/status`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['SupportTickets'],
+    }),
 
-respondToSupportTicket: builder.mutation({
-  query: ({ ticketId, adminResponse, status }) => ({
-    url: `/admin/support-tickets/${ticketId}/respond`,
-    method: 'PUT',
-    body: { adminResponse, status },
-  }),
-  invalidatesTags: ['SupportTickets'],
-}),
-
+    respondToSupportTicket: builder.mutation({
+      query: ({ ticketId, adminResponse, status }) => ({
+        url: `/admin/support-tickets/${ticketId}/respond`,
+        method: 'PUT',
+        body: { adminResponse, status },
+      }),
+      invalidatesTags: ['SupportTickets'],
+    }),
   }),
 });
-
 
 export const {
   useGetPendingAuditsQuery,
@@ -515,4 +505,3 @@ export const {
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;
-

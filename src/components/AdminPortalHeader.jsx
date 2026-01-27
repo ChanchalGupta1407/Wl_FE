@@ -74,8 +74,8 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </h1>
         <div className="flex gap-3">
           <div className="hidden md:block">
-  <NotificationMenu />
-</div>
+            <NotificationMenu />
+          </div>
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
@@ -121,7 +121,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
       </div>
       <div className="h-px w-full bg-gray" />
 
-        <ConfirmationModal
+      <ConfirmationModal
         text="Are you sure you want to log out?"
         isOpen={isModalOpen}
         onClose={handleLogoutClose}

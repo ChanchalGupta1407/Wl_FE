@@ -414,7 +414,9 @@ const Profile = () => {
       // Validation: Check for 00:00 to 00:00 on Open days
       for (const [day, schedule] of Object.entries(weeklyAvailability)) {
         if (schedule.status === 'Open' && schedule.open === '00:00' && schedule.close === '00:00') {
-          toastService.error(`Invalid hours for ${day}. Please use 00:00 - 23:59 for full day availability.`);
+          toastService.error(
+            `Invalid hours for ${day}. Please use 00:00 - 23:59 for full day availability.`,
+          );
           // Keep the modal open so they can fix it
           return;
         }
@@ -499,8 +501,9 @@ const Profile = () => {
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${
+                          errorVibrate ? 'animate-vibrate' : ''
+                        }`}
                       >
                         {entityData.emailError}
                       </p>
@@ -564,8 +567,9 @@ const Profile = () => {
 
                     {entityData.contactError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${
+                          errorVibrate ? 'animate-vibrate' : ''
+                        }`}
                       >
                         {entityData.contactError}
                       </p>
@@ -595,7 +599,10 @@ const Profile = () => {
                         onChange={(e) =>
                           setEntityData({
                             ...entityData,
-                            bankDetails: { ...entityData.bankDetails, accountNumber: e.target.value },
+                            bankDetails: {
+                              ...entityData.bankDetails,
+                              accountNumber: e.target.value,
+                            },
                           })
                         }
                         placeholder="Enter Account Number"
@@ -625,7 +632,10 @@ const Profile = () => {
                         onChange={(e) =>
                           setEntityData({
                             ...entityData,
-                            bankDetails: { ...entityData.bankDetails, beneficiaryName: e.target.value },
+                            bankDetails: {
+                              ...entityData.bankDetails,
+                              beneficiaryName: e.target.value,
+                            },
                           })
                         }
                         placeholder="Enter Beneficiary Name"

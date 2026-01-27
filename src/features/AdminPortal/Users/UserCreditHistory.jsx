@@ -12,14 +12,16 @@ const UserCreditHistory = ({ userId }) => {
     {
       key: 'createdAt',
       label: 'Date',
-      render: (date) => new Date(date).toLocaleDateString() + ' ' + new Date(date).toLocaleTimeString(),
+      render: (date) =>
+        new Date(date).toLocaleDateString() + ' ' + new Date(date).toLocaleTimeString(),
     },
     {
       key: 'points',
       label: 'Points',
       render: (points) => (
         <span className={`font-bold ${points > 0 ? 'text-green-600' : 'text-red-600'}`}>
-          {points > 0 ? '+' : ''}{points}
+          {points > 0 ? '+' : ''}
+          {points}
         </span>
       ),
     },

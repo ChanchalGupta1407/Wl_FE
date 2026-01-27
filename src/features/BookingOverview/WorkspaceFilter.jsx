@@ -126,7 +126,10 @@ const WorkspaceFilter = ({
                   onCheckedChange={(checked) => dispatch(setNearby(checked))}
                   className="shrink-0 !border-teal-primary data-[state=checked]:bg-teal-primary data-[state=checked]:!border-teal-primary cursor-pointer w-4 h-4 sm:w-5 sm:h-5 rounded"
                 />
-                <label htmlFor="nearby" className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none text-black">
+                <label
+                  htmlFor="nearby"
+                  className="text-xs sm:text-sm font-medium cursor-pointer select-none leading-none text-black"
+                >
                   Nearby
                 </label>
               </div>
@@ -214,7 +217,6 @@ const WorkspaceFilter = ({
               </SheetContent>
             </Sheet>
           </div>
-
         </div>
         {/* selected amenity chips row shown below controls */}
         {filters.amenities && filters.amenities.length > 0 && (

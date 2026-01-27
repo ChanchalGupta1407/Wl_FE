@@ -33,12 +33,14 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   // Fetch user's recent bookings for the dropdown
   const { data: bookingsData } = useGetUserBookingsQuery(
     { userId: user?.id, status: '' },
-    { skip: !user?.id }
+    { skip: !user?.id },
   );
   const bookings = useMemo(() => {
     if (!bookingsData) return [];
     // Sort by date descending (newest first)
-    return [...bookingsData].sort((a, b) => new Date(b.booking_start_date) - new Date(a.booking_start_date));
+    return [...bookingsData].sort(
+      (a, b) => new Date(b.booking_start_date) - new Date(a.booking_start_date),
+    );
   }, [bookingsData]);
   useEffect(() => {
     if (bookings.length > 0 && !formData.bookingId && !preselectedBookingId) {
@@ -51,7 +53,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   };
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files);
-    
+
     // Validate file count
     if (images.length + files.length > 5) {
       toast.error('Maximum 5 images allowed');
@@ -108,7 +110,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
           successMessage: `Uploaded ${img.file.name}`,
           errorMessage: `Failed to upload ${img.file.name}`,
         });
-        
+
         if (result?.data?.imageUrl || result?.data?.fileUrl) {
           uploadedImageUrls.push(result.data.imageUrl || result.data.fileUrl);
         }

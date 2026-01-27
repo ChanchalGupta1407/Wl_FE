@@ -8,10 +8,31 @@ const AuthLayout = ({ children, title, subtitle }) => {
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}
       <div className="w-full max-w-6xl flex justify-between items-center mb-6 lg:hidden px-2">
-        <Link to="/" className="flex items-center gap-2 text-teal-primary font-medium hover:opacity-80 transition-opacity">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19 12H5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M12 19L5 12L12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-teal-primary font-medium hover:opacity-80 transition-opacity"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M19 12H5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12 19L5 12L12 5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           Back
         </Link>

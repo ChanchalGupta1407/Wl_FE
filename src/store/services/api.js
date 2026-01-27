@@ -26,6 +26,7 @@ export const api = createApi({
     'Conversations',
     'PromoCodes',
     'Entities',
+    'Notifications',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
@@ -146,6 +147,14 @@ export const api = createApi({
       }),
       invalidatesTags: ['Notifications'],
     }),
+
+    clearUserNotifications: builder.mutation({
+      query: () => ({
+        url: '/user/profile/notifications/clear',
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Notifications'],
+    }),
   }),
 });
 
@@ -162,4 +171,5 @@ export const {
   useRenameConversationMutation,
   useLeaveConversationMutation,
   useMarkNotificationAsOpenedMutation,
+  useClearUserNotificationsMutation,
 } = api;

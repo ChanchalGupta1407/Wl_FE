@@ -49,7 +49,7 @@ export const downloadReceipt = (booking) => {
 
   // Add Logo
   const img = new Image();
-  img.src = '/WL.webp'; // Path to your logo in the public folder
+  img.src = '/shared-image.png'; // Path to your logo in the public folder
   doc.addImage(img, 'PNG', 15, y, 40, 20); // x, y, width, height
   y += 25; // Adjust y position after logo
 

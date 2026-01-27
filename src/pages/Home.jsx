@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IoArrowUp } from 'react-icons/io5'
+import { IoArrowUp } from 'react-icons/io5';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Icon from '../components/Icon/Icon';
@@ -33,23 +33,22 @@ const Home = () => {
   useEffect(() => {
     AOS.init();
   }, []);
- 
 
-useEffect(() => {
-  const handleScroll = () => {
-    setShowScroll(window.scrollY > 300);
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScroll(window.scrollY > 300);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   };
-
-  window.addEventListener('scroll', handleScroll);
-  return () => window.removeEventListener('scroll', handleScroll);
-}, []);
-
-const scrollToTop = () => {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth',
-  });
-};
   // =========================== Data ==========================
 
   const features = [
@@ -550,21 +549,19 @@ premium hospitality space for work India,"
       <div id="footer">
         <Footer />
       </div>
-     {showScroll && (
-  <button
-    onClick={scrollToTop}
-    className="fixed bottom-24 right-6 z-[9999]
+      {showScroll && (
+        <button
+          onClick={scrollToTop}
+          className="fixed bottom-24 right-6 z-[9999]
                bg-teal-primary hover:bg-teal-700
                text-white w-12 h-12 rounded-full
                flex items-center justify-center
                shadow-lg transition-all duration-300"
-    aria-label="Scroll to top"
-  >
-    <IoArrowUp className="w-6 h-6" />
-  </button>
-)}
-
-
+          aria-label="Scroll to top"
+        >
+          <IoArrowUp className="w-6 h-6" />
+        </button>
+      )}
     </div>
   );
 };

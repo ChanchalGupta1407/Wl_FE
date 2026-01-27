@@ -33,14 +33,14 @@ const AmenityCard = ({
       setLoadingIcon(true);
       try {
         const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        
+
         if (mounted) {
-            if (icon) setDynamicIconUrl(await getIconUrl(icon));
-            setUploadIconUrl(await getIconUrl('Upload'));
-            setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
-            setCheckIconUrl(await getIconUrl('ApprovedBooking'));
-            setTimesIconUrl(await getIconUrl('RejectedReservation'));
-            setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+          if (icon) setDynamicIconUrl(await getIconUrl(icon));
+          setUploadIconUrl(await getIconUrl('Upload'));
+          setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
+          setCheckIconUrl(await getIconUrl('ApprovedBooking'));
+          setTimesIconUrl(await getIconUrl('RejectedReservation'));
+          setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
         }
       } catch (error) {
         console.error('Error loading icons:', error);
@@ -49,7 +49,9 @@ const AmenityCard = ({
       }
     };
     fetchIcons();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [icon]);
 
   const handleFileChange = async (e) => {

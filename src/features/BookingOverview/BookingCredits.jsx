@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
-import { useGetUserCreditBalanceQuery, useGetUserCreditHistoryQuery } from '../../store/services/bookingApi';
+import {
+  useGetUserCreditBalanceQuery,
+  useGetUserCreditHistoryQuery,
+} from '../../store/services/bookingApi';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 
@@ -23,10 +26,7 @@ const BookingCredits = () => {
     refetchOnMountOrArgChange: true,
   });
 
-  const {
-    data: historyData,
-    isLoading: isHistoryFetching,
-  } = useGetUserCreditHistoryQuery(userId, {
+  const { data: historyData, isLoading: isHistoryFetching } = useGetUserCreditHistoryQuery(userId, {
     skip: !userId,
   });
 

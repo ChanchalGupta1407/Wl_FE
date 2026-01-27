@@ -87,7 +87,7 @@ function AdminPortalDashboard() {
     {
       iconName: 'TotalVisitorsToday',
       value: total_visitors_today,
-      label: 'Total Visitors Today',
+      label: 'Total Revenue',
       accentColor: 'bg-[#f97316]',
     },
     {

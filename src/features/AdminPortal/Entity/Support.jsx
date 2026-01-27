@@ -47,7 +47,7 @@ const Support = () => {
 
   const { data, isLoading, error, refetch } = useGetUserSupportTicketsQuery(
     { userId: user?.id, status: statusFilter || undefined, page, limit: 10 },
-    { skip: !user?.id }
+    { skip: !user?.id },
   );
 
   const formatDate = (dateString) => {
@@ -148,22 +148,20 @@ const Support = () => {
             <div
               key={ticket._id}
               className={`bg-white rounded-lg shadow border overflow-hidden ${getStatusColor(
-                ticket.status
+                ticket.status,
               )}`}
             >
               {/* Ticket Header */}
               <div
                 className="p-4 cursor-pointer"
-                onClick={() =>
-                  setExpandedTicket(expandedTicket === ticket._id ? null : ticket._id)
-                }
+                onClick={() => setExpandedTicket(expandedTicket === ticket._id ? null : ticket._id)}
               >
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(
-                          ticket.status
+                          ticket.status,
                         )}`}
                       >
                         {ticket.status.replace('_', ' ')}
@@ -211,12 +209,7 @@ const Support = () => {
                       <h4 className="text-sm font-medium text-gray-700 mb-2">Attached Images</h4>
                       <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
                         {ticket.images.map((image, index) => (
-                          <a
-                            key={index}
-                            href={image}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
+                          <a key={index} href={image} target="_blank" rel="noopener noreferrer">
                             <img
                               src={image}
                               alt={`Attachment ${index + 1}`}

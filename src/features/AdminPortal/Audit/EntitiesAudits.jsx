@@ -156,23 +156,23 @@ function EntityAudits() {
     <>
       <AdminPortalHeader title="Entity Audits" />
       <div className="w-full h-full min-h-screen">
-      {isLoading ? (
-        <Loading />
-      ) : (
-        <div className="lg:grid gap-6 px-2 py-4 md:p-6">
-          <DataTable
-            columns={columns}
-            data={entityAuditData}
-            keyField="_id"
-            actions={actions}
-            filters={filters}
-            page={page}
-            itemsPerPage={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
+        {isLoading ? (
+          <Loading />
+        ) : (
+          <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+            <DataTable
+              columns={columns}
+              data={entityAuditData}
+              keyField="_id"
+              actions={actions}
+              filters={filters}
+              page={page}
+              itemsPerPage={limit}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
       </div>
     </>
   );

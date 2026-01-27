@@ -13,6 +13,7 @@ import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import StarRating from '../EntityManager/Feedback/StarRating';
+import { formatTo12Hour } from '../../utils/timeUtils';
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
@@ -127,14 +128,6 @@ const WorkspaceDetailPage = () => {
         ))}
       </div>
     );
-  };
-
-  const formatTo12Hour = (time) => {
-    if (!time) return '';
-    const [hour, minute] = time.split(':').map(Number);
-    const period = hour >= 12 ? 'PM' : 'AM';
-    const formattedHour = hour % 12 || 12;
-    return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
   };
 
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];

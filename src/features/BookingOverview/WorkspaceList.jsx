@@ -6,6 +6,7 @@ import TablePagination from '../../components/Pagination';
 import StarRating from '../EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from './WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
+import { formatTo12Hour } from '../../utils/timeUtils';
 
 const WorkspaceList = ({
   filteredWorkspaces = [],
@@ -47,14 +48,6 @@ const WorkspaceList = ({
     // e.g. "Monday"
 
     return weeklyAvailability[today] || null;
-  };
-
-  const formatTo12Hour = (time) => {
-    if (!time) return '';
-    const [hour, minute] = time.split(':').map(Number);
-    const period = hour >= 12 ? 'PM' : 'AM';
-    const formattedHour = hour % 12 || 12;
-    return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
   };
 
   return (
@@ -171,12 +164,12 @@ const WorkspaceList = ({
                     </span>
 
                     {hasCoords && workspace?.address?.formattedAddress && (
-                      <button
+                      <Link
                         onClick={() => openGoogleMapsByCoords(lat, lng)}
                         className="text-xs text-primary underline whitespace-nowrap"
                       >
                         Get Directions
-                      </button>
+                      </Link>
                     )}
                   </div>
 

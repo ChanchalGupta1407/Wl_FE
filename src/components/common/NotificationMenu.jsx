@@ -15,6 +15,7 @@ import {
 import { useMarkNotificationAsOpenedMutation } from '../../store/services/api';
 
 import Icon from '../Icon/Icon';
+import Button from './Button';
 
 const NotificationMenu = () => {
   const dispatch = useDispatch();
@@ -126,15 +127,15 @@ const NotificationMenu = () => {
         <div className="absolute right-0 mt-2 w-80 white-bg rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
           <div className="p-4 border-b border-gray flex justify-between items-center">
             <h2 className="text-lg font-medium ">Notifications</h2>
-            <div className="flex space-x-2 relative left-5">
-              <button
+            <div className="flex space-x-2 relative left-3">
+              <Button
                 onClick={handleMarkAllAsRead}
-                className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
+                className=" p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Mark all as read"
               >
                 <Icon name="Checkmark" className="w-10 h-10" />
-              </button>
-              <button
+              </Button>
+              <Button
                 disabled={notifications.length === 0}
                 onClick={() => setShowConfirmPopup(true)}
                 className={`gray-button p-1 rounded-full transition-colors ${
@@ -143,15 +144,15 @@ const NotificationMenu = () => {
                 title="Clear all notifications"
               >
                 <Icon name="Delete" className="w-10 h-10" />
-              </button>
+              </Button>
 
-              <button
+              <Button
                 onClick={() => setIsOpen(false)}
                 className="gray-button p-1 hover:bg-gray-100 rounded-full transition-colors"
                 title="Close"
               >
                 <Icon name="Close" className="w-10 h-10" />
-              </button>
+              </Button>
             </div>
           </div>
           <div className="max-h-96 overflow-y-auto">
@@ -191,14 +192,14 @@ const NotificationMenu = () => {
             </p>
 
             <div className="flex justify-end gap-3">
-              <button
+              <Button
                 onClick={() => setShowConfirmPopup(false)}
                 className="px-4 py-1 rounded-md border border-gray text-gray hover:bg-gray-100"
               >
                 Cancel
-              </button>
+              </Button>
 
-              <button
+              <Button
                 onClick={async () => {
                   try {
                     await clearUserNotificationsApi().unwrap();
@@ -212,7 +213,7 @@ const NotificationMenu = () => {
                 className="px-4 py-1 rounded-md bg-primary white-text hover:opacity-90"
               >
                 Yes, Clear
-              </button>
+              </Button>
             </div>
           </div>
         </div>

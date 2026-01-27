@@ -15,6 +15,7 @@ import { useGetSubscriptionStatusQuery } from '../../store/services/subscription
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
 import toastService from '../../utils/toastService';
+import { formatTo12Hour } from '../../utils/timeUtils';
 
 // Reusable InputCard component for consistent styling
 // eslint-disable-next-line react/display-name
@@ -61,14 +62,6 @@ const toISODate = (date) => {
   }
 
   return '';
-};
-
-const formatTo12Hour = (time) => {
-  if (!time) return '';
-  const [hour, minute] = time.split(':').map(Number);
-  const period = hour >= 12 ? 'PM' : 'AM';
-  const formattedHour = hour % 12 || 12;
-  return `${formattedHour}:${minute.toString().padStart(2, '0')} ${period}`;
 };
 
 const formatToDDMMYY = (date) => {

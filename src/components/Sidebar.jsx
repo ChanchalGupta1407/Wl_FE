@@ -67,7 +67,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           }
         >
           {/* Fix icon stretch when collapsed */}
-          <span className={collapsed ? 'flex items-center justify-center w-8 h-8' : 'text-lg'}>
+          <span className={collapsed ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]' : 'flex items-center justify-center w-10 h-10'}>
             {React.cloneElement(icon, {
               className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
             })}
@@ -302,7 +302,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   return (
     <div
       className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
-        collapsed ? 'w-16' : 'w-52 md:w-64'
+        collapsed ? 'w-16' : 'w-56 md:w-64'
       }`}
     >
       <div>

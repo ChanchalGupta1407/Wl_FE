@@ -57,6 +57,10 @@ export default {
           '0%, 100%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(1.05)' },
         },
+        slideUp: {
+          '0%': { transform: 'translateY(100%)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
       },
 
       animation: {
@@ -68,6 +72,7 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'pulse-scale': 'pulse-scale 2s infinite',
+        'slide-up': 'slideUp 0.3s ease-out',
       },
 
       boxShadow: {
@@ -104,6 +109,16 @@ export default {
         },
         '.backdrop-blur-sm': {
           'backdrop-filter': 'blur(4px)',
+        },
+        '.min-touch-target': {
+          'min-width': '44px',
+          'min-height': '44px',
+        },
+        '.pb-safe': {
+          'padding-bottom': 'env(safe-area-inset-bottom)',
+        },
+        '.pt-safe': {
+          'padding-top': 'env(safe-area-inset-top)',
         },
       });
     },

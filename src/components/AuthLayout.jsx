@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
-const AuthLayout = ({ children, title, subtitle }) => {
+const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}
@@ -48,47 +48,53 @@ const AuthLayout = ({ children, title, subtitle }) => {
             </div>
           </Link>
           <div className="relative z-10 flex flex-col h-full justify-between">
-            <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-4xl font-bold white-text"
-              >
-                Welcome Back
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="white-text mt-4 max-w-sm"
-              >
-                Access your account to manage your tasks, view analytics, and stay connected.
-              </motion.p>
-            </div>
+            {leftPanelContent ? (
+              leftPanelContent
+            ) : (
+              <div>
+                <div>
+                  <motion.h1
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className="text-4xl font-bold white-text"
+                  >
+                    Welcome Back
+                  </motion.h1>
+                  <motion.p
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="white-text mt-4 max-w-sm"
+                  >
+                    Access your account to manage your tasks, view analytics, and stay connected.
+                  </motion.p>
+                </div>
 
-            <motion.div
-              className="animate-float"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-            >
-              <svg
-                width="300"
-                height="300"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="white-text opacity-20"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 5C13.66 5 15 6.34 15 8C15 9.66 13.66 11 12 11C10.34 11 9 9.66 9 8C9 6.34 10.34 5 12 5ZM6 15.98C6.29 13.81 8.4 12.16 11 12.16C13.6 12.16 15.71 13.81 16 15.98C14.86 17.19 13.5 18 12 18C10.5 18 9.14 17.19 6 15.98Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </motion.div>
+                <motion.div
+                  className="animate-float"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <svg
+                    width="300"
+                    height="300"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="white-text opacity-20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 5C13.66 5 15 6.34 15 8C15 9.66 13.66 11 12 11C10.34 11 9 9.66 9 8C9 6.34 10.34 5 12 5ZM6 15.98C6.29 13.81 8.4 12.16 11 12.16C13.6 12.16 15.71 13.81 16 15.98C14.86 17.19 13.5 18 12 18C10.5 18 9.14 17.19 6 15.98Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </motion.div>
+              </div>
+            )}
           </div>
 
           {/* Background pattern */}

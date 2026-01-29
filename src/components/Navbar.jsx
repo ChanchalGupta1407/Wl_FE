@@ -113,9 +113,9 @@ export default function Navbar() {
                 >
                   Subscription Plan
                 </Link> */}
-                <Link to="/referral-partner-home">
+                <Link to="/signin">
                   <Button className="flex gap-2 md:px-8 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
-                    Refer & Earn
+                    Sign In
                     <Icon name="MousePointerWhite" className="w-8 h-8 fill-white" />
                   </Button>
                 </Link>
@@ -242,12 +242,12 @@ export default function Navbar() {
                 >
                   Subscription Plans
                 </Link> */}
-                <Link to="/referral-partner-home">
+                <Link to="/signin">
                   <Button
                     variant="teal"
                     className="flex gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
-                    Refer & Earn
+                    Sign In
                     <Icon name="MousePointer" className="h-10 w-6" />
                   </Button>
                 </Link>

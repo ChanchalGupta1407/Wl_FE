@@ -8,6 +8,56 @@ import WorkspaceAvailability from './WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
 import { formatTo12Hour } from '../../utils/timeUtils';
 
+// Separate component for promo codes to allow each workspace to fetch its own
+const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
+  const { data: promoData } = useGetPromoCodesByEntityQuery(
+    { entityId: workspaceId },
+    { skip: !workspaceId },
+  );
+
+  const promoCodes = promoData?.data || [];
+
+  // Filter promos for this workspace's entity
+  const promosFor = promoCodes.filter(
+    (p) => p.entity_id === workspaceId || p.entity_id === entityId,
+  );
+
+  if (!promosFor.length) return null;
+
+  const getDiscountText = (promo) => {
+    let parts = [];
+    if (promo.apply_to_fnb_orders) parts.push('F & B orders');
+    if (promo.apply_to_bookings) parts.push('Bookings');
+    if (parts.length === 0) return null;
+
+    return `To get ${promo.discount_value}% instant discount on your ${parts.join(' and ')}`;
+  };
+
+  return (
+    <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0">
+      {promosFor.map((p) => (
+        <div
+          key={p._id}
+          className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-2 rounded-md flex flex-col"
+        >
+          {getDiscountText(p) && (
+            <span className="text-xs text-gray-700">{getDiscountText(p)}</span>
+          )}
+
+          <a
+            href="https://workleisure.in/register"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-blue-600 underline mt-1 w-fit"
+          >
+            register now
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const WorkspaceList = ({
   filteredWorkspaces = [],
   entitiesData,
@@ -20,17 +70,6 @@ const WorkspaceList = ({
 }) => {
   // Use filteredWorkspaces directly, trusting the API response
   const workspacesToDisplay = filteredWorkspaces;
-
-  // Collect all workspace IDs
-  const workspaceIds = workspacesToDisplay.map((ws) => ws._id);
-
-  const { data: promoData } = useGetPromoCodesByEntityQuery(
-    { entityId: workspaceIds[0] },
-    { skip: workspaceIds.length === 0 },
-  );
-
-  // For now, we fetch for the first approved workspace as an example
-  const promoCodes = promoData?.data || [];
 
   const hasResults = workspacesToDisplay.length > 0;
 
@@ -111,49 +150,8 @@ const WorkspaceList = ({
                     </div>
                   </div>
 
-                  {/* Promo codes for this workspace's entity */}
-                  {(() => {
-                    const promosFor = promoCodes.filter(
-                      (p) => p.entity_id === workspace._id || p.entity_id === workspace.entity_id,
-                    );
-
-                    if (!promosFor.length) return null;
-
-                    const getDiscountText = (promo) => {
-                      let parts = [];
-                      if (promo.apply_to_fnb_orders) parts.push('F & B orders');
-                      if (promo.apply_to_bookings) parts.push('Bookings');
-                      if (parts.length === 0) return null;
-
-                      return `To get ${promo.discount_value}% instant discount on your ${parts.join(
-                        ' and ',
-                      )}`;
-                    };
-
-                    return (
-                      <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0">
-                        {promosFor.map((p) => (
-                          <div
-                            key={p._id}
-                            className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-2 rounded-md flex flex-col"
-                          >
-                            {getDiscountText(p) && (
-                              <span className="text-xs text-gray-700">{getDiscountText(p)}</span>
-                            )}
-
-                            <a
-                              href="https://workleisure.in/register"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[11px] text-blue-600 underline mt-1 w-fit"
-                            >
-                              register now
-                            </a>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })()}
+                  {/* Promo codes for this workspace - each workspace fetches its own */}
+                  <WorkspacePromoCodes workspaceId={workspace._id} entityId={workspace.entity_id} />
 
                   {/* Address */}
                   <div className="flex items-center text-gray gap-2 text-sm lg:relative lg:right-4 top-0">

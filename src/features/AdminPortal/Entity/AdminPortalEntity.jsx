@@ -177,15 +177,10 @@ function AdminPortalEntity() {
     { label: 'Email', field: 'email' },
     { label: 'Contact NO.', field: 'contact_no' },
     {
-      label: 'Location',
-      field: 'address',
-      render: (address) => (
-        <span>
-          {address?.street ? `${address.street}, ` : ''}
-          {address?.city ? `${address.city}, ` : ''}
-          {address?.state ? `${address.state}, ` : ''}
-          {address?.pincode || ''}
-        </span>
+      label: 'Credits',
+      field: 'walletBalance',
+      render: (walletBalance) => (
+        <span className="font-semibold px-3 text-green-600">₹{walletBalance ?? 0}</span>
       ),
     },
     {
@@ -206,7 +201,7 @@ function AdminPortalEntity() {
           default:
             colorClass = 'text-gray-600';
         }
-        return <span className={`font-bold ${colorClass}`}>{audit_status}</span>;
+        return <span className={`font-bold px-3 ${colorClass}`}>{audit_status}</span>;
       },
     },
   ];

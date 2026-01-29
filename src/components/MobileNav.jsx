@@ -2,9 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
-import { IoHome, IoWalletOutline } from 'react-icons/io5';
-import { LuUser, LuCalendarCheck, LuPlus, LuSettings, LuX, LuGift, LuUsers } from 'react-icons/lu';
-import { PiListStarBold } from 'react-icons/pi';
 
 /**
  * MobileNav - Bottom navigation bar for mobile devices.
@@ -43,19 +40,19 @@ const MobileNav = () => {
       case 'professional':
         return [
           { title: 'Home', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/booking/dashboard' },
-          { title: 'Profile', icon: <Icon name="Profile" className="w-6 h-6" />, path: '/booking/profile' },
-          { title: 'My Booking', icon: <LuCalendarCheck className="w-6 h-6" />, path: '/booking/my-bookings' },
-          { title: 'My Credits', icon: <IoWalletOutline className="w-6 h-6" />, path: '/booking/credits' },
-          { title: 'My Subscription', icon: <Icon name="Subscription" className="w-6 h-6" />, path: '/booking/subscription' },
-          { title: 'Gift Vouchers', icon: <LuGift className="w-6 h-6" />, path: '/booking/gift' },
+          { title: 'Profile', icon: <Icon name="ProfileWhite" className="w-6 h-6" />, path: '/booking/profile' },
+          { title: 'My Booking', icon: <Icon name="MyBookings" className="w-6 h-6" />, path: '/booking/my-bookings' },
+          { title: 'My Credits', icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />, path: '/booking/credits' },
+          { title: 'My Subscription', icon: <Icon name="MySubscription" className="w-6 h-6" />, path: '/booking/subscription' },
+          { title: 'Gift Vouchers', icon: <Icon name="GiftWhite" className="w-6 h-6" />, path: '/booking/gift' },
           { title: 'Help & Support', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/booking/support' },
         ];
       case 'entity_manager':
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/entity-manager' },
           { title: 'Bookings', icon: <Icon name="Bookings" className="w-6 h-6" />, path: '/entity-manager/all-bookings' },
-          { title: 'Profile', icon: <Icon name="Profile" className="w-6 h-6" />, path: '/entity-manager/profile' },
-          { title: 'Wallet', icon: <IoWalletOutline className="w-6 h-6" />, path: '/entity-manager/wallet' },
+          { title: 'Profile', icon: <Icon name="ProfileWhite" className="w-6 h-6" />, path: '/entity-manager/profile' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/entity-manager/wallet' },
           { title: 'Tables', icon: <Icon name="Tables" className="w-6 h-6" />, path: '/entity-manager/table-management' },
           { title: 'Amenities', icon: <Icon name="Amenities" className="w-6 h-6" />, path: '/entity-manager/amenity' },
           { title: 'Space Type', icon: <Icon name="SpaceType" className="w-6 h-6" />, path: '/entity-manager/space' },
@@ -68,7 +65,7 @@ const MobileNav = () => {
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/org/dashboard' },
           { title: 'Employees', icon: <Icon name="EmployeeManagement" className="w-6 h-6" />, path: '/org/employee' },
-          { title: 'Profile', icon: <Icon name="Profile" className="w-6 h-6" />, path: '/org/profile' },
+          { title: 'Profile', icon: <Icon name="ProfileWhite" className="w-6 h-6" />, path: '/org/profile' },
           { title: 'My Organisation', icon: <Icon name="MyOrganization" className="w-6 h-6" />, path: '/org/my-organisation' },
           { title: 'Subscription', icon: <Icon name="Subscription" className="w-6 h-6" />, path: '/org/subscription' },
         ];
@@ -76,7 +73,7 @@ const MobileNav = () => {
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/admin/dashboard' },
           { title: 'Entities', icon: <Icon name="Entities" className="w-6 h-6" />, path: '/admin/entities' },
-          { title: 'Users', icon: <LuUsers className="w-6 h-6" />, path: '/admin/users-management' },
+          { title: 'Users', icon: <Icon name="UsersWhite" className="w-6 h-6" />, path: '/admin/users-management' },
           { title: 'Bookings', icon: <Icon name="Bookings" className="w-6 h-6" />, path: '/admin/bookings' },
           { title: 'Organisations', icon: <Icon name="Organization" className="w-6 h-6" />, path: '/admin/organisations' },
           { title: 'Master Data', icon: <Icon name="MasterData" className="w-6 h-6" />, path: '/admin/master-data' },
@@ -84,14 +81,14 @@ const MobileNav = () => {
           { title: 'Plans', icon: <Icon name="Plans" className="w-6 h-6" />, path: '/admin/plans' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className="w-6 h-6" />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className="w-6 h-6" />, path: '/admin/subscriptions' },
-          { title: 'Cashout Requests', icon: <IoWalletOutline className="w-6 h-6" />, path: '/admin/cashout-requests' },
+          { title: 'Cashout Requests', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/admin/cashout-requests' },
           { title: 'Help & Support', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/admin/support-tickets' },
         ];
       case 'referral_partner':
         return [
-          { title: 'Dashboard', icon: <IoHome size={22} />, path: '/referral-partner/dashboard' },
-          { title: 'My Referrals', icon: <PiListStarBold size={22} />, path: '/referral-partner/referrals' },
-          { title: 'Wallet', icon: <IoWalletOutline size={22} />, path: '/referral-partner/wallet' },
+          { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/referral-partner/dashboard' },
+          { title: 'My Referrals', icon: <Icon name="ReferralsWhite" className="w-6 h-6" />, path: '/referral-partner/referrals' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/referral-partner/wallet' },
         ];
       default:
         return [];
@@ -122,15 +119,15 @@ const MobileNav = () => {
             onClick={() => setShowMoreMenu(false)}
           />
           
-          {/* Menu Content */}
-          <div className="absolute bottom-[70px] right-4 left-4 bg-white rounded-xl shadow-xl overflow-hidden animate-slide-up max-h-[70vh] overflow-y-auto">
-            <div className="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50">
-              <h3 className="font-semibold text-gray-700">More Options</h3>
+          {/* Menu Content - Teal background matching sidebar */}
+          <div className="absolute bottom-[70px] right-4 left-4 bg-teal-primary rounded-xl shadow-xl overflow-hidden animate-slide-up max-h-[70vh] overflow-y-auto">
+            <div className="flex justify-between items-center p-4 border-b border-white/20">
+              <h3 className="font-semibold text-white">More Options</h3>
               <button 
                 onClick={() => setShowMoreMenu(false)}
-                className="p-1 rounded-full hover:bg-gray-200 transition-colors"
+                className="p-1 rounded-full hover:bg-white/20 transition-colors"
               >
-                <LuX size={20} className="text-gray-500" />
+                <Icon name="CrossGrey" className="w-5 h-5" />
               </button>
             </div>
             <div className="grid grid-cols-3 gap-4 p-4">
@@ -141,11 +138,11 @@ const MobileNav = () => {
                   onClick={() => setShowMoreMenu(false)}
                   className={({ isActive }) =>
                     `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${
-                      isActive ? 'bg-teal-50 text-primary' : 'hover:bg-gray-50 text-gray-600'
+                      isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
                     }`
                   }
                 >
-                  <div className={`p-2 rounded-full mb-2 ${item.path === location.pathname ? 'bg-teal-100' : 'bg-gray-100'}`}>
+                  <div className={`p-2 rounded-full mb-2 ${item.path === location.pathname ? 'bg-white/30' : 'bg-white/10'}`}>
                     {React.cloneElement(item.icon, { className: 'w-6 h-6' })}
                   </div>
                   <span className="text-xs text-center font-medium line-clamp-2">{item.title}</span>
@@ -156,8 +153,8 @@ const MobileNav = () => {
         </div>
       )}
 
-      {/* Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-50 lg:hidden shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+      {/* Bottom Navigation Bar - Teal background matching sidebar */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-teal-primary py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-50 lg:hidden shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
         <ul className="flex justify-around items-center px-2">
           {visibleItems.map((item, index) => (
             <li key={index} className="flex-1">
@@ -166,7 +163,7 @@ const MobileNav = () => {
                 end={item.path.endsWith('dashboard') || item.path === '/entity-manager'}
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                    isActive ? 'text-primary' : 'text-gray-500 hover:text-gray-700'
+                    isActive ? 'text-white' : 'text-white/70 hover:text-white'
                   }`
                 }
               >
@@ -185,11 +182,11 @@ const MobileNav = () => {
               <button
                 onClick={() => setShowMoreMenu(!showMoreMenu)}
                 className={`flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                  showMoreMenu ? 'text-primary' : 'text-gray-500 hover:text-gray-700'
+                  showMoreMenu ? 'text-white' : 'text-white/70 hover:text-white'
                 }`}
               >
                 <span className="flex items-center justify-center w-6 h-6 mb-1">
-                  <LuSettings size={24} />
+                  <Icon name="MoreOptions" className="w-6 h-6" />
                 </span>
                 <span className="text-[10px] font-medium leading-tight text-center px-1 truncate w-full">
                   More

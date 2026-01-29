@@ -49,8 +49,16 @@ const DashboardHeader = ({ title }) => {
     }, 300);
   };
   return (
-    <div className="border-b white-bg py-4 px-6 flex justify-between items-center shadow-sm">
-      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray"> {title}</h1>
+    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b white-bg py-4 px-6 flex justify-between items-center shadow-sm">
+      {/* Mobile Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="lg:hidden p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+        aria-label="Go back"
+      >
+        <Icon name="LeftArrow" className="w-6 h-6" />
+      </button>
+      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">{title}</h1>
 
       <div className="flex items-center space-x-4">
         <div className="flex items-center justify-center">

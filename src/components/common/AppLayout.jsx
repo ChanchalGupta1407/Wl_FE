@@ -29,8 +29,8 @@ const AppLayout = () => {
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       </div>
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Add padding-bottom for MobileNav on mobile devices */}
-        <div className={`flex-1 overflow-y-auto ${isMobile ? 'pb-16' : ''}`}>
+        {/* Add padding-top for fixed header on mobile, padding-bottom for MobileNav */}
+        <div className={`flex-1 overflow-y-auto ${isMobile ? 'pt-16 pb-16' : ''}`}>
           <Suspense fallback={<Loading />}>
             <Outlet context={{ open: !collapsed }} />
           </Suspense>

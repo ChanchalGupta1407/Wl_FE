@@ -10,7 +10,6 @@ import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter compon
 import WorkspaceList from './WorkspaceList'; // Import the new list component
 import { clearAllFilters, setFilters } from '../../store/slices/workspaceFilterSlice';
 import SEO from '../../components/common/SEO';
-import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import Button from '../../components/common/Button';
@@ -26,7 +25,7 @@ const WorkspaceListingPage = () => {
   const filters = useSelector((state) => state.workspaceFilter);
 
   // ✅ Fetch data from API
-  const [getAllEntities, { data: entitiesData, isLoading, isError }] =
+  const [getAllEntities, { data: entitiesData, isLoading, isError, error }] =
     useGetAllEntityDataMutation();
 
   // Fetch all amenities
@@ -56,6 +55,15 @@ const WorkspaceListingPage = () => {
           requestBody.lat = currentUserLocation.lat;
           requestBody.lng = currentUserLocation.lng;
         }
+        if (
+          currentFilters.selectedDate &&
+          currentFilters.selectedFrom &&
+          currentFilters.selectedTo
+        ) {
+          requestBody.selectedDate = currentFilters.selectedDate;
+          requestBody.selectedFrom = currentFilters.selectedFrom;
+          requestBody.selectedTo = currentFilters.selectedTo;
+        }
 
         await getAllEntities(requestBody);
       } catch (error) {
@@ -66,7 +74,11 @@ const WorkspaceListingPage = () => {
   );
 
   // Trigger API call only after user stops typing or filters change
+  const isPartialTime =
+    (filters.selectedFrom && !filters.selectedTo) || (!filters.selectedFrom && filters.selectedTo);
+
   useEffect(() => {
+    if (isPartialTime) return;
     debouncedFetch(searchTerm, filters, userLocation);
   }, [searchTerm, filters, debouncedFetch, userLocation]);
 
@@ -98,7 +110,11 @@ const WorkspaceListingPage = () => {
       console.error('Error fetching workspaces:', isError);
       toastService.error('Failed to load workspaces. Please try again later.');
     }
-  }, [isError]);
+  }, [error]);
+
+  useEffect(() => {
+    dispatch(clearAllFilters());
+  }, []);
 
   // Refetch function to be used elsewhere if needed
   const refetch = async () => {
@@ -112,6 +128,9 @@ const WorkspaceListingPage = () => {
         amenities: filters.amenities.join(','),
         priceRange: filters.priceRange,
         nearby: filters.nearby,
+        selectedDate: filters.selectedDate,
+        selectedFrom: filters.selectedFrom,
+        selectedTo: filters.selectedTo,
       };
 
       // Add location data if nearby filter is active and we have user location

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { useGetAvailableTablesQuery } from '@/store/services/entityManagerApi';
 
 const WorkspaceAvailability = ({
@@ -8,7 +9,9 @@ const WorkspaceAvailability = ({
   selectedFrom,
   selectedTo,
 }) => {
-  const shouldSkip = !selectedDate || !selectedFrom || !selectedTo;
+  const token = useSelector((state) => state.auth?.token);
+
+  const shouldSkip = !selectedDate || !selectedFrom || !selectedTo || !token;
 
   const { data, isLoading, isError } = useGetAvailableTablesQuery(
     {
@@ -22,10 +25,11 @@ const WorkspaceAvailability = ({
     },
   );
 
+  if (!token) return <span className="text-xs text-gray-500">{totalSeats} seats</span>;
+
   if (isLoading) return <span>Checking availability…</span>;
   if (isError) return <span className="text-danger">Error</span>;
 
-  // agar date/time select nahi hua
   if (shouldSkip) {
     return <span>{totalSeats} seats</span>;
   }

@@ -9,28 +9,25 @@ import { ErrorBoundary } from 'react-error-boundary';
 import ErrorPage from './pages/Error';
 import { useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { loadConfig } from './configLoader';
 
 function ErrorFallback(props) {
   const navigate = useNavigate();
   return <ErrorPage {...props} onReset={() => navigate('/')} />;
 }
 
-async function startApp() {
-  await loadConfig();
+// Config is now available at build time via import.meta.env
+// No need for async config loading
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <HelmetProvider>
+            <App />
+          </HelmetProvider>
+        </PersistGate>
+      </Provider>
+    </ErrorBoundary>
+  </React.StrictMode>,
+);
 
-  ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-      <ErrorBoundary FallbackComponent={ErrorFallback}>
-        <Provider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
-            <HelmetProvider>
-              <App />
-            </HelmetProvider>
-          </PersistGate>
-        </Provider>
-      </ErrorBoundary>
-    </React.StrictMode>,
-  );
-}
-startApp();

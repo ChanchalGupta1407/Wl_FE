@@ -8,7 +8,7 @@ const ERROR_LOG_INTERVAL = 5000; // 5 seconds
 export const connectSocket = (token) => {
   const base = getBaseurl();
   if (!base) {
-    console.error('Base URL is not defined');
+    console.warn('Base URL is not defined');
     return;
   }
   const SOCKET_URL = base.replace('/api', ''); // Use baseUrl from Constant.js and remove /api suffix
@@ -37,13 +37,13 @@ export const connectSocket = (token) => {
   socket.on('connect_error', (err) => {
     const now = Date.now();
     if (now - lastErrorLogTime > ERROR_LOG_INTERVAL) {
-      console.error('Socket connection error:', err.message);
+      console.warn('Socket connection error:', err.message);
       lastErrorLogTime = now;
     }
   });
 
   socket.on('messageError', (data) => {
-    console.error('Socket message error:', data);
+    console.warn('Socket message error:', data);
     // You might want to show a toast notification here
   });
 

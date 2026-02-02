@@ -267,6 +267,14 @@ const Register = () => {
       return;
     }
 
+    // Double-check token is valid before proceeding
+    if (!currentRecaptchaToken) {
+      console.error('reCAPTCHA token is null or undefined');
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsLoading(false);
+      return;
+    }
+
     // Ensure name is provided (fallback to companyName) and avoid sending default [0,0] location
     const hasRealLocation =
       userLocation &&
@@ -525,6 +533,50 @@ const Register = () => {
   const termsPdf =
     termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
+  const AuthCards = ({ isMobile = false }) => (
+    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 md:hidden' : 'mt-6'}`}>
+      <Link to="/working-professional">
+        <div
+          className={`${
+            isMobile ? 'bg-white border border-gray-200' : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+            </div>
+            <p className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}>
+              Are you a<br />Working Professional?
+            </p>
+          </div>
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Freelancer, Remote Workers, Entrepreneur
+          </p>
+        </div>
+      </Link>
+
+      <Link to="/entity">
+        <div
+          className={`${
+            isMobile ? 'bg-white border border-gray-200' : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+            </div>
+            <p className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}>
+              Are you an<br />Entity?
+            </p>
+          </div>
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Cafes, Clubs, Hotels, Bars
+          </p>
+        </div>
+      </Link>
+    </div>
+  );
+
   return (
     <AuthLayout
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
@@ -534,6 +586,15 @@ const Register = () => {
             ? 'You can now log in to your account.'
             : 'Please check your email to verify your account.'
           : 'Sign up to get started with our platform'
+      }
+      leftPanelContent={
+        <div className="flex flex-col h-full justify-center">
+          <h1 className="text-4xl font-bold white-text mb-2">Join Us</h1>
+          <p className="white-text mb-8 max-w-sm">
+            Create an account to start booking workspaces, managing your entity, or growing your network.
+          </p>
+          <AuthCards />
+        </div>
       }
     >
       {showVerificationMessage ? (
@@ -562,7 +623,7 @@ const Register = () => {
             Go to Sign In
           </Link>
         </div>
-      ) : (
+      ) : (<>
         <form
           onSubmit={onSubmit}
           className="space-y-4 overflow-y-auto md:max-h-[70vh] max-h-none px-2"
@@ -892,16 +953,17 @@ const Register = () => {
             {isLoading ? 'Registering...' : 'Register'}
           </button>
         </form>
-      )}
-      <div className="mt-6 text-center text-m font-semibold">
-        Already have an account?{' '}
-        <span
-          className="text-teal-600 hover:underline cursor-pointer"
-          onClick={() => navigate('/signin')}
-        >
-          Sign In
-        </span>
-      </div>
+            <div className="mt-4 text-center">
+            <p className="text-sm text-gray-600">
+              Already have an account?{' '}
+              <Link to="/signin" className="text-teal-600 font-semibold hover:underline">
+                Sign In
+              </Link>
+            </p>
+          </div>
+      </>)}
+      
+      {!showVerificationMessage && <AuthCards isMobile={true} />}
     </AuthLayout>
   );
 };

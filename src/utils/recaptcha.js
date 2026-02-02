@@ -1,21 +1,55 @@
-const executeRecaptcha = (action) => {
-  const siteKey = '6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9';
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
+/**
+ * Execute reCAPTCHA Enterprise and get a token
+ * @param {string} action - The action name for reCAPTCHA scoring
+ * @returns {Promise<string>} - The reCAPTCHA token
+ */
+const executeRecaptcha = (action) => {
   return new Promise((resolve, reject) => {
+    // Check if grecaptcha is loaded
     if (!window.grecaptcha || !window.grecaptcha.enterprise) {
-      console.error('window.grecaptcha.enterprise not found');
-      return reject(new Error('reCAPTCHA enterprise script not loaded.'));
+      console.warn('reCAPTCHA not loaded yet, waiting...');
+      
+      // Wait for it to load (max 5 seconds)
+      let attempts = 0;
+      const maxAttempts = 50;
+      const interval = setInterval(() => {
+        attempts++;
+        if (window.grecaptcha && window.grecaptcha.enterprise) {
+          clearInterval(interval);
+          executeRecaptchaInternal(action, resolve, reject);
+        } else if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          reject(new Error('reCAPTCHA failed to load. Please refresh the page.'));
+        }
+      }, 100);
+      return;
     }
 
-    window.grecaptcha.enterprise.ready(async () => {
-      try {
-        const token = await window.grecaptcha.enterprise.execute(siteKey, { action });
-        resolve(token);
-      } catch (error) {
-        console.error(`reCAPTCHA execution failed:`, error);
-        reject(new Error('reCAPTCHA verification failed.'));
-      }
-    });
+    executeRecaptchaInternal(action, resolve, reject);
+  });
+};
+
+/**
+ * Internal function to execute reCAPTCHA once it's confirmed loaded
+ */
+const executeRecaptchaInternal = (action, resolve, reject) => {
+  window.grecaptcha.enterprise.ready(() => {
+    window.grecaptcha.enterprise
+      .execute(RECAPTCHA_SITE_KEY, { action })
+      .then((token) => {
+        if (token) {
+          resolve(token);
+        } else {
+          console.error('reCAPTCHA returned empty token');
+          reject(new Error('Security verification failed. Please try again.'));
+        }
+      })
+      .catch((error) => {
+        console.error('reCAPTCHA execution error:', error);
+        reject(new Error('Security verification failed. Please try again.'));
+      });
   });
 };
 

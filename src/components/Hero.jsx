@@ -150,7 +150,7 @@ export default function Hero() {
           <div className="ml-[8px]">{slides[index].line2}</div>
         </h1>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
           <Link to="/working-professional">
             <div
               className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
@@ -196,31 +196,6 @@ export default function Hero() {
                 </p>
               </div>
               <p className="text-sm lg:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
-            </div>
-          </Link>
-
-          <Link to="/organisation">
-            <div
-              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-     hover-scale-shadow"
-            >
-              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
-                  <Icon
-                    name="OrganisationStartup"
-                    alt="Organisation"
-                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
-                  />
-                </div>
-                <p className=" font-medium text-base lg:text-lg leading-snug">
-                  Are You a
-                  <br />
-                  Organisation ?
-                </p>
-              </div>
-              <p className="text-sm lg:text-[15px] mt-3 md:mt-8 lg:mt-4 ml-0.5 md:ml-1">
-                Organizations &amp; Corporates
-              </p>
             </div>
           </Link>
         </div>

@@ -557,7 +557,7 @@ const AdminEntityDetail = () => {
             <Button
               onClick={handleDownloadQRCode}
               disabled={isDownloadingQR}
-              className="mt-4 md:mt-0 inline-flex items-center bg-success py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+              className="mt-4 md:mt-0 inline-flex items-center bg-primary py-1.5 px-4 text-sm font-medium transition-colors duration-200"
               title="Download QR Code"
             >
               <FaDownload className="mr-2" />

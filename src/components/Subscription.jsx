@@ -433,12 +433,12 @@ export default function Subscription({ userType }) {
     return null;
   }
 
-  if (isLoadingPlans || isLoadingStatus) {
+  if (isLoadingPlans || (isAuthenticated && isLoadingStatus)) {
     return (
-      <div>
+      <div className="flex justify-center items-center min-h-screen">
         <Loading />
       </div>
-    ); // Replace with a proper spinner/skeleton component
+    );
   }
 
   if (isErrorPlans) {

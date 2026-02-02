@@ -15,6 +15,7 @@ const BookingCard = React.memo(function BookingCard({
   handleCompletePayment,
   handleExtendBooking,
   handleRebook,
+  handleRescheduleBooking,
   userRole,
 }) {
   const bookingType = getBookingType(b);
@@ -169,15 +170,24 @@ const BookingCard = React.memo(function BookingCard({
           )}
 
           {(bookingType === 'accepted' || bookingType === 'upcoming') && (
-            <Button
-              size="sm"
-              bgColor="bg-red-500 hover:bg-red-600"
-              textColor="text-white"
-              className="w-full sm:w-auto"
-              onClick={() => setCancelBooking(b)}
-            >
-              Cancel
-            </Button>
+            <>
+              <Button
+                size="sm"
+                bgColor="bg-red-500 hover:bg-red-600"
+                textColor="text-white"
+                className="w-full sm:w-auto"
+                onClick={() => setCancelBooking(b)}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                className="w-full sm:w-auto bg-primary"
+                onClick={() => handleRescheduleBooking(b)}
+              >
+                Reschedule
+              </Button>
+            </>
           )}
 
           {bookingType === 'confirmed' && (
@@ -198,6 +208,13 @@ const BookingCard = React.memo(function BookingCard({
                 onClick={() => setCancelBooking(b)}
               >
                 Cancel
+              </Button>
+              <Button
+                size="sm"
+                className="w-full sm:w-auto bg-primary"
+                onClick={() => handleRescheduleBooking(b)}
+              >
+                Reschedule
               </Button>
             </>
           )}

@@ -1,4 +1,4 @@
-const RECAPTCHA_SITE_KEY = '6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9';
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 /**
  * Execute reCAPTCHA Enterprise and get a token

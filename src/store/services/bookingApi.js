@@ -114,6 +114,14 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings'],
     }),
+    rescheduleBooking: builder.mutation({
+      query: ({ bookingId, bookingData }) => ({
+        url: `/bookings/${bookingId}/reschedule`,
+        method: 'PUT',
+        body: bookingData,
+      }),
+      invalidatesTags: ['UserBookings', 'Bookings'],
+    }),
     submitFeedback: builder.mutation({
       query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
         url: `/feedback/booking/${bookingId}`,
@@ -194,5 +202,6 @@ export const {
   useGetUserBookingsByTypeQuery,
   useRedeemPointsMutation,
   useExtendBookingHoursMutation,
+  useRescheduleBookingMutation,
   useUpdateBookingStatusMutation,
 } = bookingApi;

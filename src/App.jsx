@@ -515,11 +515,11 @@ export default function App() {
       });
 
       socket.on('connect_error', (err) => {
-        console.error('Socket connection error:', err);
+        console.warn('Socket connection error:', err);
       });
 
       socket.on('messageError', (data) => {
-        console.error('Message error from socket:', data);
+        console.warn('Message error from socket:', data);
         toastService.error(`Message error: ${data.message}`);
       });
 

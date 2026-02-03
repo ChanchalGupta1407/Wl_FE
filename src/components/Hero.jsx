@@ -1,12 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { RiArrowDownDoubleFill } from 'react-icons/ri';
-import Icon from '../components/Icon/Icon';
+import { clearAllFilters } from '../store/slices/workspaceFilterSlice';
+import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../store/services/masterDataApi';
+import { useDispatch, useSelector } from 'react-redux';
+import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
+import WorkspaceHeroSlider from './WorkspaceHeroSlider';
+import HeroWorkspaceFilter from './HeroWorkspaceFilter';
+import toastService from '../utils/toastService';
+import { debounce } from '../utils/helperFunctions';
 
 const slides = [
   {
     bg: '/Slider1.webp',
-    line1: 'Your work, Anywhere',
+    line1: 'Your work,',
     line2: 'workLeisure',
   },
   {
@@ -16,79 +21,11 @@ const slides = [
   },
   {
     bg: '/Slider3.webp',
-    line1: 'Turn idle hours into',
+    line1: 'Turn idle hours into ',
     line2: 'income',
   },
 ];
 
-const features = [
-  {
-    iconName: 'Wifi',
-    label: 'Highspeed WIFI',
-  },
-  {
-    iconName: 'ChargingPlug',
-    label: 'Charging Plugs',
-  },
-  {
-    iconName: 'MineralWaterBottle',
-    label: 'Mineral Water',
-  },
-  {
-    iconName: 'Parking',
-    label: 'Parking',
-  },
-  {
-    iconName: '247Access',
-    label: '24/7 Access',
-  },
-  {
-    img: '/Hotel.webp', // Keeping this as is, as it's not in iconMap
-    label: 'Hotels',
-  },
-  {
-    iconName: 'Coffee',
-    label: 'Cafe',
-  },
-  {
-    iconName: 'Bar',
-    label: 'Bar',
-  },
-  {
-    iconName: 'Smoking',
-    label: 'Smoking zone',
-  },
-  {
-    iconName: 'GameZone',
-    label: 'Game Zone',
-  },
-  {
-    iconName: 'Sports',
-    label: 'Sports',
-  },
-  {
-    iconName: 'LiveMusic',
-    label: 'Live Music',
-  },
-  {
-    iconName: 'AirConditioning',
-    label: 'AC',
-  },
-  {
-    iconName: 'PetFriendly',
-    label: 'Pet Friendly',
-  },
-  {
-    iconName: 'Restroom',
-    label: 'Restroom',
-  },
-  {
-    iconName: 'SilentZone',
-    label: 'Silent Zone',
-  },
-];
-
-// Custom hook for smooth scrolling
 export const useSmoothScroll = (targetId) => {
   return useCallback(
     (e) => {
@@ -104,6 +41,22 @@ export const useSmoothScroll = (targetId) => {
 
 export default function Hero() {
   const [index, setIndex] = useState(0);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [userLocation, setUserLocation] = useState(null);
+
+  const dispatch = useDispatch();
+  const filters = useSelector((state) => state.workspaceFilter);
+
+  const { data: amenitiesData } = useGetAmenitiesQuery();
+  const { data: spaceTypesData } = useGetSpaceTypesQuery();
+  const [getAllEntities, { data: heroEntitiesData }] = useGetAllEntityDataMutation();
+
+  const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
+  const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
+
+  const clearFilters = () => {
+    dispatch(clearAllFilters());
+  };
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -112,13 +65,92 @@ export default function Hero() {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    if (!filters.nearby) {
+      setUserLocation(null);
+      return;
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+        },
+        (error) => {
+          // eslint-disable-next-line no-console
+          toastService.error('Error getting location:', error);
+          toastService.error('Unable to get your location. Please enable location services.');
+        },
+      );
+    } else {
+      toastService.error('Geolocation is not supported by this browser.');
+    }
+  }, [filters.nearby]);
+
+  const sliderWorkspaces = Array.isArray(heroEntitiesData?.data) ? heroEntitiesData.data : [];
+
+  const isPartialTime =
+    (filters.selectedFrom && !filters.selectedTo) || (!filters.selectedFrom && filters.selectedTo);
+
+  const debouncedFetch = React.useMemo(() => {
+    return debounce(async (query, currentFilters, currentUserLocation) => {
+      try {
+        const requestBody = {
+          page: 1,
+          limit: 10,
+          search: query,
+          spaceType: currentFilters.spaceType,
+          openNow: currentFilters.openNow,
+          amenities: currentFilters.amenities.join(','),
+          priceRange: currentFilters.priceRange,
+          nearby: currentFilters.nearby,
+        };
+
+        if (currentFilters.nearby && currentUserLocation) {
+          requestBody.lat = currentUserLocation.lat;
+          requestBody.lng = currentUserLocation.lng;
+        }
+
+        if (
+          currentFilters.selectedDate &&
+          currentFilters.selectedFrom &&
+          currentFilters.selectedTo
+        ) {
+          requestBody.selectedDate = currentFilters.selectedDate;
+          requestBody.selectedFrom = currentFilters.selectedFrom;
+          requestBody.selectedTo = currentFilters.selectedTo;
+        }
+
+        await getAllEntities(requestBody).unwrap();
+      } catch (err) {
+        toastService.error('Error fetching hero workspaces:', err);
+      }
+    }, 800);
+  }, [getAllEntities]);
+
+  useEffect(() => {
+    if (isPartialTime) return;
+
+    if (filters.nearby && !userLocation) return;
+
+    debouncedFetch(searchTerm, filters, userLocation);
+  }, [searchTerm, filters, userLocation, debouncedFetch, isPartialTime]);
+
+  useEffect(() => {
+    dispatch(clearAllFilters());
+  }, [dispatch]);
+
   return (
-    <section className="relative pt-32 md:pt-[150px] lg:pt-[180px] pb-10 md:pb-12 overflow-hidden">
+    <section className="relative overflow-hidden pt-[86px] md:pt-16 pb-4">
       <img
         src={slides[0].bg}
         alt="WorkLeisure Hero Background"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-cover brightness-50"
         loading="eager"
+        // eslint-disable-next-line react/no-unknown-property
         fetchpriority="high"
         decoding="async"
       />
@@ -128,7 +160,7 @@ export default function Hero() {
           i === 0 ? null : (
             <div
               key={s.bg}
-              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
+              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 brightness-50 ${
                 i === index ? 'opacity-100' : 'opacity-0'
               }`}
               style={{ backgroundImage: `url(${s.bg})` }}
@@ -138,110 +170,42 @@ export default function Hero() {
         )}
       </div>
 
-      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-black/60" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />
 
-      <div className="relative mx-auto max-w-6xl px-2 md:px-6 lg:px-8">
-        <h1
-          key={index}
-          className="white-text font-medium lg:font-bold leading-tight tracking-normal text-[26px] md:text-[44px] lg:text-[50px] xl:text-[64px] md:leading-[1.1] max-w-3xl transition-opacity duration-700 text-center lg:text-left ml-0 md:ml-[37px] lg:ml-[38px] xl:ml-[28px]"
-        >
-          {slides[index].line1}
-          <br />
-          <div className="ml-[8px]">{slides[index].line2}</div>
-        </h1>
-
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 px-5 md:px-[49px] lg:px-7">
-          <Link to="/working-professional">
-            <div
-              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-4 lg:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-      hover-scale-shadow"
-            >
-              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
-                  <Icon
-                    name="WorkingProfessional"
-                    alt="Working Professional"
-                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
-                  />
-                </div>
-                <p className="font-medium text-base lg:text-lg leading-snug">
-                  Are you a
-                  <br />
-                  Working Professional ?
-                </p>
-              </div>
-              <p className="text-sm lg:text-[15px] mt-3 md:mt-4">
-                Freelancer, Remote Workers, Entrepreneur
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/entity">
-            <div
-              className="bg-color-custom backdrop-blur-sm rounded-xl shadow-md p-4 sm:p-5 md:p-6 min-h-[110px] md:h-[200px] lg:h-[180px] xl:h-[140px] flex flex-col justify-between md:justify-center lg:justify-between 
-      hover-scale-shadow"
-            >
-              <div className="flex items-center md:gap-4 gap-6 cursor-pointer">
-                <div className="h-9 w-9 md:h-12 md:w-12 rounded-md bg-primary hover:bg-primary/90 grid place-items-center overflow-hidden transition-colors duration-300 ">
-                  <Icon
-                    name="EntityOwner"
-                    alt="Entity"
-                    className="w-8 h-8 lg:w-12 lg:h-12 object-contain"
-                  />
-                </div>
-                <p className=" font-medium text-base lg:text-lg leading-snug">
-                  Are you an
-                  <br />
-                  Entity ?
-                </p>
-              </div>
-              <p className="text-sm lg:text-[15px] mt-3 md:mt-4">Cafes, Clubs, Hotels, Bars</p>
-            </div>
-          </Link>
+      <div className="relative mx-auto max-w-7xl px-6 md:px-9 lg:px-12 xl:px-11">
+        <div className="pt-6 md:pt-8">
+          <h1 className="text-white font-bold leading-tight text-[26px] md:text-[34px] lg:text-[40px] max-w-6xl px-3">
+            {slides[index].line1}
+            <br />
+            <span className="font-bold">{slides[index].line2}</span>
+          </h1>
         </div>
 
-        <div className="mt-7 md:mt-8 flex justify-center items-center">
-          <Link to="/workspace" className="group" aria-label="Go to Workspace">
-            <span className="inline-flex gap-3 rounded-[20px] bg-primary hover:bg-primary/90 white-text px-6 md:px-7 py-2.5 md:py-2 lg:py-[8px] text-[18px] lg:text-[22px] font-semibold shadow-lg transition">
-              Book Now
-              <span className="grid place-items-center rounded-full bg-color-custom text-teal-primary w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
-                <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
-              </span>
-            </span>
-          </Link>
-        </div>
+        <div className="mt-6 flex justify-center">
+          <div className="w-full max-w-7xl relative">
+            <div className="absolute -inset-3 rounded-[34px] bg-emerald-400/10 blur-2xl" />
 
-        <div className="mt-6 md:mt-8 px-5 md:px-[47px] lg:px-7 ">
-          <div className="bg-color-custom rounded-xl shadow-md overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
-              {features.map((f, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
-                >
-                  <div className="hover:translate-x-1 transition">
-                    {f.iconName ? (
-                      <Icon
-                        name={f.iconName}
-                        alt={f.label}
-                        className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
-                      />
-                    ) : (
-                      <img
-                        src={f.img}
-                        alt={f.label}
-                        className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
-                      />
-                    )}
-                  </div>
-
-                  <p className="text-[12px] sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
-                    {f.label}
-                  </p>
-                </div>
-              ))}
+            <div className="relative">
+              <HeroWorkspaceFilter
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                filters={filters}
+                allAmenities={allAmenities}
+                allSpaceTypes={allSpaceTypes}
+                clearFilters={clearFilters}
+              />
             </div>
           </div>
+        </div>
+
+        <div className="mt-10">
+          <WorkspaceHeroSlider
+            workspaces={sliderWorkspaces}
+            selectedDate={filters.selectedDate}
+            selectedFrom={filters.selectedFrom}
+            selectedTo={filters.selectedTo}
+          />
         </div>
       </div>
     </section>

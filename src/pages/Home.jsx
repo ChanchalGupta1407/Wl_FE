@@ -257,6 +257,73 @@ const Home = () => {
     },
   ];
 
+  const entities = [
+    {
+      iconName: 'Wifi',
+      label: 'Highspeed WIFI',
+    },
+    {
+      iconName: 'ChargingPlug',
+      label: 'Charging Plugs',
+    },
+    {
+      iconName: 'MineralWaterBottle',
+      label: 'Mineral Water',
+    },
+    {
+      iconName: 'Parking',
+      label: 'Parking',
+    },
+    {
+      iconName: '247Access',
+      label: '24/7 Access',
+    },
+    {
+      img: '/Hotel.webp', // Keeping this as is, as it's not in iconMap
+      label: 'Hotels',
+    },
+    {
+      iconName: 'Coffee',
+      label: 'Cafe',
+    },
+    {
+      iconName: 'Bar',
+      label: 'Bar',
+    },
+    {
+      iconName: 'Smoking',
+      label: 'Smoking zone',
+    },
+    {
+      iconName: 'GameZone',
+      label: 'Game Zone',
+    },
+    {
+      iconName: 'Sports',
+      label: 'Sports',
+    },
+    {
+      iconName: 'LiveMusic',
+      label: 'Live Music',
+    },
+    {
+      iconName: 'AirConditioning',
+      label: 'AC',
+    },
+    {
+      iconName: 'PetFriendly',
+      label: 'Pet Friendly',
+    },
+    {
+      iconName: 'Restroom',
+      label: 'Restroom',
+    },
+    {
+      iconName: 'SilentZone',
+      label: 'Silent Zone',
+    },
+  ];
+
   return (
     <div className="font-outfit white-bg w-full overflow-x-hidden">
       <SEO
@@ -296,9 +363,41 @@ premium hospitality space for work India,"
         </div>
       </div>
       {/* Stats Section */}
-      <section className="py-16 px-4 bg-teal-gradient white-text">
+      <section className="py-12 px-4 bg-teal-gradient white-text">
         <div className="container mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div className="mt-6 md:mt-0 px-5 md:px-[47px] lg:px-24 ">
+            <div className="bg-color-custom rounded-xl shadow-md overflow-hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
+                {entities.map((f, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 py-3 md:py-4"
+                  >
+                    <div className="hover:translate-x-1 transition">
+                      {f.iconName ? (
+                        <Icon
+                          name={f.iconName}
+                          alt={f.label}
+                          className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
+                        />
+                      ) : (
+                        <img
+                          src={f.img}
+                          alt={f.label}
+                          className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
+                        />
+                      )}
+                    </div>
+
+                    <p className="text-[12px] text-black sm:text-sm font-medium text-center px-1.5 sm:px-2 leading-snug">
+                      {f.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
               <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">500+</p>
               <p className="text-teal-light">Happy Clients</p>

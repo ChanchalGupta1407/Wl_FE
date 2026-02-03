@@ -158,6 +158,14 @@ const SignIn = () => {
       return;
     }
 
+    // Double-check token is valid before proceeding
+    if (!currentRecaptchaToken) {
+      console.error('reCAPTCHA token is null or undefined');
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
 

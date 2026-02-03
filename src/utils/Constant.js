@@ -1,21 +1,23 @@
 export const getBaseurl = () => {
-  const config = window.RUNTIME_CONFIG;
+  const base = import.meta.env.VITE_API_BASE_URL;
 
-  if (!config || !config.API_BASE_URL) {
-    console.error('BASE_URL is not defined in config:', config);
+  if (!base) {
+    console.error('VITE_API_BASE_URL is not defined in environment');
   }
 
-  const base = config.API_BASE_URL;
-  return base.endsWith('/api') ? base : `${base}/api`;
+  return base?.endsWith('/api') ? base : `${base}/api`;
 };
 
 export const getS3url = () => {
-  const config = window.RUNTIME_CONFIG;
+  const s3_url = import.meta.env.VITE_S3_URL;
 
-  if (!config || !config.S3_URL) {
-    console.error('S3_URL is not defined in config:', config);
+  if (!s3_url) {
+    console.error('VITE_S3_URL is not defined in environment');
   }
 
-  const s3_url = config.S3_URL;
   return s3_url;
+};
+
+export const getEnv = () => {
+  return import.meta.env.VITE_ENV || 'prod';
 };

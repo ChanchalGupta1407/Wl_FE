@@ -41,8 +41,19 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
+      - name: Set Vite build mode
+        id: vite-mode
+        run: |
+          if [ "${{ github.ref_name }}" = "dev" ]; then
+            echo "VITE_MODE=development" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" = "stage" ]; then
+            echo "VITE_MODE=staging" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            echo "VITE_MODE=production" >> $GITHUB_ENV
+          fi
+
       - name: Build project
-        run: npm run build
+        run: npm run build -- --mode ${{ env.VITE_MODE }}
 
       # Fetch environment secrets directly from GitHub Environments
       - name: Configure AWS credentials

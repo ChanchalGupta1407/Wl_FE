@@ -96,7 +96,7 @@ const WorkspaceCard = ({
   const todayHours = getTodayAvailability(workspace.weeklyAvailability);
 
   return (
-    <Card className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[230px] relative right-0.5">
+    <Card className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[250px] relative right-0.5">
       <div className="w-full h-[180px] sm:h-[200px] md:h-[220px] lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
         {workspace.images?.[0] ? (
           <img
@@ -165,7 +165,7 @@ const WorkspaceCard = ({
             todayHours.status === 'Closed' ? (
               <span className="text-danger font-medium text-sm">Closed Today</span>
             ) : (
-              <span className="text-teal-primary font-semibold">
+              <span className="text-teal-primary font-semibold ml-1.5 lg:ml-0">
                 Today: {formatTo12Hour(todayHours.open)} - {formatTo12Hour(todayHours.close)}
               </span>
             )
@@ -197,12 +197,13 @@ const WorkspaceCard = ({
 
         {/* Price */}
         {workspace.pricePerHour > 0 ? (
-          <div className="flex items-center text-sm font-bold text-teal-primary mt-0 relative left-1.5 lg:relative lg:-left-2">
-            <Icon name="Rupee" className="w-8 h-8 mr-2" />
+          <div className="flex items-center text-sm font-bold text-teal-primary mt-0 relative left-1.5 lg:relative lg:-left-2.5 bottom-1.5">
+            <Icon name="Rupee" className="w-10 h-10 mr-1.5" />
+            <span className="mr-2 text-sm font-normal">Starts from</span>
             {workspace.pricePerHour.toLocaleString('en-IN')}/hr
           </div>
         ) : (
-          <span className="flex items-center md:text-lg lg:text-sm lg:font-normal md:font-bold text-teal-primary mb-0 relative left-5 lg:relative lg:left-2">
+          <span className="flex items-center md:text-lg lg:text-sm lg:font-normal md:font-bold text-teal-primary mb-0 relative left-5 lg:relative lg:left-0">
             Price on request
           </span>
         )}

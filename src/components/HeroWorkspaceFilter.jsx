@@ -43,7 +43,7 @@ const HeroWorkspaceFilter = ({
       <div className="flex flex-col gap-4 px-1 md:px-2 lg:px-2.5">
         {/* Search */}
         <div className="relative w-full rounded-full">
-          <div className="absolute -inset-1 rounded-full bg-primary blur-sm opacity-70" />
+          <div className="absolute -inset-1 rounded-full bg-primary blur-sm opacity-45" />
 
           <div className="relative z-10 rounded-full overflow-hidden">
             <Icon

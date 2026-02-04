@@ -97,7 +97,7 @@ const WorkspaceList = ({
       >
         {hasResults ? (
           workspacesToDisplay.map((workspace) => {
-            const averageRating = workspace.mockReview?.rating || 0;
+            const averageRating = workspace.mockReview?.rating || 5;
             const reviewCount = workspace.mockReview?.totalReviews || 0;
 
             const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
@@ -139,10 +139,10 @@ const WorkspaceList = ({
                     </h2>
 
                     <div className="flex items-center gap-1 mr-4 text-sm whitespace-nowrap min-w-[90px] justify-end">
-                      {averageRating > 0 && reviewCount > 0 ? (
+                      {averageRating > 0 ? (
                         <>
                           <StarRating rating={averageRating} size={16} />
-                          <span className="text-gray">({reviewCount})</span>
+                          {reviewCount > 0 && <span className="text-gray">({reviewCount})</span>}
                         </>
                       ) : (
                         <span className="italic text-gray-700 text-sm">No Rating</span>

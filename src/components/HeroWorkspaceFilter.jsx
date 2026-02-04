@@ -144,7 +144,7 @@ const HeroWorkspaceFilter = ({
 
           {/*  Amenities */}
           <div className="min-w-[150px]">
-            <Select value="Amenities" onValueChange={() => {}}>
+            <Select>
               <SelectTrigger
                 className="
                   h-10

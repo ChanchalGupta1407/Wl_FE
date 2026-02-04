@@ -68,7 +68,7 @@ const WorkspaceCard = ({
   selectedTo,
   enablePromo = true,
 }) => {
-  const averageRating = workspace.mockReview?.rating || 0;
+  const averageRating = workspace.mockReview?.rating || 5;
   const reviewCount = workspace.mockReview?.totalReviews || 0;
 
   const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
@@ -96,7 +96,7 @@ const WorkspaceCard = ({
   const todayHours = getTodayAvailability(workspace.weeklyAvailability);
 
   return (
-    <Card className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[250px] relative right-0.5">
+    <Card className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[250px] relative right-0.5 bg-white/90">
       <div className="w-full h-[180px] sm:h-[200px] md:h-[220px] lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
         {workspace.images?.[0] ? (
           <img
@@ -113,19 +113,19 @@ const WorkspaceCard = ({
 
       <div className="flex flex-col flex-1 min-w-0 h-full relative">
         {/* Title + Rating */}
-        <div className="flex items-center justify-between pt-1 px-4 lg:px-0 min-h-[36px]">
+        <div className="flex items-center justify-between pt-1 px-4 lg:px-0 min-h-[36px] gap-2">
           <h2
             title={workspace.name}
-            className="font-bold text-base border-b-2 pb-0 border-primary truncate cursor-pointer"
+            className="font-bold text-base border-b-2 truncate border-primary w-fit inline-block cursor-pointer"
           >
             {workspace.name}
           </h2>
 
-          <div className="flex items-center gap-1 mr-4 text-sm whitespace-nowrap min-w-[90px] justify-end">
-            {averageRating > 0 && reviewCount > 0 ? (
+          <div className="flex items-center gap-1 mr-2 text-sm whitespace-nowrap min-w-[90px] justify-end">
+            {averageRating > 0 ? (
               <>
                 <StarRating rating={averageRating} size={16} />
-                <span className="text-gray">({reviewCount})</span>
+                {reviewCount > 0 && <span className="text-gray">({reviewCount})</span>}
               </>
             ) : (
               <span className="italic text-gray-700 text-sm">No Rating</span>

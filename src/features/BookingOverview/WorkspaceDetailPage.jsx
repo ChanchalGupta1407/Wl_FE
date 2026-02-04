@@ -40,7 +40,7 @@ const WorkspaceDetailPage = () => {
 
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
 
-  const averageRating = workspace?.mockReview?.rating || 0;
+  const averageRating = workspace?.mockReview?.rating || 5;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
 
@@ -215,7 +215,9 @@ const WorkspaceDetailPage = () => {
                 <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
-                  <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                  {totalReviews > 0 && (
+                    <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                  )}
                 </div>
               </div>
 

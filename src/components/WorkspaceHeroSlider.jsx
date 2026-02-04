@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import WorkspaceCard from './WorkspaceCard';
 import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
-import { RiArrowDownDoubleFill } from 'react-icons/ri';
+import { RiArrowRightDoubleFill } from 'react-icons/ri';
 
 const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, selectedTo }) => {
   const trackRef = useRef(null);
@@ -185,7 +185,7 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
         >
           Explore more
           <span className="grid place-items-center rounded-full bg-color-custom text-teal-primary w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
-            <RiArrowDownDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
+            <RiArrowRightDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
           </span>
         </Button>
       </div>

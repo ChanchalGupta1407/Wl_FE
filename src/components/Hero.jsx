@@ -11,13 +11,13 @@ import { debounce } from '../utils/helperFunctions';
 const slides = [
   {
     bg: '/Slider1.webp',
-    line1: 'Your work,',
-    line2: 'workLeisure',
+    line1: 'You own,',
+    line2: 'Your own workspace',
   },
   {
     bg: '/Slider2.webp',
-    line1: 'Smart workspaces,',
-    line2: ' Without the lease',
+    line1: 'Flexible workspaces,',
+    line2: 'Without an extra overhead',
   },
   {
     bg: '/Slider3.webp',

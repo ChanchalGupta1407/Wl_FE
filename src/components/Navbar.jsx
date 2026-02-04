@@ -7,6 +7,7 @@ import Icon from './Icon/Icon';
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {
@@ -34,21 +35,30 @@ export default function Navbar() {
     }
   })();
   const [scrolled, setScrolled] = useState(false);
+  const isHomePage = pathname === '/';
 
   useEffect(() => {
+    if (!isHomePage) {
+      setScrolled(true);
+      return;
+    }
+
+    setScrolled(window.scrollY > 400);
+
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 400);
     };
 
     window.addEventListener('scroll', handleScroll);
-    handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHomePage]);
 
   return (
     <div
-      className={`fixed inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${
+      className={`${
+        isHomePage ? (scrolled ? 'fixed' : 'absolute') : 'fixed'
+      } inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${
         scrolled ? 'top-5 md:top-8' : 'top-5 md:top-2'
       }`}
     >

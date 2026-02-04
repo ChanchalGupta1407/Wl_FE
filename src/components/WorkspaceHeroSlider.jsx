@@ -3,8 +3,15 @@ import WorkspaceCard from './WorkspaceCard';
 import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
+import NEARBY_CONFIG from '../config/nearbyConfig';
 
-const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, selectedTo }) => {
+const WorkspaceHeroSlider = ({
+  workspaces = [],
+  selectedDate,
+  selectedFrom,
+  selectedTo,
+  filters,
+}) => {
   const trackRef = useRef(null);
   const navigate = useNavigate();
 
@@ -128,7 +135,14 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
     setCurrentIndex(startIndex + dotIndex * itemsPerSlide);
   };
 
-  if (!totalOriginal) return <p className="text-white text-center mt-6">No workspaces found</p>;
+  if (!totalOriginal)
+    return (
+      <p className="text-white text-center mt-6">
+        {filters?.nearby
+          ? `No workspaces found within ${NEARBY_CONFIG.DEFAULT_RADIUS_KM}km of your location.`
+          : 'No workspaces found'}
+      </p>
+    );
 
   return (
     <div className="relative mt-8 w-full">

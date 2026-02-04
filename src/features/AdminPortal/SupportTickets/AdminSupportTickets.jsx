@@ -7,6 +7,9 @@ import {
 } from '../../../store/services/adminApi';
 import TicketDetailsModal from './TicketDetailsModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
+import StatCardAdmin from '../../../components/StatCardAdmin';
+import { Label } from '../../BookingOverview/ui/label';
+import Button from '../../../components/common/Button';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'];
@@ -70,6 +73,7 @@ const AdminSupportTickets = () => {
     setPage(1);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleRoleFilter = (roleValue) => {
     setFilters((prev) => ({
       ...prev,
@@ -132,66 +136,111 @@ const AdminSupportTickets = () => {
           <p className="text-gray-600 mt-1">Manage and respond to user support tickets</p>
         </div>
 
-        {/* Status Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {STATUS_OPTIONS.map((status) => (
-            <div
-              key={status}
-              className={`p-4 rounded-lg border cursor-pointer transition-all ${
-                filters.status === status ? 'ring-2 ring-teal-500' : ''
-              } ${getStatusColor(status)}`}
-              onClick={() =>
-                setFilters((prev) => ({
-                  ...prev,
-                  status: prev.status === status ? '' : status,
-                }))
-              }
-            >
-              <div className="text-2xl font-bold">{statusCounts[status] || 0}</div>
-              <div className="text-sm capitalize">{status.replace('_', ' ')}</div>
-            </div>
-          ))}
+          {STATUS_OPTIONS.map((status) => {
+            const isActive = filters.status === status;
+
+            const statusUIMap = {
+              OPEN: {
+                icon: 'ClipboardList',
+                accent: 'bg-blue-500',
+              },
+              IN_PROGRESS: {
+                icon: 'LoaderCircle',
+                accent: 'bg-yellow-500',
+              },
+              RESOLVED: {
+                icon: 'CheckCircle2',
+                accent: 'bg-green-500',
+              },
+              CLOSED: {
+                icon: 'XCircle',
+                accent: 'bg-red-500',
+              },
+            };
+
+            const ui = statusUIMap[status] || { icon: 'Ticket', accent: 'bg-teal-500' };
+
+            return (
+              <Button
+                key={status}
+                type="button"
+                onClick={() =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    status: prev.status === status ? '' : status,
+                  }))
+                }
+                className={`w-full text-left cursor-pointer transition-all duration-300 rounded-xl ${
+                  isActive ? 'ring-0 ring-teal-500 scale-[1.02]' : 'hover:scale-[1.01]'
+                }`}
+              >
+                <StatCardAdmin
+                  iconName={ui.icon}
+                  value={statusCounts[status] || 0}
+                  label={status.replace(/_/g, ' ')}
+                  accentColor={ui.accent}
+                  animation="fade"
+                  className={`bg-white ${
+                    isActive ? 'border-teal-500 shadow-md' : 'border-border/40'
+                  }`}
+                />
+              </Button>
+            );
+          })}
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-2">
+            {/* Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
-              <input
-                type="text"
-                name="search"
-                value={filters.search}
-                onChange={handleFilterChange}
-                placeholder="Search subject or description..."
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
+              <Label className="block text-xs font-semibold text-gray-600 mb-1">Search</Label>
+
+              <div className="relative">
+                <input
+                  type="text"
+                  name="search"
+                  value={filters.search}
+                  onChange={handleFilterChange}
+                  placeholder="Search..."
+                  className="w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                />
+
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <Icon name="Search" className="w-4 h-4" />
+                </div>
+              </div>
             </div>
+
+            {/* Status */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+              <Label className="block text-xs font-semibold text-gray-600 mb-1">Status</Label>
               <select
                 name="status"
                 value={filters.status}
                 onChange={handleFilterChange}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               >
-                <option value="">All Statuses</option>
+                <option value="">All Status</option>
                 {STATUS_OPTIONS.map((status) => (
                   <option key={status} value={status}>
-                    {status.replace('_', ' ')}
+                    {status.replace(/_/g, ' ')}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* Priority */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+              <Label className="block text-xs font-semibold text-gray-600 mb-1">Priority</Label>
               <select
                 name="priority"
                 value={filters.priority}
                 onChange={handleFilterChange}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               >
-                <option value="">All Priorities</option>
+                <option value="">All Priority</option>
                 {PRIORITY_OPTIONS.map((priority) => (
                   <option key={priority} value={priority}>
                     {priority}
@@ -199,15 +248,17 @@ const AdminSupportTickets = () => {
                 ))}
               </select>
             </div>
+
+            {/* Category */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+              <Label className="block text-xs font-semibold text-gray-600 mb-1">Category</Label>
               <select
                 name="category"
                 value={filters.category}
                 onChange={handleFilterChange}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
               >
-                <option value="">All Categories</option>
+                <option value="">All Category</option>
                 {CATEGORY_OPTIONS.map((category) => (
                   <option key={category} value={category}>
                     {getCategoryLabel(category)}
@@ -216,113 +267,219 @@ const AdminSupportTickets = () => {
               </select>
             </div>
           </div>
+          <div className="flex items-center justify-end mb-0">
+            {/* ✅ Optional: Clear Filters Button (no logic changed) */}
+            <button
+              type="button"
+              onClick={() =>
+                setFilters({
+                  status: '',
+                  priority: '',
+                  category: '',
+                  search: '',
+                  role: '',
+                })
+              }
+              className="text-xs font-medium text-teal-600 hover:text-teal-700 px-3 py-1.5 rounded-lg hover:bg-teal-50 transition"
+            >
+              Clear Filters
+            </button>
+          </div>
+
+          {/* ✅ Optional Active Filter Chips (UI only) */}
+          {(filters.search || filters.status || filters.priority || filters.category) && (
+            <div className="flex flex-wrap gap-2 mt-4">
+              {filters.search && (
+                <span className="px-3 py-1 rounded-full text-xs bg-teal-50 text-teal-700 border border-teal-100">
+                  Search: {filters.search}
+                </span>
+              )}
+              {filters.status && (
+                <span className="px-3 py-1 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-100">
+                  Status: {filters.status.replace(/_/g, ' ')}
+                </span>
+              )}
+              {filters.priority && (
+                <span className="px-3 py-1 rounded-full text-xs bg-orange-50 text-orange-700 border border-orange-100">
+                  Priority: {filters.priority}
+                </span>
+              )}
+              {filters.category && (
+                <span className="px-3 py-1 rounded-full text-xs bg-purple-50 text-purple-700 border border-purple-100">
+                  Category: {getCategoryLabel(filters.category)}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Tickets Table */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        {/* Tickets Table */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          {/* Top Table Header Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 sm:px-6 py-4 border-b bg-gray-50">
+            <div>
+              <h2 className="text-base font-semibold text-gray-800">Support Tickets</h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Total: {pagination?.total || tickets.length || 0}
+              </p>
+            </div>
+          </div>
+
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <table className="min-w-full text-sm">
+              <thead className="bg-white sticky top-0 z-10 border-b border-gray-200">
+                <tr className="text-left">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Ticket
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     User
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Role
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Category
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Priority
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Created
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider text-right">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+
+              <tbody className="divide-y divide-gray-100">
                 {tickets.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="px-6 py-8 text-center text-gray-500">
-                      No support tickets found
+                    <td colSpan="8" className="px-6 py-10 text-center text-gray-500">
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                          <Icon name="Inbox" className="w-6 h-6 text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium">No support tickets found</p>
+                        <p className="text-xs text-gray-400">
+                          Try changing filters or search something else
+                        </p>
+                      </div>
                     </td>
                   </tr>
                 ) : (
                   tickets.map((ticket) => (
-                    <tr key={ticket._id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900 line-clamp-1">
-                          {ticket.subject}
-                        </div>
-                        <div className="text-sm text-gray-500 line-clamp-1">
-                          {ticket.description?.substring(0, 50)}...
+                    <tr key={ticket._id} className="hover:bg-gray-50/80 transition-colors">
+                      {/* Ticket */}
+                      <td className="px-4 sm:px-6 py-4">
+                        <div className="flex flex-col gap-1">
+                          <div className="text-sm font-semibold text-gray-900 line-clamp-1">
+                            {ticket.subject}
+                          </div>
+
+                          <div className="text-xs text-gray-500 line-clamp-1">
+                            {ticket.description?.substring(0, 60)}...
+                          </div>
+
+                          {/* ✅ Mobile-friendly extra row info */}
+                          <div className="sm:hidden mt-2 flex flex-wrap gap-2">
+                            <span className="px-2 py-1 text-[11px] rounded-full bg-gray-100 text-gray-700">
+                              {getCategoryLabel(ticket.category)}
+                            </span>
+                            <span
+                              className={`px-2 py-1 text-[11px] rounded-full ${getPriorityColor(
+                                ticket.priority,
+                              )}`}
+                            >
+                              {ticket.priority}
+                            </span>
+                          </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900">{ticket.userId?.name || 'N/A'}</div>
-                        <div className="text-sm text-gray-500">{ticket.userId?.email || ''}</div>
+
+                      {/* User */}
+                      <td className="px-4 sm:px-6 py-4">
+                        <div className="flex flex-col">
+                          <div className="text-sm font-medium text-gray-900">
+                            {ticket.userId?.name || 'N/A'}
+                          </div>
+                          <div className="text-xs text-gray-500 truncate max-w-[180px]">
+                            {ticket.userId?.email || ''}
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-6 py-4">
+
+                      {/* Role */}
+                      <td className="px-4 sm:px-6 py-4 hidden sm:table-cell">
                         <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${
+                          className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full border ${
                             ticket.role === 'entity_manager'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-purple-100 text-purple-800'
+                              ? 'bg-blue-50 text-blue-700 border-blue-100'
+                              : 'bg-purple-50 text-purple-700 border-purple-100'
                           }`}
                         >
                           {ticket.role === 'entity_manager' ? 'Entity' : 'Working Professional'}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-900">
+
+                      {/* Category */}
+                      <td className="px-4 sm:px-6 py-4 hidden md:table-cell">
+                        <span className="text-sm text-gray-700 font-medium">
                           {getCategoryLabel(ticket.category)}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+
+                      {/* Priority */}
+                      <td className="px-4 sm:px-6 py-4 hidden md:table-cell">
                         <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(
+                          className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full ${getPriorityColor(
                             ticket.priority,
                           )}`}
                         >
                           {ticket.priority}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+
+                      {/* Status */}
+                      <td className="px-4 sm:px-6 py-4">
                         <select
                           value={ticket.status}
                           onChange={(e) => handleStatusChange(ticket._id, e.target.value)}
-                          className={`px-2 py-1 text-xs font-medium rounded-full border-none cursor-pointer ${getStatusColor(
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-full cursor-pointer outline-none transition border border-transparent hover:border-gray-200 ${getStatusColor(
                             ticket.status,
                           )}`}
                         >
                           {STATUS_OPTIONS.map((status) => (
                             <option key={status} value={status}>
-                              {status.replace('_', ' ')}
+                              {status.replace(/_/g, ' ')}
                             </option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        {formatDate(ticket.createdAt)}
+
+                      {/* Created */}
+                      <td className="px-4 sm:px-6 py-4 hidden lg:table-cell">
+                        <span className="text-sm text-gray-500">
+                          {formatDate(ticket.createdAt)}
+                        </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => handleViewDetails(ticket)}
-                          className="text-teal-600 hover:text-teal-800 font-medium text-sm flex items-center gap-1"
-                        >
-                          <Icon name="Eye" className="w-4 h-4" />
-                          View
-                        </button>
+
+                      {/* Actions */}
+                      <td className="px-4 sm:px-6 py-4">
+                        <div className="flex justify-end">
+                          <button
+                            onClick={() => handleViewDetails(ticket)}
+                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition"
+                          >
+                            <Icon name="Eye" className="w-4 h-4" />
+                            <span className="hidden sm:inline">View</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -333,26 +490,34 @@ const AdminSupportTickets = () => {
 
           {/* Pagination */}
           {pagination.pages > 1 && (
-            <div className="bg-gray-50 px-4 py-3 flex items-center justify-between border-t">
-              <div className="text-sm text-gray-500">
-                Showing {(page - 1) * limit + 1} to {Math.min(page * limit, pagination.total)} of{' '}
-                {pagination.total} tickets
+            <div className="bg-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t">
+              <div className="text-xs sm:text-sm text-gray-500">
+                Showing{' '}
+                <span className="font-semibold text-gray-800">{(page - 1) * limit + 1}</span> to{' '}
+                <span className="font-semibold text-gray-800">
+                  {Math.min(page * limit, pagination.total)}
+                </span>{' '}
+                of <span className="font-semibold text-gray-800">{pagination.total}</span> tickets
               </div>
-              <div className="flex gap-2">
+
+              <div className="flex items-center gap-2 justify-end">
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-3 py-1 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  className="px-4 py-2 border rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition"
                 >
                   Previous
                 </button>
-                <span className="px-3 py-1">
-                  Page {page} of {pagination.pages}
+
+                <span className="px-3 py-2 text-sm text-gray-600">
+                  Page <span className="font-semibold">{page}</span> /{' '}
+                  <span className="font-semibold">{pagination.pages}</span>
                 </span>
+
                 <button
                   onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
                   disabled={page === pagination.pages}
-                  className="px-3 py-1 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  className="px-4 py-2 border rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition"
                 >
                   Next
                 </button>

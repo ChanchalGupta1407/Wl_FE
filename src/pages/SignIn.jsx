@@ -12,6 +12,7 @@ import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
+import { Link } from 'react-router-dom';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -239,9 +240,78 @@ const SignIn = () => {
     }
   };
 
+  const AuthCards = ({ isMobile = false }) => (
+    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
+      <Link to="/working-professional">
+        <div
+          className={`${
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+            </div>
+            <p
+              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+            >
+              Are you a<br />
+              Working Professional?
+            </p>
+          </div>
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Freelancer, Remote Workers, Entrepreneur
+          </p>
+        </div>
+      </Link>
+
+      <Link to="/entity">
+        <div
+          className={`${
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+            </div>
+            <p
+              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+            >
+              Are you an
+              <br />
+              Entity?
+            </p>
+          </div>
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Cafes, Clubs, Hotels, Bars
+          </p>
+        </div>
+      </Link>
+    </div>
+  );
+
   return (
-    <AuthLayout title="Sign In" subtitle="Enter your credentials to access your account">
-      <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0">
+    <AuthLayout
+      title="Sign In"
+      subtitle="Enter your credentials to access your account"
+      leftPanelContent={
+        <div className="flex flex-col h-full justify-center">
+          <h1 className="text-4xl font-bold white-text mb-2">Welcome Back</h1>
+          <p className="white-text mb-8 max-w-sm">
+            Login to manage bookings, workspace access, and your account dashboard.
+          </p>
+
+          <AuthCards />
+        </div>
+      }
+    >
+      <AuthCards isMobile={true} />
+      <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0 mt-6 lg:mt-0">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-2 text-sm md:text-m font-bold flex">
             <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" /> Email <RequiredLabel />

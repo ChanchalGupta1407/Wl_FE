@@ -97,7 +97,7 @@ const WorkspaceList = ({
       >
         {hasResults ? (
           workspacesToDisplay.map((workspace) => {
-            const averageRating = workspace.mockReview?.rating || 0;
+            const averageRating = workspace.mockReview?.rating || 5;
             const reviewCount = workspace.mockReview?.totalReviews || 0;
 
             const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
@@ -112,7 +112,7 @@ const WorkspaceList = ({
             return (
               <Card
                 key={workspace._id}
-                className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[290px]"
+                className="flex flex-col lg:flex-row gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[340px] xl:h-[290px]"
               >
                 <div className="w-full h-48 lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
                   {workspace.images?.[0] ? (
@@ -139,10 +139,10 @@ const WorkspaceList = ({
                     </h2>
 
                     <div className="flex items-center gap-1 mr-4 text-sm whitespace-nowrap min-w-[90px] justify-end">
-                      {averageRating > 0 && reviewCount > 0 ? (
+                      {averageRating > 0 ? (
                         <>
                           <StarRating rating={averageRating} size={16} />
-                          <span className="text-gray">({reviewCount})</span>
+                          {reviewCount > 0 && <span className="text-gray">({reviewCount})</span>}
                         </>
                       ) : (
                         <span className="italic text-gray-700 text-sm">No Rating</span>
@@ -212,7 +212,8 @@ const WorkspaceList = ({
                   {/* Price */}
                   {workspace.pricePerHour > 0 ? (
                     <div className="flex items-center text-lg font-bold text-teal-primary mt-1 relative left-1.5 lg:relative lg:-left-2">
-                      <Icon name="Rupee" className="w-10 h-10 mr-2" />
+                      <Icon name="Rupee" className="w-10 h-10 mr-1 ml-0.5" />
+                      <span className="mr-2 text-sm font-normal ml-2">Starts from</span>
                       {workspace.pricePerHour.toLocaleString('en-IN')}/hr
                     </div>
                   ) : (
@@ -221,7 +222,7 @@ const WorkspaceList = ({
                     </span>
                   )}
 
-                  <div className="mt-4 px-4 mb-4 lg:mt-0 lg:px-0 lg:mb-0 lg:absolute lg:bottom-4 lg:right-4">
+                  <div className="mt-4 px-4 mb-4 lg:mt-0 lg:px-0 lg:-mb-0.5 lg:absolute lg:bottom-2 lg:right-4">
                     <Link to={`/workspace/${workspace._id}`} className="block w-full lg:w-auto">
                       <Button size="sm" className="shadow-md w-full lg:w-28">
                         Book Now

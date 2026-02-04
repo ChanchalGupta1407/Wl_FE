@@ -534,19 +534,24 @@ const Register = () => {
     termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
   const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 md:hidden' : 'mt-6'}`}>
+    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
       <Link to="/working-professional">
         <div
           className={`${
-            isMobile ? 'bg-white border border-gray-200' : 'bg-white/10 backdrop-blur-sm border border-white/20'
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
               <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
             </div>
-            <p className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}>
-              Are you a<br />Working Professional?
+            <p
+              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+            >
+              Are you a<br />
+              Working Professional?
             </p>
           </div>
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
@@ -558,15 +563,21 @@ const Register = () => {
       <Link to="/entity">
         <div
           className={`${
-            isMobile ? 'bg-white border border-gray-200' : 'bg-white/10 backdrop-blur-sm border border-white/20'
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
               <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
             </div>
-            <p className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}>
-              Are you an<br />Entity?
+            <p
+              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+            >
+              Are you an
+              <br />
+              Entity?
             </p>
           </div>
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
@@ -591,12 +602,15 @@ const Register = () => {
         <div className="flex flex-col h-full justify-center">
           <h1 className="text-4xl font-bold white-text mb-2">Join Us</h1>
           <p className="white-text mb-8 max-w-sm">
-            Create an account to start booking workspaces, managing your entity, or growing your network.
+            Create an account to start booking workspaces, managing your entity, or growing your
+            network.
           </p>
           <AuthCards />
         </div>
       }
     >
+      <AuthCards isMobile={true} />
+
       {showVerificationMessage ? (
         <div className="text-center p-4">
           <p className="text-lg font-semibold text-gray-700 mb-4">Thank you for registering!</p>
@@ -623,321 +637,326 @@ const Register = () => {
             Go to Sign In
           </Link>
         </div>
-      ) : (<>
-        <form
-          onSubmit={onSubmit}
-          className="space-y-4 overflow-y-auto md:max-h-[70vh] max-h-none px-2"
-          autoComplete="off"
-          noValidate
-        >
-          {invitedCompanyName && (
-            <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
-          )}
-          <div>
-            <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
-              <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> User Name
-              <RequiredLabel />
-            </label>
-            <input
-              type="text"
-              placeholder="Name"
-              name="name"
-              value={formData.name}
-              onChange={onChange}
-              className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-              required
-              autoComplete="off"
-            />
-          </div>
-
-          {/* Entity Name field for entity_manager role */}
-          {formData.role === 'entity_manager' && (
+      ) : (
+        <>
+          <form
+            onSubmit={onSubmit}
+            className="space-y-4 overflow-y-auto lg:max-h-[70vh] max-h-none px-2 mt-6 lg:mt-0"
+            autoComplete="off"
+            noValidate
+          >
+            {invitedCompanyName && (
+              <h2 className="text-xl font-bold text-gray-800 mb-4">Joining {invitedCompanyName}</h2>
+            )}
             <div>
               <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Entity Name
+                <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> User Name
                 <RequiredLabel />
               </label>
               <input
                 type="text"
-                placeholder="Entity Name"
-                name="entity_name"
-                value={formData.entity_name}
+                placeholder="Name"
+                name="name"
+                value={formData.name}
                 onChange={onChange}
                 className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
                 required
                 autoComplete="off"
               />
             </div>
-          )}
 
-          {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
-          {(formData.role === 'organisation' || formData.role === 'organization') && (
-            <div>
-              <label
-                htmlFor="companyName"
-                className="flex items-center gap-2 text-sm md:text-m font-bold"
-              >
-                <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Company /
-                Organization Name <RequiredLabel />
-              </label>
-              <input
-                type="text"
-                placeholder="Company / Organization Name"
-                name="companyName"
-                value={formData.companyName}
-                onChange={onChange}
-                className={`mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                required
-                autoComplete="off"
-                readOnly={!!invitedCompanyName}
-              />
-            </div>
-          )}
+            {/* Entity Name field for entity_manager role */}
+            {formData.role === 'entity_manager' && (
+              <div>
+                <label
+                  htmlFor="name"
+                  className="flex items-center gap-2 text-sm md:text-m font-bold"
+                >
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Entity Name
+                  <RequiredLabel />
+                </label>
+                <input
+                  type="text"
+                  placeholder="Entity Name"
+                  name="entity_name"
+                  value={formData.entity_name}
+                  onChange={onChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                  required
+                  autoComplete="off"
+                />
+              </div>
+            )}
 
-          <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
-            <div
-              className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
-            >
-              <label
-                htmlFor="email"
-                className="flex items-center gap-2 text-sm md:text-m font-bold"
-              >
-                <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> Email <RequiredLabel />
-              </label>
-              <input
-                type="email"
-                placeholder="Email"
-                name="email"
-                value={formData.email}
-                onChange={invitedEmail ? undefined : handleEmailChange}
-                onBlur={validateEmail}
-                className="mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                required
-                autoComplete="off"
-                readOnly={!!invitedEmail}
-              />
-              {formData.emailError && (
-                <p className="text-red-500 text-sm mt-1">{formData.emailError}</p>
-              )}
-            </div>
-            <div className="w-full">
-              <label
-                htmlFor="contactNo"
-                className="flex items-center gap-2 text-sm md:text-m font-bold"
-              >
-                <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> Contact No.
-                <RequiredLabel />
-              </label>
-              <input
-                type="number"
-                placeholder="Contact No"
-                name="contact_no"
-                value={formData.contact_no}
-                onChange={handleContactChange}
-                onBlur={() => validatePhoneNumber(formData.contact_no)}
-                className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                required
-                autoComplete="off"
-              />
-              {formData.contactError && (
-                <p className="text-red-500 text-sm mt-1">{formData.contactError}</p>
-              )}
-            </div>
-          </div>
+            {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
+            {(formData.role === 'organisation' || formData.role === 'organization') && (
+              <div>
+                <label
+                  htmlFor="companyName"
+                  className="flex items-center gap-2 text-sm md:text-m font-bold"
+                >
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Company /
+                  Organization Name <RequiredLabel />
+                </label>
+                <input
+                  type="text"
+                  placeholder="Company / Organization Name"
+                  name="companyName"
+                  value={formData.companyName}
+                  onChange={onChange}
+                  className={`mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                  required
+                  autoComplete="off"
+                  readOnly={!!invitedCompanyName}
+                />
+              </div>
+            )}
 
-          <div>
-            <label
-              htmlFor="password"
-              className="flex items-center gap-2 text-sm md:text-m font-bold"
-            >
-              <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> Password <RequiredLabel />
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
-                name="password"
-                value={formData.password}
-                onChange={handlePasswordChange}
-                className={`mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none ${
-                  passwordError
-                    ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                    : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                } pr-10 max-w-xs sm:max-w-full`}
-                required
-                autoComplete="new-password"
-              />
-              <span
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
-                onClick={() => setShowPassword((prev) => !prev)}
-                tabIndex={0}
-                role="button"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+            <div className="flex justify-between items-center w-full gap-3 md:flex-row flex-col">
+              <div
+                className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
               >
-                {showPassword ? (
-                  <Icon name="EyeHidden" className="h-8 w-8 md:h-12 md:w-12" />
-                ) : (
-                  <Icon name="EyeVisible" className="h-8 w-8 md:h-12 md:w-12" />
+                <label
+                  htmlFor="email"
+                  className="flex items-center gap-2 text-sm md:text-m font-bold"
+                >
+                  <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> Email <RequiredLabel />
+                </label>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  name="email"
+                  value={formData.email}
+                  onChange={invitedEmail ? undefined : handleEmailChange}
+                  onBlur={validateEmail}
+                  className="mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                  required
+                  autoComplete="off"
+                  readOnly={!!invitedEmail}
+                />
+                {formData.emailError && (
+                  <p className="text-red-500 text-sm mt-1">{formData.emailError}</p>
                 )}
-              </span>
+              </div>
+              <div className="w-full">
+                <label
+                  htmlFor="contactNo"
+                  className="flex items-center gap-2 text-sm md:text-m font-bold"
+                >
+                  <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> Contact No.
+                  <RequiredLabel />
+                </label>
+                <input
+                  type="number"
+                  placeholder="Contact No"
+                  name="contact_no"
+                  value={formData.contact_no}
+                  onChange={handleContactChange}
+                  onBlur={() => validatePhoneNumber(formData.contact_no)}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                  required
+                  autoComplete="off"
+                />
+                {formData.contactError && (
+                  <p className="text-red-500 text-sm mt-1">{formData.contactError}</p>
+                )}
+              </div>
             </div>
-            {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
-          </div>
 
-          {/* Referral Code Input Field */}
-          {formData.role === 'entity_manager' && (
             <div>
               <label
-                htmlFor="referralCode"
+                htmlFor="password"
                 className="flex items-center gap-2 text-sm md:text-m font-bold"
               >
-                Referral Code (Optional)
+                <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> Password <RequiredLabel />
               </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handlePasswordChange}
+                  className={`mt-1 border rounded-md w-full p-2 sm:p-3 focus:outline-none ${
+                    passwordError
+                      ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                      : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
+                  } pr-10 max-w-xs sm:max-w-full`}
+                  required
+                  autoComplete="new-password"
+                />
+                <span
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <Icon name="EyeHidden" className="h-8 w-8 md:h-12 md:w-12" />
+                  ) : (
+                    <Icon name="EyeVisible" className="h-8 w-8 md:h-12 md:w-12" />
+                  )}
+                </span>
+              </div>
+              {passwordError && <p className="text-red-500 text-sm mt-2">{passwordError}</p>}
+            </div>
+
+            {/* Referral Code Input Field */}
+            {formData.role === 'entity_manager' && (
+              <div>
+                <label
+                  htmlFor="referralCode"
+                  className="flex items-center gap-2 text-sm md:text-m font-bold"
+                >
+                  Referral Code (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter Referral Code"
+                  name="referralCode"
+                  value={referralCodeInput}
+                  onChange={handleReferralCodeChange}
+                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                  autoComplete="off"
+                />
+                {referralCodeError && (
+                  <p className="text-red-500 text-sm mt-1">{referralCodeError}</p>
+                )}
+                {appliedReferrerId && !referralCodeError && (
+                  <p className="text-green-500 text-sm mt-1">Referral code applied!</p>
+                )}
+              </div>
+            )}
+
+            <div>
+              <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="street"
+                    className="flex items-center gap-2 text-sm md:text-m font-bold"
+                  >
+                    <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> Street{' '}
+                    <RequiredLabel />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Street"
+                    name="street"
+                    value={formData.address.street}
+                    onChange={handleAddressChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="city"
+                    className="flex items-center gap-2 text-sm md:text-m font-bold"
+                  >
+                    <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> City <RequiredLabel />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="City"
+                    name="city"
+                    value={formData.address.city}
+                    onChange={handleAddressChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="state"
+                    className="flex items-center gap-2 text-sm md:text-m font-bold"
+                  >
+                    <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> State{' '}
+                    <RequiredLabel />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="State"
+                    name="state"
+                    value={formData.address.state}
+                    onChange={handleAddressChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="pincode"
+                    className="flex items-center gap-2 text-sm md:text-m font-bold"
+                  >
+                    <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> Pincode{' '}
+                    <RequiredLabel />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Pincode"
+                    name="pincode"
+                    value={formData.address.pincode}
+                    onChange={handleAddressChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-500 focus:border-transparent max-w-xs sm:max-w-full"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="country"
+                    className="flex items-center gap-2 text-sm md:text-m font-bold"
+                  >
+                    <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> Country{' '}
+                    <RequiredLabel />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Country"
+                    name="country"
+                    value={formData.address.country}
+                    onChange={handleAddressChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2">
               <input
-                type="text"
-                placeholder="Enter Referral Code"
-                name="referralCode"
-                value={referralCodeInput}
-                onChange={handleReferralCodeChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                autoComplete="off"
+                id="agree_terms"
+                type="checkbox"
+                className="mt-1"
+                checked={agreedToTerms}
+                onChange={(e) => {
+                  setAgreedToTerms(e.target.checked);
+                  if (e.target.checked) setShowTermsError(false);
+                }}
               />
-              {referralCodeError && (
-                <p className="text-red-500 text-sm mt-1">{referralCodeError}</p>
-              )}
-              {appliedReferrerId && !referralCodeError && (
-                <p className="text-green-500 text-sm mt-1">Referral code applied!</p>
-              )}
+              <label htmlFor="agree_terms" className="text-sm text-gray-700">
+                I agree to terms and conditions{' '}
+                <a
+                  href={termsPdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-teal-600 hover:underline"
+                >
+                  Click here to view details
+                </a>
+              </label>
             </div>
-          )}
 
-          <div>
-            <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="street"
-                  className="flex items-center gap-2 text-sm md:text-m font-bold"
-                >
-                  <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> Street{' '}
-                  <RequiredLabel />
-                </label>
-                <input
-                  type="text"
-                  placeholder="Street"
-                  name="street"
-                  value={formData.address.street}
-                  onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                  required
-                  autoComplete="off"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="city"
-                  className="flex items-center gap-2 text-sm md:text-m font-bold"
-                >
-                  <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> City <RequiredLabel />
-                </label>
-                <input
-                  type="text"
-                  placeholder="City"
-                  name="city"
-                  value={formData.address.city}
-                  onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                  required
-                  autoComplete="off"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="state"
-                  className="flex items-center gap-2 text-sm md:text-m font-bold"
-                >
-                  <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> State <RequiredLabel />
-                </label>
-                <input
-                  type="text"
-                  placeholder="State"
-                  name="state"
-                  value={formData.address.state}
-                  onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                  required
-                  autoComplete="off"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="pincode"
-                  className="flex items-center gap-2 text-sm md:text-m font-bold"
-                >
-                  <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> Pincode{' '}
-                  <RequiredLabel />
-                </label>
-                <input
-                  type="text"
-                  placeholder="Pincode"
-                  name="pincode"
-                  value={formData.address.pincode}
-                  onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-500 focus:border-transparent max-w-xs sm:max-w-full"
-                  required
-                  autoComplete="off"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="country"
-                  className="flex items-center gap-2 text-sm md:text-m font-bold"
-                >
-                  <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> Country{' '}
-                  <RequiredLabel />
-                </label>
-                <input
-                  type="text"
-                  placeholder="Country"
-                  name="country"
-                  value={formData.address.country}
-                  onChange={handleAddressChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full p-2 sm:p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent max-w-xs sm:max-w-full"
-                  required
-                  autoComplete="off"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2">
-            <input
-              id="agree_terms"
-              type="checkbox"
-              className="mt-1"
-              checked={agreedToTerms}
-              onChange={(e) => {
-                setAgreedToTerms(e.target.checked);
-                if (e.target.checked) setShowTermsError(false);
-              }}
-            />
-            <label htmlFor="agree_terms" className="text-sm text-gray-700">
-              I agree to terms and conditions{' '}
-              <a
-                href={termsPdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-teal-600 hover:underline"
-              >
-                Click here to view details
-              </a>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="
     w-full
     flex items-center justify-center
     bg-teal-600 hover:bg-teal-700
@@ -949,11 +968,11 @@ const Register = () => {
     transition-all duration-200
     active:scale-95
   "
-          >
-            {isLoading ? 'Registering...' : 'Register'}
-          </button>
-        </form>
-            <div className="mt-4 text-center">
+            >
+              {isLoading ? 'Registering...' : 'Register'}
+            </button>
+          </form>
+          <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
               Already have an account?{' '}
               <Link to="/signin" className="text-teal-600 font-semibold hover:underline">
@@ -961,9 +980,8 @@ const Register = () => {
               </Link>
             </p>
           </div>
-      </>)}
-      
-      {!showVerificationMessage && <AuthCards isMobile={true} />}
+        </>
+      )}
     </AuthLayout>
   );
 };

@@ -17,6 +17,7 @@ import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
 
 import executeRecaptcha from '../utils/recaptcha';
+import { RiArrowRightDoubleFill } from 'react-icons/ri';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -543,17 +544,22 @@ const Register = () => {
               : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-              <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+              </div>
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as a
+                <br />
+                Working Professional?
+              </p>
             </div>
-            <p
-              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-            >
-              Are you a<br />
-              Working Professional?
-            </p>
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
           </div>
+
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
             Freelancer, Remote Workers, Entrepreneur
           </p>
@@ -568,18 +574,22 @@ const Register = () => {
               : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-              <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+              </div>
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as an
+                <br />
+                Entity?
+              </p>
             </div>
-            <p
-              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-            >
-              Are you an
-              <br />
-              Entity?
-            </p>
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
           </div>
+
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
             Cafes, Clubs, Hotels, Bars
           </p>

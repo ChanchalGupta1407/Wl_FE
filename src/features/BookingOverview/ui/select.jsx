@@ -2,7 +2,14 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 
 const SelectContext = React.createContext();
 
-const Select = ({ children, value, onValueChange, defaultValue, className = '' }) => {
+const Select = ({
+  children,
+  value,
+  onValueChange,
+  defaultValue,
+  closeOnSelect = true,
+  className = '',
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(value ?? defaultValue);
   const selectRef = useRef(null);
@@ -24,14 +31,18 @@ const Select = ({ children, value, onValueChange, defaultValue, className = '' }
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    document.addEventListener('click', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
   }, []);
 
   const handleValueChange = (newValue) => {
     setSelectedValue(newValue);
     onValueChange?.(newValue);
-    setIsOpen(false);
+    if (closeOnSelect) setIsOpen(false);
   };
 
   return (
@@ -43,6 +54,7 @@ const Select = ({ children, value, onValueChange, defaultValue, className = '' }
         onValueChange: handleValueChange,
         selectRef,
         rect,
+        closeOnSelect,
       }}
     >
       <div ref={selectRef} className={`relative md:inline-block ${className}`}>

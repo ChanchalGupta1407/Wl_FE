@@ -17,6 +17,7 @@ import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
 
 import executeRecaptcha from '../utils/recaptcha';
+import { RiArrowRightDoubleFill } from 'react-icons/ri';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -36,7 +37,7 @@ const Register = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
+  const [userLocation, setUserLocation] = useState(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
   const [formErrors, setFormErrors] = useState({});
@@ -275,11 +276,13 @@ const Register = () => {
       return;
     }
 
-    // Ensure name is provided (fallback to companyName) and avoid sending default [0,0] location
+    // Ensure name is provided (fallback to companyName)
     const hasRealLocation =
       userLocation &&
-      Array.isArray(userLocation.coordinates) &&
-      !(userLocation.coordinates[0] === 0 && userLocation.coordinates[1] === 0);
+      userLocation.lat !== undefined &&
+      userLocation.lng !== undefined &&
+      userLocation.lat !== 0 &&
+      userLocation.lng !== 0;
 
     // Base payload
     let formReqBody = {
@@ -495,18 +498,15 @@ const Register = () => {
       (position) => {
         const { latitude, longitude } = position.coords;
         setUserLocation({
-          type: 'Point',
-          coordinates: [longitude, latitude], // GeoJSON uses [longitude, latitude] order
+          lat: latitude,
+          lng: longitude,
         });
       },
       (error) => {
         // eslint-disable-next-line no-console
         console.error('Error getting location:', error);
         // Set default coordinates if location access is denied
-        setUserLocation({
-          type: 'Point',
-          coordinates: [0, 0],
-        });
+        setUserLocation(null);
       },
       {
         enableHighAccuracy: true,
@@ -518,10 +518,10 @@ const Register = () => {
 
   useEffect(() => {
     // Only request location for entity_manager
-    if (roleFromRedux === 'entity_manager') {
+    if (formData.role === 'entity_manager') {
       requestLocationSilently();
     }
-  }, [roleFromRedux]);
+  }, [formData.role]);
 
   const role = formData.role;
   const termsPdfMap = {
@@ -543,17 +543,22 @@ const Register = () => {
               : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-              <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+              </div>
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as a
+                <br />
+                Working Professional?
+              </p>
             </div>
-            <p
-              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-            >
-              Are you a<br />
-              Working Professional?
-            </p>
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
           </div>
+
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
             Freelancer, Remote Workers, Entrepreneur
           </p>
@@ -568,18 +573,22 @@ const Register = () => {
               : 'bg-white/10 backdrop-blur-sm border border-white/20'
           } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
         >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-              <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+              </div>
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as an
+                <br />
+                Entity?
+              </p>
             </div>
-            <p
-              className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-            >
-              Are you an
-              <br />
-              Entity?
-            </p>
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
           </div>
+
           <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
             Cafes, Clubs, Hotels, Bars
           </p>

@@ -35,7 +35,9 @@ const CommonTimePicker = ({
   const [open, setOpen] = useState(false);
 
   const hours = useMemo(() => Array.from({ length: 12 }, (_, i) => pad2(i + 1)), []);
-  const minutes = useMemo(() => ['00', '15', '30', '45'], []);
+  // const minutes = useMemo(() => ['00', '15', '30', '45'], []);
+  const minutes = useMemo(() => Array.from({ length: 60 }, (_, i) => pad2(i)), []);
+
   const periods = useMemo(() => ['AM', 'PM'], []);
 
   const initial = useMemo(() => {
@@ -132,15 +134,17 @@ const CommonTimePicker = ({
       {open && (
         <div
           className="
-            absolute left-0 mt-2
-            w-[260px]
-            bg-white
-            rounded-[14px]
-            border border-gray-300
-            shadow-lg
-            p-4
-            z-[9999]
-          "
+    absolute mt-2
+    left-1/2 -translate-x-1/2
+    w-[200px] md:w-[260px] max-w-[calc(100vw-32px)]
+
+    bg-white
+    rounded-[14px]
+    border border-gray-300
+    shadow-lg
+    p-4
+    z-[9999]
+  "
         >
           <div className="grid grid-cols-3 gap-4 text-sm">
             <ul className="space-y-1 text-center max-h-40 overflow-y-auto">

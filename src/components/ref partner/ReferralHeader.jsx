@@ -80,8 +80,16 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
 
   return (
     <>
-      <div className="white-bg py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
-        <div className="flex justify-center md:justify-start md:pl-3">
+      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 white-bg py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
+        {/* Mobile Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="lg:hidden p-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0 absolute left-2 top-4"
+          aria-label="Go back"
+        >
+          <Icon name="LeftArrow" className="w-6 h-6" />
+        </button>
+        <div className="hidden lg:flex justify-center md:justify-start md:pl-3">
           {showButton && (
             <Button
               onClick={onHandleClick}
@@ -92,7 +100,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           )}
         </div>
 
-        <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-center sm:text-left w-full sm:w-auto ">
+        <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-center sm:text-left w-full sm:w-auto">
           {title}
         </h1>
 

@@ -58,8 +58,16 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   };
   return (
     <>
-      <div className="white-bg py-4 px-4 flex items-center">
-        <div className="flex justify-center gap-0  md:justify-end md:w-auto ">
+      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 white-bg py-4 px-4 flex items-center">
+        {/* Mobile Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="lg:hidden p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+          aria-label="Go back"
+        >
+          <Icon name="LeftArrow" className="w-6 h-6" />
+        </button>
+        <div className="hidden lg:flex justify-center gap-0 md:justify-end md:w-auto">
           {showButton && (
             <button
               onClick={onHandleClick}

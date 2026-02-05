@@ -103,8 +103,8 @@ const BookingDashboardForUser = () => {
   return (
     <>
       <DashboardHeader title="Dashboard" />
-      <div className="p-3 md:px-4 md:py-4 bg-gray min-h-screen">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-6">
+      <div className="p-2 sm:p-3 md:px-4 md:py-4 bg-gray min-h-screen">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}

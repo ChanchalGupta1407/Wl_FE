@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { RiUserSettingsLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useDispatch } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
+import Icon from './Icon/Icon';
 
 const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold' }) => {
   const navigate = useNavigate();
@@ -32,14 +32,25 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
   return (
     <div
       className={`${
-        sticky ? 'sticky top-0' : ''
+        sticky ? 'fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto' : ''
       } z-${zIndex} white-bg pb-4 ${className} shadow-xl mb-3`}
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl  font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>
+        {/* Mobile Back Button - visible only on mobile */}
+        <button
+          onClick={() => navigate(-1)}
+          className="lg:hidden p-2 ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+          aria-label="Go back"
+        >
+          <Icon name="LeftArrow" className="w-6 h-6" />
+        </button>
+        {/* Spacer for desktop to balance the layout */}
+        <div className="hidden lg:block w-10" />
+        <h2 className="text-3xl font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>
         <div className="relative">
           <div className="cursor-pointer mr-4" onClick={handleSettingsClick}>
-            <RiUserSettingsLine size={'28px'} />
+            <Icon name="Setting" className="w-7 h-7" />
+
           </div>
           {dropdownOpen && (
             <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
@@ -61,6 +72,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
           )}
         </div>
       </div>
+
       <ConfirmationModal
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}

@@ -37,6 +37,7 @@ const MyBooking = () => {
   const [redeeming, setRedeeming] = useState(false);
   const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
   const [extendBookingData, setExtendBookingData] = useState(null);
+  const [rescheduleBookingData, setRescheduleBookingData] = useState(null);
   const [professionalExtendData, setProfessionalExtendData] = useState(null); // New state
 
   const [ratings, setRatings] = useState({
@@ -252,33 +253,15 @@ const MyBooking = () => {
     </div>
   );
 
-  // const handleRescheduleBooking = (booking) => {
-  //   setCancelBooking(null);
+  const handleRescheduleBooking = (booking) => {
+    setCancelBooking(null);
 
-  //   if (booking?.entity_id?._id) {
-  //     navigate(`/workspace/${booking.entity_id._id}`, {
-  //       state: {
-  //         prefilledData: {
-  //           booking_type: booking.booking_type,
-  //           booking_name: booking.booking_name,
-  //           no_of_guests: String(booking.no_of_guests),
-  //           booking_purpose: booking.booking_purpose,
-  //           specialRequest: booking.specialRequest,
-  //           durationType: booking.durationType || 'hourly',
-
-  //           booking_start_date: booking.booking_start_date,
-  //           booking_start_time: booking.booking_start_time,
-  //           booking_end_date: booking.booking_end_date,
-  //           booking_end_time: booking.booking_end_time,
-  //         },
-  //         isReschedule: true,
-  //         originalBookingId: booking._id,
-  //       },
-  //     });
-  //   } else {
-  //     toastService.error('Unable to reschedule. Venue information not found.');
-  //   }
-  // };
+    setRescheduleBookingData({
+        isReschedule: true,
+        bookingId: booking._id,
+        ...booking,
+    });
+  };
 
   return (
     <>
@@ -333,6 +316,7 @@ const MyBooking = () => {
                 handleCompletePayment={handleCompletePayment}
                 handleExtendBooking={handleExtendBooking}
                 handleRebook={handleRebook}
+                handleRescheduleBooking={handleRescheduleBooking}
                 userRole={userRole}
               />
             ))
@@ -505,6 +489,17 @@ const MyBooking = () => {
             prefilledData={extendBookingData}
             onClose={() => setExtendBookingData(null)}
           />
+        )}
+        
+        {rescheduleBookingData && (
+            <BookingPopup
+                workspace={{
+                    ...rescheduleBookingData.entity_id,
+                    entity_id: rescheduleBookingData.entity_id?._id || rescheduleBookingData.entity_id
+                }}
+                prefilledData={rescheduleBookingData}
+                onClose={() => setRescheduleBookingData(null)}
+            />
         )}
       </div>
     </>

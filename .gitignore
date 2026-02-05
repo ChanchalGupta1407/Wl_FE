@@ -26,7 +26,10 @@ dist-ssr
 
 .gemini/
 .serena/
-# Environment files
-.env
-
-GEMINI.md
+# Environment files (keep .env.example for reference)
+# .env
+# .env.local
+# .env.development
+# .env.staging
+# .env.production
+# .env*.local

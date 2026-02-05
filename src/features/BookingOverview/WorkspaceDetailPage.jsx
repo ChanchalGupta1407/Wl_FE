@@ -35,8 +35,12 @@ const WorkspaceDetailPage = () => {
   const workspace = response?.data;
 
   const hostPhone = workspace?.contact_no || workspace?.owner?.contact_no || null;
+  const lng = Number(workspace?.location?.coordinates?.[0]);
+  const lat = Number(workspace?.location?.coordinates?.[1]);
 
-  const averageRating = workspace?.mockReview?.rating || 0;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+
+  const averageRating = workspace?.mockReview?.rating || 5;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
 
@@ -54,6 +58,8 @@ const WorkspaceDetailPage = () => {
         .filter(Boolean)
         .join(', ')
     : 'Address not available';
+
+  const isAddressAvailable = workspaceAddress !== 'Address not available';
 
   useEffect(() => {
     if (isError) {
@@ -155,6 +161,13 @@ const WorkspaceDetailPage = () => {
     setShowBookingModal(true);
   };
 
+  const openGoogleMapsByCoords = (lat, lng) => {
+    if (!lat || !lng) return;
+
+    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+    window.open(url, '_blank');
+  };
+
   return (
     <div>
       <SEO
@@ -202,7 +215,9 @@ const WorkspaceDetailPage = () => {
                 <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
-                  <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                  {totalReviews > 0 && (
+                    <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                  )}
                 </div>
               </div>
 
@@ -219,7 +234,7 @@ const WorkspaceDetailPage = () => {
             <Tabs defaultValue="overview">
               <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="amenities">Amenities</TabsTrigger>
+                <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
@@ -472,7 +487,17 @@ const WorkspaceDetailPage = () => {
               <div className="flex items-center gap-2 px-6 mb-4">
                 <Icon name="MapPin" className="w-12 h-12 text-teal-primary" />
                 <span className="text-gray text-base">{workspaceAddress}</span>
+
+                {hasCoords && isAddressAvailable && (
+                  <span
+                    onClick={() => openGoogleMapsByCoords(lat, lng)}
+                    className="text-xs text-primary underline whitespace-nowrap cursor-pointer"
+                  >
+                    Get Directions
+                  </span>
+                )}
               </div>
+
               <CardContent className="flex flex-col items-center px-6 pb-8">
                 <a
                   href={hostPhone ? `tel:${hostPhone}` : undefined}

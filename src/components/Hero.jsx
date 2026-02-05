@@ -7,6 +7,7 @@ import WorkspaceHeroSlider from './WorkspaceHeroSlider';
 import HeroWorkspaceFilter from './HeroWorkspaceFilter';
 import toastService from '../utils/toastService';
 import { debounce } from '../utils/helperFunctions';
+import NEARBY_CONFIG from '../config/nearbyConfig';
 
 const slides = [
   {
@@ -114,6 +115,10 @@ export default function Hero() {
           requestBody.lng = currentUserLocation.lng;
         }
 
+        if (currentFilters.nearby) {
+          requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
+        }
+
         if (
           currentFilters.selectedDate &&
           currentFilters.selectedFrom &&
@@ -205,6 +210,7 @@ export default function Hero() {
             selectedDate={filters.selectedDate}
             selectedFrom={filters.selectedFrom}
             selectedTo={filters.selectedTo}
+            filters={filters}
           />
         </div>
       </div>

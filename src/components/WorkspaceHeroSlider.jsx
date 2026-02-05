@@ -3,8 +3,15 @@ import WorkspaceCard from './WorkspaceCard';
 import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
+import NEARBY_CONFIG from '../config/nearbyConfig';
 
-const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, selectedTo }) => {
+const WorkspaceHeroSlider = ({
+  workspaces = [],
+  selectedDate,
+  selectedFrom,
+  selectedTo,
+  filters,
+}) => {
   const trackRef = useRef(null);
   const navigate = useNavigate();
 
@@ -26,66 +33,63 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
   }, [workspaces]);
 
   const totalOriginal = safeWorkspaces.length;
+  const isInfinite = totalOriginal > itemsPerSlide;
+  const startIndex = isInfinite ? totalOriginal : 0;
 
   const extendedWorkspaces = useMemo(() => {
-    if (!totalOriginal) return [];
+    if (!isInfinite) return safeWorkspaces;
     return [...safeWorkspaces, ...safeWorkspaces, ...safeWorkspaces];
-  }, [safeWorkspaces, totalOriginal]);
+  }, [safeWorkspaces, totalOriginal, itemsPerSlide]);
 
-  const startIndex = totalOriginal;
   const [currentIndex, setCurrentIndex] = useState(startIndex);
   const [isAnimating, setIsAnimating] = useState(true);
 
-  const slideWidth = 100 / itemsPerSlide;
+  const slideWidth = useMemo(() => 100 / itemsPerSlide, [itemsPerSlide]);
 
   useEffect(() => {
-    if (totalOriginal > 0) {
+    if (!totalOriginal) return;
+
+    if (isInfinite) {
       setIsAnimating(false);
       setCurrentIndex(totalOriginal);
-    }
-  }, [totalOriginal]);
-
-  useEffect(() => {
-    if (totalOriginal > 0) {
+    } else {
       setIsAnimating(false);
-      setCurrentIndex(totalOriginal);
+      setCurrentIndex(0);
     }
-  }, [itemsPerSlide, totalOriginal]);
+  }, [itemsPerSlide, totalOriginal, isInfinite]);
 
   useEffect(() => {
-    const handleResize = () => {
-      setItemsPerSlide(getItemsPerSlide());
-    };
-    window.addEventListener('resize', handleResize);
+    const handleResize = () => setItemsPerSlide(getItemsPerSlide());
+
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const next = useCallback(() => {
     if (!totalOriginal) return;
     setIsAnimating(true);
-    setCurrentIndex((prev) => prev + itemsPerSlide);
-  }, [itemsPerSlide, totalOriginal]);
+    setCurrentIndex((prev) => prev + 1);
+  }, [totalOriginal]);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const prev = useCallback(() => {
     if (!totalOriginal) return;
     setIsAnimating(true);
-    setCurrentIndex((prev) => prev - itemsPerSlide);
-  }, [itemsPerSlide, totalOriginal]);
+    setCurrentIndex((prev) => prev - 1);
+  }, [totalOriginal]);
 
   useEffect(() => {
-    if (!totalOriginal) return;
+    if (!isInfinite) return;
 
     const interval = setInterval(() => {
       next();
     }, 4500);
 
     return () => clearInterval(interval);
-  }, [next, totalOriginal]);
-
+  }, [next, totalOriginal, itemsPerSlide]);
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || !totalOriginal) return;
+    if (!track || !isInfinite) return;
 
     const handleTransitionEnd = (e) => {
       if (e.propertyName !== 'transform') return;
@@ -106,7 +110,7 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
 
     track.addEventListener('transitionend', handleTransitionEnd);
     return () => track.removeEventListener('transitionend', handleTransitionEnd);
-  }, [currentIndex, totalOriginal]);
+  }, [currentIndex, totalOriginal, isInfinite]);
 
   useEffect(() => {
     if (!isAnimating) {
@@ -116,10 +120,13 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
   }, [isAnimating]);
 
   // Pagination dots
-  const totalSlides = totalOriginal ? Math.ceil(totalOriginal / itemsPerSlide) : 0;
+  const totalSlides = totalOriginal > itemsPerSlide ? Math.ceil(totalOriginal / itemsPerSlide) : 1;
 
   const activeDot = totalOriginal
-    ? Math.floor((((currentIndex - startIndex) % totalOriginal) + totalOriginal) / itemsPerSlide)
+    ? Math.floor(
+        ((((currentIndex - startIndex) % totalOriginal) + totalOriginal) % totalOriginal) /
+          itemsPerSlide,
+      )
     : 0;
 
   const goToSlide = (dotIndex) => {
@@ -128,7 +135,14 @@ const WorkspaceHeroSlider = ({ workspaces = [], selectedDate, selectedFrom, sele
     setCurrentIndex(startIndex + dotIndex * itemsPerSlide);
   };
 
-  if (!totalOriginal) return <p className="text-white text-center mt-6">No workspaces found</p>;
+  if (!totalOriginal)
+    return (
+      <p className="text-white text-center mt-6">
+        {filters?.nearby
+          ? `No workspaces found within ${NEARBY_CONFIG.DEFAULT_RADIUS_KM}km of your location.`
+          : 'No workspaces found'}
+      </p>
+    );
 
   return (
     <div className="relative mt-8 w-full">

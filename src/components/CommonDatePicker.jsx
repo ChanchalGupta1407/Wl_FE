@@ -233,7 +233,7 @@ const CommonDatePicker = ({
       {showCalendar && (
         <div
           className="
-            absolute left-0 mt-2
+            relative md:absolute left-0 mt-2
             w-[260px]
             rounded-lg
             bg-white
@@ -270,8 +270,8 @@ const CommonDatePicker = ({
           </div>
 
           <div className="grid grid-cols-7 text-[11px] text-center gap-1 mb-1">
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day) => (
-              <div key={day} className="font-semibold text-emerald-700">
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
+              <div key={`${day}-${i}`} className="font-semibold text-emerald-700">
                 {day}
               </div>
             ))}

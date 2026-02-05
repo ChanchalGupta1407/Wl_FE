@@ -13,6 +13,7 @@ import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import Button from '../../components/common/Button';
+import NEARBY_CONFIG from '../../config/nearbyConfig';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -55,6 +56,11 @@ const WorkspaceListingPage = () => {
           requestBody.lat = currentUserLocation.lat;
           requestBody.lng = currentUserLocation.lng;
         }
+
+        if (currentFilters.nearby) {
+          requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
+        }
+
         if (
           currentFilters.selectedDate &&
           currentFilters.selectedFrom &&
@@ -65,12 +71,12 @@ const WorkspaceListingPage = () => {
           requestBody.selectedTo = currentFilters.selectedTo;
         }
 
-        await getAllEntities(requestBody);
+        await getAllEntities(requestBody).unwrap();
       } catch (error) {
-        console.error('Error fetching entities:', error);
+        toastService.error('Error fetching entities:', error);
       }
     }, 1000),
-    [page, itemPerPage],
+    [page, itemPerPage, getAllEntities],
   );
 
   // Trigger API call only after user stops typing or filters change
@@ -79,8 +85,17 @@ const WorkspaceListingPage = () => {
 
   useEffect(() => {
     if (isPartialTime) return;
+
+    if (filters.nearby && !userLocation) return;
+
     debouncedFetch(searchTerm, filters, userLocation);
   }, [searchTerm, filters, debouncedFetch, userLocation]);
+
+  useEffect(() => {
+    if (!filters.nearby) {
+      setUserLocation(null);
+    }
+  }, [filters.nearby]);
 
   // Get user location if nearby filter is active
   useEffect(() => {
@@ -94,7 +109,7 @@ const WorkspaceListingPage = () => {
             });
           },
           (error) => {
-            console.error('Error getting location:', error);
+            toastService.error('Error getting location:', error);
             toastService.error('Unable to get your location. Please enable location services.');
           },
         );
@@ -141,7 +156,7 @@ const WorkspaceListingPage = () => {
 
       await getAllEntities(requestBody);
     } catch (error) {
-      console.error('Error refetching data:', error);
+      toastService.error('Error refetching data:', error);
     }
   };
 
@@ -218,6 +233,7 @@ const WorkspaceListingPage = () => {
           selectedDate={filters.selectedDate}
           selectedFrom={filters.selectedFrom}
           selectedTo={filters.selectedTo}
+          filters={filters}
         />
       )}
       <Footer />

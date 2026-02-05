@@ -7,6 +7,7 @@ import StarRating from '../EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from './WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import NEARBY_CONFIG from '../../config/nearbyConfig';
 
 // Separate component for promo codes to allow each workspace to fetch its own
 const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
@@ -67,6 +68,7 @@ const WorkspaceList = ({
   selectedDate,
   selectedFrom,
   selectedTo,
+  filters,
 }) => {
   // Use filteredWorkspaces directly, trusting the API response
   const workspacesToDisplay = filteredWorkspaces;
@@ -188,7 +190,7 @@ const WorkspaceList = ({
                     )}
                   </div>
 
-                  {/* ✅ Availability (REAL, date/time based) */}
+                  {/*(REAL, date/time based) */}
                   <div className="flex items-center gap-4 mt-1 text-sm text-gray ml-1 lg:relative lg:right-4">
                     <div className="flex items-center">
                       <Icon name="UserGroup" className="w-12 h-12 mr-2" />
@@ -236,7 +238,13 @@ const WorkspaceList = ({
         ) : (
           <div className="col-span-full text-center">
             <div className="text-gray text-xl mb-2">No workspaces found</div>
-            <p className="text-gray">Try adjusting your filters or search terms</p>
+            {filters?.nearby ? (
+              <p className="text-gray">
+                No workspaces found within {NEARBY_CONFIG.DEFAULT_RADIUS_KM}km of your location.
+              </p>
+            ) : (
+              <p className="text-gray">Try adjusting your filters or search terms</p>
+            )}
           </div>
         )}
       </div>

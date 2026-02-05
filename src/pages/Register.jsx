@@ -37,7 +37,7 @@ const Register = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [userLocation, setUserLocation] = useState({ type: 'Point', coordinates: [0, 0] });
+  const [userLocation, setUserLocation] = useState(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
   const [formErrors, setFormErrors] = useState({});
@@ -276,11 +276,13 @@ const Register = () => {
       return;
     }
 
-    // Ensure name is provided (fallback to companyName) and avoid sending default [0,0] location
+    // Ensure name is provided (fallback to companyName)
     const hasRealLocation =
       userLocation &&
-      Array.isArray(userLocation.coordinates) &&
-      !(userLocation.coordinates[0] === 0 && userLocation.coordinates[1] === 0);
+      userLocation.lat !== undefined &&
+      userLocation.lng !== undefined &&
+      userLocation.lat !== 0 &&
+      userLocation.lng !== 0;
 
     // Base payload
     let formReqBody = {
@@ -496,18 +498,15 @@ const Register = () => {
       (position) => {
         const { latitude, longitude } = position.coords;
         setUserLocation({
-          type: 'Point',
-          coordinates: [longitude, latitude], // GeoJSON uses [longitude, latitude] order
+          lat: latitude,
+          lng: longitude,
         });
       },
       (error) => {
         // eslint-disable-next-line no-console
         console.error('Error getting location:', error);
         // Set default coordinates if location access is denied
-        setUserLocation({
-          type: 'Point',
-          coordinates: [0, 0],
-        });
+        setUserLocation(null);
       },
       {
         enableHighAccuracy: true,
@@ -519,10 +518,10 @@ const Register = () => {
 
   useEffect(() => {
     // Only request location for entity_manager
-    if (roleFromRedux === 'entity_manager') {
+    if (formData.role === 'entity_manager') {
       requestLocationSilently();
     }
-  }, [roleFromRedux]);
+  }, [formData.role]);
 
   const role = formData.role;
   const termsPdfMap = {

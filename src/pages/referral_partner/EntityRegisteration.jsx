@@ -38,6 +38,26 @@ const EntityRegistration = () => {
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
+  const [userLocation, setUserLocation] = useState(null); // GPS location for entity
+
+  // Request geolocation on mount
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+        },
+        (error) => {
+          console.warn('Could not get location:', error.message);
+          // Location will be geocoded from address on backend if not available
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+  }, []);
 
   useEffect(() => {
     formReqBody = {
@@ -54,6 +74,8 @@ const EntityRegistration = () => {
       contact_no: formData.contact_no,
       role: 'entity_manager',
       referralCode: formData.referralCode, // Add referralCode to the request body
+      // Include GPS location if available for accurate entity placement
+      ...(userLocation && { location: userLocation }),
     };
   }, [formData]);
 

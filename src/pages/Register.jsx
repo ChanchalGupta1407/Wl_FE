@@ -3,15 +3,18 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
 import { useApplyReferralCodeMutation } from '@/store/services/referralPartnerApi'; // Import the new mutation
+
 import {
   registerPending,
   registerFulfilled,
   registerRejected,
   resetState as authResetState,
 } from '@/store/slices/authSlice';
+import { addRole } from '@/store/slices/currentUserSlice';
 import AuthLayout from '../components/AuthLayout';
 import Icon from '../components/Icon/Icon';
 import { RequiredLabel } from '../utils/helperFunctions';
+import { reverseGeocode } from '../utils/geocoding';
 
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
@@ -40,6 +43,7 @@ const Register = () => {
   const [userLocation, setUserLocation] = useState(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [showTermsError, setShowTermsError] = useState(false);
   const [referralCodeInput, setReferralCodeInput] = useState('');
@@ -111,6 +115,20 @@ const Register = () => {
     }
   }, [roleFromRedux, invitedRole]);
 
+  useEffect(() => {
+    if (window.grecaptcha && window.grecaptcha.enterprise) {
+      setIsRecaptchaReady(true);
+    } else {
+      const interval = setInterval(() => {
+        if (window.grecaptcha && window.grecaptcha.enterprise) {
+          setIsRecaptchaReady(true);
+          clearInterval(interval);
+        }
+      }, 500);
+      return () => clearInterval(interval);
+    }
+  }, []);
+
   const onChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -123,7 +141,12 @@ const Register = () => {
     }
   };
   const handleAddressChange = (e) => {
-    const { name, value } = e.target;
+    let { name, value } = e.target;
+
+    if (name === 'pincode') {
+      // Allow only numbers
+      value = value.replace(/\D/g, '');
+    }
     setFormData({
       ...formData,
       address: {
@@ -516,6 +539,78 @@ const Register = () => {
     );
   };
 
+  const handleLocationClick = () => {
+    if (!navigator.geolocation) {
+      toastService.error('Geolocation is not supported by your browser');
+      return;
+    }
+
+    const toastId = toastService.loading('Fetching your location...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          
+          // Update user location state for backend submission
+          setUserLocation({
+            lat: latitude,
+            lng: longitude,
+          });
+
+          // Reverse geocode to get address details
+          const addressDetails = await reverseGeocode(latitude, longitude);
+          
+          setFormData((prev) => ({
+            ...prev,
+            address: {
+              ...prev.address,
+              street: addressDetails.street || prev.address.street,
+              city: addressDetails.city || prev.address.city,
+              state: addressDetails.state || prev.address.state,
+              pincode: addressDetails.pincode || prev.address.pincode,
+              country: addressDetails.country || prev.address.country,
+            },
+          }));
+
+          // Clear any errors for these fields
+          setFormErrors((prev) => ({
+            ...prev,
+            'address.street': null,
+            'address.city': null,
+            'address.state': null,
+            'address.pincode': null,
+          }));
+
+          toastService.update(toastId, {
+            render: 'Address autofilled from location!',
+            type: 'success',
+            isLoading: false,
+            autoClose: 3000,
+          });
+        } catch (error) {
+          console.error('Location autofill error:', error);
+          toastService.update(toastId, {
+            render: 'Could not fetch address details. Please fill manually.',
+            type: 'error',
+            isLoading: false,
+            autoClose: 5000,
+          });
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        toastService.update(toastId, {
+          render: 'Unable to retrieve your location.',
+          type: 'error',
+          isLoading: false,
+          autoClose: 5000,
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   useEffect(() => {
     // Only request location for entity_manager
     if (formData.role === 'entity_manager') {
@@ -535,7 +630,7 @@ const Register = () => {
 
   const AuthCards = ({ isMobile = false }) => (
     <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
-      <Link to="/working-professional">
+      <div onClick={() => dispatch(addRole('professional'))} className="cursor-pointer">
         <div
           className={`${
             isMobile
@@ -563,9 +658,9 @@ const Register = () => {
             Freelancer, Remote Workers, Entrepreneur
           </p>
         </div>
-      </Link>
+      </div>
 
-      <Link to="/entity">
+      <div onClick={() => dispatch(addRole('entity_manager'))} className="cursor-pointer">
         <div
           className={`${
             isMobile
@@ -593,7 +688,7 @@ const Register = () => {
             Cafes, Clubs, Hotels, Bars
           </p>
         </div>
-      </Link>
+      </div>
     </div>
   );
 
@@ -839,7 +934,17 @@ const Register = () => {
             )}
 
             <div>
-              <h3 className="text-lg font-bold text-gray-700 mb-2">Personal Address Details</h3>
+              <div className="flex justify-between items-center mb-2">
+                <h3 className="text-lg font-bold text-gray-700">Personal Address Details</h3>
+                <button
+                  type="button"
+                  onClick={handleLocationClick}
+                  className="flex items-center gap-1 text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors"
+                >
+                  <Icon name="Location" className="w-4 h-4" /> 
+                  <span>Use Current Location</span>
+                </button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label
@@ -962,9 +1067,10 @@ const Register = () => {
               </label>
             </div>
 
+
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || !isRecaptchaReady}
               className="
     w-full
     flex items-center justify-center
@@ -978,7 +1084,7 @@ const Register = () => {
     active:scale-95
   "
             >
-              {isLoading ? 'Registering...' : 'Register'}
+              {isLoading ? 'Processing...' : 'Register'}
             </button>
           </form>
           <div className="mt-4 text-center">

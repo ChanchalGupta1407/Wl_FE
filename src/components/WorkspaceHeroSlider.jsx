@@ -11,6 +11,7 @@ const WorkspaceHeroSlider = ({
   selectedFrom,
   selectedTo,
   filters,
+  loading,
 }) => {
   const trackRef = useRef(null);
   const navigate = useNavigate();
@@ -135,7 +136,7 @@ const WorkspaceHeroSlider = ({
     setCurrentIndex(startIndex + dotIndex * itemsPerSlide);
   };
 
-  if (!totalOriginal)
+  if (!totalOriginal && !loading) {
     return (
       <p className="text-white text-center mt-6">
         {filters?.nearby
@@ -143,9 +144,19 @@ const WorkspaceHeroSlider = ({
           : 'No workspaces found'}
       </p>
     );
+  }
 
   return (
-    <div className="relative mt-8 w-full">
+    <div className="relative mt-8 w-full min-h-[260px]">
+      {loading && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
+          <img
+            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
+            alt="Loading..."
+            className="w-40 h-40 object-contain"
+          />
+        </div>
+      )}
       <div className="overflow-hidden w-full px-2 md:px-0">
         <div
           ref={trackRef}

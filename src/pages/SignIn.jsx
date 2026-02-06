@@ -14,6 +14,7 @@ import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
 import { Link } from 'react-router-dom';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
+import { addRole } from '@/store/slices/currentUserSlice';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -241,9 +242,17 @@ const SignIn = () => {
     }
   };
 
+  const handleRoleSelection = (role) => {
+    dispatch(addRole(role));
+    navigate('/register');
+  };
+
   const AuthCards = ({ isMobile = false }) => (
     <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
-      <Link to="/working-professional">
+      <div
+        onClick={() => handleRoleSelection('professional')}
+        className="cursor-pointer"
+      >
         <div
           className={`${
             isMobile
@@ -273,9 +282,12 @@ const SignIn = () => {
             Freelancer, Remote Workers, Entrepreneur
           </p>
         </div>
-      </Link>
+      </div>
 
-      <Link to="/entity">
+      <div
+        onClick={() => handleRoleSelection('entity_manager')}
+        className="cursor-pointer"
+      >
         <div
           className={`${
             isMobile
@@ -305,7 +317,7 @@ const SignIn = () => {
             Cafes, Clubs, Hotels, Bars
           </p>
         </div>
-      </Link>
+      </div>
     </div>
   );
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import Icon from '../../../components/Icon/Icon';
 import { useRespondToSupportTicketMutation } from '../../../store/services/adminApi';
+import { Label } from '../../BookingOverview/ui/label';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
@@ -32,6 +33,13 @@ const getPriorityColor = (priority) => {
       return 'bg-gray-100 text-gray-800';
   }
 };
+
+const InfoItem = ({ label, value }) => (
+  <div>
+    <span className="text-gray-500">{label}:</span>{' '}
+    <span className="text-gray-900 font-medium">{value || 'N/A'}</span>
+  </div>
+);
 
 const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
   const [response, setResponse] = useState('');
@@ -75,95 +83,90 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
+      <div className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-white/40">
         {/* Header */}
-        <div className="p-6 border-b flex justify-between items-start">
+        <div className="px-8 py-3 border-b bg-gradient-to-r from-white to-gray-50 flex justify-between items-start">
           <div>
-            <h2 className="text-xl font-bold text-gray-800">{ticket.subject}</h2>
-            <div className="flex gap-2 mt-2">
+            <h2 className="text-xl font-bold text-gray-900 tracking-tight mx-2">
+              {ticket.subject}
+            </h2>
+
+            <div className="flex flex-wrap gap-2 mt-3 mx-0">
               <span
-                className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(ticket.status)}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-full shadow-sm ${getStatusColor(
+                  ticket.status,
+                )}`}
               >
                 {ticket.status.replace('_', ' ')}
               </span>
+
               <span
-                className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(ticket.priority)}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-full shadow-sm ${getPriorityColor(
+                  ticket.priority,
+                )}`}
               >
                 {ticket.priority}
               </span>
-              <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+
+              <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700 shadow-sm">
                 {ticket.category?.replace(/_/g, ' ')}
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <Icon name="Cancel" className="w-6 h-6" />
+
+          <button onClick={onClose}>
+            <Icon name="Close" className="w-12 h-12 text-gray-500" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* User Info */}
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-            <h3 className="font-medium text-gray-800 mb-2">Submitted By</h3>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-gray-500">Name:</span>{' '}
-                <span className="text-gray-800">{ticket.userId?.name || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-gray-500">Email:</span>{' '}
-                <span className="text-gray-800">{ticket.userId?.email || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-gray-500">Phone:</span>{' '}
-                <span className="text-gray-800">{ticket.userId?.phone || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-gray-500">Submitted:</span>{' '}
-                <span className="text-gray-800">{formatDate(ticket.createdAt)}</span>
-              </div>
+          <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm">
+            <h3 className="font-semibold text-gray-900 mb-3">Submitted By</h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <InfoItem label="Name" value={ticket.userId?.name} />
+              <InfoItem label="Email" value={ticket.userId?.email} />
+              <InfoItem label="Phone" value={ticket.userId?.phone} />
+              <InfoItem label="Submitted" value={formatDate(ticket.createdAt)} />
             </div>
           </div>
 
           {/* Booking Info (if available) */}
           {ticket.bookingId && (
-            <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-              <h3 className="font-medium text-gray-800 mb-2">Related Booking</h3>
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-gray-500">Venue:</span>{' '}
-                  <span className="text-gray-800">
-                    {ticket.bookingId?.entity_id?.name || 'N/A'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-gray-500">Date:</span>{' '}
-                  <span className="text-gray-800">
-                    {ticket.bookingId?.booking_start_date
+            <div className="p-3 bg-blue-50/70 rounded-2xl border border-blue-100 shadow-sm">
+              <h3 className="font-semibold text-gray-900 mb-3">Related Booking</h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <InfoItem label="Venue" value={ticket.bookingId?.entity_id?.name} />
+                <InfoItem
+                  label="Date"
+                  value={
+                    ticket.bookingId?.booking_start_date
                       ? formatDate(ticket.bookingId.booking_start_date)
-                      : 'N/A'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-gray-500">Status:</span>{' '}
-                  <span className="text-gray-800">{ticket.bookingId?.booking_status || 'N/A'}</span>
-                </div>
+                      : 'N/A'
+                  }
+                />
+                <InfoItem label="Status" value={ticket.bookingId?.booking_status} />
               </div>
             </div>
           )}
 
           {/* Description */}
-          <div className="mb-6">
-            <h3 className="font-medium text-gray-800 mb-2">Description</h3>
-            <p className="text-gray-600 whitespace-pre-wrap">{ticket.description}</p>
+          <div className="p-3 bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <h3 className="font-semibold text-gray-900 mb-3">Description</h3>
+            <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">
+              {ticket.description}
+            </p>
           </div>
 
           {/* Images */}
-          {ticket.images && ticket.images.length > 0 && (
-            <div className="mb-6">
-              <h3 className="font-medium text-gray-800 mb-2">Attached Images</h3>
+          {ticket.images?.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-3">Attachments</h3>
+
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {ticket.images.map((image, index) => (
                   <a
@@ -171,12 +174,12 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
                     href={image}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block"
+                    className="group block rounded-xl overflow-hidden border shadow-sm hover:shadow-md transition"
                   >
                     <img
                       src={image}
                       alt={`Attachment ${index + 1}`}
-                      className="w-full h-32 object-cover rounded-lg border hover:opacity-90 transition-opacity"
+                      className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </a>
                 ))}
@@ -186,25 +189,30 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
 
           {/* Previous Admin Response */}
           {ticket.adminResponse && (
-            <div className="mb-6 p-4 bg-green-50 rounded-lg">
-              <h3 className="font-medium text-gray-800 mb-2">Previous Response</h3>
+            <div className="p-5 bg-green-50/70 rounded-2xl border border-green-100 shadow-sm">
+              <h3 className="font-semibold text-gray-900 mb-2">Previous Response</h3>
+
               <p className="text-gray-600 whitespace-pre-wrap">{ticket.adminResponse}</p>
+
               {ticket.adminId && (
-                <p className="text-sm text-gray-500 mt-2">
-                  Responded by: {ticket.adminId?.name || 'Admin'}
+                <p className="text-xs text-gray-500 mt-2">
+                  Responded by {ticket.adminId?.name || 'Admin'}
                 </p>
               )}
             </div>
           )}
 
           {/* Response Form */}
-          <form onSubmit={handleSubmit} className="mt-6">
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Update Status</label>
+          <form onSubmit={handleSubmit} className="space-y-5 pt-0">
+            <div>
+              <Label className="text-sm font-semibold text-gray-800 block mb-2 px-3">
+                Update Status
+              </Label>
+
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -214,38 +222,42 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
               </select>
             </div>
 
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Admin Response</label>
+            <div>
+              <Label className="text-sm font-semibold text-gray-800 block mb-2 px-3">
+                Admin Response
+              </Label>
+
               <textarea
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
                 rows={4}
                 placeholder="Type your response to the user..."
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
               />
             </div>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-center md:justify-end gap-3 pt-2 pb-6 lg:pb-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+                className="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm lg:text-base lg:font-medium"
               >
                 Cancel
               </button>
+
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-3 py-1.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-lg shadow hover:shadow-lg hover:scale-[1.02] disabled:opacity-50 transition flex items-center gap-2  text-nowrap text-sm lg:text-base lg:font-semibold"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
                     Sending...
                   </>
                 ) : (
                   <>
-                    <Icon name="Send" className="w-4 h-4" />
+                    <Icon name="SendWhite" className="w-6 h-6" />
                     Send Response
                   </>
                 )}

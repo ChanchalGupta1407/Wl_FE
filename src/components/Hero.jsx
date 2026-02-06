@@ -50,7 +50,8 @@ export default function Hero() {
 
   const { data: amenitiesData } = useGetAmenitiesQuery();
   const { data: spaceTypesData } = useGetSpaceTypesQuery();
-  const [getAllEntities, { data: heroEntitiesData }] = useGetAllEntityDataMutation();
+  const [getAllEntities, { data: heroEntitiesData, isLoading, isFetching }] =
+    useGetAllEntityDataMutation();
 
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
@@ -211,6 +212,7 @@ export default function Hero() {
             selectedFrom={filters.selectedFrom}
             selectedTo={filters.selectedTo}
             filters={filters}
+            loading={isLoading || isFetching}
           />
         </div>
       </div>

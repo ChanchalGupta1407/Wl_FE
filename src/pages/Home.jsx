@@ -347,7 +347,7 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1497215842964-222b430dc094?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80"
+            src="public/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
           />
@@ -356,7 +356,7 @@ premium hospitality space for work India,"
           <Hero
             title="WorkLeisure Redefining the remote work experience"
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
-            imageUrl="https://assets.architecturaldigest.in/photos/6385cf3311f0276636badfb6/16:9/w_1920,c_limit/DSC_8367-Edit-W.png"
+            imageUrl="public/Hero1.webp"
             ctaText="JOIN NOW"
             ctaLink="/signin"
           />
@@ -564,7 +564,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80"
+                  src="public/hero.webp"
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                 />

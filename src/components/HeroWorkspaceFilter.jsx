@@ -172,7 +172,7 @@ px-4 py-1.5
         "
               >
                 <div className="flex items-center gap-3">
-                  <Icon name="Calendar" className="w-5 h-5 text-white/80" />
+                  {/* <Icon name="Calendar" className="w-5 h-5 text-white/80" /> */}
 
                   <CommonDatePicker
                     value={filters.selectedDate}
@@ -315,7 +315,7 @@ px-4 py-1
         >
           {/*  ORIGINAL  */}
           <div className="flex items-center gap-3 min-w-[190px]">
-            <Icon name="Calendar" className="w-6 h-6 text-white/90" />
+            {/* <Icon name="Calendar" className="w-6 h-6 text-white/90" /> */}
 
             <CommonDatePicker
               value={filters.selectedDate}
@@ -368,7 +368,7 @@ px-4 py-1
               >
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/15 border border-white/20">
-                    <Icon name="Tag" className="w-4 h-4 text-white" />
+                    {/* <Icon name="Tag" className="w-4 h-4 text-white" /> */}
                   </span>
 
                   <SelectValue

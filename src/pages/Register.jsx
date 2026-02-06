@@ -628,69 +628,85 @@ const Register = () => {
   const termsPdf =
     termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
-  const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
-      <div onClick={() => dispatch(addRole('professional'))} className="cursor-pointer">
-        <div
-          className={`${
-            isMobile
-              ? 'bg-white border border-gray-200'
-              : 'bg-white/10 backdrop-blur-sm border border-white/20'
-          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-        >
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-                <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+
+  const AuthCards = ({ isMobile = false }) => {
+    // Determine which card to show based on current role (defaulting to 'professional' if null)
+    // If current role is 'professional', show 'Register as Entity' option
+    // If current role is 'entity_manager', show 'Register as Professional' option
+    
+    // We use the local state role (formData.role) as the source of truth for the current page context
+    const isProfessional = formData.role === 'professional';
+
+    return (
+      <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
+        {/* Show Professional card ONLY if we are currently an Entity Manager */}
+        {!isProfessional && (
+          <div onClick={() => dispatch(addRole('professional'))} className="cursor-pointer">
+            <div
+              className={`${
+                isMobile
+                  ? 'bg-white border border-gray-200'
+                  : 'bg-white/10 backdrop-blur-sm border border-white/20'
+              } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                    <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+                  </div>
+                  <p
+                    className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+                  >
+                    Register as a
+                    <br />
+                    Working Professional?
+                  </p>
+                </div>
+                <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
               </div>
-              <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-              >
-                Register as a
-                <br />
-                Working Professional?
+
+              <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+                Freelancer, Remote Workers, Entrepreneur
               </p>
             </div>
-            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
           </div>
+        )}
 
-          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-            Freelancer, Remote Workers, Entrepreneur
-          </p>
-        </div>
-      </div>
-
-      <div onClick={() => dispatch(addRole('entity_manager'))} className="cursor-pointer">
-        <div
-          className={`${
-            isMobile
-              ? 'bg-white border border-gray-200'
-              : 'bg-white/10 backdrop-blur-sm border border-white/20'
-          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-        >
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-                <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+        {/* Show Entity card ONLY if we are currently a Professional */}
+        {isProfessional && (
+          <div onClick={() => dispatch(addRole('entity_manager'))} className="cursor-pointer">
+            <div
+              className={`${
+                isMobile
+                  ? 'bg-white border border-gray-200'
+                  : 'bg-white/10 backdrop-blur-sm border border-white/20'
+              } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+            >
+              <div className="flex items-center justify-between w-full">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                    <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+                  </div>
+                  <p
+                    className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+                  >
+                    Register as an
+                    <br />
+                    Entity?
+                  </p>
+                </div>
+                <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
               </div>
-              <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-              >
-                Register as an
-                <br />
-                Entity?
+
+              <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+                Cafes, Clubs, Hotels, Bars
               </p>
             </div>
-            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
           </div>
-
-          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-            Cafes, Clubs, Hotels, Bars
-          </p>
-        </div>
+        )}
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <AuthLayout

@@ -136,18 +136,18 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   };
   const isEntityManager = user.role === 'entity_manager';
   return (
-    <div className="fixed inset-0 bg-blur bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 backdrop-blur-sm bg-black/50  flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b flex justify-between items-center">
+        <div className="px-5 py-6 md:p-6 border-b flex justify-between items-center">
           <div>
-            <h2 className="text-xl font-bold text-gray-800">Raise Support Ticket</h2>
+            <h2 className="md:text-xl font-bold text-gray-800">Raise Support Ticket</h2>
             <p className="text-gray-500 text-sm mt-1">
               Describe your issue and we'll get back to you soon
             </p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <Icon name="Cancel" className="w-6 h-6" />
+            <Icon name="Close" className="w-12 h-12 mb-9 md:mb-3" />
           </button>
         </div>
         {/* Form */}
@@ -299,18 +299,18 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             )}
           </div>
           {/* Submit Button */}
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-3 pb-8 lg:pb-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+              className="px-4 py-1 text-xs md:text-base border rounded-lg hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-1 text-xs md:text-base bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>

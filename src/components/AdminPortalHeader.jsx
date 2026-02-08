@@ -81,7 +81,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           {title}
         </h1>
         <div className="flex gap-3">
-          <div className="hidden md:block">
+          <div>
             <NotificationMenu />
           </div>
           <div className="relative">

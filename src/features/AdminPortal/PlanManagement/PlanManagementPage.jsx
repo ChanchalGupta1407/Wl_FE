@@ -140,7 +140,7 @@ const PlanManagementPage = () => {
     );
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         {/* Filters Section */}

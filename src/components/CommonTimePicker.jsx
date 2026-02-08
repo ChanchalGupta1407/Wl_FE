@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -29,10 +30,13 @@ const CommonTimePicker = ({
   disabled = false,
   placeholder = 'hh:mm',
   className = '',
+  theme = 'dark', // 'dark' | 'light'
 }) => {
   const wrapperRef = useRef(null);
+  const popupRef = useRef(null); // Ref for the portal popup
 
   const [open, setOpen] = useState(false);
+  const [popupStyle, setPopupStyle] = useState({}); // Store calculated position
 
   const hours = useMemo(() => Array.from({ length: 12 }, (_, i) => pad2(i + 1)), []);
   // const minutes = useMemo(() => ['00', '15', '30', '45'], []);
@@ -85,14 +89,66 @@ const CommonTimePicker = ({
     onChange?.(to24hValue(selectedHour, selectedMinute, p));
   };
 
+  // Calculate position when opening
+  useEffect(() => {
+    if (open && wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const isRightHalf = rect.left > window.innerWidth / 2;
+
+      if (isRightHalf) {
+        setPopupStyle({
+          top: rect.bottom + scrollTop + 8,
+          right: window.innerWidth - rect.right, // Align right edge
+          position: 'absolute',
+        });
+      } else {
+        setPopupStyle({
+          top: rect.bottom + scrollTop + 8,
+          left: rect.left,
+          position: 'absolute',
+        });
+      }
+    }
+  }, [open]);
+
+  // Close on click outside (wrapper OR popup)
   useEffect(() => {
     const handler = (e) => {
-      if (!wrapperRef.current) return;
-      if (!wrapperRef.current.contains(e.target)) setOpen(false);
+      if (!open) return;
+      const clickedInsideWrapper = wrapperRef.current && wrapperRef.current.contains(e.target);
+      const clickedInsidePopup = popupRef.current && popupRef.current.contains(e.target);
+
+      if (!clickedInsideWrapper && !clickedInsidePopup) {
+        setOpen(false);
+      }
     };
     window.addEventListener('mousedown', handler);
     return () => window.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  // Close on scroll or resize to prevent detachment
+  useEffect(() => {
+    const handleScroll = (e) => {
+      // Ignore scrolls that happen inside the popup (e.g., scrolling hour/minute lists)
+      if (popupRef.current && popupRef.current.contains(e.target)) {
+        return;
+      }
+      setOpen(false);
+    };
+    const closePopup = () => setOpen(false);
+    window.addEventListener('scroll', handleScroll, true); // Capture phase to catch all scrolls
+    window.addEventListener('resize', closePopup);
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', closePopup);
+    };
   }, []);
+
+  // Theme-based classes
+  const iconClass = theme === 'light' ? 'text-gray-500' : 'text-white/70';
+  const textClass = theme === 'light' ? 'text-gray-900' : 'text-white';
+  const placeholderClass = theme === 'light' ? 'text-gray-400' : 'text-white/60';
 
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>
@@ -104,17 +160,16 @@ const CommonTimePicker = ({
           flex items-center justify-between
           w-full
           bg-transparent
-          text-white
           text-sm
           outline-none
         "
       >
-        <span className={`${displayValue ? 'text-white' : 'text-white/60'}`}>
+        <span className={`${displayValue ? textClass : placeholderClass}`}>
           {displayValue || placeholder}
         </span>
 
         {/*  clock icon */}
-        <span className="ml-2 text-white/70">
+        <span className={`ml-2 ${iconClass}`}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -131,21 +186,21 @@ const CommonTimePicker = ({
         </span>
       </button>
 
-      {open && (
-        <div
-          className="
-    absolute mt-2
-    left-1/2 -translate-x-1/2
-    w-[200px] md:w-[260px] max-w-[calc(100vw-32px)]
-
-    bg-white
-    rounded-[14px]
-    border border-gray-300
-    shadow-lg
-    p-4
-    z-[9999]
-  "
-        >
+      {open &&
+        createPortal(
+          <div
+            ref={popupRef}
+            style={popupStyle}
+            className="
+            min-w-[200px] md:min-w-[260px] max-w-[calc(100vw-32px)]
+            bg-white
+            rounded-[14px]
+            border border-gray-300
+            shadow-lg
+            p-4
+            z-[9999]
+          "
+          >
           <div className="grid grid-cols-3 gap-4 text-sm">
             <ul className="space-y-1 text-center max-h-40 overflow-y-auto">
               {hours.map((h) => (
@@ -199,7 +254,8 @@ const CommonTimePicker = ({
           <div className="mt-3 text-center text-xs text-gray-500">
             Selected: <span className="font-semibold">{format12hLabel(finalValue24)}</span>
           </div>
-        </div>
+          </div>,
+        document.body
       )}
     </div>
   );

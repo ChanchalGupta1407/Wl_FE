@@ -104,7 +104,7 @@ function AdminVisitorsStats() {
       </div>
     );
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Visitor Analytics" />
       <div className="px-2 py-4 md:p-6">
         <div className="flex items-center justify-center md:justify-end gap-4 pb-4 pr-3">

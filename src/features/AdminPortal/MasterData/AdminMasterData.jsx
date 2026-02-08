@@ -73,7 +73,7 @@ export default function AdminMasterData() {
 
   if (isLoading) return <Loading />;
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Master Data Management" />
       <div className="grid px-1 py-4 md:p-6 w-full h-full bg-gray">
         <div className="flex rounded-lg">

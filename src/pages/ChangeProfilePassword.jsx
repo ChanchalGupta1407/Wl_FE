@@ -64,21 +64,21 @@ const ChangeProfilePassword = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen sidebar-background px-4 sm:px-6 lg:px-8  relative">
+    <div className="flex items-center justify-center min-h-screen sidebar-background px-4 sm:px-6 lg:px-8 relative">
       <Button
         type="button"
         onClick={() => navigate(-1)}
-        className="absolute top-6 left-6 z-50 text-base bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2"
+        className="absolute top-6 left-6 z-50 text-base bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2 white-text hover:bg-teal-700 transition-colors"
       >
         <Icon name="LeftArrowWhite" className="w-6 h-6" />
         Back
       </Button>
 
-      <div className="white-bg shadow-lg rounded-lg p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-gray text-center mb-6">Change Password</h1>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label htmlFor="currentPassword" className="block text-sm font-medium text-gray">
+      <div className="white-bg shadow-xl rounded-2xl p-6 sm:p-10 w-full max-w-lg border border-gray-100">
+        <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">Change Password</h1>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="currentPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               Current Password <RequiredLabel />
             </label>
             <input
@@ -86,12 +86,13 @@ const ChangeProfilePassword = () => {
               id="currentPassword"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50"
               required
+              placeholder="Enter current password"
             />
           </div>
-          <div className="mb-4">
-            <label htmlFor="newPassword" className="block text-sm font-medium text-gray">
+          <div>
+            <label htmlFor="newPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               New Password <RequiredLabel />
             </label>
             <input
@@ -99,12 +100,13 @@ const ChangeProfilePassword = () => {
               id="newPassword"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50"
               required
+              placeholder="Enter new password"
             />
           </div>
-          <div className="mb-4">
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray">
+          <div>
+            <label htmlFor="confirmPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               Confirm New Password <RequiredLabel />
             </label>
             <input
@@ -112,28 +114,26 @@ const ChangeProfilePassword = () => {
               id="confirmPassword"
               value={confirmPassword}
               onChange={handleConfirmPasswordChange}
-              className={`mt-1 block w-full p-3 border rounded-md shadow-md 
-    focus:outline-none focus:ring-2 
-    ${confirmError ? 'border-red-500 focus:ring-red-500' : 'focus:ring-[var(--focus-color)]'}`}
+              className={`block w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition-all text-gray-900 bg-gray-50
+                ${confirmError 
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
+                  : 'border-gray-300 focus:ring-teal-500 focus:border-teal-500'}`}
               required
+              placeholder="Confirm new password"
             />
-            {confirmError && <p className="text-red-500 text-sm mt-1">{confirmError}</p>}
+            {confirmError && <p className="text-red-500 text-sm mt-1 font-medium">{confirmError}</p>}
           </div>
           <button
             type="submit"
             disabled={isLoading || confirmError}
-            className={`w-full p-3 rounded-md shadow-md transition
-    ${confirmError ? 'bg-gray-400 cursor-not-allowed' : 'bg-primary white-text'}`}
+            className={`w-full py-3.5 px-4 rounded-lg shadow-md text-white font-semibold text-lg transition-all duration-200 transform hover:-translate-y-0.5
+              ${confirmError || isLoading
+                ? 'bg-gray-400 cursor-not-allowed' 
+                : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'}`}
           >
             {isLoading ? 'Updating...' : 'Update Password'}
           </button>
         </form>
-        <h2
-          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
-          onClick={() => navigate('/signin')}
-        >
-          Back to Sign In
-        </h2>
       </div>
     </div>
   );

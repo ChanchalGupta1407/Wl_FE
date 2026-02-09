@@ -155,7 +155,7 @@ function EntityAudits() {
   return (
     <>
       <AdminPortalHeader title="Entity Audits" />
-      <div className="w-full h-full min-h-screen">
+      <div className="w-full">
         {isLoading ? (
           <Loading />
         ) : (

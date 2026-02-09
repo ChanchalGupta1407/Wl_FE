@@ -34,6 +34,8 @@ import { useNavigate } from 'react-router-dom';
 // import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import { Label } from './ui/label';
+import CommonDatePicker from '../../components/CommonDatePicker';
+import CommonTimePicker from '../../components/CommonTimePicker';
 
 const WorkspaceFilter = ({
   searchTerm,
@@ -190,30 +192,25 @@ const WorkspaceFilter = ({
                       <div className="grid grid-cols-2 gap-3">
                         {/* DATE (full width) */}
                         <div className="col-span-2 mb-2">
-                          <Input
-                            type="date"
-                            value={filters.selectedDate}
-                            onChange={(e) => dispatch(setSelectedDate(e.target.value))}
-                            className="w-full md:w-56 border border-teal-primary rounded-lg shadow-sm h-[42px]"
-                          />
+                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center">
+                            <CommonDatePicker
+                              value={filters.selectedDate}
+                              onChange={(val) => dispatch(setSelectedDate(val))}
+                              className="w-full"
+                              theme="light"
+                            />
+                          </div>
                         </div>
 
                         {/* FROM */}
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">From</Label>
-
-                          <div className="relative">
-                            {!filters.selectedFrom && (
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                                HH:MM
-                              </span>
-                            )}
-                            <Input
-                              type="time"
-                              step="60"
+                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
+                            <CommonTimePicker
                               value={filters.selectedFrom}
-                              onChange={(e) => dispatch(setSelectedFrom(e.target.value))}
-                              className="w-full border border-teal-primary rounded-lg shadow-sm h-[42px] text-transparent focus:text-black"
+                              onChange={(val) => dispatch(setSelectedFrom(val))}
+                              className="w-full"
+                              theme="light"
                             />
                           </div>
                         </div>
@@ -221,19 +218,12 @@ const WorkspaceFilter = ({
                         {/* TO */}
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">To</Label>
-
-                          <div className="relative">
-                            {!filters.selectedTo && (
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                                HH:MM
-                              </span>
-                            )}
-                            <Input
-                              type="time"
-                              step="60"
+                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
+                            <CommonTimePicker
                               value={filters.selectedTo}
-                              onChange={(e) => dispatch(setSelectedTo(e.target.value))}
-                              className="w-full border border-teal-primary rounded-lg shadow-sm h-[42px] text-transparent focus:text-black"
+                              onChange={(val) => dispatch(setSelectedTo(val))}
+                              className="w-full"
+                              theme="light"
                             />
                           </div>
                         </div>

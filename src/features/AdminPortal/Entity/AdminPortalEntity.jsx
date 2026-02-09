@@ -263,7 +263,7 @@ function AdminPortalEntity() {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Entities" />
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 lg:px-4 lg:py-4">
         <DataTable

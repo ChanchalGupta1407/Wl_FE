@@ -116,12 +116,12 @@ function AdminReferralManageData() {
     {
       label: 'Referred Entity',
       field: 'referredEntity',
-      render: (referredEntity) => referredEntity.name,
+      render: (referredEntity) => referredEntity?.name || 'N/A',
     },
     {
       label: 'Referrer',
       field: 'referrer',
-      render: (referrer) => referrer.name,
+      render: (referrer) => referrer?.name || 'N/A',
     },
     {
       label: 'Status',
@@ -144,7 +144,7 @@ function AdminReferralManageData() {
             <Icon name="Edit" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
 
-          <button onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name)}>
+          <button onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name || 'this referral')}>
             <Icon name="Delete" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
         </div>
@@ -215,7 +215,7 @@ function AdminReferralManageData() {
     referralsData?.data?.slice((page - 1) * itemsPerPage, page * itemsPerPage) || [];
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Referral" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">

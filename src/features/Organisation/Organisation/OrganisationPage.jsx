@@ -22,7 +22,7 @@ const OrganisationPage = () => {
   }
 
   return (
-    <div className="bg-gray min-h-screen">
+    <div className="bg-gray">
       <OrganisationHeader title="My Organisation" />
 
       <div className="px-3 py-3">

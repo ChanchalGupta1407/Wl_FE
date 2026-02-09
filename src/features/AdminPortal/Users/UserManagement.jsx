@@ -316,7 +316,7 @@ function AdminUserManagement() {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full h-full">
       <AdminPortalHeader title="Users" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">

@@ -32,6 +32,8 @@ import { FaArrowLeft, FaDownload } from 'react-icons/fa'; // Import FaArrowLeft 
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 import Button from '../../../components/common/Button';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
+import Icon from '../../../components/Icon/Icon';
+import { Label } from '../../BookingOverview/ui/label';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -64,6 +66,8 @@ const AdminEntityDetail = () => {
   const [displayAmenities, setDisplayAmenities] = useState([]);
   const [displaySpaceTypes, setDisplaySpaceTypes] = useState([]);
   const [gstNumber, setGstNumber] = useState('');
+  const [originalData, setOriginalData] = useState(null);
+  const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
 
   // Modal states for rejection reason
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -237,10 +241,12 @@ const AdminEntityDetail = () => {
     // Add other fields as needed
   });
 
+  const isChanged = originalData && JSON.stringify(formData) !== JSON.stringify(originalData);
+
   useEffect(() => {
     if (entityData?.data) {
       const entity = entityData.data;
-      setFormData({
+      const mappedData = {
         name: entity.name || '',
         email: entity.email || '',
         contact_no: entity.contact_no || '',
@@ -254,7 +260,9 @@ const AdminEntityDetail = () => {
         opening_time: entity.opening_time || '',
         closing_time: entity.closing_time || '',
         status: entity.status || '',
-        activity_status: entity.activity_status || '',
+        activity_status: ['Active', 'Deactive'].includes(entity.activity_status)
+          ? entity.activity_status
+          : 'Active',
         audit_status: entity.audit_status || '',
         images: entity.images || [],
         amenities: entity.amenities?.map((a) => ({ amenity: a._id, status: a.status })) || [],
@@ -267,11 +275,12 @@ const AdminEntityDetail = () => {
           verificationResult: entity.gst?.verificationResult || '',
         },
         keyHighlights: entity.keyHighlights || [],
-        pricePerHour: entity.pricePerHour || '',
-        pricePerDay: entity.pricePerDay || '',
-        pricePerMonth: entity.pricePerMonth || '',
-        // Populate other fields
-      });
+        pricePerHour: entity.pricePerHour ?? '',
+        pricePerDay: entity.pricePerDay ?? '',
+        pricePerMonth: entity.pricePerMonth ?? '',
+      };
+      setFormData(mappedData);
+      setOriginalData(mappedData);
 
       // Populate audit-related states
       if (entity.gst?.gstNumber) {
@@ -453,49 +462,53 @@ const AdminEntityDetail = () => {
 
   // Submit for verification
   const handleSubmitAudit = async () => {
-    const requestBody = createRequestBody();
+    if (isSubmittingVerification) return;
 
-    const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
-
-    if (gstVerification) {
-      if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
-        toastService.error('Please enter GST number.');
-        return;
-      }
-
-      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-      if (!gstRegex.test(gstVerification.gstNumber)) {
-        toastService.error('Invalid GST number format.');
-        return;
-      }
-
-      if (!gstVerification.imageUrl) {
-        toastService.error('Please upload GST certificate.');
-        return;
-      }
-    }
-
-    const missingAmenityImage = requestBody.verifications.find(
-      (v) => v.type === 'amenity' && !v.imageUrl,
-    );
-    if (missingAmenityImage) {
-      const amenityName =
-        displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
-      toastService.error(`Please upload an image for amenity: ${amenityName}`);
-      return;
-    }
-
-    const missingSpaceTypeImage = requestBody.verifications.find(
-      (v) => v.type === 'spaceType' && !v.imageUrl,
-    );
-    if (missingSpaceTypeImage) {
-      const spaceTypeName =
-        displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
-      toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
-      return;
-    }
+    setIsSubmittingVerification(true);
 
     try {
+      const requestBody = createRequestBody();
+
+      const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
+
+      if (gstVerification) {
+        if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
+          toastService.error('Please enter GST number.');
+          return;
+        }
+
+        const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+        if (!gstRegex.test(gstVerification.gstNumber)) {
+          toastService.error('Invalid GST number format.');
+          return;
+        }
+
+        if (!gstVerification.imageUrl) {
+          toastService.error('Please upload GST certificate.');
+          return;
+        }
+      }
+
+      const missingAmenityImage = requestBody.verifications.find(
+        (v) => v.type === 'amenity' && !v.imageUrl,
+      );
+      if (missingAmenityImage) {
+        const amenityName =
+          displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
+        toastService.error(`Please upload an image for amenity: ${amenityName}`);
+        return;
+      }
+
+      const missingSpaceTypeImage = requestBody.verifications.find(
+        (v) => v.type === 'spaceType' && !v.imageUrl,
+      );
+      if (missingSpaceTypeImage) {
+        const spaceTypeName =
+          displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
+        toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
+        return;
+      }
+
       const response = await getVerified(requestBody).unwrap();
       const processedResponse = {
         verifiedAmenities: [],
@@ -508,27 +521,30 @@ const AdminEntityDetail = () => {
           processedResponse.verifiedAmenities.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
+            description: item.verificationDetails,
           });
         } else if (item.type === 'spaceType') {
           processedResponse.verifiedSpaceType.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
+            description: item.verificationDetails,
           });
         } else if (item.type === 'gst') {
           processedResponse.gst_verification = {
             status: item.status.toUpperCase(),
-            statusReason: item.verificationDetails, // Corrected from verificationResults
+            statusReason: item.verificationDetails,
           };
         }
       });
 
       setVerificationResponse(processedResponse);
+
       toastService.success('Verification request submitted successfully!');
     } catch (error) {
       console.error('Verification error:', error);
       toastService.error('Failed to submit verification request. Please try again.');
+    } finally {
+      setIsSubmittingVerification(false);
     }
   };
 
@@ -571,7 +587,7 @@ const AdminEntityDetail = () => {
               <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Basic Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Name</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Name</Label>
                   <input
                     type="text"
                     name="name"
@@ -581,7 +597,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Email</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Email</Label>
                   <input
                     type="email"
                     name="email"
@@ -591,7 +607,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Contact No.</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Contact No.</Label>
                   <input
                     type="text"
                     name="contact_no"
@@ -601,7 +617,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 {/* <div>
-                <label className="block text-sm font-medium text-gray mb-1">Opening Time</label>
+                <Label className="block text-sm font-medium text-gray mb-1">Opening Time</Label>
                 <input
                   type="time"
                   name="opening_time"
@@ -611,7 +627,7 @@ const AdminEntityDetail = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray mb-1">Closing Time</label>
+                <Label className="block text-sm font-medium text-gray mb-1">Closing Time</Label>
                 <input
                   type="time"
                   name="closing_time"
@@ -621,7 +637,7 @@ const AdminEntityDetail = () => {
                 />
               </div> */}
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Status</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Status</Label>
                   <select
                     name="status"
                     value={formData.status}
@@ -633,12 +649,12 @@ const AdminEntityDetail = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray mb-1">
                     Activity Status
-                  </label>
+                  </Label>
                   <select
                     name="activity_status"
-                    value={formData.activity_status}
+                    value={formData.activity_status || 'Active'}
                     onChange={handleChange}
                     className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
                   >
@@ -647,10 +663,10 @@ const AdminEntityDetail = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Audit Status</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Audit Status</Label>
                   <select
                     name="audit_status"
-                    value={formData.audit_status}
+                    value={formData.audit_status || 'Pending'}
                     onChange={handleChange}
                     className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
                   >
@@ -660,37 +676,37 @@ const AdminEntityDetail = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray mb-1">
                     Price Per Hour (₹)
-                  </label>
+                  </Label>
                   <input
                     type="number"
                     name="pricePerHour"
-                    value={formData.pricePerHour}
+                    value={formData.pricePerHour ?? ''}
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray mb-1">
                     Price Per Day (₹)
-                  </label>
+                  </Label>
                   <input
                     type="number"
                     name="pricePerDay"
-                    value={formData.pricePerDay}
+                    value={formData.pricePerDay ?? ''}
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray mb-1">
                     Price Per Month (₹)
-                  </label>
+                  </Label>
                   <input
                     type="number"
                     name="pricePerMonth"
-                    value={formData.pricePerMonth}
+                    value={formData.pricePerMonth ?? ''}
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
@@ -705,7 +721,7 @@ const AdminEntityDetail = () => {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Street</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Street</Label>
                   <input
                     type="text"
                     name="street"
@@ -715,7 +731,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">City</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">City</Label>
                   <input
                     type="text"
                     name="city"
@@ -725,7 +741,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">State</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">State</Label>
                   <input
                     type="text"
                     name="state"
@@ -735,7 +751,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Pincode</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Pincode</Label>
                   <input
                     type="text"
                     name="pincode"
@@ -745,7 +761,7 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray mb-1">Country</label>
+                  <Label className="block text-sm font-medium text-gray mb-1">Country</Label>
                   <input
                     type="text"
                     name="country"
@@ -946,13 +962,15 @@ const AdminEntityDetail = () => {
                   )}
                   <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
                     <Button
+                      type="button"
                       onClick={handleSubmitAudit}
                       textColor="white-text"
-                      className="px-6 py-1.5 rounded font-semibold bg-primary"
-                      disabled={isUploading}
+                      className="px-6 py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
+                      disabled={isUploading || isSubmittingVerification}
                       title="Submit for Verification"
                     >
-                      {isUploading ? 'Uploading...' : 'Submit for Verification'}
+                      <Icon name="informationwhite" alt="Status" className="h-5 w-5" />
+                      <span>{isUploading ? 'Uploading...' : 'Submit for Verification'}</span>
                     </Button>
                   </div>
                 </div>
@@ -961,6 +979,7 @@ const AdminEntityDetail = () => {
             <div className="flex justify-end">
               <Button
                 type="submit"
+                disabled={!isChanged}
                 textColor="white-text"
                 className=" mt-4 py-1.5 px-6 rounded font-semibold bg-primary"
                 title="Save Changes"

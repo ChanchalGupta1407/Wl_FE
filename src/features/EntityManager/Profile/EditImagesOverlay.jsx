@@ -15,10 +15,16 @@ const EditImagesOverlay = ({
   entityId,
   entityData,
   setEntityData,
+  isProfileImageUploading,
 }) => {
   const dispatch = useDispatch();
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [localImages, setLocalImages] = useState([]);
+  const hasImageChanges =
+    propImages.length !== localImages.length ||
+    propImages.some((img) => !localImages.includes(img));
+
+  const isSaveDisabled = isProfileImageUploading || localImages.length === 0 || !hasImageChanges;
 
   useEffect(() => {
     if (isOpen) {
@@ -80,9 +86,12 @@ const EditImagesOverlay = ({
             </button>
             <button
               onClick={handleSave}
-              className="button bg-primary white-text font-bold py-2 px-4 rounded"
+              disabled={isSaveDisabled}
+              className={`button bg-primary white-text font-bold py-2 px-4 rounded 
+    ${isSaveDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+  `}
             >
-              Save
+              {isProfileImageUploading ? 'Uploading...' : 'Save'}
             </button>
           </div>
         </div>

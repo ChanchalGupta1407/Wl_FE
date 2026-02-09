@@ -18,6 +18,8 @@ import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
+import { useNavigate } from 'react-router-dom';
+import EntityOnboardingWorkflowModal from '../../../components/EntityOnboardingWorkflowModal';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -44,6 +46,11 @@ const Profile = () => {
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
+  const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
 
   const handleDownloadQRCode = async () => {
     try {
@@ -164,6 +171,16 @@ const Profile = () => {
     }
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
+  useEffect(() => {
+    if (!user?.role || !entityData) return;
+
+    const isEntity = user.role === 'entity_manager';
+
+    const shouldShow = isEntity && user.isNewUser === true;
+
+    setShowWorkflowModal(shouldShow);
+  }, [user, entityData]);
+
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
   };
@@ -175,15 +192,8 @@ const Profile = () => {
     const file = event.target.files[0];
     if (!file) return;
 
+    setIsProfileImageUploading(true);
     setFileName(file.name);
-
-    const toastId = toastService.info('Uploading image...', {
-      position: 'top-right',
-      autoClose: false,
-      closeOnClick: false,
-      pauseOnHover: true,
-      draggable: false,
-    });
 
     try {
       const formData = new FormData();
@@ -191,23 +201,18 @@ const Profile = () => {
 
       const result = await uploadFile(formData).unwrap();
 
-      if (result && result.data && result.data.fileUrl) {
-        // ...
-        toastService.dismiss(toastId);
-        toastService.success('Image uploaded successfully!', { autoClose: 3000 });
-        return result.data.fileUrl; // Return the URL for EditImagesOverlay to handle
-      } else {
-        throw new Error('No URL returned from upload API');
+      if (result?.data?.fileUrl) {
+        toastService.success('Image uploaded successfully');
+
+        setTimeout(() => {
+          setIsProfileImageUploading(false);
+        }, 300);
+
+        return result.data.fileUrl;
       }
     } catch (error) {
-      console.error('Upload error:', error);
-      setFileName('');
-      toastService.dismiss(toastId);
-      if (error?.data?.message?.includes('file size')) {
-        toastService.error('File size exceeds 2MB limit. Please select a smaller file');
-      } else {
-        toastService.error('Image upload failed. Please try again');
-      }
+      setIsProfileImageUploading(false);
+      toastService.error('Image upload failed');
     }
   };
 
@@ -403,6 +408,9 @@ const Profile = () => {
       toastService.success('Profile updated successfully');
 
       refetch();
+      if (authUser?.isNewUser) {
+        navigate('/entity-manager/table-management');
+      }
     } catch (error) {
       toastService.error('Error updating profile');
       console.error('Error updating profile:', error);
@@ -824,6 +832,7 @@ const Profile = () => {
           entityId={resId}
           entityData={entityData}
           setEntityData={setEntityData}
+          isProfileImageUploading={isProfileImageUploading}
         />
 
         {/* Address Edit Modal */}
@@ -836,6 +845,10 @@ const Profile = () => {
           />
         )}
       </div>
+      <EntityOnboardingWorkflowModal
+        open={showWorkflowModal}
+        onClose={() => setShowWorkflowModal(false)}
+      />
     </>
   );
 };

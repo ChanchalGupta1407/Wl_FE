@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-
 import EntityManagerAmenityCard from './EntityManagerAmenityCard';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -116,26 +115,27 @@ const AmenitiesManagement = () => {
     setConfirmationModal({ isOpen: false, amenity: null });
   };
   const handleNextClick = async () => {
-    if (selectedAmenitiesForSave.length === 0) {
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
-      return;
-    }
-
     try {
-      // Process all selected amenities
-      const promises = selectedAmenitiesForSave.map((amenity) =>
-        addRemoveAmenity({
-          entityId: entity_id,
-          amenityId: amenity._id,
-        }).unwrap(),
-      );
-      await Promise.all(promises);
+      if (selectedAmenitiesForSave.length > 0) {
+        const promises = selectedAmenitiesForSave.map((amenity) =>
+          addRemoveAmenity({
+            entityId: entity_id,
+            amenityId: amenity._id,
+          }).unwrap(),
+        );
 
-      toastService.success('Amenities saved successfully!');
-      refetch(); // Refetch entity details to update both sections
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
+        await Promise.all(promises);
+        toastService.success('Amenities saved successfully!');
+        refetch();
+      }
+
+      if (auth?.user?.isNewUser) {
+        navigate('/entity-manager/space');
+      } else {
+        navigate('/entity-manager/audit', { state: { fromSave: true } });
+      }
     } catch (error) {
-      toastService.error('Failed to save amenities. Please try again later.');
+      toastService.error('Failed to save amenities.Please try again later');
     }
   };
 
@@ -200,7 +200,7 @@ const AmenitiesManagement = () => {
 
         {/* Added Amenities Section */}
         <SaveAndNextButton
-          label="Save"
+          label={auth?.user?.isNewUser ? 'Save & Next' : 'Save'}
           navigationHandler={handleNextClick}
           disabled={isPageLoading}
         />

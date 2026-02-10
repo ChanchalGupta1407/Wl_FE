@@ -848,6 +848,8 @@ const Profile = () => {
       <EntityOnboardingWorkflowModal
         open={showWorkflowModal}
         onClose={() => setShowWorkflowModal(false)}
+        entityId={resId}
+        paymentStatus={entityData?.onboardingPayment?.status}
       />
     </>
   );

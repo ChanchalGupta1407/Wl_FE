@@ -18,6 +18,7 @@ import GSTCard from '@/components/GSTCard';
 import {
   useUploadDocumentMutation,
   useGetVerifiedMutation,
+  useWaiveOnboardingPaymentMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useApproveAmenityAuditMutation,
@@ -548,6 +549,22 @@ const AdminEntityDetail = () => {
     }
   };
 
+
+  const [waivePayment, { isLoading: isWaivingPayment }] = useWaiveOnboardingPaymentMutation();
+
+  const handleWaivePayment = async () => {
+    if (window.confirm('Are you sure you want to waive the onboarding payment for this entity? This action cannot be undone.')) {
+      try {
+        await waivePayment(entityId).unwrap();
+        toastService.success('Onboarding payment waived successfully.');
+        refetch();
+      } catch (err) {
+        console.error('Failed to waive payment:', err);
+        toastService.error(err?.data?.message || 'Failed to waive payment.');
+      }
+    }
+  };
+
   if (isLoading) return <Loading />;
   if (isError)
     return (
@@ -579,6 +596,49 @@ const AdminEntityDetail = () => {
               <FaDownload className="mr-2" />
               {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
             </Button>
+          </div>
+
+          {/* Onboarding Payment Status Card */}
+          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8 mb-6">
+            <div className="flex justify-between items-center mb-4 border-b pb-2">
+              <h2 className="text-2xl font-bold text-gray">Onboarding Payment</h2>
+              <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
+                entityData?.data?.onboardingPayment?.status === 'completed' ? 'bg-green-100 text-green-800' :
+                entityData?.data?.onboardingPayment?.status === 'waived' ? 'bg-blue-100 text-blue-800' :
+                'bg-yellow-100 text-yellow-800'
+              }`}>
+                {entityData?.data?.onboardingPayment?.status || 'Pending'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div>
+                  <p className="text-sm text-gray-500">Amount</p>
+                  <p className="font-semibold text-lg">₹{(entityData?.data?.onboardingPayment?.amount || 100000) / 100}</p>
+               </div>
+               {entityData?.data?.onboardingPayment?.paidAt && (
+                 <div>
+                    <p className="text-sm text-gray-500">Paid At</p>
+                    <p className="font-semibold">{new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}</p>
+                 </div>
+               )}
+               {entityData?.data?.onboardingPayment?.orderId && (
+                 <div>
+                    <p className="text-sm text-gray-500">Order ID</p>
+                    <p className="font-mono text-sm">{entityData?.data?.onboardingPayment?.orderId}</p>
+                 </div>
+               )}
+            </div>
+            {entityData?.data?.onboardingPayment?.status === 'pending' && (
+              <div className="mt-4">
+                <Button
+                  onClick={handleWaivePayment}
+                  disabled={isWaivingPayment}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {isWaivingPayment ? 'Waiving...' : 'Waive Payment Fee'}
+                </Button>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

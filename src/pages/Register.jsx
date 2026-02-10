@@ -729,7 +729,6 @@ const Register = () => {
         </div>
       }
     >
-      <AuthCards isMobile={true} />
 
       {showVerificationMessage ? (
         <div className="text-center p-4">
@@ -1111,6 +1110,7 @@ const Register = () => {
               </Link>
             </p>
           </div>
+          <AuthCards isMobile={true} />
         </>
       )}
     </AuthLayout>

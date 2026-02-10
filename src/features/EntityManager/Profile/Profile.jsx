@@ -51,6 +51,12 @@ const Profile = () => {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const [showWorkflowModal, setShowWorkflowModal] = useState(false);
+  const [wifi, setWifi] = useState({
+    ssid: '',
+    password: '',
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [hasWifiPassword, setHasWifiPassword] = useState(false);
 
   const handleDownloadQRCode = async () => {
     try {
@@ -158,6 +164,13 @@ const Profile = () => {
       images: Array.isArray(data?.images) ? data.images : [],
       keyHighlights: unifiedHighlights,
     });
+
+    setWifi({
+      ssid: data?.wifi?.ssid || '',
+      password: '',
+    });
+
+    setHasWifiPassword(!!data?.wifi?.ssid);
 
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
@@ -346,6 +359,28 @@ const Profile = () => {
     }
   };
 
+  const validateWifi = () => {
+    if (!wifi.ssid && !wifi.password) return true; // optional field
+
+    if (!wifi.ssid) {
+      toastService.error('WiFi name required if password added');
+      return false;
+    }
+
+    if (!wifi.password) {
+      toastService.error('WiFi password required if SSID added');
+      return false;
+    }
+
+    if (wifi.password === '••••••••') return true;
+    if (wifi.password && wifi.password.length < 8) {
+      toastService.error('WiFi password must be at least 8 characters');
+      return false;
+    }
+
+    return true;
+  };
+
   const handleNextClick = async (e) => {
     if (e) e.preventDefault();
 
@@ -372,6 +407,7 @@ const Profile = () => {
         return;
       }
     }
+    if (!validateWifi()) return;
 
     try {
       // Prepare highlights in consistent format
@@ -396,16 +432,18 @@ const Profile = () => {
         keyHighlights: keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
+        ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
 
-      setEntityData((prev) => ({
-        ...prev,
-        ...body,
-      }));
-
       toastService.success('Profile updated successfully');
+
+      setWifi((prev) => ({
+        ssid: prev.ssid,
+        password: '',
+      }));
+      setHasWifiPassword(true);
 
       refetch();
       if (authUser?.isNewUser) {
@@ -479,7 +517,7 @@ const Profile = () => {
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}
-            <form onSubmit={handleNextClick}>
+            <form onSubmit={handleNextClick} autoComplete="off">
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
@@ -649,6 +687,65 @@ const Profile = () => {
                         placeholder="Enter Beneficiary Name"
                         className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       />
+                    </div>
+                  </div>
+                </div>
+                {/* WiFi Details Section */}
+                <div className="mt-6 mb-8">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
+
+                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
+                    <div>
+                      <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                      <input
+                        type="text"
+                        value={wifi.ssid}
+                        autoComplete="off"
+                        name="wifi-ssid"
+                        onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
+                        placeholder="Enter WiFi Name"
+                        className="mt-1 block w-full p-3 border rounded-md shadow-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium text-gray">WiFi Password</label>
+
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={
+                            wifi.password !== '' ? wifi.password : hasWifiPassword ? '••••••••' : ''
+                          }
+                          autoComplete="new-password"
+                          name="wifi-password"
+                          onChange={(e) => {
+                            setWifi({ ...wifi, password: e.target.value });
+                            setHasWifiPassword(false);
+                          }}
+                          placeholder="Enter WiFi Password"
+                          className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2"
+                        >
+                          {showPassword ? (
+                            <Icon name="EyeHidden" className="h-10 w-10" />
+                          ) : (
+                            <Icon name="EyeVisible" className="h-10 w-10" />
+                          )}
+                        </button>
+                      </div>
+
+                      <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+
+                      <p className="text-xs text-gray mt-1">
+                        Password is saved securely and cannot be viewed again. You can reset it
+                        anytime.
+                      </p>
                     </div>
                   </div>
                 </div>

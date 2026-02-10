@@ -336,7 +336,6 @@ const SignIn = () => {
         </div>
       }
     >
-      <AuthCards isMobile={true} />
       <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0 mt-6 lg:mt-0">
         <motion.div className="animate-fade-in">
           <label htmlFor="email" className=" items-center gap-2 text-sm md:text-m font-bold flex">
@@ -426,6 +425,7 @@ const SignIn = () => {
           </p>
         </div>
       </div>
+      <AuthCards isMobile={true} />
     </AuthLayout>
   );
 };

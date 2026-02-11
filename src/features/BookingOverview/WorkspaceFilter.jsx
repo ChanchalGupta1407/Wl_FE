@@ -1,3 +1,4 @@
+import useCanGoBack from '../../hooks/useCanGoBack';
 import React from 'react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
@@ -49,6 +50,8 @@ const WorkspaceFilter = ({
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const canGoBack = useCanGoBack();
+
   const handleAmenityFilter = (amenity, checked) => {
     if (checked) dispatch(addAmenity(amenity));
     else dispatch(removeAmenity(amenity));
@@ -59,6 +62,7 @@ const WorkspaceFilter = ({
       <div className="px-4 md:px-4 xl:px-16 py-4 sm:py-6">
         <div className="relative flex items-center justify-center mb-8">
           <div className="absolute left-0">
+            {canGoBack && (
             <Button
               className="flex items-center justify-center gap-2 bg-teal-primary text-white text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm hover:bg-teal-700 transition-colors"
               onClick={() => navigate(-1)}
@@ -67,6 +71,7 @@ const WorkspaceFilter = ({
               <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
               {/* <span>Back</span> */}
             </Button>
+            )}
           </div>
 
           <h1 className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold text-teal-primary text-center">

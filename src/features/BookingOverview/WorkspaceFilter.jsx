@@ -1,5 +1,5 @@
 import useCanGoBack from '../../hooks/useCanGoBack';
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
 import { Checkbox } from '../../features/BookingOverview/ui/checkbox';
@@ -20,19 +20,13 @@ import {
 } from '../../features/BookingOverview/ui/sheet';
 import { useDispatch } from 'react-redux';
 import {
-  setSpaceType,
   setOpenNow,
-  addAmenity,
   removeAmenity,
-  // setPriceRange,
   setNearby,
-  setSelectedDate,
-  setSelectedFrom,
-  setSelectedTo,
+  setFilters,
+  clearAllFilters,
 } from '../../store/slices/workspaceFilterSlice';
 import { useNavigate } from 'react-router-dom';
-// import Logo from '/public/WL.webp';
-// import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import { Label } from './ui/label';
 import CommonDatePicker from '../../components/CommonDatePicker';
@@ -45,16 +39,56 @@ const WorkspaceFilter = ({
   allAmenities,
   allSpaceTypes,
   clearFilters,
-  // handleBack,
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
   const canGoBack = useCanGoBack();
 
-  const handleAmenityFilter = (amenity, checked) => {
-    if (checked) dispatch(addAmenity(amenity));
-    else dispatch(removeAmenity(amenity));
+  // ---- Local state for the Sheet (mobile filter panel) ----
+  const [localSpaceType, setLocalSpaceType] = useState(filters.spaceType);
+  const [localAmenities, setLocalAmenities] = useState([...filters.amenities]);
+  const [localSelectedDate, setLocalSelectedDate] = useState(filters.selectedDate);
+  const [localSelectedFrom, setLocalSelectedFrom] = useState(filters.selectedFrom);
+  const [localSelectedTo, setLocalSelectedTo] = useState(filters.selectedTo);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // Sync local state FROM Redux when the Sheet opens
+  const handleSheetOpen = useCallback(() => {
+    setLocalSpaceType(filters.spaceType);
+    setLocalAmenities([...filters.amenities]);
+    setLocalSelectedDate(filters.selectedDate);
+    setLocalSelectedFrom(filters.selectedFrom);
+    setLocalSelectedTo(filters.selectedTo);
+    setSheetOpen(true);
+  }, [filters]);
+
+  const handleLocalAmenityToggle = (amenity, checked) => {
+    setLocalAmenities((prev) =>
+      checked ? [...prev, amenity] : prev.filter((a) => a !== amenity),
+    );
+  };
+
+  const handleApplyFilters = () => {
+    dispatch(
+      setFilters({
+        spaceType: localSpaceType,
+        amenities: localAmenities,
+        selectedDate: localSelectedDate,
+        selectedFrom: localSelectedFrom,
+        selectedTo: localSelectedTo,
+      }),
+    );
+    setSheetOpen(false);
+  };
+
+  const handleClearLocal = () => {
+    setLocalSpaceType('');
+    setLocalAmenities([]);
+    setLocalSelectedDate('');
+    setLocalSelectedFrom('');
+    setLocalSelectedTo('');
+    // Also clear Redux immediately so the parent list resets
+    clearFilters();
   };
 
   return (
@@ -69,7 +103,6 @@ const WorkspaceFilter = ({
               title="Back"
             >
               <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
-              {/* <span>Back</span> */}
             </Button>
             )}
           </div>
@@ -129,7 +162,7 @@ const WorkspaceFilter = ({
 
           {/* Advanced Filters Button */}
           <div className="w-full lg:w-auto lg:ml-auto">
-            <Sheet>
+            <Sheet open={sheetOpen} onOpenChange={(open) => { if (open) handleSheetOpen(); else setSheetOpen(false); }}>
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
@@ -151,14 +184,14 @@ const WorkspaceFilter = ({
                 </Button>
               </SheetTrigger>
 
-              <SheetContent className="w-full sm:max-w-md">
+              <SheetContent className="w-full sm:max-w-md flex flex-col">
                 <SheetHeader>
                   <SheetTitle>Advanced Filters</SheetTitle>
                 </SheetHeader>
 
-                <div className="mt-6 flex flex-col h-full">
+                <div className="mt-6 flex flex-col flex-1 overflow-hidden">
                   <Button
-                    onClick={clearFilters}
+                    onClick={handleClearLocal}
                     variant="outline"
                     className="w-full mb-5 border-teal-primary text-teal-primary bg-primary hover:bg-teal-50 rounded-lg"
                     title="Clear All Filters"
@@ -166,15 +199,14 @@ const WorkspaceFilter = ({
                     Clear All Filters
                   </Button>
 
-                  {/* Scroll */}
+                  {/* Scrollable filters area */}
                   <div className="flex-1 overflow-y-auto pr-1 space-y-4 scrollbar-hide">
                     {/* Space Type */}
                     <div>
                       <h3 className="font-semibold mb-2 text-gray-900">Space Type</h3>
-
                       <Select
-                        value={filters.spaceType}
-                        onValueChange={(value) => dispatch(setSpaceType(value))}
+                        value={localSpaceType}
+                        onValueChange={(value) => setLocalSpaceType(value)}
                       >
                         <SelectTrigger className="w-full border-teal-primary text-gray-700 bg-white h-10 px-3 text-sm">
                           <SelectValue placeholder="Select Space Type" />
@@ -193,40 +225,36 @@ const WorkspaceFilter = ({
                     {/* Date + Time */}
                     <div>
                       <h3 className="font-semibold mb-1 text-gray-900">Date & Time</h3>
-
                       <div className="grid grid-cols-2 gap-3">
-                        {/* DATE (full width) */}
                         <div className="col-span-2 mb-2">
                           <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center">
                             <CommonDatePicker
-                              value={filters.selectedDate}
-                              onChange={(val) => dispatch(setSelectedDate(val))}
+                              value={localSelectedDate}
+                              onChange={(val) => setLocalSelectedDate(val)}
                               className="w-full"
                               theme="light"
                             />
                           </div>
                         </div>
 
-                        {/* FROM */}
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">From</Label>
                           <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
                             <CommonTimePicker
-                              value={filters.selectedFrom}
-                              onChange={(val) => dispatch(setSelectedFrom(val))}
+                              value={localSelectedFrom}
+                              onChange={(val) => setLocalSelectedFrom(val)}
                               className="w-full"
                               theme="light"
                             />
                           </div>
                         </div>
 
-                        {/* TO */}
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">To</Label>
                           <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
                             <CommonTimePicker
-                              value={filters.selectedTo}
-                              onChange={(val) => dispatch(setSelectedTo(val))}
+                              value={localSelectedTo}
+                              onChange={(val) => setLocalSelectedTo(val)}
                               className="w-full"
                               theme="light"
                             />
@@ -238,8 +266,7 @@ const WorkspaceFilter = ({
                     {/* Amenities */}
                     <div>
                       <h3 className="font-semibold mb-2 text-gray-900">Amenities</h3>
-
-                      <div className="grid grid-cols-1  gap-3">
+                      <div className="grid grid-cols-1 gap-3">
                         {allAmenities.map((amenity) => (
                           <div
                             key={amenity}
@@ -247,8 +274,8 @@ const WorkspaceFilter = ({
                           >
                             <Checkbox
                               id={amenity}
-                              checked={filters.amenities.includes(amenity)}
-                              onCheckedChange={(checked) => handleAmenityFilter(amenity, checked)}
+                              checked={localAmenities.includes(amenity)}
+                              onCheckedChange={(checked) => handleLocalAmenityToggle(amenity, checked)}
                               className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary"
                             />
                             <label
@@ -261,6 +288,17 @@ const WorkspaceFilter = ({
                         ))}
                       </div>
                     </div>
+                  </div>
+
+                  {/* Apply Filters Button — pinned at bottom */}
+                  <div className="pt-4 pb-2">
+                    <Button
+                      onClick={handleApplyFilters}
+                      className="w-full bg-teal-primary text-white font-semibold py-2.5 rounded-lg hover:bg-teal-700 transition-colors"
+                      title="Apply Filters"
+                    >
+                      Apply Filters
+                    </Button>
                   </div>
                 </div>
               </SheetContent>
@@ -302,3 +340,4 @@ const WorkspaceFilter = ({
 };
 
 export default WorkspaceFilter;
+

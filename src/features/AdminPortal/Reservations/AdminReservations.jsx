@@ -10,6 +10,8 @@ import Loading from '../../../components/Loading';
 import BookingDetailsModal from './BookingDetailsModal';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
+import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
+import Button from '../../../components/common/Button';
 
 const AdminReservations = () => {
   const [page, setPage] = useState(1);
@@ -20,6 +22,10 @@ const AdminReservations = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
+
+  // Delete confirmation modal state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [bookingToDelete, setBookingToDelete] = useState(null);
 
   const { data: bookingsData, isLoading } = useGetAllBookingsQuery({
     page,
@@ -44,17 +50,22 @@ const AdminReservations = () => {
     }
   };
 
-  const handleDeleteBooking = async (bookingId) => {
-    if (
-      window.confirm('Are you sure you want to delete this booking? This action cannot be undone.')
-    ) {
-      try {
-        await deleteBooking(bookingId).unwrap();
-        toastService.success('Booking deleted successfully');
-      } catch (error) {
-        toastService.error('Failed to delete booking');
-        console.error('Failed to delete booking:', error);
-      }
+  const handleDeleteBooking = (booking) => {
+    setBookingToDelete(booking);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteBooking = async () => {
+    if (!bookingToDelete) return;
+    try {
+      await deleteBooking(bookingToDelete._id).unwrap();
+      toastService.success('Booking deleted successfully');
+    } catch (error) {
+      toastService.error('Failed to delete booking');
+      console.error('Failed to delete booking:', error);
+    } finally {
+      setShowDeleteModal(false);
+      setBookingToDelete(null);
     }
   };
 
@@ -144,20 +155,20 @@ const AdminReservations = () => {
       field: 'action',
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={() => setSelectedBooking(row)}
             className="p-1.5 text-teal-600 hover:bg-teal-50 rounded transition-colors"
             title="View Details"
           >
             <Icon name="EyeOutlineThemeColour" className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => handleDeleteBooking(row._id)}
+          </Button>
+          <Button
+            onClick={() => handleDeleteBooking(row)}
             className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
             title="Delete Booking"
           >
             <Icon name="Delete" className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
       ),
     },
@@ -220,8 +231,24 @@ const AdminReservations = () => {
       {selectedBooking && (
         <BookingDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} />
       )}
+
+      <DeleteConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => {
+          setShowDeleteModal(false);
+          setBookingToDelete(null);
+        }}
+        onConfirm={confirmDeleteBooking}
+        itemType="booking"
+        itemName={
+          bookingToDelete
+            ? ` by ${bookingToDelete.user_id?.name || 'Unknown'} at ${bookingToDelete.entity_id?.name || 'Unknown'} `
+            : ''
+        }
+      />
     </>
   );
 };
 
 export default AdminReservations;
+

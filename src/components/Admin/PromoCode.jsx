@@ -10,6 +10,7 @@ import {
 } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 /* -------------------- CREATE MODAL -------------------- */
 function CreatePromoModal({
@@ -409,6 +410,7 @@ export default function PromoCode() {
   const [editingPromo, setEditingPromo] = useState(null);
   const [viewPromo, setViewPromo] = useState(null);
   const [selectedEntityId, setSelectedEntityId] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
 
   const {
     data: promoData,
@@ -535,13 +537,19 @@ export default function PromoCode() {
     }
   };
 
-  const deletePromo = async (id) => {
+  const openDeleteModal = (promo) => {
+    setDeleteModal({ isOpen: true, id: promo.id, name: promo.code });
+  };
+
+  const confirmDeletePromo = async () => {
     try {
-      await deletePromoCode(id).unwrap();
+      await deletePromoCode(deleteModal.id).unwrap();
       await refetchPromos();
       toastService.success('Promo deleted!');
     } catch (err) {
       toastService.error('Delete failed');
+    } finally {
+      setDeleteModal({ isOpen: false, id: null, name: '' });
     }
   };
 
@@ -645,7 +653,7 @@ export default function PromoCode() {
                   <Icon name="Edit" className="w-6 h-6" />
                 </button>
                 <button
-                  onClick={() => deletePromo(promo.id)}
+                  onClick={() => openDeleteModal(promo)}
                   className="bg-red-100 px-3 py-1 rounded"
                 >
                   <Icon name="Delete" className="w-6 h-6" />
@@ -678,6 +686,14 @@ export default function PromoCode() {
           setSelectedEntityId={setSelectedEntityId}
         />
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+        onConfirm={confirmDeletePromo}
+        itemType="promo code"
+        itemName={` ${deleteModal.name} `}
+      />
 
       {viewPromo && (
         <PromoDetailsModal

@@ -11,6 +11,7 @@ import BookingDetailsModal from './BookingDetailsModal';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
+import Button from '../../../components/common/Button';
 
 const AdminReservations = () => {
   const [page, setPage] = useState(1);
@@ -154,20 +155,20 @@ const AdminReservations = () => {
       field: 'action',
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={() => setSelectedBooking(row)}
             className="p-1.5 text-teal-600 hover:bg-teal-50 rounded transition-colors"
             title="View Details"
           >
             <Icon name="EyeOutlineThemeColour" className="w-5 h-5" />
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => handleDeleteBooking(row)}
             className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
             title="Delete Booking"
           >
             <Icon name="Delete" className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
       ),
     },

@@ -167,7 +167,7 @@ const AmenitiesManagement = () => {
   return (
     <>
       <DashboardHeader title="Amenities" />
-      <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6">
+      <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6 ">
         {/* {auth?.user?.isNewUser && (
           // <button
           //   className="text-lg text hover:underline font-semibold mb-4"
@@ -178,7 +178,7 @@ const AmenitiesManagement = () => {
         )} */}
 
         {/* Available Amenities Section */}
-        <h2 className="text-xl font-bold mb-4">Available Amenities</h2>
+        <h2 className="text-xl font-bold mb-4 px-2 pt-4 lg:pt-0">Available Amenities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {availableAmenities.map((amenity, index) => {
             const uniqueKey = `${amenity._id || 'new'}-${index}`;
@@ -205,7 +205,7 @@ const AmenitiesManagement = () => {
           disabled={isPageLoading}
         />
 
-        <h2 className="text-xl font-bold mb-4 mt-8">Added Amenities</h2>
+        <h2 className="text-xl font-bold mb-4 mt-8 px-2">Added Amenities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 pb-6 ">
           {(fetchedResData.data.amenities || []).map((item, index) => {
             const amenity = item.amenity || item; // Handle cases where amenity might be nested

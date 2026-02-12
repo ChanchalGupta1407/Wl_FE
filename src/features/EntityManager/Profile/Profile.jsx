@@ -367,13 +367,12 @@ const Profile = () => {
       return false;
     }
 
-    if (!wifi.password) {
+    if (!wifi.password && !hasWifiPassword) {
       toastService.error('WiFi password required if SSID added');
       return false;
     }
 
-    if (wifi.password === '••••••••') return true;
-    if (wifi.password && wifi.password.length < 8) {
+    if (wifi.password && wifi.password !== '••••••••' && wifi.password.length < 8) {
       toastService.error('WiFi password must be at least 8 characters');
       return false;
     }
@@ -802,16 +801,16 @@ const Profile = () => {
 
         {/* Availability Modal */}
         {isAvailabilityModalOpen && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
-              <button
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
+            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary ">
+              {/* <button
                 onClick={() => setIsAvailabilityModalOpen(false)}
-                className="absolute top-4 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
+                className="absolute top-1 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
               >
                 ✕
-              </button>
+              </button> */}
 
-              <h2 className="text-2xl font-bold mb-6 text-teal-primary text-center">
+              <h2 className="text-xl lg:text-2xl font-bold mb-6 text-teal-primary text-center">
                 Set Weekly Availability
               </h2>
 
@@ -857,16 +856,16 @@ const Profile = () => {
                 ))}
               </div>
 
-              <div className="flex justify-end mt-8 space-x-4">
+              <div className="flex justify-end mt-8 space-x-4 pb-8 lg:pb-0">
                 <button
                   onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-2 rounded-lg bg-gray gray-button border transition"
+                  className="px-5 py-1 lg:py-2 rounded-lg bg-gray gray-button border transition"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-primary white-text font-semibold shadow-md hover:shadow-lg transition"
+                  className="px-6 py-1 lg:py-2 rounded-lg bg-primary white-text md:font-semibold shadow-md hover:shadow-lg transition text-nowrap"
                 >
                   Save Changes
                 </button>

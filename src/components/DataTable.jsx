@@ -25,7 +25,7 @@ const DataTable = ({
 
   return (
     <>
-      <div className="w-full h-full">
+      <div className="w-full">
         <div className="justify-between items-center pb-3 w-full h-fit">
           <FilterComponent
             filters={filters}
@@ -80,7 +80,7 @@ const DataTable = ({
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 mb-4">
         <TablePagination
           page={Number(page) || 1}
           totalCount={totalCountNum}

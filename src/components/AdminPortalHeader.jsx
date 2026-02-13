@@ -1,3 +1,4 @@
+import useCanGoBack from '../hooks/useCanGoBack';
 import { useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
@@ -22,6 +23,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
+  const canGoBack = useCanGoBack();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -60,6 +62,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
     <>
       <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 white-bg py-4 px-4 flex items-center">
         {/* Mobile Back Button */}
+        {canGoBack && (
         <button
           onClick={() => navigate(-1)}
           className="lg:hidden p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
@@ -67,6 +70,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         >
           <Icon name="LeftArrow" className="w-6 h-6" />
         </button>
+        )}
         <div className="hidden lg:flex justify-center gap-0 md:justify-end md:w-auto">
           {showButton && (
             <button
@@ -81,7 +85,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           {title}
         </h1>
         <div className="flex gap-3">
-          <div className="hidden md:block">
+          <div>
             <NotificationMenu />
           </div>
           <div className="relative">

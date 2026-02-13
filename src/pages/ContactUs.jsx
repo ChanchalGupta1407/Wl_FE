@@ -188,8 +188,8 @@ const ContactUs = () => {
                       <FaPhone className="text-teal-primary" size={24} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-800 mb-1">Phone</h3>
-                      <p className="text-gray-600">+91 7877531410</p>
+                      <h3 className="font-semibold text-gray mb-1">Phone</h3>
+                      <p className="text-gray">+91 7877531410</p>
                     </div>
                   </div>
 

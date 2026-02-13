@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import Button from './common/Button';
 import { HiXMark } from 'react-icons/hi2';
 
-function Modal({ children, onClose }) {
+function Modal({ children, onClose, showCloseButton = true }) {
   useEffect(() => {
     const handleEsc = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', handleEsc);
@@ -22,14 +22,16 @@ function Modal({ children, onClose }) {
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <Button
-          className="absolute top-2 right-4 p-1 rounded-full bg-primary"
-          type="button"
-          onClick={onClose}
-          aria-label="Close modal"
-        >
-          <HiXMark className="xl:w-4 xl:h-4 white-text" />
-        </Button>
+        {showCloseButton && (
+          <Button
+            className="absolute top-2 right-4 p-1 rounded-full bg-primary"
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <HiXMark className="xl:w-4 xl:h-4 white-text" />
+          </Button>
+        )}
 
         {children}
       </div>

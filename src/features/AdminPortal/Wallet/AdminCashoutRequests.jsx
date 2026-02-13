@@ -111,7 +111,7 @@ const AdminCashoutRequests = () => {
   if (isLoading) return <Loading />;
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Cashout Requests" />
       <div className="px-6 py-6">
         <DataTable

@@ -10,7 +10,7 @@ import { FiArrowLeft } from 'react-icons/fi';
 
 function BookingOverview() {
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Entity Booking Overview" />
       <Link
         to="/admin/entities"

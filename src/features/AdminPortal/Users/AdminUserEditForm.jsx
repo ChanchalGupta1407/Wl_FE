@@ -82,8 +82,8 @@ const AdminUserEditForm = ({ userId, onClose }) => {
   }
 
   return (
-    <Modal onClose={onClose}>
-      <div className="p-4">
+    <Modal onClose={onClose} showCloseButton={false}>
+      <div className="px-2 max-h-[75vh] overflow-y-auto pr-4">
         <h2 className="text-xl font-bold mb-4">Edit User: {formData.name}</h2>
 
         <div className="mb-4">
@@ -175,9 +175,9 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           />
           <label className="ml-2 text-sm">Is Blocked</label>
         </div>
-
-        <UserCreditHistory userId={userId} />
-
+        <div className="px-2">
+          <UserCreditHistory userId={userId} />
+        </div>
         <div className="flex justify-end gap-3 mt-6">
           <button
             onClick={onClose}

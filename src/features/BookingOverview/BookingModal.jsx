@@ -17,6 +17,8 @@ import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
 import toastService from '../../utils/toastService';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import CommonDatePicker from '../../components/CommonDatePicker';
+import CommonTimePicker from '../../components/CommonTimePicker';
 
 // Reusable InputCard component for consistent styling
 // eslint-disable-next-line react/display-name
@@ -208,29 +210,29 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   useEffect(() => {
     // --- Reschedule Duration Logic ---
     if (isReschedule && formData.booking_start_time) {
-        // Calculate original duration from prefilledData ONLY once or if it changes? 
-        // We know duration needs to be fixed.
-        // prefilledData has original start/end time.
-        const pStart = prefilledData.booking_start_time.split(':').map(Number);
-        const pEnd = prefilledData.booking_end_time.split(':').map(Number);
-        const pStartMin = pStart[0] * 60 + pStart[1];
-        const pEndMin = pEnd[0] * 60 + pEnd[1];
-        const durationMin = pEndMin - pStartMin;
+      // Calculate original duration from prefilledData ONLY once or if it changes?
+      // We know duration needs to be fixed.
+      // prefilledData has original start/end time.
+      const pStart = prefilledData.booking_start_time.split(':').map(Number);
+      const pEnd = prefilledData.booking_end_time.split(':').map(Number);
+      const pStartMin = pStart[0] * 60 + pStart[1];
+      const pEndMin = pEnd[0] * 60 + pEnd[1];
+      const durationMin = pEndMin - pStartMin;
 
-        // Current start
-        const cStart = formData.booking_start_time.split(':').map(Number);
-        const cStartMin = cStart[0] * 60 + cStart[1];
-        
-        // New End
-        const newEndMin = cStartMin + durationMin;
-        const newEndH = Math.floor(newEndMin / 60) % 24; // Handle overflow if needed, though day booking assumes same day usually
-        const newEndM = newEndMin % 60;
-        
-        const newEndTime = `${String(newEndH).padStart(2, '0')}:${String(newEndM).padStart(2, '0')}`;
-        
-        if (newEndTime !== formData.booking_end_time) {
+      // Current start
+      const cStart = formData.booking_start_time.split(':').map(Number);
+      const cStartMin = cStart[0] * 60 + cStart[1];
+
+      // New End
+      const newEndMin = cStartMin + durationMin;
+      const newEndH = Math.floor(newEndMin / 60) % 24; // Handle overflow if needed, though day booking assumes same day usually
+      const newEndM = newEndMin % 60;
+
+      const newEndTime = `${String(newEndH).padStart(2, '0')}:${String(newEndM).padStart(2, '0')}`;
+
+      if (newEndTime !== formData.booking_end_time) {
             setFormData(prev => ({ ...prev, booking_end_time: newEndTime }));
-        }
+      }
     }
 
     const {
@@ -795,7 +797,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
       if (isReschedule) {
         await rescheduleBooking({
-            bookingId: prefilledData.bookingId,
+          bookingId: prefilledData.bookingId,
             bookingData: { ...formData }
         }).unwrap();
         toast.success('Rescheduled successfully!');
@@ -946,17 +948,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {/* Date Selection */}
                   <div className="space-y-2">
                     <label className="text-teal-primary font-medium">Start Date</label>
-                    <input
-                      type="date"
-                      name="booking_start_date"
-                      value={formData.booking_start_date || ''}
-                      onChange={handleChange}
-                      disabled={isExtension}
-                      min={new Date().toISOString().split('T')[0]}
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
-                    />
+                    <div className={`border-2 rounded-lg ${
+                      errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
+                    }`}>
+                      <CommonDatePicker
+                        value={formData.booking_start_date || ''}
+                        onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_date: val }))}
+                        disabled={isExtension}
+                        minDate={new Date().toISOString().split('T')[0]}
+                        className="w-full"
+                        theme="light"
+                      />
+                    </div>
                     {errors.booking_start_date && (
                       <p className="text-danger text-sm">{errors.booking_start_date}</p>
                     )}
@@ -964,21 +967,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   <div className="space-y-2">
                     <label className="text-teal-primary font-medium">End Date</label>
-                    <input
-                      type="date"
-                      name="booking_end_date"
-                      value={formData.booking_end_date || ''}
-                      onChange={handleChange}
-                      disabled={isExtension && formData.booking_type === 'Weekly'}
-                      min={formData.booking_start_date || new Date().toISOString().split('T')[0]}
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      } ${
-                        formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
-                          ? 'bg-gray cursor-not-allowed'
-                          : ''
-                      }`}
-                    />
+                    <div className={`border-2 rounded-lg ${
+                      errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
+                    } ${
+                      formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
+                        ? 'bg-gray cursor-not-allowed'
+                        : ''
+                    }`}>
+                      <CommonDatePicker
+                        value={formData.booking_end_date || ''}
+                        onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_date: val }))}
+                        disabled={isExtension && formData.booking_type === 'Weekly'}
+                        minDate={formData.booking_start_date || new Date().toISOString().split('T')[0]}
+                        className="w-full"
+                        theme="light"
+                      />
+                    </div>
                   </div>
 
                   {/* Time Selection */}
@@ -988,116 +992,86 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <div className="text-sm text-gray-500">
                       {displayWorkspace?.weeklyAvailability &&
                         Object.entries(displayWorkspace.weeklyAvailability).map(([day, availability]) => (
-                          <div key={day} className="flex justify-between">
-                            <span>{day}</span>
-                            <span>
-                              {availability.status === 'Open'
-                                ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
-                                : 'Closed'}
-                            </span>
-                          </div>
+                            <div key={day} className="flex justify-between">
+                              <span>{day}</span>
+                              <span>
+                                {availability.status === 'Open'
+                                  ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
+                                  : 'Closed'}
+                              </span>
+                            </div>
                         ))}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="flex flex-col relative">
-                        <div className="relative">
-                          <input
-                            type="time"
-                            name="booking_start_time"
-                            disabled={isExtension}
+                      <div className="flex flex-col">
+                        <div className={`border-2 rounded-lg h-[46px] flex items-center px-2 ${
+                          errors.booking_start_time
+                            ? 'border-[var(--color-red)]'
+                            : 'border-gray'
+                        }`}>
+                          <CommonTimePicker
                             value={formData.booking_start_time}
-                            onChange={handleChange}
-                            min={
-                              formData.booking_start_date === new Date().toISOString().split('T')[0]
-                                ? new Date(Date.now() + 15 * 60 * 1000).toTimeString().slice(0, 5)
-                                : undefined
-                            }
-                            className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                              errors.booking_start_time
-                                ? 'border-[var(--color-red)]'
-                                : 'border-gray'
-                            }`}
+                            onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_time: val }))}
+                            disabled={isExtension}
+                            className="w-full"
+                            theme="light"
+                            placeholder="Start time"
                           />
-
-                          {!formData.booking_start_time && (
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                              hh:mm
-                            </span>
-                          )}
                         </div>
 
-                        {errors.booking_start_time ? (
+                        {errors.booking_start_time && (
                           <p className="text-danger text-xs mt-1">{errors.booking_start_time}</p>
-                        ) : (
-                          formData.booking_start_time && (
-                            <p className="text-xs text-gray-500 mt-1">
-                              Selected: {formatTo12Hour(formData.booking_start_time)}
-                            </p>
-                          )
                         )}
                         {isReschedule && (
-                            <div className="flex gap-2 mt-2">
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    onClick={() => {
+                          <div className="flex gap-2 mt-2">
+                            <Button
+                              type="button"
+                              size="xs"
+                              onClick={() => {
                                         if(!formData.booking_start_time) return;
-                                        const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                        let newMin = h * 60 + m - 30;
+                                const [h, m] = formData.booking_start_time.split(':').map(Number);
+                                let newMin = h * 60 + m - 30;
                                         if(newMin < 0) newMin += 24 * 60; 
-                                        const newH = Math.floor(newMin / 60) % 24;
-                                        const newM = newMin % 60;
+                                const newH = Math.floor(newMin / 60) % 24;
+                                const newM = newMin % 60;
                                         setFormData(prev => ({...prev, booking_start_time: `${String(newH).padStart(2,'0')}:${String(newM).padStart(2,'0')}`}));
-                                    }}
-                                    className="bg-gray-200 text-gray-700 px-2 rounded"
+                              }}
+                              className="bg-gray-200 text-gray-700 px-2 rounded"
                                 >- 30m</Button>
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    onClick={() => {
+                            <Button
+                              type="button"
+                              size="xs"
+                              onClick={() => {
                                         if(!formData.booking_start_time) return;
-                                        const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                        let newMin = h * 60 + m + 30;
+                                const [h, m] = formData.booking_start_time.split(':').map(Number);
+                                let newMin = h * 60 + m + 30;
                                         if(newMin >= 24 * 60) newMin -= 24 * 60;
-                                        const newH = Math.floor(newMin / 60) % 24;
-                                        const newM = newMin % 60;
+                                const newH = Math.floor(newMin / 60) % 24;
+                                const newM = newMin % 60;
                                         setFormData(prev => ({...prev, booking_start_time: `${String(newH).padStart(2,'0')}:${String(newM).padStart(2,'0')}`}));
-                                    }}
-                                    className="bg-gray-200 text-gray-700 px-2 rounded"
+                              }}
+                              className="bg-gray-200 text-gray-700 px-2 rounded"
                                 >+ 30m</Button>
-                            </div>
+                          </div>
                         )}
                       </div>
 
-                      <div className="flex flex-col relative">
-                        <div className="relative">
-                          <input
-                            type="time"
-                            name="booking_end_time"
+                      <div className="flex flex-col">
+                        <div className={`border-2 rounded-lg h-[46px] flex items-center px-2 ${
+                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}>
+                          <CommonTimePicker
                             value={formData.booking_end_time}
-                            onChange={handleChange}
+                            onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_time: val }))}
                             disabled={isReschedule}
-                            min={formData.booking_start_time || undefined}
-                            className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                              errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
-                            }`}
+                            className="w-full"
+                            theme="light"
+                            placeholder="End time"
                           />
-
-                          {!formData.booking_end_time && (
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                              hh:mm
-                            </span>
-                          )}
                         </div>
 
-                        {errors.booking_end_time ? (
+                        {errors.booking_end_time && (
                           <p className="text-danger text-xs mt-1">{errors.booking_end_time}</p>
-                        ) : (
-                          formData.booking_end_time && (
-                            <p className="text-xs text-gray-500 mt-1">
-                              Selected: {formatTo12Hour(formData.booking_end_time)}
-                            </p>
-                          )
                         )}
                       </div>
                     </div>
@@ -1520,6 +1494,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold text-teal-primary">Booking Confirmed!</h2>
                 <p className="text-gray">Your booking has been successfully confirmed.</p>
+                <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-700 font-medium">
+                    WiFi details will be shared via email 10–15 minutes before your booking start
+                    time.
+                  </p>
+                </div>
 
                 {/* Payment Details */}
                 {transactionHistory[0] && (

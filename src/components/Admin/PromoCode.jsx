@@ -10,6 +10,8 @@ import {
 } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
+import Button from '../common/Button';
 
 /* -------------------- CREATE MODAL -------------------- */
 function CreatePromoModal({
@@ -345,9 +347,9 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="bg-white rounded-xl max-w-lg w-full p-6 relative">
-        <button onClick={onClose} className="absolute top-3 right-3 bg-gray-100 rounded-full p-2">
+        <Button onClick={onClose} className="absolute top-3 right-3 bg-gray-100 rounded-full p-2" title="Close">
           <Icon name="Close" className="w-6 h-6" />
-        </button>
+        </Button>
         <h2 className="text-xl font-bold mb-4">Promo Details</h2>
         <div className="mb-3">
           <div className="font-mono font-bold break-words text-lg">{promo.code}</div>
@@ -387,14 +389,14 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
           )}
           <div className="flex flex-col gap-2">
             <input type="file" accept="image/*" onChange={handleFileChange} />
-            <button
+            <Button
               className="bg-primary text-white px-3 py-1 rounded disabled:opacity-50"
               onClick={handleReplace}
               disabled={!newFile}
-              type="button"
+              title={promo.voucher_image ? 'Replace Image' : 'Add Image'}
             >
               {promo.voucher_image ? 'Replace Image' : 'Add Image'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -409,6 +411,7 @@ export default function PromoCode() {
   const [editingPromo, setEditingPromo] = useState(null);
   const [viewPromo, setViewPromo] = useState(null);
   const [selectedEntityId, setSelectedEntityId] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
 
   const {
     data: promoData,
@@ -535,13 +538,19 @@ export default function PromoCode() {
     }
   };
 
-  const deletePromo = async (id) => {
+  const openDeleteModal = (promo) => {
+    setDeleteModal({ isOpen: true, id: promo.id, name: promo.code });
+  };
+
+  const confirmDeletePromo = async () => {
     try {
-      await deletePromoCode(id).unwrap();
+      await deletePromoCode(deleteModal.id).unwrap();
       await refetchPromos();
       toastService.success('Promo deleted!');
     } catch (err) {
       toastService.error('Delete failed');
+    } finally {
+      setDeleteModal({ isOpen: false, id: null, name: '' });
     }
   };
 
@@ -577,12 +586,13 @@ export default function PromoCode() {
           <h1 className="text-2xl sm:text-3xl font-bold">Promo Codes Management</h1>
           <p className="text-sm text-gray-600 mt-1">Manage promotional codes and discounts.</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowCreate(true)}
           className="bg-primary text-white items-center gap-1 flex px-4 py-2 rounded-xl justify-center"
+          title="Create Promo"
         >
           <Icon name="PlusWhite" className="w-6 h-6" /> Create
-        </button>
+        </Button>
       </div>
 
       {promoCodes.length === 0 ? (
@@ -604,13 +614,13 @@ export default function PromoCode() {
                       </span>
                     )}
                   </div>
-                  <button
+                  <Button
                     className="rounded-full bg-primary"
                     onClick={() => setViewPromo(promo)}
                     title="View"
                   >
                     <Icon name="EyeOutLIneWhite" className="w-7 h-7" />
-                  </button>
+                  </Button>
                 </div>
 
                 <p className="mt-2 text-sm font-medium">
@@ -638,18 +648,20 @@ export default function PromoCode() {
               </div>
 
               <div className="flex gap-2 mt-4 justify-end">
-                <button
+                <Button
                   onClick={() => setEditingPromo(promo)}
                   className="bg-blue-100 px-3 py-1 rounded"
+                  title="Edit"
                 >
                   <Icon name="Edit" className="w-6 h-6" />
-                </button>
-                <button
-                  onClick={() => deletePromo(promo.id)}
+                </Button>
+                <Button
+                  onClick={() => openDeleteModal(promo)}
                   className="bg-red-100 px-3 py-1 rounded"
+                  title="Delete"
                 >
                   <Icon name="Delete" className="w-6 h-6" />
-                </button>
+                </Button>
               </div>
             </div>
           ))}
@@ -678,6 +690,14 @@ export default function PromoCode() {
           setSelectedEntityId={setSelectedEntityId}
         />
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+        onConfirm={confirmDeletePromo}
+        itemType="promo code"
+        itemName={` ${deleteModal.name} `}
+      />
 
       {viewPromo && (
         <PromoDetailsModal
@@ -720,9 +740,9 @@ function ModalWrapper({
       <div className="bg-white p-6 rounded-xl w-full max-w-xl md:max-w-2xl max-h-[90vh] overflow-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose}>
+          <Button onClick={onClose} title="Close">
             <Icon name="Close" className="w-7 h-7" />
-          </button>
+          </Button>
         </div>
 
         {/* Global Toggle */}
@@ -848,12 +868,12 @@ function ModalWrapper({
 function ModalActions({ onClose, submitLabel }) {
   return (
     <div className="flex gap-2 pt-4">
-      <button type="button" onClick={onClose} className="border px-4 py-2 rounded flex-1">
+      <Button type="button" onClick={onClose} className="border px-4 py-2 rounded flex-1" title="Cancel">
         Cancel
-      </button>
-      <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex-1">
+      </Button>
+      <Button type="submit" className="bg-primary text-white px-4 py-2 rounded flex-1" title={submitLabel}>
         {submitLabel}
-      </button>
+      </Button>
     </div>
   );
 }

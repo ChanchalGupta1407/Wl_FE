@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-
 import EntityManagerAmenityCard from './EntityManagerAmenityCard';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -116,26 +115,27 @@ const AmenitiesManagement = () => {
     setConfirmationModal({ isOpen: false, amenity: null });
   };
   const handleNextClick = async () => {
-    if (selectedAmenitiesForSave.length === 0) {
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
-      return;
-    }
-
     try {
-      // Process all selected amenities
-      const promises = selectedAmenitiesForSave.map((amenity) =>
-        addRemoveAmenity({
-          entityId: entity_id,
-          amenityId: amenity._id,
-        }).unwrap(),
-      );
-      await Promise.all(promises);
+      if (selectedAmenitiesForSave.length > 0) {
+        const promises = selectedAmenitiesForSave.map((amenity) =>
+          addRemoveAmenity({
+            entityId: entity_id,
+            amenityId: amenity._id,
+          }).unwrap(),
+        );
 
-      toastService.success('Amenities saved successfully!');
-      refetch(); // Refetch entity details to update both sections
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
+        await Promise.all(promises);
+        toastService.success('Amenities saved successfully!');
+        refetch();
+      }
+
+      if (auth?.user?.isNewUser) {
+        navigate('/entity-manager/space');
+      } else {
+        navigate('/entity-manager/audit', { state: { fromSave: true } });
+      }
     } catch (error) {
-      toastService.error('Failed to save amenities. Please try again later.');
+      toastService.error('Failed to save amenities.Please try again later');
     }
   };
 
@@ -167,7 +167,7 @@ const AmenitiesManagement = () => {
   return (
     <>
       <DashboardHeader title="Amenities" />
-      <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6">
+      <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6 ">
         {/* {auth?.user?.isNewUser && (
           // <button
           //   className="text-lg text hover:underline font-semibold mb-4"
@@ -178,7 +178,7 @@ const AmenitiesManagement = () => {
         )} */}
 
         {/* Available Amenities Section */}
-        <h2 className="text-xl font-bold mb-4">Available Amenities</h2>
+        <h2 className="text-xl font-bold mb-4 px-2 pt-4 lg:pt-0">Available Amenities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {availableAmenities.map((amenity, index) => {
             const uniqueKey = `${amenity._id || 'new'}-${index}`;
@@ -200,12 +200,12 @@ const AmenitiesManagement = () => {
 
         {/* Added Amenities Section */}
         <SaveAndNextButton
-          label="Save"
+          label={auth?.user?.isNewUser ? 'Save & Next' : 'Save'}
           navigationHandler={handleNextClick}
           disabled={isPageLoading}
         />
 
-        <h2 className="text-xl font-bold mb-4 mt-8">Added Amenities</h2>
+        <h2 className="text-xl font-bold mb-4 mt-8 px-2">Added Amenities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 pb-6 ">
           {(fetchedResData.data.amenities || []).map((item, index) => {
             const amenity = item.amenity || item; // Handle cases where amenity might be nested

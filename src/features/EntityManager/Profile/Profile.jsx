@@ -18,6 +18,8 @@ import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
+import { useNavigate } from 'react-router-dom';
+import EntityOnboardingWorkflowModal from '../../../components/EntityOnboardingWorkflowModal';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -44,6 +46,17 @@ const Profile = () => {
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
+  const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
+  const [wifi, setWifi] = useState({
+    ssid: '',
+    password: '',
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [hasWifiPassword, setHasWifiPassword] = useState(false);
 
   const handleDownloadQRCode = async () => {
     try {
@@ -152,6 +165,13 @@ const Profile = () => {
       keyHighlights: unifiedHighlights,
     });
 
+    setWifi({
+      ssid: data?.wifi?.ssid || '',
+      password: '',
+    });
+
+    setHasWifiPassword(!!data?.wifi?.ssid);
+
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
 
@@ -164,6 +184,16 @@ const Profile = () => {
     }
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
+  useEffect(() => {
+    if (!user?.role || !entityData) return;
+
+    const isEntity = user.role === 'entity_manager';
+
+    const shouldShow = isEntity && user.isNewUser === true;
+
+    setShowWorkflowModal(shouldShow);
+  }, [user, entityData]);
+
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
   };
@@ -175,15 +205,8 @@ const Profile = () => {
     const file = event.target.files[0];
     if (!file) return;
 
+    setIsProfileImageUploading(true);
     setFileName(file.name);
-
-    const toastId = toastService.info('Uploading image...', {
-      position: 'top-right',
-      autoClose: false,
-      closeOnClick: false,
-      pauseOnHover: true,
-      draggable: false,
-    });
 
     try {
       const formData = new FormData();
@@ -191,23 +214,18 @@ const Profile = () => {
 
       const result = await uploadFile(formData).unwrap();
 
-      if (result && result.data && result.data.fileUrl) {
-        // ...
-        toastService.dismiss(toastId);
-        toastService.success('Image uploaded successfully!', { autoClose: 3000 });
-        return result.data.fileUrl; // Return the URL for EditImagesOverlay to handle
-      } else {
-        throw new Error('No URL returned from upload API');
+      if (result?.data?.fileUrl) {
+        toastService.success('Image uploaded successfully');
+
+        setTimeout(() => {
+          setIsProfileImageUploading(false);
+        }, 300);
+
+        return result.data.fileUrl;
       }
     } catch (error) {
-      console.error('Upload error:', error);
-      setFileName('');
-      toastService.dismiss(toastId);
-      if (error?.data?.message?.includes('file size')) {
-        toastService.error('File size exceeds 2MB limit. Please select a smaller file');
-      } else {
-        toastService.error('Image upload failed. Please try again');
-      }
+      setIsProfileImageUploading(false);
+      toastService.error('Image upload failed');
     }
   };
 
@@ -341,6 +359,27 @@ const Profile = () => {
     }
   };
 
+  const validateWifi = () => {
+    if (!wifi.ssid && !wifi.password) return true; // optional field
+
+    if (!wifi.ssid) {
+      toastService.error('WiFi name required if password added');
+      return false;
+    }
+
+    if (!wifi.password && !hasWifiPassword) {
+      toastService.error('WiFi password required if SSID added');
+      return false;
+    }
+
+    if (wifi.password && wifi.password !== '••••••••' && wifi.password.length < 8) {
+      toastService.error('WiFi password must be at least 8 characters');
+      return false;
+    }
+
+    return true;
+  };
+
   const handleNextClick = async (e) => {
     if (e) e.preventDefault();
 
@@ -367,6 +406,7 @@ const Profile = () => {
         return;
       }
     }
+    if (!validateWifi()) return;
 
     try {
       // Prepare highlights in consistent format
@@ -391,18 +431,23 @@ const Profile = () => {
         keyHighlights: keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
+        ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
 
       await updateEntityDetails({ entityID: resId, body }).unwrap();
 
-      setEntityData((prev) => ({
-        ...prev,
-        ...body,
-      }));
-
       toastService.success('Profile updated successfully');
 
+      setWifi((prev) => ({
+        ssid: prev.ssid,
+        password: '',
+      }));
+      setHasWifiPassword(true);
+
       refetch();
+      if (authUser?.isNewUser) {
+        navigate('/entity-manager/table-management');
+      }
     } catch (error) {
       toastService.error('Error updating profile');
       console.error('Error updating profile:', error);
@@ -471,7 +516,7 @@ const Profile = () => {
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}
-            <form onSubmit={handleNextClick}>
+            <form onSubmit={handleNextClick} autoComplete="off">
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
@@ -644,6 +689,65 @@ const Profile = () => {
                     </div>
                   </div>
                 </div>
+                {/* WiFi Details Section */}
+                <div className="mt-6 mb-8">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
+
+                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
+                    <div>
+                      <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                      <input
+                        type="text"
+                        value={wifi.ssid}
+                        autoComplete="off"
+                        name="wifi-ssid"
+                        onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
+                        placeholder="Enter WiFi Name"
+                        className="mt-1 block w-full p-3 border rounded-md shadow-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium text-gray">WiFi Password</label>
+
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={
+                            wifi.password !== '' ? wifi.password : hasWifiPassword ? '••••••••' : ''
+                          }
+                          autoComplete="new-password"
+                          name="wifi-password"
+                          onChange={(e) => {
+                            setWifi({ ...wifi, password: e.target.value });
+                            setHasWifiPassword(false);
+                          }}
+                          placeholder="Enter WiFi Password"
+                          className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2"
+                        >
+                          {showPassword ? (
+                            <Icon name="EyeHidden" className="h-10 w-10" />
+                          ) : (
+                            <Icon name="EyeVisible" className="h-10 w-10" />
+                          )}
+                        </button>
+                      </div>
+
+                      <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+
+                      <p className="text-xs text-gray mt-1">
+                        Password is saved securely and cannot be viewed again. You can reset it
+                        anytime.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Key Highlights Section */}
@@ -697,16 +801,16 @@ const Profile = () => {
 
         {/* Availability Modal */}
         {isAvailabilityModalOpen && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
-              <button
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
+            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary ">
+              {/* <button
                 onClick={() => setIsAvailabilityModalOpen(false)}
-                className="absolute top-4 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
+                className="absolute top-1 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
               >
                 ✕
-              </button>
+              </button> */}
 
-              <h2 className="text-2xl font-bold mb-6 text-teal-primary text-center">
+              <h2 className="text-xl lg:text-2xl font-bold mb-6 text-teal-primary text-center">
                 Set Weekly Availability
               </h2>
 
@@ -752,16 +856,16 @@ const Profile = () => {
                 ))}
               </div>
 
-              <div className="flex justify-end mt-8 space-x-4">
+              <div className="flex justify-end mt-8 space-x-4 pb-8 lg:pb-0">
                 <button
                   onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-2 rounded-lg bg-gray gray-button border transition"
+                  className="px-5 py-1 lg:py-2 rounded-lg bg-gray gray-button border transition"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-primary white-text font-semibold shadow-md hover:shadow-lg transition"
+                  className="px-6 py-1 lg:py-2 rounded-lg bg-primary white-text md:font-semibold shadow-md hover:shadow-lg transition text-nowrap"
                 >
                   Save Changes
                 </button>
@@ -824,6 +928,7 @@ const Profile = () => {
           entityId={resId}
           entityData={entityData}
           setEntityData={setEntityData}
+          isProfileImageUploading={isProfileImageUploading}
         />
 
         {/* Address Edit Modal */}
@@ -836,6 +941,12 @@ const Profile = () => {
           />
         )}
       </div>
+      <EntityOnboardingWorkflowModal
+        open={showWorkflowModal}
+        onClose={() => setShowWorkflowModal(false)}
+        entityId={resId}
+        paymentStatus={entityData?.onboardingPayment?.status}
+      />
     </>
   );
 };

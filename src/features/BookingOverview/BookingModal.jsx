@@ -883,7 +883,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             Back
           </Button>
 
-          <h1 className="text-xl font-semibold text-center flex-1">Book Workspace</h1>
+          <h1 className="text-xl font-semibold text-center flex-1">{isReschedule ? 'Reschedule Booking' : isExtension ? 'Extend Booking' : 'Book Workspace'}</h1>
 
           <Button onClick={handleClose} className="text-teal-primary">
             <Icon name="HiMarkRed" className="h-8 w-8" />
@@ -897,6 +897,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               {/* Step 1: Booking Details Form */}
               {step === 1 ? (
                 <div className="space-y-5">
+                  {isReschedule && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                      <p className="font-medium">📅 Rescheduling</p>
+                      <p className="text-xs mt-1">You can change the date and start time. Duration, seats, and table will remain the same.</p>
+                    </div>
+                  )}
                   {/* Booking Name Selection - Removed as per requirement */}
                   {/* <div className="flex gap-3">
                     {['Individual', 'Team'].map((name) => (
@@ -1139,7 +1145,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div> */}
 
                   {/* Number of Guests Input */}
-                  <div className="space-y-2">
+                  <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
                     <label className="text-teal-primary font-medium">Number of Seats</label>
                     <input
                       type="number"
@@ -1147,27 +1153,35 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       value={formData.no_of_guests}
                       onChange={handleChange}
                       min="1"
+                      disabled={isReschedule || isExtension}
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
                         errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     />
+                    {isReschedule && (
+                      <p className="text-xs text-gray-400">Cannot change seats during reschedule</p>
+                    )}
+                    {isExtension && (
+                      <p className="text-xs text-gray-400">Cannot change seats during extension</p>
+                    )}
                     {errors.no_of_guests && (
                       <p className="text-danger text-sm">{errors.no_of_guests}</p>
                     )}
                   </div>
 
                   {/* Booking Purpose Input */}
-                  <div className="space-y-2">
+                  <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
                     <label className="text-teal-primary font-medium">Booking Purpose</label>
                     <textarea
                       name="booking_purpose"
                       value={formData.booking_purpose}
                       onChange={handleChange}
                       rows="3"
+                      disabled={isReschedule || isExtension}
                       placeholder="e.g., Team meeting, client presentation, individual work"
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
                         errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     ></textarea>
                     {errors.booking_purpose && (
                       <p className="text-danger text-sm">{errors.booking_purpose}</p>
@@ -1175,8 +1189,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div>
 
                   {/* Table Selection */}
-                  <div className="space-y-2">
+                  <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
                     <label className="text-teal-primary font-medium">Select Table</label>
+                    {isReschedule && (
+                      <p className="text-xs text-gray-400">Table cannot be changed during reschedule</p>
+                    )}
+                    {isExtension && (
+                      <p className="text-xs text-gray-400">Table cannot be changed during extension</p>
+                    )}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1">
                       {suitableTables.length > 0 ? (
                         suitableTables.map((table) => {
@@ -1184,13 +1204,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             Array.isArray(formData.table_no) &&
                             formData.table_no.includes(table._id);
                           const isBooked = bookedTableIds.includes(table._id);
-                          const isDisabled = !table.isAvailable || isBooked;
+                          const isDisabled = isReschedule || !table.isAvailable || isBooked;
 
                           return (
                             <button
                               key={table._id}
                               type="button"
-                              disabled={isDisabled}
+                              disabled={isDisabled || isExtension}
                               onClick={() =>
                                 setFormData((prev) => ({
                                   ...prev,
@@ -1223,7 +1243,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         </div>
                       )}
                     </div>
-                    {suitableTables.length > 0 && (
+                    {!isReschedule && suitableTables.length > 0 && (
                       <p className="text-sm text-gray">
                         {
                           suitableTables.filter(

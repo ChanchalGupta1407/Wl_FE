@@ -154,6 +154,7 @@ const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New im
 const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 import AppLayout from './components/common/AppLayout.jsx';
+import WorkspaceLayout from './components/WorkspaceLayout.jsx';
 
 const router = createBrowserRouter([
   {
@@ -282,8 +283,13 @@ const router = createBrowserRouter([
     path: '/unauthorized',
     element: <Unauthorized />,
   },
-  { path: '/workspace', element: <WorkspaceListingPage /> },
-  { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
+  {
+    element: <WorkspaceLayout />,
+    children: [
+      { path: '/workspace', element: <WorkspaceListingPage /> },
+      { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
+    ],
+  },
   {
     element: <AppLayout />,
     errorElement: <ErrorPage />,

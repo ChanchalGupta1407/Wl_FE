@@ -20,6 +20,13 @@ import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 import { useNavigate } from 'react-router-dom';
 import EntityOnboardingWorkflowModal from '../../../components/EntityOnboardingWorkflowModal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 // Default Weekly Availability
 const defaultWeeklyAvailability = {
@@ -841,16 +848,23 @@ const Profile = () => {
                         />
                       </div>
                     </div>
+
                     <div>
                       <label className="text-sm text-gray">Status</label>
-                      <select
+                      <Select
+                        variant="modern"
                         value={weeklyAvailability[day].status}
-                        onChange={(e) => handleAvailabilityChange(day, 'status', e.target.value)}
-                        className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        onValueChange={(value) => handleAvailabilityChange(day, 'status', value)}
                       >
-                        <option value="Open">Open</option>
-                        <option value="Closed">Closed</option>
-                      </select>
+                        <SelectTrigger className="mt-1">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                          <SelectItem value="Open">Open</SelectItem>
+                          <SelectItem value="Closed">Closed</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 ))}

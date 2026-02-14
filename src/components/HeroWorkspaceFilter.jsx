@@ -197,7 +197,9 @@ px-4 py-1
 
         "
               >
-                <Select closeOnSelect={false}>
+                <Select
+                variant="legacy"
+                closeOnSelect={false}>
                   <SelectTrigger
                     className="
               h-1
@@ -353,7 +355,7 @@ px-4 py-1
 
           {/*  Amenities */}
           <div className="min-w-[150px]">
-            <Select>
+            <Select variant="legacy">
               <SelectTrigger
                 className="
                   h-10

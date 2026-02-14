@@ -25,6 +25,7 @@ import {
   setNearby,
   setFilters,
   clearAllFilters,
+  
 } from '../../store/slices/workspaceFilterSlice';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
@@ -39,6 +40,8 @@ const WorkspaceFilter = ({
   allAmenities,
   allSpaceTypes,
   clearFilters,
+  isCollapsed,
+  onToggleCollapse,
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -63,9 +66,7 @@ const WorkspaceFilter = ({
   }, [filters]);
 
   const handleLocalAmenityToggle = (amenity, checked) => {
-    setLocalAmenities((prev) =>
-      checked ? [...prev, amenity] : prev.filter((a) => a !== amenity),
-    );
+    setLocalAmenities((prev) => (checked ? [...prev, amenity] : prev.filter((a) => a !== amenity)));
   };
 
   const handleApplyFilters = () => {
@@ -91,19 +92,71 @@ const WorkspaceFilter = ({
     clearFilters();
   };
 
+  // ---- Collapsed View ----
+  if (isCollapsed) {
+    return (
+      <div className="w-full border-b shadow-sm bg-white py-2 px-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          {canGoBack && (
+            <Button
+              className="flex items-center justify-center p-2 rounded-full hover:bg-gray-100 transition-colors"
+              onClick={() => navigate(-1)}
+              title="Back"
+            >
+              <Icon name="LeftArrow" className="w-5 h-5 text-gray-600" />
+            </Button>
+          )}
+          <h2 className="text-sm font-semibold text-teal-primary">Find Your Perfect Workspace</h2>
+          {(filters.amenities.length > 0 ||
+            filters.spaceType ||
+            filters.selectedDate ||
+            filters.selectedFrom ||
+            filters.selectedTo) && (
+            <Badge variant="primary" className="bg-teal-primary text-white text-xs">
+              {filters.amenities.length +
+                (filters.spaceType ? 1 : 0) +
+                (filters.selectedDate ? 1 : 0)}{' '}
+              filters active
+            </Badge>
+          )}
+        </div>
+        <Button
+          onClick={onToggleCollapse}
+          className="flex items-center gap-1 text-sm text-teal-primary font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
+        >
+          <span>Show Filters</span>
+          <Icon name="ChevronDown" className="w-4 h-4" />
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full border-b shadow-sm">
+    <div className="w-full border-b shadow-sm relative">
+      {/* Toggle Button for Expanded View */}
+      <div className="absolute top-2 right-4 z-10">
+        <Button
+          onClick={onToggleCollapse}
+          className="flex items-center gap-1 text-xs text-gray-500 hover:text-teal-primary transition-colors"
+          title="Hide Filters"
+        >
+          <span className="hidden sm:inline">Hide</span>
+          <Icon name="ChevronUp" className="w-4 h-4" />
+        </Button>
+      </div>
+
       <div className="px-4 md:px-4 xl:px-16 py-4 sm:py-6">
         <div className="relative flex items-center justify-center mb-8">
           <div className="absolute left-0">
             {canGoBack && (
-            <Button
-              className="flex items-center justify-center gap-2 bg-teal-primary text-white text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm hover:bg-teal-700 transition-colors"
-              onClick={() => navigate(-1)}
-              title="Back"
-            >
-              <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
-            </Button>
+              <Button
+                className="flex items-center justify-center gap-2 bg-white text-gray-700 text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
+                onClick={() => navigate(-1)}
+                title="Back"
+              >
+                <Icon name="LeftArrow" className="w-5 h-5" />
+                {/* <span>Back</span> */}
+              </Button>
             )}
           </div>
 
@@ -162,7 +215,13 @@ const WorkspaceFilter = ({
 
           {/* Advanced Filters Button */}
           <div className="w-full lg:w-auto lg:ml-auto">
-            <Sheet open={sheetOpen} onOpenChange={(open) => { if (open) handleSheetOpen(); else setSheetOpen(false); }}>
+            <Sheet
+              open={sheetOpen}
+              onOpenChange={(open) => {
+                if (open) handleSheetOpen();
+                else setSheetOpen(false);
+              }}
+            >
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
@@ -205,6 +264,7 @@ const WorkspaceFilter = ({
                     <div>
                       <h3 className="font-semibold mb-2 text-gray-900">Space Type</h3>
                       <Select
+                        variant="legacy"
                         value={localSpaceType}
                         onValueChange={(value) => setLocalSpaceType(value)}
                       >
@@ -275,7 +335,9 @@ const WorkspaceFilter = ({
                             <Checkbox
                               id={amenity}
                               checked={localAmenities.includes(amenity)}
-                              onCheckedChange={(checked) => handleLocalAmenityToggle(amenity, checked)}
+                              onCheckedChange={(checked) =>
+                                handleLocalAmenityToggle(amenity, checked)
+                              }
                               className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary"
                             />
                             <label
@@ -340,4 +402,3 @@ const WorkspaceFilter = ({
 };
 
 export default WorkspaceFilter;
-

@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { FaEdit, FaTrash, FaCommentDots, FaEnvelopeOpenText } from 'react-icons/fa';
 import ConfirmationModal from '../../../components/ConfirmationModal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import toastService from '../../../utils/toastService';
 
 const formatRole = (role) => {
   switch (role) {
@@ -51,6 +59,10 @@ const EmployeeTable = ({ employees, onUpdate, onDelete, onChat, onResendVerifica
   };
 
   const handleConfirmUpdateRole = () => {
+    if (!newRole) {
+      toastService.error('Role is required');
+      return;
+    }
     onUpdate(employeeToEdit._id, newRole);
     setShowUpdateRoleModal(false);
     setEmployeeToEdit(null);
@@ -137,22 +149,37 @@ const EmployeeTable = ({ employees, onUpdate, onDelete, onChat, onResendVerifica
                   Update Role for {employeeToEdit.name}
                 </h3>
                 <div className="mt-2">
-                  <select
-                    name="role"
-                    value={newRole}
-                    onChange={handleRoleChange}
-                    className="w-full px-3 py-2 border border-gray rounded-md"
-                    required
+                  <Select
+                    variant="modern"
+                    value={newRole || ''}
+                    onValueChange={(val) => setNewRole(val)}
                   >
-                    <option value="">Select Role</option>
-                    <option value="employee">Employee</option>
-                    <option value="organisation">Organisation</option>
-                    <option value="org_admin">Org Admin</option>
-                  </select>
+                    <SelectTrigger
+                      className="
+        w-full px-3 py-2 text-sm
+        border border-gray rounded-md
+        focus:ring-1
+        focus:ring-[var(--focus-color)]
+        focus:border-[var(--focus-color)]
+      "
+                    >
+                      <SelectValue placeholder="Select Role" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="employee">Employee</SelectItem>
+                      <SelectItem value="organisation">Organisation</SelectItem>
+                      <SelectItem value="org_admin">Org Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  {/* Required Validation UI */}
+                  {!newRole && <p className="text-xs text-red-500 mt-1">Role is required</p>}
                 </div>
               </div>
               <div className="bg-gray px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                 <button
+                  disabled={!newRole}
                   type="button"
                   className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium white-text  sm:ml-3 sm:w-auto sm:text-sm"
                   onClick={handleConfirmUpdateRole}

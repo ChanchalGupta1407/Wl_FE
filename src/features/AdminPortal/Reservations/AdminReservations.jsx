@@ -12,6 +12,13 @@ import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 import Button from '../../../components/common/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const AdminReservations = () => {
   const [page, setPage] = useState(1);
@@ -103,7 +110,7 @@ const AdminReservations = () => {
       label: 'Type',
       field: 'booking_type',
       render: (_, row) => (
-        <span className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium">
+        <span className="px-2 py-1 bg-blue-50 text-primary rounded text-xs font-medium">
           {row.booking_type}
         </span>
       ),
@@ -129,25 +136,33 @@ const AdminReservations = () => {
       label: 'Status',
       field: 'status',
       render: (_, row) => (
-        <select
-          value={row.booking_status}
-          onChange={(e) => handleStatusChange(row._id, e.target.value)}
-          className={`text-xs font-medium px-2 py-1 rounded border-none focus:ring-2 focus:ring-offset-1 cursor-pointer ${
-            row.booking_status === 'CONFIRMED'
-              ? 'bg-green-100 text-green-800 focus:ring-green-500'
-              : row.booking_status === 'PENDING'
-                ? 'bg-yellow-100 text-yellow-800 focus:ring-yellow-500'
-                : row.booking_status === 'CANCELLED'
-                  ? 'bg-red-100 text-red-800 focus:ring-red-500'
-                  : 'bg-gray-100 text-gray-800 focus:ring-gray-500'
-          }`}
+        <Select
+          variant="modern"
+          value={row.booking_status || ''}
+          onValueChange={(value) => handleStatusChange(row._id, value)}
         >
-          {statusOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            className={`min-w-[120px] text-xs font-medium border-primary ${
+              row.booking_status === 'CONFIRMED'
+                ? 'bg-green-100 text-green-800'
+                : row.booking_status === 'PENDING'
+                  ? 'bg-yellow-100 text-yellow-800'
+                  : row.booking_status === 'CANCELLED'
+                    ? 'bg-red-100 text-red-800'
+                    : 'bg-gray-100 text-gray-800'
+            }`}
+          >
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+
+          <SelectContent className="z-[60]">
+            {statusOptions.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ),
     },
     {
@@ -160,14 +175,14 @@ const AdminReservations = () => {
             className="p-1.5 text-teal-600 hover:bg-teal-50 rounded transition-colors"
             title="View Details"
           >
-            <Icon name="EyeOutlineThemeColour" className="w-5 h-5" />
+            <Icon name="EyeOutlineThemeColour" className="w-8 h-8" />
           </Button>
           <Button
             onClick={() => handleDeleteBooking(row)}
             className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
             title="Delete Booking"
           >
-            <Icon name="Delete" className="w-5 h-5" />
+            <Icon name="Delete" className="w-7 h-7" />
           </Button>
         </div>
       ),
@@ -251,4 +266,3 @@ const AdminReservations = () => {
 };
 
 export default AdminReservations;
-

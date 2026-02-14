@@ -32,6 +32,7 @@ export const PlanCard = ({
   setShowUpgradeModal = () => {},
   navigate = () => {},
   isPreview = false, // Add isPreview prop
+  isCurrentPlan = false,
 }) => {
   // If we are in preview mode, we might want to handle state locally if not provided
   const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
@@ -159,7 +160,7 @@ export const PlanCard = ({
         {/* In preview mode, disable the button or make it do nothing */}
         <Button
           onClick={() => {
-            if (isPreview) return;
+            if (isPreview || isCurrentPlan) return;
             if (plan.isCustomPricing) {
               navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
             } else {
@@ -167,15 +168,17 @@ export const PlanCard = ({
               setShowUpgradeModal(true);
             }
           }}
-          disabled={isPreview}
-          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
-            plan.recommended
-              ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
-              : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
+          disabled={isPreview || isCurrentPlan}
+          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
+            isCurrentPlan
+              ? 'bg-gray-200 text-gray-500 cursor-not-allowed shadow-none border-gray-200'
+              : plan.recommended
+                ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
+                : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
           }`}
-          style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+          style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
         >
-          {plan.isCustomPricing
+          {isCurrentPlan ? 'Current Plan' : plan.isCustomPricing
             ? 'Contact Us'
             : plan.recommended
               ? '🚀 Get Started Now'
@@ -720,6 +723,7 @@ export default function Subscription({ userType }) {
                   setSelectedPlan={setSelectedPlan}
                   setShowUpgradeModal={setShowUpgradeModal}
                   navigate={navigate}
+                  isCurrentPlan={currentSubscription?.plan?._id === plan._id && !currentSubscription.cancelled}
                 />
               ))}
           </div>
@@ -755,6 +759,7 @@ export default function Subscription({ userType }) {
                       setSelectedPlan={setSelectedPlan}
                       setShowUpgradeModal={setShowUpgradeModal}
                       navigate={navigate}
+                      isCurrentPlan={currentSubscription?.plan?._id === plan._id && !currentSubscription.cancelled}
                     />
                   ))}
               </div>

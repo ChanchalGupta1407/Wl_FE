@@ -7,6 +7,7 @@ import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import Modal from '../../components/Modal';
 
 import { useSelector } from 'react-redux'; // Import useSelector
 
@@ -39,6 +40,7 @@ const EntityRegistration = () => {
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
   const [userLocation, setUserLocation] = useState(null); // GPS location for entity
+  const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
 
   // Request geolocation on mount
   useEffect(() => {
@@ -52,7 +54,7 @@ const EntityRegistration = () => {
         },
         (error) => {
           console.warn('Could not get location:', error.message);
-          // Location will be geocoded from address on backend if not available
+          setShowLocationErrorModal(true);
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -633,6 +635,32 @@ const EntityRegistration = () => {
           </div>
         </form>
       </div>
+
+      {showLocationErrorModal && (
+        <Modal onClose={() => setShowLocationErrorModal(false)}>
+          <div className="p-6 text-center">
+            <h2 className="text-xl font-bold mb-4">Location Access Required</h2>
+            <p className="mb-6 text-gray-600">
+              We need your location for accurate entity placement. Please enable GPS/Location services
+              in your browser or device settings and try again.
+            </p>
+            <div className="flex justify-center gap-4">
+              <Button onClick={() => setShowLocationErrorModal(false)} variant="secondary">
+                Close
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowLocationErrorModal(false);
+                  // Retry logic would go here, maybe reload or re-run effect
+                  window.location.reload();
+                }}
+              >
+                Retry
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

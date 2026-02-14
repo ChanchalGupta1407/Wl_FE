@@ -16,6 +16,7 @@ import {
   useGetSubscriptionStatusQuery,
   useCancelSubscriptionMutation,
 } from '../store/services/subscriptionApi';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 import Button from './common/Button';
 
@@ -186,8 +187,12 @@ export const PlanCard = ({
 };
 
 export default function Subscription({ userType }) {
+
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
-  const currentUser = authUser; // Use authUser as currentUser
+  
+  // Fetch fresh user details for consistent pre-fill
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const currentUser = userDetailsData?.data?.user || authUser;
 
   const {
     data: plansData,

@@ -38,7 +38,8 @@ const MyBooking = () => {
   const [bookingTotalAmount, setBookingTotalAmount] = useState(0);
   const [extendBookingData, setExtendBookingData] = useState(null);
   const [rescheduleBookingData, setRescheduleBookingData] = useState(null);
-  const [professionalExtendData, setProfessionalExtendData] = useState(null); // New state
+  const [professionalExtendData, setProfessionalExtendData] = useState(null);
+  const [refundType, setRefundType] = useState('credits'); // 'credits' or 'payment_method'
 
   const [ratings, setRatings] = useState({
     workspaceExperience: 0,
@@ -162,9 +163,20 @@ const MyBooking = () => {
   // Cancel Booking
   const handleCancelBooking = async () => {
     try {
-      await cancelBookingMutation(cancelBooking._id).unwrap();
-      toastService.success('Booking cancelled successfully!');
+      const result = await cancelBookingMutation({
+        bookingId: cancelBooking._id,
+        refund_type: refundType,
+      }).unwrap();
+
+      if (result?.refund?.amount > 0) {
+        toastService.success(
+          `Booking cancelled! ₹${result.refund.amount} (${result.refund.percentage}%) will be ${refundType === 'payment_method' ? 'refunded to your payment method' : 'added as credits'}.`
+        );
+      } else {
+        toastService.success('Booking cancelled successfully!');
+      }
       setCancelBooking(null);
+      setRefundType('credits');
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to cancel booking.');
     }
@@ -329,7 +341,7 @@ const MyBooking = () => {
         {cancelBooking && (
           <Modal
             title="Cancel Booking?"
-            onClose={() => setCancelBooking(null)}
+            onClose={() => { setCancelBooking(null); setRefundType('credits'); }}
             className="px-3 sm:px-6"
           >
             <p className="text-base text-gray relative bottom-1">
@@ -338,26 +350,53 @@ const MyBooking = () => {
             <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
               <p className="font-semibold mb-1">Cancellation Rules:</p>
               <ul className="list-disc list-inside space-y-1">
-                <li>Free cancellation up to 24 hours before start time.</li>
-                <li>50% refund for cancellations within 24 hours.</li>
-                <li>Points redeemed will be refunded to your account.</li>
+                <li>100% refund if cancelled 24+ hours before start time.</li>
+                <li>75% refund if cancelled 12–24 hours before.</li>
+                <li>50% refund if cancelled 6–12 hours before.</li>
+                <li>25% refund if cancelled 2–6 hours before.</li>
+                <li>No refund if cancelled less than 2 hours before.</li>
               </ul>
+              <p className="mt-2 text-xs text-gray-500">Points redeemed will be returned to your account.</p>
             </div>
+
+            {/* Refund Type Selector */}
+            {cancelBooking.total_price > 0 && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-lg text-sm">
+                <p className="font-semibold mb-2 text-gray-700">Refund as:</p>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="refundType"
+                      value="credits"
+                      checked={refundType === 'credits'}
+                      onChange={(e) => setRefundType(e.target.value)}
+                      className="accent-[var(--color-primary)]"
+                    />
+                    <span>Credits</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="refundType"
+                      value="payment_method"
+                      checked={refundType === 'payment_method'}
+                      onChange={(e) => setRefundType(e.target.value)}
+                      className="accent-[var(--color-primary)]"
+                    />
+                    <span>Original Payment Method</span>
+                  </label>
+                </div>
+              </div>
+            )}
+
             <div className="flex justify-end gap-4 mt-9">
               <Button
                 className="border border-[var(--color-red)] px-4 py-1 text-danger"
-                onClick={() => setCancelBooking(null)}
+                onClick={() => { setCancelBooking(null); setRefundType('credits'); }}
               >
                 No
               </Button>
-              {/* <Button
-                className="border border-[var(--color-primary)] px-4 py-1  bg-primary"
-                variant="outline"
-                onClick={() => handleRescheduleBooking(cancelBooking)}
-              >
-                Reschedule
-              </Button> */}
-
               <Button
                 className="px-4 py-1 bg-primary"
                 disabled={isCancelling}

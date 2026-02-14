@@ -7,6 +7,7 @@ import {
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel } from '@/utils/helperFunctions';
+import { reverseGeocode } from '@/utils/geocoding';
 import Loading from '../../components/Loading';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
@@ -59,18 +60,68 @@ const ProfessionalProfile = () => {
     setAddress((prevAddress) => ({ ...prevAddress, [field]: value }));
   };
 
+  const handleLocationClick = (type) => {
+    if (!navigator.geolocation) {
+      toastService.error('Geolocation is not supported by your browser');
+      return;
+    }
+
+    const toastId = toastService.loading('Fetching your location...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const addressDetails = await reverseGeocode(latitude, longitude);
+
+          if (type === 'residential') {
+            setAddress((prev) => ({
+              ...prev,
+              street: addressDetails.street || prev.street,
+              city: addressDetails.city || prev.city,
+              state: addressDetails.state || prev.state,
+              pincode: addressDetails.pincode || prev.pincode,
+              country: addressDetails.country || prev.country,
+            }));
+          } else if (type === 'work') {
+            setWorkAddress((prev) => ({
+              ...prev,
+              street: addressDetails.street || prev.street,
+              city: addressDetails.city || prev.city,
+              state: addressDetails.state || prev.state,
+              pincode: addressDetails.pincode || prev.pincode,
+              country: addressDetails.country || prev.country,
+            }));
+          }
+
+          toastService.update(toastId, {
+            render: 'Address autofilled from location!',
+            type: 'success',
+            isLoading: false,
+            autoClose: 3000,
+          });
+        } catch (error) {
+          console.error('Location autofill error:', error);
+          toastService.update(toastId, {
+            render: 'Could not fetch address details. Please fill manually.',
+            type: 'error',
+            isLoading: false,
+            autoClose: 5000,
+          });
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        toastService.dismiss(toastId);
+        toastService.error('Please enable location services to use this feature.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleSave = async () => {
     try {
-      // PINCODE VALIDATION
-      if (!address.pincode || address.pincode.trim() === '') {
-        toastService.error('Residential pincode is required');
-        return;
-      }
-
-      if (!workAddress.pincode || workAddress.pincode.trim() === '') {
-        toastService.error('Work pincode is required');
-        return;
-      }
+      // PINCODE VALIDATION REMOVED AS PER USER REQUEST
       let profilePictureUrl = profilePicture;
 
       // If the profilePicture is still the placeholder, set it to null before sending to backend
@@ -161,10 +212,10 @@ const ProfessionalProfile = () => {
   return (
     <>
       <DashboardHeader title="My Profile" />
-      <div className="p-6 white-bg shadow-md rounded-lg">
+      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl">
         <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
           <div className="text-center ">
-            <div className="h-20 w-20 lg:w-24 lg:h-24 black-bg rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm overflow-hidden relative group">
+            <div className="h-24 w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
               {profilePicture && typeof profilePicture === 'string' ? (
                 <img
                   src={profilePicture}
@@ -172,7 +223,7 @@ const ProfessionalProfile = () => {
                   className="w-full h-full object-cover rounded-full"
                 />
               ) : (
-                <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-teal-primary" />
+                <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-teal-600" />
               )}
               {isEditing && (
                 <label
@@ -197,6 +248,16 @@ const ProfessionalProfile = () => {
             {!isEditing && !profilePicture && (
               <p className="text-sm white-text">Click edit to change profile picture</p>
             )}
+           {!isEditing && (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="absolute top-4 right-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-teal-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-teal-600 focus:ring-white"
+              >
+                <Icon name="Edit" className="w-4 h-4 mr-2" />
+                Edit Profile
+              </button>
+            )}
           </div>
         </div>
 
@@ -211,8 +272,7 @@ const ProfessionalProfile = () => {
             <input
               type="text"
               id="name"
-              className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={!isEditing}
@@ -230,8 +290,7 @@ const ProfessionalProfile = () => {
             <input
               type="email"
               id="email"
-              className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={!isEditing}
@@ -249,8 +308,7 @@ const ProfessionalProfile = () => {
             <input
               type="text"
               id="contactNo"
-              className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={contactNo}
               onChange={(e) => setContactNo(e.target.value)}
               disabled={!isEditing}
@@ -263,9 +321,8 @@ const ProfessionalProfile = () => {
             </label>
             <textarea
               id="bio"
-              rows="4"
-              className="mt-1 block w-full max-w-lg px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+              rows={4}
+              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               disabled={!isEditing}
@@ -273,9 +330,21 @@ const ProfessionalProfile = () => {
           </div>
 
           <div className="space-y-4">
-            <div className="mt-6">
-              <h3 className="text-lg font-medium leading-6 ">Residential Address</h3>
-              <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 mt-2">
+            <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
+              <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-lg font-semibold text-gray-800">Residential Address</h3>
+                   {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleLocationClick('residential')}
+                      className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
+                    >
+                      <Icon name="Location" className="w-4 h-4 mr-1.5" />
+                      Use Current Location
+                    </button>
+                  )}
+              </div>
+              <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div className="sm:col-span-3">
                   <label htmlFor="address-street" className="block text-sm font-medium text-gray">
                     Street
@@ -283,8 +352,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-street"
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.street || ''}
                     onChange={(e) => handleAddressChange('street', e.target.value)}
                     disabled={!isEditing}
@@ -298,8 +366,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-city"
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.city || ''}
                     onChange={(e) => handleAddressChange('city', e.target.value)}
                     disabled={!isEditing}
@@ -313,8 +380,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-state"
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.state || ''}
                     onChange={(e) => handleAddressChange('state', e.target.value)}
                     disabled={!isEditing}
@@ -323,13 +389,12 @@ const ProfessionalProfile = () => {
 
                 <div className="sm:col-span-3">
                   <label htmlFor="address-pincode" className="block text-sm font-medium text-gray">
-                    Pincode <RequiredLabel />
+                    Pincode
                   </label>
                   <input
                     type="text"
                     id="address-pincode"
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.pincode || ''}
                     onChange={(e) => handleAddressChange('pincode', e.target.value)}
                     disabled={!isEditing}
@@ -343,8 +408,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-country"
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.country || 'India'}
                     onChange={(e) => handleAddressChange('country', e.target.value)}
                     disabled={!isEditing}
@@ -352,9 +416,21 @@ const ProfessionalProfile = () => {
                 </div>
               </div>
             </div>
-
-            <h3 className="text-lg font-semibold text-gray mt-4">Work Address</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
+            <div className="flex justify-between items-center mb-6">
+                 <h3 className="text-lg font-semibold text-gray-800">Work Address</h3>
+                 {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleLocationClick('work')}
+                      className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
+                    >
+                      <Icon name="Location" className="w-4 h-4 mr-1.5" />
+                      Use Current Location
+                    </button>
+                  )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="workAddressStreet" className="block text-sm font-medium text-gray">
                   Street
@@ -362,8 +438,7 @@ const ProfessionalProfile = () => {
                 <input
                   type="text"
                   id="workAddressStreet"
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                 className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                   value={workAddress.street}
                   onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
                   disabled={!isEditing}
@@ -376,8 +451,7 @@ const ProfessionalProfile = () => {
                 <input
                   type="text"
                   id="workAddressCity"
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                   value={workAddress.city}
                   onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
                   disabled={!isEditing}
@@ -390,8 +464,7 @@ const ProfessionalProfile = () => {
                 <input
                   type="text"
                   id="workAddressState"
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                   value={workAddress.state}
                   onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
                   disabled={!isEditing}
@@ -399,13 +472,12 @@ const ProfessionalProfile = () => {
               </div>
               <div>
                 <label htmlFor="workAddressPincode" className="block text-sm font-medium text-gray">
-                  Pincode <RequiredLabel />
+                  Pincode
                 </label>
                 <input
                   type="text"
                   id="workAddressPincode"
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                   value={workAddress.pincode}
                   onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
                   disabled={!isEditing}
@@ -418,8 +490,7 @@ const ProfessionalProfile = () => {
                 <input
                   type="text"
                   id="workAddressCountry"
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)]
- focus:border-[var(--focus-color)] sm:text-sm"
+                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                   value={workAddress.country}
                   onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
                   disabled={!isEditing}
@@ -427,17 +498,8 @@ const ProfessionalProfile = () => {
               </div>
             </div>
           </div>
-
           <div className="pt-4 flex justify-end space-x-2">
-            {!isEditing ? (
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
-              >
-                Edit Profile
-              </button>
-            ) : (
+            {!isEditing ? null : (
               <>
                 <Button
                   type="button"
@@ -487,6 +549,7 @@ const ProfessionalProfile = () => {
           </div>
         </div>
       </div>
+    </div>
     </>
   );
 };

@@ -20,6 +20,7 @@ const WorkspaceListingPage = () => {
   const [page, setPage] = useState(1);
   const [itemPerPage] = useState(10);
   const [userLocation, setUserLocation] = useState(null);
+  const [isFilterCollapsed, setIsFilterCollapsed] = useState(false);
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
@@ -202,24 +203,28 @@ const WorkspaceListingPage = () => {
     );
 
   return (
-    <div className="overflow-y-hidden bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <SEO
         title="WorkLeisure | Redefining Remote Work Experience"
         description="WorkLeisure transforms cafes & spaces into work-friendly venues. High-speed Wi-Fi, comfort & community for remote professionals in Jaipur."
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/workspace"
       />
-      <WorkspaceFilter
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        filters={filters}
-        setFilters={handleSetFilters}
-        allAmenities={allAmenities}
-        allSpaceTypes={allSpaceTypes} // Pass allSpaceTypes here
-        clearFilters={handleClearFilters}
-        handleBack={handleBack} // Pass handleBack to filter if needed in header
-        filteredWorkspacesCount={entitiesData?.pagination?.total || 0} // Pass total count from API
-      />
+      <div className={`sticky top-14 sm:top-16 z-20 bg-gray-50 transition-all duration-300 ${isFilterCollapsed ? 'shadow-md' : ''}`}>
+        <WorkspaceFilter
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          filters={filters}
+          setFilters={handleSetFilters}
+          allAmenities={allAmenities}
+          allSpaceTypes={allSpaceTypes}
+          clearFilters={handleClearFilters}
+          handleBack={handleBack}
+          filteredWorkspacesCount={entitiesData?.pagination?.total || 0}
+          isCollapsed={isFilterCollapsed}
+          onToggleCollapse={() => setIsFilterCollapsed(!isFilterCollapsed)}
+        />
+      </div>
       {isLoading || isLoadingAmenities || isLoadingSpaceTypes ? (
         <LoadingIndicator />
       ) : (

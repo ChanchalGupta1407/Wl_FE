@@ -8,7 +8,7 @@ import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
@@ -52,6 +52,43 @@ const SignIn = () => {
   }, []);
 
   useEffect(() => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          const user = result.user;
+          user.getIdToken().then((idToken) => {
+            googleLogin({
+              idToken: idToken,
+              email: user.email,
+              name: user.displayName,
+              photoURL: user.photoURL,
+            })
+              .unwrap()
+              .then((response) => {
+                if (response.success) {
+                  toastService.success('Google Sign-In successful!');
+                  dispatch(loginFulfilled(response));
+                } else {
+                  const errorMessage = response.message || 'Google Sign-In failed.';
+                  dispatch(loginRejected({ message: errorMessage }));
+                  toastService.error(errorMessage);
+                }
+              })
+              .catch((error) => {
+                console.error('Backend Google Login Error', error);
+                dispatch(loginRejected({ message: 'Google Sign-In failed.' }));
+                toastService.error('Google Sign-In failed.');
+              });
+          });
+        }
+      })
+      .catch((error) => {
+        console.error('Redirect Login Error', error);
+        toastService.error('Google Sign-In failed.');
+      });
+  }, [dispatch, googleLogin]);
+
+  useEffect(() => {
     if (isAuthenticated && role) {
       // Prioritize redirection from URL query parameter
       if (redirectFrom) {
@@ -78,7 +115,8 @@ const SignIn = () => {
         if (openBooking && workspaceId) {
           dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
         }
-        navigate(fallback, { replace: true });
+        // Redirect to profile instead of dashboard/fallback
+        navigate('/booking/profile', { replace: true });
       } else if (lowerCaseRole === 'employee') {
         navigate('/employee/dashboard');
       } else if (lowerCaseRole === 'organisation') {
@@ -98,6 +136,12 @@ const SignIn = () => {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
+
+      if (window.innerWidth < 768) {
+        await signInWithRedirect(auth, provider);
+        return; // Execution stops here, redirect happens
+      }
+
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
@@ -211,7 +255,7 @@ const SignIn = () => {
             if (openBooking && workspaceId) {
               dispatch(setPostLoginBooking({ openBooking: true, workspaceId }));
             }
-            navigate(fallback, { replace: true });
+            navigate('/booking/profile', { replace: true });
           } else if (userRole === 'organisation') {
             navigate('/org/dashboard');
           } else if (userRole === 'employee') {

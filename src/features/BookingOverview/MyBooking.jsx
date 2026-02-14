@@ -7,7 +7,7 @@ import {
   useSubmitFeedbackMutation,
   useRedeemPointsMutation,
   useGetUserBookingsByTypeQuery,
-  useExtendBookingHoursMutation,
+  useUpdateBookingStatusMutation,
 } from '../../store/services/bookingApi';
 import BookingHeader from '../../components/BookingHeader';
 import BookingCard from './BookingCard';
@@ -26,6 +26,9 @@ import Button from '../../components/common/Button';
 import DashboardHeader from '../../components/DashboardHeader';
 
 const MyBooking = () => {
+  const [updateBookingStatus, { isLoading: isFinishing }] = useUpdateBookingStatusMutation();
+  const [finishModalBooking, setFinishModalBooking] = useState(null);
+
   const [tab, setTab] = useState('confirmed');
   const [filter, setFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -82,13 +85,15 @@ const MyBooking = () => {
     if (booking_status === 'COMPLETED') return 'completed';
     if (booking_status === 'CANCELLED') return 'cancelled';
     if (booking_status === 'PENDING') return 'pending';
+
+    // Check time for active/completed status before returning confirmed/upcoming
+    if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
+    if (now > bookingEndDate) return 'completed';
+
     if (booking_status === 'CONFIRMED') return 'confirmed';
 
     // If the booking is 'ACCEPTED' and not yet active or completed by date
     if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'upcoming';
-
-    if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
-    if (now > bookingEndDate) return 'completed';
 
     return 'upcoming'; // All other statuses are considered upcoming
   }, []);
@@ -275,6 +280,18 @@ const MyBooking = () => {
     });
   };
 
+  // Confirm Finish Booking
+  const handleConfirmFinish = async () => {
+    if (!finishModalBooking) return;
+    try {
+      await updateBookingStatus({ bookingId: finishModalBooking._id, status: 'COMPLETED' }).unwrap();
+      toastService.success('Booking finished successfully!');
+      setFinishModalBooking(null);
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to finish booking.');
+    }
+  };
+
   return (
     <>
       <DashboardHeader title="My Bookings" />
@@ -329,6 +346,7 @@ const MyBooking = () => {
                 handleExtendBooking={handleExtendBooking}
                 handleRebook={handleRebook}
                 handleRescheduleBooking={handleRescheduleBooking}
+                onFinishBooking={setFinishModalBooking}
                 userRole={userRole}
               />
             ))
@@ -336,6 +354,44 @@ const MyBooking = () => {
             <NoData />
           )}
         </div>
+
+        {/* Finish Booking Confirmation Modal */}
+        {finishModalBooking && (
+            <Modal
+                title="Finish Booking?"
+                onClose={() => setFinishModalBooking(null)}
+                className="px-3 sm:px-6"
+            >
+                <div className="space-y-4">
+                    <p className="text-gray-700">
+                        Are you sure you want to finish this booking early?
+                        <br />
+                        <span className="text-xs text-gray-500">
+                            This will mark the booking as completed. You won't be able to extend it properly after this.
+                        </span>
+                    </p>
+                    <div className="flex justify-end gap-3 mt-6">
+                        <Button
+                            variant="outline"
+                            onClick={() => setFinishModalBooking(null)}
+                            disabled={isFinishing}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            className="bg-primary text-white"
+                            onClick={handleConfirmFinish}
+                            disabled={isFinishing}
+                        >
+                            {isFinishing ? 'Finishing...' : 'Yes, Finish Booking'}
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+        )}
+
+        {/* ... (existing Cancel Modal, Feedback Modal, etc.) */}
+
 
         {/* Cancel Modal */}
         {cancelBooking && (

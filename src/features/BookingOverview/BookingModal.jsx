@@ -1153,13 +1153,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       value={formData.no_of_guests}
                       onChange={handleChange}
                       min="1"
-                      disabled={isReschedule}
+                      disabled={isReschedule || isExtension}
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
                         errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
-                      } ${isReschedule ? 'cursor-not-allowed bg-gray-50' : ''}`}
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     />
                     {isReschedule && (
                       <p className="text-xs text-gray-400">Cannot change seats during reschedule</p>
+                    )}
+                    {isExtension && (
+                      <p className="text-xs text-gray-400">Cannot change seats during extension</p>
                     )}
                     {errors.no_of_guests && (
                       <p className="text-danger text-sm">{errors.no_of_guests}</p>
@@ -1174,11 +1177,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       value={formData.booking_purpose}
                       onChange={handleChange}
                       rows="3"
-                      disabled={isReschedule}
+                      disabled={isReschedule || isExtension}
                       placeholder="e.g., Team meeting, client presentation, individual work"
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
                         errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
-                      } ${isReschedule ? 'cursor-not-allowed bg-gray-50' : ''}`}
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     ></textarea>
                     {errors.booking_purpose && (
                       <p className="text-danger text-sm">{errors.booking_purpose}</p>
@@ -1190,6 +1193,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <label className="text-teal-primary font-medium">Select Table</label>
                     {isReschedule && (
                       <p className="text-xs text-gray-400">Table cannot be changed during reschedule</p>
+                    )}
+                    {isExtension && (
+                      <p className="text-xs text-gray-400">Table cannot be changed during extension</p>
                     )}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1">
                       {suitableTables.length > 0 ? (
@@ -1204,7 +1210,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             <button
                               key={table._id}
                               type="button"
-                              disabled={isDisabled}
+                              disabled={isDisabled || isExtension}
                               onClick={() =>
                                 setFormData((prev) => ({
                                   ...prev,

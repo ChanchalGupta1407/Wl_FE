@@ -3,7 +3,13 @@ import { toast } from 'react-toastify';
 import Icon from '../../../components/Icon/Icon';
 import { useRespondToSupportTicketMutation } from '../../../store/services/adminApi';
 import { Label } from '../../BookingOverview/ui/label';
-
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
 const getStatusColor = (status) => {
@@ -209,17 +215,23 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
                 Update Status
               </Label>
 
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              <Select
+                variant="modern"
+                value={status || ''}
+                onValueChange={(value) => setStatus(value)}
               >
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace('_', ' ')}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select Status" />
+                </SelectTrigger>
+
+                <SelectContent className="z-[60]">
+                  {STATUS_OPTIONS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s.replace(/_/g, ' ')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>

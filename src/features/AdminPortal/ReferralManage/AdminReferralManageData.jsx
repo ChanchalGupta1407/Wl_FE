@@ -13,6 +13,13 @@ import Modal from '../../../components/Modal';
 import toastService from '../../../utils/toastService';
 import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 import { useEffect } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
@@ -144,7 +151,11 @@ function AdminReferralManageData() {
             <Icon name="Edit" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
 
-          <button onClick={() => handleDeleteReferral(row._id, row?.referredEntity?.name || 'this referral')}>
+          <button
+            onClick={() =>
+              handleDeleteReferral(row._id, row?.referredEntity?.name || 'this referral')
+            }
+          >
             <Icon name="Delete" className="w-9 h-9 lg:w-12 lg:h-12" />
           </button>
         </div>
@@ -234,21 +245,27 @@ function AdminReferralManageData() {
 
       {showUpdateStatusModal && (
         <Modal onClose={() => setShowUpdateStatusModal(false)}>
-          <div className="p-4">
+          <div className="px-4 py-1">
             <h2 className="text-xl font-bold mb-4">Update Referral Status</h2>
             <div className="mb-4">
               <label className="block text-gray text-sm font-bold mb-2">Status:</label>
-              <select
-                value={newStatus}
-                onChange={(e) => setNewStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
+              <Select
+                variant="modern"
+                value={newStatus || ''}
+                onValueChange={(val) => setNewStatus(val)}
               >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="bg-white">
+                  <SelectValue placeholder="Select Status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {statusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="mb-4">
               <label className="block text-gray text-sm font-bold mb-2">Earnings:</label>
@@ -261,29 +278,35 @@ function AdminReferralManageData() {
             </div>
             <div className="mb-4">
               <label className="block text-gray text-sm font-bold mb-2">Payout Status:</label>
-              <select
-                value={newPayoutStatus}
-                onChange={(e) => setNewPayoutStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
+              <Select
+                variant="modern"
+                value={newPayoutStatus || ''}
+                onValueChange={(val) => setNewPayoutStatus(val)}
               >
-                {payoutStatusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="bg-white">
+                  <SelectValue placeholder="Select Payout Status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {payoutStatusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             {/* Buttons */}
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setShowUpdateStatusModal(false)}
-                className="bg-gray hover:bg-[var(--bg-hover)] text-gray border font-semibold px-4 py-2 rounded-lg transition"
+                className="bg-gray hover:bg-[var(--bg-hover)] text-gray border font-semibold px-4 py-1 rounded-lg transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveUpdateStatus}
-                className="bg-primary white-text font-semibold px-6 py-1.5 rounded-lg transition"
+                className="bg-primary white-text font-semibold px-6 py-1 rounded-lg transition"
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Updating...' : 'Save Changes'}

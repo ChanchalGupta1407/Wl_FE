@@ -22,6 +22,13 @@ import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import { FaCircleUser, FaUserSecret } from 'react-icons/fa6';
 import { useGetVisitorAnalyticsQuery } from '@/store/services/adminApi';
 import Loading from '../../../components/Loading';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 function AdminVisitorsStats() {
   const [selectedCountry, setSelectedCountry] = useState('India');
   const [selectedDays, setSelectedDays] = useState('7');
@@ -111,34 +118,58 @@ function AdminVisitorsStats() {
           <div className="relative inline-block md:flex md:justify-center md:items-center md:gap-2">
             <label className="md:font-bold text-gray-600 mx-0 ml-2">By Country</label>
             <div className="flex items-center pr-2 md:pr-4">
-              <select
-                value={selectedCountry}
-                onChange={handleCountryChange}
-                className="border border-gray-300 px-6 py-1 lg:py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300 appearance-none pr-9"
+              <Select
+                variant="modern"
+                value={selectedCountry || ''}
+                onValueChange={(val) => handleCountryChange({ target: { value: val } })}
               >
-                {CountryOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  className="
+      border border-gray-300 px-6 py-1 lg:py-2 rounded-md shadow-md
+      bg-white text-gray-700 hover:border-teal-300 text-sm
+    "
+                >
+                  <SelectValue placeholder="Select Country" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {CountryOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
               <FaChevronDown className="-ml-6 pointer-events-none text-gray-500 text-xs" />
             </div>
           </div>
           <div className="relative inline-block md:flex md:justify-center md:items-center md:gap-2">
             <label className="md:font-bold text-gray-600 mx-2">By Days</label>
             <div className="flex items-center">
-              <select
-                value={selectedDays}
-                onChange={handleDaysChange}
-                className="border border-gray-300 px-4 py-1 lg:py-2 rounded-md shadow-md bg-white text-gray-700 hover:border-teal-300 appearance-none pr-8"
+              <Select
+                variant="modern"
+                value={selectedDays || ''}
+                onValueChange={(val) => handleDaysChange({ target: { value: val } })}
               >
-                {DaysOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  className="
+      border border-gray-300 px-4 py-1 lg:py-2 rounded-md shadow-md
+      bg-white text-gray-700 hover:border-teal-300 text-sm
+    "
+                >
+                  <SelectValue placeholder="Select Days" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {DaysOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
               <FaChevronDown className="-ml-6 pointer-events-none text-gray-500 text-xs" />
             </div>
           </div>

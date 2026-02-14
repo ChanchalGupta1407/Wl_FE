@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCreateMasterDataMutation, useUpdateMasterDataMutation } from '@services/adminApi';
-import Select from 'react-select';
-import IconSelector from '../../../components/IconSelector'; // Import the new IconSelector
+import IconSelector from '../../../components/IconSelector';
+import Button from '../../../components/common/Button';
 
 export default function AddNewMasterData({
   type,
@@ -52,15 +52,15 @@ export default function AddNewMasterData({
   };
 
   return (
-    <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-6 h-full w-full">
-      <form className="" onSubmit={handleSubmit}>
+    <div className="lg:grid gap-6 px-2 py-4 md:py-2 md:px-0 h-full w-full">
+      <form className="px-4" onSubmit={handleSubmit}>
         <h2 className="text-lg lg:text-xl text-center font-bold">
           {editingMasterData ? 'Edit' : 'Add New'}{' '}
           {type === 'highlightType' ? 'Key Highlight' : type}
         </h2>
 
         <div className="flex flex-col">
-          <label htmlFor="title" className="md:font-semibold">
+          <label htmlFor="title" className="md:font-semibold mb-1 mt-2">
             {type === 'highlightType' ? 'HIGHLIGHT NAME' : 'TITLE'}
           </label>
           <input
@@ -70,13 +70,13 @@ export default function AddNewMasterData({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`e.g. ${type === 'highlightType' ? 'Free WiFi' : `${type} Title`}`}
-            className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+            className="border border-gray-600 px-4 py-2 focus:outline-none bg-white"
             required
           />
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="description" className="md:font-semibold">
+          <label htmlFor="description" className="md:font-semibold mb-1 mt-2">
             DESCRIPTION
           </label>
           <textarea
@@ -85,31 +85,31 @@ export default function AddNewMasterData({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={`e.g. ${type} Description`}
-            className="border border-gray-600 px-4 py-2 focus:outline-none bg-gray-100"
+            className="border border-gray-600 px-4 py-2 focus:outline-none bg-white"
             rows={4}
           ></textarea>
         </div>
 
         {(type === 'Amenity' || type === 'SpaceType') && (
           <div className="flex flex-col">
-            <label htmlFor="icon" className="md:font-semibold">
+            <label htmlFor="icon" className="md:font-semibold mb-1 mt-2">
               SELECT ICON
             </label>
             <IconSelector selectedIcon={selectedIcon} setSelectedIcon={setSelectedIcon} />
           </div>
         )}
 
-        <div className="flex justify-center gap-4 mt-4">
-          <button
+        <div className="flex justify-end gap-4 mt-6">
+          <Button
             type="button"
-            className="px-4 py-2 bg-gray-500 white-text rounded-md"
+            className="px-4 py-1.5 bg-white text-primary rounded-lg"
             onClick={onClose}
           >
             Cancel
-          </button>
-          <button type="submit" className="px-6 py-2 button rounded-lg">
+          </Button>
+          <Button type="submit" className="px-6 py-1.5 bg-primary button rounded-lg">
             {editingMasterData ? 'Update' : 'Add'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

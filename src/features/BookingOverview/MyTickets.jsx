@@ -75,7 +75,7 @@ const MyTickets = () => {
   return (
     <>
       <DashboardHeader title="Help & Support" />
-      <div className="p-6 max-w-4xl mx-auto">
+      <div className="p-6 max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <div>
@@ -96,7 +96,7 @@ const MyTickets = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setStatusFilter('')}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
                 !statusFilter
                   ? 'bg-teal-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -108,7 +108,7 @@ const MyTickets = () => {
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   statusFilter === status
                     ? 'bg-teal-600 text-white'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -137,7 +137,7 @@ const MyTickets = () => {
             </p>
             <button
               onClick={() => setShowRaiseModal(true)}
-              className="mt-4 px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+              className="mt-4 px-6 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
               Raise Your First Ticket
             </button>

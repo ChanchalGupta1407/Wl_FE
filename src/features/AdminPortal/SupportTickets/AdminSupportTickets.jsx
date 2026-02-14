@@ -11,6 +11,13 @@ import { Label } from '../../BookingOverview/ui/label';
 import Button from '../../../components/common/Button';
 import TablePagination from '../../../components/Pagination';
 import StatCardAdminSimple from '../../../components/StatCardAdminSimple';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'];
@@ -25,7 +32,7 @@ const getStatusColor = (status) => {
     case 'RESOLVED':
       return 'bg-green-100 text-green-800';
     case 'CLOSED':
-      return 'bg-gray-100 text-gray-800';
+      return 'bg-red-100 text-red-800';
     default:
       return 'bg-gray-100 text-gray-800';
   }
@@ -184,7 +191,7 @@ const AdminSupportTickets = () => {
                   accentColor={ui.accent}
                   animation="fade"
                   className={`bg-white ${
-                    isActive ? 'border-teal-500 shadow-md' : 'border-border/40'
+                    isActive ? 'border-primary shadow-md' : 'border-border/40'
                   }`}
                 />
               </Button>
@@ -222,57 +229,81 @@ const AdminSupportTickets = () => {
               <Label className="block text-sm mx-3 font-semibold text-gray-600 mb-1.5">
                 Status
               </Label>
-              <select
-                name="status"
+              <Select
+                variant="modern"
                 value={filters.status}
-                onChange={handleFilterChange}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                onValueChange={(value) => {
+                  setFilters((prev) => ({ ...prev, status: value }));
+                  setPage(1);
+                }}
               >
-                <option value="">All Status</option>
-                {STATUS_OPTIONS.map((status) => (
-                  <option key={status} value={status}>
-                    {status.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="">All Status</SelectItem>
+                  {STATUS_OPTIONS.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status.replace(/_/g, ' ')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
               <Label className="block text-sm mx-3 font-semibold text-gray-600 mb-1.5">
                 Priority
               </Label>
-              <select
-                name="priority"
+              <Select
+                variant="modern"
                 value={filters.priority}
-                onChange={handleFilterChange}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                onValueChange={(value) => {
+                  setFilters((prev) => ({ ...prev, priority: value }));
+                  setPage(1);
+                }}
               >
-                <option value="">All Priority</option>
-                {PRIORITY_OPTIONS.map((priority) => (
-                  <option key={priority} value={priority}>
-                    {priority}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Priority" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="">All Priority</SelectItem>
+                  {PRIORITY_OPTIONS.map((priority) => (
+                    <SelectItem key={priority} value={priority}>
+                      {priority}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
               <Label className="block text-sm mx-3 font-semibold text-gray-600 mb-1.5">
                 Category
               </Label>
-              <select
-                name="category"
+              <Select
+                variant="modern"
                 value={filters.category}
-                onChange={handleFilterChange}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                onValueChange={(value) => {
+                  setFilters((prev) => ({ ...prev, category: value }));
+                  setPage(1);
+                }}
               >
-                <option value="">All Category</option>
-                {CATEGORY_OPTIONS.map((category) => (
-                  <option key={category} value={category}>
-                    {getCategoryLabel(category)}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Category" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="">All Category</SelectItem>
+                  {CATEGORY_OPTIONS.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {getCategoryLabel(category)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div className="flex items-center justify-end mb-0">
@@ -355,7 +386,7 @@ const AdminSupportTickets = () => {
                     Priority
                   </th>
 
-                  <th className="px-12 md:px-14 lg:px-14 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th className="px-12 md:px-14 lg:px-10 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                     Status
                   </th>
 
@@ -441,20 +472,26 @@ const AdminSupportTickets = () => {
                         </span>
                       </td>
 
-                      <td className="px-4 sm:px-6 py-4">
-                        <select
+                      <td className="px-4 sm:px-6 lg:px-4 py-4">
+                        <Select
                           value={ticket.status}
-                          onChange={(e) => handleStatusChange(ticket._id, e.target.value)}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer outline-none transition border border-transparent hover:border-gray-200 ${getStatusColor(
-                            ticket.status,
-                          )}`}
+                          onValueChange={(value) => handleStatusChange(ticket._id, value)}
+                          variant="modern"
                         >
-                          {STATUS_OPTIONS.map((status) => (
-                            <option key={status} value={status}>
-                              {status.replace(/_/g, ' ')}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border border-transparent h-7  hover:border-gray-200 ${getStatusColor(ticket.status)}`}
+                          >
+                            <SelectValue placeholder="Status" />
+                          </SelectTrigger>
+
+                          <SelectContent>
+                            {STATUS_OPTIONS.map((status) => (
+                              <SelectItem key={status} value={status}>
+                                {status.replace(/_/g, ' ')}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </td>
 
                       <td className="px-4 sm:px-6 py-4">

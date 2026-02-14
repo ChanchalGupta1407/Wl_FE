@@ -12,13 +12,13 @@ function Modal({ children, onClose, showCloseButton = true }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center black-bg bg-opacity-40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center black-bg bg-opacity-40 backdrop-blur-sm px-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative py-6 px-4 bg-color-custom rounded-lg max-w-md w-full border border-primary"
+        className="relative py-6 px-0 bg-color-custom rounded-lg max-w-md w-full border border-primary"
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >

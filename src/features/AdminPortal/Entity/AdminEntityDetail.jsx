@@ -35,6 +35,13 @@ import Button from '../../../components/common/Button';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import { Label } from '../../BookingOverview/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -549,11 +556,14 @@ const AdminEntityDetail = () => {
     }
   };
 
-
   const [waivePayment, { isLoading: isWaivingPayment }] = useWaiveOnboardingPaymentMutation();
 
   const handleWaivePayment = async () => {
-    if (window.confirm('Are you sure you want to waive the onboarding payment for this entity? This action cannot be undone.')) {
+    if (
+      window.confirm(
+        'Are you sure you want to waive the onboarding payment for this entity? This action cannot be undone.',
+      )
+    ) {
       try {
         await waivePayment(entityId).unwrap();
         toastService.success('Onboarding payment waived successfully.');
@@ -602,31 +612,41 @@ const AdminEntityDetail = () => {
           <div className="white-bg rounded-xl shadow-md p-6 sm:p-8 mb-6">
             <div className="flex justify-between items-center mb-4 border-b pb-2">
               <h2 className="text-2xl font-bold text-gray">Onboarding Payment</h2>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
-                entityData?.data?.onboardingPayment?.status === 'completed' ? 'bg-green-100 text-green-800' :
-                entityData?.data?.onboardingPayment?.status === 'waived' ? 'bg-blue-100 text-blue-800' :
-                'bg-yellow-100 text-yellow-800'
-              }`}>
+              <span
+                className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
+                  entityData?.data?.onboardingPayment?.status === 'completed'
+                    ? 'bg-green-100 text-green-800'
+                    : entityData?.data?.onboardingPayment?.status === 'waived'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                }`}
+              >
                 {entityData?.data?.onboardingPayment?.status || 'Pending'}
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-               <div>
-                  <p className="text-sm text-gray-500">Amount</p>
-                  <p className="font-semibold text-lg">₹{(entityData?.data?.onboardingPayment?.amount || 100000) / 100}</p>
-               </div>
-               {entityData?.data?.onboardingPayment?.paidAt && (
-                 <div>
-                    <p className="text-sm text-gray-500">Paid At</p>
-                    <p className="font-semibold">{new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}</p>
-                 </div>
-               )}
-               {entityData?.data?.onboardingPayment?.orderId && (
-                 <div>
-                    <p className="text-sm text-gray-500">Order ID</p>
-                    <p className="font-mono text-sm">{entityData?.data?.onboardingPayment?.orderId}</p>
-                 </div>
-               )}
+              <div>
+                <p className="text-sm text-gray-500">Amount</p>
+                <p className="font-semibold text-lg">
+                  ₹{(entityData?.data?.onboardingPayment?.amount || 100000) / 100}
+                </p>
+              </div>
+              {entityData?.data?.onboardingPayment?.paidAt && (
+                <div>
+                  <p className="text-sm text-gray-500">Paid At</p>
+                  <p className="font-semibold">
+                    {new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}
+                  </p>
+                </div>
+              )}
+              {entityData?.data?.onboardingPayment?.orderId && (
+                <div>
+                  <p className="text-sm text-gray-500">Order ID</p>
+                  <p className="font-mono text-sm">
+                    {entityData?.data?.onboardingPayment?.orderId}
+                  </p>
+                </div>
+              )}
             </div>
             {entityData?.data?.onboardingPayment?.status === 'pending' && (
               <div className="mt-4">
@@ -698,42 +718,69 @@ const AdminEntityDetail = () => {
               </div> */}
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">Status</Label>
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
+                  <Select
+                    variant="modern"
+                    value={formData.status || ''}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'status', value: val },
+                      })
+                    }
                   >
-                    <option value="Open">Open</option>
-                    <option value="Closed">Closed</option>
-                  </select>
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Open">Open</SelectItem>
+                      <SelectItem value="Closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">
                     Activity Status
                   </Label>
-                  <select
-                    name="activity_status"
+                  <Select
+                    variant="modern"
                     value={formData.activity_status || 'Active'}
-                    onChange={handleChange}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'activity_status', value: val },
+                      })
+                    }
                   >
-                    <option value="Active">Active</option>
-                    <option value="Deactive">Deactive</option>
-                  </select>
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Activity Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Active">Active</SelectItem>
+                      <SelectItem value="Deactive">Deactive</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">Audit Status</Label>
-                  <select
-                    name="audit_status"
+                  <Select
+                    variant="modern"
                     value={formData.audit_status || 'Pending'}
-                    onChange={handleChange}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm rounded-md"
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'audit_status', value: val },
+                      })
+                    }
                   >
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Audit Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Pending">Pending</SelectItem>
+                      <SelectItem value="Approved">Approved</SelectItem>
+                      <SelectItem value="Rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">

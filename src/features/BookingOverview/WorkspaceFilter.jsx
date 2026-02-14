@@ -63,9 +63,7 @@ const WorkspaceFilter = ({
   }, [filters]);
 
   const handleLocalAmenityToggle = (amenity, checked) => {
-    setLocalAmenities((prev) =>
-      checked ? [...prev, amenity] : prev.filter((a) => a !== amenity),
-    );
+    setLocalAmenities((prev) => (checked ? [...prev, amenity] : prev.filter((a) => a !== amenity)));
   };
 
   const handleApplyFilters = () => {
@@ -97,13 +95,13 @@ const WorkspaceFilter = ({
         <div className="relative flex items-center justify-center mb-8">
           <div className="absolute left-0">
             {canGoBack && (
-            <Button
-              className="flex items-center justify-center gap-2 bg-teal-primary text-white text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm hover:bg-teal-700 transition-colors"
-              onClick={() => navigate(-1)}
-              title="Back"
-            >
-              <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
-            </Button>
+              <Button
+                className="flex items-center justify-center gap-2 bg-teal-primary text-white text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm hover:bg-teal-700 transition-colors"
+                onClick={() => navigate(-1)}
+                title="Back"
+              >
+                <Icon name="ArrrowLeftWhite" className="w-5 h-5 text-white" />
+              </Button>
             )}
           </div>
 
@@ -162,7 +160,13 @@ const WorkspaceFilter = ({
 
           {/* Advanced Filters Button */}
           <div className="w-full lg:w-auto lg:ml-auto">
-            <Sheet open={sheetOpen} onOpenChange={(open) => { if (open) handleSheetOpen(); else setSheetOpen(false); }}>
+            <Sheet
+              open={sheetOpen}
+              onOpenChange={(open) => {
+                if (open) handleSheetOpen();
+                else setSheetOpen(false);
+              }}
+            >
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
@@ -205,6 +209,7 @@ const WorkspaceFilter = ({
                     <div>
                       <h3 className="font-semibold mb-2 text-gray-900">Space Type</h3>
                       <Select
+                        variant="legacy"
                         value={localSpaceType}
                         onValueChange={(value) => setLocalSpaceType(value)}
                       >
@@ -275,7 +280,9 @@ const WorkspaceFilter = ({
                             <Checkbox
                               id={amenity}
                               checked={localAmenities.includes(amenity)}
-                              onCheckedChange={(checked) => handleLocalAmenityToggle(amenity, checked)}
+                              onCheckedChange={(checked) =>
+                                handleLocalAmenityToggle(amenity, checked)
+                              }
                               className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary"
                             />
                             <label
@@ -340,4 +347,3 @@ const WorkspaceFilter = ({
 };
 
 export default WorkspaceFilter;
-

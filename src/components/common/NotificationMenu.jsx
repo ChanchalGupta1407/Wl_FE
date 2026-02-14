@@ -205,7 +205,7 @@ const NotificationMenu = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-3 w-80 md:w-96 origin-top-right rounded-2xl white-bg shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden border border-gray"
+            className="fixed left-4 right-4 top-20 md:absolute md:top-auto md:left-auto md:right-0 md:mt-3 md:w-96 origin-top md:origin-top-right rounded-2xl white-bg shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden border border-gray max-w-sm mx-auto md:max-w-none md:mx-0"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray bg-gray-50/50 backdrop-blur-sm">

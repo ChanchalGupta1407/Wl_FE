@@ -125,9 +125,22 @@ export const downloadReceipt = (booking) => {
     'center',
   );
 
-  // Save file
+  // Save file — handle WebView vs browser
   const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
-  doc.save(fileName);
+
+  // Detect if running inside WorkLisure Mobile WebView
+  const isWebView = navigator.userAgent.includes('WorkLisureMobile');
+
+  if (isWebView && window.FlutterDownload) {
+    // Bridge PDF data to Flutter via JS channel
+    const base64Data = doc.output('datauristring').split(',')[1];
+    window.FlutterDownload.postMessage(
+      JSON.stringify({ data: base64Data, fileName })
+    );
+  } else {
+    // Standard browser download
+    doc.save(fileName);
+  }
 };
 
 export const getCurrentDate = () => {

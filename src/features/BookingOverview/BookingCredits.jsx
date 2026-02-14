@@ -10,9 +10,12 @@ import Icon from '../../components/Icon/Icon';
 
 import DashboardHeader from '../../components/DashboardHeader';
 
+import BookingDetailsModal from './BookingDetailsModal';
+
 const BookingCredits = () => {
   const [showAll, setShowAll] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState(null);
   const userId = useSelector((store) => store.auth.user?.id);
   const navigate = useNavigate();
 
@@ -144,7 +147,7 @@ const BookingCredits = () => {
                 displayedHistory.map((item) => (
                   <div
                     key={item._id}
-                    className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 py-4 text-center sm:text-left"
+                    className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 py-4 text-center sm:text-left hover:bg-gray-50 rounded-lg p-2 transition"
                   >
                     <div className="w-full">
                       <p className="font-medium text-sm sm:text-base break-words">
@@ -153,14 +156,22 @@ const BookingCredits = () => {
                       <p className="text-teal-primary text-xs sm:text-sm">
                         {new Date(item.createdAt).toLocaleDateString()}
                       </p>
-                      {item.bookingId && (
-                        <p className="text-gray text-xs">
-                          {item.bookingId.booking_type} | ₹{item.bookingId.total_price}
-                        </p>
+                      {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
+                        <div className="flex flex-col sm:flex-row gap-1 sm:gap-3 mt-1">
+                             <p className="text-gray text-xs">
+                                {(item.bookingId || item.sourceId).booking_type} | ₹{(item.bookingId || item.sourceId).total_price}
+                             </p>
+                             <button
+                                onClick={() => setSelectedBooking(item.bookingId || item.sourceId)}
+                                className="text-primary text-xs font-medium hover:underline text-left sm:text-center"
+                             >
+                                View Details
+                             </button>
+                        </div>
                       )}
                     </div>
 
-                    <div className="text-center sm:text-right text-xs sm:text-sm">
+                    <div className="text-center sm:text-right text-xs sm:text-sm min-w-[100px]">
                       <p
                         className={`font-semibold ${
                           item.points > 0 ? 'text-teal-primary' : 'text-danger'
@@ -249,7 +260,7 @@ const BookingCredits = () => {
               <h2 className="font-semibold text-lg sm:text-xl mb-2">How Credits Work</h2>
 
               <ul className="list-disc list-inside space-y-1 text-sm sm:text-base">
-                <li>Earn 1 point per ₹1</li>
+                {/* <li>Earn 1 point per ₹1</li> */}
                 <li>1 point = ₹1 wallet money</li>
                 <li>Redeemable only in app</li>
                 <li>Points will expire in 7 days of credit</li>
@@ -260,6 +271,12 @@ const BookingCredits = () => {
           </section>
         </main>
       </div>
+      {selectedBooking && (
+        <BookingDetailsModal
+          booking={selectedBooking}
+          onClose={() => setSelectedBooking(null)}
+        />
+      )}
     </>
   );
 };

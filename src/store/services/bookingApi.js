@@ -96,11 +96,12 @@ export const bookingApi = api.injectEndpoints({
     }),
 
     cancelBooking: builder.mutation({
-      query: (bookingId) => ({
+      query: ({ bookingId, refund_type = 'credits' }) => ({
         url: `/cancel/${bookingId}`,
         method: 'PUT',
+        body: { refund_type },
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     extendBookingHours: builder.mutation({
       query: ({ bookingId, extendedHours, newEndDate, newEndTime }) => ({

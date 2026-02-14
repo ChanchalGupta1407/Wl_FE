@@ -117,7 +117,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
       <div className="fixed inset-0 z-40 black-bg bg-opacity-20" onClick={onClose} />
 
       {/* Dropdown */}
-      <div className="absolute right-0 top-full mt-2 w-80 white-bg border border-gray rounded-lg shadow-xl z-50 overflow-hidden">
+      <div className="absolute right-0 top-full mt-2 w-80 md:w-96 white-bg border border-gray rounded-lg shadow-xl z-50 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray bg-gray">
           <h3 className="text-lg font-semibold text-teal-primary flex items-center gap-2">

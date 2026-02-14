@@ -3,33 +3,36 @@ import Icon from './Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
 
 const ReceiptModal = ({ booking, onClose, onDownload }) => (
-  <div className="fixed inset-0 bg-black/50 flex justify-center items-start z-50 py-6 md:py-10">
-    <div className="white-bg w-full md:w-[420px] max-w-lg h-auto max-h-[calc(100vh-3rem)] shadow-2xl overflow-y-auto relative rounded-2xl">
-      <div className="sticky top-0 white-bg z-10 border-b px-6 py-4 flex items-center justify-between print:hidden">
-        <div className="flex items-center gap-3">
-          <img src={WL_Logo} alt="Logo" className="w-10 h-10 rounded-md" />
-          <h2 className="text-lg font-semibold">Booking Receipt</h2>
+  <div className="fixed inset-0 bg-black/50 flex justify-center items-end sm:items-start z-50 sm:py-6 md:py-10">
+    <div className="white-bg w-full sm:w-[420px] max-w-lg h-auto max-h-[90vh] sm:max-h-[calc(100vh-3rem)] shadow-2xl overflow-y-auto relative rounded-t-2xl sm:rounded-2xl">
+      {/* Header */}
+      <div className="sticky top-0 white-bg z-10 border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between print:hidden">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <img src={WL_Logo} alt="Logo" className="w-8 h-8 sm:w-10 sm:h-10 rounded-md flex-shrink-0" />
+          <h2 className="text-base sm:text-lg font-semibold truncate">Booking Receipt</h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button className="bg-primary gap-2" size="sm" onClick={() => onDownload(booking)}>
-            Download
-            <Icon name="DownloadWhite" className="w-5 h-5" />
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <Button className="bg-primary gap-1 sm:gap-2 text-xs sm:text-sm px-2.5 sm:px-3" size="sm" onClick={() => onDownload(booking)}>
+            <Icon name="DownloadWhite" className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline">Download</span>
           </Button>
 
-          <button className="text-gray-500 hover:text-black transition" onClick={onClose}>
-            <Icon name="Close" className="w-8 h-8" />
+          <button className="text-gray-500 hover:text-black transition p-1" onClick={onClose}>
+            <Icon name="Close" className="w-6 h-6 sm:w-8 sm:h-8" />
           </button>
         </div>
       </div>
 
+      {/* Print header */}
       <div className="hidden print:block text-center border-b pb-4 mb-6">
         <img src="/WL.webp" alt="Logo" className="w-12 h-12 mx-auto mb-2" />
         <h2 className="text-xl font-bold">Booking Receipt</h2>
       </div>
 
-      <div className="p-6 space-y-4 text-sm print:p-0 print:space-y-3">
-        <ReceiptItem label="Booking ID" value={booking._id} />
+      {/* Receipt content */}
+      <div className="p-4 sm:p-6 space-y-3 sm:space-y-4 text-sm print:p-0 print:space-y-3">
+        <ReceiptItem label="Booking ID" value={booking._id} truncate />
         <ReceiptItem label="Entity" value={booking.entity_id?.name || 'N/A'} />
         <ReceiptItem
           label="Location"
@@ -52,7 +55,7 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
 
         <Section title="User Information">
           <ReceiptItem label="Name" value={booking.user_id?.name} />
-          <ReceiptItem label="Email" value={booking.user_id?.email} />
+          <ReceiptItem label="Email" value={booking.user_id?.email} truncate />
           <ReceiptItem label="Contact" value={booking.user_id?.contact_no} />
         </Section>
 
@@ -72,20 +75,20 @@ const ReceiptModal = ({ booking, onClose, onDownload }) => (
                   : 'N/A'
             }
           />
-          <ReceiptItem label="Transaction ID" value={booking.payment_id || 'N/A'} />
+          <ReceiptItem label="Transaction ID" value={booking.payment_id || 'N/A'} truncate />
         </Section>
       </div>
 
-      <div className="h-6 print:hidden" />
+      <div className="h-4 sm:h-6 print:hidden" />
     </div>
   </div>
 );
 
-const ReceiptItem = ({ label, value, highlight }) => (
-  <div className="flex justify-between items-start gap-4 border-b last:border-b-0 pb-2">
-    <span className="text-black">{label}</span>
+const ReceiptItem = ({ label, value, highlight, truncate }) => (
+  <div className="flex justify-between items-start gap-3 sm:gap-4 border-b last:border-b-0 pb-2">
+    <span className="text-black text-xs sm:text-sm whitespace-nowrap flex-shrink-0">{label}</span>
     <span
-      className={`text-right font-medium ${highlight ? 'text-lg text-black' : 'text-gray-900'}`}
+      className={`text-right font-medium ${highlight ? 'text-base sm:text-lg text-black' : 'text-xs sm:text-sm text-gray-900'} ${truncate ? 'truncate max-w-[140px] sm:max-w-[200px]' : ''}`}
     >
       {value}
     </span>
@@ -93,8 +96,8 @@ const ReceiptItem = ({ label, value, highlight }) => (
 );
 
 const Section = ({ title, children }) => (
-  <div className="bg-gray-50 border rounded-xl p-4 space-y-2 mt-6 print:border-gray-300">
-    <h3 className="font-semibold text-gray-800 mb-2">{title}</h3>
+  <div className="bg-gray-50 border rounded-xl p-3 sm:p-4 space-y-2 mt-4 sm:mt-6 print:border-gray-300">
+    <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-2">{title}</h3>
     {children}
   </div>
 );
@@ -112,7 +115,7 @@ const StatusBadge = ({ status }) => {
           : 'bg-gray-100 text-gray-700';
 
   return (
-    <span className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${styles}`}>
+    <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold capitalize ${styles}`}>
       {status}
     </span>
   );

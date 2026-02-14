@@ -798,6 +798,54 @@ export default function Subscription({ userType }) {
                   <p className="text-gray">You're about to unlock amazing features!</p>
                 </div>
 
+                {/* Proration Calculation Display */}
+                {currentSubscription &&
+                  currentSubscription.status === 'active' &&
+                  !currentSubscription.cancelled &&
+                  selectedPlan._id !== currentSubscription.plan._id &&
+                  currentSubscription.plan.planPrice > 0 && (
+                    <div className="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-100">
+                      <h4 className="font-semibold text-blue-800 mb-2">Proration Summary</h4>
+                      {(() => {
+                        const oldPlan = currentSubscription.plan;
+                        const startDate = new Date(currentSubscription.startDate);
+                        const endDate = new Date(currentSubscription.endDate);
+                        const now = new Date();
+                        
+                        // Calculate days
+                        const totalDays = Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)));
+                        const remainingDays = Math.max(0, Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)));
+                        
+                        // Calculate credit
+                        const proratedCredit = Math.round((oldPlan.planPrice / totalDays) * remainingDays);
+                        const newPrice = selectedPlan.planPrice;
+                        const effectivePrice = Math.max(0, newPrice - proratedCredit);
+
+                        return (
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Current Plan Remaining ({remainingDays} days):</span>
+                              <span className="font-medium text-green-600">-₹{proratedCredit}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">New Plan Price:</span>
+                              <span className="font-medium">₹{newPrice}</span>
+                            </div>
+                            <div className="border-t border-blue-200 pt-2 flex justify-between font-bold text-lg mt-2">
+                              <span className="text-blue-900">Effective Pay:</span>
+                              <span className="text-blue-900">₹{effectivePrice}</span>
+                            </div>
+                            {proratedCredit > 0 && (
+                              <p className="text-xs text-blue-600 mt-1 text-left">
+                                * Unused credits from your current plan have been deduced.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+
                 {/* Pricing Summary */}
                 <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-8">
                   <div className="flex justify-between items-center mb-4">

@@ -124,6 +124,7 @@ export const adminApi = api.injectEndpoints({
         url: `highlights/${entityId}/${highlightId}`,
         method: 'DELETE',
       }),
+      invalidatesTags: ['KeyHighlights'],
     }),
     getAllUsers: builder.query({
       query: ({ page = 1, limit = 10, role, search, status } = {}) => {
@@ -135,7 +136,13 @@ export const adminApi = api.injectEndpoints({
 
         return `/admin/users?${params.toString()}`;
       },
-      providesTags: ['Users'],
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.data.map((user) => ({ type: 'User', id: user.id })),
+              { type: 'Users', id: 'LIST' },
+            ]
+          : [{ type: 'Users', id: 'LIST' }],
     }),
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
@@ -143,7 +150,7 @@ export const adminApi = api.injectEndpoints({
         method: 'PUT',
         body: { isBlocked },
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, { userId }) => ['Users', { type: 'User', id: userId }],
     }),
     changeUserRole: builder.mutation({
       query: ({ userId, role }) => ({
@@ -151,14 +158,14 @@ export const adminApi = api.injectEndpoints({
         method: 'PUT',
         body: { role },
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, { userId }) => ['Users', { type: 'User', id: userId }],
     }),
     deleteUser: builder.mutation({
       query: (userId) => ({
         url: `/admin/users/${userId}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
     }),
 
     approveRejectEntity: builder.mutation({

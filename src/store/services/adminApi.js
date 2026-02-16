@@ -139,7 +139,7 @@ export const adminApi = api.injectEndpoints({
       providesTags: (result) =>
         result
           ? [
-              ...result.data.map((user) => ({ type: 'User', id: user.id })),
+              ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
               { type: 'Users', id: 'LIST' },
             ]
           : [{ type: 'Users', id: 'LIST' }],

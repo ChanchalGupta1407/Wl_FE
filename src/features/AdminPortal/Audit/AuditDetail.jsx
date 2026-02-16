@@ -135,7 +135,7 @@ export function AuditDetail() {
   return (
     <>
       <AdminPortalHeader title="Audit Detail" />
-      <div className="w-full h-full min-h-screen">
+      <div className="w-full">
         <Link
           to="/admin/entity-audit"
           className="flex items-center gap-2 text-sm text-teal-700 hover:underline px-6 mt-2 py-1"

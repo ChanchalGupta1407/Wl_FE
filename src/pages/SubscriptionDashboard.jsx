@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fi';
 import DashboardHeader from '../components/DashboardHeader';
 import Button from '../components/common/Button';
+import Icon from '../components/Icon/Icon';
 
 function SubscriptionDashboard() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -39,7 +40,7 @@ function SubscriptionDashboard() {
                   className="flex items-center gap-2 text-gray-500 hover:text-gray-800 transition-colors"
                   title="Back"
                 >
-                  <FiArrowLeft className="w-5 h-5" />
+                  <Icon name="LeftArrow" className="w-5 h-5" />
                   <span>Back</span>
                 </Button>
                 <h2 className="text-3xl font-extrabold bg-gradient-to-r from-green-600 to-teal-500 bg-clip-text text-transparent">

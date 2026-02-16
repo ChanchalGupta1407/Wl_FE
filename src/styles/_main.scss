@@ -24,6 +24,11 @@ body,
   padding: 0;
 }
 
+:root {
+  --color-primary: #0d9488;
+}
+
+
 html {
   scroll-behavior: smooth;
 }
@@ -98,4 +103,7 @@ body {
   border-radius: 9999px;
 }
 
-
+/* Hide reCAPTCHA v3 badge – allowed per Google T&C when branding is shown in footer/T&C page */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}

@@ -1,6 +1,12 @@
-import Select from 'react-select';
 import BasicDatePicker from './DatePicker';
 import Button from './common/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../features/BookingOverview/ui/select';
 const FilterComponent = ({ filters, onApply, onReset }) => {
   return (
     <div className="w-full px-2 md:px-0 py-2 md:flex justify-between  items-center white-bg rounded-lg shadow-sm border">
@@ -29,41 +35,22 @@ const FilterComponent = ({ filters, onApply, onReset }) => {
             <div className="w-full text-nowrap text-base md:text-[12px] lg:text-base">
               {filter.type === 'select' && (
                 <Select
-                  options={filter.options}
-                  value={filter.options.find((opt) => opt.value === filter.value) || null}
-                  onChange={(selected) => filter.onChange(selected?.value || null)}
-                  placeholder={filter.placeholder}
-                  styles={{
-                    control: (base) => ({
-                      ...base,
-                      height: '30px', // Set height
-                      // border: "2px solid #6b7280",
-                      borderRadius: '4px',
-                      boxShadow: 'none',
-                      '&:hover': {
-                        borderColor: '#10b981',
-                      },
-                    }),
-                    placeholder: (base) => ({
-                      ...base,
-                      color: '#9ca3af',
-                      // fontSize: "12px",
-                    }),
-                    menu: (base) => ({
-                      ...base,
-                      borderRadius: '4px',
-                      backgroundColor: '#f9fafb',
-                      zIndex: 10,
-                    }),
-                    option: (base, state) => ({
-                      ...base,
-                      backgroundColor: state.isFocused ? '#d1fae5' : '#ffffff',
-                      color: '#111827',
-                      padding: '10px',
-                      cursor: 'pointer',
-                    }),
-                  }}
-                />
+                  variant="modern"
+                  value={filter.value || ''}
+                  onValueChange={(val) => filter.onChange(val)}
+                >
+                  <SelectTrigger className="h-9 text-sm">
+                    <SelectValue placeholder={filter.placeholder} />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {filter.options.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               )}
             </div>
           </div>

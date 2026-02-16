@@ -10,7 +10,7 @@ const Footer = () => {
     <div>
       <Chatbot />
 
-      <footer className="bg-teal-dark white-text">
+      <footer className="bg-teal-dark white-text hidden lg:block">
         <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
             {/* About Section */}

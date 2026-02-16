@@ -19,62 +19,62 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
       : 'No expiry';
 
   return (
-    <div className="relative bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl w-full">
-      <div className="absolute top-0 left-0 w-full h-2 bg-primary" />
+    <div className="relative bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden transition-all duration-300 hover:scale-[1.02] w-full border border-gray-100">
+      <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
 
-      <div className="p-4 sm:p-6">
-        <div className="flex justify-between items-start mb-4">
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-3">
           <div>
-            <h3 className="xl:text-2xl lg:text-lg text-lg font-bold text-gray-800 mb-1">
+            <h3 className="text-lg font-semibold text-gray-800 mb-0.5 leading-tight">
               {voucher.code}
             </h3>
-            <p className="text-sm text-gray-500">
+            <p className="text-xs text-gray-500 font-medium">
               {voucher.entity_name || (voucher.entity_id && voucher.entity_id.name) || ''}
             </p>
           </div>
 
           <button
             onClick={() => onViewDetails(voucher)}
-            className="p-2 rounded-full bg-primary shadow-md"
+            className="p-1.5 rounded-full bg-primary shadow-sm hover:bg-opacity-90 transition-colors"
             aria-label="View details"
           >
-            <Icon name="EyeOutLIneWhite" alt="View details" className="w-10 h-10" />
+            <Icon name="EyeOutLIneWhite" alt="View details" className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="mb-4">
-          <div className="xl:text-2xl lg:text-xl text-lg font-bold text-primary">
+        <div className="mb-3">
+          <div className="text-xl font-bold text-primary mb-1">
             {discountLabel}
           </div>
-          <p className="text-sm text-gray-600">{voucher.message || voucher.description || ''}</p>
+          <p className="text-xs text-gray-600 line-clamp-2">{voucher.message || voucher.description || ''}</p>
         </div>
 
-        <div className="flex gap-2 items-center mb-3">
+        <div className="flex flex-wrap gap-2 items-center mb-3">
           {voucher.apply_to_bookings && (
-            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">
+            <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-medium border border-blue-100">
               Applies to bookings
             </span>
           )}
 
           {voucher.apply_to_fnb_orders && (
-            <span className="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs">
+            <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[10px] font-medium border border-amber-100">
               Applies to F&B orders
             </span>
           )}
         </div>
 
-        <div className="flex justify-between items-center text-sm text-gray-500 border-t pt-4">
+        <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-3">
           <span>Valid until {validUntil}</span>
           <span
-            className={`px-3 py-1 rounded-full ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
           >
             {voucher.is_active ? 'Active' : 'Inactive'}
           </span>
         </div>
       </div>
 
-      <div className="h-12 sm:h-16 bg-primary flex items-center justify-center">
-        <span className="text-lg font-mono text-white">CODE: {voucher.code}</span>
+      <div className="h-10 bg-primary flex items-center justify-center">
+        <span className="text-sm font-mono text-white tracking-wider">CODE: {voucher.code}</span>
       </div>
     </div>
   );

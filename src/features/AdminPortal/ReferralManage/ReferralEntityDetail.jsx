@@ -38,7 +38,7 @@ const ReferralEntityDetail = () => {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Referral Entity Detail" />
       <Link
         to="/admin/referral-management"

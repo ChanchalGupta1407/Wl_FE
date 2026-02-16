@@ -1,5 +1,6 @@
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+let activeToastId = null;
 
 const defaultOptions = {
   position: 'top-right',
@@ -17,10 +18,15 @@ const defaultOptions = {
 
 const toastService = {
   success: (message, options = {}) => {
-    toast.success(message, {
+    if (activeToastId) return;
+
+    activeToastId = toast.success(message, {
       ...defaultOptions,
       ...options,
-      toastId: `success-${Date.now()}`,
+      onClose: () => {
+        activeToastId = null;
+        options.onClose?.();
+      },
     });
   },
 

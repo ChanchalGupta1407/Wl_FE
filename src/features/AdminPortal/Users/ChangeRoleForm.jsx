@@ -1,4 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const roleOptions = [
   { value: 'professional', label: 'Professional' },
@@ -22,17 +29,29 @@ const ChangeRoleForm = ({ currentRole, onRoleChange }) => {
   };
 
   return (
-    <select
-      value={selectedRole}
-      onChange={handleRoleChange}
-      className="w-full p-2 border border-gray-300 rounded-md mb-4"
+    <Select
+      variant="modern"
+      value={selectedRole || ''}
+      onValueChange={(val) =>
+        handleRoleChange({
+          target: {
+            value: val,
+          },
+        })
+      }
     >
-      {roleOptions.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      <SelectTrigger className="w-full p-2 border border-gray-300 rounded-md mb-4">
+        <SelectValue placeholder="Select Role" />
+      </SelectTrigger>
+
+      <SelectContent>
+        {roleOptions.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };
 

@@ -10,6 +10,15 @@ import {
 } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
+import Button from '../common/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../features/BookingOverview/ui/select';
 
 /* -------------------- CREATE MODAL -------------------- */
 function CreatePromoModal({
@@ -113,16 +122,25 @@ function CreatePromoModal({
             Discount Type
             <RequiredLabel />
           </label>
-          <select
-            name="discount_type"
+          <Select
+            variant="modern"
             value={formData.discount_type}
-            onChange={handleChange}
-            className="w-full border p-3 rounded-xl"
+            onValueChange={(val) =>
+              handleChange({
+                target: { name: 'discount_type', value: val },
+              })
+            }
           >
-            <option value="percentage">Percentage (%)</option>
-            <option value="fixed_amount">Fixed Amount (₹)</option>
-            <option value="free_hours">Free Hours (for booking)</option>
-          </select>
+            <SelectTrigger className="w-full border p-5 rounded-xl bg-white">
+              <SelectValue placeholder="Select Discount Type" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="percentage">Percentage (%)</SelectItem>
+              <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
+              <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {formData.discount_type !== 'free_hours' && (
@@ -268,16 +286,25 @@ function EditPromoModal({
         {/* Discount Type Selector */}
         <div>
           <label className="text-sm font-semibold block mb-2">Discount Type</label>
-          <select
-            name="discount_type"
+          <Select
+            variant="modern"
             value={formData.discount_type}
-            onChange={handleChange}
-            className="w-full border p-3 rounded-xl"
+            onValueChange={(val) =>
+              handleChange({
+                target: { name: 'discount_type', value: val },
+              })
+            }
           >
-            <option value="percentage">Percentage (%)</option>
-            <option value="fixed_amount">Fixed Amount (₹)</option>
-            <option value="free_hours">Free Hours (for booking)</option>
-          </select>
+            <SelectTrigger className="w-full border p-3 rounded-xl bg-white">
+              <SelectValue placeholder="Select Discount Type" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="percentage">Percentage (%)</SelectItem>
+              <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
+              <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {formData.discount_type !== 'free_hours' && (
@@ -343,11 +370,11 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-white rounded-xl max-w-lg w-full p-6 relative">
-        <button onClick={onClose} className="absolute top-3 right-3 bg-gray-100 rounded-full p-2">
-          <Icon name="Close" className="w-6 h-6" />
-        </button>
+        <Button onClick={onClose} className="absolute top-3 right-3 p-2" title="Close">
+          <Icon name="Close" className="w-10 h-10" />
+        </Button>
         <h2 className="text-xl font-bold mb-4">Promo Details</h2>
         <div className="mb-3">
           <div className="font-mono font-bold break-words text-lg">{promo.code}</div>
@@ -381,20 +408,20 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
         <div className="mb-4">
           <div className="font-semibold mb-1">Voucher Image:</div>
           {promo.voucher_image ? (
-            <img src={promo.voucher_image} alt="Voucher" className="max-h-40 rounded mb-2" />
+            <img src={promo.voucher_image} alt="Voucher" className="max-h-40 rounded mb-1" />
           ) : (
             <div className="text-gray-400">No voucher image</div>
           )}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4 mt-2">
             <input type="file" accept="image/*" onChange={handleFileChange} />
-            <button
+            <Button
               className="bg-primary text-white px-3 py-1 rounded disabled:opacity-50"
               onClick={handleReplace}
               disabled={!newFile}
-              type="button"
+              title={promo.voucher_image ? 'Replace Image' : 'Add Image'}
             >
               {promo.voucher_image ? 'Replace Image' : 'Add Image'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -409,6 +436,7 @@ export default function PromoCode() {
   const [editingPromo, setEditingPromo] = useState(null);
   const [viewPromo, setViewPromo] = useState(null);
   const [selectedEntityId, setSelectedEntityId] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
 
   const {
     data: promoData,
@@ -535,13 +563,19 @@ export default function PromoCode() {
     }
   };
 
-  const deletePromo = async (id) => {
+  const openDeleteModal = (promo) => {
+    setDeleteModal({ isOpen: true, id: promo.id, name: promo.code });
+  };
+
+  const confirmDeletePromo = async () => {
     try {
-      await deletePromoCode(id).unwrap();
+      await deletePromoCode(deleteModal.id).unwrap();
       await refetchPromos();
       toastService.success('Promo deleted!');
     } catch (err) {
       toastService.error('Delete failed');
+    } finally {
+      setDeleteModal({ isOpen: false, id: null, name: '' });
     }
   };
 
@@ -572,23 +606,24 @@ export default function PromoCode() {
   return (
     <div className="overflow-y-hidden">
       <AdminPortalHeader title="Promo Codes Management" />
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 mx-auto px-4 sm:px-6 lg:px-6 py-6">
         <div className="mb-3 md:mb-0">
           <h1 className="text-2xl sm:text-3xl font-bold">Promo Codes Management</h1>
           <p className="text-sm text-gray-600 mt-1">Manage promotional codes and discounts.</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowCreate(true)}
           className="bg-primary text-white items-center gap-1 flex px-4 py-2 rounded-xl justify-center"
+          title="Create Promo"
         >
           <Icon name="PlusWhite" className="w-6 h-6" /> Create
-        </button>
+        </Button>
       </div>
 
       {promoCodes.length === 0 ? (
-        <p className="text-gray-500 px-4 sm:px-6 lg:px-8 py-6">No promo codes yet</p>
+        <p className="text-gray-500 px-4 sm:px-6 lg:px-6 py-6">No promo codes yet</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-6 lg:px-6">
           {promoCodes.map((promo) => (
             <div
               key={promo.id}
@@ -604,13 +639,13 @@ export default function PromoCode() {
                       </span>
                     )}
                   </div>
-                  <button
+                  <Button
                     className="rounded-full bg-primary"
                     onClick={() => setViewPromo(promo)}
                     title="View"
                   >
                     <Icon name="EyeOutLIneWhite" className="w-7 h-7" />
-                  </button>
+                  </Button>
                 </div>
 
                 <p className="mt-2 text-sm font-medium">
@@ -638,18 +673,20 @@ export default function PromoCode() {
               </div>
 
               <div className="flex gap-2 mt-4 justify-end">
-                <button
+                <Button
                   onClick={() => setEditingPromo(promo)}
-                  className="bg-blue-100 px-3 py-1 rounded"
+                  className="bg-blue-100 px-3 py-1 rounded-lg"
+                  title="Edit"
                 >
-                  <Icon name="Edit" className="w-6 h-6" />
-                </button>
-                <button
-                  onClick={() => deletePromo(promo.id)}
-                  className="bg-red-100 px-3 py-1 rounded"
+                  <Icon name="Edit" className="w-8 h-8" />
+                </Button>
+                <Button
+                  onClick={() => openDeleteModal(promo)}
+                  className="bg-red-100 px-3 py-1 rounded-lg"
+                  title="Delete"
                 >
-                  <Icon name="Delete" className="w-6 h-6" />
-                </button>
+                  <Icon name="Delete" className="w-8 h-8" />
+                </Button>
               </div>
             </div>
           ))}
@@ -678,6 +715,14 @@ export default function PromoCode() {
           setSelectedEntityId={setSelectedEntityId}
         />
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+        onConfirm={confirmDeletePromo}
+        itemType="promo code"
+        itemName={` ${deleteModal.name} `}
+      />
 
       {viewPromo && (
         <PromoDetailsModal
@@ -716,13 +761,13 @@ function ModalWrapper({
   discountType,
 }) {
   return (
-    <div className="fixed inset-0 z-10 bg-black/40 flex items-start sm:items-center justify-center overflow-auto p-4 md:ml-52 lg:ml-64 ml-14">
-      <div className="bg-white p-6 rounded-xl w-full max-w-xl md:max-w-2xl max-h-[90vh] overflow-auto">
-        <div className="flex justify-between items-center mb-4">
+    <div className="fixed inset-0 z-10 bg-black/40 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-auto p-4 md:ml-52 lg:ml-64 ml-14">
+      <div className="bg-white px-6 py-2 rounded-lg w-full max-w-xl md:max-w-2xl max-h-[70vh] overflow-auto">
+        <div className="flex justify-between items-center mb-2">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose}>
-            <Icon name="Close" className="w-7 h-7" />
-          </button>
+          <Button onClick={onClose} title="Close">
+            <Icon name="Close" className="w-12 h-12" />
+          </Button>
         </div>
 
         {/* Global Toggle */}
@@ -746,19 +791,24 @@ function ModalWrapper({
               Entity
               <RequiredLabel />
             </label>
-            <select
+
+            <Select
+              variant="modern"
               value={selectedEntityId}
-              onChange={(e) => setSelectedEntityId(e.target.value)}
-              className="border p-2 rounded-xl w-full"
-              disabled={entitiesLoading}
+              onValueChange={(val) => setSelectedEntityId(val)}
             >
-              <option value="">{entitiesLoading ? 'Loading...' : 'Select entity'}</option>
-              {approvedEntities.map((en) => (
-                <option key={en._id || en.id} value={en._id || en.id}>
-                  {en.name || en.entity_name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="border p-2 rounded-lg w-full bg-white">
+                <SelectValue placeholder="Select entity" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {approvedEntities.map((en) => (
+                  <SelectItem key={en._id} value={en._id}>
+                    {en.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
 
@@ -847,13 +897,22 @@ function ModalWrapper({
 
 function ModalActions({ onClose, submitLabel }) {
   return (
-    <div className="flex gap-2 pt-4">
-      <button type="button" onClick={onClose} className="border px-4 py-2 rounded flex-1">
+    <div className="flex gap-2 justify-end pt-0 pb-4 w-full">
+      <Button
+        type="button"
+        onClick={onClose}
+        className="border px-8 py-1 rounded-lg"
+        title="Cancel"
+      >
         Cancel
-      </button>
-      <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex-1">
+      </Button>
+      <Button
+        type="submit"
+        className="bg-primary text-white px-8 py-1 rounded-lg"
+        title={submitLabel}
+      >
         {submitLabel}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -6,6 +6,13 @@ import { GiCancel } from 'react-icons/gi';
 import Icon from './Icon/Icon';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
 import Button from './common/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../features/BookingOverview/ui/select';
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -249,20 +256,31 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
               </div>
               <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Status:</label>
-                <select
+                <Select
+                  variant="legacy"
                   value={editedEntity.status}
-                  disabled={editDisable}
-                  onChange={(e) => handleChange('status', e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
-                    editDisable ? 'bg-gray-200' : 'bg-white'
-                  }`}
+                  onValueChange={(val) => handleChange('status', val)}
                 >
-                  {statusOptions.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    disabled={editDisable}
+                    className={`border rounded-lg px-3 py-2 text-sm lg:text-base ${
+                      editDisable ? 'bg-gray-200 cursor-not-allowed' : 'bg-white'
+                    }`}
+                  >
+                    <SelectValue placeholder="Select Status" />
+                  </SelectTrigger>
+
+                  {!editDisable && (
+                    <SelectContent>
+                      {statusOptions.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  )}
+                </Select>
+
                 {errors.status && <span className="text-red-600 text-sm">{errors.status}</span>}
               </div>
               <div className="flex flex-col text-base xl:text-lg">

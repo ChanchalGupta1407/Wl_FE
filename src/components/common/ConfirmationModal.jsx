@@ -15,7 +15,7 @@ const ConfirmationModal = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
-      <div className="white-bg p-6 rounded-lg shadow-lg w-11/12 max-w-md border border-primary">
+      <div className="white-bg px-4 py-4 rounded-lg shadow-lg w-11/12 max-w-md border border-primary">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray">{title}</h2>
           <button onClick={onClose} className="gray-button">

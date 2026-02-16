@@ -13,6 +13,13 @@ import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
 import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
@@ -263,7 +270,7 @@ function AdminPortalEntity() {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Entities" />
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 lg:px-4 lg:py-4">
         <DataTable
@@ -343,25 +350,29 @@ function AdminPortalEntity() {
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
-          <div className="px-4 py-4 ">
+          <div className="px-4 py-0 ">
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
                 <label htmlFor="newStatus" className="block text-gray text-sm font-bold mb-2">
                   Select New Status:
                 </label>
-                <select
-                  id="newStatus"
-                  name="newStatus"
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  className="shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
+                <Select
+                  variant="modern"
+                  value={newStatus || ''}
+                  onValueChange={(val) => setNewStatus(val)}
                 >
-                  <option value="">-- Select --</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Rejected">Rejected</option>
-                  <option value="Pending">Pending</option>
-                </select>
+                  <SelectTrigger className="bg-white shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline">
+                    <SelectValue placeholder="-- Select --" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="">-- Select --</SelectItem>
+                    <SelectItem value="Approved">Approved</SelectItem>
+                    <SelectItem value="Rejected">Rejected</SelectItem>
+                    <SelectItem value="Pending">Pending</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex justify-end gap-4">
                 <button

@@ -10,6 +10,13 @@ import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 import Modal from '../../../components/Modal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const PlanManagementPage = () => {
   const [page, setPage] = useState(1);
@@ -140,7 +147,7 @@ const PlanManagementPage = () => {
     );
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Plan Management" />
       <div className="px-6 py-6">
         {/* Filters Section */}
@@ -158,23 +165,29 @@ const PlanManagementPage = () => {
                 <Icon name="Search" className="w-5 h-5" />
               </div>
             </div>
-            <select
-              value={userTypeFilter}
-              onChange={(e) => {
-                setUserTypeFilter(e.target.value);
-                setPage(1); // Reset page on filter change
+            <Select
+              variant="modern"
+              value={userTypeFilter || ''}
+              onValueChange={(value) => {
+                setUserTypeFilter(value);
+                setPage(1);
               }}
-              className="w-full md:w-48 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
             >
-              <option value="">All User Types</option>
-              <option value="individual">Individual</option>
-              <option value="entity">Entity</option>
-              <option value="corporate">Corporate</option>
-            </select>
+              <SelectTrigger className="w-full md:w-48">
+                <SelectValue placeholder="All User Types" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="">All User Types</SelectItem>
+                <SelectItem value="individual">Individual</SelectItem>
+                <SelectItem value="entity">Entity</SelectItem>
+                <SelectItem value="corporate">Corporate</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <Button
             textColor="white-text"
-            className="flex items-center bg-teal-primary whitespace-nowrap"
+            className="flex items-center bg-teal-primary whitespace-nowrap px-4"
             onClick={() => handleOpenModal()}
           >
             <Icon name="PlusWhite" className="w-6 h-6 mr-2" />
@@ -196,7 +209,7 @@ const PlanManagementPage = () => {
         {/* Create/Edit Modal */}
         {openModal && (
           <Modal onClose={handleCloseModal}>
-            <div className="w-full max-w-xl max-h-[80vh] overflow-y-auto">
+            <div className="w-full max-w-xl max-h-[80vh] overflow-y-auto px-4">
               <h2 className="text-lg font-semibold mb-4">
                 {currentPlan ? 'Edit Plan' : 'Add New Plan'}
               </h2>

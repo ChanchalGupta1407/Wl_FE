@@ -90,12 +90,14 @@ const ReferralTable = () => {
         </table>
       </div>
 
-      <TablePagination
-        page={page}
-        itemsPerPage={itemsPerPage}
-        totalCount={filteredData.length}
-        onPageChange={setPage}
-      />
+      <div className="mt-4 mb-4">
+        <TablePagination
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={filteredData.length}
+          onPageChange={setPage}
+        />
+      </div>
     </div>
   );
 };

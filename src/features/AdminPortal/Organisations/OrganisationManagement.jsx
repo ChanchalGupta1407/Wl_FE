@@ -9,6 +9,13 @@ import {
 } from '@/store/services/organisationApi';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,16 +72,22 @@ const OrganisationManagement = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
 
-            <select
-              className="form-select px-4 py-2 border rounded-md w-full sm:w-auto"
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
+            <Select
+              variant="modern"
+              value={filterStatus || ''}
+              onValueChange={(val) => setFilterStatus(val)}
             >
-              <option value="all">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Verified">Verified</option>
-              <option value="Rejected">Rejected</option>
-            </select>
+              <SelectTrigger className="form-select px-4 py-2 border rounded-md w-full sm:w-auto">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="Verified">Verified</SelectItem>
+                <SelectItem value="Rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
 
             <button
               className="bg-primary white-text  py-2 px-4 rounded w-full sm:w-auto"

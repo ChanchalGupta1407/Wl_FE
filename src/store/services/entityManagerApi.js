@@ -407,6 +407,30 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Booking'], // Invalidate relevant caches
     }),
+
+    // Onboarding Payment Endpoints
+    createOnboardingPaymentOrder: builder.mutation({
+      query: (entityId) => ({
+        url: `/entity/${entityId}/onboarding-payment/create`,
+        method: 'POST',
+      }),
+    }),
+    verifyOnboardingPayment: builder.mutation({
+      query: ({ entityId, ...body }) => ({
+        url: `/entity/${entityId}/onboarding-payment/verify`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, { entityId }) => [{ type: 'Entity', id: entityId }],
+    }),
+    waiveOnboardingPayment: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}/onboarding-payment/waive`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error, entityId) => [{ type: 'Entity', id: entityId }],
+    }),
+
     generateEntityQRCode: builder.query({
       query: (entityId) => `/entities/${entityId}/qrcode`,
     }),
@@ -461,6 +485,9 @@ export const {
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
   useUpdateBookingStatusMutation,
+  useCreateOnboardingPaymentOrderMutation,
+  useVerifyOnboardingPaymentMutation,
+  useWaiveOnboardingPaymentMutation,
   useGenerateEntityQRCodeQuery,
   useDownloadEntityQRCodeMutation, // Export the new hook
   useGetAvailableTablesQuery,

@@ -17,6 +17,13 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DashboardHeader from '../components/DashboardHeader';
 import Loading from '../components/Loading';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../features/BookingOverview/ui/select';
 
 const Feedback = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -199,19 +206,20 @@ const Feedback = () => {
                     <label htmlFor="ratingFilter" className="block text-sm font-medium text-gray">
                       Rating
                     </label>
-                    <select
-                      id="ratingFilter"
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm rounded-md"
-                      value={ratingFilter}
-                      onChange={(e) => setRatingFilter(e.target.value)}
-                    >
-                      <option value="">All</option>
-                      <option value="5">5 Stars & Up</option>
-                      <option value="4">4 Stars & Up</option>
-                      <option value="3">3 Stars & Up</option>
-                      <option value="2">2 Stars & Up</option>
-                      <option value="1">1 Star & Up</option>
-                    </select>
+                    <Select variant="modern" value={ratingFilter} onValueChange={setRatingFilter}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="All Ratings" />
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        <SelectItem value="">All</SelectItem>
+                        <SelectItem value="5">5 Stars & Up</SelectItem>
+                        <SelectItem value="4">4 Stars & Up</SelectItem>
+                        <SelectItem value="3">3 Stars & Up</SelectItem>
+                        <SelectItem value="2">2 Stars & Up</SelectItem>
+                        <SelectItem value="1">1 Star & Up</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {/* Category Filter */}
@@ -219,17 +227,22 @@ const Feedback = () => {
                     <label htmlFor="categoryFilter" className="block text-sm font-medium text-gray">
                       Category
                     </label>
-                    <select
-                      id="categoryFilter"
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm rounded-md"
+                    <Select
+                      variant="modern"
                       value={categoryFilter}
-                      onChange={(e) => setCategoryFilter(e.target.value)}
+                      onValueChange={setCategoryFilter}
                     >
-                      <option value="">All</option>
-                      <option value="positive">Positive</option>
-                      <option value="neutral">Neutral</option>
-                      <option value="negative">Negative</option>
-                    </select>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="All Categories" />
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        <SelectItem value="">All</SelectItem>
+                        <SelectItem value="positive">Positive</SelectItem>
+                        <SelectItem value="neutral">Neutral</SelectItem>
+                        <SelectItem value="negative">Negative</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {/* User Type Filter */}
@@ -237,16 +250,21 @@ const Feedback = () => {
                     <label htmlFor="userTypeFilter" className="block text-sm font-medium text-gray">
                       User Type
                     </label>
-                    <select
-                      id="userTypeFilter"
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm rounded-md"
+                    <Select
+                      variant="modern"
                       value={userTypeFilter}
-                      onChange={(e) => setUserTypeFilter(e.target.value)}
+                      onValueChange={setUserTypeFilter}
                     >
-                      <option value="">All</option>
-                      <option value="customer">Customer</option>
-                      <option value="partner">Partner</option>
-                    </select>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="All Users" />
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        <SelectItem value="">All</SelectItem>
+                        <SelectItem value="customer">Customer</SelectItem>
+                        <SelectItem value="partner">Partner</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

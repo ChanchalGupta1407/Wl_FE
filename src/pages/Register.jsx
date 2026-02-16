@@ -21,6 +21,8 @@ import debounce from 'lodash/debounce';
 
 import executeRecaptcha from '../utils/recaptcha';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
+import Modal from '../components/Modal';
+import Button from '../components/common/Button';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -49,6 +51,8 @@ const Register = () => {
   const [referralCodeInput, setReferralCodeInput] = useState('');
   const [appliedReferrerId, setAppliedReferrerId] = useState(null);
   const [referralCodeError, setReferralCodeError] = useState('');
+  const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
+  const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
 
   const initialFormData = {
     name: '',
@@ -496,8 +500,9 @@ const Register = () => {
       setPasswordError('');
     }
   };
+
   useEffect(() => {
-    if (window.localStorage.getItem('auth') && roleFromAuth) {
+    if (isAuthenticated) {
       if (roleFromAuth === 'entity_manager') {
         navigate('/entity-manager');
       } else if (roleFromAuth === 'referral_partner') {
@@ -505,12 +510,14 @@ const Register = () => {
       } else if (roleFromAuth === 'admin') {
         navigate('/admin/dashboard');
       } else if (roleFromAuth === 'professional') {
-        navigate('/professional/dashboard');
+        navigate('/booking/profile');
       } else if (roleFromAuth === 'organisation') {
         navigate('/org/dashboard');
+      } else if (roleFromAuth === 'employee') {
+        navigate('/employee/dashboard');
       }
     }
-  }, []);
+  }, [isAuthenticated, roleFromAuth, navigate]);
 
   const requestLocationSilently = () => {
     if (!navigator.geolocation) {
@@ -600,12 +607,8 @@ const Register = () => {
       },
       (error) => {
         console.error('Geolocation error:', error);
-        toastService.update(toastId, {
-          render: 'Unable to retrieve your location.',
-          type: 'error',
-          isLoading: false,
-          autoClose: 5000,
-        });
+        toastService.dismiss(toastId);
+        setShowLocationErrorModal(true);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -727,9 +730,33 @@ const Register = () => {
           </p>
           <AuthCards />
         </div>
+
       }
     >
-      <AuthCards isMobile={true} />
+      {showLocationErrorModal && (
+        <Modal onClose={() => setShowLocationErrorModal(false)}>
+          <div className="p-6 text-center">
+            <h2 className="text-xl font-bold mb-4">Location Access Required</h2>
+            <p className="mb-6 text-gray-600">
+              We need your location to autofill your address. Please enable GPS/Location services
+              in your browser or device settings and try again.
+            </p>
+            <div className="flex justify-center gap-4">
+              <Button onClick={() => setShowLocationErrorModal(false)} variant="secondary">
+                Close
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowLocationErrorModal(false);
+                  handleLocationClick();
+                }}
+              >
+                Retry
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {showVerificationMessage ? (
         <div className="text-center p-4">
@@ -1111,6 +1138,7 @@ const Register = () => {
               </Link>
             </p>
           </div>
+          <AuthCards isMobile={true} />
         </>
       )}
     </AuthLayout>

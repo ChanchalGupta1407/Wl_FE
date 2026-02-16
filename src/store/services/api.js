@@ -20,6 +20,7 @@ export const api = createApi({
     'Booking',
     'ResProfile',
     'User',
+    'Users',
     'referralTables',
     'MenuItem',
     'Plan',

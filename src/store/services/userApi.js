@@ -46,13 +46,11 @@ export const userApi = api.injectEndpoints({
     }),
     updatePasswordOfUser: builder.mutation({
       query: ({ newPassword, userId, token }) => ({
-        url: 'user',
-        method: 'PUT',
-        body: { password: newPassword, userId },
-        headers: {
-          Authorization: `Bearer ${token}`, // Correct
-        },
+        url: 'reset-password',
+        method: 'POST',
+        body: { newPassword, token },
       }),
+      invalidatesTags: ['User'],
     }),
     searchUsers: builder.query({
       query: (searchTerm) => `/users/search?q=${searchTerm}`,

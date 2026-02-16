@@ -155,6 +155,7 @@ const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 import AppLayout from './components/common/AppLayout.jsx';
 import WorkspaceLayout from './components/WorkspaceLayout.jsx';
+import UserDetailsPage from './features/AdminPortal/Users/UserDetailsPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -386,6 +387,7 @@ const router = createBrowserRouter([
               { path: 'dashboard', element: <AdminPortalDashboard /> },
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
+              { path: 'users-management/:id', element: <UserDetailsPage /> },
               { path: 'entities', element: <AdminPortalEntity /> },
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
               { path: 'master-data', element: <AdminMasterData /> },

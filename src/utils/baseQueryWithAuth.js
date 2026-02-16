@@ -13,7 +13,7 @@ const createBaseQuery = () => {
     baseUrl: base,
     credentials: 'include',
     prepareHeaders: (headers, { getState, endpoint }) => {
-      if (endpoint === 'login' || endpoint === 'verifyResetToken' || endpoint === 'register' || endpoint === 'forgetPassword') {
+      if (endpoint === 'login' || endpoint === 'verifyResetToken' || endpoint === 'register' || endpoint === 'forgetPassword' || endpoint === 'reset-password' || endpoint === 'resetPassword') {
         return headers;
       }
 
@@ -39,7 +39,7 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
   if (result.error && result.error.status === 401) {
     // Check if this is a logout request - don't try to refresh on logout
     const isLogoutRequest = args.url === 'logout' || args.url?.includes('logout');
-    
+
     // Check if this is an auth request (login, register, verify, etc.) - these expect 401 for invalid credentials
     const isAuthRequest = ['login', 'register', 'google-login', 'verify-email', 'forgot-password', 'reset-password', 'verify_user_and_login'].some(
       (authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint)

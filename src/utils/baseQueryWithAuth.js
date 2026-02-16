@@ -13,7 +13,7 @@ const createBaseQuery = () => {
     baseUrl: base,
     credentials: 'include',
     prepareHeaders: (headers, { getState, endpoint }) => {
-      if (endpoint === 'login' || endpoint === 'verifyResetToken' || endpoint === 'register') {
+      if (endpoint === 'login' || endpoint === 'verifyResetToken' || endpoint === 'register' || endpoint === 'forgetPassword') {
         return headers;
       }
 
@@ -48,20 +48,20 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
 
     // For other requests, try to refresh the token
     const refreshToken = api.getState().auth?.refreshToken;
-    
+
     if (!refreshToken) {
-        // No refresh token available, logout directly
-        api.dispatch(logout());
-        window.location.href = '/signin';
-        return result;
+      // No refresh token available, logout directly
+      api.dispatch(logout());
+      window.location.href = '/signin';
+      return result;
     }
 
     const refreshResult = await baseQuery(
-      { 
-        url: 'refresh_token', 
+      {
+        url: 'refresh_token',
         method: 'GET',
         headers: {
-            'refresh-token': refreshToken
+          'refresh-token': refreshToken
         }
       },
       api,

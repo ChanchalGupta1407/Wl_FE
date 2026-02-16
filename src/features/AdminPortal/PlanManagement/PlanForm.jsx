@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
 import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const [formData, setFormData] = useState({
@@ -174,19 +181,21 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <label htmlFor="userType" className="block text-sm font-medium text-gray-700">
           User Type
         </label>
-        <select
-          id="userType"
-          name="userType"
+        <Select
+          variant="modern"
           value={formData.userType}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, userType: val }))}
         >
-          <option value="">Select User Type</option>
-          <option value="individual">Individual</option>
-          <option value="entity">Entity</option>
-          <option value="corporate">Corporate</option>
-        </select>
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select User Type" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="individual">Individual</SelectItem>
+            <SelectItem value="entity">Entity</SelectItem>
+            <SelectItem value="corporate">Corporate</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div>
         <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
@@ -206,35 +215,42 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <label htmlFor="period" className="block text-sm font-medium text-gray-700">
           Period
         </label>
-        <select
-          id="period"
-          name="period"
+        <Select
+          variant="modern"
           value={formData.period}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, period: val }))}
         >
-          <option value="day">Day</option>
-          <option value="week">Week</option>
-          <option value="month">Month</option>
-          <option value="year">Year</option>
-        </select>
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select Period" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="day">Day</SelectItem>
+            <SelectItem value="week">Week</SelectItem>
+            <SelectItem value="month">Month</SelectItem>
+            <SelectItem value="year">Year</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div>
         <label htmlFor="billingType" className="block text-sm font-medium text-gray-700">
           Billing Type
         </label>
-        <select
-          id="billingType"
-          name="billingType"
+        <Select
+          variant="modern"
           value={formData.billingType}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, billingType: val }))}
         >
-          <option value="recurring">Recurring (Subscription)</option>
-          <option value="one_time">One Time</option>
-        </select>
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select Billing Type" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="recurring">Recurring (Subscription)</SelectItem>
+
+            <SelectItem value="one_time">One Time</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div>
         <label htmlFor="description" className="block text-sm font-medium text-gray-700">

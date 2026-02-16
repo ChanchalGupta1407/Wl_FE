@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import Button from '../../components/common/Button';
 import { Card, CardContent } from './ui/card';
 import Icon from '../../components/Icon/Icon';
-import { useUpdateBookingStatusMutation } from '../../store/services/bookingApi';
 import toastService from '../../utils/toastService';
 
 const BookingCard = React.memo(function BookingCard({
@@ -16,14 +15,13 @@ const BookingCard = React.memo(function BookingCard({
   handleExtendBooking,
   handleRebook,
   handleRescheduleBooking,
+  onFinishBooking,
   userRole,
 }) {
   const bookingType = getBookingType(b);
   const [canShowExtendBooking, setCanShowExtendBooking] = useState(false);
   const [remainingTime, setRemainingTime] = useState(null);
   const [showWarning, setShowWarning] = useState(false);
-
-  const [updateBookingStatus, { isLoading: isUpdatingStatus }] = useUpdateBookingStatusMutation();
 
   useEffect(() => {
     if (!b?.booking_end_date || !b?.booking_end_time) return;
@@ -44,15 +42,23 @@ const BookingCard = React.memo(function BookingCard({
       const isWithinLast15Min = now >= fifteenMinBeforeEnd;
       const isValidStatus = b.booking_status !== 'CANCELLED' && b.booking_status !== 'COMPLETED';
 
-      if (isNotEnded && isWithinLast30Min && isValidStatus) {
-        setCanShowExtendBooking(true);
-        setRemainingTime(bookingEndDateTime - now);
-
-        // Show warning if within last 15 minutes
-        if (isWithinLast15Min) {
-          setShowWarning(true);
+      if (isNotEnded) {
+        if (bookingType === 'active' || (isWithinLast30Min && isValidStatus)) {
+             setRemainingTime(bookingEndDateTime - now);
         } else {
-          setShowWarning(false);
+             setRemainingTime(null);
+        }
+
+        if (isWithinLast30Min && isValidStatus) {
+            setCanShowExtendBooking(true);
+            if (isWithinLast15Min) {
+                setShowWarning(true);
+            } else {
+                setShowWarning(false);
+            }
+        } else {
+            setCanShowExtendBooking(false);
+            setShowWarning(false);
         }
       } else {
         setCanShowExtendBooking(false);
@@ -71,14 +77,7 @@ const BookingCard = React.memo(function BookingCard({
     return () => clearInterval(interval);
   }, [b]);
 
-  const handleFinishBooking = async () => {
-    try {
-      await updateBookingStatus({ bookingId: b._id, status: 'COMPLETED' }).unwrap();
-      toastService.success('Booking finished successfully!');
-    } catch (error) {
-      toastService.error(error?.data?.message || 'Failed to finish booking.');
-    }
-  };
+
 
   const formatTime = (ms) => {
     if (!ms) return '';
@@ -110,6 +109,9 @@ const BookingCard = React.memo(function BookingCard({
           <span
             className={`self-start sm:self-auto text-xs px-2 py-1 rounded-full capitalize ${bookingTypeClass}`}
           >
+            {bookingType === 'active' && (
+              <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1"></span>
+            )}
             {bookingType || 'unknown'}
           </span>
         </div>
@@ -219,7 +221,7 @@ const BookingCard = React.memo(function BookingCard({
             </>
           )}
 
-          {(bookingType === 'active' || bookingType === 'confirmed') && canShowExtendBooking && (
+          {(bookingType === 'active' || bookingType === 'confirmed') && (bookingType === 'active' || canShowExtendBooking) && (
             <div className="col-span-full p-3 rounded bg-red-50 border border-red-200">
               <p className="text-sm font-semibold text-red-600 mb-2">
                 Booking ends in {formatTime(remainingTime)}
@@ -248,15 +250,14 @@ const BookingCard = React.memo(function BookingCard({
                 <Button
                   type="button"
                   size="sm"
-                  disabled={isUpdatingStatus}
                   className="flex-1 sm:flex-none bg-gray-600 text-white hover:bg-gray-700"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    handleFinishBooking();
+                    onFinishBooking(b);
                   }}
                 >
-                  {isUpdatingStatus ? 'Finishing...' : 'Finish Booking'}
+                  Finish Booking
                 </Button>
               </div>
             </div>

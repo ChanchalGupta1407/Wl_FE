@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Icon from '../../../components/Icon/Icon';
 import {
   useGetTablesForEntityQuery,
@@ -10,6 +10,7 @@ import {
 import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
 import toastService from '../../../utils/toastService';
+import { useNavigate } from 'react-router-dom';
 
 export function TableDemo() {
   const currentUser = useSelector((state) => state.auth.user);
@@ -34,6 +35,8 @@ export function TableDemo() {
   const [editableRowIndex, setEditableRowIndex] = useState(null);
   const [editRow, setEditRow] = useState(false);
   const [newTables, setNewTables] = useState([]);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const tableList = tableData?.data || [];
 
@@ -115,8 +118,13 @@ export function TableDemo() {
       }).unwrap();
 
       toastService.success('Tables saved successfully!');
+
       setNewTables([]);
       refetch();
+
+      if (currentUser?.isNewUser) {
+        navigate('/entity-manager/amenity');
+      }
     } catch (error) {
       const errorMessage = error?.data?.message || 'Failed to save tables.';
       toastService.error(errorMessage);
@@ -211,7 +219,20 @@ export function TableDemo() {
               </button>
 
               <div className="flex items-center gap-8">
-                {rows.length > 0 && (
+                {rows.length > 0 && currentUser?.isNewUser && (
+                  <button
+                    disabled={disable}
+                    onClick={handleSave}
+                    className={`flex items-center gap-2 font-semibold ${
+                      disable ? 'text-gray' : 'text-success'
+                    }`}
+                  >
+                    <Icon name="Save" className="w-10 h-10" />
+                    {currentUser?.isNewUser ? 'Save & Next' : 'Save'}
+                  </button>
+                )}
+
+                {rows.length > 0 && !currentUser?.isNewUser && (
                   <button
                     disabled={disable}
                     onClick={handleSave}

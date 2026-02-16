@@ -39,10 +39,15 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
   if (result.error && result.error.status === 401) {
     // Check if this is a logout request - don't try to refresh on logout
     const isLogoutRequest = args.url === 'logout' || args.url?.includes('logout');
+    
+    // Check if this is an auth request (login, register, verify, etc.) - these expect 401 for invalid credentials
+    const isAuthRequest = ['login', 'register', 'google-login', 'verify-email', 'forgot-password', 'reset-password', 'verify_user_and_login'].some(
+      (authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint)
+    );
 
-    if (isLogoutRequest) {
-      // For logout, a 401 is acceptable (session already expired)
-      // Just return the error, the onQueryStarted will handle cleanup
+    if (isLogoutRequest || isAuthRequest) {
+      // For logout and auth endpoints, a 401 is expected behavior
+      // Return the error so the calling component can display the appropriate message
       return result;
     }
 

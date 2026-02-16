@@ -16,6 +16,7 @@ import toastService from '../../../utils/toastService';
 
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
 import ActionMenu from '../../../components/common/ActionMenu';
+import AdminUserViewDetails from './AdminUserViewDetails';
 
 const style = {
   position: 'absolute',
@@ -42,6 +43,8 @@ function AdminUserManagement() {
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [userToEditId, setUserToEditId] = useState(null);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [userToViewId, setUserToViewId] = useState(null);
 
   const handleEditUser = (userId) => {
     setUserToEditId(userId);
@@ -52,6 +55,16 @@ function AdminUserManagement() {
     setShowEditModal(false);
     setUserToEditId(null);
     refetch(); // Refetch users after closing the edit modal to show updated data
+  };
+
+  const handleViewUser = (userData) => {
+    setUserToViewId(userData);
+    setShowViewModal(true);
+  };
+
+  const handleCloseViewModal = () => {
+    setShowViewModal(false);
+    setUserToViewId(null);
   };
 
   // State for confirmation modal
@@ -221,6 +234,12 @@ function AdminUserManagement() {
           row={row}
           actions={[
             {
+              label: 'View Details',
+              icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+              onClick: () => handleViewUser(row),
+            },
+
+            {
               label: 'Edit',
               icon: <Icon name="Edit" className="w-10 h-10" />,
               onClick: () => handleEditUser(row.id),
@@ -316,7 +335,7 @@ function AdminUserManagement() {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full h-full">
       <AdminPortalHeader title="Users" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
@@ -333,6 +352,8 @@ function AdminUserManagement() {
         />
       </div>
       {showEditModal && <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />}
+
+      {showViewModal && <AdminUserViewDetails user={userToViewId} onClose={handleCloseViewModal} />}
 
       {showConfirmationModal && (
         <ConfirmationModal

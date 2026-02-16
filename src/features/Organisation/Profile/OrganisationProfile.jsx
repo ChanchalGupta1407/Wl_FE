@@ -16,6 +16,7 @@ import {
   isInstagramUrl,
 } from '../../../utils/helperFunctions';
 import Icon from '../../../components/Icon/Icon';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../BookingOverview/ui/select';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();
@@ -301,19 +302,32 @@ const OrganisationProfile = () => {
                     Company Type <RequiredLabel />
                   </label>
 
-                  <select
-                    name="companyType"
-                    value={formData.companyType}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
-                    }`}
+                  <Select
+                    variant="modern"
+                    value={formData.companyType || ''}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'companyType', value: val },
+                      })
+                    }
                   >
-                    <option>Pvt. Ltd.</option>
-                    <option>LLP</option>
-                    <option>OPC</option>
-                  </select>
+                    <SelectTrigger
+                      disabled={!isEditMode}
+                      className={`
+      w-full px-3 py-2 text-sm border border-gray rounded-md
+      focus:ring-2 focus:ring-[var(--focus-color)]
+      ${!isEditMode ? 'bg-gray text-gray cursor-not-allowed opacity-70' : ''}
+    `}
+                    >
+                      <SelectValue placeholder="Select Company Type" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Pvt. Ltd.">Pvt. Ltd.</SelectItem>
+                      <SelectItem value="LLP">LLP</SelectItem>
+                      <SelectItem value="OPC">OPC</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className="text-sm  mb-1 block px-2">

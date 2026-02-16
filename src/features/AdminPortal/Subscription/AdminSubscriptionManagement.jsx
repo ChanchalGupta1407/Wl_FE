@@ -80,7 +80,7 @@ function AdminSubscriptionManagement() {
     },
   ];
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Subscriptions" />
 
       <div className="px-4 py-6">

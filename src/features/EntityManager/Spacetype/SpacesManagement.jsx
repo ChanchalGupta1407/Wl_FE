@@ -25,6 +25,8 @@ const SpaceTypeManagement = () => {
     spaceType: null,
   });
   const { entity_id } = useSelector((store) => store.auth.user);
+  const { ...auth } = useSelector((store) => store.auth || {});
+
   const [addRemoveSpaceType, { isLoading: isUpdatingSpaceType }] = useAddRemoveSpaceTypeMutation();
   const {
     data: fetchedResData = {},
@@ -68,26 +70,30 @@ const SpaceTypeManagement = () => {
   };
 
   const handleFinishClick = async () => {
-    if (selectedSpaceTypesForSave.length === 0) {
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
-      return;
-    }
-
     try {
-      // Process all selected space types
-      const promises = selectedSpaceTypesForSave.map((spaceType) =>
-        addRemoveSpaceType({
-          entityId: entity_id,
-          spaceTypeId: spaceType._id,
-        }).unwrap(),
-      );
-      await Promise.all(promises);
+      if (selectedSpaceTypesForSave.length > 0) {
+        const promises = selectedSpaceTypesForSave.map((spaceType) =>
+          addRemoveSpaceType({
+            entityId: entity_id,
+            spaceTypeId: spaceType._id,
+          }).unwrap(),
+        );
 
-      toastService.success('Space Types saved successfully!');
-      refetch(); // Refetch entity details to update both sections
+        await Promise.all(promises);
+        toastService.success('Space Types saved successfully!');
+        refetch();
+      }
+
+      if (auth?.user?.isNewUser) {
+        dispatch({
+          type: 'auth/updateUser',
+          payload: { ...auth.user, isNewUser: false },
+        });
+      }
+
       navigate('/entity-manager/audit', { state: { fromSave: true } });
     } catch (error) {
-      toastService.error('Failed to save space types. Please try again later.');
+      toastService.error('Failed to save space types.');
     }
   };
 
@@ -167,7 +173,10 @@ const SpaceTypeManagement = () => {
             })}
           </div>
 
-          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
+          <SaveAndNextButton
+            label={auth?.user?.isNewUser ? 'Save & Next' : 'Save'}
+            navigationHandler={handleFinishClick}
+          />
 
           {/* Added Space Types Section */}
           <h2 className="text-xl font-bold mb-4 mt-8">Added Space Types</h2>

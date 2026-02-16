@@ -5,6 +5,13 @@ import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import toastService from '../../../utils/toastService';
 import Modal from '@/components/Modal';
 import UserCreditHistory from './UserCreditHistory';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const AdminUserEditForm = ({ userId, onClose }) => {
   const dispatch = useDispatch();
@@ -48,6 +55,11 @@ const AdminUserEditForm = ({ userId, onClose }) => {
   };
 
   const handleSubmit = async () => {
+    if (!formData.role) {
+      toastService.error('Role is required');
+      return;
+    }
+
     try {
       const updatedUser = await updateUserDetails({
         userId,
@@ -55,13 +67,10 @@ const AdminUserEditForm = ({ userId, onClose }) => {
       }).unwrap();
 
       dispatch(addCurrentUser(updatedUser));
-
       refetch();
-
       toastService.success('User updated successfully!');
       onClose();
     } catch (err) {
-      console.error('Failed to update user:', err);
       toastService.error(err?.data?.message || 'Failed to update user.');
     }
   };
@@ -82,8 +91,8 @@ const AdminUserEditForm = ({ userId, onClose }) => {
   }
 
   return (
-    <Modal onClose={onClose}>
-      <div className="p-4">
+    <Modal onClose={onClose} showCloseButton={false}>
+      <div className="px-4 max-h-[75vh] overflow-y-auto pr-4">
         <h2 className="text-xl font-bold mb-4">Edit User: {formData.name}</h2>
 
         <div className="mb-4">
@@ -145,23 +154,36 @@ const AdminUserEditForm = ({ userId, onClose }) => {
 
         <div className="mb-4">
           <label className="block text-gray text-sm font-bold mb-2">Role</label>
-          <select
-            name="role"
-            id="role"
-            required
-            value={formData.role}
-            onChange={handleChange}
-            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
-    focus:ring-1
-    focus:ring-[var(--focus-color)]
-    focus:border-[var(--focus-color)]"
+
+          <Select
+            variant="modern"
+            value={formData.role || ''}
+            onValueChange={(val) =>
+              setFormData((prev) => ({
+                ...prev,
+                role: val,
+              }))
+            }
           >
-            {roleOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              className="bg-white
+      w-full py-2 px-3 text-sm
+      focus:ring-1
+      focus:ring-[var(--focus-color)]
+      focus:border-[var(--focus-color)]
+    "
+            >
+              <SelectValue placeholder="Select Role" />
+            </SelectTrigger>
+
+            <SelectContent>
+              {roleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex items-center mb-4 ml-1">
@@ -175,13 +197,13 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           />
           <label className="ml-2 text-sm">Is Blocked</label>
         </div>
-
-        <UserCreditHistory userId={userId} />
-
+        <div className="px-2">
+          <UserCreditHistory userId={userId} />
+        </div>
         <div className="flex justify-end gap-3 mt-6">
           <button
             onClick={onClose}
-            className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)] px-4 py-1 rounded-md transition"
+            className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)] px-4 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
           >
             Cancel
           </button>
@@ -189,7 +211,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           <button
             onClick={handleSubmit}
             disabled={isUpdating}
-            className="bg-primary white-text px-6 py-1 rounded-md transition"
+            className="bg-primary white-text px-6 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
           >
             {isUpdating ? 'Updating...' : 'Update User'}
           </button>

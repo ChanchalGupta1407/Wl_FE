@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import BasicDatePicker from '../../../components/DatePicker';
-import Select from 'react-select';
 import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
 import Loading from '../../../components/Loading';
 import TablePagination from '../../../components/Pagination';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 // UPDATED: Filter “Confirmed” actually sends “ACCEPTED”
 const resevationsDropdownOptions = [
@@ -79,11 +85,6 @@ const AllBookings = ({ handleSeeBookings }) => {
     setCurrentPage(1);
   };
 
-  const handleStatusChange = (selectedOption) => {
-    setStatus(selectedOption.value);
-    setCurrentPage(1);
-  };
-
   const handleResetFilters = () => {
     setBookingStartDate('');
     setBookingEndDate('');
@@ -141,18 +142,29 @@ const AllBookings = ({ handleSeeBookings }) => {
 
           {/* Status */}
           <div className="flex flex-col lg:col-span-2">
-            <span className="font-bold mb-1">Status</span>
+            <span className="font-bold mb-0">Status</span>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <Select
-                options={resevationsDropdownOptions}
-                onChange={handleStatusChange}
-                placeholder="Select status"
-                value={
-                  status ? resevationsDropdownOptions.find((opt) => opt.value === status) : null
-                }
-                className="w-full sm:flex-1"
-              />
+                variant="modern"
+                value={status || ''}
+                onValueChange={(val) => {
+                  setStatus(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="w-full sm:flex-1 h-[38px]">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {resevationsDropdownOptions.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
               <button
                 className="px-4 py-2 bg-primary white-text rounded w-full sm:w-auto"

@@ -71,7 +71,7 @@ const UserCreditHistory = ({ userId }) => {
 
   return (
     <div className="mt-6 border-t pt-4">
-      <h3 className="text-lg font-bold mb-4 text-gray-800">Credit Point History</h3>
+      <h3 className="text-lg font-bold mb-2 text-gray-800">Credit Point History</h3>
       {history.length === 0 ? (
         <p className="text-gray-500">No credit history available.</p>
       ) : (

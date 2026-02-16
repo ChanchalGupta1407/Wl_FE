@@ -5,6 +5,7 @@ import Icon from '../../components/Icon/Icon';
 import { useCreateSupportTicketMutation } from '../../store/services/supportTicketApi';
 import { useGetUserBookingsQuery } from '../../store/services/bookingApi';
 import useDocumentUpload from '../../hooks/useDocumentUpload';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 const CATEGORY_OPTIONS = [
   { value: 'BOOKING_ISSUE', label: 'Booking Issue' },
   { value: 'PAYMENT_DISPUTE', label: 'Payment Dispute' },
@@ -157,20 +158,23 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Category <span className="text-red-500">*</span>
             </label>
-            <select
-              name="category"
+            <Select
+              variant="modern"
               value={formData.category}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-              required
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, category: value }))}
             >
-              <option value="">Select a category</option>
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="mt-1">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {CATEGORY_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           {/* Related Booking */}
           {!isEntityManager && (
@@ -178,24 +182,28 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Related Booking (Optional)
               </label>
-              <select
-                name="bookingId"
+              <Select
+                variant="modern"
                 value={formData.bookingId}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                onValueChange={(value) => setFormData((prev) => ({ ...prev, bookingId: value }))}
               >
-                <option value="">Select a booking</option>
-                {bookings.map((booking) => (
-                  <option key={booking._id} value={booking._id}>
-                    {booking.entity_id?.name || 'Unknown Venue'} -{' '}
-                    {new Date(booking.booking_start_date).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select a booking" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {bookings.map((booking) => (
+                    <SelectItem key={booking._id} value={booking._id}>
+                      {booking.entity_id?.name || 'Unknown Venue'} -{' '}
+                      {new Date(booking.booking_start_date).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
           {/* Subject */}
@@ -239,19 +247,23 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Priority <span className="text-red-500">*</span>
             </label>
-            <select
-              name="priority"
+            <Select
+              variant="modern"
               value={formData.priority}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-              required
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, priority: value }))}
             >
-              {PRIORITY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="mt-1">
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+                {PRIORITY_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           {/* Image Upload */}
           <div className="mb-6">

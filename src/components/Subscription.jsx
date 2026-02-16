@@ -16,6 +16,7 @@ import {
   useGetSubscriptionStatusQuery,
   useCancelSubscriptionMutation,
 } from '../store/services/subscriptionApi';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 import Button from './common/Button';
 
@@ -31,6 +32,7 @@ export const PlanCard = ({
   setShowUpgradeModal = () => {},
   navigate = () => {},
   isPreview = false, // Add isPreview prop
+  isCurrentPlan = false,
 }) => {
   // If we are in preview mode, we might want to handle state locally if not provided
   const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
@@ -158,7 +160,7 @@ export const PlanCard = ({
         {/* In preview mode, disable the button or make it do nothing */}
         <Button
           onClick={() => {
-            if (isPreview) return;
+            if (isPreview || isCurrentPlan) return;
             if (plan.isCustomPricing) {
               navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
             } else {
@@ -166,15 +168,17 @@ export const PlanCard = ({
               setShowUpgradeModal(true);
             }
           }}
-          disabled={isPreview}
-          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
-            plan.recommended
-              ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
-              : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
+          disabled={isPreview || isCurrentPlan}
+          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
+            isCurrentPlan
+              ? 'bg-gray-200 text-gray-500 cursor-not-allowed shadow-none border-gray-200'
+              : plan.recommended
+                ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
+                : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
           }`}
-          style={plan.recommended ? { backgroundColor: plan.displayColor } : {}}
+          style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
         >
-          {plan.isCustomPricing
+          {isCurrentPlan ? 'Current Plan' : plan.isCustomPricing
             ? 'Contact Us'
             : plan.recommended
               ? '🚀 Get Started Now'
@@ -186,8 +190,12 @@ export const PlanCard = ({
 };
 
 export default function Subscription({ userType }) {
+
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
-  const currentUser = authUser; // Use authUser as currentUser
+  
+  // Fetch fresh user details for consistent pre-fill
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const currentUser = userDetailsData?.data?.user || authUser;
 
   const {
     data: plansData,
@@ -715,6 +723,7 @@ export default function Subscription({ userType }) {
                   setSelectedPlan={setSelectedPlan}
                   setShowUpgradeModal={setShowUpgradeModal}
                   navigate={navigate}
+                  isCurrentPlan={currentSubscription?.plan?._id === plan._id && !currentSubscription.cancelled}
                 />
               ))}
           </div>
@@ -750,6 +759,7 @@ export default function Subscription({ userType }) {
                       setSelectedPlan={setSelectedPlan}
                       setShowUpgradeModal={setShowUpgradeModal}
                       navigate={navigate}
+                      isCurrentPlan={currentSubscription?.plan?._id === plan._id && !currentSubscription.cancelled}
                     />
                   ))}
               </div>
@@ -792,6 +802,54 @@ export default function Subscription({ userType }) {
                   <h2 className="text-3xl font-bold  mb-2">Upgrade to {selectedPlan.name}</h2>
                   <p className="text-gray">You're about to unlock amazing features!</p>
                 </div>
+
+                {/* Proration Calculation Display */}
+                {currentSubscription &&
+                  currentSubscription.status === 'active' &&
+                  !currentSubscription.cancelled &&
+                  selectedPlan._id !== currentSubscription.plan._id &&
+                  currentSubscription.plan.planPrice > 0 && (
+                    <div className="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-100">
+                      <h4 className="font-semibold text-blue-800 mb-2">Proration Summary</h4>
+                      {(() => {
+                        const oldPlan = currentSubscription.plan;
+                        const startDate = new Date(currentSubscription.startDate);
+                        const endDate = new Date(currentSubscription.endDate);
+                        const now = new Date();
+                        
+                        // Calculate days
+                        const totalDays = Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)));
+                        const remainingDays = Math.max(0, Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)));
+                        
+                        // Calculate credit
+                        const proratedCredit = Math.round((oldPlan.planPrice / totalDays) * remainingDays);
+                        const newPrice = selectedPlan.planPrice;
+                        const effectivePrice = Math.max(0, newPrice - proratedCredit);
+
+                        return (
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Current Plan Remaining ({remainingDays} days):</span>
+                              <span className="font-medium text-green-600">-₹{proratedCredit}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">New Plan Price:</span>
+                              <span className="font-medium">₹{newPrice}</span>
+                            </div>
+                            <div className="border-t border-blue-200 pt-2 flex justify-between font-bold text-lg mt-2">
+                              <span className="text-blue-900">Effective Pay:</span>
+                              <span className="text-blue-900">₹{effectivePrice}</span>
+                            </div>
+                            {proratedCredit > 0 && (
+                              <p className="text-xs text-blue-600 mt-1 text-left">
+                                * Unused credits from your current plan have been deduced.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
 
                 {/* Pricing Summary */}
                 <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-8">

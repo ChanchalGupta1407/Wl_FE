@@ -1,3 +1,4 @@
+import useCanGoBack from '../hooks/useCanGoBack';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
@@ -11,6 +12,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
+  const canGoBack = useCanGoBack();
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -37,6 +39,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
     >
       <div className="flex items-center justify-between">
         {/* Mobile Back Button - visible only on mobile */}
+        {canGoBack && (
         <button
           onClick={() => navigate(-1)}
           className="lg:hidden p-2 ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
@@ -44,6 +47,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
         >
           <Icon name="LeftArrow" className="w-6 h-6" />
         </button>
+        )}
         {/* Spacer for desktop to balance the layout */}
         <div className="hidden lg:block w-10" />
         <h2 className="text-3xl font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>

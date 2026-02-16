@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Icon from '../components/Icon/Icon';
 import { useSelector } from 'react-redux';
 import SectionHeader from '../components/SectionHeader';
@@ -22,6 +22,7 @@ import Button from '../components/common/Button';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -353,116 +354,101 @@ const Audit = () => {
 
   // Submit for verification
   const handleSubmit = async () => {
-    const requestBody = createRequestBody();
-
-    const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
-
-    if (gstVerification) {
-      if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
-        toastService.error('Please enter GST number.');
-        return;
-      }
-
-      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-      if (!gstRegex.test(gstVerification.gstNumber)) {
-        toastService.error('Invalid GST number format.');
-        return;
-      }
-
-      if (!gstVerification.imageUrl) {
-        toastService.error('Please upload GST certificate.');
-        return;
-      }
-    }
-
-    const missingAmenityImage = requestBody.verifications.find(
-      (v) => v.type === 'amenity' && !v.imageUrl,
-    );
-    if (missingAmenityImage) {
-      const amenityName =
-        displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
-      toastService.error(`Please upload an image for amenity: ${amenityName}`);
-      return;
-    }
-
-    const missingSpaceTypeImage = requestBody.verifications.find(
-      (v) => v.type === 'spaceType' && !v.imageUrl,
-    );
-    if (missingSpaceTypeImage) {
-      const spaceTypeName =
-        displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
-      toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
-      return;
-    }
+    if (submitLockRef.current) return;
+    submitLockRef.current = true;
 
     try {
+      const requestBody = createRequestBody();
+
+      const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
+
+      if (gstVerification) {
+        if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
+          toastService.error('Please enter GST number.');
+          submitLockRef.current = false;
+          return;
+        }
+
+        const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+        if (!gstRegex.test(gstVerification.gstNumber)) {
+          toastService.error('Invalid GST number format.');
+          submitLockRef.current = false;
+          return;
+        }
+
+        if (!gstVerification.imageUrl) {
+          toastService.error('Please upload GST certificate.');
+          submitLockRef.current = false;
+          return;
+        }
+      }
+
+      const missingAmenityImage = requestBody.verifications.find(
+        (v) => v.type === 'amenity' && !v.imageUrl,
+      );
+      if (missingAmenityImage) {
+        const amenityName =
+          displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
+        toastService.error(`Please upload an image for amenity: ${amenityName}`);
+        submitLockRef.current = false;
+        return;
+      }
+
+      const missingSpaceTypeImage = requestBody.verifications.find(
+        (v) => v.type === 'spaceType' && !v.imageUrl,
+      );
+      if (missingSpaceTypeImage) {
+        const spaceTypeName =
+          displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
+        toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
+        submitLockRef.current = false;
+        return;
+      }
+
       const response = await getVerified(requestBody).unwrap();
+
       const processedResponse = {
         verifiedAmenities: [],
         verifiedSpaceType: [],
         gst_verification: null,
       };
 
-      response.data.map((item) => {
+      response.data.forEach((item) => {
         if (item.type === 'amenity') {
           processedResponse.verifiedAmenities.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
-            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
+            description: item.verificationDetails,
+            imageUrl: item.imageUrl,
           });
-          setDisplayAmenities((prev) =>
-            prev.map((amenity) =>
-              amenity.id === item.id
-                ? {
-                    ...amenity,
-                    imageUrl: item.imageUrl,
-                    bedrockResponse: item.verificationDetails,
-                    status: item.status,
-                  }
-                : amenity,
-            ),
-          );
         } else if (item.type === 'spaceType') {
           processedResponse.verifiedSpaceType.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
-            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
+            description: item.verificationDetails,
+            imageUrl: item.imageUrl,
           });
-          setDisplaySpaceTypes((prev) =>
-            prev.map((spaceType) =>
-              spaceType.id === item.id
-                ? {
-                    ...spaceType,
-                    imageUrl: item.imageUrl,
-                    bedrockResponse: item.verificationDetails,
-                    status: item.status,
-                  }
-                : spaceType,
-            ),
-          );
         } else if (item.type === 'gst') {
           processedResponse.gst_verification = {
             status: item.status.toUpperCase(),
-            statusReason: item.verificationDetails, // Corrected from verificationResults
-            imageUrl: item.imageUrl, // Assuming imageUrl is returned in verification response
+            statusReason: item.verificationDetails,
+            imageUrl: item.imageUrl,
           };
-          setUploadedGstUrl(item.imageUrl); // Update GST URL with verified one
-          setGstNumber(item.gstNumber); // Update GST Number with verified one
-          setIsNewGstUploadPending(false); // Reset isNewGstUploadPending to false after successful verification
         }
       });
 
-      setPendingAmenityUploads({}); // Clear pending amenity uploads
-      setPendingSpaceTypeUploads({}); // Clear pending space type uploads
+      setPendingAmenityUploads({});
+      setPendingSpaceTypeUploads({});
       setVerificationResponse(processedResponse);
-      setGstAuditStatus(processedResponse.gst_verification?.status?.toLowerCase() || 'pending'); // Update gstAuditStatus
+      setGstAuditStatus(processedResponse.gst_verification?.status?.toLowerCase() || 'pending');
+
       toastService.success('Verification request submitted successfully!');
-      refetch(); // Add this line to refetch entity details
+      refetch();
     } catch (error) {
       console.error('Verification error:', error);
       toastService.error('Failed to submit verification request. Please try again.');
+    } finally {
+      submitLockRef.current = false;
     }
   };
 
@@ -613,12 +599,15 @@ const Audit = () => {
             )}
           </div>
         )}
-        <div className="flex items-center justify-end mt-8 md:mt-0 md:justify-end mb-2 ">
+        <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
           <Button
-            className="bg-primary text-nowrap"
+            type="button"
+            className="px-6 py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
             onClick={handleSubmit}
-            disabled={isAnyUploading}
+            disabled={isAnyUploading || submitLockRef.current}
+            title="Submit for Verification"
           >
+            <Icon name="informationwhite" alt="Status" className="h-5 w-5" />
             {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}
           </Button>
         </div>

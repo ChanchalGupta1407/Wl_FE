@@ -115,7 +115,7 @@ const ProfessionalProfile = () => {
         toastService.dismiss(toastId);
         toastService.error('Please enable location services to use this feature.');
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
@@ -248,7 +248,7 @@ const ProfessionalProfile = () => {
             {!isEditing && !profilePicture && (
               <p className="text-sm white-text">Click edit to change profile picture</p>
             )}
-           {!isEditing && (
+            {!isEditing && (
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
@@ -332,17 +332,17 @@ const ProfessionalProfile = () => {
           <div className="space-y-4">
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
               <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-lg font-semibold text-gray-800">Residential Address</h3>
-                   {isEditing && (
-                    <button
-                      type="button"
-                      onClick={() => handleLocationClick('residential')}
-                      className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
-                    >
-                      <Icon name="Location" className="w-4 h-4 mr-1.5" />
-                      Use Current Location
-                    </button>
-                  )}
+                <h3 className="text-lg font-semibold text-gray-800">Residential Address</h3>
+                {isEditing && (
+                  <button
+                    type="button"
+                    onClick={() => handleLocationClick('residential')}
+                    className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
+                  >
+                    <Icon name="Location" className="w-4 h-4 mr-1.5" />
+                    Use Current Location
+                  </button>
+                )}
               </div>
               <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div className="sm:col-span-3">
@@ -417,139 +417,150 @@ const ProfessionalProfile = () => {
               </div>
             </div>
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
-            <div className="flex justify-between items-center mb-6">
-                 <h3 className="text-lg font-semibold text-gray-800">Work Address</h3>
-                 {isEditing && (
-                    <button
-                      type="button"
-                      onClick={() => handleLocationClick('work')}
-                      className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
-                    >
-                      <Icon name="Location" className="w-4 h-4 mr-1.5" />
-                      Use Current Location
-                    </button>
-                  )}
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-semibold text-gray-800">Work Address</h3>
+                {isEditing && (
+                  <button
+                    type="button"
+                    onClick={() => handleLocationClick('work')}
+                    className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
+                  >
+                    <Icon name="Location" className="w-4 h-4 mr-1.5" />
+                    Use Current Location
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label
+                    htmlFor="workAddressStreet"
+                    className="block text-sm font-medium text-gray"
+                  >
+                    Street
+                  </label>
+                  <input
+                    type="text"
+                    id="workAddressStreet"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    value={workAddress.street}
+                    onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    id="workAddressCity"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    value={workAddress.city}
+                    onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="workAddressState" className="block text-sm font-medium text-gray">
+                    State
+                  </label>
+                  <input
+                    type="text"
+                    id="workAddressState"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    value={workAddress.state}
+                    onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="workAddressPincode"
+                    className="block text-sm font-medium text-gray"
+                  >
+                    Pincode
+                  </label>
+                  <input
+                    type="text"
+                    id="workAddressPincode"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    value={workAddress.pincode}
+                    onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="workAddressCountry"
+                    className="block text-sm font-medium text-gray"
+                  >
+                    Country
+                  </label>
+                  <input
+                    type="text"
+                    id="workAddressCountry"
+                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    value={workAddress.country}
+                    onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
+                    disabled={!isEditing}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="workAddressStreet" className="block text-sm font-medium text-gray">
-                  Street
-                </label>
-                <input
-                  type="text"
-                  id="workAddressStreet"
-                 className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
-                  value={workAddress.street}
-                  onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
-                  disabled={!isEditing}
-                />
-              </div>
-              <div>
-                <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray">
-                  City
-                </label>
-                <input
-                  type="text"
-                  id="workAddressCity"
-                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
-                  value={workAddress.city}
-                  onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
-                  disabled={!isEditing}
-                />
-              </div>
-              <div>
-                <label htmlFor="workAddressState" className="block text-sm font-medium text-gray">
-                  State
-                </label>
-                <input
-                  type="text"
-                  id="workAddressState"
-                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
-                  value={workAddress.state}
-                  onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
-                  disabled={!isEditing}
-                />
-              </div>
-              <div>
-                <label htmlFor="workAddressPincode" className="block text-sm font-medium text-gray">
-                  Pincode
-                </label>
-                <input
-                  type="text"
-                  id="workAddressPincode"
-                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
-                  value={workAddress.pincode}
-                  onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
-                  disabled={!isEditing}
-                />
-              </div>
-              <div>
-                <label htmlFor="workAddressCountry" className="block text-sm font-medium text-gray">
-                  Country
-                </label>
-                <input
-                  type="text"
-                  id="workAddressCountry"
-                  className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
-                  value={workAddress.country}
-                  onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
-                  disabled={!isEditing}
-                />
-              </div>
+            <div className="pt-4 flex justify-end space-x-2">
+              {!isEditing ? null : (
+                <>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      // Reset form fields to original fetched data
+                      if (fetchedUserData) {
+                        const user = fetchedUserData?.data?.user;
+                        setName(user?.name || '');
+                        setEmail(user?.email || '');
+                        setContactNo(user?.contact_no || '');
+                        setProfilePicture(
+                          user?.profile_picture || 'https://via.placeholder.com/150',
+                        );
+                        setBio(user?.bio || '');
+                        setAddress({
+                          street: user?.address?.street || '',
+                          city: user?.address?.city || '',
+                          state: user?.address?.state || '',
+                          pincode: user?.address?.pincode || '',
+                          country: user?.address?.country || 'India',
+                        });
+                        const workLocationString = user?.workLocation || '';
+                        const parts = workLocationString.split(', ').map((p) => p.trim());
+                        setWorkAddress((prev) => ({
+                          ...prev,
+                          street: parts[0] || '',
+                          city: parts[1] || '',
+                          state: parts[2] || '',
+                          pincode: parts[3] || '',
+                          country: parts[4] || 'India',
+                        }));
+                      }
+                      setIsEditing(false);
+                    }}
+                    className="inline-flex justify-center py-2 px-4 border border-gray shadow-sm text-sm font-medium rounded-md text-gray white-bg hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    onClick={handleSave}
+                    disabled={isUpdating}
+                    className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUpdating ? 'Saving...' : 'Save Profile'}
+                  </Button>
+                </>
+              )}
             </div>
-          </div>
-          <div className="pt-4 flex justify-end space-x-2">
-            {!isEditing ? null : (
-              <>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    // Reset form fields to original fetched data
-                    if (fetchedUserData) {
-                      const user = fetchedUserData?.data?.user;
-                      setName(user?.name || '');
-                      setEmail(user?.email || '');
-                      setContactNo(user?.contact_no || '');
-                      setProfilePicture(user?.profile_picture || 'https://via.placeholder.com/150');
-                      setBio(user?.bio || '');
-                      setAddress({
-                        street: user?.address?.street || '',
-                        city: user?.address?.city || '',
-                        state: user?.address?.state || '',
-                        pincode: user?.address?.pincode || '',
-                        country: user?.address?.country || 'India',
-                      });
-                      const workLocationString = user?.workLocation || '';
-                      const parts = workLocationString.split(', ').map((p) => p.trim());
-                      setWorkAddress((prev) => ({
-                        ...prev,
-                        street: parts[0] || '',
-                        city: parts[1] || '',
-                        state: parts[2] || '',
-                        pincode: parts[3] || '',
-                        country: parts[4] || 'India',
-                      }));
-                    }
-                    setIsEditing(false);
-                  }}
-                  className="inline-flex justify-center py-2 px-4 border border-gray shadow-sm text-sm font-medium rounded-md text-gray white-bg hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  onClick={handleSave}
-                  disabled={isUpdating}
-                  className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isUpdating ? 'Saving...' : 'Save Profile'}
-                </Button>
-              </>
-            )}
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 };

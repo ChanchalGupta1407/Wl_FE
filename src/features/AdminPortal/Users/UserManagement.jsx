@@ -16,7 +16,7 @@ import toastService from '../../../utils/toastService';
 
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
 import ActionMenu from '../../../components/common/ActionMenu';
-import AdminUserViewDetails from './AdminUserViewDetails';
+import { useNavigate } from 'react-router-dom';
 
 const style = {
   position: 'absolute',
@@ -40,11 +40,10 @@ function AdminUserManagement() {
   const [role, setRole] = useState(null);
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
+  const navigate = useNavigate();
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [userToEditId, setUserToEditId] = useState(null);
-  const [showViewModal, setShowViewModal] = useState(false);
-  const [userToViewId, setUserToViewId] = useState(null);
 
   const handleEditUser = (userId) => {
     setUserToEditId(userId);
@@ -57,14 +56,8 @@ function AdminUserManagement() {
     refetch(); // Refetch users after closing the edit modal to show updated data
   };
 
-  const handleViewUser = (userData) => {
-    setUserToViewId(userData);
-    setShowViewModal(true);
-  };
-
-  const handleCloseViewModal = () => {
-    setShowViewModal(false);
-    setUserToViewId(null);
+  const handleViewUser = (user) => {
+    navigate(`/admin/users-management/${user.id}`);
   };
 
   // State for confirmation modal
@@ -352,8 +345,6 @@ function AdminUserManagement() {
         />
       </div>
       {showEditModal && <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />}
-
-      {showViewModal && <AdminUserViewDetails user={userToViewId} onClose={handleCloseViewModal} />}
 
       {showConfirmationModal && (
         <ConfirmationModal

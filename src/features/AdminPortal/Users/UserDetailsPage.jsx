@@ -36,7 +36,7 @@ const UserDetailsPage = () => {
 
     return (
       <div>
-        <p className="text-primary text-base font-medium">{label}</p>
+        <p className="text-primary text-base font-medium mb-1">{label}</p>
         <p className="text-sm">{displayValue}</p>
       </div>
     );
@@ -86,8 +86,31 @@ const UserDetailsPage = () => {
               <Detail label="Role" value={formatRole(user.role)} />
               <Detail label="Bio" value={user.bio} />
               <Detail label="Created At" value={formatDate(user.createdAt)} />
-              <Detail label="Verified" value={user.isVerified ? 'Yes' : 'No'} />
-              <Detail label="Blocked" value={user.isBlocked ? 'Yes' : 'No'} />
+              <Detail
+                label="Verified"
+                value={
+                  <span
+                    className={`px-2 py-1 rounded-lg text-sm font-semibold ${
+                      user.isVerified ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {user.isVerified ? 'Verified' : 'Not Verified'}
+                  </span>
+                }
+              />
+
+              <Detail
+                label="Blocked"
+                value={
+                  <span
+                    className={`px-2 py-1 rounded-lg text-sm font-semibold ${
+                      user.isBlocked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+                    }`}
+                  >
+                    {user.isBlocked ? 'Blocked' : 'Active'}
+                  </span>
+                }
+              />
             </div>
           </div>
 

@@ -572,7 +572,7 @@ export default function App() {
       </Suspense>
 
       {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
-      {user?.role === 'professional' && (
+      {user && (
         <Suspense fallback={null}>
           <GlobalFeedbackModal />
         </Suspense>

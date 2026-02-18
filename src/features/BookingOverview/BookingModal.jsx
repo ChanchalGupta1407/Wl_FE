@@ -145,6 +145,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     booking_type: prefilledData?.booking_type || 'Day',
     booking_name: prefilledData?.booking_name || 'Individual',
@@ -773,23 +774,30 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         },
 
         modal: {
-          ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+          ondismiss: () => {
+            setIsSubmitting(false);
+            toast.info('Payment cancelled. Booking not confirmed.');
+          },
         },
       };
 
       const paymentObject = new window.Razorpay(options);
-      paymentObject.on('payment.failed', (err) =>
-        toast.error(`Payment failed: ${err.error.description}`),
-      );
+      paymentObject.on('payment.failed', (err) => {
+        setIsSubmitting(false);
+        toast.error(`Payment failed: ${err.error.description}`);
+      });
       paymentObject.open();
     } catch (err) {
+      setIsSubmitting(false);
       toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
     }
   };
 
   // Handle form submission
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     if (!validateForm()) return;
+    setIsSubmitting(true);
 
     try {
       if (!formData.entity_id || !userId) {
@@ -856,6 +864,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     } catch (err) {
       toast.error(err?.data?.message || err.message || 'Booking failed.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1492,12 +1502,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={isLoading}
+                      disabled={isSubmitting || isLoading}
                       className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
-                      {isLoading
-                        ? 'Confirming...'
+                      {isSubmitting || isLoading
+                        ? 'Processing...'
                         : isReschedule
                           ? 'Confirm Reschedule'
                           : payableAmount === 0

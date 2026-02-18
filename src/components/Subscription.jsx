@@ -556,7 +556,13 @@ export default function Subscription({ userType }) {
                         ? `Benefits active until ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
                           ? `Expires in ${getDaysUntilExpiry()} day${getDaysUntilExpiry() !== 1 ? 's' : ''}`
-                          : `Valid until ${new Date(currentSubscription?.endDate).toLocaleDateString()}`}
+                          : `Valid until ${new Date(currentSubscription?.endDate).toLocaleString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}`}
                     </p>
                   </div>
                 </div>
@@ -564,62 +570,42 @@ export default function Subscription({ userType }) {
                 {/* Actions */}
                 <div>
                   <div className="space-y-4">
-                    {/* Renew Button */}
-                    {!currentSubscription?.cancelled && (
-                      <Button
-                        onClick={() => {
-                          setSelectedPlan(currentSubscription?.plan);
-                          setShowUpgradeModal(true);
-                        }}
-                        className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
-                          isExpiryNear()
-                            ? 'bg-gradient-to-r from-amber-500 to-yellow-500 white-text shadow-lg hover:shadow-xl'
-                            : 'bg-gradient-to-r from-green-500 to-emerald-600 white-text shadow-lg hover:shadow-xl'
-                        }`}
-                      >
-                        {isExpiryNear() ? '🔄 Renew Now' : '🔄 Renew Plan'}
-                      </Button>
-                    )}
+                    {/* Renewal and Usage Info */}
+                    <div className="space-y-4">
+                      {/* Only show Renew button if expiry is near and plan is renewable (not one-time) */}
+                      {!currentSubscription?.cancelled &&
+                        currentSubscription?.plan?.period !== 'day' && (
+                          <Button
+                            onClick={() => {
+                              setSelectedPlan(currentSubscription?.plan);
+                              setShowUpgradeModal(true);
+                            }}
+                            className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
+                              isExpiryNear()
+                                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 white-text shadow-lg hover:shadow-xl'
+                                : 'bg-gradient-to-r from-green-500 to-emerald-600 white-text shadow-lg hover:shadow-xl'
+                            }`}
+                          >
+                            {isExpiryNear() ? '🔄 Renew Now' : '🔄 Extend Plan'}
+                          </Button>
+                        )}
 
-                    {/* Upgrade Options */}
-                    {!currentSubscription?.cancelled && (
-                      <div className="space-y-2">
-                        {plans
-                          .filter((plan) => {
-                            const currentIndex = plans.findIndex(
-                              (p) => p._id === currentSubscription?.plan._id,
-                            );
-                            const planIndex = plans.findIndex((p) => p._id === plan._id);
-                            return planIndex > currentIndex;
-                          })
-                          .map((upgradePlan) => (
-                            <Button
-                              key={upgradePlan._id}
-                              onClick={() => {
-                                setSelectedPlan(upgradePlan);
-                                setShowUpgradeModal(true);
-                              }}
-                              className="w-full py-3 border-2 border-green-200 text-success rounded-xl hover:border-green-300 hover:bg-green-50 transition-all duration-300 font-medium"
-                            >
-                              ⬆️ Upgrade to {upgradePlan.name}
-                            </Button>
-                          ))}
-                      </div>
-                    )}
+                      {/* Cancel Subscription Button - Hide for Day Passes / One Time Plans */}
+                      {currentSubscription &&
+                        currentSubscription.status === 'active' &&
+                        !currentSubscription.cancelled &&
+                        !currentSubscription.plan.isCustomPricing &&
+                        currentSubscription.plan.period !== 'day' && (
+                          <Button
+                            onClick={() => setShowCancelModal(true)}
+                            className="w-full py-3 border-2 border-red-200 text-red-500 rounded-xl hover:border-red-300 hover:bg-red-50 transition-all duration-300 font-medium"
+                            disabled={isCancellingSubscription}
+                          >
+                            {isCancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
+                          </Button>
+                        )}
 
-                    {/* Cancel Subscription Button */}
-                    {currentSubscription &&
-                      currentSubscription.status === 'active' &&
-                      !currentSubscription.cancelled &&
-                      !currentSubscription.plan.isCustomPricing && (
-                        <Button
-                          onClick={() => setShowCancelModal(true)}
-                          className="w-full py-3 border-2 border-red-200 text-red-500 rounded-xl hover:border-red-300 hover:bg-red-50 transition-all duration-300 font-medium"
-                          disabled={isCancellingSubscription}
-                        >
-                          {isCancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
-                        </Button>
-                      )}
+                    </div>
 
                     {/* Current Features */}
                     <div className="mt-6">
@@ -912,7 +898,7 @@ export default function Subscription({ userType }) {
                   </div>
                 </div>
 
-                <Button
+                {/* <Button
                   onClick={handleUpgradeClick}
                   bgColor="bg-teal-500"
                   textColor="white-text"
@@ -923,7 +909,7 @@ export default function Subscription({ userType }) {
                   {isCreatingSubscription || isChangingSubscription
                     ? 'Processing...'
                     : 'Upgrade Now ✨'}
-                </Button>
+                </Button> */}
               </div>
             )}
           </div>

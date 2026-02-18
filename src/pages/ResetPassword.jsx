@@ -4,6 +4,8 @@ import { useUpdatePasswordOfUserMutation } from '@/store/services/userApi';
 import ExpiredToken from '../components/ExpiredToken';
 import { decode } from 'jwt-js-decode';
 import toastService from '../utils/toastService';
+import Icon from '../components/Icon/Icon';
+import Button from '../components/common/Button';
 import Loading from '../components/Loading';
 
 const ResetPassword = () => {
@@ -22,6 +24,9 @@ const ResetPassword = () => {
     isTokenExpired: null,
     decodedTokenObj: null,
   });
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     if (token) {
@@ -81,36 +86,58 @@ const ResetPassword = () => {
     return (
       <div className="relative flex items-center justify-center min-h-screen">
         <div className="sidebar-background absolute inset-0 bg-cover bg-center blur-sm"></div>
+        <Button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="absolute top-6 left-6 z-50 text-base bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2 white-text hover:bg-teal-700 transition-colors"
+        >
+          <Icon name="LeftArrowWhite" className="w-6 h-6" />
+          Back
+        </Button>
         <div className="relative bg-white bg-opacity-90 backdrop-blur-md p-10 rounded-lg shadow-lg w-full max-w-md border-2 border-teal-600 hover:border-teal-400 hover:shadow-black hover:shadow-2xl">
           <h2 className="text-3xl font-bold text-center mb-6">Reset Password</h2>
           <form onSubmit={onSubmit} className="space-y-6">
-            <div>
+            <div className="relative">
               <label htmlFor="newPassword" className="block text-m font-bold">
                 New Password
               </label>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 placeholder="New Password"
                 name="newPassword"
                 value={newPassword}
                 onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-10"
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+              >
+                <Icon name={showPassword ? 'EyeVisible' : 'EyeHidden'} className="w-10 h-10" />
+              </button>
             </div>
-            <div>
+            <div className="relative">
               <label htmlFor="confirmNewPassword" className="block text-m font-bold">
                 Confirm New Password
               </label>
               <input
-                type="password"
+                type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="Confirm New Password"
                 name="confirmNewPassword"
                 value={confirmNewPassword}
                 onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-10"
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+              >
+                <Icon name={showConfirmPassword ? 'EyeVisible' : 'EyeHidden'} className="w-8 h-8" />
+              </button>
             </div>
             <button
               type="submit"

@@ -60,7 +60,7 @@ function RefSubscription() {
   return (
     <div className="w-full min-h-screen flex justify-center bg-gray pt-6 sm:pt-10 pb-10 overflow-y-auto">
       <div className="w-full max-w-5xl px-3 sm:px-6">
-        <div className="flex justify-end mb-6 sm:mb-8">
+        {/* <div className="flex justify-end mb-6 sm:mb-8">
           <Button
             onClick={() => setShowUpgradeModal(true)}
             bgColor="bg-teal-600 hover:bg-teal-700"
@@ -69,7 +69,7 @@ function RefSubscription() {
           >
             Upgrade Now →
           </Button>
-        </div>
+        </div> */}
 
         <div className="w-full flex justify-center">
           <Subscription userType="individual" />

@@ -272,7 +272,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
     calculateBookingPrice({
       entityId: entity_id,
-      bookingType: booking_type.toLowerCase(),
+      bookingType: booking_type,
       duration: durationInHours,
       userId,
       isExtension,
@@ -674,9 +674,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           return;
         }
 
+        const isPromoFree = promoApplied && baseAmount === 0;
+        const paymentId = isPromoFree ? 'PROMO_FREE' : 'CREDIT_ONLY';
+        const paymentStatus = isPromoFree ? 'waiver_by_promo' : 'paid_with_credits';
+
         const payload = {
           ...formData,
-          payment_id: 'CREDIT_ONLY',
+          payment_id: paymentId,
+          payment_status: paymentStatus,
           points_redeemed: pointsToRedeem,
           paid_amount: 0,
           total_price: baseAmount,
@@ -1489,9 +1494,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray">
                         {payableAmount === 0
-                          ? baseAmount === 0
-                            ? 'Covered by Subscription'
-                            : 'Paid with Credit Points'
+                          ? promoApplied
+                            ? 'Promotional Offer'
+                            : baseAmount === 0
+                              ? 'Covered by Subscription'
+                              : 'Paid with Credit Points'
                           : 'Razorpay'}
                       </div>
                     </InputCard>

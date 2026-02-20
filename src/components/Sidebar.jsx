@@ -227,6 +227,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Feedback" className="w-10 h-10" />,
       path: '/admin/support-tickets',
     },
+    {
+      title: 'Cron Jobs',
+      icon: <Icon name="Clock" className="w-10 h-10" />,
+      path: '/admin/cron-management',
+    },
   ];
 
   const organisationMenus = [

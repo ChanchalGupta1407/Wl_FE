@@ -227,11 +227,15 @@ const MyBooking = () => {
       no_of_guests: booking.no_of_guests,
       booking_name: booking.booking_name,
       booking_purpose: booking.booking_purpose,
+      booking_type: booking.booking_type,
+      durationType: booking.durationType || 'hourly',
+      table_no: booking.table_no || [],
 
       workspace: {
         entity_id: booking.entity_id?._id || booking.entity_id,
         name: booking.entity_id?.name,
         pricePerHour: booking.entity_id?.pricePerHour || 150,
+        weeklyAvailability: booking.entity_id?.weeklyAvailability,
       },
     });
   };
@@ -358,34 +362,31 @@ const MyBooking = () => {
         {/* Finish Booking Confirmation Modal */}
         {finishModalBooking && (
             <Modal
-                title="Finish Booking?"
+                title="Finish Booking Early?"
                 onClose={() => setFinishModalBooking(null)}
-                className="px-3 sm:px-6"
+                className="px-4 sm:px-6"
             >
-                <div className="space-y-4">
-                    <p className="text-gray-700">
-                        Are you sure you want to finish this booking early?
-                        <br />
-                        <span className="text-xs text-gray-500">
-                            This will mark the booking as completed. You won't be able to extend it properly after this.
-                        </span>
-                    </p>
-                    <div className="flex justify-end gap-3 mt-6">
-                        <Button
-                            variant="outline"
-                            onClick={() => setFinishModalBooking(null)}
-                            disabled={isFinishing}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            className="bg-primary text-white"
-                            onClick={handleConfirmFinish}
-                            disabled={isFinishing}
-                        >
-                            {isFinishing ? 'Finishing...' : 'Yes, Finish Booking'}
-                        </Button>
-                    </div>
+                <p className="text-base text-gray relative bottom-1">
+                    Are you sure you want to finish this booking early?
+                </p>
+                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
+                    <p>This will mark the booking as completed. You won't be able to extend it after this.</p>
+                </div>
+                <div className="flex justify-end gap-4 mt-9">
+                    <Button
+                        className="border border-[var(--color-red)] px-4 py-1 text-danger"
+                        onClick={() => setFinishModalBooking(null)}
+                        disabled={isFinishing}
+                    >
+                        No
+                    </Button>
+                    <Button
+                        className="px-4 py-1 bg-primary"
+                        onClick={handleConfirmFinish}
+                        disabled={isFinishing}
+                    >
+                        {isFinishing ? 'Finishing...' : 'Yes, Finish'}
+                    </Button>
                 </div>
             </Modal>
         )}

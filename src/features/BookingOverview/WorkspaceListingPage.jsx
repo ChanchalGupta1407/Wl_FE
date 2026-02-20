@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
@@ -38,12 +38,13 @@ const WorkspaceListingPage = () => {
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
 
   // Debounced fetch
-  const debouncedFetch = useCallback(
-    debounce(async (query, currentFilters, currentUserLocation) => {
+  // Use useMemo (not useCallback) so debounce timer is preserved across renders
+  const debouncedFetch = React.useMemo(() => {
+    return debounce(async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
       try {
         const requestBody = {
-          page,
-          limit: itemPerPage,
+          page: currentPage,
+          limit: currentLimit,
           search: query,
           spaceType: currentFilters.spaceType,
           openNow: currentFilters.openNow,
@@ -76,9 +77,8 @@ const WorkspaceListingPage = () => {
       } catch (error) {
         toastService.error('Error fetching entities:', error);
       }
-    }, 1000),
-    [page, itemPerPage, getAllEntities],
-  );
+    }, 1000);
+  }, [getAllEntities]);
 
   // Trigger API call only after user stops typing or filters change
   const isPartialTime =
@@ -89,8 +89,8 @@ const WorkspaceListingPage = () => {
 
     if (filters.nearby && !userLocation) return;
 
-    debouncedFetch(searchTerm, filters, userLocation);
-  }, [searchTerm, filters, debouncedFetch, userLocation]);
+    debouncedFetch(searchTerm, filters, userLocation, page, itemPerPage);
+  }, [searchTerm, filters, debouncedFetch, userLocation, page, itemPerPage]);
 
   useEffect(() => {
     if (!filters.nearby) {

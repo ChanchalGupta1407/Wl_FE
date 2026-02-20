@@ -101,7 +101,7 @@ function Dashboard_UI() {
       <DashboardHeader title="Welcome to Entity Dashboard" />
 
       {/* Upgrade Button */}
-      <div className="flex justify-end mb-4 mt-6 relative right-2 md:right-3 lg:right-5">
+      {/* <div className="flex justify-end mb-4 mt-6 relative right-2 md:right-3 lg:right-5">
         <button
           onClick={() => navigate('/entity-manager/subscriptions')}
           className="bg-primary white-text px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
@@ -109,7 +109,7 @@ function Dashboard_UI() {
           Upgrade Now
           <span>→</span>
         </button>
-      </div>
+      </div> */}
 
       <div className="flex flex-col px-2 md:px-3 py-2 lg:p-4">
         {/* Stats Cards */}

@@ -5,7 +5,7 @@ import {
   useSubmitFeedbackMutation,
 } from '../store/services/bookingApi';
 import Button from './common/Button';
-import Icon from './Icon/Icon';
+import Modal from './Modal';
 import { toast } from 'react-toastify';
 
 const GlobalFeedbackModal = () => {
@@ -19,8 +19,8 @@ const GlobalFeedbackModal = () => {
   });
   const [isAnonymous, setIsAnonymous] = useState(false);
 
-  // Skip query if not professional or not logged in
-  const shouldFetch = user?.role === 'professional';
+  // Check for pending feedback for any authenticated user
+  const shouldFetch = !!user;
   const { data, isLoading } = useGetPendingFeedbackQuery(undefined, {
     skip: !shouldFetch,
     pollingInterval: 0, // Don't poll, just check on mount/refresh
@@ -30,24 +30,10 @@ const GlobalFeedbackModal = () => {
   const [submitFeedback, { isLoading: isSubmitting }] = useSubmitFeedbackMutation();
 
   useEffect(() => {
-    if (data?.success && data?.data?.hasPending) {
-      const bookingId = data.data.booking._id;
-      const skippedBookingId = localStorage.getItem('skipped_feedback_booking_id');
-      const skippedTime = localStorage.getItem('skipped_feedback_timestamp');
-
-      // Check if user skipped this specific booking recently (e.g., within last 24 hours)
-      const isRecentlySkipped =
-        skippedBookingId === bookingId &&
-        skippedTime &&
-        Date.now() - parseInt(skippedTime) < 24 * 60 * 60 * 1000;
-
-      if (!isRecentlySkipped) {
-        // Small delay to not be jarring on login
-        const timer = setTimeout(() => {
-          setIsOpen(true);
-        }, 2000);
-        return () => clearTimeout(timer);
-      }
+    // Correctly access data from the response structure
+    if (data?.success && data?.hasPending) {
+       // Force open if there is pending feedback
+       setIsOpen(true);
     }
   }, [data]);
 
@@ -56,8 +42,8 @@ const GlobalFeedbackModal = () => {
   };
 
   const handleSkip = () => {
-    if (data?.data?.booking?._id) {
-      localStorage.setItem('skipped_feedback_booking_id', data.data.booking._id);
+    if (data?.booking?._id) {
+      localStorage.setItem('skipped_feedback_booking_id', data.booking._id);
       localStorage.setItem('skipped_feedback_timestamp', Date.now().toString());
     }
     setIsOpen(false);
@@ -75,7 +61,7 @@ const GlobalFeedbackModal = () => {
 
     try {
       await submitFeedback({
-        bookingId: data.data.booking._id,
+        bookingId: data.booking._id,
         feedbackText,
         ratings,
         isAnonymous,
@@ -89,9 +75,9 @@ const GlobalFeedbackModal = () => {
     }
   };
 
-  if (!isOpen || !data?.data?.booking) return null;
+  if (!isOpen || !data?.booking) return null;
 
-  const { booking } = data.data;
+  const { booking } = data;
 
   const renderStars = (category, label) => (
     <div className="mb-4">
@@ -117,70 +103,89 @@ const GlobalFeedbackModal = () => {
   );
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in-up">
-        <div className="p-6">
-          <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">How was your experience?</h2>
-            <p className="text-gray-500 mt-1">
-              at <span className="font-semibold text-primary">{booking.entityName}</span>
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              {new Date(booking.booking_start_date).toLocaleDateString()}
-            </p>
+    <Modal title="Share Your Feedback" onClose={handleClose}>
+      <p className="mb-4">
+        How was your experience with{' '}
+        <strong>{booking.entityName || 'the venue'}</strong>?
+      </p>
+      
+      <div className="space-y-4 my-4">
+        {/* Workspace Rating */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Workspace</label>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={`workspace-${star}`}
+                className={`cursor-pointer text-2xl ${
+                  star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
+                }`}
+                onClick={() => handleStarClick('workspaceExperience', star)}
+              >
+                ★
+              </span>
+            ))}
           </div>
+        </div>
 
-          <div className="space-y-2">
-            {renderStars('workspaceExperience', 'Workspace')}
-            {renderStars('foodExperience', 'Food & Beverages')}
-            {renderStars('overallExperience', 'Overall Experience')}
-
-            <div className="mt-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Any comments? (Optional)
-              </label>
-              <textarea
-                value={feedbackText}
-                onChange={(e) => setFeedbackText(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none resize-none text-sm"
-                rows="3"
-                placeholder="Tell us what you liked or what we can improve..."
-              />
-            </div>
-
-            <div className="flex items-center gap-2 mt-2">
-              <input
-                type="checkbox"
-                id="anonymous"
-                checked={isAnonymous}
-                onChange={(e) => setIsAnonymous(e.target.checked)}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
-              />
-              <label htmlFor="anonymous" className="text-sm text-gray-600">
-                Submit anonymously
-              </label>
-            </div>
+        {/* Food Rating */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Food & Beverages
+          </label>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={`food-${star}`}
+                className={`cursor-pointer text-2xl ${
+                  star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
+                }`}
+                onClick={() => handleStarClick('foodExperience', star)}
+              >
+                ★
+              </span>
+            ))}
           </div>
+        </div>
 
-          <div className="flex gap-3 mt-8">
-            <Button
-              variant="outline"
-              onClick={handleSkip}
-              className="flex-1 border-gray-300 text-gray-600 hover:bg-gray-50"
-            >
-              Remind Later
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={isSubmitting || !ratings.overallExperience}
-              className="flex-1 bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
-            </Button>
+        {/* Overall Rating */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Overall Experience
+          </label>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={`overall-${star}`}
+                className={`cursor-pointer text-2xl ${
+                  star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
+                }`}
+                onClick={() => handleStarClick('overallExperience', star)}
+              >
+                ★
+              </span>
+            ))}
           </div>
         </div>
       </div>
-    </div>
+
+      <textarea
+        className="w-full border p-2 rounded-md text-sm"
+        rows="4"
+        placeholder="Write your feedback..."
+        value={feedbackText}
+        onChange={(e) => setFeedbackText(e.target.value)}
+      />
+
+      <div className="flex justify-end gap-2 mt-4">
+        <Button variant="outline" onClick={handleClose}>
+          Cancel
+        </Button>
+        <Button disabled={isSubmitting || !ratings.overallExperience} onClick={handleSubmit}>
+          {isSubmitting ? 'Submitting...' : 'Submit'}
+        </Button>
+      </div>
+    </Modal>
   );
 };
 

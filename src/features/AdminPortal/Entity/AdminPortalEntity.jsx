@@ -187,7 +187,7 @@ function AdminPortalEntity() {
       label: 'Credits',
       field: 'walletBalance',
       render: (walletBalance) => (
-        <span className="font-semibold px-3 text-green-600">₹{walletBalance ?? 0}</span>
+        <span className="font-semibold px-3 text-green-600">₹{(walletBalance ?? 0) / 100}</span>
       ),
     },
     {

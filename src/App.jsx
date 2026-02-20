@@ -110,6 +110,7 @@ const AdminCashoutRequests = lazy(
   () => import('./features/AdminPortal/Wallet/AdminCashoutRequests.jsx'),
 );
 const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
+const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManagement.jsx'));
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
@@ -413,7 +414,9 @@ const router = createBrowserRouter([
                 element: <AdminSubscriptionDetail />,
               },
               { path: 'support-tickets', element: <AdminSupportTickets /> },
+
               { path: 'cashout-requests', element: <AdminCashoutRequests /> },
+              { path: 'cron-management', element: <CronManagement /> },
             ],
           },
         ],
@@ -572,7 +575,7 @@ export default function App() {
       </Suspense>
 
       {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
-      {user?.role === 'professional' && (
+      {user && (
         <Suspense fallback={null}>
           <GlobalFeedbackModal />
         </Suspense>

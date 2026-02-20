@@ -131,15 +131,21 @@ const MyTickets = () => {
         {!error && tickets.length === 0 && (
           <div className="p-12 text-center bg-gray-50 rounded-lg">
             <Icon name="Feedback" className="w-16 h-16 mx-auto text-gray-300" />
-            <h3 className="text-lg font-medium text-gray-700 mt-4">No tickets yet</h3>
+            <h3 className="text-lg font-medium text-gray-700 mt-4">
+              {statusFilter
+                ? `No ${statusFilter.replace('_', ' ').toLowerCase()} tickets found`
+                : 'No tickets yet'}
+            </h3>
             <p className="text-gray-500 mt-2">
-              Having an issue? Raise a support ticket and we'll help you out.
+              {statusFilter
+                ? 'Try changing the filter or raise a new ticket.'
+                : "Having an issue? Raise a support ticket and we'll help you out."}
             </p>
             <button
               onClick={() => setShowRaiseModal(true)}
               className="mt-4 px-6 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
-              Raise Your First Ticket
+              Raise Ticket
             </button>
           </div>
         )}

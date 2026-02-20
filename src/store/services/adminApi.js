@@ -454,6 +454,19 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: ['SupportTickets'],
     }),
+    
+    // Cron Management
+    getCrons: builder.query({
+      query: () => '/cron',
+      providesTags: ['Crons'],
+    }),
+    triggerCron: builder.mutation({
+      query: (cronId) => ({
+        url: '/cron/trigger',
+        method: 'POST',
+        body: { cronId },
+      }),
+    }),
   }),
 });
 
@@ -509,6 +522,8 @@ export const {
   useGetAdminSupportTicketByIdQuery,
   useUpdateSupportTicketStatusMutation,
   useRespondToSupportTicketMutation,
+  useGetCronsQuery,
+  useTriggerCronMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

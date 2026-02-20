@@ -48,11 +48,13 @@ const BookingDetailsModal = ({ booking, onClose }) => {
              <DetailLabelValue
                 label="Payment Method"
                 value={
-                  booking.payment_status === 'paid_with_credits'
-                    ? 'Credits'
-                    : booking.payment_id
-                      ? 'Razorpay'
-                      : 'N/A'
+                  booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE'
+                    ? 'Promo Code (Waived)'
+                    : booking.payment_status === 'paid_with_credits'
+                      ? 'Credits'
+                      : booking.payment_id
+                        ? 'Razorpay'
+                        : 'N/A'
                 }
               />
            </Section>

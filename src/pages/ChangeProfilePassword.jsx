@@ -14,6 +14,10 @@ const ChangeProfilePassword = () => {
   const [confirmError, setConfirmError] = useState('');
   const navigate = useNavigate();
 
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const handleConfirmPasswordChange = (e) => {
     const value = e.target.value;
     setConfirmPassword(value);
@@ -77,50 +81,71 @@ const ChangeProfilePassword = () => {
       <div className="white-bg shadow-xl rounded-2xl p-6 sm:p-10 w-full max-w-lg border border-gray-100">
         <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">Change Password</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
+          <div className="relative">
             <label htmlFor="currentPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               Current Password <RequiredLabel />
             </label>
             <input
-              type="password"
+              type={showCurrentPassword ? 'text' : 'password'}
               id="currentPassword"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50"
+              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50 pr-10"
               required
               placeholder="Enter current password"
             />
+            <button
+                type="button"
+                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+              >
+                <Icon name={showCurrentPassword ? 'EyeVisible' : 'EyeHidden'} className="w-8 h-8" />
+            </button>
           </div>
-          <div>
+          <div className="relative">
             <label htmlFor="newPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               New Password <RequiredLabel />
             </label>
             <input
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               id="newPassword"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50"
+              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-gray-900 bg-gray-50 pr-10"
               required
               placeholder="Enter new password"
             />
+             <button
+                type="button"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+              >
+                <Icon name={showNewPassword ? 'EyeVisible' : 'EyeHidden'} className="w-10 h-10" />
+            </button>
           </div>
-          <div>
+          <div className="relative">
             <label htmlFor="confirmPassword" className="block text-sm font-semibold text-gray-700 mb-2">
               Confirm New Password <RequiredLabel />
             </label>
             <input
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               id="confirmPassword"
               value={confirmPassword}
               onChange={handleConfirmPasswordChange}
-              className={`block w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition-all text-gray-900 bg-gray-50
+              className={`block w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition-all text-gray-900 bg-gray-50 pr-10
                 ${confirmError 
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
                   : 'border-gray-300 focus:ring-teal-500 focus:border-teal-500'}`}
               required
               placeholder="Confirm new password"
             />
+             <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+              >
+                <Icon name={showConfirmPassword ? 'EyeVisible' : 'EyeHidden'} className="w-10 h-10" />
+            </button>
             {confirmError && <p className="text-red-500 text-sm mt-1 font-medium">{confirmError}</p>}
           </div>
           <button

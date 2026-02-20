@@ -87,7 +87,7 @@ const Support = () => {
             className="px-6 md:px-4 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-1 md:gap-2"
           >
             <Icon name="PlusWhite" className="w-5 h-5" />
-            Raise Ticket
+            {tickets.length === 0 ? 'Raise Your First Ticket' : 'Raise Ticket'}
           </button>
         </div>
       </div>

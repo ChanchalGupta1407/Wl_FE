@@ -145,6 +145,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     booking_type: prefilledData?.booking_type || 'Day',
     booking_name: prefilledData?.booking_name || 'Individual',
@@ -260,18 +261,31 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const end = new Date(`${booking_end_date}T${booking_end_time}`);
     if (end <= start && booking_type !== 'Weekly' && booking_type !== 'Monthly') return;
 
-    const durationInHours = calculateDurationInHours(
-      booking_start_date,
-      booking_end_date,
-      booking_start_time,
-      booking_end_time,
-      booking_type,
-      displayWorkspace?.weeklyAvailability,
-    );
+    let durationInHours;
+
+    if (isExtension) {
+      // For extensions, calculate the additional hours being extended
+      const originalEnd = new Date(
+        `${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`,
+      );
+      const newEnd = new Date(`${booking_end_date}T${booking_end_time}`);
+      durationInHours = Math.max(0, Math.ceil((newEnd - originalEnd) / (1000 * 60 * 60)));
+      if (durationInHours <= 0) return; // No extension yet, skip price calculation
+    } else {
+      durationInHours = calculateDurationInHours(
+        booking_start_date,
+        booking_end_date,
+        booking_start_time,
+        booking_end_time,
+        booking_type,
+        displayWorkspace?.weeklyAvailability,
+      );
+    }
+
 
     calculateBookingPrice({
       entityId: entity_id,
-      bookingType: booking_type.toLowerCase(),
+      bookingType: booking_type,
       duration: durationInHours,
       userId,
       isExtension,
@@ -562,6 +576,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       if (newEndDate <= originalEndDate) {
         newErrors.booking_end_time = 'Extended end time must be later than current end time.';
       }
+
+      // Check if extended end time exceeds workspace closing hours
+      const endDay = new Date(formData.booking_end_date);
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
+      if (daySchedule) {
+        if (daySchedule.status === 'Closed') {
+          newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
+        } else if (daySchedule.close && formData.booking_end_time > daySchedule.close) {
+          newErrors.booking_end_time = `End time cannot exceed closing time (${daySchedule.close})`;
+        }
+      }
     }
 
     setErrors(newErrors);
@@ -673,9 +699,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           return;
         }
 
+        const isPromoFree = promoApplied && baseAmount === 0;
+        const paymentId = isPromoFree ? 'PROMO_FREE' : 'CREDIT_ONLY';
+        const paymentStatus = isPromoFree ? 'waiver_by_promo' : 'paid_with_credits';
+
         const payload = {
           ...formData,
-          payment_id: 'CREDIT_ONLY',
+          payment_id: paymentId,
+          payment_status: paymentStatus,
           points_redeemed: pointsToRedeem,
           paid_amount: 0,
           total_price: baseAmount,
@@ -773,23 +804,30 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         },
 
         modal: {
-          ondismiss: () => toast.info('Payment cancelled. Booking not confirmed.'),
+          ondismiss: () => {
+            setIsSubmitting(false);
+            toast.info('Payment cancelled. Booking not confirmed.');
+          },
         },
       };
 
       const paymentObject = new window.Razorpay(options);
-      paymentObject.on('payment.failed', (err) =>
-        toast.error(`Payment failed: ${err.error.description}`),
-      );
+      paymentObject.on('payment.failed', (err) => {
+        setIsSubmitting(false);
+        toast.error(`Payment failed: ${err.error.description}`);
+      });
       paymentObject.open();
     } catch (err) {
+      setIsSubmitting(false);
       toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
     }
   };
 
   // Handle form submission
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     if (!validateForm()) return;
+    setIsSubmitting(true);
 
     try {
       if (!formData.entity_id || !userId) {
@@ -806,10 +844,32 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
 
       if (isExtension) {
-        if (baseAmount <= 0) {
+        const originalEnd = new Date(
+          `${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`,
+        );
+        const newEnd = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+        if (newEnd <= originalEnd) {
           toast.error('Please select a valid extended end time');
           return;
         }
+
+        // If amount is 0 (subscription-covered), directly call extend API without payment
+        if (baseAmount === 0) {
+          const diffMs = newEnd - originalEnd;
+          const extendedHours = Math.ceil(diffMs / (1000 * 60 * 60));
+          await extendBookingHours({
+            bookingId,
+            extendedHours,
+            newEndTime: formData.booking_end_time,
+            newEndDate: formData.booking_end_date,
+            paid_amount: 0,
+            payment_method: 'SUBSCRIPTION',
+          }).unwrap();
+          toast.success('Booking extended (covered by subscription)');
+          onClose?.();
+          return;
+        }
+
         await handlePayment({
           isExtension: true,
           bookingId: prefilledData.bookingId,
@@ -856,6 +916,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     } catch (err) {
       toast.error(err?.data?.message || err.message || 'Booking failed.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1479,9 +1541,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray">
                         {payableAmount === 0
-                          ? baseAmount === 0
-                            ? 'Covered by Subscription'
-                            : 'Paid with Credit Points'
+                          ? promoApplied
+                            ? 'Promotional Offer'
+                            : baseAmount === 0
+                              ? 'Covered by Subscription'
+                              : 'Paid with Credit Points'
                           : 'Razorpay'}
                       </div>
                     </InputCard>
@@ -1492,12 +1556,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={isLoading}
+                      disabled={isSubmitting || isLoading}
                       className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
-                      {isLoading
-                        ? 'Confirming...'
+                      {isSubmitting || isLoading
+                        ? 'Processing...'
                         : isReschedule
                           ? 'Confirm Reschedule'
                           : payableAmount === 0

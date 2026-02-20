@@ -140,7 +140,7 @@ const ReceiptModal = ({ booking, onClose }) => {
             
              <div className="mt-8 pt-4 border-t text-center text-xs text-gray-400">
                 <p>Thank you for booking with WorkLeisure!</p>
-                <p>For support, contact us at support@workleisure.in</p>
+                <p>For support, contact us at info@workleisure.in</p>
             </div>
         </div>
       </div>

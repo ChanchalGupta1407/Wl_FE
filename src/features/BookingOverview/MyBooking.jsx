@@ -227,11 +227,15 @@ const MyBooking = () => {
       no_of_guests: booking.no_of_guests,
       booking_name: booking.booking_name,
       booking_purpose: booking.booking_purpose,
+      booking_type: booking.booking_type,
+      durationType: booking.durationType || 'hourly',
+      table_no: booking.table_no || [],
 
       workspace: {
         entity_id: booking.entity_id?._id || booking.entity_id,
         name: booking.entity_id?.name,
         pricePerHour: booking.entity_id?.pricePerHour || 150,
+        weeklyAvailability: booking.entity_id?.weeklyAvailability,
       },
     });
   };

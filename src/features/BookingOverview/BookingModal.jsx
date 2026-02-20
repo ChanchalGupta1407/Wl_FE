@@ -261,14 +261,27 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const end = new Date(`${booking_end_date}T${booking_end_time}`);
     if (end <= start && booking_type !== 'Weekly' && booking_type !== 'Monthly') return;
 
-    const durationInHours = calculateDurationInHours(
-      booking_start_date,
-      booking_end_date,
-      booking_start_time,
-      booking_end_time,
-      booking_type,
-      displayWorkspace?.weeklyAvailability,
-    );
+    let durationInHours;
+
+    if (isExtension) {
+      // For extensions, calculate the additional hours being extended
+      const originalEnd = new Date(
+        `${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`,
+      );
+      const newEnd = new Date(`${booking_end_date}T${booking_end_time}`);
+      durationInHours = Math.max(0, Math.ceil((newEnd - originalEnd) / (1000 * 60 * 60)));
+      if (durationInHours <= 0) return; // No extension yet, skip price calculation
+    } else {
+      durationInHours = calculateDurationInHours(
+        booking_start_date,
+        booking_end_date,
+        booking_start_time,
+        booking_end_time,
+        booking_type,
+        displayWorkspace?.weeklyAvailability,
+      );
+    }
+
 
     calculateBookingPrice({
       entityId: entity_id,
@@ -563,6 +576,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       if (newEndDate <= originalEndDate) {
         newErrors.booking_end_time = 'Extended end time must be later than current end time.';
       }
+
+      // Check if extended end time exceeds workspace closing hours
+      const endDay = new Date(formData.booking_end_date);
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
+      if (daySchedule) {
+        if (daySchedule.status === 'Closed') {
+          newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
+        } else if (daySchedule.close && formData.booking_end_time > daySchedule.close) {
+          newErrors.booking_end_time = `End time cannot exceed closing time (${daySchedule.close})`;
+        }
+      }
     }
 
     setErrors(newErrors);
@@ -819,10 +844,32 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
 
       if (isExtension) {
-        if (baseAmount <= 0) {
+        const originalEnd = new Date(
+          `${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`,
+        );
+        const newEnd = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+        if (newEnd <= originalEnd) {
           toast.error('Please select a valid extended end time');
           return;
         }
+
+        // If amount is 0 (subscription-covered), directly call extend API without payment
+        if (baseAmount === 0) {
+          const diffMs = newEnd - originalEnd;
+          const extendedHours = Math.ceil(diffMs / (1000 * 60 * 60));
+          await extendBookingHours({
+            bookingId,
+            extendedHours,
+            newEndTime: formData.booking_end_time,
+            newEndDate: formData.booking_end_date,
+            paid_amount: 0,
+            payment_method: 'SUBSCRIPTION',
+          }).unwrap();
+          toast.success('Booking extended (covered by subscription)');
+          onClose?.();
+          return;
+        }
+
         await handlePayment({
           isExtension: true,
           bookingId: prefilledData.bookingId,

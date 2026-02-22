@@ -51,7 +51,7 @@ const toastService = {
     toast.info(message, {
       ...defaultOptions,
       ...options,
-      toastId: `info-${Date.now()}`,
+      toastId: options.toastId || `info-${Date.now()}`,
     });
   },
 
@@ -70,6 +70,10 @@ const toastService = {
 
   dismiss: () => {
     toast.dismiss();
+  },
+
+  isActive: (toastId) => {
+    return toast.isActive(toastId);
   },
 };
 

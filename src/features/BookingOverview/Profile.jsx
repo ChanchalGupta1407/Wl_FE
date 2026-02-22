@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateUserDetailsMutation,
@@ -16,9 +17,11 @@ import DashboardHeader from '../../components/DashboardHeader';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const [isEditing, setIsEditing] = useState(false);
+  const wasProfileIncomplete = useRef(false);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -121,7 +124,23 @@ const ProfessionalProfile = () => {
 
   const handleSave = async () => {
     try {
-      // PINCODE VALIDATION REMOVED AS PER USER REQUEST
+      // Validate contact number (10 digits)
+      if (contactNo && !/^\d{10}$/.test(contactNo)) {
+        toastService.error('Please enter a valid 10-digit contact number.');
+        return;
+      }
+
+      // Validate pincode (6 digits) for residential address
+      if (address.pincode && !/^\d{6}$/.test(address.pincode)) {
+        toastService.error('Please enter a valid 6-digit residential pincode.');
+        return;
+      }
+
+      // Validate pincode (6 digits) for work address
+      if (workAddress.pincode && !/^\d{6}$/.test(workAddress.pincode)) {
+        toastService.error('Please enter a valid 6-digit work address pincode.');
+        return;
+      }
       let profilePictureUrl = profilePicture;
 
       // If the profilePicture is still the placeholder, set it to null before sending to backend
@@ -161,8 +180,14 @@ const ProfessionalProfile = () => {
       // ✅ 6. API UPDATE
       await updateUserDetails(body).unwrap();
       toastService.success('Profile updated successfully!');
-      refetch(); // Refetch user data to update the UI
-      setIsEditing(false); // Exit editing mode
+      await refetch(); // Wait for fresh data before navigating
+      setIsEditing(false);
+
+      // If profile was previously incomplete, navigate to dashboard
+      if (wasProfileIncomplete.current) {
+        wasProfileIncomplete.current = false;
+        navigate('/booking/dashboard', { replace: true });
+      }
     } catch (error) {
       toastService.error('Failed to update profile.');
       console.error('Update error:', error);
@@ -201,6 +226,17 @@ const ProfessionalProfile = () => {
     }
   }, [fetchedUserData]);
 
+  // Check if profile is incomplete and auto-enable editing
+  const hasAddress = address && (address.city || address.street);
+  const isProfileIncomplete = !name || !email || !contactNo || !hasAddress;
+
+  useEffect(() => {
+    if (!isLoading && fetchedUserData && isProfileIncomplete) {
+      wasProfileIncomplete.current = true;
+      setIsEditing(true);
+    }
+  }, [isLoading, fetchedUserData, isProfileIncomplete]);
+
   if (isLoading) {
     return (
       <div className="p-6">
@@ -212,6 +248,17 @@ const ProfessionalProfile = () => {
   return (
     <>
       <DashboardHeader title="My Profile" />
+      {isProfileIncomplete && (
+        <div className="max-w-4xl mx-auto mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
+          <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>
+          <div>
+            <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
+            <p className="text-amber-700 text-xs mt-1">
+              Fill in your name, email, contact number, and address to start booking workspaces.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl">
         <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
           <div className="text-center ">
@@ -306,11 +353,16 @@ const ProfessionalProfile = () => {
               Contact Number <RequiredLabel />
             </label>
             <input
-              type="text"
+              type="tel"
               id="contactNo"
+              maxLength={10}
+              pattern="[0-9]*"
               className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={contactNo}
-              onChange={(e) => setContactNo(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                setContactNo(val);
+              }}
               disabled={!isEditing}
             />
           </div>
@@ -394,9 +446,14 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-pincode"
+                    maxLength={6}
+                    pattern="[0-9]*"
                     className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={address.pincode || ''}
-                    onChange={(e) => handleAddressChange('pincode', e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      handleAddressChange('pincode', val);
+                    }}
                     disabled={!isEditing}
                   />
                 </div>
@@ -483,9 +540,14 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="workAddressPincode"
+                    maxLength={6}
+                    pattern="[0-9]*"
                     className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
                     value={workAddress.pincode}
-                    onChange={(e) => setWorkAddress({ ...workAddress, pincode: e.target.value })}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setWorkAddress({ ...workAddress, pincode: val });
+                    }}
                     disabled={!isEditing}
                   />
                 </div>

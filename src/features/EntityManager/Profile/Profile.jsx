@@ -19,7 +19,6 @@ import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
 import { useNavigate } from 'react-router-dom';
-import EntityOnboardingWorkflowModal from '../../../components/EntityOnboardingWorkflowModal';
 import {
   Select,
   SelectContent,
@@ -57,7 +56,6 @@ const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
-  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
   const [wifi, setWifi] = useState({
     ssid: '',
     password: '',
@@ -191,15 +189,6 @@ const Profile = () => {
     }
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
-  useEffect(() => {
-    if (!user?.role || !entityData) return;
-
-    const isEntity = user.role === 'entity_manager';
-
-    const shouldShow = isEntity && user.isNewUser === true;
-
-    setShowWorkflowModal(shouldShow);
-  }, [user, entityData]);
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
@@ -451,7 +440,7 @@ const Profile = () => {
       }));
       setHasWifiPassword(true);
 
-      refetch();
+      await refetch();
       if (authUser?.isNewUser) {
         navigate('/entity-manager/table-management');
       }
@@ -514,6 +503,17 @@ const Profile = () => {
   return (
     <>
       <DashboardHeader title="Profile" />
+      {authUser?.isNewUser && (
+        <div className="mx-2 xl:mx-4 mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
+          <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>
+          <div>
+            <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
+            <p className="text-amber-700 text-xs mt-1">
+              Fill in all required fields and save to unlock all features like dashboard, bookings, and more.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="flex items-center justify-center min-h-screen  xl:p-4 px-2 py-2">
         <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
           <div className="p-2 xl:p-4">
@@ -955,12 +955,6 @@ const Profile = () => {
           />
         )}
       </div>
-      <EntityOnboardingWorkflowModal
-        open={showWorkflowModal}
-        onClose={() => setShowWorkflowModal(false)}
-        entityId={resId}
-        paymentStatus={entityData?.onboardingPayment?.status}
-      />
     </>
   );
 };

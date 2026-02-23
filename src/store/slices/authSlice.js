@@ -75,6 +75,12 @@ const authSlice = createSlice({
       state.token = action.payload;
     },
 
+    updateUser: (state, action) => {
+      if (state.user) {
+        state.user = { ...state.user, ...action.payload };
+      }
+    },
+
     resetState: () => initialState,
   },
 });
@@ -91,6 +97,7 @@ export const {
   logoutRejected,
   logout,
   setAccessToken,
+  updateUser,
   resetState,
 } = authSlice.actions;
 

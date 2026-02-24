@@ -8,8 +8,23 @@ import Loading from '../components/Loading';
 import { useGetEntityDetailsQuery } from '../store/services/entityManagerApi'; // Corrected path
 import {
   useGetWalletBalanceQuery,
-  useSendMoneyToEntityMutation,
+  useCreateSendMoneyOrderMutation,
+  useVerifySendMoneyPaymentMutation,
 } from '../store/services/walletApi';
+
+const loadRazorpayScript = (src) => {
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => {
+      resolve(true);
+    };
+    script.onerror = () => {
+      resolve(false);
+    };
+    document.body.appendChild(script);
+  });
+};
 
 const SendMoneyPage = () => {
   const { entityId } = useParams();
@@ -31,12 +46,14 @@ const SendMoneyPage = () => {
     refetch: refetchWalletBalance,
   } = useGetWalletBalanceQuery();
 
-  const [sendMoneyToEntity, { isLoading: isSendingMoney, isError: isSendError, error: sendError }] =
-    useSendMoneyToEntityMutation();
+  const [createSendMoneyOrder, { isLoading: isCreatingOrder }] = useCreateSendMoneyOrderMutation();
+  const [verifySendMoneyPayment, { isLoading: isVerifyingPayment }] = useVerifySendMoneyPaymentMutation();
 
   const [entityName, setEntityName] = useState('');
   const [currentBalance, setCurrentBalance] = useState(0);
-  const [amountToSend, setAmountToSend] = useState(0);
+  
+  const [amountToSend, setAmountToSend] = useState('');
+  const [creditsToRedeem, setCreditsToRedeem] = useState(0);
 
   useEffect(() => {
     if (!token || !user) {
@@ -65,38 +82,129 @@ const SendMoneyPage = () => {
     if (isWalletError) {
       toastService.error(walletError?.data?.message || 'Failed to load wallet balance.');
     }
-    if (isSendError) {
-      toastService.error(sendError?.data?.message || 'Failed to send money.');
+  }, [isEntityError, entityError, isWalletError, walletError]);
+
+  const handleAmountChange = (e) => {
+    const val = parseFloat(e.target.value);
+    setAmountToSend(e.target.value);
+    if (!isNaN(val)) {
+       // Adjust credits if they exceed the new amount
+       if (creditsToRedeem > val) {
+         setCreditsToRedeem(val);
+       }
     }
-  }, [isEntityError, entityError, isWalletError, walletError, isSendError, sendError]);
+  };
+
+  const handleCreditsChange = (e) => {
+    const val = parseFloat(e.target.value);
+    const amt = parseFloat(amountToSend) || 0;
+    const maxRedeemable = Math.min(currentBalance, amt);
+
+    if (isNaN(val) || val < 0) {
+      setCreditsToRedeem(0);
+    } else if (val > maxRedeemable) {
+      setCreditsToRedeem(maxRedeemable);
+    } else {
+      setCreditsToRedeem(val);
+    }
+  };
 
   const handleSendMoney = async () => {
-    if (amountToSend <= 0) {
+    const payableAmount = parseFloat(amountToSend);
+    if (isNaN(payableAmount) || payableAmount <= 0) {
       toastService.warn('Please enter a valid amount to send.');
-      return;
-    }
-    if (amountToSend > currentBalance) {
-      toastService.error('Insufficient balance.');
       return;
     }
 
     try {
-      await sendMoneyToEntity({ entityId, amount: amountToSend }).unwrap();
-      toastService.success(`Successfully sent ₹${amountToSend.toFixed(2)} to ${entityName}.`);
-      refetchWalletBalance(); // Refetch balance to update UI
-      setAmountToSend(0); // Reset slider
-      // Navigate to credit history page after successful transaction
-      navigate('/booking/credits');
+      const orderRes = await createSendMoneyOrder({ 
+        entityId, 
+        amount: payableAmount, 
+        pointsToRedeem: creditsToRedeem 
+      }).unwrap();
+
+      const { order, transactionId, finalAmount } = orderRes;
+
+      if (finalAmount === 0) {
+        // Fully paid with credits
+        await verifyPaymentBackend({
+          transactionId,
+          orderId: order.id,
+          pointsToRedeem: creditsToRedeem,
+        });
+        return;
+      }
+
+      // Load Razorpay
+      const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+      if (!scriptLoaded) {
+        return toastService.error('Razorpay SDK failed to load. Are you online?');
+      }
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Workleisure',
+        description: `Send Money to ${entityName}`,
+        order_id: order.id,
+        handler: async function (response) {
+          await verifyPaymentBackend({
+            transactionId,
+            orderId: response.razorpay_order_id,
+            paymentId: response.razorpay_payment_id,
+            signature: response.razorpay_signature,
+            pointsToRedeem: creditsToRedeem,
+          });
+        },
+        prefill: {
+          name: user?.name || '',
+          email: user?.email || '',
+          contact: user?.contact_no || '',
+        },
+        theme: {
+          color: '#14b8a6', // teal-500
+        },
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', function (response) {
+        toastService.error(response.error.description || 'Payment Failed');
+      });
+      paymentObject.open();
+
     } catch (err) {
-      console.error('Error sending money:', err);
-      // Error handled by useEffect above
+      console.error('Error initiating send money:', err);
+      toastService.error(err?.data?.message || 'Failed to initiate payment.');
     }
   };
 
-  const overallLoading = isEntityLoading || isWalletLoading || isSendingMoney;
-  const overallError = isEntityError || isWalletError || isSendError;
+  const verifyPaymentBackend = async (verifyData) => {
+    try {
+      await verifySendMoneyPayment(verifyData).unwrap();
+      
+      const payableAmount = parseFloat(amountToSend);
+      toastService.success(`Successfully sent ₹${payableAmount.toFixed(2)} to ${entityName}.`);
+      
+      refetchWalletBalance(); // Refetch balance to update UI
+      setAmountToSend('');
+      setCreditsToRedeem(0);
+      
+      // Navigate to credit history page after successful transaction
+      navigate('/booking/credits');
+    } catch (err) {
+      console.error('Error verifying payment:', err);
+      toastService.error(err?.data?.message || 'Payment verification failed.');
+    }
+  };
 
-  if (overallLoading) {
+  const overallLoading = isEntityLoading || isWalletLoading || isCreatingOrder || isVerifyingPayment;
+  const overallError = isEntityError || isWalletError;
+
+  const getAmountValue = () => parseFloat(amountToSend) || 0;
+  const finalPayable = Math.max(0, getAmountValue() - creditsToRedeem);
+
+  if (overallLoading && !isCreatingOrder && !isVerifyingPayment) {
     return <Loading />;
   }
 
@@ -109,52 +217,79 @@ const SendMoneyPage = () => {
       <h1 className="text-3xl font-bold text-center mb-6">Send Money to {entityName}</h1>
 
       <div className="bg-white shadow-md rounded-lg p-6 max-w-md mx-auto">
+        <div className="mb-4 flex flex-col items-center justify-between border-b pb-4">
+          <div className="text-center">
+            <p className="text-lg font-semibold text-gray-700">Your Credits:</p>
+            <p className="text-2xl font-bold text-teal-primary">₹{(currentBalance || 0).toFixed(2)}</p>
+          </div>
+        </div>
+
         <div className="mb-4">
-          <p className="text-lg font-semibold">Your Current Balance:</p>
-          <p className="text-2xl text-teal-primary">₹{(currentBalance || 0).toFixed(2)}</p>
+          <label className="block text-gray-700 text-sm font-bold mb-2">
+            Amount to Send (₹):
+          </label>
+          <input
+            type="number"
+            value={amountToSend}
+            onChange={handleAmountChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition"
+            placeholder="Enter amount e.g. 500"
+            min="0"
+          />
         </div>
 
         <div className="mb-6">
-          <label htmlFor="amountSlider" className="block text-gray-700 text-sm font-bold mb-2">
-            Amount to Send: ₹{amountToSend.toFixed(2)}
+          <label className="block text-gray-700 text-sm font-bold mb-2 flex justify-between">
+            <span>Credits to Redeem:</span>
+            <span className="text-teal-600 font-normal">Max: ₹{Math.min(currentBalance, getAmountValue()).toFixed(2)}</span>
           </label>
           <input
             type="range"
-            id="amountSlider"
             min="0"
-            max={currentBalance}
-            value={amountToSend}
-            onChange={(e) => setAmountToSend(parseFloat(e.target.value))}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
+            max={Math.min(currentBalance, getAmountValue())}
+            value={creditsToRedeem}
+            onChange={handleCreditsChange}
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600 mb-2"
           />
-          <input
-            type="number"
-            value={amountToSend.toFixed(2)}
-            onChange={(e) => {
-              const value = parseFloat(e.target.value);
-              if (!isNaN(value) && value >= 0 && value <= currentBalance) {
-                setAmountToSend(value);
-              } else if (value < 0) {
-                setAmountToSend(0);
-              } else if (value > currentBalance) {
-                setAmountToSend(currentBalance);
-              }
-            }}
-            className="mt-2 p-2 border rounded-md w-full text-center"
-            placeholder="Enter amount"
-          />
+          <div className="flex gap-2 items-center">
+            <span className="font-semibold text-gray-600">₹</span>
+            <input
+              type="number"
+              value={creditsToRedeem}
+              onChange={handleCreditsChange}
+              className="p-2 border border-gray-300 rounded-md w-full text-center focus:outline-none focus:ring-1 focus:ring-teal-500"
+              placeholder="0"
+              min="0"
+            />
+          </div>
+        </div>
+
+        <div className="bg-gray-50 p-4 rounded-lg mb-6 border border-gray-100">
+          <div className="flex justify-between mb-2 text-sm text-gray-600">
+            <span>Total Amount:</span>
+            <span>₹{getAmountValue().toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between mb-2 text-sm text-red-500 font-medium">
+            <span>Credits Applied:</span>
+            <span>- ₹{creditsToRedeem.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between border-t border-gray-200 pt-2 font-bold text-lg text-gray-800">
+            <span>Amount to Pay:</span>
+            <span>₹{finalPayable.toFixed(2)}</span>
+          </div>
         </div>
 
         <button
           onClick={handleSendMoney}
-          disabled={amountToSend <= 0 || amountToSend > currentBalance || overallLoading}
-          className="w-full bg-primary hover:bg-teal-700 white-text font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline disabled:bg-gray-400 flex items-center justify-center"
+          disabled={getAmountValue() <= 0 || overallLoading}
+          className="w-full bg-primary hover:bg-teal-700 white-text font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-4 focus:ring-teal-300 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md"
         >
-          {overallLoading ? (
+          {isCreatingOrder || isVerifyingPayment ? (
             'Processing...'
           ) : (
             <>
-              <Icon name="Send" className="mr-2 w-10 h-10" /> Send Money
+              <Icon name="Send" className="mr-2 w-6 h-6" /> 
+              {finalPayable > 0 ? `Pay ₹${finalPayable.toFixed(2)}` : 'Pay using Credits'}
             </>
           )}
         </button>

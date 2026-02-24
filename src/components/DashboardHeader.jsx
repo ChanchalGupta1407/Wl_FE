@@ -6,6 +6,7 @@ import useHandleLogout from '../hooks/useHandleLogout';
 import NotificationMenu from './common/NotificationMenu';
 import Button from './common/Button';
 import Icon from './Icon/Icon';
+import QRScannerModal from './common/QRScannerModal';
 
 import useCanGoBack from '../hooks/useCanGoBack';
 
@@ -14,6 +15,7 @@ const DashboardHeader = ({ title }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
   // const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
@@ -34,6 +36,53 @@ const DashboardHeader = ({ title }) => {
     setIsModalOpen(false);
     setDropdownOpen(false);
   };
+
+  const handleQRScanClick = () => {
+    // Check if running in full native mode via flutter
+    const isWebView = navigator.userAgent.includes('WorkLisureMobile');
+    if (isWebView && window.FlutterScanner) {
+      window.FlutterScanner.postMessage('scan_qr');
+    } else {
+      setIsQRScannerOpen(true);
+    }
+  };
+
+  // Setup the global callback for Flutter scanner
+  useState(() => {
+    window.onQRCodeScanned = (scannedUrl) => {
+      if (scannedUrl) {
+        // If it's a URL in our domain, navigate to it
+        try {
+          const url = new URL(scannedUrl);
+          if (url.pathname.includes('/send-money/')) {
+            navigate(url.pathname);
+          } else {
+            window.location.href = scannedUrl;
+          }
+        } catch (e) {
+          // If not a valid URL, just log or show error
+          console.error("Invalid QR Code scanned", scannedUrl);
+        }
+      }
+    };
+  }, []);
+
+  const handleQRScanSuccess = (decodedText) => {
+    setIsQRScannerOpen(false);
+    if (decodedText) {
+      try {
+        const url = new URL(decodedText);
+        if (url.pathname.includes('/send-money/')) {
+          navigate(url.pathname);
+        } else {
+          window.location.href = decodedText;
+        }
+      } catch (e) {
+        console.error("Invalid QR Code scanned", decodedText);
+      }
+    }
+  };
+
   const handleConfirmLogout = () => {
     if (isLoggingOut) return;
 
@@ -66,6 +115,13 @@ const DashboardHeader = ({ title }) => {
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">{title}</h1>
 
       <div className="flex items-center space-x-4">
+        <button
+          onClick={handleQRScanClick}
+          className="p-2 hover:bg-gray-100 rounded-full transition-colors flex items-center justify-center border border-primary text-primary"
+          title="Scan QR Code"
+        >
+          <Icon name="Camera" className="w-6 h-6" /> {/* Replace with available icon like Camera or similar, or QrCode */}
+        </button>
         <div className="flex items-center justify-center">
           <NotificationMenu />
         </div>
@@ -105,6 +161,12 @@ const DashboardHeader = ({ title }) => {
         confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
         disableConfirm={isLoggingOut}
         onConfirm={handleConfirmLogout}
+      />
+
+      <QRScannerModal 
+        isOpen={isQRScannerOpen}
+        onClose={() => setIsQRScannerOpen(false)}
+        onScanSuccess={handleQRScanSuccess}
       />
     </div>
   );

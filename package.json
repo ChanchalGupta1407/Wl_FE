@@ -32,6 +32,7 @@
     "exifreader": "^4.33.1",
     "firebase": "^11.8.1",
     "framer-motion": "^11.18.2",
+    "html5-qrcode": "^2.3.8",
     "jspdf": "^3.0.3",
     "jwt-js-decode": "^1.9.0",
     "lodash": "^4.17.21",

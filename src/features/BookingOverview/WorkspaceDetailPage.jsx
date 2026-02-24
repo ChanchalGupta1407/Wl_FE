@@ -14,6 +14,84 @@ import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import StarRating from '../EntityManager/Feedback/StarRating';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
+import { openFoodModal } from '@/store/slices/foodOrderSlice';
+import { MdRestaurantMenu } from 'react-icons/md';
+
+const FOOD_TYPE_COLORS = {
+  veg: '#22c55e', 'non-veg': '#ef4444', egg: '#f59e0b', vegan: '#10b981',
+};
+
+const MenuTabContent = ({ entityId, entityName }) => {
+  const dispatch = useDispatch();
+  const { data: menuData, isLoading } = useGetEntityMenuQuery(
+    { entityId },
+    { skip: !entityId },
+  );
+
+  if (isLoading) return <div className="py-8 text-center"><Loading /></div>;
+
+  const categories = menuData?.categories || [];
+  if (categories.length === 0) {
+    return (
+      <Card className="py-6 mt-16 md:mt-0">
+        <CardContent>
+          <div className="text-center py-8 text-gray-400">
+            <MdRestaurantMenu className="mx-auto text-5xl mb-3 opacity-30" />
+            <p>No menu available for this workspace</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="py-6 mt-16 md:mt-0">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle>Food Menu</CardTitle>
+          <Button
+            onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
+            className="bg-primary white-text px-4 py-1.5 text-sm font-medium rounded-lg"
+          >
+            🛒 Order Food
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-6">
+          {categories.map((cat) => (
+            <div key={cat.category}>
+              <h3 className="text-lg font-semibold text-gray-700 mb-3 px-6">{cat.category}</h3>
+              <div className="space-y-2 px-6">
+                {cat.items?.map((item) => (
+                  <div key={item._id} className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition">
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <MdRestaurantMenu className="text-xl text-gray-300" />
+                        </div>
+                      )}
+                      <span className="absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-sm border border-white"
+                        style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-gray-800 text-sm">{item.name}</h4>
+                      {item.description && <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>}
+                    </div>
+                    <span className="font-bold text-[#20B08E]">₹{item.price}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
@@ -232,10 +310,11 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
+                <TabsTrigger value="menu">Menu</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
 
@@ -359,6 +438,10 @@ const WorkspaceDetailPage = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value="menu" className="mt-6">
+                <MenuTabContent entityId={id} entityName={workspace?.name} />
               </TabsContent>
 
               <TabsContent value="reviews" className="mt-6">

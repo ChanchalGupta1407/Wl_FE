@@ -9,13 +9,14 @@ import chatReducer from './slices/chatSlice'; // Import chatReducer
 import notificationReducer from './slices/notificationSlice';
 import workspaceFilterReducer from './slices/workspaceFilterSlice';
 import employeeFormReducer from './slices/employeeFormSlice';
+import foodOrderReducer from './slices/foodOrderSlice';
 
 import { api } from './services/api';
 
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm'], // Persist both auth and currentUserData
+  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm', 'foodOrder'],
 };
 
 const appReducer = combineReducers({
@@ -27,6 +28,7 @@ const appReducer = combineReducers({
   notifications: notificationReducer, // Add notificationReducer
   workspaceFilter: workspaceFilterReducer, // Add workspaceFilterReducer
   employeeForm: employeeFormReducer,
+  foodOrder: foodOrderReducer,
   [api.reducerPath]: api.reducer,
 });
 

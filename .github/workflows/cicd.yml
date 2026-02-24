@@ -54,6 +54,8 @@ jobs:
 
       - name: Build project
         run: npm run build -- --mode ${{ env.VITE_MODE }}
+        env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
 
       # Fetch environment secrets directly from GitHub Environments
       - name: Configure AWS credentials

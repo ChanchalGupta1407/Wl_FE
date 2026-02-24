@@ -427,6 +427,7 @@ const Profile = () => {
         keyHighlights: keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
+        cashoutFrequency: entityData.cashoutFrequency || 'Manual',
         ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
 
@@ -693,6 +694,33 @@ const Profile = () => {
                         placeholder="Enter Beneficiary Name"
                         className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray">Cashout Frequency</label>
+                      <Select
+                        variant="modern"
+                        value={entityData.cashoutFrequency || 'Manual'}
+                        onValueChange={(val) =>
+                          setEntityData({
+                            ...entityData,
+                            cashoutFrequency: val,
+                          })
+                        }
+                      >
+                        <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
+                          <SelectValue placeholder="Select Frequency" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Manual">Manual</SelectItem>
+                          <SelectItem value="Weekly">Weekly</SelectItem>
+                          <SelectItem value="Biweekly">Bi-weekly</SelectItem>
+                          <SelectItem value="Monthly">Monthly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray mt-1 flex items-center gap-1">
+                        <Icon name="Info" className="w-4 h-4" />
+                        How often you can request cashouts.
+                      </p>
                     </div>
                   </div>
                 </div>

@@ -14,6 +14,21 @@ export const walletApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Wallet'],
     }),
+    createSendMoneyOrder: builder.mutation({
+      query: (body) => ({
+        url: '/wallet/send-money/create-order',
+        method: 'POST',
+        body,
+      }),
+    }),
+    verifySendMoneyPayment: builder.mutation({
+      query: (body) => ({
+        url: '/wallet/send-money/verify',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Wallet'],
+    }),
     getEntityWalletTransactions: builder.query({
       query: () => '/wallet/entity/transactions',
       providesTags: ['WalletTransactions'],
@@ -57,4 +72,6 @@ export const {
   useGetAllCashoutRequestsQuery,
   useCompleteCashoutMutation,
   useRejectCashoutMutation,
+  useCreateSendMoneyOrderMutation,
+  useVerifySendMoneyPaymentMutation,
 } = walletApi;

@@ -25,7 +25,31 @@ const EntityWalletPage = () => {
   // Balance is in paise (or smallest unit), need to check convention.
   // Based on controller: walletBalance is in paise.
   const walletBalance = (walletData?.entityWalletBalance || 0) / 100;
+  const cashoutFrequency = walletData?.cashoutFrequency || 'Manual';
+  const lastCashoutDate = walletData?.lastCashoutDate;
   const transactions = transactionsData?.data || [];
+
+  let isCashoutDisabled = false;
+  let cashoutWarningMessage = '';
+
+  if (cashoutFrequency !== 'Manual') {
+    if (lastCashoutDate) {
+      const now = new Date();
+      const lastDate = new Date(lastCashoutDate);
+      const diffTime = Math.abs(now - lastDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      let requiredDays = 0;
+      if (cashoutFrequency === 'Weekly') requiredDays = 7;
+      else if (cashoutFrequency === 'Biweekly') requiredDays = 14;
+      else if (cashoutFrequency === 'Monthly') requiredDays = 30;
+
+      if (diffDays < requiredDays) {
+        isCashoutDisabled = true;
+        cashoutWarningMessage = `Available in ${requiredDays - diffDays} days`;
+      }
+    }
+  }
 
   const handleCashout = async (e) => {
     e.preventDefault();
@@ -120,18 +144,33 @@ const EntityWalletPage = () => {
             <p className="text-gray-500">Manage your earnings and payouts</p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center gap-6">
+          <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center justify-between gap-6 w-full md:w-auto">
             <div>
               <p className="text-sm text-gray-500 mb-1">Available Balance</p>
-              <h2 className="text-3xl font-bold text-teal-600">₹{walletBalance.toFixed(2)}</h2>
+              <div className="flex items-end gap-3">
+                 <h2 className="text-3xl font-bold text-teal-600">₹{walletBalance.toFixed(2)}</h2>
+                 {cashoutFrequency !== 'Manual' && (
+                     <span className="text-xs bg-gray-100 px-2 py-1 rounded-md text-gray-600 mb-1 font-medium border border-gray-200">
+                        {cashoutFrequency} Schedule
+                     </span>
+                 )}
+              </div>
             </div>
-            <Button
-              onClick={() => setIsCashoutModalOpen(true)}
-              className="bg-teal-600 hover:bg-teal-700 white-text px-6 py-3 rounded-lg flex items-center gap-2"
-            >
-              <Icon name="WalletWhite" className="w-5 h-5 white-text" />
-              Cashout
-            </Button>
+            <div className="flex flex-col items-end">
+              <Button
+                onClick={() => setIsCashoutModalOpen(true)}
+                disabled={isCashoutDisabled || walletBalance <= 0}
+                className={`px-6 py-3 rounded-lg flex items-center gap-2 white-text ${isCashoutDisabled || walletBalance <= 0 ? 'bg-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700'}`}
+              >
+                <Icon name="WalletWhite" className="w-5 h-5 white-text" />
+                Cashout
+              </Button>
+              {isCashoutDisabled && (
+                <p className="text-xs text-orange-600 mt-2 font-medium">
+                  {cashoutWarningMessage}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

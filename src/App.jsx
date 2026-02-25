@@ -135,6 +135,8 @@ const AddEmployeeForm = lazy(
   () => import('./features/Organisation/EmployeeManagement/AddEmployeeForm.jsx'),
 );
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
+import ProfileCompletionGuard from './components/common/ProfileCompletionGuard.jsx';
+import EntityOnboardingStepper from './components/EntityOnboardingStepper.jsx';
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
@@ -317,61 +319,73 @@ const router = createBrowserRouter([
             element: <ProtectedRoute allowedRoles={['entity_manager']} />,
             children: [
               {
-                path: '',
-                element: <Dashboard_UI />,
-              },
-              {
-                path: 'profile',
-                element: <Profile />,
-              },
-              {
-                path: 'menu',
-                element: <MenuManagement />,
-              },
-              {
-                path: 'create-menu-item',
-                element: <CreateMenuItem />,
-              },
-              {
-                path: 'menu-items-details/:id',
-                element: <MenuItemsDetails />,
-              },
-              {
-                path: 'amenity',
-                element: <AmenitiesManagement />,
-              },
-
-              {
-                path: 'space',
-                element: <SpacesManagement />,
-              },
-              {
-                path: 'all-bookings',
-                element: <AllBookings />,
-              },
-              {
-                path: 'subscriptions',
-                element: <SubscriptionDashboard />,
-              },
-              {
-                path: 'wallet',
-                element: <EntityWalletPage />,
-              },
-              {
-                path: 'table-management',
-                element: <Tables />,
-              },
-              {
-                path: 'audit',
-                element: <Audit />,
-              },
-              {
-                path: 'feedbacks',
-                element: <Feedback />,
-              },
-              {
-                path: 'support',
-                element: <Support />,
+                // Stepper wraps all entity routes — shows during onboarding
+                element: <EntityOnboardingStepper />,
+                children: [
+                  // Profile is always accessible (outside the guard)
+                  {
+                    path: 'profile',
+                    element: <Profile />,
+                  },
+                  // All other routes are guarded by ProfileCompletionGuard
+                  {
+                    element: <ProfileCompletionGuard role="entity_manager" profilePath="/entity-manager/profile" />,
+                    children: [
+                      {
+                        path: '',
+                        element: <Dashboard_UI />,
+                      },
+                      {
+                        path: 'menu',
+                        element: <MenuManagement />,
+                      },
+                      {
+                        path: 'create-menu-item',
+                        element: <CreateMenuItem />,
+                      },
+                      {
+                        path: 'menu-items-details/:id',
+                        element: <MenuItemsDetails />,
+                      },
+                      {
+                        path: 'amenity',
+                        element: <AmenitiesManagement />,
+                      },
+                      {
+                        path: 'space',
+                        element: <SpacesManagement />,
+                      },
+                      {
+                        path: 'all-bookings',
+                        element: <AllBookings />,
+                      },
+                      {
+                        path: 'subscriptions',
+                        element: <SubscriptionDashboard />,
+                      },
+                      {
+                        path: 'wallet',
+                        element: <EntityWalletPage />,
+                      },
+                      {
+                        path: 'table-management',
+                        element: <Tables />,
+                      },
+                      {
+                        path: 'audit',
+                        element: <Audit />,
+                      },
+                      {
+                        path: 'feedbacks',
+                        element: <Feedback />,
+                      },
+                      {
+                        path: 'support',
+                        element: <Support />,
+                      },
+                    ],
+                  },
+                ],
               },
             ],
           },
@@ -459,14 +473,21 @@ const router = createBrowserRouter([
       {
         path: '/booking',
         children: [
-          { path: '', element: <Navigate to="/booking/dashboard" /> },
-          { path: 'dashboard', element: <BookingDashboard /> },
-          { path: 'my-bookings', element: <MyBooking /> },
-          { path: 'gift', element: <Gift /> },
+          // Profile is always accessible (outside the guard)
           { path: 'profile', element: <ProfessionalProfile /> },
-          { path: 'credits', element: <BookingCredits /> },
-          { path: 'subscription', element: <BookingSubscription /> },
-          { path: 'support', element: <MyTickets /> },
+          // All other routes are guarded by ProfileCompletionGuard
+          {
+            element: <ProfileCompletionGuard role="professional" profilePath="/booking/profile" />,
+            children: [
+              { path: '', element: <Navigate to="/booking/dashboard" /> },
+              { path: 'dashboard', element: <BookingDashboard /> },
+              { path: 'my-bookings', element: <MyBooking /> },
+              { path: 'gift', element: <Gift /> },
+              { path: 'credits', element: <BookingCredits /> },
+              { path: 'subscription', element: <BookingSubscription /> },
+              { path: 'support', element: <MyTickets /> },
+            ],
+          },
         ],
       },
     ],

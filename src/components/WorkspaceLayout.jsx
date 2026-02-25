@@ -1,7 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { IoArrowBack } from 'react-icons/io5';
+import { useSelector } from 'react-redux';
 import { MdDashboard } from 'react-icons/md';
 import Button from './common/Button';
 
@@ -18,13 +17,20 @@ const WorkspaceLayout = () => {
   const getDashboardPath = () => {
     if (!user?.role) return '/';
     switch (user.role) {
-      case 'admin': return '/admin/dashboard';
-      case 'entity_manager': return '/entity-manager';
-      case 'referral_partner': return '/referral-partner/dashboard';
-      case 'organisation': return '/org/dashboard';
-      case 'professional': return '/booking/dashboard';
-      case 'employee': return '/employee/dashboard';
-      default: return '/';
+      case 'admin':
+        return '/admin/dashboard';
+      case 'entity_manager':
+        return '/entity-manager';
+      case 'referral_partner':
+        return '/referral-partner/dashboard';
+      case 'organisation':
+        return '/org/dashboard';
+      case 'professional':
+        return '/booking/dashboard';
+      case 'employee':
+        return '/employee/dashboard';
+      default:
+        return '/';
     }
   };
 
@@ -32,7 +38,7 @@ const WorkspaceLayout = () => {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Lightweight Top Navigation Bar */}
       <header className="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6">
           <div className="flex items-center justify-between h-14 sm:h-16">
             {/* Left: Logo / Brand */}
             <Link
@@ -43,7 +49,7 @@ const WorkspaceLayout = () => {
             </Link>
 
             {/* Right: Auth-based navigation */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-2">
               {user ? (
                 <>
                   <Button

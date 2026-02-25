@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-
 import EntityManagerSpaceCard from './EntityManagerSpaceCard';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetEntityDetailsQuery,
   useAddRemoveSpaceTypeMutation,
+  useUpdateEntityDetailsMutation,
 } from '@services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
@@ -28,6 +28,7 @@ const SpaceTypeManagement = () => {
   const { ...auth } = useSelector((store) => store.auth || {});
 
   const [addRemoveSpaceType, { isLoading: isUpdatingSpaceType }] = useAddRemoveSpaceTypeMutation();
+  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const {
     data: fetchedResData = {},
     isLoading: isEntityDetailsLoading,
@@ -84,14 +85,12 @@ const SpaceTypeManagement = () => {
         refetch();
       }
 
+      // After spaces, navigate to audit (next onboarding step)
       if (auth?.user?.isNewUser) {
-        dispatch({
-          type: 'auth/updateUser',
-          payload: { ...auth.user, isNewUser: false },
-        });
+        navigate('/entity-manager/audit');
+      } else {
+        navigate('/entity-manager', { state: { fromSave: true } });
       }
-
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
     } catch (error) {
       toastService.error('Failed to save space types.');
     }

@@ -104,23 +104,23 @@ const DashboardHeader = ({ title }) => {
     <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b white-bg py-4 px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
       {canGoBack && (
-      <button
-        onClick={() => navigate(-1)}
-        className="lg:hidden p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
-        aria-label="Go back"
-      >
-        <Icon name="LeftArrow" className="w-6 h-6" />
-      </button>
+        <button
+          onClick={() => navigate(-1)}
+          className="lg:hidden p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+          aria-label="Go back"
+        >
+          <Icon name="LeftArrow" className="w-6 h-6" />
+        </button>
       )}
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">{title}</h1>
 
       <div className="flex items-center space-x-4">
         <button
           onClick={handleQRScanClick}
-          className="p-2 hover:bg-gray-100 rounded-full transition-colors flex items-center justify-center border border-primary text-primary"
+          className="flex items-center justify-center cursor-pointer rounded-full h-9 w-9 border-2 border-primary bg-primary hover:opacity-90 transition-opacity"
           title="Scan QR Code"
         >
-          <Icon name="Camera" className="w-6 h-6" /> {/* Replace with available icon like Camera or similar, or QrCode */}
+          <Icon name="CameraWhite" className="w-5 h-5" />
         </button>
         <div className="flex items-center justify-center">
           <NotificationMenu />
@@ -163,7 +163,7 @@ const DashboardHeader = ({ title }) => {
         onConfirm={handleConfirmLogout}
       />
 
-      <QRScannerModal 
+      <QRScannerModal
         isOpen={isQRScannerOpen}
         onClose={() => setIsQRScannerOpen(false)}
         onScanSuccess={handleQRScanSuccess}

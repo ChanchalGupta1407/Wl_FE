@@ -105,8 +105,9 @@ const WorkspaceList = ({
             const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
 
             const totalSeats = tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
-            const lng = workspace?.location?.coordinates?.[0];
-            const lat = workspace?.location?.coordinates?.[1];
+            // Prefer labeled fields from API; fall back to GeoJSON coordinates[lng, lat]
+            const lat = workspace?.latitude ?? workspace?.location?.coordinates?.[1];
+            const lng = workspace?.longitude ?? workspace?.location?.coordinates?.[0];
 
             const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
             const todayHours = getTodayAvailability(workspace.weeklyAvailability);

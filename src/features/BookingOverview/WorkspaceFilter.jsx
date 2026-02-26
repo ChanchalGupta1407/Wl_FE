@@ -24,8 +24,7 @@ import {
   removeAmenity,
   setNearby,
   setFilters,
-  clearAllFilters,
-  
+  // clearAllFilters,
 } from '../../store/slices/workspaceFilterSlice';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
@@ -120,13 +119,15 @@ const WorkspaceFilter = ({
             </Badge>
           )}
         </div>
-        <Button
-          onClick={onToggleCollapse}
-          className="flex items-center gap-1 text-sm text-teal-primary font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
-        >
-          <span>Show Filters</span>
-          <Icon name="ChevronDown" className="w-4 h-4" />
-        </Button>
+        <div className="relative -right-7 md:-right-5 xl:right-6">
+          <Button
+            onClick={onToggleCollapse}
+            className="flex items-center gap-1 text-sm text-teal-primary font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
+          >
+            <span>Show Filters</span>
+            <Icon name="ChevronDown" className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
     );
   }
@@ -134,13 +135,13 @@ const WorkspaceFilter = ({
   return (
     <div className="w-full border-b shadow-sm relative">
       {/* Toggle Button for Expanded View */}
-      <div className="absolute top-2 right-4 z-10">
+      <div className="absolute top-3.5 md:top-7 right-2 xl:right-12 z-10">
         <Button
           onClick={onToggleCollapse}
-          className="flex items-center gap-1 text-xs text-gray-500 hover:text-teal-primary transition-colors"
+          className="flex items-center gap-1 text-xs md:text-base underline text-primary hover:text-teal-primary transition-colors font-bold"
           title="Hide Filters"
         >
-          <span className="hidden sm:inline">Hide</span>
+          <span className="">Hide</span>
           <Icon name="ChevronUp" className="w-4 h-4" />
         </Button>
       </div>
@@ -191,7 +192,7 @@ const WorkspaceFilter = ({
               />
               <label
                 htmlFor="openNow"
-                className="text-sm font-medium cursor-pointer select-none text-black"
+                className="text-sm font-medium cursor-pointer select-none text-black text-nowrap"
               >
                 Open now
               </label>

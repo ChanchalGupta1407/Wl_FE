@@ -544,6 +544,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const bookingStartTime = new Date(`1970-01-01T${formData.booking_start_time}`);
       const bookingEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
 
+      if (closingTime < openingTime) {
+        closingTime.setDate(closingTime.getDate() + 1);
+        const originalClosingTime = new Date(`1970-01-01T${availability.close}`);
+        if (bookingStartTime <= originalClosingTime) {
+          bookingStartTime.setDate(bookingStartTime.getDate() + 1);
+        }
+        if (bookingEndTime <= originalClosingTime) {
+          bookingEndTime.setDate(bookingEndTime.getDate() + 1);
+        }
+      }
+
       if (bookingStartTime < openingTime) {
         newErrors.booking_start_time = `The workspace opens at ${formatTo12Hour(availability.open)}.`;
       }
@@ -590,8 +601,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       if (daySchedule) {
         if (daySchedule.status === 'Closed') {
           newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
-        } else if (daySchedule.close && formData.booking_end_time > daySchedule.close) {
-          newErrors.booking_end_time = `End time cannot exceed closing time (${daySchedule.close})`;
+        } else if (daySchedule.close) {
+          const extOpeningTime = new Date(`1970-01-01T${daySchedule.open || '00:00'}`);
+          const extClosingTime = new Date(`1970-01-01T${daySchedule.close}`);
+          const extEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+
+          if (extClosingTime < extOpeningTime) {
+            extClosingTime.setDate(extClosingTime.getDate() + 1);
+            if (extEndTime <= new Date(`1970-01-01T${daySchedule.close}`)) {
+              extEndTime.setDate(extEndTime.getDate() + 1);
+            }
+          }
+
+          if (extEndTime > extClosingTime) {
+            newErrors.booking_end_time = `End time cannot exceed closing time (${formatTo12Hour(daySchedule.close)})`;
+          }
         }
       }
     }
@@ -1004,8 +1028,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           disabled={isExtension || isReschedule}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
                           className={`py-1 rounded-lg font-medium transition ${formData.booking_type === type
-                              ? 'bg-primary white-text'
-                              : 'white-bg border-2 border-gray text-gray'
+                            ? 'bg-primary white-text'
+                            : 'white-bg border-2 border-gray text-gray'
                             }`}
                           title={type}
                         >
@@ -1075,8 +1099,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <div className="grid grid-cols-2 gap-3">
                       <div className="flex flex-col">
                         <div className={`border-2 rounded-lg h-[46px] flex items-center px-2 ${errors.booking_start_time
-                            ? 'border-[var(--color-red)]'
-                            : 'border-gray'
+                          ? 'border-[var(--color-red)]'
+                          : 'border-gray'
                           }`}>
                           <CommonTimePicker
                             value={formData.booking_start_time}
@@ -1278,10 +1302,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 }))
                               }
                               className={`p-2 rounded-lg border text-sm font-medium transition relative ${isSelected
-                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
-                                  : isDisabled
-                                    ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                    : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
+                                ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                : isDisabled
+                                  ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                                  : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
                                 }`}
                             >
                               Table {table.table_no} ({table.occupancy})
@@ -1334,7 +1358,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
 
                   {/* Credit Points Redemption Section */}
-                  {userCreditPoints > 0 && (
+                  {userCreditPoints > 0 && baseAmount > 0 && (
                     <div className="bg-blue-50 border border-primary rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
@@ -1356,8 +1380,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             }
                           }}
                           className={`px-4 py-2 rounded-lg font-medium transition ${useCreditPoints
-                              ? 'bg-teal-primary white-text'
-                              : 'white-bg border border-primary text-teal-primary'
+                            ? 'bg-teal-primary white-text'
+                            : 'white-bg border border-primary text-teal-primary'
                             }`}
                           title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
                         >
@@ -1430,10 +1454,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           placeholder="Enter promo code"
                           disabled={!!promoApplied}
                           className={`flex-1 p-3 border-2 rounded-lg focus:outline-none uppercase ${promoError
-                              ? 'border-red-400'
-                              : promoApplied
-                                ? 'border-green-400 bg-green-50'
-                                : 'border-gray'
+                            ? 'border-red-400'
+                            : promoApplied
+                              ? 'border-green-400 bg-green-50'
+                              : 'border-gray'
                             }`}
                         />
                         {promoApplied && (
@@ -1674,10 +1698,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             )}
                             <span
                               className={`text-xs px-2 py-1 rounded-full ${txn.status === 'completed'
-                                  ? 'bg-green-100 text-success'
-                                  : txn.status === 'failed'
-                                    ? 'bg-red-100 text-danger'
-                                    : 'bg-yellow-100 text-warning'
+                                ? 'bg-green-100 text-success'
+                                : txn.status === 'failed'
+                                  ? 'bg-red-100 text-danger'
+                                  : 'bg-yellow-100 text-warning'
                                 }`}
                             >
                               {txn.status}

@@ -128,15 +128,17 @@ export const downloadReceipt = (booking) => {
   // Save file — handle WebView vs browser
   const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
 
-  // Detect if running inside WorkLisure Mobile WebView
-  const isWebView = navigator.userAgent.includes('WorkLisureMobile');
-
-  if (isWebView && window.FlutterDownload) {
+  // Prefer native Flutter API bridge if available, over browser fallbacks
+  if (window.FlutterDownload && window.FlutterDownload.postMessage) {
     // Bridge PDF data to Flutter via JS channel
     const base64Data = doc.output('datauristring').split(',')[1];
     window.FlutterDownload.postMessage(
       JSON.stringify({ data: base64Data, fileName })
     );
+  } else if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
+    // Fallback for alternate flutter webview plugin
+    const base64Data = doc.output('datauristring').split(',')[1];
+    window.flutter_inappwebview.callHandler('FlutterDownload', JSON.stringify({ data: base64Data, fileName }));
   } else {
     // Standard browser download
     doc.save(fileName);

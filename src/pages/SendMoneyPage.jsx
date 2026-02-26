@@ -11,6 +11,7 @@ import {
   useCreateSendMoneyOrderMutation,
   useVerifySendMoneyPaymentMutation,
 } from '../store/services/walletApi';
+import { useGetCurrentUserDetailsQuery } from '../store/services/userApi';
 
 const loadRazorpayScript = (src) => {
   return new Promise((resolve) => {
@@ -29,7 +30,11 @@ const loadRazorpayScript = (src) => {
 const SendMoneyPage = () => {
   const { entityId } = useParams();
   const navigate = useNavigate();
-  const { token, user } = useSelector((state) => state.auth);
+  const { token, user, isAuthenticated } = useSelector((state) => state.auth);
+
+  // Fetch fresh user details so Razorpay prefill has name, email, and contact_no
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const currentUser = userDetailsData?.data?.user || user;
 
   const {
     data: entityData,
@@ -51,7 +56,7 @@ const SendMoneyPage = () => {
 
   const [entityName, setEntityName] = useState('');
   const [currentBalance, setCurrentBalance] = useState(0);
-  
+
   const [amountToSend, setAmountToSend] = useState('');
   const [creditsToRedeem, setCreditsToRedeem] = useState(0);
 
@@ -88,10 +93,10 @@ const SendMoneyPage = () => {
     const val = parseFloat(e.target.value);
     setAmountToSend(e.target.value);
     if (!isNaN(val)) {
-       // Adjust credits if they exceed the new amount
-       if (creditsToRedeem > val) {
-         setCreditsToRedeem(val);
-       }
+      // Adjust credits if they exceed the new amount
+      if (creditsToRedeem > val) {
+        setCreditsToRedeem(val);
+      }
     }
   };
 
@@ -117,10 +122,10 @@ const SendMoneyPage = () => {
     }
 
     try {
-      const orderRes = await createSendMoneyOrder({ 
-        entityId, 
-        amount: payableAmount, 
-        pointsToRedeem: creditsToRedeem 
+      const orderRes = await createSendMoneyOrder({
+        entityId,
+        amount: payableAmount,
+        pointsToRedeem: creditsToRedeem
       }).unwrap();
 
       const { order, transactionId, finalAmount } = orderRes;
@@ -158,9 +163,9 @@ const SendMoneyPage = () => {
           });
         },
         prefill: {
-          name: user?.name || '',
-          email: user?.email || '',
-          contact: user?.contact_no || '',
+          name: currentUser?.name || '',
+          email: currentUser?.email || '',
+          contact: currentUser?.contact_no || '',
         },
         theme: {
           color: '#14b8a6', // teal-500
@@ -182,14 +187,14 @@ const SendMoneyPage = () => {
   const verifyPaymentBackend = async (verifyData) => {
     try {
       await verifySendMoneyPayment(verifyData).unwrap();
-      
+
       const payableAmount = parseFloat(amountToSend);
       toastService.success(`Successfully sent ₹${payableAmount.toFixed(2)} to ${entityName}.`);
-      
+
       refetchWalletBalance(); // Refetch balance to update UI
       setAmountToSend('');
       setCreditsToRedeem(0);
-      
+
       // Navigate to credit history page after successful transaction
       navigate('/booking/credits');
     } catch (err) {
@@ -288,7 +293,7 @@ const SendMoneyPage = () => {
             'Processing...'
           ) : (
             <>
-              <Icon name="Send" className="mr-2 w-6 h-6" /> 
+              <Icon name="Send" className="mr-2 w-6 h-6" />
               {finalPayable > 0 ? `Pay ₹${finalPayable.toFixed(2)}` : 'Pay using Credits'}
             </>
           )}

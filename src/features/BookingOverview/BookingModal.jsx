@@ -722,6 +722,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             newEndDate: formData.booking_end_date,
             paid_amount: 0,
             payment_method: 'CREDIT_ONLY',
+            points_redeemed: pointsToRedeem,
           }).unwrap();
 
           toast.success('Booking extended using credits');
@@ -798,6 +799,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 newEndDate: formData.booking_end_date,
                 paymentId: response.razorpay_payment_id,
                 paid_amount: finalAmount,
+                payment_method: 'RAZORPAY',
+                points_redeemed: pointsToRedeem,
               }).unwrap();
 
               toast.success('Booking extended successfully');

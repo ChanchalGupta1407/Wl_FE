@@ -26,6 +26,10 @@ import Button from '../../components/common/Button';
 import DashboardHeader from '../../components/DashboardHeader';
 
 const MyBooking = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const [updateBookingStatus, { isLoading: isFinishing }] = useUpdateBookingStatusMutation();
   const [finishModalBooking, setFinishModalBooking] = useState(null);
 
@@ -62,8 +66,8 @@ const MyBooking = () => {
     error,
     isLoading,
   } = isUpcomingOrPrevious
-    ? useGetUserBookingsByTypeQuery({ userId, type: tab }, { skip: !userId })
-    : useGetUserBookingsQuery({ userId, status: tab.toUpperCase() }, { skip: !userId });
+      ? useGetUserBookingsByTypeQuery({ userId, type: tab }, { skip: !userId })
+      : useGetUserBookingsQuery({ userId, status: tab.toUpperCase() }, { skip: !userId });
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
@@ -278,9 +282,9 @@ const MyBooking = () => {
     setCancelBooking(null);
 
     setRescheduleBookingData({
-        isReschedule: true,
-        bookingId: booking._id,
-        ...booking,
+      isReschedule: true,
+      bookingId: booking._id,
+      ...booking,
     });
   };
 
@@ -361,34 +365,34 @@ const MyBooking = () => {
 
         {/* Finish Booking Confirmation Modal */}
         {finishModalBooking && (
-            <Modal
-                title="Finish Booking Early?"
-                onClose={() => setFinishModalBooking(null)}
-                className="px-4 sm:px-6"
-            >
-                <p className="text-base text-gray relative bottom-1">
-                    Are you sure you want to finish this booking early?
-                </p>
-                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
-                    <p>This will mark the booking as completed. You won't be able to extend it after this.</p>
-                </div>
-                <div className="flex justify-end gap-4 mt-9">
-                    <Button
-                        className="border border-[var(--color-red)] px-4 py-1 text-danger"
-                        onClick={() => setFinishModalBooking(null)}
-                        disabled={isFinishing}
-                    >
-                        No
-                    </Button>
-                    <Button
-                        className="px-4 py-1 bg-primary"
-                        onClick={handleConfirmFinish}
-                        disabled={isFinishing}
-                    >
-                        {isFinishing ? 'Finishing...' : 'Yes, Finish'}
-                    </Button>
-                </div>
-            </Modal>
+          <Modal
+            title="Finish Booking Early?"
+            onClose={() => setFinishModalBooking(null)}
+            className="px-4 sm:px-6"
+          >
+            <p className="text-base text-gray relative bottom-1">
+              Are you sure you want to finish this booking early?
+            </p>
+            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
+              <p>This will mark the booking as completed. You won't be able to extend it after this.</p>
+            </div>
+            <div className="flex justify-end gap-4 mt-9">
+              <Button
+                className="border border-[var(--color-red)] px-4 py-1 text-danger"
+                onClick={() => setFinishModalBooking(null)}
+                disabled={isFinishing}
+              >
+                No
+              </Button>
+              <Button
+                className="px-4 py-1 bg-primary"
+                onClick={handleConfirmFinish}
+                disabled={isFinishing}
+              >
+                {isFinishing ? 'Finishing...' : 'Yes, Finish'}
+              </Button>
+            </div>
+          </Modal>
         )}
 
         {/* ... (existing Cancel Modal, Feedback Modal, etc.) */}
@@ -480,9 +484,8 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`workspace-${star}`}
-                      className={`cursor-pointer text-2xl ${
-                        star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
-                      }`}
+                      className={`cursor-pointer text-2xl ${star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
+                        }`}
                       onClick={() => setRatings((prev) => ({ ...prev, workspaceExperience: star }))}
                     >
                       ★
@@ -500,9 +503,8 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`food-${star}`}
-                      className={`cursor-pointer text-2xl ${
-                        star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
-                      }`}
+                      className={`cursor-pointer text-2xl ${star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
+                        }`}
                       onClick={() => setRatings((prev) => ({ ...prev, foodExperience: star }))}
                     >
                       ★
@@ -520,9 +522,8 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`overall-${star}`}
-                      className={`cursor-pointer text-2xl ${
-                        star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
-                      }`}
+                      className={`cursor-pointer text-2xl ${star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
+                        }`}
                       onClick={() => setRatings((prev) => ({ ...prev, overallExperience: star }))}
                     >
                       ★
@@ -586,16 +587,16 @@ const MyBooking = () => {
             onClose={() => setExtendBookingData(null)}
           />
         )}
-        
+
         {rescheduleBookingData && (
-            <BookingPopup
-                workspace={{
-                    ...rescheduleBookingData.entity_id,
-                    entity_id: rescheduleBookingData.entity_id?._id || rescheduleBookingData.entity_id
-                }}
-                prefilledData={rescheduleBookingData}
-                onClose={() => setRescheduleBookingData(null)}
-            />
+          <BookingPopup
+            workspace={{
+              ...rescheduleBookingData.entity_id,
+              entity_id: rescheduleBookingData.entity_id?._id || rescheduleBookingData.entity_id
+            }}
+            prefilledData={rescheduleBookingData}
+            onClose={() => setRescheduleBookingData(null)}
+          />
         )}
       </div>
     </>

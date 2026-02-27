@@ -44,21 +44,21 @@ const BookingCard = React.memo(function BookingCard({
 
       if (isNotEnded) {
         if (bookingType === 'active' || (isWithinLast30Min && isValidStatus)) {
-             setRemainingTime(bookingEndDateTime - now);
+          setRemainingTime(bookingEndDateTime - now);
         } else {
-             setRemainingTime(null);
+          setRemainingTime(null);
         }
 
         if (isWithinLast30Min && isValidStatus) {
-            setCanShowExtendBooking(true);
-            if (isWithinLast15Min) {
-                setShowWarning(true);
-            } else {
-                setShowWarning(false);
-            }
-        } else {
-            setCanShowExtendBooking(false);
+          setCanShowExtendBooking(true);
+          if (isWithinLast15Min) {
+            setShowWarning(true);
+          } else {
             setShowWarning(false);
+          }
+        } else {
+          setCanShowExtendBooking(false);
+          setShowWarning(false);
         }
       } else {
         setCanShowExtendBooking(false);
@@ -265,15 +265,17 @@ const BookingCard = React.memo(function BookingCard({
 
           {bookingType === 'completed' && (
             <>
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setFeedbackBooking(b)}
-              >
-                Feedback
-              </Button>
+              {!b?.hasFeedback && (
+                <Button
+                  size="sm"
+                  bgColor="bg-primary"
+                  textColor="text-white"
+                  className="w-full sm:w-auto"
+                  onClick={() => setFeedbackBooking(b)}
+                >
+                  Feedback
+                </Button>
+              )}
 
               <Button
                 size="sm"

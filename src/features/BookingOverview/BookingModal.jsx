@@ -816,21 +816,47 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               promo_code: promoCode, // Include promo code
             };
 
-            const result = await verifyPaymentAndCreateBooking({
-              orderId: response.razorpay_order_id,
-              paymentId: response.razorpay_payment_id,
-              signature: response.razorpay_signature,
-              transactionId,
-              bookingData: payload,
-            }).unwrap();
+            // Retry logic with exponential backoff for payment verification
+            const MAX_RETRIES = 2;
+            let lastError = null;
 
-            if (result.success) {
-              setBookingConfirmed(true);
-              setTransactionHistory((prev) => [result.transaction, ...prev]);
-              toast.success('Payment successful! Booking confirmed.');
-              navigate('/booking/my-bookings');
-              onClose?.();
+            for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+              try {
+                if (attempt > 0) {
+                  // Exponential backoff: 2s, 4s
+                  const delay = Math.pow(2, attempt) * 1000;
+                  await new Promise((resolve) => setTimeout(resolve, delay));
+                }
+
+                const result = await verifyPaymentAndCreateBooking({
+                  orderId: response.razorpay_order_id,
+                  paymentId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  transactionId,
+                  bookingData: payload,
+                }).unwrap();
+
+                if (result.success) {
+                  setBookingConfirmed(true);
+                  setTransactionHistory((prev) => [result.transaction, ...prev]);
+                  toast.success('Payment successful! Booking confirmed.');
+                  navigate('/booking/my-bookings');
+                  onClose?.();
+                  return; // Success — exit retry loop
+                }
+              } catch (retryErr) {
+                lastError = retryErr;
+                console.warn(`[BookingModal] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`, retryErr);
+                if (attempt < MAX_RETRIES) continue; // Try again
+              }
             }
+
+            // All retries exhausted — payment was captured but booking failed
+            toast.error(
+              'Payment received but booking could not be created. You will receive an automatic refund within 5-7 business days.',
+              { autoClose: 10000 }
+            );
+            console.error('[BookingModal] All verify retries exhausted. Payment captured, booking failed.', lastError);
           } catch (err) {
             toast.error(err?.data?.message || 'Payment verification failed');
           }

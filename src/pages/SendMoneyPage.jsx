@@ -185,22 +185,42 @@ const SendMoneyPage = () => {
   };
 
   const verifyPaymentBackend = async (verifyData) => {
-    try {
-      await verifySendMoneyPayment(verifyData).unwrap();
+    // Retry logic with exponential backoff for payment verification
+    const MAX_RETRIES = 2;
+    let lastError = null;
 
-      const payableAmount = parseFloat(amountToSend);
-      toastService.success(`Successfully sent ₹${payableAmount.toFixed(2)} to ${entityName}.`);
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        if (attempt > 0) {
+          // Exponential backoff: 2s, 4s
+          const delay = Math.pow(2, attempt) * 1000;
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
 
-      refetchWalletBalance(); // Refetch balance to update UI
-      setAmountToSend('');
-      setCreditsToRedeem(0);
+        await verifySendMoneyPayment(verifyData).unwrap();
 
-      // Navigate to credit history page after successful transaction
-      navigate('/booking/credits');
-    } catch (err) {
-      console.error('Error verifying payment:', err);
-      toastService.error(err?.data?.message || 'Payment verification failed.');
+        const payableAmount = parseFloat(amountToSend);
+        toastService.success(`Successfully sent ₹${payableAmount.toFixed(2)} to ${entityName}.`);
+
+        refetchWalletBalance(); // Refetch balance to update UI
+        setAmountToSend('');
+        setCreditsToRedeem(0);
+
+        // Navigate to credit history page after successful transaction
+        navigate('/booking/credits');
+        return; // Success — exit retry loop
+      } catch (retryErr) {
+        lastError = retryErr;
+        console.warn(`[SendMoneyPage] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`, retryErr);
+        if (attempt < MAX_RETRIES) continue; // Try again
+      }
     }
+
+    // All retries exhausted — payment was captured but verification failed
+    toastService.error(
+      'Payment received but could not be processed. You will receive an automatic refund within 5-7 business days.'
+    );
+    console.error('[SendMoneyPage] All verify retries exhausted. Payment captured, sending failed.', lastError);
   };
 
   const overallLoading = isEntityLoading || isWalletLoading || isCreatingOrder || isVerifyingPayment;

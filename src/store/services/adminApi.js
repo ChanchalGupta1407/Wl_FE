@@ -139,9 +139,9 @@ export const adminApi = api.injectEndpoints({
       providesTags: (result) =>
         result
           ? [
-              ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
-              { type: 'Users', id: 'LIST' },
-            ]
+            ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
+            { type: 'Users', id: 'LIST' },
+          ]
           : [{ type: 'Users', id: 'LIST' }],
     }),
     blockUser: builder.mutation({
@@ -454,7 +454,7 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: ['SupportTickets'],
     }),
-    
+
     // Cron Management
     getCrons: builder.query({
       query: () => '/cron',
@@ -466,6 +466,43 @@ export const adminApi = api.injectEndpoints({
         method: 'POST',
         body: { cronId },
       }),
+    }),
+
+    // Transaction Management
+    getAdminPaymentTransactions: builder.query({
+      query: ({ page = 1, limit = 20, status, userId, startDate, endDate, search } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (userId) params.append('userId', userId);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        if (search) params.append('search', search);
+        return `/admin/transactions/payments?${params.toString()}`;
+      },
+      providesTags: ['PaymentTransactions'],
+    }),
+    getAdminWalletTransactions: builder.query({
+      query: ({ page = 1, limit = 20, status, type, entityId, startDate, endDate } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (type) params.append('type', type);
+        if (entityId) params.append('entityId', entityId);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/transactions/wallet?${params.toString()}`;
+      },
+      providesTags: ['WalletTransactions'],
+    }),
+    issueAdminRefund: builder.mutation({
+      query: ({ transactionId, reason }) => ({
+        url: `/admin/transactions/payments/${transactionId}/refund`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['PaymentTransactions'],
+    }),
+    getTransactionStats: builder.query({
+      query: () => '/admin/transactions/stats',
     }),
   }),
 });
@@ -524,6 +561,10 @@ export const {
   useRespondToSupportTicketMutation,
   useGetCronsQuery,
   useTriggerCronMutation,
+  useGetAdminPaymentTransactionsQuery,
+  useGetAdminWalletTransactionsQuery,
+  useIssueAdminRefundMutation,
+  useGetTransactionStatsQuery,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

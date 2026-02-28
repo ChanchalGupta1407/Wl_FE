@@ -24,12 +24,8 @@ const BookingCard = React.memo(function BookingCard({
   const [showWarning, setShowWarning] = useState(false);
 
   useEffect(() => {
-    if (!b?.booking_end_date || !b?.booking_end_time) return;
-    const endDate = new Date(b.booking_end_date);
-    const [endHour, endMinute] = b.booking_end_time.split(':').map(Number);
-    endDate.setHours(endHour, endMinute, 0, 0);
-
-    const bookingEndDateTime = endDate;
+    if (!b?.ends_at) return;
+    const bookingEndDateTime = new Date(b.ends_at);
 
     const thirtyMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 30 * 60 * 1000);
     const fifteenMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 15 * 60 * 1000);
@@ -127,14 +123,14 @@ const BookingCard = React.memo(function BookingCard({
 
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Icon name="CalenderIcon" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
-          {b.booking_start_time && ` at ${b.booking_start_time}`}
+          {b.starts_at ? new Date(b.starts_at).toLocaleDateString() : 'N/A'}
+          {b.starts_at && ` at ${new Date(b.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
         </div>
 
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Icon name="Clock" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'}{' '}
-          {b.booking_end_time && `- ${b.booking_end_time}`}
+          {b.ends_at ? new Date(b.ends_at).toLocaleDateString() : 'N/A'}{' '}
+          {b.ends_at && `- ${new Date(b.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
         </div>
 
         <p className="text-xs sm:text-sm text-gray mt-2">

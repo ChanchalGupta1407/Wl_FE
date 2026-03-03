@@ -150,8 +150,8 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
                 <InfoItem
                   label="Date"
                   value={
-                    ticket.bookingId?.booking_start_date
-                      ? formatDate(ticket.bookingId.booking_start_date)
+                    ticket.bookingId?.starts_at
+                      ? formatDate(ticket.bookingId.starts_at)
                       : 'N/A'
                   }
                 />

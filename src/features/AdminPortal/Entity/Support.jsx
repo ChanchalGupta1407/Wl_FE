@@ -97,11 +97,10 @@ const Support = () => {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setStatusFilter('')}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-              !statusFilter
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${!statusFilter
                 ? 'bg-teal-600 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
+              }`}
           >
             All
           </button>
@@ -109,11 +108,10 @@ const Support = () => {
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                statusFilter === status
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${statusFilter === status
                   ? 'bg-teal-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
+                }`}
             >
               {status.replace('_', ' ')}
             </button>
@@ -200,8 +198,8 @@ const Support = () => {
                       <h4 className="text-sm font-medium text-gray-700 mb-1">Related Booking</h4>
                       <p className="text-sm text-gray-600">
                         {ticket.bookingId?.entity_id?.name || 'Venue'} -{' '}
-                        {ticket.bookingId?.booking_start_date
-                          ? formatDate(ticket.bookingId.booking_start_date)
+                        {ticket.bookingId?.starts_at
+                          ? formatDate(ticket.bookingId.starts_at)
                           : 'N/A'}
                       </p>
                     </div>

@@ -23,14 +23,14 @@ import Button from './common/Button';
 export const PlanCard = ({
   plan,
   hoveredPlan,
-  setHoveredPlan = () => {},
+  setHoveredPlan = () => { },
   showAllFeatures,
   setShowAllFeatures,
   isProfessional = false,
   isBasicPayAsYouGo = () => false,
-  setSelectedPlan = () => {},
-  setShowUpgradeModal = () => {},
-  navigate = () => {},
+  setSelectedPlan = () => { },
+  setShowUpgradeModal = () => { },
+  navigate = () => { },
   isPreview = false, // Add isPreview prop
   isCurrentPlan = false,
 }) => {
@@ -56,9 +56,8 @@ export const PlanCard = ({
   return (
     <div
       key={plan.planId}
-      className={`relative group cursor-pointer transition-all duration-500 transform ${!isPreview && 'hover:scale-105'} ${
-        hoveredPlan === plan.planId ? 'z-10' : ''
-      }`}
+      className={`relative group cursor-pointer transition-all duration-500 transform ${!isPreview && 'hover:scale-105'} ${hoveredPlan === plan.planId ? 'z-10' : ''
+        }`}
       onMouseEnter={() => setHoveredPlan(plan.planId)}
       onMouseLeave={() => setHoveredPlan(null)}
       style={{
@@ -169,13 +168,12 @@ export const PlanCard = ({
             }
           }}
           disabled={isPreview || isCurrentPlan}
-          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-105'} focus:outline-none focus:ring-4 ${
-            isCurrentPlan
+          className={`w-full py-2 rounded-2xl font-semibold text-lg transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-105'} focus:outline-none focus:ring-4 ${isCurrentPlan
               ? 'bg-gray-200 text-gray-500 cursor-not-allowed shadow-none border-gray-200'
               : plan.recommended
                 ? `white-text shadow-lg ${!isPreview && 'hover:shadow-xl'} focus:ring-[var(--color-gray)]`
                 : `border-2 border-gray text-teal-primary ${!isPreview && 'hover:border-gray'} white-bg ${!isPreview && 'hover:bg-gray'} focus:ring-[var(--color-gray)]`
-          }`}
+            }`}
           style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
         >
           {isCurrentPlan ? 'Current Plan' : plan.isCustomPricing
@@ -192,7 +190,7 @@ export const PlanCard = ({
 export default function Subscription({ userType }) {
 
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
-  
+
   // Fetch fresh user details for consistent pre-fill
   const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
   const currentUser = userDetailsData?.data?.user || authUser;
@@ -277,9 +275,9 @@ export default function Subscription({ userType }) {
           name: plan.name, // Plan name
           description: plan.description, // Plan description
           // For recurring subscriptions
-          subscription_id: isOneTime ? undefined : razorpaySubscription.id,
+          ...(isOneTime ? {} : { subscription_id: razorpaySubscription.id }),
           // For one-time orders
-          order_id: isOneTime ? razorpayOrder.id : undefined,
+          ...(isOneTime ? { order_id: razorpayOrder.id } : {}),
 
           handler: async (razorpayResponse) => {
             // This function is called upon successful payment
@@ -304,7 +302,7 @@ export default function Subscription({ userType }) {
               const paymentStatus =
                 verificationResponse.status ||
                 (verificationResponse.message &&
-                verificationResponse.message.includes('Payment authorized, awaiting capture')
+                  verificationResponse.message.includes('Payment authorized, awaiting capture')
                   ? 'AUTHORIZED_AWAITING_CAPTURE'
                   : 'CAPTURED');
 
@@ -467,8 +465,8 @@ export default function Subscription({ userType }) {
         <p className="text-lg lg:text-xl text-gray max-w-2xl mx-auto">
           {currentSubscription?.cancelled
             ? `Your plan will remain active until ${new Date(
-                currentSubscription?.endDate,
-              ).toLocaleDateString()}. You can renew or upgrade after this date.`
+              currentSubscription?.endDate,
+            ).toLocaleDateString()}. You can renew or upgrade after this date.`
             : 'Scale your business with our powerful tools and dedicated support'}
         </p>
       </div>
@@ -497,11 +495,10 @@ export default function Subscription({ userType }) {
           <div className="relative">
             {/* Current Plan Card */}
             <div
-              className={`white-bg rounded-3xl p-8 shadow-xl border-2 ${
-                isExpiryNear()
+              className={`white-bg rounded-3xl p-8 shadow-xl border-2 ${isExpiryNear()
                   ? 'border-amber-200 shadow-amber-100'
                   : 'border-green-200 shadow-green-100'
-              }`}
+                }`}
             >
               {/* Active Badge */}
               {!currentSubscription?.cancelled && (
@@ -531,17 +528,15 @@ export default function Subscription({ userType }) {
 
                   {/* Expiry Info */}
                   <div
-                    className={`p-4 rounded-xl ${
-                      isExpiryNear()
+                    className={`p-4 rounded-xl ${isExpiryNear()
                         ? 'bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200'
                         : 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-2 mb-2">
                       <div
-                        className={`w-3 h-3 rounded-full ${
-                          isExpiryNear() ? 'bg-warning' : 'bg-success'
-                        }`}
+                        className={`w-3 h-3 rounded-full ${isExpiryNear() ? 'bg-warning' : 'bg-success'
+                          }`}
                       ></div>
                       <span className="font-medium ">
                         {currentSubscription?.cancelled
@@ -557,12 +552,12 @@ export default function Subscription({ userType }) {
                         : isExpiryNear()
                           ? `Expires in ${getDaysUntilExpiry()} day${getDaysUntilExpiry() !== 1 ? 's' : ''}`
                           : `Valid until ${new Date(currentSubscription?.endDate).toLocaleString('en-IN', {
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}`}
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}`}
                     </p>
                   </div>
                 </div>
@@ -580,11 +575,10 @@ export default function Subscription({ userType }) {
                               setSelectedPlan(currentSubscription?.plan);
                               setShowUpgradeModal(true);
                             }}
-                            className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
-                              isExpiryNear()
+                            className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${isExpiryNear()
                                 ? 'bg-gradient-to-r from-amber-500 to-yellow-500 white-text shadow-lg hover:shadow-xl'
                                 : 'bg-gradient-to-r from-green-500 to-emerald-600 white-text shadow-lg hover:shadow-xl'
-                            }`}
+                              }`}
                           >
                             {isExpiryNear() ? '🔄 Renew Now' : '🔄 Extend Plan'}
                           </Button>
@@ -767,7 +761,7 @@ export default function Subscription({ userType }) {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="white-bg rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-slideUp relative overflow-hidden">
             {/* Background decoration */}
-            <div 
+            <div
               className="absolute top-0 left-0 w-full h-40 opacity-10"
               style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
             ></div>
@@ -788,12 +782,12 @@ export default function Subscription({ userType }) {
 
                 {/* Plan Info Card */}
                 <div className="bg-white rounded-2xl shadow-lg border-2 border-transparent p-6 mb-6 text-center relative overflow-hidden group transition-all"
-                     style={{ borderColor: `${selectedPlan.displayColor || '#14b8a6'}20` }}>
-                  <div 
-                    className="absolute inset-0 opacity-5 transition-opacity group-hover:opacity-10" 
+                  style={{ borderColor: `${selectedPlan.displayColor || '#14b8a6'}20` }}>
+                  <div
+                    className="absolute inset-0 opacity-5 transition-opacity group-hover:opacity-10"
                     style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
                   ></div>
-                  
+
                   <div className="relative z-10">
                     <h2 className="text-xl font-bold text-gray-500 uppercase tracking-wider mb-2">{selectedPlan.name}</h2>
                     <div className="flex items-baseline justify-center gap-1 mb-2">
@@ -802,7 +796,7 @@ export default function Subscription({ userType }) {
                       </span>
                       <span className="text-gray-500 font-medium">{selectedPlan.period === 'day' ? '/ One Time' : `/${selectedPlan.period}`}</span>
                     </div>
-                     {selectedPlan.savings && (
+                    {selectedPlan.savings && (
                       <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 mb-2">
                         {selectedPlan.savings}
                       </span>
@@ -825,7 +819,7 @@ export default function Subscription({ userType }) {
                         const startDate = new Date(currentSubscription.startDate);
                         const endDate = new Date(currentSubscription.endDate);
                         const now = new Date();
-                        
+
                         const totalDays = Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)));
                         const remainingDays = Math.max(0, Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)));
                         const proratedCredit = Math.round((oldPlan.planPrice / totalDays) * remainingDays);
@@ -834,14 +828,14 @@ export default function Subscription({ userType }) {
 
                         return (
                           <div className="space-y-1">
-                             <div className="flex justify-between text-gray-600">
-                               <span>Credit from current plan:</span>
-                               <span className="font-medium">-₹{proratedCredit}</span>
-                             </div>
-                             <div className="flex justify-between text-blue-900 font-bold pt-2 border-t border-blue-200 mt-2">
-                               <span>Total to pay today:</span>
-                               <span className="text-lg">₹{effectivePrice}</span>
-                             </div>
+                            <div className="flex justify-between text-gray-600">
+                              <span>Credit from current plan:</span>
+                              <span className="font-medium">-₹{proratedCredit}</span>
+                            </div>
+                            <div className="flex justify-between text-blue-900 font-bold pt-2 border-t border-blue-200 mt-2">
+                              <span>Total to pay today:</span>
+                              <span className="text-lg">₹{effectivePrice}</span>
+                            </div>
                           </div>
                         );
                       })()}
@@ -854,25 +848,24 @@ export default function Subscription({ userType }) {
                   {selectedPlan.features.slice(0, 5).map((feature, index) => (
                     <div key={index} className="flex items-start gap-3 text-sm text-gray-700">
                       <div className="mt-0.5 min-w-[20px] flex items-center justify-center">
-                         <div className="w-6 h-6 rounded-full bg-teal-50 flex items-center justify-center">
-                            <Icon name="Checkmark" className="w-4 h-4 text-teal-600" />
-                         </div>
+                        <div className="w-6 h-6 rounded-full bg-teal-50 flex items-center justify-center">
+                          <Icon name="Checkmark" className="w-4 h-4 text-teal-600" />
+                        </div>
                       </div>
                       <span className="font-medium text-base">{feature}</span>
                     </div>
                   ))}
-                   {selectedPlan.features.length > 5 && (
-                      <p className="text-xs text-center text-gray-400 mt-2">+ {selectedPlan.features.length - 5} more features</p>
-                   )}
+                  {selectedPlan.features.length > 5 && (
+                    <p className="text-xs text-center text-gray-400 mt-2">+ {selectedPlan.features.length - 5} more features</p>
+                  )}
                 </div>
 
                 {/* Action Button - NATIVE BUTTON for Style Support */}
                 <button
                   onClick={handleUpgradeClick}
                   disabled={isCreatingSubscription || isChangingSubscription}
-                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-lg ${
-                    isCreatingSubscription || isChangingSubscription ? 'opacity-70 cursor-not-allowed' : 'hover:-translate-y-0.5'
-                  }`}
+                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-lg ${isCreatingSubscription || isChangingSubscription ? 'opacity-70 cursor-not-allowed' : 'hover:-translate-y-0.5'
+                    }`}
                   style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
                 >
                   {isCreatingSubscription || isChangingSubscription ? (
@@ -885,7 +878,7 @@ export default function Subscription({ userType }) {
                     </>
                   )}
                 </button>
-                
+
                 <div className="flex items-center justify-center gap-2 mt-4 text-xs text-gray-400">
                   <Icon name="Lock" className="w-4 h-4" />
                   <span>Secured by Razorpay. 100% Safe.</span>

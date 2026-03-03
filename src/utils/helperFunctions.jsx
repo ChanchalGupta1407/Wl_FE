@@ -80,10 +80,10 @@ export const downloadReceipt = (booking) => {
   addDetailRow('Booking ID', booking._id || 'N/A');
   addDetailRow('Entity', booking.entity_id?.name || 'N/A');
   addDetailRow('Location', booking.entity_id?.address?.formattedAddress || 'N/A');
-  addDetailRow('Start Date', new Date(booking.booking_start_date).toLocaleDateString() || 'N/A');
-  addDetailRow('Start Time', booking.booking_start_time || 'N/A');
-  addDetailRow('End Date', new Date(booking.booking_end_date).toLocaleDateString() || 'N/A');
-  addDetailRow('End Time', booking.booking_end_time || 'N/A');
+  addDetailRow('Start Date', new Date(booking.starts_at).toLocaleDateString() || 'N/A');
+  addDetailRow('Start Time', new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }) || 'N/A');
+  addDetailRow('End Date', new Date(booking.ends_at).toLocaleDateString() || 'N/A');
+  addDetailRow('End Time', new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }) || 'N/A');
   addDetailRow('Duration', booking.booking_type || 'N/A');
   addDetailRow('Booking Type', booking.booking_name || 'N/A');
   addDetailRow('Guests', booking.no_of_guests || 'N/A');

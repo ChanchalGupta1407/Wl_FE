@@ -11,9 +11,8 @@ const BookingCard = ({ booking }) => {
   const {
     _id,
     user_id,
-    booking_start_date,
-    booking_start_time,
-    booking_end_time,
+    starts_at,
+    ends_at,
     table_no,
     no_of_guests,
     booking_status,
@@ -42,14 +41,9 @@ const BookingCard = ({ booking }) => {
   };
 
   const duration = (() => {
-    if (!booking_start_time || !booking_end_time) return 'N/A';
-    const [sh, sm] = booking_start_time.split(':').map(Number);
-    const [eh, em] = booking_end_time.split(':').map(Number);
-
-    let diff = eh * 60 + em - (sh * 60 + sm);
-    if (diff < 0) diff += 24 * 60;
-
-    return (diff / 60).toFixed(1);
+    if (!starts_at || !ends_at) return 'N/A';
+    const diffMinutes = (new Date(ends_at) - new Date(starts_at)) / 60000;
+    return (diffMinutes / 60).toFixed(1);
   })();
 
   const handleUpdateStatus = async (newStatus) => {
@@ -75,10 +69,10 @@ const BookingCard = ({ booking }) => {
         <div className="flex flex-col items-center min-w-[80px]">
           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
             <div className="text-2xl font-bold text-primary">
-              {format(new Date(booking_start_date), 'dd')}
+              {format(new Date(starts_at), 'dd')}
             </div>
             <div className="text-sm font-semibold uppercase text-gray-500">
-              {format(new Date(booking_start_date), 'MMM')}
+              {format(new Date(starts_at), 'MMM')}
             </div>
           </div>
           <div
@@ -117,7 +111,7 @@ const BookingCard = ({ booking }) => {
             <div className="flex justify-between">
               <span className="font-medium">Time:</span>
               <span>
-                {booking_start_time} - {booking_end_time}
+                {new Date(starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - {new Date(ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
               </span>
             </div>
             <div className="flex justify-between">

@@ -8,7 +8,12 @@ import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+} from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
@@ -293,10 +298,7 @@ const SignIn = () => {
 
   const AuthCards = ({ isMobile = false }) => (
     <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
-      <div
-        onClick={() => handleRoleSelection('professional')}
-        className="cursor-pointer"
-      >
+      <div onClick={() => handleRoleSelection('professional')} className="cursor-pointer">
         <div
           className={`${
             isMobile
@@ -328,10 +330,7 @@ const SignIn = () => {
         </div>
       </div>
 
-      <div
-        onClick={() => handleRoleSelection('entity_manager')}
-        className="cursor-pointer"
-      >
+      <div onClick={() => handleRoleSelection('entity_manager')} className="cursor-pointer">
         <div
           className={`${
             isMobile
@@ -461,7 +460,10 @@ const SignIn = () => {
           <p className="text-sm text-gray-600">
             Don't have an account?{' '}
             <button
-              onClick={() => navigate('/register')}
+              onClick={() => {
+                dispatch(addRole('professional'));
+                navigate('/register');
+              }}
               className="text-teal-primary font-semibold hover:underline"
             >
               Sign Up

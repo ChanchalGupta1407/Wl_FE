@@ -295,10 +295,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       duration: durationInHours,
       userId,
       isExtension,
-      booking_start_date,
-      booking_end_date,
-      booking_start_time,
-      booking_end_time,
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString(),
       promo_code: promoCode || undefined,
       no_of_guests: Number(formData.no_of_guests),
     });
@@ -712,13 +710,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const pointsToRedeem = useCreditPoints ? creditPointsToUse : 0;
       const amountToPay = payableAmount;
 
+      const start = new Date(`${formData.booking_start_date}T${formData.booking_start_time}`);
+      const end = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
+
+      const enrichedFormData = {
+        ...formData,
+        starts_at: start.toISOString(),
+        ends_at: end.toISOString(),
+        promo_code: promoCode, // Include promo code
+      };
+
       const { order, transactionId, finalAmount } = await createPaymentOrder({
         amount: amountToPay,
         originalAmount: baseAmount,
         workspace: workspace?.name,
         bookingType: formData.booking_type,
         durationType: formData.durationType,
-        bookingData: { ...formData, promo_code: promoCode },
+        bookingData: enrichedFormData,
         pointsToRedeem,
       }).unwrap();
 
@@ -751,13 +759,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         const paymentStatus = isPromoFree ? 'waiver_by_promo' : 'paid_with_credits';
 
         const payload = {
-          ...formData,
+          ...enrichedFormData,
           payment_id: paymentId,
           payment_status: paymentStatus,
           points_redeemed: pointsToRedeem,
           paid_amount: 0,
           total_price: baseAmount,
-          promo_code: promoCode, // Include promo code
         };
 
         const result = await verifyPaymentAndCreateBooking({
@@ -824,12 +831,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               return;
             }
             const payload = {
-              ...formData,
+              ...enrichedFormData,
               payment_id: response.razorpay_payment_id,
               points_redeemed: pointsToRedeem,
               paid_amount: finalAmount,
               total_price: finalAmount,
-              promo_code: promoCode, // Include promo code
             };
 
             // Retry logic with exponential backoff for payment verification
@@ -1401,7 +1407,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
 
                   {/* Credit Points Redemption Section */}
-                  {userCreditPoints > 0 && baseAmount > 0 && (
+                  {!activeSubscription && userCreditPoints > 0 && baseAmount > 0 && (
                     <div className="bg-blue-50 border border-primary rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
@@ -1656,7 +1662,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
                       {/* Show original amount and final amount for transparency */}
                       <span className="text-gray">Original Amount:</span>
-                      <span>₹{transactionHistory[0].amount.toFixed(2)}</span>
+                      <span>₹{Math.round(transactionHistory[0].amount)}</span>
                       <span className="text-gray">Amount Paid:</span>
                       <span className="font-semibold text-success">
                         ₹
@@ -1670,7 +1676,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           <span>{transactionHistory[0].points.redeemed} points</span>
                           <span className="text-gray">Points Discount:</span>
                           <span className="text-success">
-                            -₹{transactionHistory[0].points.discount?.toFixed(2)}
+                            -₹{Math.round(transactionHistory[0].points.discount)}
                           </span>
                           <span className="text-gray">Points Earned:</span>
                           <span className="text-teal-primary">
@@ -1727,11 +1733,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           <div className="text-right">
                             {/* Show final amount instead of original amount */}
                             <p className="font-semibold">
-                              ₹{(txn.finalAmount || txn.amount).toFixed(2)}
+                              ₹{Math.round(txn.finalAmount || txn.amount)}
                             </p>
                             {txn.finalAmount && txn.finalAmount !== txn.amount && (
                               <p className="text-xs text-gray line-through">
-                                ₹{txn.amount.toFixed(2)}
+                                ₹{Math.round(txn.amount)}
                               </p>
                             )}
                             {txn.points && (

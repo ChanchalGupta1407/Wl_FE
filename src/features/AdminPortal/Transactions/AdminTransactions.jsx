@@ -34,6 +34,7 @@ const AdminTransactions = () => {
     const [walletFilters, setWalletFilters] = useState({
         status: '',
         type: '',
+        search: '',
         startDate: '',
         endDate: '',
     });
@@ -183,6 +184,20 @@ const AdminTransactions = () => {
             ),
         },
         {
+            key: 'orderId',
+            label: 'Order ID',
+            render: (orderId) => (
+                <span className="text-xs font-mono">{orderId ? orderId.slice(-12) : 'N/A'}</span>
+            ),
+        },
+        {
+            key: 'paymentId',
+            label: 'Payment ID',
+            render: (paymentId) => (
+                <span className="text-xs font-mono">{paymentId ? paymentId.slice(-12) : 'N/A'}</span>
+            ),
+        },
+        {
             key: 'amount',
             label: 'Amount',
             render: (amount) => (
@@ -205,8 +220,15 @@ const AdminTransactions = () => {
         {
             key: 'status',
             label: 'Status',
-            render: (status) => (
-                <span className={`px-2 py-1 rounded-full text-xs ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
+            render: (status, row) => (
+                <span 
+                    className={`px-2 py-1 rounded-full text-xs ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}
+                    title={
+                        (status === 'failed' || status === 'reversed') && row.failureReason
+                            ? row.failureReason
+                            : ''
+                    }
+                >
                     {status?.charAt(0).toUpperCase() + status?.slice(1)}
                 </span>
             ),
@@ -264,6 +286,13 @@ const AdminTransactions = () => {
 
         return (
             <div className="flex flex-wrap gap-3 mb-4">
+                <input
+                    type="text"
+                    placeholder="Search Order/Payment ID..."
+                    value={walletFilters.search}
+                    onChange={(e) => setWalletFilters((f) => ({ ...f, search: e.target.value }))}
+                    className="border rounded-lg px-3 py-2 text-sm w-48"
+                />
                 <select
                     value={walletFilters.type}
                     onChange={(e) => setWalletFilters((f) => ({ ...f, type: e.target.value }))}
@@ -286,6 +315,7 @@ const AdminTransactions = () => {
                     <option value="completed">Completed</option>
                     <option value="failed">Failed</option>
                     <option value="rejected">Rejected</option>
+                    <option value="reversed">Reversed</option>
                 </select>
                 <input
                     type="date"

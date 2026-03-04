@@ -190,14 +190,6 @@ const BookingCard = React.memo(function BookingCard({
 
           {bookingType === 'confirmed' && (
             <>
-              {/* <Button
-                size="sm"
-                className="w-full sm:w-auto bg-primary"
-                onClick={() => setSelectedBooking(b)}
-              >
-                Download Receipt
-              </Button> */}
-
               <Button
                 size="sm"
                 bgColor="bg-danger"
@@ -283,15 +275,6 @@ const BookingCard = React.memo(function BookingCard({
                 Rebook
               </Button>
 
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setSelectedBooking(b)}
-              >
-                Download Receipt
-              </Button>
             </>
           )}
           {/* 

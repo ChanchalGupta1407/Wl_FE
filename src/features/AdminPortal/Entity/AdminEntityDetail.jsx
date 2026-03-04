@@ -35,6 +35,7 @@ import Button from '../../../components/common/Button';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import { Label } from '../../BookingOverview/ui/label';
+import { downloadBase64File } from '@/utils/helperFunctions';
 import {
   Select,
   SelectContent,
@@ -98,18 +99,13 @@ const AdminEntityDetail = () => {
   const handleDownloadQRCode = async () => {
     try {
       const blob = await downloadEntityQRCode(entityId).unwrap();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute(
-        'download',
-        `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
-      );
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      toastService.success('QR Code downloaded successfully');
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(base64data, `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`);
+        toastService.success('QR Code downloaded successfully');
+      };
     } catch (err) {
       console.error('Download error:', err);
       toastService.error('Failed to download QR Code');
@@ -891,8 +887,8 @@ const AdminEntityDetail = () => {
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">WiFi Password</Label>
-                  <p className="mt-1 px-3 py-2 border border-gray rounded-md bg-gray sm:text-sm text-gray-500 italic">
-                    {entityData?.data?.wifi?.ssid ? '••••••••  (hidden for security)' : 'Not configured'}
+                  <p className="mt-1 px-3 py-2 border border-gray rounded-md bg-gray sm:text-sm text-gray-800">
+                    {entityData?.data?.wifi?.password || 'Not configured'}
                   </p>
                 </div>
               </div>

@@ -10,7 +10,7 @@ import {
   useDownloadEntityQRCodeMutation, // Import the new hook
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
-import { RequiredLabel } from '../../../../src/utils/helperFunctions';
+import { RequiredLabel, downloadBase64File } from '../../../../src/utils/helperFunctions';
 import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -66,18 +66,13 @@ const Profile = () => {
   const handleDownloadQRCode = async () => {
     try {
       const blob = await downloadEntityQRCode(resId).unwrap();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute(
-        'download',
-        `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
-      );
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      toastService.success('QR Code downloaded successfully');
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(base64data, `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`);
+        toastService.success('QR Code downloaded successfully');
+      };
     } catch (err) {
       console.error('Download error:', err);
       toastService.error('Failed to download QR Code');

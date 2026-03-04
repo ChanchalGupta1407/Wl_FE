@@ -482,13 +482,14 @@ export const adminApi = api.injectEndpoints({
       providesTags: ['PaymentTransactions'],
     }),
     getAdminWalletTransactions: builder.query({
-      query: ({ page = 1, limit = 20, status, type, entityId, startDate, endDate } = {}) => {
+      query: ({ page = 1, limit = 20, status, type, entityId, startDate, endDate, search } = {}) => {
         const params = new URLSearchParams({ page, limit });
         if (status) params.append('status', status);
         if (type) params.append('type', type);
         if (entityId) params.append('entityId', entityId);
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);
+        if (search) params.append('search', search);
         return `/admin/transactions/wallet?${params.toString()}`;
       },
       providesTags: ['WalletTransactions'],

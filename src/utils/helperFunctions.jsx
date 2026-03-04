@@ -127,21 +127,35 @@ export const downloadReceipt = (booking) => {
 
   // Save file — handle WebView vs browser
   const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
+  const base64Data = doc.output('datauristring').split(',')[1];
+  
+  downloadBase64File(`data:application/pdf;base64,${base64Data}`, fileName);
+};
+
+/**
+ * Helper to download base64 data as a file, handling both browser and Flutter WebViews.
+ * @param {string} dataUri - Data URI or Full Base64 String (e.g. data:image/png;base64,iVBORw...)
+ * @param {string} fileName - File name with extension
+ */
+export const downloadBase64File = (dataUri, fileName) => {
+  // Extract pure base64 data if it's a data URI
+  const base64Data = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
 
   // Prefer native Flutter API bridge if available, over browser fallbacks
   if (window.FlutterDownload && window.FlutterDownload.postMessage) {
-    // Bridge PDF data to Flutter via JS channel
-    const base64Data = doc.output('datauristring').split(',')[1];
+    // Bridge data to Flutter via JS channel
     window.FlutterDownload.postMessage(
       JSON.stringify({ data: base64Data, fileName })
     );
   } else if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
     // Fallback for alternate flutter webview plugin
-    const base64Data = doc.output('datauristring').split(',')[1];
     window.flutter_inappwebview.callHandler('FlutterDownload', JSON.stringify({ data: base64Data, fileName }));
   } else {
     // Standard browser download
-    doc.save(fileName);
+    const link = document.createElement('a');
+    link.href = dataUri;
+    link.download = fileName;
+    link.click();
   }
 };
 

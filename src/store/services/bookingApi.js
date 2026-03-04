@@ -35,7 +35,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     getTransactions: builder.query({
       query: (userId) => ({
-        url: '/transactions',
+        url: '/payment/transactions',
         method: 'GET',
         params: { userId },
       }),
@@ -47,7 +47,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     createPaymentOrder: builder.mutation({
       query: (payload) => ({
-        url: '/create-payment-order',
+        url: '/payment/create-payment-order',
         method: 'POST',
         body: {
           ...payload,
@@ -57,7 +57,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     verifyPaymentAndCreateBooking: builder.mutation({
       query: (payload) => ({
-        url: '/verify-and-create-booking',
+        url: '/payment/verify-and-create-booking',
         method: 'POST',
         body: payload,
       }),

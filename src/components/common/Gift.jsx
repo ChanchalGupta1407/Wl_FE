@@ -162,7 +162,7 @@ export default function Gift() {
   return (
     <>
       <DashboardHeader title="Gift Vouchers & Offers" />
-      <div className="min-h-screen bg-gray-50 py-6 sm:py-12 px-2 sm:px-4">
+      <div className="min-h-screen bg-gray-50 pt-20 pb-6 lg:pt-6 lg:pb-12 px-2 sm:px-4">
         <div className="max-w-7xl mx-auto">
           {isLoading && (
             <div className="mb-4 text-sm text-gray-500">

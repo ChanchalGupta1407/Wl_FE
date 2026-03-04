@@ -3,6 +3,7 @@ import html2canvas from 'html2canvas';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
+import { downloadBase64File } from '../utils/helperFunctions';
 
 const ReceiptModal = ({ booking, onClose }) => {
   const receiptRef = useRef(null);
@@ -20,10 +21,7 @@ const ReceiptModal = ({ booking, onClose }) => {
       });
 
       const image = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.href = image;
-      link.download = `Receipt_${booking._id || 'booking'}.png`;
-      link.click();
+      downloadBase64File(image, `Receipt_${booking._id || 'booking'}.png`);
     } catch (error) {
       console.error('Error generating receipt image:', error);
     }

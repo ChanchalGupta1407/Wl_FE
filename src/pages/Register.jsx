@@ -52,6 +52,7 @@ const Register = () => {
   const [appliedReferrerId, setAppliedReferrerId] = useState(null);
   const [referralCodeError, setReferralCodeError] = useState('');
   const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
 
   const initialFormData = {
@@ -202,7 +203,7 @@ const Register = () => {
 
     if (!formData.email?.trim()) {
       errors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Please enter a valid email address';
     }
 
@@ -457,12 +458,12 @@ const Register = () => {
   const handleEmailChange = (e) => {
     setFormData({
       ...formData,
-      email: e.target.value,
+      email: e.target.value.replace(/\s+/g, ''),
       emailError: '',
     });
   };
   const validateEmail = () => {
-    const emailRegex = /\S+@\S+\.\S+/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       setFormErrors((prev) => ({
         ...prev,
@@ -797,8 +798,7 @@ const Register = () => {
             )}
             <div>
               <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> User Name
-                <RequiredLabel />
+                <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> <span>User Name <RequiredLabel /></span>
               </label>
               <input
                 type="text"
@@ -819,8 +819,7 @@ const Register = () => {
                   htmlFor="name"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Entity Name
-                  <RequiredLabel />
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> <span>Entity Name <RequiredLabel /></span>
                 </label>
                 <input
                   type="text"
@@ -842,8 +841,8 @@ const Register = () => {
                   htmlFor="companyName"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> Company /
-                  Organization Name <RequiredLabel />
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> <span>Company /
+                  Organization Name <RequiredLabel /></span>
                 </label>
                 <input
                   type="text"
@@ -867,7 +866,7 @@ const Register = () => {
                   htmlFor="email"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> Email <RequiredLabel />
+                  <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> <span>Email <RequiredLabel /></span>
                 </label>
                 <input
                   type="email"
@@ -890,8 +889,7 @@ const Register = () => {
                   htmlFor="contactNo"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> Contact No.
-                  <RequiredLabel />
+                  <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> <span>Contact No. <RequiredLabel /></span>
                 </label>
                 <input
                   type="number"
@@ -915,7 +913,7 @@ const Register = () => {
                 htmlFor="password"
                 className="flex items-center gap-2 text-sm md:text-m font-bold"
               >
-                <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> Password <RequiredLabel />
+                <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> <span>Password <RequiredLabel /></span>
               </label>
               <div className="relative">
                 <input
@@ -994,8 +992,8 @@ const Register = () => {
                     htmlFor="street"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> Street{' '}
-                    <RequiredLabel />
+                    <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> <span>Street{' '}
+                    <RequiredLabel /></span>
                   </label>
                   <input
                     type="text"
@@ -1013,7 +1011,7 @@ const Register = () => {
                     htmlFor="city"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> City <RequiredLabel />
+                    <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> <span>City <RequiredLabel /></span>
                   </label>
                   <input
                     type="text"
@@ -1031,8 +1029,8 @@ const Register = () => {
                     htmlFor="state"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> State{' '}
-                    <RequiredLabel />
+                    <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> <span>State{' '}
+                    <RequiredLabel /></span>
                   </label>
                   <input
                     type="text"
@@ -1050,8 +1048,8 @@ const Register = () => {
                     htmlFor="pincode"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> Pincode{' '}
-                    <RequiredLabel />
+                    <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> <span>Pincode{' '}
+                    <RequiredLabel /></span>
                   </label>
                   <input
                     type="text"
@@ -1069,8 +1067,8 @@ const Register = () => {
                     htmlFor="country"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> Country{' '}
-                    <RequiredLabel />
+                    <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> <span>Country{' '}
+                    <RequiredLabel /></span>
                   </label>
                   <input
                     type="text"
@@ -1099,14 +1097,13 @@ const Register = () => {
               />
               <label htmlFor="agree_terms" className="text-sm text-gray-700">
                 I agree to terms and conditions{' '}
-                <a
-                  href={termsPdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-teal-600 hover:underline"
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
+                  className="text-teal-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
                 >
                   Click here to view details
-                </a>
+                </button>
               </label>
             </div>
 
@@ -1140,6 +1137,26 @@ const Register = () => {
           </div>
           <AuthCards isMobile={true} />
         </>
+      )}
+
+      {showTermsModal && (
+        <Modal onClose={() => setShowTermsModal(false)}>
+          <div className="p-4 sm:p-6 w-[90vw] max-w-4xl h-[80vh] flex flex-col mx-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold">Terms and Conditions</h2>
+            </div>
+            <div className="flex-1 w-full bg-gray-100 rounded border overflow-hidden">
+               <iframe 
+                 src={termsPdf} 
+                 className="w-full h-full border-none" 
+                 title="Terms and Conditions"
+               />
+            </div>
+            <div className="mt-4 flex justify-end">
+              <Button onClick={() => setShowTermsModal(false)}>Close</Button>
+            </div>
+          </div>
+        </Modal>
       )}
     </AuthLayout>
   );

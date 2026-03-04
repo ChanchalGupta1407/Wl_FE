@@ -28,41 +28,41 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         {/* Content */}
         <div className="p-4 sm:p-6 space-y-3 sm:space-y-4 text-sm">
           <Section title="Venue Information">
-             <DetailLabelValue label="Entity" value={booking.entity_id?.name || 'N/A'} />
-             <DetailLabelValue label="Location" value={booking.entity_id?.address?.formattedAddress || 'N/A'} />
+            <DetailLabelValue label="Entity" value={booking.entity_id?.name || 'N/A'} />
+            <DetailLabelValue label="Location" value={booking.entity_id?.address?.formattedAddress || 'N/A'} />
           </Section>
 
           <Section title="Booking Information">
             <DetailLabelValue label="Booking ID" value={booking._id} truncate />
-            <DetailLabelValue label="Date" value={`${new Date(booking.booking_start_date).toLocaleDateString()} - ${new Date(booking.booking_end_date).toLocaleDateString()}`} />
-             <DetailLabelValue label="Time" value={`${booking.booking_start_time} - ${booking.booking_end_time}`} />
-             <DetailLabelValue label="Type" value={booking.booking_type} />
-             <DetailLabelValue label="Purpose" value={booking.booking_name} />
-             <DetailLabelValue label="Guests" value={booking.no_of_guests} />
-             <DetailLabelValue label="Status" value={<StatusBadge status={booking.booking_status} />} />
+            <DetailLabelValue label="Date" value={`${new Date(booking.starts_at).toLocaleDateString()} - ${new Date(booking.ends_at).toLocaleDateString()}`} />
+            <DetailLabelValue label="Time" value={`${new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - ${new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`} />
+            <DetailLabelValue label="Type" value={booking.booking_type} />
+            <DetailLabelValue label="Purpose" value={booking.booking_name} />
+            <DetailLabelValue label="Guests" value={booking.no_of_guests} />
+            <DetailLabelValue label="Status" value={<StatusBadge status={booking.booking_status} />} />
           </Section>
 
-           <Section title="Payment Details">
+          <Section title="Payment Details">
             <DetailLabelValue label="Total Price" value={`₹${booking.total_price || 0}`} highlight />
-             <DetailLabelValue label="Payment Status" value={<StatusBadge status={booking.payment_status} />} />
-             <DetailLabelValue
-                label="Payment Method"
-                value={
-                  booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE'
-                    ? 'Promo Code (Waived)'
-                    : booking.payment_status === 'paid_with_credits'
-                      ? 'Credits'
-                      : booking.payment_id
-                        ? 'Razorpay'
-                        : 'N/A'
-                }
-              />
-           </Section>
+            <DetailLabelValue label="Payment Status" value={<StatusBadge status={booking.payment_status} />} />
+            <DetailLabelValue
+              label="Payment Method"
+              value={
+                booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE'
+                  ? 'Promo Code (Waived)'
+                  : booking.payment_status === 'paid_with_credits'
+                    ? 'Credits'
+                    : booking.payment_id
+                      ? 'Razorpay'
+                      : 'N/A'
+              }
+            />
+          </Section>
         </div>
 
-         <div className="p-4 border-t flex justify-end">
-            <Button className="bg-primary text-white" onClick={onClose}>Close</Button>
-         </div>
+        <div className="p-4 border-t flex justify-end">
+          <Button className="bg-primary text-white" onClick={onClose}>Close</Button>
+        </div>
       </div>
     </div>
   );
@@ -71,9 +71,9 @@ const BookingDetailsModal = ({ booking, onClose }) => {
 const DetailLabelValue = ({ label, value, highlight, truncate }) => (
   <div className="flex justify-between items-start gap-3 border-b last:border-b-0 pb-2 border-gray-100">
     <span className="text-gray-500 text-xs sm:text-sm whitespace-nowrap flex-shrink-0">{label}</span>
-      <div className={`text-right font-medium ${highlight ? 'text-base sm:text-lg text-black' : 'text-xs sm:text-sm text-gray-900'} ${truncate ? 'truncate max-w-[150px]' : ''}`}>
-        {value}
-      </div>
+    <div className={`text-right font-medium ${highlight ? 'text-base sm:text-lg text-black' : 'text-xs sm:text-sm text-gray-900'} ${truncate ? 'truncate max-w-[150px]' : ''}`}>
+      {value}
+    </div>
   </div>
 );
 

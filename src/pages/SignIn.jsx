@@ -296,6 +296,7 @@ const SignIn = () => {
     navigate('/register');
   };
 
+
   const AuthCards = ({ isMobile = false }) => (
     <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
       <div onClick={() => handleRoleSelection('professional')} className="cursor-pointer">
@@ -373,10 +374,7 @@ const SignIn = () => {
           <h1 className="text-4xl font-bold white-text mb-2">Welcome Back</h1>
           <p className="white-text mb-8 max-w-sm">
             Login to manage bookings, workspace access, and your account dashboard.
-          </p>
-
-          <AuthCards />
-        </div>
+          </p>        </div>
       }
     >
       <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0 mt-6 lg:mt-0">
@@ -471,7 +469,7 @@ const SignIn = () => {
           </p>
         </div>
       </div>
-      <AuthCards isMobile={true} />
+
     </AuthLayout>
   );
 };

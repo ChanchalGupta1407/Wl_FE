@@ -24,12 +24,8 @@ const BookingCard = React.memo(function BookingCard({
   const [showWarning, setShowWarning] = useState(false);
 
   useEffect(() => {
-    if (!b?.booking_end_date || !b?.booking_end_time) return;
-    const endDate = new Date(b.booking_end_date);
-    const [endHour, endMinute] = b.booking_end_time.split(':').map(Number);
-    endDate.setHours(endHour, endMinute, 0, 0);
-
-    const bookingEndDateTime = endDate;
+    if (!b?.ends_at) return;
+    const bookingEndDateTime = new Date(b.ends_at);
 
     const thirtyMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 30 * 60 * 1000);
     const fifteenMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 15 * 60 * 1000);
@@ -44,21 +40,21 @@ const BookingCard = React.memo(function BookingCard({
 
       if (isNotEnded) {
         if (bookingType === 'active' || (isWithinLast30Min && isValidStatus)) {
-             setRemainingTime(bookingEndDateTime - now);
+          setRemainingTime(bookingEndDateTime - now);
         } else {
-             setRemainingTime(null);
+          setRemainingTime(null);
         }
 
         if (isWithinLast30Min && isValidStatus) {
-            setCanShowExtendBooking(true);
-            if (isWithinLast15Min) {
-                setShowWarning(true);
-            } else {
-                setShowWarning(false);
-            }
-        } else {
-            setCanShowExtendBooking(false);
+          setCanShowExtendBooking(true);
+          if (isWithinLast15Min) {
+            setShowWarning(true);
+          } else {
             setShowWarning(false);
+          }
+        } else {
+          setCanShowExtendBooking(false);
+          setShowWarning(false);
         }
       } else {
         setCanShowExtendBooking(false);
@@ -127,14 +123,14 @@ const BookingCard = React.memo(function BookingCard({
 
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Icon name="CalenderIcon" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.booking_start_date ? new Date(b.booking_start_date).toLocaleDateString() : 'N/A'}
-          {b.booking_start_time && ` at ${b.booking_start_time}`}
+          {b.starts_at ? new Date(b.starts_at).toLocaleDateString() : 'N/A'}
+          {b.starts_at && ` at ${new Date(b.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
         </div>
 
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Icon name="Clock" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.booking_end_date ? new Date(b.booking_end_date).toLocaleDateString() : 'N/A'}{' '}
-          {b.booking_end_time && `- ${b.booking_end_time}`}
+          {b.ends_at ? new Date(b.ends_at).toLocaleDateString() : 'N/A'}{' '}
+          {b.ends_at && `- ${new Date(b.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
         </div>
 
         <p className="text-xs sm:text-sm text-gray mt-2">
@@ -194,14 +190,6 @@ const BookingCard = React.memo(function BookingCard({
 
           {bookingType === 'confirmed' && (
             <>
-              {/* <Button
-                size="sm"
-                className="w-full sm:w-auto bg-primary"
-                onClick={() => setSelectedBooking(b)}
-              >
-                Download Receipt
-              </Button> */}
-
               <Button
                 size="sm"
                 bgColor="bg-danger"
@@ -265,15 +253,17 @@ const BookingCard = React.memo(function BookingCard({
 
           {bookingType === 'completed' && (
             <>
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setFeedbackBooking(b)}
-              >
-                Feedback
-              </Button>
+              {!b?.hasFeedback && (
+                <Button
+                  size="sm"
+                  bgColor="bg-primary"
+                  textColor="text-white"
+                  className="w-full sm:w-auto"
+                  onClick={() => setFeedbackBooking(b)}
+                >
+                  Feedback
+                </Button>
+              )}
 
               <Button
                 size="sm"
@@ -285,15 +275,6 @@ const BookingCard = React.memo(function BookingCard({
                 Rebook
               </Button>
 
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setSelectedBooking(b)}
-              >
-                Download Receipt
-              </Button>
             </>
           )}
           {/* 

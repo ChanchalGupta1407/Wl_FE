@@ -111,7 +111,7 @@ const BookingCredits = () => {
   return (
     <>
       <DashboardHeader title="My Credits" />
-      <div className="min-h-screen bg-gray overflow-x-hidden">
+      <div className="min-h-screen bg-gray overflow-x-hidden overflow-y-auto pb-20">
         {/* Top Banner */}
         <div className="bg-teal-light  px-3 sm:px-4 py-4 text-sm sm:text-base text-center shadow-sm">
           <p className="max-w-4xl mx-auto">

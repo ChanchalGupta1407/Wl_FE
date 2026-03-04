@@ -291,79 +291,7 @@ const SignIn = () => {
     navigate('/register');
   };
 
-  const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
-      <div
-        onClick={() => handleRoleSelection('professional')}
-        className="cursor-pointer"
-      >
-        <div
-          className={`${
-            isMobile
-              ? 'bg-white border border-gray-200'
-              : 'bg-white/10 backdrop-blur-sm border border-white/20'
-          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-        >
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-                <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
-              </div>
 
-              <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-              >
-                Register as a
-                <br />
-                Working Professional?
-              </p>
-            </div>
-
-            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
-          </div>
-
-          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-            Freelancer, Remote Workers, Entrepreneur
-          </p>
-        </div>
-      </div>
-
-      <div
-        onClick={() => handleRoleSelection('entity_manager')}
-        className="cursor-pointer"
-      >
-        <div
-          className={`${
-            isMobile
-              ? 'bg-white border border-gray-200'
-              : 'bg-white/10 backdrop-blur-sm border border-white/20'
-          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-        >
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
-                <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
-              </div>
-
-              <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-              >
-                Register as an
-                <br />
-                Entity?
-              </p>
-            </div>
-
-            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
-          </div>
-
-          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-            Cafes, Clubs, Hotels, Bars
-          </p>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <AuthLayout
@@ -374,10 +302,7 @@ const SignIn = () => {
           <h1 className="text-4xl font-bold white-text mb-2">Welcome Back</h1>
           <p className="white-text mb-8 max-w-sm">
             Login to manage bookings, workspace access, and your account dashboard.
-          </p>
-
-          <AuthCards />
-        </div>
+          </p>        </div>
       }
     >
       <form onSubmit={onSubmit} className="space-y-6 px-2 md:px-0 mt-6 lg:mt-0">
@@ -469,7 +394,7 @@ const SignIn = () => {
           </p>
         </div>
       </div>
-      <AuthCards isMobile={true} />
+
     </AuthLayout>
   );
 };

@@ -198,6 +198,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="MasterData" className="w-10 h-10 " />,
       path: '/admin/master-data',
     },
+
     // {
     //   title: 'Visitors',
     //   icon: <Icon name="Visitors" className="w-10 h-10 " />,
@@ -227,6 +228,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Bookings',
       icon: <Icon name="Bookings" className="w-10 h-10" />,
       path: '/admin/bookings',
+    },
+    {
+      title: 'Booking Overview',
+      icon: <Icon name="Bookings" className="w-10 h-10" />,
+      path: '/admin/bookings-overview',
+    },
+    {
+      title: 'Transactions',
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      path: '/admin/transactions',
     },
     {
       title: 'Cashout Requests',

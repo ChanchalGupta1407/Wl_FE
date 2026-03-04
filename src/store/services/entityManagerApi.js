@@ -191,7 +191,7 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
-        url: 'entities',
+        url: 'entity',
         method: 'POST',
         body: formData,
       }),
@@ -282,9 +282,9 @@ export const entityManagerApi = api.injectEndpoints({
       providesTags: ['Tables'],
     }),
     getAvailableTables: builder.query({
-      query: ({ entityId, date, startTime, endTime }) => ({
+      query: ({ entityId, date, startTime, endTime, excludeBookingId }) => ({
         url: `/entities/${entityId}/available-tables`,
-        params: { date, startTime, endTime },
+        params: { date, startTime, endTime, excludeBookingId },
       }),
       providesTags: (result, error, { entityId }) => [
         { type: 'Tables', id: `AVAILABLE_${entityId}` },

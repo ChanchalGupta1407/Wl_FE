@@ -109,6 +109,9 @@ const AdminSupportTickets = lazy(
 const AdminCashoutRequests = lazy(
   () => import('./features/AdminPortal/Wallet/AdminCashoutRequests.jsx'),
 );
+const AdminTransactions = lazy(
+  () => import('./features/AdminPortal/Transactions/AdminTransactions.jsx'),
+);
 const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
 const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManagement.jsx'));
 
@@ -430,6 +433,7 @@ const router = createBrowserRouter([
               { path: 'support-tickets', element: <AdminSupportTickets /> },
 
               { path: 'cashout-requests', element: <AdminCashoutRequests /> },
+              { path: 'transactions', element: <AdminTransactions /> },
               { path: 'cron-management', element: <CronManagement /> },
             ],
           },
@@ -510,7 +514,7 @@ export default function App() {
     if (token && user_id && isAuthenticated) {
       const socket = connectSocket(token);
 
-      socket.on('connect', () => {});
+      socket.on('connect', () => { });
 
       socket.on('receiveMessage', (message) => {
         const { conversation: messageConversationId } = message;

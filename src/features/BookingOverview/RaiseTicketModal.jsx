@@ -40,7 +40,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
     if (!bookingsData) return [];
     // Sort by date descending (newest first)
     return [...bookingsData].sort(
-      (a, b) => new Date(b.booking_start_date) - new Date(a.booking_start_date),
+      (a, b) => new Date(b.starts_at) - new Date(a.starts_at),
     );
   }, [bookingsData]);
   useEffect(() => {
@@ -195,7 +195,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
                   {bookings.map((booking) => (
                     <SelectItem key={booking._id} value={booking._id}>
                       {booking.entity_id?.name || 'Unknown Venue'} -{' '}
-                      {new Date(booking.booking_start_date).toLocaleDateString('en-IN', {
+                      {new Date(booking.starts_at).toLocaleDateString('en-IN', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric',

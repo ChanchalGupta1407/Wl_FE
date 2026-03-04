@@ -76,13 +76,8 @@ const MyBooking = () => {
   // Booking Type Helper
   const getBookingType = useCallback((booking) => {
     const now = new Date();
-    const bookingStartDate = new Date(booking.booking_start_date);
-    const [startHour, startMinute] = booking.booking_start_time.split(':').map(Number);
-    bookingStartDate.setHours(startHour, startMinute, 0, 0);
-
-    const bookingEndDate = new Date(booking.booking_end_date);
-    const [endHour, endMinute] = booking.booking_end_time.split(':').map(Number);
-    bookingEndDate.setHours(endHour, endMinute, 0, 0);
+    const bookingStartDate = new Date(booking.starts_at);
+    const bookingEndDate = new Date(booking.ends_at);
 
     const { booking_status } = booking;
 
@@ -204,11 +199,11 @@ const MyBooking = () => {
   const handleExtendBooking = (booking, isProfessional, hours) => {
     setSelectedBooking(null);
 
-    let newEndDate = booking.booking_end_date;
-    let newEndTime = booking.booking_end_time;
+    let newEndDate = new Date(booking.ends_at).toISOString().split('T')[0];
+    let newEndTime = new Date(booking.ends_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
 
     if (hours) {
-      const currentEnd = new Date(`${booking.booking_end_date}T${booking.booking_end_time}`);
+      const currentEnd = new Date(booking.ends_at);
       const newEnd = new Date(currentEnd.getTime() + hours * 60 * 60 * 1000);
 
       const year = newEnd.getFullYear();
@@ -219,12 +214,14 @@ const MyBooking = () => {
       newEndTime = newEnd.toTimeString().slice(0, 5);
     }
 
+    const startsAtDate = new Date(booking.starts_at);
+
     setExtendBookingData({
       isExtension: true,
       bookingId: booking._id,
 
-      booking_start_date: booking.booking_start_date,
-      booking_start_time: booking.booking_start_time,
+      booking_start_date: startsAtDate.toISOString().split('T')[0],
+      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
       booking_end_date: newEndDate,
       booking_end_time: newEndTime,
 

@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
+import { downloadBase64File } from '../../../utils/helperFunctions';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
@@ -88,20 +89,18 @@ function AdminPortalEntity() {
     const toastId = toastService.loading('Generating QR Code...');
     try {
       const blob = await downloadEntityQRCode(entityId).unwrap();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      toastService.update(toastId, {
-        render: 'QR Code downloaded successfully!',
-        type: 'success',
-        isLoading: false,
-        autoClose: 3000,
-      });
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(base64data, `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`);
+        toastService.update(toastId, {
+          render: 'QR Code downloaded successfully!',
+          type: 'success',
+          isLoading: false,
+          autoClose: 3000,
+        });
+      };
     } catch (err) {
       toastService.update(toastId, {
         render: 'Failed to download QR Code.',

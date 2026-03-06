@@ -1,0 +1,120 @@
+import { api } from '@/store/services/api';
+
+export const foodOrderApi = api.injectEndpoints({
+  endpoints: (builder) => ({
+    // Place a new food order
+    placeOrder: builder.mutation({
+      query: (orderData) => ({
+        url: '/food-orders',
+        method: 'POST',
+        body: orderData,
+      }),
+      invalidatesTags: ['FoodOrder'],
+    }),
+
+    // Get current user's food orders
+    getMyFoodOrders: builder.query({
+      query: ({ status, page = 1, limit = 10 } = {}) => ({
+        url: '/food-orders/my-orders',
+        params: { ...(status && { status }), page, limit },
+      }),
+      providesTags: ['FoodOrder'],
+    }),
+
+    // Get a single food order by ID
+    getFoodOrderById: builder.query({
+      query: (id) => `/food-orders/${id}`,
+      providesTags: (result, error, id) => [{ type: 'FoodOrder', id }],
+    }),
+
+    // Cancel a food order
+    cancelFoodOrder: builder.mutation({
+      query: ({ id, reason }) => ({
+        url: `/food-orders/${id}/cancel`,
+        method: 'PUT',
+        body: { reason },
+      }),
+      invalidatesTags: ['FoodOrder'],
+    }),
+
+    // ─── Entity Manager Endpoints ───────────────────────────────────────
+
+    // Get all orders for an entity
+    getEntityFoodOrders: builder.query({
+      query: ({ entityId, status, page = 1, limit = 20 } = {}) => ({
+        url: `/food-orders/entity/${entityId}`,
+        params: { ...(status && { status }), page, limit },
+      }),
+      providesTags: ['FoodOrder'],
+    }),
+
+    // Update order status
+    updateFoodOrderStatus: builder.mutation({
+      query: ({ id, status, estimatedReadyTime }) => ({
+        url: `/food-orders/${id}/status`,
+        method: 'PUT',
+        body: { status, ...(estimatedReadyTime && { estimatedReadyTime }) },
+      }),
+      invalidatesTags: ['FoodOrder'],
+    }),
+
+    // ─── Menu Endpoints (public) ────────────────────────────────────────
+
+    // Get menu for an entity (customer-facing, grouped by category)
+    getEntityMenu: builder.query({
+      query: ({ entityId, foodType } = {}) => ({
+        url: `/menu/entity/${entityId}`,
+        params: { ...(foodType && { foodType }) },
+      }),
+      providesTags: (result, error, { entityId }) => [{ type: 'EntityMenu', id: entityId }],
+    }),
+
+    // Get buying categories list
+    getBuyingCategories: builder.query({
+      query: () => '/menu/categories',
+      providesTags: ['MenuCategories'],
+    }),
+
+    // Upload menu file for AI extraction
+    uploadAndExtractMenu: builder.mutation({
+      query: (formData) => ({
+        url: '/menu/upload-extract',
+        method: 'POST',
+        body: formData,
+      }),
+    }),
+
+    // Bulk create menu items
+    bulkCreateMenuItems: builder.mutation({
+      query: (data) => ({
+        url: '/menuitems/bulk',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
+
+    // Toggle item availability
+    toggleMenuItemAvailability: builder.mutation({
+      query: (id) => ({
+        url: `/menuitems/${id}/toggle-availability`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
+  }),
+});
+
+export const {
+  usePlaceOrderMutation,
+  useGetMyFoodOrdersQuery,
+  useGetFoodOrderByIdQuery,
+  useCancelFoodOrderMutation,
+  useGetEntityFoodOrdersQuery,
+  useUpdateFoodOrderStatusMutation,
+  useGetEntityMenuQuery,
+  useGetBuyingCategoriesQuery,
+  useUploadAndExtractMenuMutation,
+  useBulkCreateMenuItemsMutation,
+  useToggleMenuItemAvailabilityMutation,
+} = foodOrderApi;

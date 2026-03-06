@@ -7,6 +7,7 @@ import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
 import { PiListStarBold } from 'react-icons/pi';
+import { MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
@@ -93,6 +94,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Tables',
       icon: <Icon name="Tables" className="w-10 h-10 rounded" />,
       path: '/entity-manager/table-management',
+    },
+    {
+      title: 'Menu',
+      icon: <MdRestaurantMenu className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      path: '/entity-manager/menu',
+    },
+    {
+      title: 'Food Orders',
+      icon: <MdDeliveryDining className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      path: '/entity-manager/food-orders',
     },
     {
       title: 'Amenities',

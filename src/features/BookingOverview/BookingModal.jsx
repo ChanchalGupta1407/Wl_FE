@@ -1386,6 +1386,33 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     {errors.table_no && <p className="text-danger text-sm">{errors.table_no}</p>}
                   </div>
 
+                  {/* Subscription Info Banner — Step 1 */}
+                  {priceData?.subscriptionInfo?.isActive && (
+                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-3">
+                      <div className="flex items-start gap-2">
+                        <span className="text-lg mt-0.5">{priceData.subscriptionInfo.coverageType === 'full' ? '✅' : '☀️'}</span>
+                        <div className="text-sm">
+                          {priceData.subscriptionInfo.coverageType === 'full' ? (
+                            <p>
+                              Your <strong>{priceData.subscriptionInfo.planName}</strong> covers this booking entirely.
+                              {priceData.subscriptionInfo.endDate && (
+                                <span className="text-gray-500"> Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}.</span>
+                              )}
+                            </p>
+                          ) : (
+                            <p>
+                              Your <strong>{priceData.subscriptionInfo.planName}</strong> includes {priceData.subscriptionInfo.freeHoursPerGuest} free hours per guest (up to {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}).
+                              {priceData.subscriptionInfo.excessHoursCharged > 0
+                                ? <span className="text-amber-600"> Hours beyond {priceData.subscriptionInfo.freeHoursPerGuest} are charged at ₹49/hr.</span>
+                                : <span className="text-emerald-600"> Your booking is fully covered!</span>
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Next Step Button */}
                   <div className="flex justify-center pt-2">
                     <Button
@@ -1576,6 +1603,56 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         <p>{value}</p>
                       </InputCard>
                     ))}
+
+                    {/* Subscription Savings Banner — Step 2 */}
+                    {priceData?.subscriptionInfo?.isActive && (
+                      <div className="flex flex-col space-y-2 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 h-auto shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <label className="font-medium text-emerald-800">🎫 Subscription Benefit</label>
+                          {priceData.subscriptionInfo.endDate && (
+                            <span className="text-xs text-gray-500">
+                              Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1.5 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Plan:</span>
+                            <span className="font-medium">{priceData.subscriptionInfo.planName}</span>
+                          </div>
+                          {priceData.subscriptionInfo.coverageType === 'full' ? (
+                            <div className="flex justify-between text-emerald-700 font-medium">
+                              <span>Booking covered by subscription</span>
+                              <span>-₹{priceData.subscriptionInfo.savedAmount}</span>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex justify-between text-gray-600">
+                                <span>{priceData.subscriptionInfo.freeHoursPerGuest} hrs free × {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}</span>
+                                <span className="text-emerald-600">Included</span>
+                              </div>
+                              {priceData.subscriptionInfo.excessHoursCharged > 0 && (
+                                <div className="flex justify-between text-amber-600 text-xs">
+                                  <span>{priceData.subscriptionInfo.excessHoursCharged} excess hr{priceData.subscriptionInfo.excessHoursCharged > 1 ? 's' : ''} charged</span>
+                                  <span>₹{priceData.subscriptionInfo.excessHoursCharged * 49}/guest</span>
+                                </div>
+                              )}
+                              {priceData.subscriptionInfo.totalGuests > 2 && (
+                                <div className="flex justify-between text-amber-600 text-xs">
+                                  <span>{priceData.subscriptionInfo.totalGuests - 2} extra guest{priceData.subscriptionInfo.totalGuests - 2 > 1 ? 's' : ''} at full rate</span>
+                                </div>
+                              )}
+                              {priceData.subscriptionInfo.savedAmount > 0 && (
+                                <div className="flex justify-between text-emerald-700 font-medium border-t border-emerald-200 pt-1">
+                                  <span>You save</span>
+                                  <span>₹{priceData.subscriptionInfo.savedAmount}</span>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Amount Breakdown */}
                     <div className="flex flex-col space-y-2 p-4 bg-gray-50 rounded-xl border h-auto justify-between shadow-sm">

@@ -39,6 +39,17 @@ const GlobalFeedbackModal = () => {
 
   const handleClose = () => {
     setIsOpen(false);
+    resetForm();
+  };
+
+  const resetForm = () => {
+    setFeedbackText('');
+    setRatings({
+      workspaceExperience: 0,
+      foodExperience: 0,
+      overallExperience: 0,
+    });
+    setIsAnonymous(false);
   };
 
   const handleSkip = () => {
@@ -47,6 +58,7 @@ const GlobalFeedbackModal = () => {
       localStorage.setItem('skipped_feedback_timestamp', Date.now().toString());
     }
     setIsOpen(false);
+    resetForm();
   };
 
   const handleStarClick = (category, value) => {
@@ -69,6 +81,7 @@ const GlobalFeedbackModal = () => {
 
       toast.success('Thank you for your feedback!');
       setIsOpen(false);
+      resetForm();
     } catch (error) {
       console.error('Feedback submission error:', error);
       toast.error(error?.data?.message || 'Failed to submit feedback');

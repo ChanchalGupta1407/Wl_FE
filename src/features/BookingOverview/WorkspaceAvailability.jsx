@@ -5,6 +5,7 @@ import { useGetAvailableTablesQuery } from '@/store/services/entityManagerApi';
 const WorkspaceAvailability = ({
   entityId,
   totalSeats,
+  totalAvailableSeats,
   selectedDate,
   selectedFrom,
   selectedTo,
@@ -25,16 +26,22 @@ const WorkspaceAvailability = ({
     },
   );
 
-  if (!token) return <span className="text-xs text-gray-500">{totalSeats} seats</span>;
-
-  if (isLoading) return <span>Checking availability…</span>;
-  if (isError) return <span className="text-danger">Error</span>;
-
-  if (shouldSkip) {
-    return <span>{totalSeats} seats</span>;
+  if (!token || shouldSkip) {
+    if (totalSeats > 0) {
+      return <span className="text-gray-600 font-medium">Capacity: {totalSeats} seats</span>;
+    } else {
+      return <span className="text-gray-500 text-xs italic">Seat info not available</span>;
+    }
   }
 
-  return <span className="font-semibold">{data?.data?.availableSeats ?? 0} seats available</span>;
+  if (isLoading) return <span className="text-gray-500 text-sm">Checking availability…</span>;
+  if (isError) return <span className="text-danger text-sm">Error checking seats</span>;
+
+  return (
+    <span className="font-semibold text-teal-primary">
+      {data?.data?.availableSeats ?? 0} seats available for selected time
+    </span>
+  );
 };
 
 export default WorkspaceAvailability;

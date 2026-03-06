@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import Button from './common/Button';
 import { HiXMark } from 'react-icons/hi2';
 
-function Modal({ children, onClose, showCloseButton = true, title, className }) {
+function Modal({ children, onClose, showCloseButton = true, title, className, maxWidthClassName = 'max-w-md' }) {
   useEffect(() => {
     const handleEsc = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', handleEsc);
@@ -18,7 +18,7 @@ function Modal({ children, onClose, showCloseButton = true, title, className }) 
       aria-modal="true"
     >
       <div
-        className="relative py-6 px-0 bg-color-custom rounded-lg max-w-md w-full border border-primary"
+        className={`relative py-6 px-0 bg-color-custom rounded-lg w-full border border-primary ${maxWidthClassName}`}
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >

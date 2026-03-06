@@ -118,6 +118,16 @@ const MyBooking = () => {
   );
 
   // Feedback
+  const handleCloseFeedbackModal = () => {
+    setFeedbackBooking(null);
+    setRatings({
+      workspaceExperience: 0,
+      foodExperience: 0,
+      overallExperience: 0,
+    });
+    setFeedback('');
+  };
+
   const handleSubmitFeedback = async () => {
     try {
       await submitFeedbackMutation({
@@ -127,13 +137,7 @@ const MyBooking = () => {
         ratings,
       }).unwrap();
       toastService.success('Feedback submitted successfully!');
-      setFeedbackBooking(null);
-      setRatings({
-        workspaceExperience: 0,
-        foodExperience: 0,
-        overallExperience: 0,
-      });
-      setFeedback('');
+      handleCloseFeedbackModal();
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to submit feedback.');
     }
@@ -468,7 +472,7 @@ const MyBooking = () => {
 
         {/* Feedback Modal */}
         {feedbackBooking && (
-          <Modal title="Share Your Feedback" onClose={() => setFeedbackBooking(null)}>
+          <Modal title="Share Your Feedback" onClose={handleCloseFeedbackModal}>
             <p className="mb-4">
               How was your experience with{' '}
               <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
@@ -537,7 +541,7 @@ const MyBooking = () => {
               onChange={(e) => setFeedback(e.target.value)}
             />
             <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setFeedbackBooking(null)}>
+              <Button variant="outline" onClick={handleCloseFeedbackModal}>
                 Cancel
               </Button>
               <Button disabled={isSubmittingFeedback} onClick={handleSubmitFeedback}>

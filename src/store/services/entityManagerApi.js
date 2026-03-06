@@ -346,6 +346,20 @@ export const entityManagerApi = api.injectEndpoints({
         },
       ],
     }),
+    generateMenuItemDescription: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-description',
+        method: 'POST',
+        body,
+      }),
+    }),
+    generateMenuItemImage: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-image',
+        method: 'POST',
+        body,
+      }),
+    }),
     addRemoveAmenity: builder.mutation({
       query: ({ entityId, amenityId }) => ({
         url: `/entities/${entityId}/amenities/${amenityId}`,
@@ -481,6 +495,8 @@ export const {
   useGetMenuItemByIdQuery,
   useDeleteMenuItemMutation,
   useEditMenuItemMutation,
+  useGenerateMenuItemDescriptionMutation,
+  useGenerateMenuItemImageMutation,
   useAddRemoveAmenityMutation,
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,

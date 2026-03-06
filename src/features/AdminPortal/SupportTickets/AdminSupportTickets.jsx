@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import Icon from '../../../components/Icon/Icon';
 import {
   useGetAdminSupportTicketsQuery,
@@ -93,10 +93,10 @@ const AdminSupportTickets = () => {
   const handleStatusChange = async (ticketId, newStatus) => {
     try {
       await updateStatus({ ticketId, status: newStatus }).unwrap();
-      toast.success('Ticket status updated successfully');
+      toastService.success('Ticket status updated successfully');
       refetch();
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to update status');
+      toastService.error(err?.data?.message || 'Failed to update status');
     }
   };
 

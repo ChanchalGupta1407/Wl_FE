@@ -6,7 +6,7 @@ import {
 } from '../store/services/bookingApi';
 import Button from './common/Button';
 import Modal from './Modal';
-import { toast } from 'react-toastify';
+import toastService from '../utils/toastService';
 
 const GlobalFeedbackModal = () => {
   const { user } = useSelector((state) => state.auth);
@@ -67,7 +67,7 @@ const GlobalFeedbackModal = () => {
 
   const handleSubmit = async () => {
     if (!ratings.overallExperience) {
-      toast.error('Please provide an overall rating');
+      toastService.error('Please provide an overall rating');
       return;
     }
 
@@ -79,12 +79,12 @@ const GlobalFeedbackModal = () => {
         isAnonymous,
       }).unwrap();
 
-      toast.success('Thank you for your feedback!');
+      toastService.success('Thank you for your feedback!');
       setIsOpen(false);
       resetForm();
     } catch (error) {
       console.error('Feedback submission error:', error);
-      toast.error(error?.data?.message || 'Failed to submit feedback');
+      toastService.error(error?.data?.message || 'Failed to submit feedback');
     }
   };
 

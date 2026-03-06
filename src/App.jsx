@@ -41,7 +41,6 @@ const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
-const CreateMenuItem = lazy(() => import('./features/EntityManager/Menu/CreateMenuItem'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
 const AmenitiesManagement = lazy(
@@ -351,10 +350,6 @@ const router = createBrowserRouter([
                       {
                         path: 'menu',
                         element: <MenuManagement />,
-                      },
-                      {
-                        path: 'create-menu-item',
-                        element: <CreateMenuItem />,
                       },
                       {
                         path: 'menu-items-details/:id',

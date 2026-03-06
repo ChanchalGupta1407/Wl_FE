@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
-import { toast } from 'react-toastify';
+import toastService from '../../utils/toastService';
 import {
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
@@ -16,8 +16,8 @@ import { useGetSubscriptionStatusQuery } from '../../store/services/subscription
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
-import toastService from '../../utils/toastService';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import { getTimeConstraints } from '../../utils/timeConstraints';
 import CommonDatePicker from '../../components/CommonDatePicker';
 import CommonTimePicker from '../../components/CommonTimePicker';
 
@@ -400,7 +400,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   // Set entity_id from workspace prop
   useEffect(() => {
     if (!workspace?.entity_id) {
-      toast.error('Workspace info missing');
+      toastService.error('Workspace info missing');
       return onClose?.();
     }
     setFormData((prev) => ({ ...prev, entity_id: workspace.entity_id }));
@@ -499,6 +499,48 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
     return now >= cutoffTime;
   }, []);
+
+  // --- Smart Time Constraints ---
+  const startTimeConstraints = useMemo(() =>
+    getTimeConstraints({
+      selectedDate: formData.booking_start_date,
+      weeklyAvailability: displayWorkspace?.weeklyAvailability,
+      role: 'start',
+      pairedTime: formData.booking_end_time || undefined,
+      cutoffMinutes: 15,
+    }),
+  [formData.booking_start_date, formData.booking_end_time, displayWorkspace]);
+
+  const endTimeConstraints = useMemo(() =>
+    getTimeConstraints({
+      selectedDate: formData.booking_end_date || formData.booking_start_date,
+      weeklyAvailability: displayWorkspace?.weeklyAvailability,
+      role: 'end',
+      pairedTime: formData.booking_start_time || undefined,
+    }),
+  [formData.booking_end_date, formData.booking_start_date,
+   formData.booking_start_time, displayWorkspace]);
+
+  // Auto-set default start time when date is picked and time is empty
+  useEffect(() => {
+    if (
+      formData.booking_start_date &&
+      !formData.booking_start_time &&
+      !isExtension &&
+      !isReschedule &&
+      startTimeConstraints.defaultTime &&
+      !startTimeConstraints.closedDay
+    ) {
+      setFormData((prev) => ({ ...prev, booking_start_time: startTimeConstraints.defaultTime }));
+    }
+  }, [formData.booking_start_date, startTimeConstraints.defaultTime, startTimeConstraints.closedDay, isExtension, isReschedule]);
+
+  // Auto-clear time if the selected day becomes closed
+  useEffect(() => {
+    if (startTimeConstraints.closedDay && formData.booking_start_time) {
+      setFormData((prev) => ({ ...prev, booking_start_time: '', booking_end_time: '' }));
+    }
+  }, [startTimeConstraints.closedDay]);
 
   // Form validation function
   const validateForm = () => {
@@ -688,7 +730,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const nextStep = () => {
     if (!validateForm()) return;
     if (!userId) {
-      toast.info('Please sign in to proceed with booking.');
+      toastService.info('Please sign in to proceed with booking.');
       navigate('/signin', { state: { from: location.pathname, prefilledData: formData } });
       return;
     }
@@ -747,7 +789,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             points_redeemed: pointsToRedeem,
           }).unwrap();
 
-          toast.success('Booking extended using credits');
+          toastService.success('Booking extended using credits');
           onClose?.();
           return;
         }
@@ -776,7 +818,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         if (result.success) {
           setBookingConfirmed(true);
           setTransactionHistory((prev) => [result.transaction, ...prev]);
-          toast.success('Booking confirmed with credits!');
+          toastService.success('Booking confirmed with credits!');
           navigate('/booking/my-bookings');
           onClose?.();
         }
@@ -784,7 +826,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
       const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
       if (!scriptLoaded) {
-        return toast.error('Razorpay SDK failed to load.');
+        return toastService.error('Razorpay SDK failed to load.');
       }
 
       const options = {
@@ -824,7 +866,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 points_redeemed: pointsToRedeem,
               }).unwrap();
 
-              toast.success('Booking extended successfully');
+              toastService.success('Booking extended successfully');
               onClose?.();
               return;
             }
@@ -859,7 +901,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 if (result.success) {
                   setBookingConfirmed(true);
                   setTransactionHistory((prev) => [result.transaction, ...prev]);
-                  toast.success('Payment successful! Booking confirmed.');
+                  toastService.success('Payment successful! Booking confirmed.');
                   navigate('/booking/my-bookings');
                   onClose?.();
                   return; // Success — exit retry loop
@@ -872,20 +914,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             }
 
             // All retries exhausted — payment was captured but booking failed
-            toast.error(
+            toastService.error(
               'Payment received but booking could not be created. You will receive an automatic refund within 5-7 business days.',
               { autoClose: 10000 }
             );
             console.error('[BookingModal] All verify retries exhausted. Payment captured, booking failed.', lastError);
           } catch (err) {
-            toast.error(err?.data?.message || 'Payment verification failed');
+            toastService.error(err?.data?.message || 'Payment verification failed');
           }
         },
 
         modal: {
           ondismiss: () => {
             setIsSubmitting(false);
-            toast.info('Payment cancelled. Booking not confirmed.');
+            toastService.info('Payment cancelled. Booking not confirmed.');
           },
         },
       };
@@ -893,12 +935,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const paymentObject = new window.Razorpay(options);
       paymentObject.on('payment.failed', (err) => {
         setIsSubmitting(false);
-        toast.error(`Payment failed: ${err.error.description}`);
+        toastService.error(`Payment failed: ${err.error.description}`);
       });
       paymentObject.open();
     } catch (err) {
       setIsSubmitting(false);
-      toast.error(err?.data?.message || err.message || 'Payment initiation failed.');
+      toastService.error(err?.data?.message || err.message || 'Payment initiation failed.');
     }
   };
 
@@ -917,7 +959,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           bookingId: prefilledData.bookingId,
           bookingData: { ...formData }
         }).unwrap();
-        toast.success('Rescheduled successfully!');
+        toastService.success('Rescheduled successfully!');
         onClose?.();
         return;
       }
@@ -928,7 +970,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         );
         const newEnd = new Date(`${formData.booking_end_date}T${formData.booking_end_time}`);
         if (newEnd <= originalEnd) {
-          toast.error('Please select a valid extended end time');
+          toastService.error('Please select a valid extended end time');
           return;
         }
 
@@ -944,7 +986,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             paid_amount: 0,
             payment_method: 'SUBSCRIPTION',
           }).unwrap();
-          toast.success('Booking extended (covered by subscription)');
+          toastService.success('Booking extended (covered by subscription)');
           onClose?.();
           return;
         }
@@ -994,7 +1036,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         await handlePayment();
       }
     } catch (err) {
-      toast.error(err?.data?.message || err.message || 'Booking failed.');
+      toastService.error(err?.data?.message || err.message || 'Booking failed.');
     } finally {
       setIsSubmitting(false);
     }
@@ -1158,6 +1200,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             className="w-full"
                             theme="light"
                             placeholder="Start time"
+                            disabledHours={startTimeConstraints.disabledHours}
+                            disabledMinutes={startTimeConstraints.disabledMinutes}
+                            closedDay={startTimeConstraints.closedDay}
+                            availabilityHint={startTimeConstraints.availabilityHint}
                           />
                         </div>
 
@@ -1208,6 +1254,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             className="w-full"
                             theme="light"
                             placeholder="End time"
+                            disabledHours={endTimeConstraints.disabledHours}
+                            disabledMinutes={endTimeConstraints.disabledMinutes}
+                            closedDay={endTimeConstraints.closedDay}
+                            availabilityHint={endTimeConstraints.availabilityHint}
                           />
                         </div>
 
@@ -1390,22 +1440,30 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {priceData?.subscriptionInfo?.isActive && (
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-3">
                       <div className="flex items-start gap-2">
-                        <span className="text-lg mt-0.5">{priceData.subscriptionInfo.coverageType === 'full' ? '✅' : '☀️'}</span>
-                        <div className="text-sm">
-                          {priceData.subscriptionInfo.coverageType === 'full' ? (
-                            <p>
-                              Your <strong>{priceData.subscriptionInfo.planName}</strong> covers this booking entirely.
-                              {priceData.subscriptionInfo.endDate && (
-                                <span className="text-gray-500"> Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}.</span>
-                              )}
-                            </p>
-                          ) : (
-                            <p>
-                              Your <strong>{priceData.subscriptionInfo.planName}</strong> includes {priceData.subscriptionInfo.freeHoursPerGuest} free hours per guest (up to {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}).
-                              {priceData.subscriptionInfo.excessHoursCharged > 0
-                                ? <span className="text-amber-600"> Hours beyond {priceData.subscriptionInfo.freeHoursPerGuest} are charged at ₹49/hr.</span>
-                                : <span className="text-emerald-600"> Your booking is fully covered!</span>
-                              }
+                        <span className="text-lg mt-0.5">☀️</span>
+                        <div className="text-sm w-full">
+                          <p>
+                            Your <strong>{priceData.subscriptionInfo.planName}</strong> includes {priceData.subscriptionInfo.totalQuotaHours} free hours.
+                            {priceData.subscriptionInfo.endDate && (
+                              <span className="text-gray-500"> Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}.</span>
+                            )}
+                          </p>
+                          <div className="mt-2 font-medium text-emerald-800 flex flex-col gap-0.5 bg-white/50 p-2 rounded-lg border border-emerald-100">
+                            <div className="flex justify-between">
+                              <span>Available Quota:</span>
+                              <span>{priceData.subscriptionInfo.remainingHours} hrs</span>
+                            </div>
+                            {priceData.subscriptionInfo.hoursToDebit > 0 && (
+                              <div className="flex justify-between text-emerald-700">
+                                <span>This Booking Uses:</span>
+                                <span>-{priceData.subscriptionInfo.hoursToDebit} hrs</span>
+                              </div>
+                            )}
+                          </div>
+                          {priceData.subscriptionInfo.excessHoursCharged > 0 && (
+                            <p className="text-amber-600 mt-1.5 text-xs">
+                              {priceData.subscriptionInfo.excessHoursCharged} hours beyond your remaining quota are charged. 
+                              (Limit: {priceData.subscriptionInfo.coveredGuests} guests)
                             </p>
                           )}
                         </div>
@@ -1432,7 +1490,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
 
                   {/* Credit Points Redemption Section */}
-                  {!activeSubscription && userCreditPoints > 0 && baseAmount > 0 && (
+                  {userCreditPoints > 0 && baseAmount > 0 && (
                     <div className="bg-blue-50 border border-primary rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
@@ -1620,35 +1678,37 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             <span className="text-gray-600">Plan:</span>
                             <span className="font-medium">{priceData.subscriptionInfo.planName}</span>
                           </div>
-                          {priceData.subscriptionInfo.coverageType === 'full' ? (
-                            <div className="flex justify-between text-emerald-700 font-medium">
-                              <span>Booking covered by subscription</span>
-                              <span>-₹{priceData.subscriptionInfo.savedAmount}</span>
+                          
+                          <div className="flex justify-between text-gray-600">
+                            <span>Quota Usage:</span>
+                            <span>{priceData.subscriptionInfo.hoursToDebit} hrs (of {priceData.subscriptionInfo.remainingHours} hrs available)</span>
+                          </div>
+
+                          {priceData.subscriptionInfo.hoursToDebit > 0 && (
+                            <div className="flex justify-between text-emerald-700">
+                              <span>Free hours × {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}</span>
+                              <span>Included</span>
                             </div>
-                          ) : (
-                            <>
-                              <div className="flex justify-between text-gray-600">
-                                <span>{priceData.subscriptionInfo.freeHoursPerGuest} hrs free × {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}</span>
-                                <span className="text-emerald-600">Included</span>
-                              </div>
-                              {priceData.subscriptionInfo.excessHoursCharged > 0 && (
-                                <div className="flex justify-between text-amber-600 text-xs">
-                                  <span>{priceData.subscriptionInfo.excessHoursCharged} excess hr{priceData.subscriptionInfo.excessHoursCharged > 1 ? 's' : ''} charged</span>
-                                  <span>₹{priceData.subscriptionInfo.excessHoursCharged * 49}/guest</span>
-                                </div>
-                              )}
-                              {priceData.subscriptionInfo.totalGuests > 2 && (
-                                <div className="flex justify-between text-amber-600 text-xs">
-                                  <span>{priceData.subscriptionInfo.totalGuests - 2} extra guest{priceData.subscriptionInfo.totalGuests - 2 > 1 ? 's' : ''} at full rate</span>
-                                </div>
-                              )}
-                              {priceData.subscriptionInfo.savedAmount > 0 && (
-                                <div className="flex justify-between text-emerald-700 font-medium border-t border-emerald-200 pt-1">
-                                  <span>You save</span>
-                                  <span>₹{priceData.subscriptionInfo.savedAmount}</span>
-                                </div>
-                              )}
-                            </>
+                          )}
+
+                          {priceData.subscriptionInfo.excessHoursCharged > 0 && (
+                            <div className="flex justify-between text-amber-600 text-xs">
+                              <span>{priceData.subscriptionInfo.excessHoursCharged} excess hr{priceData.subscriptionInfo.excessHoursCharged > 1 ? 's' : ''} charged</span>
+                              <span>₹{priceData.subscriptionInfo.excessHoursCharged * 49}/guest</span>
+                            </div>
+                          )}
+                          
+                          {priceData.subscriptionInfo.totalGuests > priceData.subscriptionInfo.coveredGuests && (
+                            <div className="flex justify-between text-amber-600 text-xs">
+                              <span>{priceData.subscriptionInfo.totalGuests - priceData.subscriptionInfo.coveredGuests} extra guest{priceData.subscriptionInfo.totalGuests - priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''} at full rate</span>
+                            </div>
+                          )}
+                          
+                          {priceData.subscriptionInfo.savedAmount > 0 && (
+                            <div className="flex justify-between text-emerald-700 font-medium border-t border-emerald-200 pt-1">
+                              <span>You save</span>
+                              <span>₹{priceData.subscriptionInfo.savedAmount}</span>
+                            </div>
                           )}
                         </div>
                       </div>

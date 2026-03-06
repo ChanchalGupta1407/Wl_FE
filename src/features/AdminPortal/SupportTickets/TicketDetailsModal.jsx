@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import Icon from '../../../components/Icon/Icon';
 import { useRespondToSupportTicketMutation } from '../../../store/services/adminApi';
 import { Label } from '../../BookingOverview/ui/label';
@@ -57,7 +57,7 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!response.trim()) {
-      toast.error('Please enter a response');
+      toastService.error('Please enter a response');
       return;
     }
 
@@ -68,11 +68,11 @@ const TicketDetailsModal = ({ ticket, onClose, onUpdate }) => {
         adminResponse: response.trim(),
         status,
       }).unwrap();
-      toast.success('Response sent successfully');
+      toastService.success('Response sent successfully');
       onUpdate();
       onClose();
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to send response');
+      toastService.error(err?.data?.message || 'Failed to send response');
     } finally {
       setIsSubmitting(false);
     }

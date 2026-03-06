@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
+import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 import { useCreateSupportTicketMutation } from '../../store/services/supportTicketApi';
 import { useGetUserBookingsQuery } from '../../store/services/bookingApi';
@@ -57,17 +57,17 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
 
     // Validate file count
     if (images.length + files.length > 5) {
-      toast.error('Maximum 5 images allowed');
+      toastService.error('Maximum 5 images allowed');
       return;
     }
     // Validate file types and sizes
     const validFiles = files.filter((file) => {
       if (!file.type.startsWith('image/')) {
-        toast.error(`${file.name} is not an image`);
+        toastService.error(`${file.name} is not an image`);
         return false;
       }
       if (file.size > 5 * 1024 * 1024) {
-        toast.error(`${file.name} is too large (max 5MB)`);
+        toastService.error(`${file.name} is too large (max 5MB)`);
         return false;
       }
       return true;
@@ -90,15 +90,15 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.category) {
-      toast.error('Please select a category');
+      toastService.error('Please select a category');
       return;
     }
     if (!formData.subject.trim()) {
-      toast.error('Please enter a subject');
+      toastService.error('Please enter a subject');
       return;
     }
     if (!formData.description.trim()) {
-      toast.error('Please describe your issue');
+      toastService.error('Please describe your issue');
       return;
     }
     setIsSubmitting(true);
@@ -127,10 +127,10 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
         role: user.role === 'entity_manager' ? 'entity' : 'professional',
       };
       await createTicket(payload).unwrap();
-      toast.success('Support ticket submitted successfully');
+      toastService.success('Support ticket submitted successfully');
       onClose();
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to submit ticket');
+      toastService.error(err?.data?.message || 'Failed to submit ticket');
     } finally {
       setIsSubmitting(false);
     }

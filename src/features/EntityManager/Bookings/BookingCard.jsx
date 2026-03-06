@@ -2,7 +2,7 @@ import React from 'react';
 import { format } from 'date-fns';
 import { FaUserCircle } from 'react-icons/fa';
 import { Button } from '@/features/BookingOverview/ui/button';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import { useUpdateBookingStatusMutation } from '@/store/services/entityManagerApi';
 
 const BookingCard = ({ booking }) => {
@@ -51,9 +51,9 @@ const BookingCard = ({ booking }) => {
 
     try {
       await updateBookingStatus({ bookingId: _id, status: apiStatus }).unwrap();
-      toast.success(`Booking ${statusLabelMap[newStatus]} successfully!`);
+      toastService.success(`Booking ${statusLabelMap[newStatus]} successfully!`);
     } catch (err) {
-      toast.error('Failed to update booking.');
+      toastService.error('Failed to update booking.');
     }
   };
 

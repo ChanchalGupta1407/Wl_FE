@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MdDeliveryDining } from 'react-icons/md';
 import { FiSearch } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import Loading from '../../../components/Loading';
 import {
   useGetEntityFoodOrdersQuery,
@@ -50,10 +50,10 @@ const AdminFoodOrders = () => {
   const handleStatusUpdate = async (orderId, newStatus) => {
     try {
       await updateStatus({ id: orderId, status: newStatus }).unwrap();
-      toast.success(`Order updated to ${newStatus}`);
+      toastService.success(`Order updated to ${newStatus}`);
       setSelectedOrder(null);
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to update');
+      toastService.error(err?.data?.message || 'Failed to update');
     }
   };
 
@@ -70,16 +70,20 @@ const AdminFoodOrders = () => {
   if (isLoading) return <div className="flex items-center justify-center min-h-[60vh]"><Loading /></div>;
 
   return (
-    <div className="w-full min-h-screen bg-[#f8fafb]">
+    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 to-teal-50/30">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-white border-b shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-6 py-4">
-          <div className="flex items-center gap-3 mb-4">
-            <MdDeliveryDining className="text-3xl text-[#20B08E]" />
-            <h2 className="text-2xl font-bold text-gray-800">Food Orders (Admin)</h2>
-            <span className="px-2 py-0.5 text-sm bg-gray-100 text-gray-600 rounded-full">
-              {orders.length} orders
-            </span>
+      <div className="sticky top-0 z-10 bg-white/60 backdrop-blur-2xl border-b border-white/50 shadow-sm">
+        <div className="max-w-[1400px] mx-auto px-6 py-6">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="p-3 bg-gradient-to-br from-[#20B08E] to-[#128a6d] rounded-2xl shadow-lg shadow-[#20B08E]/20">
+              <MdDeliveryDining className="text-3xl text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-gray-800 tracking-tight tracking-tight">Food Orders (Admin)</h2>
+              <span className="px-3 py-1 text-xs font-semibold bg-white/50 backdrop-blur-md text-[#20B08E] border border-[#20B08E]/20 rounded-full shadow-sm">
+                {orders.length} Total Syncing
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-4 flex-wrap">
@@ -87,25 +91,25 @@ const AdminFoodOrders = () => {
               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input type="text" placeholder="Search order #, customer, entity..."
                 value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#20B08E]/30" />
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm" />
             </div>
 
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
               <button onClick={() => setStatusFilter('')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
-                  !statusFilter ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-600 border-gray-200'}`}>
+                className={`px-4 py-2 text-xs font-bold rounded-full border transition-all duration-300 ${
+                  !statusFilter ? 'bg-slate-800 text-white border-slate-800 shadow-lg' : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:bg-white/80'}`}>
                 All
               </button>
               {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
                 <button key={key} onClick={() => setStatusFilter(key)}
-                  className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full border transition ${
-                    statusFilter === key ? 'text-white border-transparent' : 'bg-white text-gray-600 border-gray-200'
+                  className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full border transition-all duration-300 ${
+                    statusFilter === key ? 'text-white border-transparent shadow-lg' : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:bg-white/80'
                   }`}
                   style={statusFilter === key ? { backgroundColor: cfg.color } : {}}>
                   {cfg.icon} {cfg.label}
                   {statusCounts[key] > 0 && (
-                    <span className={`ml-0.5 px-1 text-xs rounded-full ${
-                      statusFilter === key ? 'bg-white/30' : 'bg-gray-100'}`}>{statusCounts[key]}</span>
+                    <span className={`ml-1 px-1.5 py-0.5 text-[10px] rounded-lg font-black ${
+                      statusFilter === key ? 'bg-white/20' : 'bg-gray-100'}`}>{statusCounts[key]}</span>
                   )}
                 </button>
               ))}
@@ -122,18 +126,18 @@ const AdminFoodOrders = () => {
             <p className="font-medium">No orders found</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white/70 backdrop-blur-xl rounded-[32px] border border-white/60 shadow-xl overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b">
+              <thead className="bg-slate-800 text-white">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Order #</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Customer</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Entity</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Items</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-600">Amount</th>
-                  <th className="text-center px-4 py-3 font-medium text-gray-600">Status</th>
-                  <th className="text-center px-4 py-3 font-medium text-gray-600">Time</th>
-                  <th className="text-center px-4 py-3 font-medium text-gray-600">Actions</th>
+                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">Order #</th>
+                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">Customer</th>
+                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">Entity</th>
+                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">Items</th>
+                  <th className="text-right px-6 py-4 font-black uppercase tracking-widest text-[10px]">Amount</th>
+                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">Status</th>
+                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">Time</th>
+                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,12 +160,15 @@ const AdminFoodOrders = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center text-xs text-gray-400">{formatTime(order.createdAt)}</td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-6 py-4">
                         {NEXT_STATUS[order.status] && (
                           <button onClick={(e) => { e.stopPropagation(); handleStatusUpdate(order._id, NEXT_STATUS[order.status]); }}
                             disabled={isUpdating}
-                            className="px-2 py-0.5 text-xs font-medium text-white rounded"
-                            style={{ backgroundColor: STATUS_CONFIG[NEXT_STATUS[order.status]]?.color }}>
+                            className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
+                            style={{ 
+                               background: `linear-gradient(135deg, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}ee)`,
+                               boxShadow: `0 8px 16px -4px ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}44`
+                            }}>
                             {NEXT_LABELS[order.status]}
                           </button>
                         )}
@@ -177,17 +184,25 @@ const AdminFoodOrders = () => {
 
       {/* Detail Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-md animate-fadeIn"
           onClick={() => setSelectedOrder(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+          <div className="bg-white/80 backdrop-blur-3xl border border-white/60 rounded-[40px] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform animate-scaleIn flex flex-col"
             onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h3 className="text-lg font-bold">Order {selectedOrder.orderNumber}</h3>
-              <button onClick={() => setSelectedOrder(null)} className="p-2 hover:bg-gray-100 rounded-full">
+            <div className="flex items-center justify-between px-8 py-6 border-b border-black/5">
+              <div className="flex items-center gap-4">
+                 <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black shadow-xl">
+                    #{selectedOrder.orderNumber?.split('-').pop()}
+                 </div>
+                 <div>
+                    <h3 className="text-lg font-black text-slate-800 tracking-tight">Order Insight</h3>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(selectedOrder.createdAt).toLocaleString()}</p>
+                 </div>
+              </div>
+              <button onClick={() => setSelectedOrder(null)} className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-2xl transition-colors">
                 <IoClose size={20} />
               </button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-8 space-y-8">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><span className="text-gray-500">Customer:</span> <span className="font-medium">{selectedOrder.customer?.name}</span></div>
                 <div><span className="text-gray-500">Entity:</span> <span>{selectedOrder.entity?.name}</span></div>

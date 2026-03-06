@@ -12,6 +12,16 @@ export const foodOrderApi = api.injectEndpoints({
       invalidatesTags: ['FoodOrder'],
     }),
 
+    // Verify online payment for food order
+    verifyFoodOrderPayment: builder.mutation({
+      query: (verificationData) => ({
+        url: '/food-orders/verify-payment',
+        method: 'POST',
+        body: verificationData,
+      }),
+      invalidatesTags: ['FoodOrder'],
+    }),
+
     // Get current user's food orders
     getMyFoodOrders: builder.query({
       query: ({ status, page = 1, limit = 10 } = {}) => ({
@@ -107,6 +117,7 @@ export const foodOrderApi = api.injectEndpoints({
 
 export const {
   usePlaceOrderMutation,
+  useVerifyFoodOrderPaymentMutation,
   useGetMyFoodOrdersQuery,
   useGetFoodOrderByIdQuery,
   useCancelFoodOrderMutation,

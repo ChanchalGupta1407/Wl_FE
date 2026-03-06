@@ -9,8 +9,11 @@ import {
   useDeleteMenuItemMutation,
 } from '@services/entityManagerApi';
 import { useToggleMenuItemAvailabilityMutation } from '@services/foodOrderApi';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import MenuUploadModal from './MenuUploadModal';
+import ConfirmationModal from '../../../components/ConfirmationModal';
+import AddEditMenuModal from './AddEditMenuModal';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const BUYING_CATEGORIES = [
   'All',
@@ -52,6 +55,9 @@ const MenuManagement = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [foodTypeFilter, setFoodTypeFilter] = useState('all');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [menuModal, setMenuModal] = useState({ isOpen: false, item: null });
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const navigate = useNavigate();
 
@@ -78,13 +84,17 @@ const MenuManagement = () => {
     });
   }, [items, searchQuery, activeCategory, foodTypeFilter]);
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  const handleDelete = async () => {
+    if (!deleteModal.id) return;
+    setIsDeleting(true);
     try {
-      await deleteMenuItem(id).unwrap();
-      toast.success('Item deleted');
-    } catch {
-      toast.error('Failed to delete item');
+      await deleteMenuItem(deleteModal.id).unwrap();
+      toastService.success('Item deleted successfully');
+      setDeleteModal({ isOpen: false, id: null, name: '' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to delete item');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -92,7 +102,7 @@ const MenuManagement = () => {
     try {
       await toggleAvailability(id).unwrap();
     } catch {
-      toast.error('Failed to toggle availability');
+      toastService.error('Failed to toggle availability');
     }
   };
 
@@ -100,33 +110,32 @@ const MenuManagement = () => {
   if (error) return <div className="p-8 text-center text-red-500">Error loading menu items.</div>;
 
   return (
-    <div className="w-full min-h-screen bg-[#f8fafb]">
-      {/* Header */}
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-6 py-4">
-          <div className="flex items-center justify-between mb-4">
+    <>
+      <DashboardHeader title="Menu Management" />
+      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
+        <div className="max-w-[1400px] mx-auto mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-3">
-              <MdRestaurantMenu className="text-3xl text-[#20B08E]" />
-              <h2 className="text-2xl font-bold text-gray-800">Menu Management</h2>
-              <span className="px-2 py-0.5 text-sm bg-gray-100 text-gray-600 rounded-full">
-                {items.length} items
+              <MdRestaurantMenu className="text-3xl text-primary" />
+              <span className="px-3 py-1 text-xs font-semibold bg-white text-primary border border-primary/20 rounded-full shadow-sm">
+                {items.length} Total Items
               </span>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowUploadModal(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#20B08E] border border-[#20B08E] rounded-lg hover:bg-[#20B08E]/5 transition"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
               >
                 <IoCloudUploadOutline className="text-lg" />
                 Upload Menu
               </button>
-              <Link
-                to="/entity-manager/create-menu-item"
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#20B08E] rounded-lg hover:bg-[#1a9a7d] transition shadow-sm"
+              <button
+                onClick={() => setMenuModal({ isOpen: true, item: null })}
+                className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold white-text bg-primary rounded-xl hover:shadow-lg transition-all shadow-md"
               >
-                <IoAddCircleOutline className="text-lg" />
+                <IoAddCircleOutline className="text-xl" />
                 Add Item
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -139,7 +148,7 @@ const MenuManagement = () => {
                 placeholder="Search items, tags..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#20B08E]/30 focus:border-[#20B08E]"
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -147,12 +156,12 @@ const MenuManagement = () => {
                 <button
                   key={ft}
                   onClick={() => setFoodTypeFilter(ft)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
+                  className={`px-4 py-2 text-xs font-bold rounded-full border transition-all duration-300 ${
                     foodTypeFilter === ft
                       ? ft === 'all'
-                        ? 'bg-gray-800 text-white border-gray-800'
-                        : `text-white border-transparent`
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                        ? 'bg-slate-800 text-white border-slate-800 shadow-lg'
+                        : `text-white border-transparent shadow-lg`
+                      : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:border-[#20B08E]/30 hover:bg-[#20B08E]/5'
                   }`}
                   style={
                     foodTypeFilter === ft && ft !== 'all'
@@ -172,10 +181,10 @@ const MenuManagement = () => {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 text-sm font-medium rounded-full whitespace-nowrap transition ${
+                className={`px-5 py-2 text-sm font-bold rounded-full whitespace-nowrap transition-all duration-300 ${
                   activeCategory === cat
-                    ? 'bg-[#20B08E] text-white shadow-sm'
-                    : 'bg-white text-gray-600 border border-gray-200 hover:border-[#20B08E] hover:text-[#20B08E]'
+                    ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
+                    : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
                 }`}
               >
                 {cat}
@@ -183,10 +192,8 @@ const MenuManagement = () => {
             ))}
           </div>
         </div>
-      </div>
 
       {/* Grid */}
-      <div className="max-w-[1400px] mx-auto px-6 py-6">
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-gray-400">
             <MdRestaurantMenu className="text-6xl mb-4 opacity-30" />
@@ -198,8 +205,8 @@ const MenuManagement = () => {
             {filteredItems.map((item) => (
               <div
                 key={item._id}
-                className={`bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition group ${
-                  !item.isAvailable ? 'opacity-60' : ''
+                className={`bg-white/70 backdrop-blur-xl rounded-3xl overflow-hidden shadow-sm border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
+                  !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
                 }`}
               >
                 {/* Image */}
@@ -226,31 +233,31 @@ const MenuManagement = () => {
 
                   {/* Recommended Badge */}
                   {item.isRecommended && (
-                    <span className="absolute top-3 right-3 px-2 py-0.5 text-xs font-bold text-amber-800 bg-amber-100 rounded">
-                      ⭐ Recommended
+                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
+                      ⭐ Featured
                     </span>
                   )}
 
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggle(item._id)}
-                    className={`absolute bottom-3 right-3 px-2 py-0.5 text-xs font-medium rounded-full ${
+                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
                       item.isAvailable
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
+                        ? 'bg-green-100/80 text-green-700 border-green-200/50'
+                        : 'bg-red-100/80 text-red-700 border-red-200/50'
                     }`}
                   >
-                    {item.isAvailable ? 'Available' : 'Unavailable'}
+                    {item.isAvailable ? 'Active' : 'Hidden'}
                   </button>
                 </div>
 
                 {/* Content */}
                 <div className="p-4">
-                  <div className="flex items-start justify-between mb-1">
-                    <h3 className="font-semibold text-gray-800 text-base leading-tight line-clamp-1">
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-bold text-gray-800 text-base leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors">
                       {item.name}
                     </h3>
-                    <span className="font-bold text-[#20B08E] text-lg whitespace-nowrap ml-2">
+                    <span className="font-black text-[#20B08E] text-lg whitespace-nowrap ml-2">
                       ₹{item.price}
                     </span>
                   </div>
@@ -259,12 +266,14 @@ const MenuManagement = () => {
                     <p className="text-xs text-gray-500 mb-2 line-clamp-2">{item.description}</p>
                   )}
 
-                  <div className="flex items-center gap-2 mb-3 flex-wrap">
-                    <span className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">
+                  <div className="flex items-center gap-2 mb-4 flex-wrap">
+                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
                       {item.buyingCategory || item.category}
                     </span>
                     {item.preparationTime && (
-                      <span className="text-xs text-gray-400">⏱ {item.preparationTime}min</span>
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                        ⏱ {item.preparationTime} min
+                      </span>
                     )}
                   </div>
 
@@ -288,17 +297,17 @@ const MenuManagement = () => {
                       <IoEyeOutline /> View
                     </Link>
                     <div className="flex items-center gap-3">
-                      <Link
-                        to={`/entity-manager/menu-items-details/${item._id}`}
-                        className="text-gray-400 hover:text-blue-500 transition"
-                      >
-                        <FiEdit2 size={15} />
-                      </Link>
                       <button
-                        onClick={() => handleDelete(item._id, item.name)}
-                        className="text-gray-400 hover:text-red-500 transition"
+                        onClick={() => setMenuModal({ isOpen: true, item })}
+                        className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
                       >
-                        <FiTrash2 size={15} />
+                        <FiEdit2 size={16} />
+                      </button>
+                      <button
+                        onClick={() => setDeleteModal({ isOpen: true, id: item._id, name: item.name })}
+                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                      >
+                        <FiTrash2 size={16} />
                       </button>
                     </div>
                   </div>
@@ -313,7 +322,24 @@ const MenuManagement = () => {
       {showUploadModal && (
         <MenuUploadModal onClose={() => setShowUploadModal(false)} />
       )}
-    </div>
+
+      {deleteModal.isOpen && (
+        <ConfirmationModal
+          isOpen={deleteModal.isOpen}
+          onClose={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+          onConfirm={handleDelete}
+          text={`Are you sure you want to delete ${deleteModal.name}? This action cannot be undone.`}
+          confirmText={isDeleting ? 'Deleting...' : 'Delete'}
+          disableConfirm={isDeleting}
+        />
+      )}
+
+      <AddEditMenuModal
+        isOpen={menuModal.isOpen}
+        onClose={() => setMenuModal({ isOpen: false, item: null })}
+        item={menuModal.item}
+      />
+    </>
   );
 };
 

@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { IoClose, IoCloudUploadOutline, IoCheckmarkCircle, IoTrash } from 'react-icons/io5';
 import { FiEdit2 } from 'react-icons/fi';
-import { toast } from 'react-toastify';
+import toastService from '../../../utils/toastService';
 import { useUploadAndExtractMenuMutation, useBulkCreateMenuItemsMutation } from '@services/foodOrderApi';
 import { useSelector } from 'react-redux';
 
@@ -15,7 +15,7 @@ const BUYING_CATEGORIES = [
 const MenuUploadModal = ({ onClose }) => {
   const [uploadAndExtract, { isLoading: isExtracting }] = useUploadAndExtractMenuMutation();
   const [bulkCreate, { isLoading: isSaving }] = useBulkCreateMenuItemsMutation();
-  const entityId = useSelector((s) => s?.entities?.currentEntityId || s?.auth?.user?.entityId);
+  const entityId = useSelector((s) => s?.entities?.currentEntityId || s?.auth?.user?.entityId || s?.auth?.user?.entity_id || s?.auth?.entity_id);
 
   const [step, setStep] = useState('upload'); // 'upload' | 'review'
   const [extractedItems, setExtractedItems] = useState([]);
@@ -25,7 +25,7 @@ const MenuUploadModal = ({ onClose }) => {
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     if (!allowed.includes(file.type)) {
-      toast.error('Please upload a JPEG, PNG, WebP image or PDF');
+      toastService.error('Please upload a JPEG, PNG, WebP image or PDF');
       return;
     }
 
@@ -35,14 +35,14 @@ const MenuUploadModal = ({ onClose }) => {
       const result = await uploadAndExtract(formData).unwrap();
       const items = result?.extractedItems || [];
       if (items.length === 0) {
-        toast.warning('No items could be extracted. Try a clearer image.');
+        toastService.warning('No items could be extracted. Try a clearer image.');
         return;
       }
       setExtractedItems(items.map((item, i) => ({ ...item, _tempId: i, selected: true })));
       setStep('review');
-      toast.success(`Extracted ${items.length} items`);
+      toastService.success(`Extracted ${items.length} items`);
     } catch (err) {
-      toast.error(err?.data?.message || 'Menu extraction failed');
+      toastService.error(err?.data?.message || 'Menu extraction failed');
     }
   }, [uploadAndExtract]);
 
@@ -67,7 +67,7 @@ const MenuUploadModal = ({ onClose }) => {
   const handleBulkSave = async () => {
     const selectedItems = extractedItems.filter((item) => item.selected);
     if (selectedItems.length === 0) {
-      toast.error('No items selected to save');
+      toastService.error('No items selected to save');
       return;
     }
 
@@ -78,15 +78,15 @@ const MenuUploadModal = ({ onClose }) => {
         buyingCategory: 'Other',
       }));
       await bulkCreate({ items, entityId }).unwrap();
-      toast.success(`${items.length} items saved to menu`);
+      toastService.success(`${items.length} items saved to menu`);
       onClose();
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to save items');
+      toastService.error(err?.data?.message || 'Failed to save items');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
@@ -139,14 +139,26 @@ const MenuUploadModal = ({ onClose }) => {
             </div>
           ) : (
             <div className="space-y-3">
+              {/* Header Row */}
+              <div className="flex items-center gap-3 px-3 pb-2 border-b border-gray-200">
+                <div className="w-[22px]" /> {/* Spacer for checkbox */}
+                <div className="flex-1 grid grid-cols-12 gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <div className="col-span-4 pl-1">Name</div>
+                  <div className="col-span-2 pl-1">Price</div>
+                  <div className="col-span-3 pl-1">Category</div>
+                  <div className="col-span-2 pl-1">Type</div>
+                  <div className="col-span-1 border-r-0"></div>
+                </div>
+              </div>
+              
               {extractedItems.map((item, idx) => (
                 <div key={item._tempId} className={`flex items-start gap-3 p-3 rounded-lg border transition ${
                   item.selected ? 'border-[#20B08E]/30 bg-[#20B08E]/5' : 'border-gray-200 bg-gray-50 opacity-60'
                 }`}>
-                  <button onClick={() => toggleItem(idx)} className="mt-1">
+                  <button onClick={() => toggleItem(idx)} className="mt-1 flex-shrink-0">
                     <IoCheckmarkCircle size={22} className={item.selected ? 'text-[#20B08E]' : 'text-gray-300'} />
                   </button>
-                  <div className="flex-1 grid grid-cols-12 gap-2">
+                  <div className="flex-1 grid grid-cols-12 gap-2 items-center">
                     <input type="text" value={item.name} onChange={(e) => updateItem(idx, 'name', e.target.value)}
                       className="col-span-4 px-2 py-1 text-sm border border-gray-200 rounded bg-white" placeholder="Name" />
                     <input type="number" value={item.price} onChange={(e) => updateItem(idx, 'price', e.target.value)}

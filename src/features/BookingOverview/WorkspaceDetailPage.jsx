@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
 import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
-import { toast } from 'react-toastify';
+import toastService from '../../utils/toastService';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
 import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
@@ -16,6 +16,7 @@ import StarRating from '../EntityManager/Feedback/StarRating';
 import { formatTo12Hour } from '../../utils/timeUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
+import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
 
@@ -25,10 +26,16 @@ const FOOD_TYPE_COLORS = {
 
 const MenuTabContent = ({ entityId, entityName }) => {
   const dispatch = useDispatch();
+  const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const { data: menuData, isLoading } = useGetEntityMenuQuery(
     { entityId },
     { skip: !entityId },
   );
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(
+    entityId,
+    { skip: !entityId || !isAuthenticated },
+  );
+  const hasConfirmedBooking = confirmedBookingsData?.hasConfirmedBooking || false;
 
   if (isLoading) return <div className="py-8 text-center"><Loading /></div>;
 
@@ -51,12 +58,29 @@ const MenuTabContent = ({ entityId, entityName }) => {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Food Menu</CardTitle>
-          <Button
-            onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
-            className="bg-primary white-text px-4 py-1.5 text-sm font-medium rounded-lg"
-          >
-            🛒 Order Food
-          </Button>
+          {isAuthenticated && hasConfirmedBooking ? (
+            <Button
+              onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
+              className="bg-primary white-text px-4 py-1.5 text-sm font-medium rounded-lg"
+            >
+              🛒 Order Food
+            </Button>
+          ) : (
+            <div className="relative group">
+              <Button
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    toastService.info('Please log in to order food');
+                  } else {
+                    dispatch(openFoodModal({ entityId, entityName }));
+                  }
+                }}
+                className="bg-gray-200 text-gray-500 px-4 py-1.5 text-sm font-medium rounded-lg cursor-pointer"
+              >
+                📋 Book to Order
+              </Button>
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent>
@@ -143,7 +167,7 @@ const WorkspaceDetailPage = () => {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to load workspace details');
+      toastService.error('Failed to load workspace details');
     }
   }, [isError, error]);
 
@@ -233,7 +257,7 @@ const WorkspaceDetailPage = () => {
     }
 
     if (userRole !== 'professional') {
-      toast.error('Booking is only available for Professional accounts.');
+      toastService.error('Booking is only available for Professional accounts.');
       return;
     }
 
@@ -589,7 +613,7 @@ const WorkspaceDetailPage = () => {
                   onClick={(e) => {
                     if (!isAuthenticated) {
                       e.preventDefault();
-                      toast.info('Please login to contact the host');
+                      toastService.info('Please login to contact the host');
                     }
                   }}
                 >

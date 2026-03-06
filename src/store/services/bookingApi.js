@@ -186,6 +186,13 @@ export const bookingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback'],
     }),
+    getConfirmedBookingsForEntity: builder.query({
+      query: (entityId) => ({
+        url: `/bookings/confirmed-for-entity/${entityId}`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+    }),
   }),
 });
 
@@ -209,4 +216,5 @@ export const {
   useExtendBookingHoursMutation,
   useRescheduleBookingMutation,
   useUpdateBookingStatusMutation,
+  useGetConfirmedBookingsForEntityQuery,
 } = bookingApi;

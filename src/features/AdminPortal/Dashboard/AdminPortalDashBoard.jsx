@@ -47,7 +47,7 @@ function AdminPortalDashboard() {
     total_customers_visited,
     total_bookings,
     total_entity_onboarded,
-    total_visitors_today,
+    total_revenue,
   } = dashboardData;
 
   if (
@@ -86,7 +86,7 @@ function AdminPortalDashboard() {
     },
     {
       iconName: 'TotalVisitorsToday',
-      value: total_visitors_today,
+      value: total_revenue != null ? `₹${total_revenue.toLocaleString('en-IN')}` : '₹0',
       label: 'Total Revenue',
       accentColor: 'bg-[#f97316]',
     },

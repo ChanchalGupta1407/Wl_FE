@@ -1,15 +1,20 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { IoClose, IoAdd, IoRemove, IoCart, IoSearch, IoChevronBack } from 'react-icons/io5';
-import { MdRestaurantMenu } from 'react-icons/md';
-import { toast } from 'react-toastify';
+import { IoClose, IoAdd, IoRemove, IoCart, IoSearch, IoChevronBack, IoCalendar, IoTime } from 'react-icons/io5';
+import { MdRestaurantMenu, MdEventAvailable } from 'react-icons/md';
+import toastService from '../utils/toastService';
 import {
   closeFoodModal, addToCart, removeFromCart, updateQuantity,
   clearCart, setOrderType, setSpecialInstructions, setSelectedBooking,
   selectCartTotal, selectCartItemCount, resetFoodOrder,
 } from '@/store/slices/foodOrderSlice';
-import { useGetEntityMenuQuery, usePlaceOrderMutation } from '@/store/services/foodOrderApi';
-import { useGetUserBookingsQuery, useGetUserCreditBalanceQuery } from '@/store/services/bookingApi';
+import {
+  useGetEntityMenuQuery,
+  usePlaceOrderMutation,
+  useVerifyFoodOrderPaymentMutation
+} from '@/store/services/foodOrderApi';
+import { useGetConfirmedBookingsForEntityQuery, useGetUserCreditBalanceQuery } from '@/store/services/bookingApi';
+import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 
 const FOOD_TYPE_COLORS = {
@@ -25,8 +30,11 @@ const FoodOrderModal = () => {
   const userId = useSelector((s) => s?.auth?.user?.id);
   const cartTotal = useSelector(selectCartTotal);
   const cartCount = useSelector(selectCartItemCount);
+  const isAuthenticated = useSelector((store) => store.auth.isAuthenticated);
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const currentUser = userDetailsData?.data?.user || userDetailsData?.user || null;
 
-  const [step, setStep] = useState('menu'); // 'booking-select' | 'menu' | 'cart'
+  const [step, setStep] = useState('booking-select'); // 'booking-select' | 'menu' | 'cart'
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [foodTypeFilter, setFoodTypeFilter] = useState('all');
@@ -37,16 +45,52 @@ const FoodOrderModal = () => {
     { skip: !selectedEntityId || !isModalOpen },
   );
 
-  const { data: userBookings = [] } = useGetUserBookingsQuery(
-    { userId, status: 'CONFIRMED' },
-    { skip: !userId || !isModalOpen },
+  const { data: confirmedBookingsData, isLoading: bookingsLoading } = useGetConfirmedBookingsForEntityQuery(
+    selectedEntityId,
+    { skip: !selectedEntityId || !isModalOpen || !isAuthenticated },
   );
+
+  const confirmedBookings = confirmedBookingsData?.bookings || [];
 
   const { data: creditBalance } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId || !isModalOpen,
   });
 
+  // Auto-select booking if only one exists, or skip selection step if bookingId is pre-set
+  useEffect(() => {
+    if (selectedBookingId) {
+      setStep('menu');
+    } else if (confirmedBookings.length === 1) {
+      dispatch(setSelectedBooking({
+        bookingId: confirmedBookings[0]._id,
+        entityId: selectedEntityId,
+        entityName: selectedEntityName,
+      }));
+      setStep('menu');
+    } else if (confirmedBookings.length > 1 && !selectedBookingId) {
+      setStep('booking-select');
+    }
+  }, [confirmedBookings, selectedBookingId, selectedEntityId, selectedEntityName, dispatch]);
+
+  // Find the selected booking object for scheduling info
+  const selectedBookingObj = useMemo(() => {
+    return confirmedBookings.find((b) => b._id === selectedBookingId) || null;
+  }, [confirmedBookings, selectedBookingId]);
+
+  const isScheduledOrder = selectedBookingObj?.isUpcoming || false;
+
   const [placeOrder, { isLoading: isPlacing }] = usePlaceOrderMutation();
+  const [verifyPayment] = useVerifyFoodOrderPaymentMutation();
+
+  const loadRazorpayScript = (src) =>
+    new Promise((resolve) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
 
   const categories = useMemo(() => {
     if (!menuData?.categories) return [];
@@ -77,15 +121,9 @@ const FoodOrderModal = () => {
     return ['All', ...categories.map((c) => c.category)];
   }, [categories]);
 
-  const activeBookings = useMemo(() => {
-    return userBookings.filter((b) =>
-      b.entity_id?._id === selectedEntityId || b.entity_id === selectedEntityId,
-    );
-  }, [userBookings, selectedEntityId]);
-
   const handleAddToCart = useCallback((menuItem) => {
     dispatch(addToCart({ menuItem, quantity: 1, customizations: [] }));
-    toast.success(`${menuItem.name} added to cart`, { autoClose: 1000 });
+    toastService.success(`${menuItem.name} added to cart`, { autoClose: 1000 });
   }, [dispatch]);
 
   const getItemCartQty = useCallback((itemId) => {
@@ -94,7 +132,11 @@ const FoodOrderModal = () => {
 
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) {
-      toast.error('Your cart is empty');
+      toastService.error('Your cart is empty');
+      return;
+    }
+    if (!selectedBookingId) {
+      toastService.error('Please select a booking first');
       return;
     }
     try {
@@ -108,7 +150,7 @@ const FoodOrderModal = () => {
       if (creditsToUse >= cartTotal) paymentMethod = 'credits';
       else if (creditsToUse > 0) paymentMethod = 'partial';
 
-      await placeOrder({
+      const res = await placeOrder({
         entityId: selectedEntityId,
         bookingId: selectedBookingId,
         items: orderItems,
@@ -118,32 +160,102 @@ const FoodOrderModal = () => {
         creditsToUse,
       }).unwrap();
 
-      toast.success('Order placed successfully! 🎉');
-      dispatch(resetFoodOrder());
+      if (res.data?.razorpayOrder) {
+        const rpOrder = res.data.razorpayOrder;
+        const foodOrderId = res.data.order._id;
+        
+        const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+        if (!scriptLoaded) {
+          return toastService.error('Razorpay SDK failed to load.');
+        }
+
+        const options = {
+          key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+          amount: rpOrder.amount,
+          currency: rpOrder.currency,
+          name: selectedEntityName || 'WorkLeisure Restaurant',
+          description: `Food Order ${res.data.order.orderNumber}`,
+          order_id: rpOrder.id,
+          prefill: {
+            name: currentUser?.name || '',
+            email: currentUser?.email || '',
+            contact: currentUser?.contact_no || '',
+          },
+          theme: { color: '#20B08E' },
+          handler: async (response) => {
+            try {
+              await verifyPayment({
+                foodOrderId,
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+              }).unwrap();
+              
+              toastService.success('Payment successful! Order placed. 🎉');
+              dispatch(resetFoodOrder());
+            } catch (vErr) {
+              toastService.error(vErr?.data?.message || 'Payment verification failed.');
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              toastService.info('Payment cancelled. You can retry from your orders.');
+              dispatch(resetFoodOrder());
+            }
+          }
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } else {
+        toastService.success(isScheduledOrder ? 'Scheduled order placed! 📅🎉' : 'Order placed successfully! 🎉');
+        dispatch(resetFoodOrder());
+      }
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to place order');
+      toastService.error(err?.data?.message || 'Failed to place order');
     }
   };
 
   const handleClose = () => {
     dispatch(closeFoodModal());
-    setStep('menu');
+    setStep('booking-select');
     setSearchQuery('');
     setActiveCategory('All');
     setFoodTypeFilter('all');
     setCreditsToUse(0);
   };
 
+  const handleSelectBooking = (booking) => {
+    dispatch(setSelectedBooking({
+      bookingId: booking._id,
+      entityId: selectedEntityId,
+      entityName: selectedEntityName,
+    }));
+    setStep('menu');
+  };
+
+  const formatBookingTime = (dateStr) => {
+    return new Date(dateStr).toLocaleTimeString('en-IN', {
+      hour: '2-digit', minute: '2-digit', hour12: true,
+    });
+  };
+
+  const formatBookingDate = (dateStr) => {
+    return new Date(dateStr).toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric',
+    });
+  };
+
   if (!isModalOpen) return null;
 
-  const availableCredits = creditBalance?.balance || creditBalance?.data?.balance || 0;
+  const availableCredits = creditBalance?.creditBalance || 0;
   const finalAmount = Math.max(0, cartTotal - creditsToUse);
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white/95 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden flex flex-col transform animate-scaleIn">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-[#20B08E]/10 to-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white/50 backdrop-blur-md">
           <div className="flex items-center gap-3">
             {step !== 'menu' && (
               <button onClick={() => setStep(step === 'cart' ? 'menu' : 'menu')}
@@ -179,8 +291,75 @@ const FoodOrderModal = () => {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
+          {/* Booking Selection Step */}
+          {step === 'booking-select' && (
+            <div className="p-6">
+              {bookingsLoading ? (
+                <div className="flex items-center justify-center py-20"><Loading /></div>
+              ) : !isAuthenticated ? (
+                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                  <MdEventAvailable className="text-6xl mb-4 opacity-30" />
+                  <p className="font-semibold text-gray-600 text-lg mb-2">Login Required</p>
+                  <p className="text-sm text-gray-400 text-center">Please log in to order food.</p>
+                </div>
+              ) : confirmedBookings.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                  <MdEventAvailable className="text-6xl mb-4 opacity-30" />
+                  <p className="font-semibold text-gray-600 text-lg mb-2">No Confirmed Booking</p>
+                  <p className="text-sm text-gray-400 text-center max-w-xs">
+                    You need a confirmed booking at this restaurant to order food. Book a table first!
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-gray-600 mb-4">Select a booking to order for:</p>
+                  {confirmedBookings.map((booking) => (
+                    <button key={booking._id}
+                      onClick={() => handleSelectBooking(booking)}
+                      className="w-full flex items-center gap-4 p-4 rounded-2xl border border-gray-100 hover:border-[#20B08E]/40 hover:bg-[#20B08E]/5 transition-all text-left">
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg ${
+                        booking.isActive ? 'bg-[#20B08E]' : 'bg-gradient-to-br from-blue-400 to-blue-600'
+                      }`}>
+                        {booking.isActive ? <IoTime size={22} /> : <IoCalendar size={22} />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-gray-800 text-sm">
+                            {formatBookingDate(booking.starts_at)}
+                          </span>
+                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                            booking.isActive
+                              ? 'bg-[#20B08E]/10 text-[#20B08E]'
+                              : 'bg-blue-50 text-blue-600'
+                          }`}>
+                            {booking.isActive ? '✅ Now' : '📅 Upcoming'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {formatBookingTime(booking.starts_at)} – {formatBookingTime(booking.ends_at)}
+                          {' · '}{booking.no_of_guests} guest{booking.no_of_guests > 1 ? 's' : ''}
+                        </p>
+                      </div>
+                      <IoChevronBack className="text-gray-300 rotate-180" size={18} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {step === 'menu' && (
             <div>
+              {/* Scheduled Order Banner */}
+              {isScheduledOrder && selectedBookingObj && (
+                <div className="mx-4 mt-3 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-2">
+                  <IoCalendar className="text-blue-500 flex-shrink-0" size={18} />
+                  <p className="text-xs text-blue-700">
+                    <span className="font-semibold">Scheduled order</span> — Food will be ready for your booking on{' '}
+                    {formatBookingDate(selectedBookingObj.starts_at)} at {formatBookingTime(selectedBookingObj.starts_at)}
+                  </p>
+                </div>
+              )}
               {/* Filters Bar */}
               <div className="sticky top-0 z-10 bg-white border-b px-6 py-3 space-y-3">
                 <div className="flex items-center gap-3">
@@ -232,9 +411,9 @@ const FoodOrderModal = () => {
                     const qty = getItemCartQty(item._id);
                     return (
                       <div key={item._id}
-                        className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition bg-white">
+                        className="flex items-center gap-4 p-3 rounded-2xl border border-white/40 shadow-sm hover:shadow-md hover:border-[#20B08E]/30 transition bg-white/60 backdrop-blur-sm hover:bg-white/80">
                         {/* Image */}
-                        <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                        <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
                           {item.image ? (
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
@@ -270,7 +449,8 @@ const FoodOrderModal = () => {
                           ) : (
                             <div className="flex items-center gap-2 bg-[#20B08E] rounded-lg px-1 py-0.5">
                               <button onClick={() => {
-                                const idx = cartItems.findIndex((ci) => ci.menuItemId === item._id);
+                                // Find specific item index in cart to decrement
+                                const idx = cartItems.findIndex((ci) => ci.menuItemId === item._id && JSON.stringify(ci.customizations) === '[]');
                                 if (idx >= 0) dispatch(updateQuantity({ index: idx, quantity: cartItems[idx].quantity - 1 }));
                               }} className="p-1 text-white hover:bg-white/20 rounded">
                                 <IoRemove size={16} />
@@ -303,7 +483,7 @@ const FoodOrderModal = () => {
                 <>
                   <div className="space-y-3">
                     {cartItems.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-4 p-3 rounded-xl border border-gray-100">
+                      <div key={idx} className="flex items-center gap-4 p-4 rounded-2xl border border-white/40 bg-white/60 backdrop-blur-sm shadow-sm transition-all hover:bg-white/80">
                         <div className="flex-1">
                           <h4 className="font-semibold text-gray-800 text-sm">{item.name}</h4>
                           <p className="text-xs text-gray-500">₹{item.unitPrice} × {item.quantity}</p>
@@ -355,7 +535,7 @@ const FoodOrderModal = () => {
                       </div>
                       <input type="range" min="0" max={Math.min(availableCredits, cartTotal)}
                         value={creditsToUse}
-                        onChange={(e) => setCreditsToUse(parseInt(e.target.value))}
+                        onChange={(e) => setCreditsToUse(parseInt(e.target.value) || 0)}
                         className="w-full accent-amber-500" />
                       <div className="flex justify-between text-xs text-amber-700 mt-1">
                         <span>₹0</span>
@@ -401,10 +581,10 @@ const FoodOrderModal = () => {
           </div>
         )}
         {step === 'cart' && cartItems.length > 0 && (
-          <div className="px-6 py-4 border-t bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+          <div className="px-6 py-4 border-t border-gray-100 bg-white/80 backdrop-blur-md shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
             <button onClick={handlePlaceOrder} disabled={isPlacing}
-              className="w-full py-3 bg-[#20B08E] text-white font-semibold rounded-xl hover:bg-[#1a9a7d] transition disabled:opacity-50">
-              {isPlacing ? 'Placing Order...' : `Place Order — ₹${finalAmount}`}
+              className="w-full py-4 bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+              {isPlacing ? 'Processing...' : `Pay ₹${finalAmount} & Place Order`}
             </button>
           </div>
         )}

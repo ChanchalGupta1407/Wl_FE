@@ -17,6 +17,7 @@ import { formatTo12Hour } from '../../utils/timeUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { MdRestaurantMenu } from 'react-icons/md';
+import Loading from '../../components/Loading';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e', 'non-veg': '#ef4444', egg: '#f59e0b', vegan: '#10b981',

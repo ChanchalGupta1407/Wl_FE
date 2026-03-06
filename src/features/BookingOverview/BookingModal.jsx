@@ -586,11 +586,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       if (bookingStart <= now) {
         newErrors.booking_start_time = 'Start time must be in the future.';
-      }
-
-      if (
-        isWithinBookingCutoff(formData.booking_start_date, formData.booking_start_time, 15) &&
-        !errors.booking_start_time
+        toastService.error('Start time must be in the future.');
+      } else if (
+        isWithinBookingCutoff(formData.booking_start_date, formData.booking_start_time, 15)
       ) {
         const message = 'Booking must be made at least 15 minutes before the start time';
         newErrors.booking_start_time = message;

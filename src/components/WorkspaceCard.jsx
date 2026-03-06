@@ -1,11 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 import { Button } from '../features/BookingOverview/ui/button';
-import { Card } from '../features/BookingOverview/ui/card';
 import StarRating from '../features/EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from '../features/BookingOverview/WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../store/services/promoCodeApi';
-import { formatTo12Hour } from '../utils/timeUtils';
+import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../store/services/userApi';
 
 const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo }) => {
   const { data: promoData } = useGetPromoCodesByEntityQuery(
@@ -21,41 +21,23 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo }) => {
 
   if (!promosFor.length) return null;
 
-  // if (!promosFor.length) {
-  //   return <div className="mt-2 px-4 lg:px-0 h-[55px]" />;
-  // }
-
   const getDiscountText = (promo) => {
     let parts = [];
-    if (promo.apply_to_fnb_orders) parts.push('F & B orders');
+    if (promo.apply_to_fnb_orders) parts.push('F & B');
     if (promo.apply_to_bookings) parts.push('Bookings');
     if (parts.length === 0) return null;
-
-    return `To get ${promo.discount_value}% instant discount on your ${parts.join(' and ')}`;
+    return `${promo.discount_value}% off ${parts.join(' & ')}`;
   };
 
   return (
-    <div className="flex flex-wrap gap-2 mt-2 px-4 lg:px-0 max-w-full overflow-hidden">
-      {promosFor.map((p) => (
-        <div
+    <div className="flex flex-wrap gap-1.5 mt-1.5">
+      {promosFor.slice(0, 2).map((p) => (
+        <span
           key={p._id}
-          className="bg-yellow-50 border border-yellow-200 text-sm px-3 py-1 rounded-md flex flex-col"
+          className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-[11px] text-amber-700 px-2 py-0.5 rounded-full font-medium"
         >
-          {getDiscountText(p) && (
-            <span className="text-xs text-gray-700 break-words leading-4">
-              {getDiscountText(p)}
-            </span>
-          )}
-
-          <a
-            href="https://workleisure.in/register"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-blue-600 underline mt-1 w-fit"
-          >
-            register now
-          </a>
-        </div>
+          🏷️ {getDiscountText(p)}
+        </span>
       ))}
     </div>
   );
@@ -72,67 +54,131 @@ const WorkspaceCard = ({
   const reviewCount = workspace.mockReview?.totalReviews || 0;
 
   const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
-  const totalSeats = tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
+  const totalSeats = workspace.totalSeats !== undefined ? workspace.totalSeats : tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
+  const totalAvailableSeats = workspace.totalAvailableSeats || 0;
 
-  // Prefer labeled fields from API; fall back to GeoJSON coordinates[lng, lat]
+  const amenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
+  const displayAmenities = amenities.slice(0, 3);
+
+  // Coordinates for Get Directions
   const lat = workspace?.latitude ?? workspace?.location?.coordinates?.[1];
   const lng = workspace?.longitude ?? workspace?.location?.coordinates?.[0];
-
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
 
-  const openGoogleMapsByCoords = (lat, lng) => {
-    if (!lat || !lng) return;
+  const navigate = useNavigate();
+  const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
+  const { data: wishlistIds = [] } = useGetWishlistIdsQuery(undefined, { skip: !isAuthenticated });
+  const [toggleWishlist] = useToggleWishlistMutation();
+  const isWishlisted = wishlistIds.includes(workspace._id);
 
-    const url = `https://www.google.com/maps?q=${lat},${lng}`;
-    window.open(url, '_blank');
+  const handleToggleWishlist = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    toggleWishlist(workspace._id);
   };
-
-  const getTodayAvailability = (weeklyAvailability) => {
-    if (!weeklyAvailability || typeof weeklyAvailability !== 'object') return null;
-
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-    return weeklyAvailability?.[today] || null;
-  };
-
-  const todayHours = getTodayAvailability(workspace.weeklyAvailability);
 
   return (
-    <Card className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch shadow-md border rounded-xl overflow-hidden h-auto lg:h-[310px] xl:h-[250px] relative right-0.5 bg-white/90">
-      <div className="w-full h-[180px] sm:h-[200px] md:h-[220px] lg:w-48 lg:h-auto lg:min-w-[192px] overflow-hidden shrink-0">
+    <div className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full">
+      {/* ─── Image Section ─── */}
+      <div className="relative w-full h-[200px] sm:h-[180px] md:h-[200px] overflow-hidden">
         {workspace.images?.[0] ? (
-          <img
-            src={workspace.images[0]}
-            alt={workspace.name}
-            className="w-full h-full object-cover"
-          />
+          <Link to={`/workspace/${workspace._id}`}>
+            <img
+              src={workspace.images[0]}
+              alt={workspace.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </Link>
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-100">
-            <Icon name="ImageGallery" className="w-16 h-16 text-gray-400" />
+          <div className="w-full h-full flex items-center justify-center bg-gray-50">
+            <Icon name="ImageGallery" className="w-16 h-16 text-gray-300" />
           </div>
+        )}
+
+        {/* Wishlist heart overlay */}
+        <button
+          onClick={handleToggleWishlist}
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors"
+          aria-label={isWishlisted ? 'Remove from wishlist' : 'Save workspace'}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" className={`w-5 h-5 transition-colors ${isWishlisted ? 'text-red-500' : 'text-gray-500 hover:text-red-400'}`}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+        </button>
+
+        {/* Open Now badge */}
+        {workspace.isOpenNow && (
+          <span className="absolute top-3 left-3 bg-emerald-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
+            Open Now
+          </span>
         )}
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0 h-full relative">
-        {/* Title + Rating */}
-        <div className="flex items-center justify-between pt-1 px-4 lg:px-0 min-h-[36px] gap-2">
-          <h2
-            title={workspace.name}
-            className="font-bold text-base border-b-2 truncate border-primary w-fit inline-block cursor-pointer"
-          >
+      {/* ─── Info Section ─── */}
+      <div className="flex flex-col flex-1 p-4 pt-3">
+        {/* Name */}
+        <Link to={`/workspace/${workspace._id}`} className="group/title">
+          <h3 className="font-bold text-gray-900 text-[15px] leading-tight truncate group-hover/title:text-teal-700 transition-colors">
             {workspace.name}
-          </h2>
+          </h3>
+        </Link>
 
-          <div className="flex items-center gap-1 mr-2 text-sm whitespace-nowrap min-w-[90px] justify-end">
-            {averageRating > 0 ? (
-              <>
-                <StarRating rating={averageRating} size={16} />
-                {reviewCount > 0 && <span className="text-gray">({reviewCount})</span>}
-              </>
-            ) : (
-              <span className="italic text-gray-700 text-sm">No Rating</span>
+        {/* Location */}
+        <div className="flex items-center gap-1.5 mt-1.5 text-gray-500 text-[13px]">
+          <Icon name="MapPin" className="w-10 h-10 shrink-0" />
+          <span className="truncate">
+            {workspace.address?.formattedAddress || 'Location not specified'}
+          </span>
+          {hasCoords && workspace?.address?.formattedAddress && (
+            <a
+              href={`https://www.google.com/maps?q=${lat},${lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-primary underline whitespace-nowrap shrink-0"
+            >
+              Get Directions
+            </a>
+          )}
+        </div>
+
+        {/* Rating */}
+        <div className="flex items-center gap-1.5 mt-2">
+          <StarRating rating={averageRating} size={14} />
+          <span className="font-bold text-sm text-gray-800">{averageRating.toFixed(1)}</span>
+          {reviewCount > 0 && (
+            <span className="text-gray-400 text-xs">({reviewCount} reviews)</span>
+          )}
+        </div>
+
+        {/* Amenity Tags */}
+        {displayAmenities.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2.5">
+            {displayAmenities.map((amenity, idx) => {
+              // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
+              const resolved = amenity?.amenity || amenity;
+              const name = resolved?.value || resolved?.name || `Amenity ${idx + 1}`;
+              const iconName = resolved?.icon;
+              return (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full"
+                >
+                  {iconName && <Icon name={iconName} className="w-6 h-6" />}
+                  {name}
+                </span>
+              );
+            })}
+            {amenities.length > 3 && (
+              <span className="text-xs text-gray-400 flex items-center px-1">
+                +{amenities.length - 3} more
+              </span>
             )}
           </div>
-        </div>
+        )}
 
         {/* Promo codes */}
         <WorkspacePromoCodes
@@ -141,84 +187,48 @@ const WorkspaceCard = ({
           enablePromo={enablePromo}
         />
 
-        {/* Address */}
-        <div className="flex items-center text-gray gap-2 text-sm lg:relative lg:right-4 top-0">
-          <Icon name="MapPin" className="w-10 h-10 ml-0.5" />
+        {/* Spacer */}
+        <div className="flex-1 min-h-[8px]" />
 
-          <span className="truncate max-w-[420px] xl:max-w-[520px]">
-            {workspace.address?.formattedAddress || 'Location not specified'}
-          </span>
-
-          {hasCoords && workspace?.address?.formattedAddress && (
-            <Link
-              onClick={() => openGoogleMapsByCoords(lat, lng)}
-              className="text-xs text-primary underline whitespace-nowrap"
-            >
-              Get Directions
-            </Link>
-          )}
-        </div>
-
-        <div className="flex items-center text-gray text-sm ml-2 lg:relative lg:right-3 top-0">
-          <Icon name="Clock" className="w-6 h-6 mr-3" />
-
-          {todayHours ? (
-            todayHours.status === 'Closed' ? (
-              <span className="text-danger font-medium text-sm">Closed Today</span>
-            ) : (
-              <span className="text-teal-primary font-semibold ml-1.5 lg:ml-0">
-                Today: {formatTo12Hour(todayHours.open)} - {formatTo12Hour(todayHours.close)}
-              </span>
-            )
-          ) : (
-            <span className="text-gray-500 italic">Hours not available</span>
-          )}
-        </div>
-
-        {/* Availability */}
-        <div className="flex items-center gap-4 mt-0 text-sm text-gray ml-1 lg:relative lg:right-4">
-          <div className="flex items-center">
-            <Icon name="UserGroup" className="w-10 h-10 mr-2" />
-
+        {/* ─── Footer Bar ─── */}
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+          {/* Seats left */}
+          <div className="flex items-center gap-1.5 text-sm text-gray-600">
+            <Icon name="UserGroup" className="w-8 h-8" />
             <WorkspaceAvailability
               entityId={workspace._id}
               totalSeats={totalSeats}
+              totalAvailableSeats={totalAvailableSeats}
               selectedDate={selectedDate}
               selectedFrom={selectedFrom}
               selectedTo={selectedTo}
             />
           </div>
 
-          {workspace.isOpenNow && (
-            <div className="flex items-center text-success text-xs font-semibold">
-              <Icon name="Clock" className="w-3 h-3 mr-1" /> Open Now
-            </div>
-          )}
-        </div>
+          {/* Price + Book Now */}
+          <div className="flex items-center gap-3">
+            {workspace.pricePerHour > 0 ? (
+              <div className="text-right">
+                <div className="text-teal-700 font-bold text-base leading-tight">
+                  ₹{workspace.pricePerHour.toLocaleString('en-IN')}<span className="text-xs font-normal text-gray-500">/hr</span>
+                </div>
+                <div className="text-[10px] text-gray-400 leading-tight">Starting price</div>
+              </div>
+            ) : (
+              <span className="text-xs text-gray-500 italic">Price on request</span>
+            )}
 
-        {/* Price */}
-        {workspace.pricePerHour > 0 ? (
-          <div className="flex items-center text-sm font-bold text-teal-primary mt-0 relative left-1.5 lg:relative lg:-left-2.5 bottom-1.5">
-            <Icon name="Rupee" className="w-10 h-10 mr-1.5" />
-            <span className="mr-2 text-sm font-normal">Starts from</span>
-            {workspace.pricePerHour.toLocaleString('en-IN')}/hr
+            <Link to={`/workspace/${workspace._id}`}>
+              <Button size="card" className="shadow-sm">
+                Book Now
+              </Button>
+            </Link>
           </div>
-        ) : (
-          <span className="flex items-center md:text-lg lg:text-sm lg:font-normal md:font-bold text-teal-primary mb-0 relative left-5 lg:relative lg:left-0">
-            Price on request
-          </span>
-        )}
-
-        <div className="mt-4 px-4 mb-4 lg:mt-0 lg:px-0 lg:mb-0 lg:absolute lg:bottom-2 lg:right-4">
-          <Link to={`/workspace/${workspace._id}`} className="block w-full lg:w-auto">
-            <Button size="homeButton" className="shadow-md w-full lg:w-28">
-              Book Now
-            </Button>
-          </Link>
         </div>
       </div>
-    </Card>
+    </div>
   );
 };
 
 export default WorkspaceCard;
+

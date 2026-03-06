@@ -33,6 +33,7 @@ const Button = React.forwardRef(
       lg: 'h-11 px-8 rounded-md',
       icon: 'h-10 w-10',
       homeButton: 'h-8 py-0.5 px-4',
+      card: 'h-9 px-5 rounded-lg text-sm font-semibold',
     };
 
     const variantClass = variants[variant] || variants.default;

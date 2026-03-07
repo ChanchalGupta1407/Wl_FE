@@ -244,24 +244,32 @@ function isMinuteValid(timeMin, openMin, closeMin, overnight, earliestAllowedMin
     return false;
   }
 
+  // Normalize timeMin for comparison if overnight
+  // If overnight, times from 0 to closeMin are effectively "next day" hours (1440+)
+  const normTime = (overnight && timeMin <= closeMin) ? timeMin + 1440 : timeMin;
+
   // Must not be in the past (start role, today only)
-  if (earliestAllowedMin !== null && timeMin < earliestAllowedMin) {
-    return false;
+  if (earliestAllowedMin !== null) {
+    // earliestAllowedMin is calculated from nowMin + cutoff.
+    // Since we only apply this if selectedDate === today, if it's 11pm Monday,
+    // earliestAllowedMin is e.g. 1395. Our 12:15am (Tuesday) normTime is 1455.
+    // 1455 < 1395 is FALSE, so it stays enabled.
+    if (normTime < earliestAllowedMin) {
+      return false;
+    }
   }
 
   // Paired-time relationship
   if (pairedMin !== null) {
+    const normPaired = (overnight && pairedMin <= closeMin) ? pairedMin + 1440 : pairedMin;
+
     if (role === 'end') {
-      // End must be > start (unless overnight)
-      if (!overnight && timeMin <= pairedMin) {
-        return false;
-      }
-      if (overnight && timeMin === pairedMin) {
+      // End must be > start
+      if (normTime <= normPaired) {
         return false;
       }
     }
-    // We don't constrain start based on end (user should pick start first,
-    // then end adjusts). This prevents circular dependency.
+    // We don't constrain start based on end to avoid circular UI lockup
   }
 
   return true;

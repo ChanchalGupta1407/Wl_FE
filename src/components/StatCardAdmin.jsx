@@ -1,6 +1,12 @@
 import { cn } from '@/lib/utils';
 import React from 'react';
 import Icon from './Icon/Icon';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 const StatCardAdmin = ({
   iconName,
@@ -9,27 +15,77 @@ const StatCardAdmin = ({
   accentColor = 'bg-[#4361ee]',
   className,
   animation = 'fade',
+  breakdown = null, // Array of { label, value }
+  delay = 0,
+  tooltipText, // New prop for explanation text
+  customIconStyle, 
 }) => {
   return (
+    <TooltipProvider delayDuration={100}>
     <div
       className={cn(
-        'white-bg text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl border border-border/40 relative overflow-hidden p-4 sm:p-6 min-h-[120px] sm:min-h-[140px] flex flex-col',
-        animation === 'pulse' && 'hover:animate-pulse-scale',
-        animation === 'fade' && 'animate-fade-in-up',
+        'bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl text-slate-800 relative p-6 flex flex-col group hover:shadow-2xl transition-all duration-300',
+        (animation === 'pulse' || animation === 'both') && 'hover:animate-pulse-scale',
+        (animation === 'fade' || animation === 'both') && 'animate-fade-in-up',
         className,
       )}
+      style={{ animationDelay: `${delay}ms`, fillMode: 'both' }}
     >
-      <div className={`absolute top-0 left-0 h-1 w-full ${accentColor}`} />
-      <div className="flex justify-between items-start mb-3 sm:mb-4">
-        <div className="rounded-lg bg-muted/50 p-2 sm:p-0">
-          <Icon name={iconName} alt={label} className="w-10 h-10 sm:w-16 sm:h-16" />
+      {/* Accent Background Glow (moved inside an overflow-hidden container) */}
+      <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+        <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-0 blur-3xl transition-opacity group-hover:opacity-20 ${accentColor}`} />
+      </div>
+      
+      <div className={`absolute top-0 left-0 h-1.5 w-full rounded-t-2xl ${accentColor}`} />
+      
+      <div className="flex justify-between items-start mb-6">
+        <div className={cn(
+          "rounded-2xl p-3 flex items-center justify-center transition-all duration-300 group-hover:scale-110 shadow-lg",
+          accentColor
+        )}>
+          <Icon 
+            name={iconName} 
+            alt={label} 
+            className="w-8 h-8 sm:w-10 sm:h-10 text-white" 
+            style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))', ...customIconStyle }}
+          />
         </div>
       </div>
-      <div className="mt-auto ml-2 sm:ml-4">
-        <h2 className="text-xl sm:text-3xl font-bold">{value}</h2>
-        <div className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">{label}</div>
+      
+      <div className="mt-auto">
+        <div className="flex items-baseline gap-1">
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-800 tabular-nums">{value}</h2>
+        </div>
+        <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-500/80 mt-1.5 flex items-center gap-1.5">
+          <div className={`w-1.5 h-1.5 rounded-full ${accentColor}`} />
+          {label}
+          {tooltipText && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" className="ml-1 text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center">
+                  <Icon name="Information" className="w-5 h-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs z-[100] bg-white border border-gray-200 shadow-md">
+                {tooltipText}
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
       </div>
+
+      {breakdown && breakdown.length > 0 && (
+        <div className="mt-6 pt-5 border-t border-dashed border-slate-200 space-y-3">
+          {breakdown.map((item, i) => (
+            <div key={i} className="flex justify-between items-center text-[10px] sm:text-[11px] group/item">
+              <span className="text-slate-500 font-bold group-hover/item:text-slate-700 transition-colors uppercase tracking-tight">{item.label}</span>
+              <span className="font-extrabold text-slate-700 tabular-nums">{item.value}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
+    </TooltipProvider>
   );
 };
 

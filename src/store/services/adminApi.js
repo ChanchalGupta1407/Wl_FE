@@ -3,7 +3,9 @@ import { api } from '@/store/services/api';
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getDashBoardDataAdmin: builder.query({
-      query: () => '/dashboard/admin',
+      query: ({ forceRefresh = false } = {}) =>
+        forceRefresh ? '/dashboard/admin?forceRefresh=true' : '/dashboard/admin',
+      providesTags: ['AdminDashboard'],
     }),
     getVisitorsByDate: builder.query({
       query: ({ startDate, endDate } = {}) => {

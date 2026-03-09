@@ -26,6 +26,7 @@ const FOOD_TYPE_COLORS = {
 
 const MenuTabContent = ({ entityId, entityName }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const { data: menuData, isLoading } = useGetEntityMenuQuery(
     { entityId },
@@ -70,7 +71,8 @@ const MenuTabContent = ({ entityId, entityName }) => {
               <Button
                 onClick={() => {
                   if (!isAuthenticated) {
-                    toastService.info('Please log in to order food');
+                    toastService.info('Please sign in to order food');
+                    navigate('/signin');
                   } else {
                     dispatch(openFoodModal({ entityId, entityName }));
                   }

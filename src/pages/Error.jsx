@@ -2,7 +2,7 @@ import React from 'react';
 import { IoArrowBackOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 
-const ErrorPage = ({ error, resetErrorBoundary, onReset }) => {
+const ErrorPage = ({ error, resetErrorBoundary, onReset, variant = 'page' }) => {
   let navigate;
   try {
     navigate = useNavigate();
@@ -20,9 +20,17 @@ const ErrorPage = ({ error, resetErrorBoundary, onReset }) => {
     }
   };
   return (
-    <div className="flex flex-col white-bg h-screen items-center justify-center">
+    <div className={`flex flex-col white-bg items-center justify-center ${variant === 'page' ? 'h-screen' : 'h-full p-6 py-12'}`}>
       <div>
-        <img src="/Error.gif" className="h-[500px] " />
+        {variant === 'page' ? (
+          <img src="/Error.gif" className="h-[500px]" alt="Error" />
+        ) : (
+          <div className="text-gray-400 mb-4 bg-gray-50 rounded-full p-4">
+            <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+        )}
       </div>
       <span className="hidden">{error?.message || 'Something went wrong.'}</span>
       <div>
@@ -34,7 +42,8 @@ const ErrorPage = ({ error, resetErrorBoundary, onReset }) => {
             onClick={handleClick}
             className="flex items-center gap-4 relative px-5 py-2.5 transition-all ease-in duration-75 bg-primary rounded-md group-hover:bg-opacity-0 "
           >
-            <IoArrowBackOutline size={18} /> Back To Home Page
+            {variant === 'page' ? <IoArrowBackOutline size={18} /> : null} 
+            {variant === 'page' ? 'Back To Home Page' : 'Try Again'}
           </span>
         </button>
       </div>

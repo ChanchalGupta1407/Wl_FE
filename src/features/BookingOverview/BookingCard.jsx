@@ -285,13 +285,13 @@ const BookingCard = React.memo(function BookingCard({
 
           {/* ─── Secondary Actions ─── */}
           {(bookingType !== 'pending' && bookingType !== 'active') && (
-            <div className="flex flex-wrap items-center justify-end gap-2 w-full">
+            <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
               {bookingType === 'pending' && (
                 <>
                   <Button
                     size="sm"
                     variant="default"
-                    className="text-xs"
+                    className="text-xs flex-1 sm:flex-none"
                     onClick={() => handleCompletePayment(b)}
                   >
                     Complete Payment
@@ -299,7 +299,7 @@ const BookingCard = React.memo(function BookingCard({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    className="text-xs border-red-200 text-red-600 hover:bg-red-50 flex-1 sm:flex-none"
                     onClick={() => setCancelBooking(b)}
                   >
                     Cancel
@@ -312,7 +312,7 @@ const BookingCard = React.memo(function BookingCard({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    className="text-xs border-red-200 text-red-600 hover:bg-red-50 flex-1 sm:flex-none"
                     onClick={() => setCancelBooking(b)}
                   >
                     Cancel
@@ -320,7 +320,7 @@ const BookingCard = React.memo(function BookingCard({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-xs"
+                    className="text-xs flex-1 sm:flex-none"
                     onClick={() => handleRescheduleBooking(b)}
                   >
                     Reschedule
@@ -334,7 +334,7 @@ const BookingCard = React.memo(function BookingCard({
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs"
+                      className="text-xs flex-1 sm:flex-none"
                       onClick={() => setFeedbackBooking(b)}
                     >
                       ✍️ Feedback
@@ -343,7 +343,7 @@ const BookingCard = React.memo(function BookingCard({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-xs"
+                    className="text-xs flex-1 sm:flex-none"
                     onClick={() => handleRebook(b)}
                   >
                     Rebook

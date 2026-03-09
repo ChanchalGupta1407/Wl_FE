@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     useGetAdminPaymentTransactionsQuery,
     useGetAdminWalletTransactionsQuery,
@@ -40,13 +40,19 @@ const AdminTransactions = () => {
     });
     const [refundModal, setRefundModal] = useState({ isOpen: false, transactionId: null, amount: 0 });
 
+    // Reset page to 1 when filters change
+    useEffect(() => { setPaymentPage(1); }, [paymentFilters.status, paymentFilters.search, paymentFilters.startDate, paymentFilters.endDate]);
+    useEffect(() => { setWalletPage(1); }, [walletFilters.status, walletFilters.type, walletFilters.search, walletFilters.startDate, walletFilters.endDate]);
+
+    const ITEMS_PER_PAGE = 20;
+
     const {
         data: paymentData,
         isLoading: paymentLoading,
         refetch: refetchPayments,
     } = useGetAdminPaymentTransactionsQuery({
         page: paymentPage,
-        limit: 20,
+        limit: ITEMS_PER_PAGE,
         ...paymentFilters,
     });
 
@@ -55,7 +61,7 @@ const AdminTransactions = () => {
         isLoading: walletLoading,
     } = useGetAdminWalletTransactionsQuery({
         page: walletPage,
-        limit: 20,
+        limit: ITEMS_PER_PAGE,
         ...walletFilters,
     });
 
@@ -370,43 +376,20 @@ const AdminTransactions = () => {
                 {/* Filters */}
                 {renderFilters()}
 
-                {/* Data Table */}
+                {/* Data Table with server-side pagination */}
                 {isLoading ? (
                     <Loading />
                 ) : (
-                    <>
-                        <DataTable
-                            columns={columns}
-                            data={data}
-                            actions={actions.length > 0 ? actions : undefined}
-                            keyField="_id"
-                            itemsPerPage={20}
-                            emptyMessage="No transactions found."
-                        />
-
-                        {/* Pagination */}
-                        {pagination && pagination.pages > 1 && (
-                            <div className="flex justify-center items-center gap-3 mt-4">
-                                <button
-                                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                    disabled={currentPage <= 1}
-                                    className="px-3 py-1 rounded border disabled:opacity-50"
-                                >
-                                    Previous
-                                </button>
-                                <span className="text-sm text-gray-600">
-                                    Page {currentPage} of {pagination.pages} ({pagination.total} total)
-                                </span>
-                                <button
-                                    onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-                                    disabled={currentPage >= pagination.pages}
-                                    className="px-3 py-1 rounded border disabled:opacity-50"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        )}
-                    </>
+                    <DataTable
+                        columns={columns}
+                        data={data}
+                        actions={actions.length > 0 ? actions : undefined}
+                        keyField="_id"
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        page={currentPage}
+                        totalCount={pagination?.total || 0}
+                        onPageChange={setPage}
+                    />
                 )}
             </div>
 

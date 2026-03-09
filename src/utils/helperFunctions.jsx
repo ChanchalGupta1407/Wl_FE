@@ -109,7 +109,15 @@ export const downloadReceipt = (booking) => {
   y += 10;
   addDetailRow('Total Price', `₹${booking.total_price || 0}`);
   addDetailRow('Payment Status', booking.payment_status || 'N/A');
-  addDetailRow('Payment Method', booking.payment_id ? 'Online' : 'N/A');
+  const paymentMethod =
+    booking.payment_status === 'paid_with_credits' || booking.payment_id === 'CREDITS'
+      ? 'Credits'
+      : booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE'
+        ? 'Promo Code (Waived)'
+        : booking.payment_id?.startsWith('SUBSCRIPTION_')
+          ? 'Subscription'
+          : booking.payment_id ? 'Razorpay' : 'N/A';
+  addDetailRow('Payment Method', paymentMethod);
   addDetailRow('Transaction ID', booking.payment_id || 'N/A');
   y += 20;
 

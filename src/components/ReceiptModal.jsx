@@ -40,6 +40,9 @@ const ReceiptModal = ({ booking, onClose }) => {
     if (booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE') {
       return 'Promo Code (Waived)';
     }
+    if (booking.payment_id?.startsWith('SUBSCRIPTION_')) {
+      return 'Subscription';
+    }
     if (booking.payment_id) {
       return 'Razorpay';
     }

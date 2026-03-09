@@ -194,6 +194,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/admin/users-management',
     },
     {
+      title: 'Menu Management',
+      icon: <Icon name="Restaurant" className="w-10 h-10" />,
+      path: '/admin/menu-management',
+    },
+    {
+      title: 'Food Orders',
+      icon: <Icon name="Cafe" className="w-10 h-10" />,
+      path: '/admin/food-orders',
+    },
+    {
       title: 'Master Data',
       icon: <Icon name="MasterData" className="w-10 h-10 " />,
       path: '/admin/master-data',

@@ -112,6 +112,36 @@ export const foodOrderApi = api.injectEndpoints({
       }),
       invalidatesTags: ['MenuItem'],
     }),
+
+    // ─── AI Categorization & Dedup ──────────────────────────────────────
+
+    // AI-powered WL category suggestions
+    aiCategorizeItems: builder.mutation({
+      query: (data) => ({
+        url: '/menuitems/ai-categorize',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
+    // Bulk update buying categories
+    bulkUpdateCategory: builder.mutation({
+      query: (data) => ({
+        url: '/menuitems/bulk-update-category',
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
+
+    // Check for duplicate items before bulk create
+    checkMenuDuplicates: builder.mutation({
+      query: (data) => ({
+        url: '/menuitems/check-duplicates',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -128,4 +158,8 @@ export const {
   useUploadAndExtractMenuMutation,
   useBulkCreateMenuItemsMutation,
   useToggleMenuItemAvailabilityMutation,
+  useAiCategorizeItemsMutation,
+  useBulkUpdateCategoryMutation,
+  useCheckMenuDuplicatesMutation,
 } = foodOrderApi;
+

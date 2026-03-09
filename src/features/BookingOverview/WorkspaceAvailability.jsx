@@ -14,15 +14,28 @@ const WorkspaceAvailability = ({
 
   const shouldSkip = !selectedDate || !selectedFrom || !selectedTo || !token;
 
+  let startIso, endIso;
+  if (!shouldSkip) {
+    const startObj = new Date(`${selectedDate}T${selectedFrom}`);
+    const endObj = new Date(`${selectedDate}T${selectedTo}`);
+    if (endObj <= startObj) {
+      endObj.setDate(endObj.getDate() + 1); // handle overnight
+    }
+    startIso = startObj.toISOString();
+    endIso = endObj.toISOString();
+  }
+
   const { data, isLoading, isError } = useGetAvailableTablesQuery(
     {
       entityId,
       date: selectedDate,
       startTime: selectedFrom,
       endTime: selectedTo,
+      startDateIso: startIso,
+      endDateIso: endIso,
     },
     {
-      skip: shouldSkip,
+      skip: shouldSkip || !startIso || !endIso,
     },
   );
 

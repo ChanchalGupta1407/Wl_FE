@@ -336,12 +336,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
   }, [useCreditPoints, creditPointsToUse, baseAmount]);
 
+  const startIso = formData.booking_start_date && formData.booking_start_time 
+    ? new Date(`${formData.booking_start_date}T${formData.booking_start_time}`).toISOString() 
+    : undefined;
+
+  const endIso = (formData.booking_end_date || formData.booking_start_date) && formData.booking_end_time 
+    ? new Date(`${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`).toISOString() 
+    : undefined;
+
   const { data: availableData, isFetching: isFetchingTables } = useGetAvailableTablesQuery(
     {
       entityId: formData.entity_id,
       date: formData.booking_start_date,
       startTime: formData.booking_start_time,
       endTime: formData.booking_end_time,
+      startDateIso: startIso,
+      endDateIso: endIso,
       excludeBookingId: (isExtension || isReschedule) ? prefilledData?.bookingId : undefined,
     },
     {
@@ -349,7 +359,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         !formData.entity_id ||
         !formData.booking_start_date ||
         !formData.booking_start_time ||
-        !formData.booking_end_time,
+        !formData.booking_end_time ||
+        !startIso ||
+        !endIso,
     }
   );
 

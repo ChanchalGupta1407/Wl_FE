@@ -567,7 +567,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
+                  src="public/Image.png"
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                 />

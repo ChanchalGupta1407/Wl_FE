@@ -36,28 +36,28 @@ const Process = () => {
       ],
       frontDetails: ['(Cafe', 'Entity', 'Hotel)'],
     },
-    {
-      title: 'Referral Partner',
-      description:
-        "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
-      iconName: 'ReferralsWhite',
-      backSteps: [
-        'Step 1: Create an Account',
-        'Step 2: Add Entity',
-        'Step 3: See all Referred Entity',
-        'Step 4: Earn Rewards ',
-        'Step 5: Withdrawal of Money',
-      ],
-    },
+    // {
+    //   title: 'Referral Partner',
+    //   description:
+    //     "Join Workleisure's referral partner program to connect your business with remote professionals and boost your venue's visibility.",
+    //   iconName: 'ReferralsWhite',
+    //   backSteps: [
+    //     'Step 1: Create an Account',
+    //     'Step 2: Add Entity',
+    //     'Step 3: See all Referred Entity',
+    //     'Step 4: Earn Rewards ',
+    //     'Step 5: Withdrawal of Money',
+    //   ],
+    // },
   ];
 
   return (
-    <div className="py-5">
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div className="py-5 max-w-2xl mx-auto">
+      <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
         {cards.map((card, index) => (
           <div
             key={index}
-            className="group h-72 [perspective:1000px] flex flex-col justify-between items-center"
+            className="group h-72 w-full max-w-xs [perspective:1000px] flex flex-col justify-between items-center"
             data-aos="fade-up"
             data-aos-duration="1000"
             data-aos-easing="ease-in-out"

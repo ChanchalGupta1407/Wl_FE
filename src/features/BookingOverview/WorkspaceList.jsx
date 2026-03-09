@@ -33,11 +33,11 @@ const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
   };
 
   return (
-    <div className="flex flex-wrap gap-1.5 mt-1.5">
+    <div className="flex flex-wrap gap-1.5 mt-1.5 ml-3">
       {promosFor.slice(0, 2).map((p) => (
         <span
           key={p._id}
-          className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-[11px] text-amber-700 px-2 py-0.5 rounded-full font-medium"
+          className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-[13px] text-amber-700 px-2 py-0.5 rounded-full font-medium"
         >
           🏷️ {getDiscountText(p)}
         </span>
@@ -77,7 +77,7 @@ const WorkspaceList = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="max-w-7xl mx-auto px-4 py-2">
       <div
         className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10 ${!hasResults ? 'min-h-[40vh] place-items-center' : ''}`}
       >
@@ -101,7 +101,7 @@ const WorkspaceList = ({
             return (
               <div
                 key={workspace._id}
-                className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
+                className="group bg-white rounded-2xl border border-primary shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
               >
                 {/* ─── Image Section ─── */}
                 <div className="relative w-full h-[200px] sm:h-[180px] md:h-[200px] overflow-hidden">
@@ -139,16 +139,16 @@ const WorkspaceList = ({
                 </div>
 
                 {/* ─── Info Section ─── */}
-                <div className="flex flex-col flex-1 p-4 pt-3">
+                <div className="flex flex-col flex-1 px-2 py-3 pt-2">
                   {/* Name */}
                   <Link to={`/workspace/${workspace._id}`} className="group/title">
-                    <h3 className="font-bold text-gray-900 text-[15px] leading-tight truncate group-hover/title:text-teal-700 transition-colors">
+                    <h3 className="font-bold text-gray-900 text-[15px] underline leading-normal truncate group-hover/title:text-teal-700 transition-colors ml-3">
                       {workspace.name}
                     </h3>
                   </Link>
 
                   {/* Location */}
-                  <div className="flex items-center gap-1.5 mt-1.5 text-gray-500 text-[13px]">
+                  <div className="flex items-center gap-1.5 mt-0 text-gray-500 text-[13px]">
                     <Icon name="MapPin" className="w-10 h-10 shrink-0" />
                     <span className="truncate">
                       {workspace.address?.formattedAddress || 'Location not specified'}
@@ -166,7 +166,7 @@ const WorkspaceList = ({
                   </div>
 
                   {/* Rating */}
-                  <div className="flex items-center gap-1.5 mt-2">
+                  <div className="flex items-center gap-1.5 mt-0 ml-3.5">
                     <StarRating rating={averageRating} size={14} />
                     <span className="font-bold text-sm text-gray-800">{averageRating.toFixed(1)}</span>
                     {reviewCount > 0 && (
@@ -176,7 +176,7 @@ const WorkspaceList = ({
 
                   {/* Amenity Tags */}
                   {displayAmenities.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                    <div className="flex flex-wrap gap-1.5 mt-2.5 ml-2.5">
                       {displayAmenities.map((amenity, idx) => {
                         // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
                         const resolved = amenity?.amenity || amenity;
@@ -185,9 +185,9 @@ const WorkspaceList = ({
                         return (
                           <span
                             key={idx}
-                            className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full"
+                            className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-0.5 rounded-full"
                           >
-                            {iconName && <Icon name={iconName} className="w-6 h-6" />}
+                            {iconName && <Icon name={iconName} className="w-8 h-8" />}
                             {name}
                           </span>
                         );
@@ -209,8 +209,8 @@ const WorkspaceList = ({
                   {/* ─── Footer Bar ─── */}
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                     {/* Seats left */}
-                    <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                      <Icon name="UserGroup" className="w-8 h-8" />
+                    <div className="flex items-center gap-1.5 text-sm text-gray-600 ml-2">
+                      <Icon name="UserGroup" className="w-10 h-10" />
                       <WorkspaceAvailability
                         entityId={workspace._id}
                         totalSeats={totalSeats}

@@ -284,13 +284,13 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl flex mx-auto px-4 py-4">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-[18px] font-medium px-4 py-2 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
+            className="flex items-center gap-2 text-[18px] font-medium px-4 py-0.5 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
             variant="ghost"
           >
             <span className="flex items-center justify-center p-1">
-              <Icon name="LeftArrow" className="w-6 h-6 text-gray-700" />
+              <Icon name="LeftArrow" className="w-7 h-7" />
             </span>
-            <span className="text-gray-700">Back</span>
+            <span className="text-primary text-base">Back</span>
           </Button>
         </div>
       </div>

@@ -7,7 +7,7 @@ import WorkspaceAvailability from '../features/BookingOverview/WorkspaceAvailabi
 import { useGetPromoCodesByEntityQuery } from '../store/services/promoCodeApi';
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../store/services/userApi';
 
-const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo }) => {
+const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) => {
   const { data: promoData } = useGetPromoCodesByEntityQuery(
     { entityId: workspaceId },
     { skip: !workspaceId || !enablePromo },
@@ -30,11 +30,13 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo }) => {
   };
 
   return (
-    <div className="flex flex-wrap gap-1.5 mt-1.5">
+    <div
+      className={`flex flex-wrap gap-1.5 ${overlay ? 'absolute top-0 left-0 z-10' : 'mt-1.5 ml-2'}`}
+    >
       {promosFor.slice(0, 2).map((p) => (
         <span
           key={p._id}
-          className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-[11px] text-amber-700 px-2 py-0.5 rounded-full font-medium"
+          className="inline-flex items-center gap-1 bg-amber-200 border border-amber-200 text-[14px] text-amber-700 px-4 py-1.5 rounded-lg font-medium"
         >
           🏷️ {getDiscountText(p)}
         </span>
@@ -54,7 +56,10 @@ const WorkspaceCard = ({
   const reviewCount = workspace.mockReview?.totalReviews || 0;
 
   const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
-  const totalSeats = workspace.totalSeats !== undefined ? workspace.totalSeats : tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
+  const totalSeats =
+    workspace.totalSeats !== undefined
+      ? workspace.totalSeats
+      : tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
   const totalAvailableSeats = workspace.totalAvailableSeats || 0;
 
   const amenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
@@ -75,16 +80,16 @@ const WorkspaceCard = ({
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/signin');
       return;
     }
     toggleWishlist(workspace._id);
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full">
+    <div className="group bg-white rounded-2xl border border-primary shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full w-[90%]">
       {/* ─── Image Section ─── */}
-      <div className="relative w-full h-[200px] sm:h-[180px] md:h-[200px] overflow-hidden">
+      <div className="relative w-full h-[160px] sm:h-[150px] md:h-[160px] overflow-hidden">
         {workspace.images?.[0] ? (
           <Link to={`/workspace/${workspace._id}`}>
             <img
@@ -105,8 +110,19 @@ const WorkspaceCard = ({
           className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors"
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Save workspace'}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" className={`w-5 h-5 transition-colors ${isWishlisted ? 'text-red-500' : 'text-gray-500 hover:text-red-400'}`}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill={isWishlisted ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className={`w-5 h-5 transition-colors ${isWishlisted ? 'text-red-500' : 'text-gray-500 hover:text-red-400'}`}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+            />
           </svg>
         </button>
 
@@ -116,20 +132,26 @@ const WorkspaceCard = ({
             Open Now
           </span>
         )}
+        <WorkspacePromoCodes
+          workspaceId={workspace._id}
+          entityId={workspace.entity_id}
+          enablePromo={enablePromo}
+          overlay
+        />
       </div>
 
       {/* ─── Info Section ─── */}
-      <div className="flex flex-col flex-1 p-4 pt-3">
+      <div className="flex flex-col flex-1 px-2 py-1.5 pt-1">
         {/* Name */}
         <Link to={`/workspace/${workspace._id}`} className="group/title">
-          <h3 className="font-bold text-gray-900 text-[15px] leading-tight truncate group-hover/title:text-teal-700 transition-colors">
+          <h3 className="font-bold text-gray-900 text-[16px] underline leading-normal truncate group-hover/title:text-teal-700 transition-colors ml-3">
             {workspace.name}
           </h3>
         </Link>
 
         {/* Location */}
         <div className="flex items-center gap-1.5 mt-1.5 text-gray-500 text-[13px]">
-          <Icon name="MapPin" className="w-10 h-10 shrink-0" />
+          <Icon name="MapPin" className="w-8 h-8 shrink-0" />
           <span className="truncate">
             {workspace.address?.formattedAddress || 'Location not specified'}
           </span>
@@ -146,7 +168,7 @@ const WorkspaceCard = ({
         </div>
 
         {/* Rating */}
-        <div className="flex items-center gap-1.5 mt-2">
+        <div className="flex items-center gap-1.5 mt-1 ml-[10px]">
           <StarRating rating={averageRating} size={14} />
           <span className="font-bold text-sm text-gray-800">{averageRating.toFixed(1)}</span>
           {reviewCount > 0 && (
@@ -156,7 +178,7 @@ const WorkspaceCard = ({
 
         {/* Amenity Tags */}
         {displayAmenities.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-2.5">
+          <div className="flex flex-wrap gap-1.5 mt-2.5 ml-1.5">
             {displayAmenities.map((amenity, idx) => {
               // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
               const resolved = amenity?.amenity || amenity;
@@ -165,9 +187,9 @@ const WorkspaceCard = ({
               return (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full"
+                  className="inline-flex items-center gap-1 bg-gray-50 border border-primary text-gray-600 text-[11px] px-2 py-[0.5px] rounded-full"
                 >
-                  {iconName && <Icon name={iconName} className="w-6 h-6" />}
+                  {iconName && <Icon name={iconName} className="w-8 h-8" />}
                   {name}
                 </span>
               );
@@ -180,21 +202,14 @@ const WorkspaceCard = ({
           </div>
         )}
 
-        {/* Promo codes */}
-        <WorkspacePromoCodes
-          workspaceId={workspace._id}
-          entityId={workspace.entity_id}
-          enablePromo={enablePromo}
-        />
-
         {/* Spacer */}
-        <div className="flex-1 min-h-[8px]" />
+        <div className="flex-1 min-h-[3px]" />
 
         {/* ─── Footer Bar ─── */}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+        <div className="flex items-center justify-between mt-1 pt-2 border-t border-gray-100">
           {/* Seats left */}
-          <div className="flex items-center gap-1.5 text-sm text-gray-600">
-            <Icon name="UserGroup" className="w-8 h-8" />
+          <div className="flex items-center gap-1.5 text-sm text-gray-600 ml-1.5">
+            <Icon name="UserGroup" className="w-10 h-10" />
             <WorkspaceAvailability
               entityId={workspace._id}
               totalSeats={totalSeats}
@@ -210,7 +225,8 @@ const WorkspaceCard = ({
             {workspace.pricePerHour > 0 ? (
               <div className="text-right">
                 <div className="text-teal-700 font-bold text-base leading-tight">
-                  ₹{workspace.pricePerHour.toLocaleString('en-IN')}<span className="text-xs font-normal text-gray-500">/hr</span>
+                  ₹{workspace.pricePerHour.toLocaleString('en-IN')}
+                  <span className="text-xs font-normal text-gray-500">/hr</span>
                 </div>
                 <div className="text-[10px] text-gray-400 leading-tight">Starting price</div>
               </div>
@@ -219,7 +235,7 @@ const WorkspaceCard = ({
             )}
 
             <Link to={`/workspace/${workspace._id}`}>
-              <Button size="card" className="shadow-sm">
+              <Button size="card" variant="button" className="shadow-sm">
                 Book Now
               </Button>
             </Link>
@@ -231,4 +247,3 @@ const WorkspaceCard = ({
 };
 
 export default WorkspaceCard;
-

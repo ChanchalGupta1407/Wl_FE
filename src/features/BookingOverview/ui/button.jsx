@@ -34,6 +34,7 @@ const Button = React.forwardRef(
       icon: 'h-10 w-10',
       homeButton: 'h-8 py-0.5 px-4',
       card: 'h-9 px-5 rounded-lg text-sm font-semibold',
+      button:'py-1,'
     };
 
     const variantClass = variants[variant] || variants.default;

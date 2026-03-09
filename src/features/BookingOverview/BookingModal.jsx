@@ -152,6 +152,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPaymentInProgress, setIsPaymentInProgress] = useState(false);
   const [formData, setFormData] = useState({
     booking_type: prefilledData?.booking_type || 'Day',
     booking_name: prefilledData?.booking_name || 'Individual',
@@ -926,19 +927,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             }
 
             // All retries exhausted — payment was captured but booking failed
-            toastService.error(
-              'Payment received but booking could not be created. You will receive an automatic refund within 5-7 business days.',
+            // Backend recovery cron will attempt to create the booking within ~15 minutes
+            toastService.info(
+              'Payment received! Your booking is being processed and will be confirmed shortly. You\'ll receive a confirmation email.',
               { autoClose: 10000 }
             );
-            console.error('[BookingModal] All verify retries exhausted. Payment captured, booking failed.', lastError);
+            console.warn('[BookingModal] All verify retries exhausted. Payment captured, booking pending recovery.', lastError);
           } catch (err) {
             toastService.error(err?.data?.message || 'Payment verification failed');
+          } finally {
+            setIsPaymentInProgress(false);
           }
         },
 
         modal: {
           ondismiss: () => {
             setIsSubmitting(false);
+            setIsPaymentInProgress(false);
             toastService.info('Payment cancelled. Booking not confirmed.');
           },
         },
@@ -947,8 +952,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const paymentObject = new window.Razorpay(options);
       paymentObject.on('payment.failed', (err) => {
         setIsSubmitting(false);
+        setIsPaymentInProgress(false);
         toastService.error(`Payment failed: ${err.error.description}`);
       });
+      setIsPaymentInProgress(true);
       paymentObject.open();
     } catch (err) {
       setIsSubmitting(false);
@@ -1771,17 +1778,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={isSubmitting || isLoading}
+                      disabled={isSubmitting || isLoading || isPaymentInProgress}
                       className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
-                      {isSubmitting || isLoading
-                        ? 'Processing...'
-                        : isReschedule
-                          ? 'Confirm Reschedule'
-                          : payableAmount === 0
-                            ? 'Confirm Booking'
-                            : 'Pay Now'}
+                      {isPaymentInProgress
+                        ? 'Processing Payment...'
+                        : isSubmitting || isLoading
+                          ? 'Processing...'
+                          : isReschedule
+                            ? 'Confirm Reschedule'
+                            : payableAmount === 0
+                              ? 'Confirm Booking'
+                              : 'Pay Now'}
                     </Button>
                   </div>
                 </div>

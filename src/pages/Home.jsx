@@ -347,7 +347,7 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/hero.webp"
+            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
           />

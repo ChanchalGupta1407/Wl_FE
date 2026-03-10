@@ -7,6 +7,7 @@ import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
 import { PiListStarBold } from 'react-icons/pi';
+import { MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
@@ -95,6 +96,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/entity-manager/table-management',
     },
     {
+      title: 'Menu',
+      icon: <MdRestaurantMenu className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      path: '/entity-manager/menu',
+    },
+    {
+      title: 'Food Orders',
+      icon: <MdDeliveryDining className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      path: '/entity-manager/food-orders',
+    },
+    {
       title: 'Amenities',
       icon: <Icon name="Amenities" className="w-10 h-10 rounded" />,
       path: '/entity-manager/amenity',
@@ -181,6 +192,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Users',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/users-management',
+    },
+    {
+      title: 'Menu Management',
+      icon: <Icon name="Restaurant" className="w-10 h-10" />,
+      path: '/admin/menu-management',
+    },
+    {
+      title: 'Food Orders',
+      icon: <Icon name="Cafe" className="w-10 h-10" />,
+      path: '/admin/food-orders',
     },
     {
       title: 'Master Data',

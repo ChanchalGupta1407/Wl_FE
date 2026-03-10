@@ -71,6 +71,25 @@ export const userApi = api.injectEndpoints({
       },
       invalidatesTags: ['User'],
     }),
+
+    // ─── Wishlist ───
+    getWishlistIds: builder.query({
+      query: () => 'user/wishlist/ids',
+      providesTags: ['Wishlist'],
+      transformResponse: (response) => response?.data || [],
+    }),
+    getWishlist: builder.query({
+      query: () => 'user/wishlist',
+      providesTags: ['Wishlist'],
+      transformResponse: (response) => response?.data || [],
+    }),
+    toggleWishlist: builder.mutation({
+      query: (entityId) => ({
+        url: `user/wishlist/${entityId}`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Wishlist'],
+    }),
   }),
 });
 
@@ -83,4 +102,8 @@ export const {
   useUpdatePasswordOfUserMutation,
   useSearchUsersQuery,
   useChangePasswordMutation,
+  useGetWishlistIdsQuery,
+  useGetWishlistQuery,
+  useToggleWishlistMutation,
 } = userApi;
+

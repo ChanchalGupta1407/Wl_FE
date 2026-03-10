@@ -28,6 +28,7 @@ export const api = createApi({
     'PromoCodes',
     'Entities',
     'Notifications',
+    'Wishlist',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

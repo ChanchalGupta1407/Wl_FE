@@ -347,7 +347,7 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/hero.webp"
+            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
           />
@@ -567,7 +567,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/hero.webp"
+                  src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Image.png"
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                 />

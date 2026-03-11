@@ -152,6 +152,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPaymentInProgress, setIsPaymentInProgress] = useState(false);
   const [formData, setFormData] = useState({
     booking_type: prefilledData?.booking_type || 'Day',
     booking_name: prefilledData?.booking_name || 'Individual',
@@ -926,19 +927,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             }
 
             // All retries exhausted — payment was captured but booking failed
-            toastService.error(
-              'Payment received but booking could not be created. You will receive an automatic refund within 5-7 business days.',
+            // Backend recovery cron will attempt to create the booking within ~15 minutes
+            toastService.info(
+              'Payment received! Your booking is being processed and will be confirmed shortly. You\'ll receive a confirmation email.',
               { autoClose: 10000 }
             );
-            console.error('[BookingModal] All verify retries exhausted. Payment captured, booking failed.', lastError);
+            console.warn('[BookingModal] All verify retries exhausted. Payment captured, booking pending recovery.', lastError);
           } catch (err) {
             toastService.error(err?.data?.message || 'Payment verification failed');
+          } finally {
+            setIsPaymentInProgress(false);
           }
         },
 
         modal: {
           ondismiss: () => {
             setIsSubmitting(false);
+            setIsPaymentInProgress(false);
             toastService.info('Payment cancelled. Booking not confirmed.');
           },
         },
@@ -947,8 +952,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const paymentObject = new window.Razorpay(options);
       paymentObject.on('payment.failed', (err) => {
         setIsSubmitting(false);
+        setIsPaymentInProgress(false);
         toastService.error(`Payment failed: ${err.error.description}`);
       });
+      setIsPaymentInProgress(true);
       paymentObject.open();
     } catch (err) {
       setIsSubmitting(false);
@@ -1183,8 +1190,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div>
 
                   {/* Time Selection */}
-                  <div className="space-y-2">
-                    <label className="text-teal-primary font-medium">Working Hours</label>
+                  <div className="space-y-3">
                     <label className="text-teal-primary font-medium">Working Hours</label>
                     <div className="text-sm text-gray-500">
                       {displayWorkspace?.weeklyAvailability &&
@@ -1199,86 +1205,95 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           </div>
                         ))}
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex flex-col">
-                        <div className={`border-2 rounded-lg h-[46px] flex items-center px-2 ${errors.booking_start_time
-                          ? 'border-[var(--color-red)]'
-                          : 'border-gray'
-                          }`}>
-                          <CommonTimePicker
-                            value={formData.booking_start_time}
-                            onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_time: val }))}
-                            disabled={isExtension}
-                            className="w-full"
-                            theme="light"
-                            placeholder="Start time"
-                            disabledHours={startTimeConstraints.disabledHours}
-                            disabledMinutes={startTimeConstraints.disabledMinutes}
-                            closedDay={startTimeConstraints.closedDay}
-                            availabilityHint={startTimeConstraints.availabilityHint}
-                          />
-                        </div>
 
-                        {errors.booking_start_time && (
-                          <p className="text-danger text-xs mt-1">{errors.booking_start_time}</p>
-                        )}
-                        {isReschedule && (
-                          <div className="flex gap-2 mt-2">
-                            <Button
-                              type="button"
-                              size="xs"
-                              onClick={() => {
-                                if (!formData.booking_start_time) return;
-                                const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                let newMin = h * 60 + m - 30;
-                                if (newMin < 0) newMin += 24 * 60;
-                                const newH = Math.floor(newMin / 60) % 24;
-                                const newM = newMin % 60;
-                                setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
-                              }}
-                              className="bg-gray-200 text-gray-700 px-2 rounded"
-                            >- 30m</Button>
-                            <Button
-                              type="button"
-                              size="xs"
-                              onClick={() => {
-                                if (!formData.booking_start_time) return;
-                                const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                let newMin = h * 60 + m + 30;
-                                if (newMin >= 24 * 60) newMin -= 24 * 60;
-                                const newH = Math.floor(newMin / 60) % 24;
-                                const newM = newMin % 60;
-                                setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
-                              }}
-                              className="bg-gray-200 text-gray-700 px-2 rounded"
-                            >+ 30m</Button>
-                          </div>
-                        )}
+                    {/* Start Time */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-medium text-gray-700">Start Time</label>
+                      <div className={`border-2 rounded-lg px-3 py-2 ${errors.booking_start_time
+                        ? 'border-[var(--color-red)]'
+                        : 'border-gray'
+                        }`}>
+                        <CommonTimePicker
+                          variant="v2"
+                          value={formData.booking_start_time}
+                          onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_time: val }))}
+                          disabled={isExtension}
+                          className="w-full"
+                          theme="light"
+                          placeholder="Start time"
+                          disabledHours={startTimeConstraints.disabledHours}
+                          disabledMinutes={startTimeConstraints.disabledMinutes}
+                          closedDay={startTimeConstraints.closedDay}
+                          availabilityHint={startTimeConstraints.availabilityHint}
+                          defaultTime={startTimeConstraints.defaultTime}
+                        />
                       </div>
-
-                      <div className="flex flex-col">
-                        <div className={`border-2 rounded-lg h-[46px] flex items-center px-2 ${errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
-                          }`}>
-                          <CommonTimePicker
-                            value={formData.booking_end_time}
-                            onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_time: val }))}
-                            disabled={isReschedule}
-                            className="w-full"
-                            theme="light"
-                            placeholder="End time"
-                            disabledHours={endTimeConstraints.disabledHours}
-                            disabledMinutes={endTimeConstraints.disabledMinutes}
-                            closedDay={endTimeConstraints.closedDay}
-                            availabilityHint={endTimeConstraints.availabilityHint}
-                          />
+                      {errors.booking_start_time && (
+                        <p className="text-danger text-xs">{errors.booking_start_time}</p>
+                      )}
+                      {isReschedule && (
+                        <div className="flex gap-2 mt-1">
+                          <Button
+                            type="button"
+                            size="xs"
+                            onClick={() => {
+                              if (!formData.booking_start_time) return;
+                              const [h, m] = formData.booking_start_time.split(':').map(Number);
+                              let newMin = h * 60 + m - 30;
+                              if (newMin < 0) newMin += 24 * 60;
+                              const newH = Math.floor(newMin / 60) % 24;
+                              const newM = newMin % 60;
+                              setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
+                            }}
+                            className="bg-gray-200 text-gray-700 px-2 rounded"
+                          >- 30m</Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            onClick={() => {
+                              if (!formData.booking_start_time) return;
+                              const [h, m] = formData.booking_start_time.split(':').map(Number);
+                              let newMin = h * 60 + m + 30;
+                              if (newMin >= 24 * 60) newMin -= 24 * 60;
+                              const newH = Math.floor(newMin / 60) % 24;
+                              const newM = newMin % 60;
+                              setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
+                            }}
+                            className="bg-gray-200 text-gray-700 px-2 rounded"
+                          >+ 30m</Button>
                         </div>
+                      )}
+                    </div>
 
-                        {errors.booking_end_time && (
-                          <p className="text-danger text-xs mt-1">{errors.booking_end_time}</p>
-                        )}
+                    {/* End Time */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-medium text-gray-700">End Time</label>
+                      <div className={`border-2 rounded-lg px-3 py-2 ${errors.booking_end_time
+                        ? 'border-[var(--color-red)]'
+                        : 'border-gray'
+                        }`}>
+                        <CommonTimePicker
+                          variant="v2"
+                          value={formData.booking_end_time}
+                          onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_time: val }))}
+                          disabled={isReschedule}
+                          className="w-full"
+                          theme="light"
+                          placeholder="End time"
+                          disabledHours={endTimeConstraints.disabledHours}
+                          disabledMinutes={endTimeConstraints.disabledMinutes}
+                          closedDay={endTimeConstraints.closedDay}
+                          availabilityHint={endTimeConstraints.availabilityHint}
+                          defaultTime={endTimeConstraints.defaultTime}
+                        />
                       </div>
+                      {errors.booking_end_time && (
+                        <p className="text-danger text-xs">{errors.booking_end_time}</p>
+                      )}
                     </div>
                   </div>
+
+
 
                   {/* Quick Extend Buttons (Only for Extension) */}
                   {isExtension && (
@@ -1771,17 +1786,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={isSubmitting || isLoading}
+                      disabled={isSubmitting || isLoading || isPaymentInProgress}
                       className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
-                      {isSubmitting || isLoading
-                        ? 'Processing...'
-                        : isReschedule
-                          ? 'Confirm Reschedule'
-                          : payableAmount === 0
-                            ? 'Confirm Booking'
-                            : 'Pay Now'}
+                      {isPaymentInProgress
+                        ? 'Processing Payment...'
+                        : isSubmitting || isLoading
+                          ? 'Processing...'
+                          : isReschedule
+                            ? 'Confirm Reschedule'
+                            : payableAmount === 0
+                              ? 'Confirm Booking'
+                              : 'Pay Now'}
                     </Button>
                   </div>
                 </div>

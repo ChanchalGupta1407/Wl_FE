@@ -97,12 +97,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Menu',
-      icon: <MdRestaurantMenu className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      icon: <Icon name="MenuManagementWebp" className="w-10 h-10 rounded" />,
       path: '/entity-manager/menu',
     },
     {
       title: 'Food Orders',
-      icon: <MdDeliveryDining className="w-10 h-10 p-2 text-white bg-white/10 rounded-lg" />,
+      icon: <Icon name="FoodOrdersWebp" className="w-10 h-10 rounded" />,
       path: '/entity-manager/food-orders',
     },
     {
@@ -132,7 +132,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {
@@ -142,7 +142,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
+      icon: <Icon name="QuestionMark" className="w-10 h-10 rounded" />,
       path: '/entity-manager/support',
     },
   ];
@@ -195,12 +195,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Menu Management',
-      icon: <Icon name="Restaurant" className="w-10 h-10" />,
+      icon: <Icon name="MenuManagementWebp" className="w-10 h-10" />,
       path: '/admin/menu-management',
     },
     {
       title: 'Food Orders',
-      icon: <Icon name="Cafe" className="w-10 h-10" />,
+      icon: <Icon name="FoodOrdersWebp" className="w-10 h-10" />,
       path: '/admin/food-orders',
     },
     {
@@ -239,29 +239,29 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Bookings" className="w-10 h-10" />,
       path: '/admin/bookings',
     },
-    {
-      title: 'Booking Overview',
-      icon: <Icon name="Bookings" className="w-10 h-10" />,
-      path: '/admin/bookings-overview',
-    },
+    // {
+    //   title: 'Booking Overview',
+    //   icon: <Icon name="Bookings" className="w-10 h-10" />,
+    //   path: '/admin/bookings-overview',
+    // },
     {
       title: 'Transactions',
-      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
       path: '/admin/transactions',
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" className="w-10 h-10" />,
+      icon: <Icon name="QuestionMark" className="w-10 h-10" />,
       path: '/admin/support-tickets',
     },
     {
       title: 'Cron Jobs',
-      icon: <Icon name="Clock" className="w-10 h-10" />,
+      icon: <Icon name="MousePointerWhite" className="w-10 h-10" />,
       path: '/admin/cron-management',
     },
   ];
@@ -329,7 +329,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" alt="Help" className="w-10 h-10 rounded" />,
+      icon: <Icon name="QuestionMark" alt="Help" className="w-10 h-10 rounded" />,
       path: '/booking/support',
     },
   ];

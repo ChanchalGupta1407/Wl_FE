@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FaBackward } from 'react-icons/fa';
-import { FiEdit2 } from 'react-icons/fi';
+import { getIconUrl } from '@deotech-solutions/icon-library';
 import AddEditMenuModal from './AddEditMenuModal';
 import Loading from '../../../components/Loading';
 import toastService from '../../../utils/toastService';
@@ -62,7 +61,7 @@ function MenuItemsDetails() {
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 px-6 py-2.5 bg-white/60 backdrop-blur-md text-gray-700 font-bold rounded-xl shadow-sm border border-white/60 hover:bg-white/80 transition-all hover:-translate-x-1"
         >
-          <FaBackward className="text-sm" /> Back to Menu
+          <img src={getIconUrl('Backward')} alt="" className="w-4 h-4 object-contain" /> Back to Menu
         </button>
       </div>
       <div className="max-w-[1400px] mx-auto px-10 flex flex-col xl:flex-row gap-8">
@@ -77,19 +76,19 @@ function MenuItemsDetails() {
           </div>
 
           <div className="w-full mb-8 group relative rounded-[32px] overflow-hidden shadow-2xl aspect-video bg-slate-100">
-            {product.imageUrl ? (
+            {product.image ? (
               <img
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                src={product.imageUrl}
-                alt={product.itemTitle}
+                src={product.image}
+                alt={product.name}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <MdRestaurantMenu className="text-6xl text-slate-300" />
+                <img src={getIconUrl('Restaurant')} alt="" className="w-16 h-16 object-contain opacity-20" />
               </div>
             )}
             <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/60 to-transparent">
-               <h2 className="text-white text-3xl font-black">{product.itemTitle}</h2>
+               <h2 className="text-white text-3xl font-black">{product.name}</h2>
             </div>
           </div>
 
@@ -122,7 +121,7 @@ function MenuItemsDetails() {
            <div className="bg-white/70 backdrop-blur-xl p-8 rounded-[40px] shadow-2xl border border-white/60 h-fit">
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl shadow-inner">
-                  <FiEdit2 />
+                  <img src={getIconUrl('Edit')} alt="" className="w-6 h-6 object-contain" />
                 </div>
                 <div>
                   <h3 className="text-xl font-black text-slate-800 tracking-tight">Modify Offering</h3>
@@ -150,7 +149,7 @@ function MenuItemsDetails() {
                   Updates to price or availability are propagated in real-time to the working professional portals and billing modules.
                 </p>
               </div>
-              <MdRestaurantMenu className="absolute -bottom-4 -right-4 text-9xl text-white/10 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-700" />
+              <img src={getIconUrl('Restaurant')} alt="" className="absolute -bottom-4 -right-4 w-32 h-32 opacity-10 object-contain group-hover:scale-110 group-hover:rotate-12 transition-transform duration-700" />
            </div>
         </div>
       </div>
@@ -160,7 +159,7 @@ function MenuItemsDetails() {
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
           onConfirm={handleProductDelete}
-          text={`Are you sure you want to remove "${product.itemTitle}"? This cannot be undone.`}
+          text={`Are you sure you want to remove "${product.name}"? This cannot be undone.`}
           confirmText={isDeleting ? 'Removing...' : 'Remove'}
           disableConfirm={isDeleting}
         />

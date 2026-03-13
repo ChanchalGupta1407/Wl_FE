@@ -93,7 +93,7 @@ const BookingDashboardForUser = () => {
         tooltipText: 'Your current unused wallet or reward points balance.',
       },
       {
-        iconName: 'WalletWhite',
+        iconName: 'WalletWhite_2',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -156,7 +156,7 @@ const BookingDashboardForUser = () => {
                   </TooltipContent>
                 </Tooltip>
               </div>
-              <Metric className="mt-2 text-fuchsia-600">
+              <Metric className="mt-2 text-2xl font-bold text-fuchsia-600">
                 {favoriteWorkspace || 'No bookings yet'}
               </Metric>
               <Text className="mt-2 text-gray-500">

@@ -24,7 +24,7 @@ const StatCardAdmin = ({
     <TooltipProvider delayDuration={100}>
     <div
       className={cn(
-        'bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl text-slate-800 relative p-6 flex flex-col group hover:shadow-2xl transition-all duration-300',
+        'bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl text-slate-800 relative p-5 flex flex-col group hover:shadow-2xl transition-all duration-300',
         (animation === 'pulse' || animation === 'both') && 'hover:animate-pulse-scale',
         (animation === 'fade' || animation === 'both') && 'animate-fade-in-up',
         className,
@@ -46,7 +46,7 @@ const StatCardAdmin = ({
           <Icon 
             name={iconName} 
             alt={label} 
-            className="w-8 h-8 sm:w-10 sm:h-10 text-white" 
+            className="w-7 h-7 sm:w-9 sm:h-9 text-white" 
             style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))', ...customIconStyle }}
           />
         </div>
@@ -54,9 +54,9 @@ const StatCardAdmin = ({
       
       <div className="mt-auto">
         <div className="flex items-baseline gap-1">
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-800 tabular-nums">{value}</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 tabular-nums">{value}</h2>
         </div>
-        <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-500/80 mt-1.5 flex items-center gap-1.5">
+        <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-slate-500/80 mt-1.5 flex items-center gap-1.5">
           <div className={`w-1.5 h-1.5 rounded-full ${accentColor}`} />
           {label}
           {tooltipText && (

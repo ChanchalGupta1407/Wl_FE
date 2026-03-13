@@ -319,6 +319,7 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     getMenuItemById: builder.query({
       query: (id) => `menuitems/${id}`,
+      transformResponse: (response) => response.menuItem,
       providesTags: (result, error, id) => [
         {
           type: 'MenuItem',

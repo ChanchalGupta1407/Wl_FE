@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
-import Icon from '../Icon/Icon';
+import { FiX } from 'react-icons/fi';
 import Button from './Button';
 
 const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
@@ -37,13 +37,13 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-75">
-      <div className="relative bg-white rounded-lg shadow-lg w-full max-w-md p-6 m-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div className="relative bg-white rounded-lg shadow-2xl w-full max-w-md p-6 m-4 border border-gray-100">
         <Button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 focus:outline-none shadow-none bg-transparent p-0"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 focus:outline-none shadow-none bg-transparent p-1 rounded-full hover:bg-gray-100 transition-colors"
         >
-          <Icon name="Cross" className="w-6 h-6" /> {/* Make sure Cross icon exists, or use simple X */}
+          <FiX className="w-6 h-6" />
         </Button>
         <h2 className="text-xl font-bold mb-4 text-center">Scan QR Code</h2>
         

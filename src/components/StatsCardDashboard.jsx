@@ -18,11 +18,11 @@ const StatsCardDashboard = ({
 }) => {
   return (
     <TooltipProvider delayDuration={100}>
-    <div>
-      <div className={cn("rounded-lg border white-bg bg-card text-card-foreground shadow-lg transition-all hover:shadow-xl animate-fade-in relative", className)}>
+    <div className="h-full">
+      <div className={cn("rounded-lg border white-bg bg-card text-card-foreground shadow-lg transition-all hover:shadow-xl animate-fade-in relative h-full", className)}>
         {/* Background container to handle overflow without clipping tooltips */}
         <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none"></div>
-        <div className="flex flex-col space-y-1.5 p-6 relative">
+        <div className="flex flex-col h-full space-y-1.5 p-6 relative">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-1.5 mb-1">

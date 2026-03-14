@@ -1006,6 +1006,7 @@ const AdminEntityDetail = () => {
                             auditStatus={amenity.status} // Pass the actual audit status
                             amenityId={amenity.id}
                             onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
+                            bedrockResponse={amenity.verificationResult}
                           />
                         );
                       })}
@@ -1044,6 +1045,7 @@ const AdminEntityDetail = () => {
                             auditStatus={spaceType.status} // Pass the actual audit status
                             spaceTypeId={spaceType.id}
                             onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
+                            bedrockResponse={spaceType.verificationResult}
                           />
                         );
                       })}

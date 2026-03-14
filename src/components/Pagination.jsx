@@ -6,15 +6,17 @@ export default function TablePagination({
   totalCount = 0,
   itemsPerPage = 10,
   onPageChange = () => {},
+  variant = "default",
 }) {
   const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
   const currentPage = Math.min(Math.max(1, page), totalPages);
 
   const changePage = (p) => {
-    if (p >= 1 && p <= totalPages && p !== currentPage) {
-      onPageChange(p);
-    }
-  };
+  if (p >= 1 && p <= totalPages && p !== currentPage) {
+    onPageChange(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};
 
   const getVisiblePages = () => {
     if (totalPages <= 5) {
@@ -37,13 +39,21 @@ export default function TablePagination({
   const pages = getVisiblePages();
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 p-2">
+    <div
+  className={
+    variant === "workspace"
+      ? "flex items-center justify-center gap-3 py-6"
+      : "flex flex-wrap items-center justify-center gap-2 p-2"
+  }
+>
       <button
         onClick={() => changePage(currentPage - 1)}
         disabled={currentPage === 1}
-        className="px-3 py-1 rounded-md border bg-gray
-          disabled:opacity-50 disabled:cursor-not-allowed
-          white-bg black-text hover:bg-[var(--teal-hover)]"
+        className={
+  variant === "workspace"
+    ? "px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40"
+    : "px-3 py-1 rounded-md border bg-gray disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)]"
+}
       >
         Prev
       </button>
@@ -54,16 +64,24 @@ export default function TablePagination({
             …
           </span>
         ) : (
-          <PageButton key={p} page={p} currentPage={currentPage} onClick={changePage} />
+          <PageButton
+  key={p}
+  page={p}
+  currentPage={currentPage}
+  onClick={changePage}
+  variant={variant}
+/>
         ),
       )}
 
       <button
         onClick={() => changePage(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="px-3 py-1 rounded-md border bg-gray
-          disabled:opacity-50 disabled:cursor-not-allowed
-          white-bg black-text hover:bg-[var(--teal-hover)]"
+        className={
+  variant === "workspace"
+    ? "px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40"
+    : "px-3 py-1 rounded-md border bg-gray disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)]"
+}
       >
         Next
       </button>
@@ -71,23 +89,39 @@ export default function TablePagination({
   );
 }
 
-function PageButton({ page, currentPage, onClick }) {
-  const isActive = page === currentPage;
+function PageButton({ page, currentPage, onClick, variant }) {
+ const isActive = page === currentPage;
 
+if (variant === "workspace") {
   return (
     <button
       onClick={() => onClick(page)}
-      aria-current={isActive ? 'page' : undefined}
-      className={`px-3 py-1 rounded-md border border-primary
-        ${
-          isActive
-            ? 'font-bold text-teal-primary bg-gray'
-            : 'white-bg black-text hover:bg-[var(--teal-hover)]'
-        }`}
+      className={`w-8 h-8 rounded-lg border text-sm font-medium transition
+      ${
+        isActive
+          ? "bg-primary text-white border-primary shadow-md"
+          : "bg-white border-gray-200 hover:bg-gray-100"
+      }`}
     >
       {page}
     </button>
   );
+}
+
+return (
+  <button
+    onClick={() => onClick(page)}
+    aria-current={isActive ? "page" : undefined}
+    className={`px-3 py-1 rounded-md border border-primary
+      ${
+        isActive
+          ? "font-bold text-teal-primary bg-gray"
+          : "white-bg black-text hover:bg-[var(--teal-hover)]"
+      }`}
+  >
+    {page}
+  </button>
+);
 }
 
 TablePagination.propTypes = {

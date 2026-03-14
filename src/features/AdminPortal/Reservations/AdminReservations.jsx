@@ -23,8 +23,7 @@ import {
 const AdminReservations = () => {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
-  const [userId, setUserId] = useState('');
-  const [entityId, setEntityId] = useState('');
+  const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -37,8 +36,7 @@ const AdminReservations = () => {
   const { data: bookingsData, isLoading } = useGetAllBookingsQuery({
     page,
     limit: itemsPerPage,
-    userId,
-    entityId,
+    search,
     status,
     startDate,
     endDate,
@@ -188,58 +186,64 @@ const AdminReservations = () => {
     },
   ];
 
+  const setSearchAndReset = (v) => { setSearch(v); setPage(1); };
+  const setStatusAndReset = (v) => { setStatus(v); setPage(1); };
+  const setStartDateAndReset = (v) => { setStartDate(v); setPage(1); };
+  const setEndDateAndReset = (v) => { setEndDate(v); setPage(1); };
+
   const filters = [
     {
       type: 'text',
-      value: userId,
-      onChange: setUserId,
-      placeholder: 'User ID',
-    },
-    {
-      type: 'text',
-      value: entityId,
-      onChange: setEntityId,
-      placeholder: 'Entity ID',
+      value: search,
+      onChange: setSearchAndReset,
+      placeholder: 'Search by Name / Email',
     },
     {
       type: 'select',
       value: status,
-      onChange: setStatus,
+      onChange: setStatusAndReset,
       placeholder: 'All Statuses',
       options: statusOptions,
     },
     {
       type: 'date',
       value: startDate,
-      onChange: setStartDate,
+      onChange: setStartDateAndReset,
       placeholder: 'Start Date',
     },
     {
       type: 'date',
       value: endDate,
-      onChange: setEndDate,
+      onChange: setEndDateAndReset,
       placeholder: 'End Date',
     },
   ];
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setStatus('');
+    setStartDate('');
+    setEndDate('');
+    setPage(1);
+  };
 
   if (isLoading) return <Loading />;
 
   return (
     <>
       <AdminPortalHeader title="Booking Management" />
-      <div className="w-full h-full px-2 py-4 md:p-6 bg-gray-50 min-h-[calc(100vh-64px)]">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <DataTable
-            columns={columns}
-            data={bookingsData?.data || []}
-            keyField="_id"
-            filters={filters}
-            page={page}
-            itemsPerPage={itemsPerPage}
-            totalCount={bookingsData?.totalBookings || 0}
-            onPageChange={(newPage) => setPage(newPage)}
-          />
-        </div>
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+        <DataTable
+          columns={columns}
+          data={bookingsData?.data || []}
+          keyField="_id"
+          filters={filters}
+          onResetFilters={handleResetFilters}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={bookingsData?.totalBookings || 0}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
       </div>
 
       {selectedBooking && (

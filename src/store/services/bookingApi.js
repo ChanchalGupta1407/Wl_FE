@@ -31,7 +31,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: bookingData,
       }),
-      invalidatesTags: ['Bookings'],
+      invalidatesTags: ['Bookings', 'ProfessionalDashboard'],
     }),
     getTransactions: builder.query({
       query: (userId) => ({
@@ -61,7 +61,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['Transactions', 'Bookings', 'UserBookings'],
+      invalidatesTags: ['Transactions', 'Bookings', 'UserBookings', 'ProfessionalDashboard'],
     }),
     getUserBookingsByType: builder.query({
       query: ({ userId, type }) => ({
@@ -117,7 +117,7 @@ export const bookingApi = api.injectEndpoints({
           points_redeemed,
         },
       }),
-      invalidatesTags: ['Booking'],
+      invalidatesTags: ['Booking', 'ProfessionalDashboard'],
     }),
     rescheduleBooking: builder.mutation({
       query: ({ bookingId, bookingData }) => ({
@@ -125,7 +125,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'PUT',
         body: bookingData,
       }),
-      invalidatesTags: ['UserBookings', 'Bookings'],
+      invalidatesTags: ['UserBookings', 'Bookings', 'ProfessionalDashboard'],
     }),
     submitFeedback: builder.mutation({
       query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({

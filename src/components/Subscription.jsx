@@ -110,9 +110,8 @@ export const PlanCard = ({
             </div>
           )}
 
-          {/* Plan name and description */}
           <div className="text-center mb-6 relative z-10">
-            <h3 className="text-2xl font-black mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
+            <h3 className="text-2xl font-bold mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
             <p className="text-slate-600 font-medium text-sm leading-relaxed">{plan.description || plan.desc}</p>
           </div>
 
@@ -120,13 +119,13 @@ export const PlanCard = ({
           <div className="text-center mb-8 relative z-10">
             {plan.isCustomPricing ? (
               <div className="flex items-center justify-center gap-2 mb-2">
-                <span className="text-2xl font-black text-slate-800">Contact Us</span>
+                <span className="text-2xl font-extrabold text-slate-800">Contact Us</span>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-center gap-1 mb-1">
                   <span className="text-sm font-bold text-slate-400 self-start mt-1">₹</span>
-                  <span className="text-4xl font-black text-slate-900 tracking-tighter">{plan.planPrice}</span>
+                  <span className="text-4xl font-extrabold text-slate-900 tracking-tight">{plan.planPrice}</span>
                   <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
                 </div>
                 {plan.originalPrice && (
@@ -175,7 +174,7 @@ export const PlanCard = ({
               }
             }}
             disabled={isPreview || isCurrentPlan}
-            className={`w-full py-3.5 rounded-2xl font-black text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
+            className={`w-full py-3.5 rounded-2xl font-bold text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
               ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
               : plan.recommended
                 ? `white-text shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
@@ -528,24 +527,24 @@ export default function Subscription({ userType }) {
               <div className="md:col-span-7 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
-                     <span className="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-black uppercase tracking-widest border border-emerald-200/50">
+                     <span className="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider border border-emerald-200/50">
                         Current Tier
                      </span>
                   </div>
-                  <h3 className="text-4xl md:text-5xl font-black text-slate-900 mb-4 tracking-tighter">
+                  <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
                     {currentSubscription?.plan.name}
                   </h3>
-                  <p className="text-slate-600 text-xl mb-10 leading-relaxed max-w-lg font-medium">
+                  <p className="text-slate-600 text-lg mb-10 leading-relaxed max-w-lg font-medium">
                     {currentSubscription?.plan.description}
                   </p>
 
                   {/* Pricing with more personality */}
                   <div className="flex items-baseline gap-2 mb-10">
                     <span className="text-sm font-bold text-slate-400 self-start mt-2">INR</span>
-                    <span className="text-6xl font-black text-slate-900 tracking-tighter">
+                    <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
                       {currentSubscription?.plan.planPrice}
                     </span>
-                    <span className="text-2xl font-extrabold text-slate-400">
+                    <span className="text-xl font-bold text-slate-400">
                       /{currentSubscription?.plan.period}
                     </span>
                   </div>
@@ -553,7 +552,7 @@ export default function Subscription({ userType }) {
 
                 {/* Current Features with deeper styling */}
                 <div className="pt-10 border-t border-slate-200/70 mt-auto">
-                  <h4 className="font-black text-slate-800 mb-6 text-xl tracking-tight flex items-center gap-2">
+                  <h4 className="font-bold text-slate-800 mb-6 text-lg tracking-tight flex items-center gap-2">
                     <div className="p-1.5 bg-yellow-100 rounded-lg">
                        <Icon name="StarFilled" className="w-5 h-5 text-yellow-500" />
                     </div>
@@ -573,7 +572,7 @@ export default function Subscription({ userType }) {
                         >
                           <Icon name="CheckmarkWhite" className="w-4 h-4" />
                         </div>
-                        <span className="text-slate-700 font-bold leading-snug text-lg">{feature}</span>
+                        <span className="text-slate-700 font-semibold leading-snug text-lg">{feature}</span>
                       </div>
                     ))}
                     {currentSubscription?.plan.features.length > 3 && (
@@ -585,7 +584,7 @@ export default function Subscription({ userType }) {
                               !prev[currentSubscription?.plan.planId],
                           }))
                         }
-                        className="text-sm font-black text-teal-primary hover:text-teal-700 mt-2 flex items-center gap-2 transition-all w-max px-4 py-2 bg-teal-50 rounded-xl border border-teal-100 hover:-translate-y-0.5 active:translate-y-0"
+                        className="text-sm font-bold text-teal-primary hover:text-teal-700 mt-2 flex items-center gap-2 transition-all w-max px-4 py-2 bg-teal-50 rounded-xl border border-teal-100 hover:-translate-y-0.5 active:translate-y-0"
                       >
                         {showAllFeatures[currentSubscription?.plan.planId]
                           ? 'Collapse Benefits ↑'
@@ -602,14 +601,14 @@ export default function Subscription({ userType }) {
                 <div className="space-y-8">
                   {/* Expiry Info Card - High Visual Impact */}
                   <div
-                    className={`p-6 rounded-2xl shadow-xl border-2 ${
+                    className={`p-5 rounded-2xl shadow-xl border-2 ${
                       isExpiryNear()
                         ? 'bg-amber-50 border-amber-300 shadow-amber-100/50'
                         : 'bg-emerald-50 border-emerald-300 shadow-emerald-100/50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-4">
-                       <span className={`px-2.5 py-1 rounded-md text-[10px] font-black tracking-widest uppercase ${isExpiryNear() ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}`}>
+                       <span className={`px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase ${isExpiryNear() ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}`}>
                           Status
                        </span>
                        <div className="flex h-3 w-3 relative">
@@ -617,14 +616,14 @@ export default function Subscription({ userType }) {
                           <span className={`relative inline-flex rounded-full h-3 w-3 ${isExpiryNear() ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
                        </div>
                     </div>
-                    <h5 className="font-black text-slate-800 text-lg mb-1 leading-none uppercase">
+                    <h5 className="font-bold text-slate-800 text-base mb-1 leading-none uppercase">
                         {currentSubscription?.cancelled
                           ? 'Cancelled'
                           : isExpiryNear()
                             ? 'Renewal Pending'
                             : 'Active Sub'}
                     </h5>
-                    <p className={`text-sm font-black tracking-tight ${isExpiryNear() ? 'text-amber-700' : 'text-emerald-700'}`}>
+                    <p className={`text-sm font-bold ${isExpiryNear() ? 'text-amber-700' : 'text-emerald-700'}`}>
                       {currentSubscription?.cancelled
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
@@ -642,7 +641,7 @@ export default function Subscription({ userType }) {
                             setSelectedPlan(currentSubscription?.plan);
                             setShowUpgradeModal(true);
                           }}
-                          className={`w-full py-4 rounded-2xl font-black text-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 ${
+                          className={`w-full py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 ${
                             isExpiryNear()
                               ? 'bg-gradient-to-br from-amber-400 to-orange-500 white-text border-b-4 border-orange-700'
                               : 'bg-gradient-to-br from-teal-400 to-teal-600 white-text border-b-4 border-teal-800'
@@ -659,7 +658,7 @@ export default function Subscription({ userType }) {
                       currentSubscription.plan.period !== 'day' && (
                         <Button
                           onClick={() => setShowCancelModal(true)}
-                          className="w-full py-4 bg-transparent border-2 border-slate-300 text-slate-500 rounded-2xl hover:border-red-400 hover:text-red-500 hover:bg-red-50/50 transition-all duration-300 font-black text-sm tracking-widest uppercase shadow-sm"
+                          className="w-full py-4 bg-transparent border-2 border-slate-300 text-slate-500 rounded-2xl hover:border-red-400 hover:text-red-500 hover:bg-red-50/50 transition-all duration-300 font-bold text-xs tracking-wider uppercase shadow-sm"
                           disabled={isCancellingSubscription}
                         >
                           {isCancellingSubscription ? 'Processing...' : 'End Subscription'}
@@ -671,7 +670,7 @@ export default function Subscription({ userType }) {
                 {/* Past Payments - Dark/Tinted sub-section */}
                 <div className="pt-8 border-t border-slate-200/50">
                   <div className="flex items-center justify-between mb-5">
-                    <h4 className="font-black text-slate-800 tracking-tight uppercase text-xs">Billing History</h4>
+                    <h4 className="font-bold text-slate-800 uppercase text-[11px]">Billing History</h4>
                     <div className="p-1 bg-slate-200/50 rounded-md">
                        <Icon name="Document" className="w-4 h-4 text-slate-500" />
                     </div>
@@ -690,16 +689,16 @@ export default function Subscription({ userType }) {
                           className="flex justify-between items-center bg-white/60 p-4 rounded-2xl border border-white shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-300"
                         >
                           <div className="flex items-center gap-3">
-                             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-black text-[10px] text-slate-400">
+                             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-400">
                                 {idx + 1}
                              </div>
                              <div className="flex flex-col">
-                               <span className="text-base font-black text-slate-800 leading-none mb-1">₹{payment.amount}</span>
-                               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{new Date(payment.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                               <span className="text-base font-bold text-slate-800 leading-none mb-1">₹{payment.amount}</span>
+                               <span className="text-[10px] font-medium text-slate-500 uppercase">{new Date(payment.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
                              </div>
                           </div>
                           <span
-                            className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider ${
                               payment.status === 'captured' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'
                             }`}
                           >
@@ -710,7 +709,7 @@ export default function Subscription({ userType }) {
                     </div>
                   ) : (
                     <div className="text-center py-10 bg-slate-200/20 rounded-3xl border-2 border-dashed border-slate-300/50 shadow-inner">
-                      <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No transaction records</p>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">No transaction records</p>
                     </div>
                   )}
                 </div>
@@ -835,7 +834,7 @@ export default function Subscription({ userType }) {
                   ></div>
 
                   <div className="relative z-10">
-                    <h2 className="text-xl font-bold text-gray-500 uppercase tracking-wider mb-2">{selectedPlan.name}</h2>
+                    <h2 className="text-xl font-semibold text-gray-500 uppercase tracking-wide mb-2">{selectedPlan.name}</h2>
                     <div className="flex items-baseline justify-center gap-1 mb-2">
                       <span className="text-4xl font-extrabold text-gray-900">
                         ₹{selectedPlan.planPrice}
@@ -890,7 +889,7 @@ export default function Subscription({ userType }) {
 
                 {/* Features (Compact) */}
                 <div className="mb-8 space-y-3">
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Included Features</p>
+                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Included Features</p>
                   {selectedPlan.features.slice(0, 5).map((feature, index) => (
                     <div key={index} className="flex items-start gap-3 text-sm text-gray-700">
                       <div className="mt-0.5 min-w-[20px] flex items-center justify-center">

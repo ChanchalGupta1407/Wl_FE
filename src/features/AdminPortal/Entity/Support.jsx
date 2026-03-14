@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import Icon from '../../../components/Icon/Icon';
 import { useGetUserSupportTicketsQuery } from '../../../store/services/supportTicketApi';
 import RaiseTicketModal from '../../BookingOverview/RaiseTicketModal';
+import DashboardHeader from '../../../components/DashboardHeader';
 
 const STATUS_OPTIONS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
@@ -72,16 +73,17 @@ const Support = () => {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-lg md:text-2xl font-bold text-gray-800">Help & Support</h1>
-          <p className="text-gray-600 mt-1 text-sm md:text-base">
-            View and track your support tickets
-          </p>
-        </div>
-        <div className="mb-0">
+    <div>
+      <DashboardHeader title="Help & Support" />
+      <div className="p-2 md:px-4 md:py-4">
+        {/* Header Content with Button */}
+        <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex justify-between items-center">
+          <div>
+            <h2 className="text-lg font-bold text-gray flex-grow lg:flex-grow-0">Track and view your support tickets</h2>
+            <p className="text-gray mt-1 text-sm md:text-base hidden md:block">
+              We are here to help you with any issue you might be having.
+            </p>
+          </div>
           <button
             onClick={() => setShowRaiseModal(true)}
             className="px-6 md:px-4 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-1 md:gap-2"
@@ -90,7 +92,6 @@ const Support = () => {
             {tickets.length === 0 ? 'Raise Your First Ticket' : 'Raise Ticket'}
           </button>
         </div>
-      </div>
 
       {/* Filter */}
       <div className="mb-6">
@@ -271,7 +272,8 @@ const Support = () => {
         />
       )}
     </div>
-  );
+  </div>
+);
 };
 
 export default Support;

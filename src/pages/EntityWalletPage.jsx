@@ -162,7 +162,7 @@ const EntityWalletPage = () => {
                 disabled={isCashoutDisabled || walletBalance <= 0}
                 className={`px-6 py-3 rounded-lg flex items-center gap-2 white-text ${isCashoutDisabled || walletBalance <= 0 ? 'bg-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700'}`}
               >
-                <Icon name="WalletWhite" className="w-5 h-5 white-text" />
+                <Icon name="WalletWhite_2" className="w-5 h-5 white-text" />
                 Cashout
               </Button>
               {isCashoutDisabled && (

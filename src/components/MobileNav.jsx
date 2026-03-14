@@ -45,21 +45,21 @@ const MobileNav = () => {
           { title: 'My Credits', icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />, path: '/booking/credits' },
           { title: 'My Subscription', icon: <Icon name="MySubscription" className="w-6 h-6" />, path: '/booking/subscription' },
           { title: 'Gift Vouchers', icon: <Icon name="GiftWhite" className="w-6 h-6" />, path: '/booking/gift' },
-          { title: 'Help & Support', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/booking/support' },
+          { title: 'Help & Support', icon: <Icon name="QuestionMark" className="w-6 h-6" />, path: '/booking/support' },
         ];
       case 'entity_manager':
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/entity-manager' },
           { title: 'Bookings', icon: <Icon name="Bookings" className="w-6 h-6" />, path: '/entity-manager/all-bookings' },
           { title: 'Profile', icon: <Icon name="ProfileWhite" className="w-6 h-6" />, path: '/entity-manager/profile' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/entity-manager/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className="w-6 h-6" />, path: '/entity-manager/wallet' },
           { title: 'Tables', icon: <Icon name="Tables" className="w-6 h-6" />, path: '/entity-manager/table-management' },
           { title: 'Amenities', icon: <Icon name="Amenities" className="w-6 h-6" />, path: '/entity-manager/amenity' },
           { title: 'Space Type', icon: <Icon name="SpaceType" className="w-6 h-6" />, path: '/entity-manager/space' },
           { title: 'Audit', icon: <Icon name="Audit" className="w-6 h-6" />, path: '/entity-manager/audit' },
           { title: 'My Subscription', icon: <Icon name="Subscription" className="w-6 h-6" />, path: '/entity-manager/subscriptions' },
           { title: 'Feedbacks', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/entity-manager/feedbacks' },
-          { title: 'Help & Support', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/entity-manager/support' },
+          { title: 'Help & Support', icon: <Icon name="QuestionMark" className="w-6 h-6" />, path: '/entity-manager/support' },
         ];
       case 'organisation':
         return [
@@ -81,14 +81,14 @@ const MobileNav = () => {
           { title: 'Plans', icon: <Icon name="Plans" className="w-6 h-6" />, path: '/admin/plans' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className="w-6 h-6" />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className="w-6 h-6" />, path: '/admin/subscriptions' },
-          { title: 'Cashout Requests', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/admin/cashout-requests' },
-          { title: 'Help & Support', icon: <Icon name="Feedback" className="w-6 h-6" />, path: '/admin/support-tickets' },
+          { title: 'Cashout Requests', icon: <Icon name="WalletWhite_2" className="w-6 h-6" />, path: '/admin/cashout-requests' },
+          { title: 'Help & Support', icon: <Icon name="QuestionMark" className="w-6 h-6" />, path: '/admin/support-tickets' },
         ];
       case 'referral_partner':
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className="w-6 h-6" />, path: '/referral-partner/dashboard' },
           { title: 'My Referrals', icon: <Icon name="ReferralsWhite" className="w-6 h-6" />, path: '/referral-partner/referrals' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite" className="w-6 h-6" />, path: '/referral-partner/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className="w-6 h-6" />, path: '/referral-partner/wallet' },
         ];
       default:
         return [];

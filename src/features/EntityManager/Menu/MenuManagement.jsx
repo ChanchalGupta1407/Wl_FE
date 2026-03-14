@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { IoEyeOutline, IoAddCircleOutline, IoCloudUploadOutline } from 'react-icons/io5';
 import { FiEdit2, FiTrash2, FiSearch } from 'react-icons/fi';
@@ -58,6 +59,8 @@ const MenuManagement = () => {
   const [menuModal, setMenuModal] = useState({ isOpen: false, item: null });
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const entityId = useSelector((s) => s?.entities?.currentEntityId || s?.auth?.user?.entityId || s?.auth?.user?.entity_id || s?.auth?.entity_id);
 
   const navigate = useNavigate();
 
@@ -319,9 +322,11 @@ const MenuManagement = () => {
       </div>
 
       {/* Upload Modal */}
-      {showUploadModal && (
-        <MenuUploadModal onClose={() => setShowUploadModal(false)} />
-      )}
+      <MenuUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        entityId={entityId}
+      />
 
       {deleteModal.isOpen && (
         <ConfirmationModal

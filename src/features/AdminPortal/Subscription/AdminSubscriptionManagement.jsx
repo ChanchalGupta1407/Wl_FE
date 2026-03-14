@@ -71,10 +71,10 @@ function AdminSubscriptionManagement() {
       field: 'action',
       render: (_, row) => (
         <button
-          className="text-primary underline"
+          className="px-4 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold"
           onClick={() => navigate(`/admin/subscriptions/${row._id}`)}
         >
-          View
+          View Details
         </button>
       ),
     },

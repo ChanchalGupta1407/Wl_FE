@@ -49,6 +49,7 @@ const ClockFace = ({
   mode,          // 'hr' | 'min'
   selectedValue, // number: 1-12 for hr, 0-59 for min
   onSelect,
+  onInteractionEnd,
   isDisabled,    // (val) => bool
 }) => {
   const items = useMemo(() => {
@@ -71,23 +72,58 @@ const ClockFace = ({
   const handX = CX + HAND_LEN * Math.cos(handRad);
   const handY = CY + HAND_LEN * Math.sin(handRad);
 
-  // Handle click on the clock face background to select arbitrary minutes
+  // Handle interaction with the clock face
+  const [isDragging, setIsDragging] = useState(false);
   const svgRef = useRef(null);
-  const handleSvgClick = useCallback(
-    (e) => {
-      if (mode !== 'min') return;
+
+  const calculateValueFromCoords = useCallback(
+    (clientX, clientY) => {
       const svg = svgRef.current;
-      if (!svg) return;
+      if (!svg) return null;
       const rect = svg.getBoundingClientRect();
-      const x = e.clientX - rect.left - CX;
-      const y = e.clientY - rect.top - CY;
+      const x = clientX - rect.left - CX;
+      const y = clientY - rect.top - CY;
       let angle = Math.atan2(y, x) * (180 / Math.PI) + 90;
       if (angle < 0) angle += 360;
-      const minute = Math.round(angle / 6) % 60;
-      if (!isDisabled(minute)) onSelect(minute);
+
+      if (mode === 'hr') {
+        let hour = Math.round(angle / 30) % 12;
+        return hour === 0 ? 12 : hour;
+      } else {
+        return Math.round(angle / 6) % 60;
+      }
     },
-    [mode, onSelect, isDisabled],
+    [mode],
   );
+
+  const handlePointerDown = useCallback(
+    (e) => {
+      setIsDragging(true);
+      const val = calculateValueFromCoords(e.clientX, e.clientY);
+      if (val !== null && !isDisabled(val)) {
+        onSelect(val);
+      }
+    },
+    [calculateValueFromCoords, isDisabled, onSelect],
+  );
+
+  const handlePointerMove = useCallback(
+    (e) => {
+      if (!isDragging) return;
+      const val = calculateValueFromCoords(e.clientX, e.clientY);
+      if (val !== null && !isDisabled(val)) {
+        onSelect(val);
+      }
+    },
+    [isDragging, calculateValueFromCoords, isDisabled, onSelect],
+  );
+
+  const handlePointerUp = useCallback(() => {
+    if (isDragging) {
+      setIsDragging(false);
+      onInteractionEnd?.();
+    }
+  }, [isDragging, onInteractionEnd]);
 
   return (
     <svg
@@ -97,7 +133,10 @@ const ClockFace = ({
       viewBox={`0 0 ${CLOCK_RADIUS * 2} ${CLOCK_RADIUS * 2}`}
       className="select-none shrink-0"
       style={{ touchAction: 'none' }}
-      onClick={handleSvgClick}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
     >
       {/* Background circle */}
       <circle cx={CX} cy={CY} r={CLOCK_RADIUS - 2} fill={BRAND_LIGHT} stroke="#e2e8f0" strokeWidth="1.5" />
@@ -137,8 +176,7 @@ const ClockFace = ({
         const x = CX + NUM_RADIUS * Math.cos(rad);
         const y = CY + NUM_RADIUS * Math.sin(rad);
         const disabled = isDisabled(val);
-        const isSelected =
-          mode === 'hr' ? selectedValue === val : selectedValue === val;
+        const isSelected = selectedValue === val;
 
         return (
           <g
@@ -256,11 +294,15 @@ const CommonTimePickerV2 = ({
   const handleHourSelect = useCallback(
     (hourNum) => {
       setDraftHour(pad2(hourNum));
-      // Auto-switch to minute mode after picking hour
-      setTimeout(() => setClockMode('min'), 200);
     },
     [],
   );
+
+  const handleInteractionEnd = useCallback(() => {
+    if (clockMode === 'hr') {
+      setClockMode('min');
+    }
+  }, [clockMode]);
 
   const handleMinuteSelect = useCallback(
     (minuteNum) => {
@@ -366,6 +408,7 @@ const CommonTimePickerV2 = ({
               mode={clockMode}
               selectedValue={clockMode === 'hr' ? Number(draftHour) : Number(draftMinute)}
               onSelect={clockMode === 'hr' ? handleHourSelect : handleMinuteSelect}
+              onInteractionEnd={handleInteractionEnd}
               isDisabled={clockMode === 'hr'
                 ? (val) => isHourDisabled(val, draftPeriod)
                 : isMinuteDisabledFn

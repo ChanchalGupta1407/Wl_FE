@@ -201,7 +201,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Menu Management',
-      icon: <Icon name="MenuManagement" className="w-10 h-10" />,
+      icon: <Icon name="MenuManagementWebp" className="w-10 h-10" />,
       path: '/admin/menu-management',
     },
     {

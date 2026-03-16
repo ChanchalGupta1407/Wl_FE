@@ -116,9 +116,7 @@ const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManage
 const AdminMenuManagement = lazy(
   () => import('./features/AdminPortal/Menu/AdminMenuManagement.jsx'),
 );
-const AdminFoodOrders = lazy(
-  () => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'),
-);
+const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
@@ -341,7 +339,12 @@ const router = createBrowserRouter([
                   },
                   // All other routes are guarded by ProfileCompletionGuard
                   {
-                    element: <ProfileCompletionGuard role="entity_manager" profilePath="/entity-manager/profile" />,
+                    element: (
+                      <ProfileCompletionGuard
+                        role="entity_manager"
+                        profilePath="/entity-manager/profile"
+                      />
+                    ),
                     children: [
                       {
                         path: '',
@@ -525,7 +528,7 @@ export default function App() {
     if (token && user_id && isAuthenticated) {
       const socket = connectSocket(token);
 
-      socket.on('connect', () => { });
+      socket.on('connect', () => {});
 
       socket.on('receiveMessage', (message) => {
         const { conversation: messageConversationId } = message;

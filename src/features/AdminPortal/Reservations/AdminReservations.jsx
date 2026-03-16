@@ -120,7 +120,17 @@ const AdminReservations = () => {
         <div className="flex flex-col text-sm">
           <span>{new Date(row.starts_at).toLocaleDateString()}</span>
           <span>
-            {new Date(row.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - {new Date(row.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+            {new Date(row.starts_at).toLocaleTimeString('en-IN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })}{' '}
+            -{' '}
+            {new Date(row.ends_at).toLocaleTimeString('en-IN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })}
           </span>
         </div>
       ),
@@ -140,14 +150,15 @@ const AdminReservations = () => {
           onValueChange={(value) => handleStatusChange(row._id, value)}
         >
           <SelectTrigger
-            className={`min-w-[120px] text-xs font-medium border-primary ${row.booking_status === 'CONFIRMED'
+            className={`min-w-[120px] text-xs font-medium border-primary ${
+              row.booking_status === 'CONFIRMED'
                 ? 'bg-green-100 text-green-800'
                 : row.booking_status === 'PENDING'
                   ? 'bg-yellow-100 text-yellow-800'
                   : row.booking_status === 'CANCELLED'
                     ? 'bg-red-100 text-red-800'
                     : 'bg-gray-100 text-gray-800'
-              }`}
+            }`}
           >
             <SelectValue placeholder="Status" />
           </SelectTrigger>
@@ -186,10 +197,22 @@ const AdminReservations = () => {
     },
   ];
 
-  const setSearchAndReset = (v) => { setSearch(v); setPage(1); };
-  const setStatusAndReset = (v) => { setStatus(v); setPage(1); };
-  const setStartDateAndReset = (v) => { setStartDate(v); setPage(1); };
-  const setEndDateAndReset = (v) => { setEndDate(v); setPage(1); };
+  const setSearchAndReset = (v) => {
+    setSearch(v);
+    setPage(1);
+  };
+  const setStatusAndReset = (v) => {
+    setStatus(v);
+    setPage(1);
+  };
+  const setStartDateAndReset = (v) => {
+    setStartDate(v);
+    setPage(1);
+  };
+  const setEndDateAndReset = (v) => {
+    setEndDate(v);
+    setPage(1);
+  };
 
   const filters = [
     {

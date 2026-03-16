@@ -221,7 +221,7 @@ const PlanManagementPage = () => {
         {/* View Details Modal */}
         {viewDetailsModal && detailsContent && (
           <Modal onClose={closeViewDetails}>
-            <div className="w-full p-4 flex flex-col items-center">
+            <div className="w-full p-0 flex flex-col items-center">
               <h2 className="text-xl font-bold mb-6 text-gray-800">Plan Preview</h2>
               <div className="w-full flex justify-center bg-gray-50 p-6 rounded-xl border border-dashed border-gray-300">
                 <PlanCard plan={detailsContent} isPreview={true} />
@@ -230,7 +230,7 @@ const PlanManagementPage = () => {
               <div className="flex justify-end mt-6 w-full">
                 <button
                   onClick={closeViewDetails}
-                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none"
+                  className="px-4 py-1 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none"
                 >
                   Close
                 </button>

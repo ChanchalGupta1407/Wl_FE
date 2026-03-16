@@ -340,13 +340,9 @@ export const entityManagerApi = api.injectEndpoints({
         method: 'PUT',
         body: patch,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        {
-          type: 'MenuItem',
-          id,
-        },
-      ],
+      invalidatesTags: (result, error, { id }) => ['MenuItem', { type: 'MenuItem', id }],
     }),
+
     generateMenuItemDescription: builder.mutation({
       query: (body) => ({
         url: 'menu/generate-description',

@@ -134,9 +134,16 @@ export default function Navbar() {
                     Contact Us
                   </Link>
 
-                  <Link to="/signin">
+                  <Link
+                    className="md:text-lg lg:text-lg font-medium underline-offset-4"
+                    to="/working-professional/subscription-plans"
+                  >
+                    Subscription Plans
+                  </Link>
+
+                  <Link to="/register">
                     <Button className="flex gap-2 md:px-10 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
-                      Sign In
+                      Register
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
                   </Link>
@@ -234,10 +241,16 @@ export default function Navbar() {
                   >
                     Contact Us
                   </Link>
+                  <Link
+                    className="md:text-lg lg:text-lg font-medium underline-offset-4"
+                    to="/working-professional/subscription-plans"
+                  >
+                    Subscription Plans
+                  </Link>
 
-                  <Link to="/signin">
+                  <Link to="/register">
                     <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
-                      Sign In
+                      Register
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
                   </Link>
@@ -360,13 +373,13 @@ export default function Navbar() {
                 >
                   Contact Us
                 </Link>
-                {/* <Link
-                  to="/subscription-plans"
+                <Link
+                  to="/working-professional/subscription-plans"
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >
                   Subscription Plans
-                </Link> */}
+                </Link>
                 <Link to="/signin">
                   <Button
                     variant="teal"

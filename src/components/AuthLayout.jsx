@@ -1,9 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
 const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
+
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}

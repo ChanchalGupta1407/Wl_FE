@@ -8,7 +8,12 @@ import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { setPostLoginBooking, clearRedirectIntent } from '@/store/slices/bookingSlice';
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+} from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { RequiredLabel } from '../utils/helperFunctions';
@@ -292,6 +297,73 @@ const SignIn = () => {
   };
 
 
+  const AuthCards = ({ isMobile = false }) => (
+    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
+      <div onClick={() => handleRoleSelection('professional')} className="cursor-pointer">
+        <div
+          className={`${
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+              </div>
+
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as a
+                <br />
+                Working Professional?
+              </p>
+            </div>
+
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
+          </div>
+
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Freelancer, Remote Workers, Entrepreneur
+          </p>
+        </div>
+      </div>
+
+      <div onClick={() => handleRoleSelection('entity_manager')} className="cursor-pointer">
+        <div
+          className={`${
+            isMobile
+              ? 'bg-white border border-gray-200'
+              : 'bg-white/10 backdrop-blur-sm border border-white/20'
+          } rounded-xl shadow-md p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+                <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+              </div>
+
+              <p
+                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+              >
+                Register as an
+                <br />
+                Entity?
+              </p>
+            </div>
+
+            <RiArrowRightDoubleFill className="w-12 h-12 fill-white lg:relative lg:top-3.5 lg:right-5  xl:relative xl:top-3.5 xl:right-12" />
+          </div>
+
+          <p className={`text-sm mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
+            Cafes, Clubs, Hotels, Bars
+          </p>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <AuthLayout
@@ -386,7 +458,10 @@ const SignIn = () => {
           <p className="text-sm text-gray-600">
             Don't have an account?{' '}
             <button
-              onClick={() => navigate('/register')}
+              onClick={() => {
+                dispatch(addRole('professional'));
+                navigate('/register');
+              }}
               className="text-teal-primary font-semibold hover:underline"
             >
               Sign Up

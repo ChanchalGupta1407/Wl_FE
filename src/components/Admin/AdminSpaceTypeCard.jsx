@@ -12,6 +12,7 @@ const AdminSpaceTypeCard = ({
   spaceTypeId = '',
   auditStatus = 'pending',
   onManualVerify = () => {},
+  bedrockResponse = '',
 }) => {
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
@@ -76,6 +77,15 @@ const AdminSpaceTypeCard = ({
       )}
       {approvalMessage && (
         <p className="text-success text-xs text-center mb-2">{approvalMessage}</p>
+      )}
+
+      {bedrockResponse && (
+        <div className="w-full mt-2 mb-3">
+          <p className="text-[10px] text-gray-600 font-semibold mb-1 uppercase tracking-wider">System Reasoning:</p>
+          <div className="bg-white/50 border border-gray-200 rounded p-2 max-h-24 overflow-y-auto">
+            <p className="text-[10px] text-gray-700 whitespace-pre-wrap">{bedrockResponse}</p>
+          </div>
+        </div>
       )}
 
       <div className="flex space-x-2 mt-2">

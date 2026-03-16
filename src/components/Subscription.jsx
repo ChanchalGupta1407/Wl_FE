@@ -186,8 +186,114 @@ export const PlanCard = ({
               setShowUpgradeModal(true);
             }
           }}
+        />
+        {/* Decorative mesh gradient */}
+        <div
+          className="absolute top-0 right-0 w-32 h-32 opacity-20 blur-3xl rounded-full"
+          style={{ backgroundColor: plan.displayColor || '#14b8a6' }}
+        ></div>
+        <div
+          className="absolute bottom-0 left-0 w-32 h-32 opacity-10 blur-3xl rounded-full"
+          style={{ backgroundColor: plan.displayColor || '#14b8a6' }}
+        ></div>
+
+        {/* Badge */}
+        {plan.badge && (
+          <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
+            <div
+              style={{ backgroundColor: plan.displayColor }}
+              className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+            >
+              {plan.badge}
+            </div>
+          </div>
+        )}
+
+        {/* Popular indicator */}
+        {plan.popular && (
+          <div className="flex items-center gap-2 mb-6 relative z-10">
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+            <span className="text-teal-primary font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full shadow-sm border border-emerald-100">
+              <Icon name="Users" className="w-4 h-4" />
+              Most Popular
+            </span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+          </div>
+        )}
+
+        <div className="text-center mb-6 relative z-10">
+          <h3 className="text-2xl font-bold mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
+          <p className="text-slate-600 font-medium text-sm leading-relaxed">
+            {plan.description || plan.desc}
+          </p>
+        </div>
+
+        {/* Pricing */}
+        <div className="text-center mb-8 relative z-10">
+          {plan.isCustomPricing ? (
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <span className="text-2xl font-extrabold text-slate-800">Contact Us</span>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-center gap-1 mb-1">
+                <span className="text-sm font-bold text-slate-400 self-start mt-1">₹</span>
+                <span className="text-4xl font-extrabold text-slate-900 tracking-tight">
+                  {plan.planPrice}
+                </span>
+                {plan.billingType !== 'one_time' && (
+                  <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
+                )}
+              </div>
+              {plan.originalPrice && (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-sm text-slate-400 line-through font-medium">
+                    {plan.originalPrice}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Key features */}
+        <div className="space-y-4 mb-10 relative z-10">
+          {((isFeaturesExpanded ? plan.features : plan.features?.slice(0, 3)) || []).map(
+            (feature, idx) => (
+              <div key={idx} className="flex items-start gap-3 justify-start px-2">
+                <div
+                  style={{ backgroundColor: plan.displayColor }}
+                  className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
+                >
+                  <Icon name="CheckmarkWhite" className="w-3 h-3" />
+                </div>
+                <span className="text-slate-700 text-sm font-medium leading-tight">{feature}</span>
+              </div>
+            ),
+          )}
+          {plan.features?.length > 3 && (
+            <Button
+              onClick={toggleFeatures}
+              className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+            >
+              {isFeaturesExpanded ? 'Show less ↑' : `+${plan.features.length - 3} more features ↓`}
+            </Button>
+          )}
+        </div>
+
+        {/* CTA Button */}
+        <Button
+          onClick={() => {
+            if (isPreview || isCurrentPlan) return;
+            if (plan.isCustomPricing) {
+              navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
+            } else {
+              setSelectedPlan(plan);
+              setShowUpgradeModal(true);
+            }
+          }}
           disabled={isPreview || isCurrentPlan}
-          className={`w-full py-2.5 rounded-2xl font-bold text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${
+          className={`w-full py-3.5 rounded-2xl font-bold text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${
             isCurrentPlan
               ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
               : plan.recommended
@@ -557,14 +663,58 @@ export default function Subscription({ userType }) {
                   </p>
 
                   {/* Pricing with more personality */}
-                  <div className="flex items-baseline gap-2 mb-10">
-                    <span className="text-sm font-bold text-slate-400 self-start mt-2">INR</span>
-                    <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
-                      {currentSubscription?.plan.planPrice}
-                    </span>
-                    <span className="text-xl font-bold text-slate-400">
-                      /{currentSubscription?.plan.period}
-                    </span>
+                  <div className="flex items-center justify-between mb-10">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm font-bold text-slate-400 self-start mt-2">INR</span>
+                      <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
+                        {currentSubscription?.plan.planPrice}
+                      </span>
+                      {currentSubscription?.plan.billingType !== 'one_time' && (
+                        <span className="text-xl font-bold text-slate-400">
+                          /{currentSubscription?.plan.period}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Quota Progress Display */}
+                    {currentSubscription?.totalHours !== null && (
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-sm font-bold text-slate-500">QUOTA</span>
+                          <span
+                            className={`text-lg font-black ${currentSubscription.remainingHours === 0 ? 'text-red-500' : 'text-emerald-600'}`}
+                          >
+                            {currentSubscription.remainingHours} / {currentSubscription.totalHours}{' '}
+                            hrs
+                          </span>
+                        </div>
+                        <div className="w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-1000 ${currentSubscription.remainingHours === 0 ? 'bg-red-500' : 'bg-emerald-500'}`}
+                            style={{
+                              width: `${Math.min(100, (currentSubscription.remainingHours / currentSubscription.totalHours) * 100)}%`,
+                            }}
+                          ></div>
+                        </div>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                          Hours Remaining
+                        </span>
+
+                        {/* Rebuy Button for low quota day pass */}
+                        {currentSubscription.plan.period === 'day' &&
+                          currentSubscription.remainingHours < 2 && (
+                            <Button
+                              onClick={() => {
+                                setSelectedPlan(currentSubscription.plan);
+                                setShowUpgradeModal(true);
+                              }}
+                              className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-200"
+                            >
+                              Rebuy Day Pass
+                            </Button>
+                          )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -655,7 +805,7 @@ export default function Subscription({ userType }) {
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
                           ? `${getDaysUntilExpiry()} days remaining`
-                          : `Renews on ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                          : `${currentSubscription?.plan.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     </p>
                   </div>
 
@@ -885,7 +1035,9 @@ export default function Subscription({ userType }) {
                         ₹{selectedPlan.planPrice}
                       </span>
                       <span className="text-gray-500 font-medium">
-                        {selectedPlan.period === 'day' ? '/ One Time' : `/${selectedPlan.period}`}
+                        {selectedPlan.billingType === 'one_time'
+                          ? ' / One Time'
+                          : `/${selectedPlan.period}`}
                       </span>
                     </div>
                     {selectedPlan.savings && (

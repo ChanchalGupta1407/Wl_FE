@@ -23,14 +23,14 @@ import Button from './common/Button';
 export const PlanCard = ({
   plan,
   hoveredPlan,
-  setHoveredPlan = () => { },
+  setHoveredPlan = () => {},
   showAllFeatures,
   setShowAllFeatures,
   isProfessional = false,
   isBasicPayAsYouGo = () => false,
-  setSelectedPlan = () => { },
-  setShowUpgradeModal = () => { },
-  navigate = () => { },
+  setSelectedPlan = () => {},
+  setShowUpgradeModal = () => {},
+  navigate = () => {},
   isPreview = false, // Add isPreview prop
   isCurrentPlan = false,
 }) => {
@@ -56,8 +56,9 @@ export const PlanCard = ({
   return (
     <div
       key={plan.planId}
-      className={`relative group cursor-pointer transition-all duration-500 transform ${!isPreview && 'hover:scale-105'} ${hoveredPlan === plan.planId ? 'z-10' : ''
-        }`}
+      className={`relative group cursor-pointer transition-all duration-500 transform ${!isPreview && 'hover:scale-105'} ${
+        hoveredPlan === plan.planId ? 'z-10' : ''
+      }`}
       onMouseEnter={() => setHoveredPlan(plan.planId)}
       onMouseLeave={() => setHoveredPlan(null)}
       style={{
@@ -72,133 +73,149 @@ export const PlanCard = ({
         className={`absolute inset-0 rounded-3xl opacity-0 ${!isPreview && 'group-hover:opacity-20'} transition-opacity duration-500 blur-xl`}
       ></div>
 
+      <div
+        className={`relative rounded-3xl p-8 shadow-2xl border-2 transition-all duration-500 overflow-hidden group`}
+        style={{
+          background: plan.displayColor
+            ? `linear-gradient(135deg, ${plan.displayColor}20 0%, ${plan.displayColor}05 100%)`
+            : `linear-gradient(135deg, #f1f5f9 0%, #f8fafc 100%)`,
+          borderColor: plan.displayColor || '#e2e8f0',
+          backdropFilter: 'blur(12px)',
+        }}
+      >
+        {/* Decorative mesh gradient */}
         <div
-          className={`relative rounded-3xl p-8 shadow-2xl border-2 transition-all duration-500 overflow-hidden group`}
-          style={{
-            background: plan.displayColor 
-              ? `linear-gradient(135deg, ${plan.displayColor}20 0%, ${plan.displayColor}05 100%)` 
-              : `linear-gradient(135deg, #f1f5f9 0%, #f8fafc 100%)`,
-            borderColor: plan.displayColor || '#e2e8f0',
-            backdropFilter: 'blur(12px)',
+          className="absolute top-0 right-0 w-32 h-32 opacity-20 blur-3xl rounded-full"
+          style={{ backgroundColor: plan.displayColor || '#14b8a6' }}
+        ></div>
+        <div
+          className="absolute bottom-0 left-0 w-32 h-32 opacity-10 blur-3xl rounded-full"
+          style={{ backgroundColor: plan.displayColor || '#14b8a6' }}
+        ></div>
+
+        {/* Badge */}
+        {plan.badge && (
+          <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
+            <div
+              style={{ backgroundColor: plan.displayColor }}
+              className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
+            >
+              {plan.badge}
+            </div>
+          </div>
+        )}
+
+        {/* Popular indicator */}
+        {plan.popular && (
+          <div className="flex items-center gap-2 mb-6 relative z-10">
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+            <span className="text-teal-primary font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full shadow-sm border border-emerald-100">
+              <Icon name="Users" className="w-4 h-4" />
+              Most Popular
+            </span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
+          </div>
+        )}
+
+        <div className="text-center mb-6 relative z-10">
+          <h3 className="text-2xl font-bold mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
+          <p className="text-slate-600 font-medium text-sm leading-relaxed">
+            {plan.description || plan.desc}
+          </p>
+        </div>
+
+        {/* Pricing */}
+        <div className="text-center mb-8 relative z-10">
+          {plan.isCustomPricing ? (
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <span className="text-2xl font-extrabold text-slate-800">Contact Us</span>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-center gap-1 mb-1">
+                <span className="text-sm font-bold text-slate-400 self-start mt-1">₹</span>
+                <span className="text-4xl font-extrabold text-slate-900 tracking-tight">
+                  {plan.planPrice}
+                </span>
+                <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
+              </div>
+              {plan.originalPrice && (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-sm text-slate-400 line-through font-medium">
+                    {plan.originalPrice}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Key features */}
+        <div className="space-y-4 mb-10 relative z-10">
+          {((isFeaturesExpanded ? plan.features : plan.features?.slice(0, 3)) || []).map(
+            (feature, idx) => (
+              <div key={idx} className="flex items-start gap-3 justify-start px-2">
+                <div
+                  style={{ backgroundColor: plan.displayColor }}
+                  className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
+                >
+                  <Icon name="CheckmarkWhite" className="w-8 h-8" />
+                </div>
+                <span className="text-slate-700 text-sm font-medium leading-tight">{feature}</span>
+              </div>
+            ),
+          )}
+          {plan.features?.length > 3 && (
+            <Button
+              onClick={toggleFeatures}
+              className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+            >
+              {isFeaturesExpanded ? 'Show less ↑' : `+${plan.features.length - 3} more features ↓`}
+            </Button>
+          )}
+        </div>
+
+        {/* CTA Button */}
+        <Button
+          onClick={() => {
+            if (isPreview || isCurrentPlan) return;
+            if (plan.isCustomPricing) {
+              navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
+            } else {
+              setSelectedPlan(plan);
+              setShowUpgradeModal(true);
+            }
           }}
-        >
-          {/* Decorative mesh gradient */}
-          <div className="absolute top-0 right-0 w-32 h-32 opacity-20 blur-3xl rounded-full" style={{ backgroundColor: plan.displayColor || '#14b8a6' }}></div>
-          <div className="absolute bottom-0 left-0 w-32 h-32 opacity-10 blur-3xl rounded-full" style={{ backgroundColor: plan.displayColor || '#14b8a6' }}></div>
-
-          {/* Badge */}
-          {plan.badge && (
-            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
-              <div
-                style={{ backgroundColor: plan.displayColor }}
-                className={`white-text px-6 py-2 rounded-full text-sm font-bold shadow-lg`}
-              >
-                {plan.badge}
-              </div>
-            </div>
-          )}
-
-          {/* Popular indicator */}
-          {plan.popular && (
-            <div className="flex items-center gap-2 mb-6 relative z-10">
-              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-              <span className="text-teal-primary font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full shadow-sm border border-emerald-100">
-                <Icon name="Users" className="w-4 h-4" />
-                Most Popular
-              </span>
-              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-            </div>
-          )}
-
-          <div className="text-center mb-6 relative z-10">
-            <h3 className="text-2xl font-bold mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
-            <p className="text-slate-600 font-medium text-sm leading-relaxed">{plan.description || plan.desc}</p>
-          </div>
-
-          {/* Pricing */}
-          <div className="text-center mb-8 relative z-10">
-            {plan.isCustomPricing ? (
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <span className="text-2xl font-extrabold text-slate-800">Contact Us</span>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-center gap-1 mb-1">
-                  <span className="text-sm font-bold text-slate-400 self-start mt-1">₹</span>
-                  <span className="text-4xl font-extrabold text-slate-900 tracking-tight">{plan.planPrice}</span>
-                  <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
-                </div>
-                {plan.originalPrice && (
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-sm text-slate-400 line-through font-medium">{plan.originalPrice}</span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Key features */}
-          <div className="space-y-4 mb-10 relative z-10">
-            {((isFeaturesExpanded ? plan.features : plan.features?.slice(0, 3)) || []).map(
-              (feature, idx) => (
-                <div key={idx} className="flex items-start gap-3 justify-start px-2">
-                  <div
-                    style={{ backgroundColor: plan.displayColor }}
-                    className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
-                  >
-                    <Icon name="CheckmarkWhite" className="w-3 h-3" />
-                  </div>
-                  <span className="text-slate-700 text-sm font-medium leading-tight">{feature}</span>
-                </div>
-              ),
-            )}
-            {plan.features?.length > 3 && (
-              <Button
-                onClick={toggleFeatures}
-                className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
-              >
-                {isFeaturesExpanded ? 'Show less ↑' : `+${plan.features.length - 3} more features ↓`}
-              </Button>
-            )}
-          </div>
-
-          {/* CTA Button */}
-          <Button
-            onClick={() => {
-              if (isPreview || isCurrentPlan) return;
-              if (plan.isCustomPricing) {
-                navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
-              } else {
-                setSelectedPlan(plan);
-                setShowUpgradeModal(true);
-              }
-            }}
-            disabled={isPreview || isCurrentPlan}
-            className={`w-full py-3.5 rounded-2xl font-bold text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
+          disabled={isPreview || isCurrentPlan}
+          className={`w-full py-2.5 rounded-2xl font-bold text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${
+            isCurrentPlan
               ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
               : plan.recommended
                 ? `white-text shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
                 : `border-2 border-teal-600 text-teal-primary ${!isPreview && 'hover:border-teal-700'} bg-emerald-50/50 ${!isPreview && 'hover:bg-emerald-100'} focus:ring-teal-100`
-              }`}
-            style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
-          >
-            {isCurrentPlan ? 'Current Plan' : plan.isCustomPricing
+          }`}
+          style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
+        >
+          {isCurrentPlan
+            ? 'Current Plan'
+            : plan.isCustomPricing
               ? 'Contact Us'
               : plan.recommended
                 ? 'Get Started Now'
                 : 'Choose Plan'}
-          </Button>
-        </div>
+        </Button>
+      </div>
     </div>
   );
 };
 
 export default function Subscription({ userType }) {
-
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
 
   // Fetch fresh user details for consistent pre-fill
-  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
   const currentUser = userDetailsData?.data?.user || authUser;
 
   const {
@@ -230,6 +247,7 @@ export default function Subscription({ userType }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [showAllFeatures, setShowAllFeatures] = useState({});
+  const [showAllReviewFeatures, setShowAllReviewFeatures] = useState(false);
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
@@ -308,7 +326,7 @@ export default function Subscription({ userType }) {
               const paymentStatus =
                 verificationResponse.status ||
                 (verificationResponse.message &&
-                  verificationResponse.message.includes('Payment authorized, awaiting capture')
+                verificationResponse.message.includes('Payment authorized, awaiting capture')
                   ? 'AUTHORIZED_AWAITING_CAPTURE'
                   : 'CAPTURED');
 
@@ -377,6 +395,7 @@ export default function Subscription({ userType }) {
   const resetModal = () => {
     setShowUpgradeModal(false);
     setSelectedPlan(null);
+    setShowAllReviewFeatures(false);
   };
 
   // Get current plan details
@@ -471,8 +490,8 @@ export default function Subscription({ userType }) {
         <p className="text-lg lg:text-xl text-gray max-w-2xl mx-auto">
           {currentSubscription?.cancelled
             ? `Your plan will remain active until ${new Date(
-              currentSubscription?.endDate,
-            ).toLocaleDateString()}. You can renew or upgrade after this date.`
+                currentSubscription?.endDate,
+              ).toLocaleDateString()}. You can renew or upgrade after this date.`
             : 'Scale your business with our powerful tools and dedicated support'}
         </p>
       </div>
@@ -509,27 +528,26 @@ export default function Subscription({ userType }) {
               </div>
             )}
           </div>
-          
+
           <div className="bg-slate-50/90 backdrop-blur-xl rounded-[2.5rem] p-6 md:p-12 shadow-2xl border border-slate-200/60 relative overflow-hidden">
             {/* Pronounced mesh background decoration */}
-            <div 
-               className="absolute top-0 right-0 w-[400px] h-[400px] opacity-20 rounded-full blur-[100px] transform translate-x-1/4 -translate-y-1/4 pointer-events-none animate-pulse"
-               style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
+            <div
+              className="absolute top-0 right-0 w-[400px] h-[400px] opacity-20 rounded-full blur-[100px] transform translate-x-1/4 -translate-y-1/4 pointer-events-none animate-pulse"
+              style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
             ></div>
-            <div 
-               className="absolute bottom-0 left-0 w-[300px] h-[300px] opacity-10 rounded-full blur-[80px] transform -translate-x-1/4 translate-y-1/4 pointer-events-none"
-               style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
+            <div
+              className="absolute bottom-0 left-0 w-[300px] h-[300px] opacity-10 rounded-full blur-[80px] transform -translate-x-1/4 translate-y-1/4 pointer-events-none"
+              style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
             ></div>
 
             <div className="grid md:grid-cols-12 gap-12 relative z-10">
-              
               {/* Left Column: Plan Details & Features */}
               <div className="md:col-span-7 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
-                     <span className="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider border border-emerald-200/50">
-                        Current Tier
-                     </span>
+                    <span className="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider border border-emerald-200/50">
+                      Current Tier
+                    </span>
                   </div>
                   <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
                     {currentSubscription?.plan.name}
@@ -554,7 +572,7 @@ export default function Subscription({ userType }) {
                 <div className="pt-10 border-t border-slate-200/70 mt-auto">
                   <h4 className="font-bold text-slate-800 mb-6 text-lg tracking-tight flex items-center gap-2">
                     <div className="p-1.5 bg-yellow-100 rounded-lg">
-                       <Icon name="StarFilled" className="w-5 h-5 text-yellow-500" />
+                      <Icon name="StarFilled" className="w-5 h-5 text-yellow-500" />
                     </div>
                     Premium Benefits
                   </h4>
@@ -572,7 +590,9 @@ export default function Subscription({ userType }) {
                         >
                           <Icon name="CheckmarkWhite" className="w-4 h-4" />
                         </div>
-                        <span className="text-slate-700 font-semibold leading-snug text-lg">{feature}</span>
+                        <span className="text-slate-700 font-semibold leading-snug text-lg">
+                          {feature}
+                        </span>
                       </div>
                     ))}
                     {currentSubscription?.plan.features.length > 3 && (
@@ -597,7 +617,6 @@ export default function Subscription({ userType }) {
 
               {/* Right Column: High contrast Sub-panel */}
               <div className="md:col-span-5 flex flex-col justify-between space-y-10 bg-slate-900/5 backdrop-blur-md rounded-[2rem] p-6 md:p-10 border border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)]">
-                
                 <div className="space-y-8">
                   {/* Expiry Info Card - High Visual Impact */}
                   <div
@@ -608,22 +627,30 @@ export default function Subscription({ userType }) {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-4">
-                       <span className={`px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase ${isExpiryNear() ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}`}>
-                          Status
-                       </span>
-                       <div className="flex h-3 w-3 relative">
-                          <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isExpiryNear() ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
-                          <span className={`relative inline-flex rounded-full h-3 w-3 ${isExpiryNear() ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
-                       </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase ${isExpiryNear() ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}`}
+                      >
+                        Status
+                      </span>
+                      <div className="flex h-3 w-3 relative">
+                        <span
+                          className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isExpiryNear() ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                        ></span>
+                        <span
+                          className={`relative inline-flex rounded-full h-3 w-3 ${isExpiryNear() ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                        ></span>
+                      </div>
                     </div>
                     <h5 className="font-bold text-slate-800 text-base mb-1 leading-none uppercase">
-                        {currentSubscription?.cancelled
-                          ? 'Cancelled'
-                          : isExpiryNear()
-                            ? 'Renewal Pending'
-                            : 'Active Sub'}
+                      {currentSubscription?.cancelled
+                        ? 'Cancelled'
+                        : isExpiryNear()
+                          ? 'Renewal Pending'
+                          : 'Active Sub'}
                     </h5>
-                    <p className={`text-sm font-bold ${isExpiryNear() ? 'text-amber-700' : 'text-emerald-700'}`}>
+                    <p
+                      className={`text-sm font-bold ${isExpiryNear() ? 'text-amber-700' : 'text-emerald-700'}`}
+                    >
                       {currentSubscription?.cancelled
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
@@ -639,6 +666,7 @@ export default function Subscription({ userType }) {
                         <Button
                           onClick={() => {
                             setSelectedPlan(currentSubscription?.plan);
+                            setShowAllReviewFeatures(false);
                             setShowUpgradeModal(true);
                           }}
                           className={`w-full py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 ${
@@ -670,16 +698,18 @@ export default function Subscription({ userType }) {
                 {/* Past Payments - Dark/Tinted sub-section */}
                 <div className="pt-8 border-t border-slate-200/50">
                   <div className="flex items-center justify-between mb-5">
-                    <h4 className="font-bold text-slate-800 uppercase text-[11px]">Billing History</h4>
+                    <h4 className="font-bold text-slate-800 uppercase text-[11px]">
+                      Billing History
+                    </h4>
                     <div className="p-1 bg-slate-200/50 rounded-md">
-                       <Icon name="Document" className="w-4 h-4 text-slate-500" />
+                      <Icon name="Document" className="w-4 h-4 text-slate-500" />
                     </div>
                   </div>
-                  
+
                   {isLoadingPastPayments ? (
                     <div className="space-y-3">
-                       <div className="h-10 bg-slate-200/50 rounded-xl animate-pulse"></div>
-                       <div className="h-10 bg-slate-200/50 rounded-xl animate-pulse"></div>
+                      <div className="h-10 bg-slate-200/50 rounded-xl animate-pulse"></div>
+                      <div className="h-10 bg-slate-200/50 rounded-xl animate-pulse"></div>
                     </div>
                   ) : pastPaymentsData?.data?.length > 0 ? (
                     <div className="space-y-3 max-h-52 overflow-y-auto pr-2 custom-scrollbar">
@@ -689,17 +719,26 @@ export default function Subscription({ userType }) {
                           className="flex justify-between items-center bg-white/60 p-4 rounded-2xl border border-white shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-300"
                         >
                           <div className="flex items-center gap-3">
-                             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-400">
-                                {idx + 1}
-                             </div>
-                             <div className="flex flex-col">
-                               <span className="text-base font-bold text-slate-800 leading-none mb-1">₹{payment.amount}</span>
-                               <span className="text-[10px] font-medium text-slate-500 uppercase">{new Date(payment.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
-                             </div>
+                            <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-400">
+                              {idx + 1}
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-base font-bold text-slate-800 leading-none mb-1">
+                                ₹{payment.amount}
+                              </span>
+                              <span className="text-[10px] font-medium text-slate-500 uppercase">
+                                {new Date(payment.createdAt).toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                })}
+                              </span>
+                            </div>
                           </div>
                           <span
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider ${
-                              payment.status === 'captured' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'
+                              payment.status === 'captured'
+                                ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                                : 'bg-red-100 text-red-700 border border-red-200'
                             }`}
                           >
                             {payment.status}
@@ -709,7 +748,9 @@ export default function Subscription({ userType }) {
                     </div>
                   ) : (
                     <div className="text-center py-10 bg-slate-200/20 rounded-3xl border-2 border-dashed border-slate-300/50 shadow-inner">
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">No transaction records</p>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        No transaction records
+                      </p>
                     </div>
                   )}
                 </div>
@@ -826,20 +867,26 @@ export default function Subscription({ userType }) {
                 </div>
 
                 {/* Plan Info Card */}
-                <div className="bg-white rounded-2xl shadow-lg border-2 border-transparent p-6 mb-6 text-center relative overflow-hidden group transition-all"
-                  style={{ borderColor: `${selectedPlan.displayColor || '#14b8a6'}20` }}>
+                <div
+                  className="bg-white rounded-2xl shadow-lg border-2 border-transparent p-6 mb-6 text-center relative overflow-hidden group transition-all"
+                  style={{ borderColor: `${selectedPlan.displayColor || '#14b8a6'}20` }}
+                >
                   <div
                     className="absolute inset-0 opacity-5 transition-opacity group-hover:opacity-10"
                     style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
                   ></div>
 
                   <div className="relative z-10">
-                    <h2 className="text-xl font-semibold text-gray-500 uppercase tracking-wide mb-2">{selectedPlan.name}</h2>
+                    <h2 className="text-xl font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                      {selectedPlan.name}
+                    </h2>
                     <div className="flex items-baseline justify-center gap-1 mb-2">
                       <span className="text-4xl font-extrabold text-gray-900">
                         ₹{selectedPlan.planPrice}
                       </span>
-                      <span className="text-gray-500 font-medium">{selectedPlan.period === 'day' ? '/ One Time' : `/${selectedPlan.period}`}</span>
+                      <span className="text-gray-500 font-medium">
+                        {selectedPlan.period === 'day' ? '/ One Time' : `/${selectedPlan.period}`}
+                      </span>
                     </div>
                     {selectedPlan.savings && (
                       <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 mb-2">
@@ -847,7 +894,9 @@ export default function Subscription({ userType }) {
                       </span>
                     )}
                     {selectedPlan.isCustomPricing && (
-                      <p className="text-sm text-blue-600 font-medium">Contact for custom pricing</p>
+                      <p className="text-sm text-blue-600 font-medium">
+                        Contact for custom pricing
+                      </p>
                     )}
                   </div>
                 </div>
@@ -865,9 +914,17 @@ export default function Subscription({ userType }) {
                         const endDate = new Date(currentSubscription.endDate);
                         const now = new Date();
 
-                        const totalDays = Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)));
-                        const remainingDays = Math.max(0, Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)));
-                        const proratedCredit = Math.round((oldPlan.planPrice / totalDays) * remainingDays);
+                        const totalDays = Math.max(
+                          1,
+                          Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)),
+                        );
+                        const remainingDays = Math.max(
+                          0,
+                          Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)),
+                        );
+                        const proratedCredit = Math.round(
+                          (oldPlan.planPrice / totalDays) * remainingDays,
+                        );
                         const newPrice = selectedPlan.planPrice;
                         const effectivePrice = Math.max(0, newPrice - proratedCredit);
 
@@ -889,19 +946,34 @@ export default function Subscription({ userType }) {
 
                 {/* Features (Compact) */}
                 <div className="mb-8 space-y-3">
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Included Features</p>
-                  {selectedPlan.features.slice(0, 5).map((feature, index) => (
+                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                    Included Features
+                  </p>
+
+                  {(showAllReviewFeatures
+                    ? selectedPlan.features
+                    : selectedPlan.features.slice(0, 5)
+                  ).map((feature, index) => (
                     <div key={index} className="flex items-start gap-3 text-sm text-gray-700">
                       <div className="mt-0.5 min-w-[20px] flex items-center justify-center">
                         <div className="w-6 h-6 rounded-full bg-teal-50 flex items-center justify-center">
-                          <Icon name="Checkmark" className="w-4 h-4 text-teal-600" />
+                          <Icon name="Checkmark" className="w-8 h-8 text-teal-600" />
                         </div>
                       </div>
                       <span className="font-medium text-base">{feature}</span>
                     </div>
                   ))}
+
                   {selectedPlan.features.length > 5 && (
-                    <p className="text-xs text-center text-gray-400 mt-2">+ {selectedPlan.features.length - 5} more features</p>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllReviewFeatures((prev) => !prev)}
+                      className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+                    >
+                      {showAllReviewFeatures
+                        ? 'Show less ↑'
+                        : `+${selectedPlan.features.length - 5} more features ↓`}
+                    </button>
                   )}
                 </div>
 
@@ -909,8 +981,11 @@ export default function Subscription({ userType }) {
                 <button
                   onClick={handleUpgradeClick}
                   disabled={isCreatingSubscription || isChangingSubscription}
-                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-lg ${isCreatingSubscription || isChangingSubscription ? 'opacity-70 cursor-not-allowed' : 'hover:-translate-y-0.5'
-                    }`}
+                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-lg ${
+                    isCreatingSubscription || isChangingSubscription
+                      ? 'opacity-70 cursor-not-allowed'
+                      : 'hover:-translate-y-0.5'
+                  }`}
                   style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
                 >
                   {isCreatingSubscription || isChangingSubscription ? (
@@ -919,13 +994,14 @@ export default function Subscription({ userType }) {
                     </>
                   ) : (
                     <>
-                      Confirm & Pay ₹{selectedPlan.planPrice} <Icon name="RightArrow" className="w-6 h-6" />
+                      Confirm & Pay ₹{selectedPlan.planPrice}{' '}
+                      <Icon name="RightArrow" className="w-6 h-6" />
                     </>
                   )}
                 </button>
 
                 <div className="flex items-center justify-center gap-2 mt-4 text-xs text-gray-400">
-                  <Icon name="Lock" className="w-4 h-4" />
+                  <Icon name="Lock" className="w-10 h-10" />
                   <span>Secured by Razorpay. 100% Safe.</span>
                 </div>
               </div>

@@ -3,14 +3,9 @@ import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
 import DashboardHeader from '../../components/DashboardHeader';
-import { Card, Text, Metric, Flex } from "@tremor/react";
+import { Card, Text, Metric, Flex } from '@tremor/react';
 import Icon from '../../components/Icon/Icon';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
@@ -42,7 +37,7 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : totalBookings,
         label: 'Total Bookings',
-        accentColor: 'bg-[#4361ee]',
+        accentColor: 'bg-[#0d9488]',
         tooltipText: 'All-time total number of bookings you have made.',
         customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
@@ -54,7 +49,7 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : upcomingBookings,
         label: 'Upcoming Bookings',
-        accentColor: 'bg-[#4361ee]',
+        accentColor: 'bg-[#0d9488]',
         tooltipText: 'Bookings scheduled for today or in the future.',
         customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
@@ -66,7 +61,7 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : completedBookings,
         label: 'Completed Bookings',
-        accentColor: 'bg-[#4361ee]',
+        accentColor: 'bg-[#0d9488]',
         tooltipText: 'Bookings that have already taken place.',
       },
       {
@@ -77,7 +72,7 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : cancelledBookings,
         label: 'Cancelled Bookings',
-        accentColor: 'bg-[#ef4444]',
+        accentColor: 'bg-[#0d9488]',
         tooltipText: 'Bookings that were cancelled by you or the workspace.',
         customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
@@ -89,7 +84,7 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : creditBalance, // Use creditBalance
         label: 'My Credit Balance', // Updated label
-        accentColor: 'bg-[#f59e0b]',
+        accentColor: 'bg-[#0d9488]',
         tooltipText: 'Your current unused wallet or reward points balance.',
       },
       {
@@ -139,33 +134,37 @@ const BookingDashboardForUser = () => {
 
         {/* My Insights */}
         <div className="mt-8">
-          <h2 className="text-gray text-lg font-semibold mb-4">My Insights</h2>
+          <h2 className="text-gray text-lg font-semibold mb-4 ml-2">My Insights</h2>
           <TooltipProvider>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card decoration="top" decorationColor="fuchsia" className="shadow-md rounded-lg">
-              <div className="flex items-center gap-1.5">
-                <Text>Most Frequented Workspace</Text>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button type="button" className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center">
-                      <Icon name="Information" className="w-5 h-5" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
-                    The workspace where you have finalized the highest number of completed bookings.
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-              <Metric className="mt-2 text-2xl font-bold text-fuchsia-600">
-                {favoriteWorkspace || 'No bookings yet'}
-              </Metric>
-              <Text className="mt-2 text-gray-500">
-                {favoriteWorkspace 
-                  ? "You've booked this space more than any other!" 
-                  : "Start booking to unlock your favorite spots!"}
-              </Text>
-            </Card>
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card decoration="top" decorationColor="fuchsia" className="shadow-md rounded-lg">
+                <div className="flex items-center gap-1.5">
+                  <Text>Most Frequented Workspace</Text>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                      >
+                        <Icon name="Information" className="w-5 h-5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
+                      The workspace where you have finalized the highest number of completed
+                      bookings.
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+                <Metric className="mt-2 text-2xl font-bold text-fuchsia-600">
+                  {favoriteWorkspace || 'No bookings yet'}
+                </Metric>
+                <Text className="mt-2 text-gray-500">
+                  {favoriteWorkspace
+                    ? "You've booked this space more than any other!"
+                    : 'Start booking to unlock your favorite spots!'}
+                </Text>
+              </Card>
+            </div>
           </TooltipProvider>
         </div>
       </div>

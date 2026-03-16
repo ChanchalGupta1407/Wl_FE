@@ -16,11 +16,14 @@ const Select = ({
   const [selectedLabel, setSelectedLabel] = useState('');
 
   // Allow SelectItem children to register their label on mount
-  const registerLabel = useCallback((itemValue, label) => {
-    if (itemValue === (value ?? selectedValue)) {
-      setSelectedLabel(label);
-    }
-  }, [value, selectedValue]);
+  const registerLabel = useCallback(
+    (itemValue, label) => {
+      if (itemValue === (value ?? selectedValue)) {
+        setSelectedLabel(label);
+      }
+    },
+    [value, selectedValue],
+  );
   const selectRef = useRef(null);
   const [rect, setRect] = useState(null);
   const triggerRef = useRef(null);

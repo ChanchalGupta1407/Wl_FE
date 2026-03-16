@@ -3,7 +3,9 @@ import { api } from '@/store/services/api';
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getDashBoardDataAdmin: builder.query({
-      query: () => '/dashboard/admin',
+      query: ({ forceRefresh = false } = {}) =>
+        forceRefresh ? '/dashboard/admin?forceRefresh=true' : '/dashboard/admin',
+      providesTags: ['AdminDashboard'],
     }),
     getVisitorsByDate: builder.query({
       query: ({ startDate, endDate } = {}) => {
@@ -184,13 +186,12 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['Entities'],
     }),
     getAllBookings: builder.query({
-      query: ({ page = 1, limit = 10, userId, entityId, status, startDate, endDate }) => {
+      query: ({ page = 1, limit = 10, search, status, startDate, endDate }) => {
         const params = new URLSearchParams({
           page,
           limit,
         });
-        if (userId) params.append('userId', userId);
-        if (entityId) params.append('entityId', entityId);
+        if (search) params.append('search', search);
         if (status) params.append('status', status);
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);

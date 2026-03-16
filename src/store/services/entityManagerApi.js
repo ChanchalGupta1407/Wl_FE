@@ -307,18 +307,19 @@ export const entityManagerApi = api.injectEndpoints({
     // Menu Item Endpoints
     addMenuItem: builder.mutation({
       query: (menuItemData) => ({
-        url: '/menu',
+        url: 'menuitems',
         method: 'POST',
         body: menuItemData,
       }),
       invalidatesTags: ['MenuItem'],
     }),
     getMenuItems: builder.query({
-      query: () => '/menu',
+      query: () => 'menuitems',
       providesTags: ['MenuItem'],
     }),
     getMenuItemById: builder.query({
-      query: (id) => `/menu/${id}`,
+      query: (id) => `menuitems/${id}`,
+      transformResponse: (response) => response.menuItem,
       providesTags: (result, error, id) => [
         {
           type: 'MenuItem',
@@ -328,23 +329,33 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     deleteMenuItem: builder.mutation({
       query: (id) => ({
-        url: `/menu/${id}`,
+        url: `menuitems/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['MenuItem'],
     }),
     editMenuItem: builder.mutation({
       query: ({ id, ...patch }) => ({
-        url: `/menu/${id}`,
+        url: `menuitems/${id}`,
         method: 'PUT',
         body: patch,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        {
-          type: 'MenuItem',
-          id,
-        },
-      ],
+      invalidatesTags: (result, error, { id }) => ['MenuItem', { type: 'MenuItem', id }],
+    }),
+
+    generateMenuItemDescription: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-description',
+        method: 'POST',
+        body,
+      }),
+    }),
+    generateMenuItemImage: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-image',
+        method: 'POST',
+        body,
+      }),
     }),
     addRemoveAmenity: builder.mutation({
       query: ({ entityId, amenityId }) => ({
@@ -481,6 +492,8 @@ export const {
   useGetMenuItemByIdQuery,
   useDeleteMenuItemMutation,
   useEditMenuItemMutation,
+  useGenerateMenuItemDescriptionMutation,
+  useGenerateMenuItemImageMutation,
   useAddRemoveAmenityMutation,
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,

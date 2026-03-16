@@ -82,7 +82,7 @@ const AdminEntityDetail = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [modalMessage, setModalMessage] = useState('');
-  const [modalConfirmAction, setModalConfirmAction] = useState(() => () => { });
+  const [modalConfirmAction, setModalConfirmAction] = useState(() => () => {});
   const [rejectionReasonInput, setRejectionReasonInput] = useState('');
   const [currentVerificationItem, setCurrentVerificationItem] = useState(null);
 
@@ -103,7 +103,10 @@ const AdminEntityDetail = () => {
       reader.readAsDataURL(blob);
       reader.onloadend = () => {
         const base64data = reader.result;
-        downloadBase64File(base64data, `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`);
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+        );
         toastService.success('QR Code downloaded successfully');
       };
     } catch (err) {
@@ -609,12 +612,13 @@ const AdminEntityDetail = () => {
             <div className="flex justify-between items-center mb-4 border-b pb-2">
               <h2 className="text-2xl font-bold text-gray">Onboarding Payment</h2>
               <span
-                className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${entityData?.data?.onboardingPayment?.status === 'completed'
+                className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
+                  entityData?.data?.onboardingPayment?.status === 'completed'
                     ? 'bg-green-100 text-green-800'
                     : entityData?.data?.onboardingPayment?.status === 'waived'
                       ? 'bg-blue-100 text-blue-800'
                       : 'bg-yellow-100 text-yellow-800'
-                  }`}
+                }`}
               >
                 {entityData?.data?.onboardingPayment?.status || 'Pending'}
               </span>
@@ -648,7 +652,7 @@ const AdminEntityDetail = () => {
                 <Button
                   onClick={handleWaivePayment}
                   disabled={isWaivingPayment}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-primary text-white px-2"
                 >
                   {isWaivingPayment ? 'Waiving...' : 'Waive Payment Fee'}
                 </Button>
@@ -880,7 +884,9 @@ const AdminEntityDetail = () => {
               <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">WiFi Details</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">WiFi Name (SSID)</Label>
+                  <Label className="block text-sm font-medium text-gray mb-1">
+                    WiFi Name (SSID)
+                  </Label>
                   <p className="mt-1 px-3 py-2 border border-gray rounded-md bg-gray sm:text-sm">
                     {entityData?.data?.wifi?.ssid || 'Not configured'}
                   </p>
@@ -1006,6 +1012,7 @@ const AdminEntityDetail = () => {
                             auditStatus={amenity.status} // Pass the actual audit status
                             amenityId={amenity.id}
                             onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
+                            bedrockResponse={amenity.verificationResult}
                           />
                         );
                       })}
@@ -1044,6 +1051,7 @@ const AdminEntityDetail = () => {
                             auditStatus={spaceType.status} // Pass the actual audit status
                             spaceTypeId={spaceType.id}
                             onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
+                            bedrockResponse={spaceType.verificationResult}
                           />
                         );
                       })}

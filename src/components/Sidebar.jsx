@@ -7,6 +7,7 @@ import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
 import { PiListStarBold } from 'react-icons/pi';
+import { MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
@@ -67,7 +68,13 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           }
         >
           {/* Fix icon stretch when collapsed */}
-          <span className={collapsed ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]' : 'flex items-center justify-center w-10 h-10'}>
+          <span
+            className={
+              collapsed
+                ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]'
+                : 'flex items-center justify-center w-10 h-10'
+            }
+          >
             {React.cloneElement(icon, {
               className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
             })}
@@ -93,6 +100,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Tables',
       icon: <Icon name="Tables" className="w-10 h-10 rounded" />,
       path: '/entity-manager/table-management',
+    },
+    {
+      title: 'Menu',
+      icon: <Icon name="MenuManagementWebp" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/menu',
+    },
+    {
+      title: 'Food Orders',
+      icon: <Icon name="FoodOrdersWebp" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/food-orders',
     },
     {
       title: 'Amenities',
@@ -121,7 +138,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {
@@ -131,7 +148,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" className="w-10 h-10 rounded" />,
+      icon: <Icon name="QuestionMark" className="w-10 h-10 rounded" />,
       path: '/entity-manager/support',
     },
   ];
@@ -183,6 +200,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/admin/users-management',
     },
     {
+      title: 'Menu Management',
+      icon: <Icon name="MenuManagementWebp" className="w-10 h-10" />,
+      path: '/admin/menu-management',
+    },
+    {
+      title: 'Food Orders',
+      icon: <Icon name="FoodOrdersWebp" className="w-10 h-10" />,
+      path: '/admin/food-orders',
+    },
+    {
       title: 'Master Data',
       icon: <Icon name="MasterData" className="w-10 h-10 " />,
       path: '/admin/master-data',
@@ -218,29 +245,29 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Bookings" className="w-10 h-10" />,
       path: '/admin/bookings',
     },
-    {
-      title: 'Booking Overview',
-      icon: <Icon name="Bookings" className="w-10 h-10" />,
-      path: '/admin/bookings-overview',
-    },
+    // {
+    //   title: 'Booking Overview',
+    //   icon: <Icon name="Bookings" className="w-10 h-10" />,
+    //   path: '/admin/bookings-overview',
+    // },
     {
       title: 'Transactions',
-      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
       path: '/admin/transactions',
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" className="w-10 h-10" />,
+      icon: <Icon name="QuestionMark" className="w-10 h-10" />,
       path: '/admin/support-tickets',
     },
     {
       title: 'Cron Jobs',
-      icon: <Icon name="Clock" className="w-10 h-10" />,
+      icon: <Icon name="MousePointerWhite" className="w-10 h-10" />,
       path: '/admin/cron-management',
     },
   ];
@@ -308,7 +335,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Help & Support',
-      icon: <Icon name="Feedback" alt="Help" className="w-10 h-10 rounded" />,
+      icon: <Icon name="QuestionMark" alt="Help" className="w-10 h-10 rounded" />,
       path: '/booking/support',
     },
   ];

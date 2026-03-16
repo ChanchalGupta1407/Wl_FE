@@ -1,4 +1,11 @@
 import { cn } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import Icon from './Icon/Icon';
 
 const StatsCardDashboard = ({
   icon,
@@ -7,14 +14,32 @@ const StatsCardDashboard = ({
   trend = 'neutral',
   className,
   iconColor = 'bg-primary/10',
+  tooltipText,
 }) => {
   return (
-    <div>
-      <div className="rounded-lg border white-bg bg-card text-card-foreground overflow-hidden shadow-lg transition-all hover:shadow-xl animate-fade-in">
-        <div className="flex flex-col space-y-1.5 p-6">
+    <TooltipProvider delayDuration={100}>
+    <div className="h-full">
+      <div className={cn("rounded-lg border white-bg bg-card text-card-foreground shadow-lg transition-all hover:shadow-xl animate-fade-in relative h-full", className)}>
+        {/* Background container to handle overflow without clipping tooltips */}
+        <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none"></div>
+        <div className="flex flex-col h-full space-y-1.5 p-6 relative">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-muted-foreground mb-1">{title}</p>
+              <div className="flex items-center gap-1.5 mb-1">
+                <p className="text-sm font-medium text-muted-foreground">{title}</p>
+                {tooltipText && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center">
+                        <Icon name="Information" className="w-5 h-5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs z-[100] bg-white border border-gray-200 shadow-md">
+                      {tooltipText}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
               <p className="text-3xl font-bold tracking-tight">{value}</p>
             </div>
             <div
@@ -75,6 +100,7 @@ const StatsCardDashboard = ({
         </div>
       </div>
     </div>
+    </TooltipProvider>
   );
 };
 export default StatsCardDashboard;

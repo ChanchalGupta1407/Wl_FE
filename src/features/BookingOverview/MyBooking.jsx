@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
@@ -8,7 +8,9 @@ import {
   useRedeemPointsMutation,
   useGetUserBookingsByTypeQuery,
   useUpdateBookingStatusMutation,
+  bookingApi,
 } from '../../store/services/bookingApi';
+import { getSocket } from '../../utils/socketService';
 import BookingHeader from '../../components/BookingHeader';
 import BookingCard from './BookingCard';
 import Modal from '../../components/Modal';
@@ -33,11 +35,19 @@ const MyBooking = () => {
   const [updateBookingStatus, { isLoading: isFinishing }] = useUpdateBookingStatusMutation();
   const [finishModalBooking, setFinishModalBooking] = useState(null);
 
-  const [tab, setTab] = useState('confirmed');
+  const [tab, setTab] = useState('all');
   const [filter, setFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelBooking, setCancelBooking] = useState(null);
   const [feedbackBooking, setFeedbackBooking] = useState(null);
+
+  // Time state to force UI re-evaluation of booking statuses (e.g., upcoming -> active)
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000); // refresh every minute
+    return () => clearInterval(timer);
+  }, []);
 
   const [redeemModalBooking, setRedeemModalBooking] = useState(null);
   const [availablePoints, setAvailablePoints] = useState(0);
@@ -56,6 +66,7 @@ const MyBooking = () => {
   const [feedback, setFeedback] = useState('');
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const userId = useSelector((store) => store.auth.user?.id);
   const userRole = useSelector((store) => store.auth.user?.role); // Get user role
 
@@ -75,7 +86,7 @@ const MyBooking = () => {
 
   // Booking Type Helper
   const getBookingType = useCallback((booking) => {
-    const now = new Date();
+    const now = currentTime;
     const bookingStartDate = new Date(booking.starts_at);
     const bookingEndDate = new Date(booking.ends_at);
 
@@ -95,7 +106,7 @@ const MyBooking = () => {
     if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'upcoming';
 
     return 'upcoming'; // All other statuses are considered upcoming
-  }, []);
+  }, [currentTime]);
 
   // Normalize booking status for filtering
   const getBookingTabStatus = (booking) => {
@@ -106,11 +117,76 @@ const MyBooking = () => {
     return '';
   };
 
+  // Listen to WebSockets for real-time booking updates (distinct events)
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onCreated = (data) => {
+      dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      toastService.success(`New booking at ${data.entityName || 'workspace'} confirmed! 🎉`);
+    };
+
+    const onCancelled = (data) => {
+      dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      const refundMsg = data.refundAmount > 0
+        ? ` Refund of ₹${data.refundAmount} (${data.refundPercentage}%) initiated.`
+        : '';
+      toastService.info(`Booking at ${data.entityName || 'workspace'} cancelled.${refundMsg}`);
+    };
+
+    const onExtended = (data) => {
+      dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      const endTime = data.newEndsAt
+        ? new Date(data.newEndsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+        : '';
+      toastService.success(`Booking at ${data.entityName || 'workspace'} extended${endTime ? ` to ${endTime}` : ''} ⏱️`);
+    };
+
+    const onCompleted = (data) => {
+      dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      toastService.info(`Your booking at ${data.entityName || 'workspace'} is now completed.`);
+    };
+
+    const onStatusChanged = (data) => {
+      dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      const status = data.newStatus || data.booking?.booking_status || 'updated';
+      toastService.info(`Booking at ${data.entityName || 'workspace'} is now ${status.toLowerCase()}.`);
+    };
+
+    const onReminder = (data) => {
+      const mins = data.minutesLeft || 0;
+      if (data.reminderType === 'startingSoon') {
+        toastService.info(`🔔 Your booking at ${data.entityName || 'workspace'} starts in ${mins} minutes!`);
+      } else if (data.reminderType === 'endingSoon') {
+        toastService.warning(`⏰ Your booking at ${data.entityName || 'workspace'} ends in ${mins} minutes!`);
+        // Refresh bookings so extend/finish UI appears
+        dispatch(bookingApi.util.invalidateTags(['UserBookings']));
+      }
+    };
+
+    socket.on('booking:created', onCreated);
+    socket.on('booking:cancelled', onCancelled);
+    socket.on('booking:extended', onExtended);
+    socket.on('booking:completed', onCompleted);
+    socket.on('booking:statusChanged', onStatusChanged);
+    socket.on('booking:reminder', onReminder);
+
+    return () => {
+      socket.off('booking:created', onCreated);
+      socket.off('booking:cancelled', onCancelled);
+      socket.off('booking:extended', onExtended);
+      socket.off('booking:completed', onCompleted);
+      socket.off('booking:statusChanged', onStatusChanged);
+      socket.off('booking:reminder', onReminder);
+    };
+  }, [dispatch]);
+
   // Filter bookings by selected tab and filter type
   const filteredBookings = useMemo(
     () =>
       bookings
-        .filter((b) => getBookingTabStatus(b) === tab)
+        .filter((b) => tab === 'all' || getBookingTabStatus(b) === tab)
         .filter(
           (b) => filter === 'all' || b.booking_name?.toLowerCase().includes(filter.toLowerCase()),
         ),
@@ -118,6 +194,16 @@ const MyBooking = () => {
   );
 
   // Feedback
+  const handleCloseFeedbackModal = () => {
+    setFeedbackBooking(null);
+    setRatings({
+      workspaceExperience: 0,
+      foodExperience: 0,
+      overallExperience: 0,
+    });
+    setFeedback('');
+  };
+
   const handleSubmitFeedback = async () => {
     try {
       await submitFeedbackMutation({
@@ -127,13 +213,7 @@ const MyBooking = () => {
         ratings,
       }).unwrap();
       toastService.success('Feedback submitted successfully!');
-      setFeedbackBooking(null);
-      setRatings({
-        workspaceExperience: 0,
-        foodExperience: 0,
-        overallExperience: 0,
-      });
-      setFeedback('');
+      handleCloseFeedbackModal();
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to submit feedback.');
     }
@@ -278,10 +358,23 @@ const MyBooking = () => {
   const handleRescheduleBooking = (booking) => {
     setCancelBooking(null);
 
+    const startsAtDate = new Date(booking.starts_at);
+    let endInfo = {};
+    if (booking.ends_at) {
+      const endsAtDate = new Date(booking.ends_at);
+      endInfo = {
+        booking_end_date: endsAtDate.toISOString().split('T')[0],
+        booking_end_time: endsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      };
+    }
+
     setRescheduleBookingData({
+      ...booking,
       isReschedule: true,
       bookingId: booking._id,
-      ...booking,
+      booking_start_date: startsAtDate.toISOString().split('T')[0],
+      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      ...endInfo,
     });
   };
 
@@ -300,35 +393,36 @@ const MyBooking = () => {
   return (
     <>
       <DashboardHeader title="My Bookings" />
-      <div className="w-full bg-gray min-h-screen border rounded-lg shadow-md">
-        {/* Tabs */}
-        <div className="p-4 flex flex-wrap justify-end sm:justify-end items-center gap-2 sm:gap-3">
-          {BOOKING_STATUS_TABS.map((status) => (
-            <TabButton
-              key={status}
-              label={status}
-              currentTab={tab}
-              setTab={setTab}
-              tabKey={status}
-            />
-          ))}
-          <Button
-            className="bg-primary px-4 py-2 ml-2 text-sm sm:text-base"
-            onClick={() => navigate('/workspace')}
-          >
-            Create a Booking
-          </Button>
+      <div className="w-full bg-gray min-h-screen pt-[72px] lg:pt-0">
+        {/* Sticky Header for Mobile: Tabs and Filter */}
+        <div className="sticky top-[72px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
+          <div className="p-3 sm:p-4 flex flex-col gap-2 sm:gap-3">
+            {/* Top Row: Scrollable Tabs + Create Button */}
+            <div className="flex flex-row justify-between items-center w-full gap-2">
+              <div className="flex w-full overflow-x-auto bg-gray-50 rounded-lg p-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] gap-2 items-center">
+                {BOOKING_STATUS_TABS.map((status) => (
+                  <TabButton
+                    key={status}
+                    label={status}
+                    currentTab={tab}
+                    setTab={setTab}
+                    tabKey={status}
+                  />
+                ))}
+              </div>
+              <Button
+                size="sm"
+                className="bg-primary text-xs sm:text-sm whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 shrink-0 rounded-lg shadow-sm"
+                onClick={() => navigate('/workspace')}
+              >
+                + Booking
+              </Button>
+            </div>
+          </div>
         </div>
 
-        {/* Filter */}
-        <div className="p-4 flex flex-wrap gap-2 sm:gap-3">
-          {BOOKING_FILTER_TYPES.map((type) => (
-            <FilterButton key={type} label={type} currentFilter={filter} setFilter={setFilter} />
-          ))}
-        </div>
-
-        {/* Bookings */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 sm:p-4">
+        {/* Bookings Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6 mt-2 max-w-7xl mx-auto">
           {isLoading ? (
             <div className="col-span-full flex flex-col items-center justify-center py-10 sm:py-16 text-center">
               <Loading />
@@ -367,27 +461,37 @@ const MyBooking = () => {
             onClose={() => setFinishModalBooking(null)}
             className="px-4 sm:px-6"
           >
-            <p className="text-base text-gray relative bottom-1">
-              Are you sure you want to finish this booking early?
-            </p>
-            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
-              <p>This will mark the booking as completed. You won't be able to extend it after this.</p>
-            </div>
-            <div className="flex justify-end gap-4 mt-9">
-              <Button
-                className="border border-[var(--color-red)] px-4 py-1 text-danger"
-                onClick={() => setFinishModalBooking(null)}
-                disabled={isFinishing}
-              >
-                No
-              </Button>
-              <Button
-                className="px-4 py-1 bg-primary"
-                onClick={handleConfirmFinish}
-                disabled={isFinishing}
-              >
-                {isFinishing ? 'Finishing...' : 'Yes, Finish'}
-              </Button>
+            <div className="flex flex-col">
+              <p className="text-gray-700 text-[15px] mb-5">
+                Are you sure you want to finish this booking early?
+              </p>
+              
+              <div className="p-3 sm:p-4 flex items-start gap-3">
+                <svg className="w-5 h-5 text-orange-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div className="text-sm text-gray-600">
+                  <span className="font-medium block mb-0.5 text-orange-800">Note:</span>
+                  This will mark the booking as completed automatically. You won't be able to extend or resume it after this.
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-8">
+                <Button
+                  className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  onClick={() => setFinishModalBooking(null)}
+                  disabled={isFinishing}
+                >
+                  Keep Booking
+                </Button>
+                <Button
+                  className="px-5 py-2.5 text-sm font-medium text-white bg-primary rounded-lg shadow-sm hover:opacity-90 transition-opacity"
+                  onClick={handleConfirmFinish}
+                  disabled={isFinishing}
+                >
+                  {isFinishing ? 'Finishing...' : 'Yes, Finish Booking'}
+                </Button>
+              </div>
             </div>
           </Modal>
         )}
@@ -468,7 +572,7 @@ const MyBooking = () => {
 
         {/* Feedback Modal */}
         {feedbackBooking && (
-          <Modal title="Share Your Feedback" onClose={() => setFeedbackBooking(null)}>
+          <Modal title="Share Your Feedback" onClose={handleCloseFeedbackModal}>
             <p className="mb-4">
               How was your experience with{' '}
               <strong>{feedbackBooking.entity_id?.name || 'the venue'}</strong>?
@@ -537,7 +641,7 @@ const MyBooking = () => {
               onChange={(e) => setFeedback(e.target.value)}
             />
             <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setFeedbackBooking(null)}>
+              <Button variant="outline" onClick={handleCloseFeedbackModal}>
                 Cancel
               </Button>
               <Button disabled={isSubmittingFeedback} onClick={handleSubmitFeedback}>

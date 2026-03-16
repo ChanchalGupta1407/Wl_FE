@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 
 const SelectContext = React.createContext();
 
@@ -14,14 +14,27 @@ const Select = ({
   const [isOpen, setIsOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(value ?? defaultValue);
   const [selectedLabel, setSelectedLabel] = useState('');
+
+  // Allow SelectItem children to register their label on mount
+  const registerLabel = useCallback(
+    (itemValue, label) => {
+      if (itemValue === (value ?? selectedValue)) {
+        setSelectedLabel(label);
+      }
+    },
+    [value, selectedValue],
+  );
   const selectRef = useRef(null);
   const [rect, setRect] = useState(null);
   const triggerRef = useRef(null);
 
-  // Sync controlled value
+  // Sync controlled value — only clear label if value actually changes
   useEffect(() => {
-    if (value !== undefined) setSelectedValue(value);
-  }, [value]);
+    if (value !== undefined && value !== selectedValue) {
+      setSelectedValue(value);
+      setSelectedLabel('');
+    }
+  }, [value, selectedValue]);
 
   // Measure trigger width
   useLayoutEffect(() => {
@@ -72,6 +85,7 @@ const Select = ({
         selectedValue,
         selectedLabel,
         onValueChange: handleValueChange,
+        registerLabel,
         selectRef,
         rect,
         variant,
@@ -152,9 +166,12 @@ const SelectValue = ({ placeholder = 'Select' }) => {
 
 const SelectContent = ({ className = '', children, ...props }) => {
   const { isOpen, rect } = React.useContext(SelectContext);
-  if (!isOpen) return null;
 
-  const minWidthPx = rect?.width ?? 220;
+  // Always render children so SelectItem can register labels on mount.
+  // When closed, render in a hidden container to keep items mounted.
+  if (!isOpen) {
+    return <div className="hidden">{children}</div>;
+  }
 
   return (
     <div
@@ -174,7 +191,14 @@ const SelectContent = ({ className = '', children, ...props }) => {
 };
 
 const SelectItem = ({ children, value, className = '' }) => {
-  const { selectedValue, onValueChange, variant } = React.useContext(SelectContext);
+  const { selectedValue, onValueChange, variant, registerLabel } = React.useContext(SelectContext);
+
+  // Register display label on mount if this item matches the current value
+  useEffect(() => {
+    if (value === selectedValue && typeof children === 'string') {
+      registerLabel(value, children);
+    }
+  }, [value, selectedValue, registerLabel, children]);
 
   const isSelected = selectedValue === value;
 

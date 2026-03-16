@@ -18,8 +18,8 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}
       <div className="w-full max-w-6xl flex justify-between items-center mb-6 lg:hidden px-2">
-        <button
-          onClick={handleBack}
+        <a
+          href="/"
           className="flex items-center gap-2 text-teal-primary font-medium hover:opacity-80 transition-opacity"
         >
           <svg
@@ -45,18 +45,18 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
             />
           </svg>
           Back
-        </button>
+        </a>
         <img src="/WL.webp" alt="Logo" className="h-24 w-auto object-contain" />
       </div>
 
       <div className="w-full max-w-6xl flex flex-col lg:flex-row rounded-2xl overflow-hidden shadow-2xl mx-2">
         {/* Illustration Side */}
         <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-teal-secondary p-8 lg:p-12 relative overflow-hidden gap-4">
-          <button onClick={handleBack} className="z-50 white-text">
+          <a href="/" className="z-50 white-text">
             <div className="flex  items-center gap-2">
               <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
             </div>
-          </button>
+          </a>
           <div className="relative z-10 flex flex-col h-full justify-between">
             {leftPanelContent ? (
               leftPanelContent

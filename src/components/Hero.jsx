@@ -150,7 +150,7 @@ export default function Hero() {
   }, [dispatch]);
 
   return (
-    <section className="relative overflow-hidden pt-[86px] md:pt-16 pb-4">
+    <section className="relative overflow-hidden pt-[86px] md:pt-16 pb-6">
       <img
         src={slides[0].bg}
         alt="WorkLeisure Hero Background"

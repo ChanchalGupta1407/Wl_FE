@@ -1140,8 +1140,8 @@ const Register = () => {
       )}
 
       {showTermsModal && (
-        <Modal onClose={() => setShowTermsModal(false)}>
-          <div className="p-4 sm:p-6 w-[90vw] max-w-4xl h-[80vh] flex flex-col mx-auto">
+        <Modal onClose={() => setShowTermsModal(false)} maxWidthClassName="max-w-4xl">
+          <div className="p-4 sm:p-6 w-full h-[80vh] flex flex-col mx-auto">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold">Terms and Conditions</h2>
             </div>

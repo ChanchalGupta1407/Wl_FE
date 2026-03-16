@@ -1,7 +1,7 @@
 // src/components/Icon/Icon.jsx
 import React, { useState, useEffect } from 'react';
 
-const Icon = ({ name, alt, ...props }) => {
+const Icon = ({ name, alt, className, style, ...rest }) => {
   const [imageUrl, setImageUrl] = useState('');
 
   useEffect(() => {
@@ -24,22 +24,32 @@ const Icon = ({ name, alt, ...props }) => {
     };
   }, [name]);
 
+  // Container span receives Tailwind size classes, img fills it
   if (!imageUrl) {
-    // Return null or a placeholder while loading
-    // This prevents layout shift if dimensions are provided in props
-    // Using a simple span as placeholder
     return (
       <span
-        style={{
-          display: 'inline-block',
-          width: props.width || '1em',
-          height: props.height || '1em',
-        }}
+        className={className}
+        style={{ display: 'inline-block', ...style }}
+        {...rest}
       />
     );
   }
 
-  return <img src={imageUrl} alt={alt || name} loading="lazy" {...props} />;
+  return (
+    <span
+      className={className}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...style }}
+      {...rest}
+    >
+      <img
+        src={imageUrl}
+        alt={alt || name}
+        loading="lazy"
+        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+      />
+    </span>
+  );
 };
 
 export default Icon;
+

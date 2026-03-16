@@ -10,7 +10,7 @@ import { IoCalendarSharp } from 'react-icons/io5';
 import { SiTablecheck } from 'react-icons/si';
 import { FiEdit } from 'react-icons/fi';
 import { FaRegSave } from 'react-icons/fa';
-import { MdOutlineEdit, MdPayment } from 'react-icons/md';
+import { MdOutlineEdit, MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
 
 const AdminSidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -50,6 +50,8 @@ const AdminSidebar = ({ open, setOpen }) => {
       icon: <BiSolidFoodMenu />,
       path: '/admin/entities',
     },
+    { title: 'Menus', icon: <MdRestaurantMenu />, path: '/admin/menu-management' },
+    { title: 'Food Orders', icon: <MdDeliveryDining />, path: '/admin/food-orders' },
     { title: 'Users', icon: <FaCircleUser />, path: '/admin/users-management' },
     { title: 'Master Data', icon: <BiSolidCool />, path: '/admin/masterdata' },
     { title: 'Visitors', icon: <TbSpaces />, path: '/admin/referral-management' },

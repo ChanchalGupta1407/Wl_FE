@@ -23,8 +23,7 @@ import {
 const AdminReservations = () => {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
-  const [userId, setUserId] = useState('');
-  const [entityId, setEntityId] = useState('');
+  const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -37,8 +36,7 @@ const AdminReservations = () => {
   const { data: bookingsData, isLoading } = useGetAllBookingsQuery({
     page,
     limit: itemsPerPage,
-    userId,
-    entityId,
+    search,
     status,
     startDate,
     endDate,
@@ -122,7 +120,17 @@ const AdminReservations = () => {
         <div className="flex flex-col text-sm">
           <span>{new Date(row.starts_at).toLocaleDateString()}</span>
           <span>
-            {new Date(row.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - {new Date(row.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+            {new Date(row.starts_at).toLocaleTimeString('en-IN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })}{' '}
+            -{' '}
+            {new Date(row.ends_at).toLocaleTimeString('en-IN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })}
           </span>
         </div>
       ),
@@ -142,14 +150,15 @@ const AdminReservations = () => {
           onValueChange={(value) => handleStatusChange(row._id, value)}
         >
           <SelectTrigger
-            className={`min-w-[120px] text-xs font-medium border-primary ${row.booking_status === 'CONFIRMED'
+            className={`min-w-[120px] text-xs font-medium border-primary ${
+              row.booking_status === 'CONFIRMED'
                 ? 'bg-green-100 text-green-800'
                 : row.booking_status === 'PENDING'
                   ? 'bg-yellow-100 text-yellow-800'
                   : row.booking_status === 'CANCELLED'
                     ? 'bg-red-100 text-red-800'
                     : 'bg-gray-100 text-gray-800'
-              }`}
+            }`}
           >
             <SelectValue placeholder="Status" />
           </SelectTrigger>
@@ -188,58 +197,76 @@ const AdminReservations = () => {
     },
   ];
 
+  const setSearchAndReset = (v) => {
+    setSearch(v);
+    setPage(1);
+  };
+  const setStatusAndReset = (v) => {
+    setStatus(v);
+    setPage(1);
+  };
+  const setStartDateAndReset = (v) => {
+    setStartDate(v);
+    setPage(1);
+  };
+  const setEndDateAndReset = (v) => {
+    setEndDate(v);
+    setPage(1);
+  };
+
   const filters = [
     {
       type: 'text',
-      value: userId,
-      onChange: setUserId,
-      placeholder: 'User ID',
-    },
-    {
-      type: 'text',
-      value: entityId,
-      onChange: setEntityId,
-      placeholder: 'Entity ID',
+      value: search,
+      onChange: setSearchAndReset,
+      placeholder: 'Search by Name / Email',
     },
     {
       type: 'select',
       value: status,
-      onChange: setStatus,
+      onChange: setStatusAndReset,
       placeholder: 'All Statuses',
       options: statusOptions,
     },
     {
       type: 'date',
       value: startDate,
-      onChange: setStartDate,
+      onChange: setStartDateAndReset,
       placeholder: 'Start Date',
     },
     {
       type: 'date',
       value: endDate,
-      onChange: setEndDate,
+      onChange: setEndDateAndReset,
       placeholder: 'End Date',
     },
   ];
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setStatus('');
+    setStartDate('');
+    setEndDate('');
+    setPage(1);
+  };
 
   if (isLoading) return <Loading />;
 
   return (
     <>
       <AdminPortalHeader title="Booking Management" />
-      <div className="w-full h-full px-2 py-4 md:p-6 bg-gray-50 min-h-[calc(100vh-64px)]">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <DataTable
-            columns={columns}
-            data={bookingsData?.data || []}
-            keyField="_id"
-            filters={filters}
-            page={page}
-            itemsPerPage={itemsPerPage}
-            totalCount={bookingsData?.totalBookings || 0}
-            onPageChange={(newPage) => setPage(newPage)}
-          />
-        </div>
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+        <DataTable
+          columns={columns}
+          data={bookingsData?.data || []}
+          keyField="_id"
+          filters={filters}
+          onResetFilters={handleResetFilters}
+          page={page}
+          itemsPerPage={itemsPerPage}
+          totalCount={bookingsData?.totalBookings || 0}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
       </div>
 
       {selectedBooking && (

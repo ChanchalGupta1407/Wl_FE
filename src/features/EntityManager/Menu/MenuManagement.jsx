@@ -1,78 +1,365 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
-import { IoEyeOutline } from 'react-icons/io5';
+import React, { useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { Link, useOutletContext, useNavigate } from 'react-router-dom';
+import { IoEyeOutline, IoAddCircleOutline, IoCloudUploadOutline } from 'react-icons/io5';
+import { FiEdit2, FiTrash2, FiSearch } from 'react-icons/fi';
+import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../../components/Loading';
-import { useGetMenuItemsQuery } from '@services/entityManagerApi'; // Import RTK Query hook
+import { useGetMenuItemsQuery, useDeleteMenuItemMutation } from '@services/entityManagerApi';
+import { useToggleMenuItemAvailabilityMutation } from '@services/foodOrderApi';
+import toastService from '../../../utils/toastService';
+import MenuUploadModal from './MenuUploadModal';
+import ConfirmationModal from '../../../components/ConfirmationModal';
+import AddEditMenuModal from './AddEditMenuModal';
+import DashboardHeader from '../../../components/DashboardHeader';
+
+const BUYING_CATEGORIES = [
+  'All',
+  'Complementary Meals',
+  'Workleisure Combo Meals',
+  'Breakfast Meals',
+  'Gym Freaks Meals',
+  'Foody Meals',
+  'Healthy Meals',
+  'Fresh Meals',
+  'Jain Meals',
+  'Chai Sutta',
+  'Beer with Chakna',
+  'Friends Drinks',
+  'Party Drinks',
+  'Other',
+];
+
+const FOOD_TYPE_COLORS = {
+  veg: '#22c55e',
+  'non-veg': '#ef4444',
+  egg: '#f59e0b',
+  vegan: '#10b981',
+};
+
+const FOOD_TYPE_LABELS = {
+  veg: 'Veg',
+  'non-veg': 'Non-Veg',
+  egg: 'Egg',
+  vegan: 'Vegan',
+};
 
 const MenuManagement = () => {
-  const { data: items, error, isLoading } = useGetMenuItemsQuery(); // Use RTK Query hook
-  const [searchQuery, setSearchQuery] = useState('');
-  const { open } = useOutletContext();
+  const { data: response, error, isLoading } = useGetMenuItemsQuery();
+  const [deleteMenuItem] = useDeleteMenuItemMutation();
+  const [toggleAvailability] = useToggleMenuItemAvailabilityMutation();
 
-  const handleSearch = (e) => {
-    setSearchQuery(e.target.value);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [foodTypeFilter, setFoodTypeFilter] = useState('all');
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [menuModal, setMenuModal] = useState({ isOpen: false, item: null });
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, name: '' });
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const entityId = useSelector(
+    (s) =>
+      s?.entities?.currentEntityId ||
+      s?.auth?.user?.entityId ||
+      s?.auth?.user?.entity_id ||
+      s?.auth?.entity_id,
+  );
+
+  const navigate = useNavigate();
+
+  const items = useMemo(() => {
+    const raw = Array.isArray(response?.menuItems)
+      ? response.menuItems
+      : Array.isArray(response)
+        ? response
+        : [];
+    return raw;
+  }, [response]);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const matchesSearch =
+        !searchQuery ||
+        item.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+
+      const matchesCategory = activeCategory === 'All' || item.buyingCategory === activeCategory;
+
+      const matchesFoodType = foodTypeFilter === 'all' || item.foodType === foodTypeFilter;
+
+      return matchesSearch && matchesCategory && matchesFoodType;
+    });
+  }, [items, searchQuery, activeCategory, foodTypeFilter]);
+
+  const handleDelete = async () => {
+    if (!deleteModal.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteMenuItem(deleteModal.id).unwrap();
+      toastService.success('Item deleted successfully');
+      setDeleteModal({ isOpen: false, id: null, name: '' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to delete item');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
-  const filteredItems =
-    items?.filter((item) => item.name?.toLowerCase().includes(searchQuery.toLowerCase())) || [];
+  const handleToggle = async (id) => {
+    try {
+      await toggleAvailability(id).unwrap();
+    } catch {
+      toastService.error('Failed to toggle availability');
+    }
+  };
 
   if (isLoading)
     return (
-      <div>
+      <div className="flex items-center justify-center min-h-[60vh]">
         <Loading />
       </div>
     );
-  if (error) return <div>Error loading menu items.</div>;
+  if (error) return <div className="p-8 text-center text-red-500">Error loading menu items.</div>;
 
   return (
-    <div className="w-full min-h-screen">
-      <div className="sticky top-0 z-20 bg-white shadow-xl  border-b-2 border-t-2 border-r-2 border-gray-400">
-        <h2 className="text-3xl text-black text-center font-bold  pt-3 mb-4">Menu Management</h2>
-        <div
-          className={`flex justify-end item-center  ${
-            open ? 'px-[4.1vw]' : 'pl-[1.2vw] pr-[2.3vw]'
-          } `}
-        ></div>
-      </div>
-      <div
-        className={`w-full h-auto  flex flex-wrap  transition-all duration-300 ease-in-out ${
-          open ? 'gap-7 px-[3.7vw]' : 'gap-[0.9vw] px-[1.1vw]'
-        } pt-7 pb-4 bg-white border-r-2 border-gray-400`}
-      >
-        {filteredItems.map((p, index) => (
-          <div
-            key={index}
-            className="w-[17.5vw] h-[30vh] pb-3 flex flex-col items-center  rounded-md overflow-hidden shadow-2xl  "
-          >
-            <div className="w-full h-[70%] mb-2  ">
-              <img className="w-[100%] h-[100%] object-cover object-center" src={p.image} alt="" />
+    <>
+      <DashboardHeader title="Menu Management" />
+      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
+        <div className="max-w-[1400px] mx-auto mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <MdRestaurantMenu className="text-3xl text-primary" />
+              <span className="px-3 py-1 text-xs font-semibold bg-white text-primary border border-primary/20 rounded-full shadow-sm">
+                {items.length} Total Items
+              </span>
             </div>
-            <div className="w-full h-[10vh]  flex justify-between px-3 pt-2">
-              <div>
-                <h1 className="font-bold tracking-tight text-black leading-5 text-xl mb-1">
-                  {p.name}
-                </h1>
-                <h1 className="font-bold tracking-tight leading-5 text-green-700 mb-2">
-                  <span className="font-semibold tracking-tight leading-5 text-black">Price:</span>{' '}
-                  ${p.price}
-                </h1>
-                <p className="text-sm text-gray-600">{p.description}</p>
-                <p className="text-sm text-gray-600">Category: {p.category}</p>
-                <p className="text-sm text-gray-600">
-                  {p.isAvailable ? 'Available' : 'Not Available'}
-                </p>
-              </div>
-              <Link
-                className=" w-[2vw] h-[2vw] bg-zinc-200 rounded-full text-black text-lg font-bold flex items-center justify-center hover:scale-110"
-                to={`/entity-manager/menuItemsDetails/${p._id}`}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowUploadModal(true)}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
               >
-                <IoEyeOutline />
-              </Link>
+                <IoCloudUploadOutline className="text-lg" />
+                Upload Menu
+              </button>
+              <button
+                onClick={() => setMenuModal({ isOpen: true, item: null })}
+                className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold white-text bg-primary rounded-xl hover:shadow-lg transition-all shadow-md"
+              >
+                <IoAddCircleOutline className="text-xl" />
+                Add Item
+              </button>
             </div>
           </div>
-        ))}
+
+          {/* Search and Food Type Filter Row */}
+          <div className="flex items-center gap-4 mb-4">
+            <div className="relative flex-1 max-w-md">
+              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search items, tags..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              {['all', 'veg', 'non-veg', 'egg', 'vegan'].map((ft) => (
+                <button
+                  key={ft}
+                  onClick={() => setFoodTypeFilter(ft)}
+                  className={`px-4 py-2 text-xs font-bold rounded-lg border transition-all duration-300 ${
+                    foodTypeFilter === ft
+                      ? ft === 'all'
+                        ? 'bg-primary text-white border-primary shadow-lg'
+                        : `text-white border-transparent shadow-lg`
+                      : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:border-[#20B08E]/30 hover:bg-[#20B08E]/5'
+                  }`}
+                  style={
+                    foodTypeFilter === ft && ft !== 'all'
+                      ? { backgroundColor: FOOD_TYPE_COLORS[ft] }
+                      : {}
+                  }
+                >
+                  {ft === 'all' ? 'All Types' : FOOD_TYPE_LABELS[ft]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Category Pills */}
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            {BUYING_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-5 py-2 text-sm font-bold rounded-full whitespace-nowrap transition-all duration-300 ${
+                  activeCategory === cat
+                    ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
+                    : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Grid */}
+        {filteredItems.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+            <MdRestaurantMenu className="text-6xl mb-4 opacity-30" />
+            <p className="text-lg font-medium">No menu items found</p>
+            <p className="text-sm mt-1">Try adjusting your filters or add new items.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {filteredItems.map((item) => (
+              <div
+                key={item._id}
+                className={`bg-white/70 backdrop-blur-xl rounded-3xl overflow-hidden shadow-sm border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
+                  !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
+                }`}
+              >
+                {/* Image */}
+                <div className="relative h-44 bg-gray-100 overflow-hidden">
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <MdRestaurantMenu className="text-4xl text-gray-300" />
+                    </div>
+                  )}
+
+                  {/* Food Type Badge */}
+                  <span
+                    className="absolute top-3 left-3 px-2 py-0.5 text-xs font-bold text-white rounded"
+                    style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#6b7280' }}
+                  >
+                    {FOOD_TYPE_LABELS[item.foodType] || 'Veg'}
+                  </span>
+
+                  {/* Recommended Badge */}
+                  {item.isRecommended && (
+                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
+                      ⭐ Featured
+                    </span>
+                  )}
+
+                  {/* Availability Toggle */}
+                  <button
+                    onClick={() => handleToggle(item._id)}
+                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
+                      item.isAvailable
+                        ? 'bg-green-100/80 text-green-700 border-green-200/50'
+                        : 'bg-red-100/80 text-red-700 border-red-200/50'
+                    }`}
+                  >
+                    {item.isAvailable ? 'Active' : 'Hidden'}
+                  </button>
+                </div>
+
+                {/* Content */}
+                <div className="p-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-bold text-gray-800 text-base leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors">
+                      {item.name}
+                    </h3>
+                    <span className="font-black text-[#20B08E] text-lg whitespace-nowrap ml-2">
+                      ₹{item.price}
+                    </span>
+                  </div>
+
+                  {item.description && (
+                    <p className="text-xs text-gray-500 mb-2 line-clamp-2">{item.description}</p>
+                  )}
+
+                  <div className="flex items-center gap-2 mb-4 flex-wrap">
+                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
+                      {item.buyingCategory || item.category}
+                    </span>
+                    {item.preparationTime && (
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                        ⏱ {item.preparationTime} min
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tags */}
+                  {item.tags?.length > 0 && (
+                    <div className="flex gap-1 mb-3 flex-wrap">
+                      {item.tags.slice(0, 3).map((tag, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 text-xs bg-blue-50 text-blue-600 rounded"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <Link
+                      to={`/entity-manager/menu-items-details/${item._id}`}
+                      className="flex items-center gap-1 text-xs text-gray-500 hover:text-[#20B08E] transition"
+                    >
+                      <IoEyeOutline /> View
+                    </Link>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => setMenuModal({ isOpen: true, item })}
+                        className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
+                      >
+                        <FiEdit2 size={16} />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setDeleteModal({ isOpen: true, id: item._id, name: item.name })
+                        }
+                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                      >
+                        <FiTrash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+
+      {/* Upload Modal */}
+      <MenuUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        entityId={entityId}
+      />
+
+      {deleteModal.isOpen && (
+        <ConfirmationModal
+          isOpen={deleteModal.isOpen}
+          onClose={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+          onConfirm={handleDelete}
+          text={`Are you sure you want to delete ${deleteModal.name}? This action cannot be undone.`}
+          confirmText={isDeleting ? 'Deleting...' : 'Delete'}
+          disableConfirm={isDeleting}
+        />
+      )}
+
+      <AddEditMenuModal
+        isOpen={menuModal.isOpen}
+        onClose={() => setMenuModal({ isOpen: false, item: null })}
+        item={menuModal.item}
+      />
+    </>
   );
 };
 

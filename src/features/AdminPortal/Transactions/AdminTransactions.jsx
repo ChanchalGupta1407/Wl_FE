@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     useGetAdminPaymentTransactionsQuery,
     useGetAdminWalletTransactionsQuery,
@@ -21,6 +21,30 @@ const statusColors = {
     reversed: 'bg-gray-100 text-gray-800',
 };
 
+const paymentStatusOptions = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'failed', label: 'Failed' },
+    { value: 'refunded', label: 'Refunded' },
+    { value: 'payment_captured_booking_failed', label: 'Payment Captured (Booking Failed)' },
+];
+
+const walletTypeOptions = [
+    { value: 'purchase', label: 'Purchase' },
+    { value: 'cashout-request', label: 'Cashout Request' },
+    { value: 'cashout-complete', label: 'Cashout Complete' },
+    { value: 'cashout-reject', label: 'Cashout Reject' },
+];
+
+const walletStatusOptions = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'processing', label: 'Processing' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'failed', label: 'Failed' },
+    { value: 'rejected', label: 'Rejected' },
+    { value: 'reversed', label: 'Reversed' },
+];
+
 const AdminTransactions = () => {
     const [activeTab, setActiveTab] = useState('payments');
     const [paymentPage, setPaymentPage] = useState(1);
@@ -40,13 +64,19 @@ const AdminTransactions = () => {
     });
     const [refundModal, setRefundModal] = useState({ isOpen: false, transactionId: null, amount: 0 });
 
+    // Reset page to 1 when filters change
+    useEffect(() => { setPaymentPage(1); }, [paymentFilters.status, paymentFilters.search, paymentFilters.startDate, paymentFilters.endDate]);
+    useEffect(() => { setWalletPage(1); }, [walletFilters.status, walletFilters.type, walletFilters.search, walletFilters.startDate, walletFilters.endDate]);
+
+    const ITEMS_PER_PAGE = 20;
+
     const {
         data: paymentData,
         isLoading: paymentLoading,
         refetch: refetchPayments,
     } = useGetAdminPaymentTransactionsQuery({
         page: paymentPage,
-        limit: 20,
+        limit: ITEMS_PER_PAGE,
         ...paymentFilters,
     });
 
@@ -55,7 +85,7 @@ const AdminTransactions = () => {
         isLoading: walletLoading,
     } = useGetAdminWalletTransactionsQuery({
         page: walletPage,
-        limit: 20,
+        limit: ITEMS_PER_PAGE,
         ...walletFilters,
     });
 
@@ -87,8 +117,8 @@ const AdminTransactions = () => {
     // Payment transaction columns
     const paymentColumns = [
         {
-            key: 'user',
             label: 'User',
+            field: 'user',
             render: (user) => (
                 <div>
                     <div className="font-medium">{user?.name || 'N/A'}</div>
@@ -97,22 +127,22 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'orderId',
             label: 'Order ID',
+            field: 'orderId',
             render: (orderId) => (
                 <span className="text-xs font-mono">{orderId ? orderId.slice(-12) : 'N/A'}</span>
             ),
         },
         {
-            key: 'paymentId',
             label: 'Payment ID',
+            field: 'paymentId',
             render: (paymentId) => (
                 <span className="text-xs font-mono">{paymentId ? paymentId.slice(-12) : 'N/A'}</span>
             ),
         },
         {
-            key: 'amount',
             label: 'Amount',
+            field: 'amount',
             render: (amount, row) => (
                 <div>
                     <span className="font-semibold text-teal-600">₹{row.finalAmount ?? amount}</span>
@@ -123,8 +153,8 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'status',
             label: 'Status',
+            field: 'status',
             render: (status) => (
                 <span className={`px-2 py-1 rounded-full text-xs ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
                     {status?.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
@@ -132,8 +162,8 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'bookingId',
             label: 'Booking',
+            field: 'bookingId',
             render: (booking) =>
                 booking ? (
                     <span className="text-xs text-green-600">✓ Linked</span>
@@ -142,8 +172,8 @@ const AdminTransactions = () => {
                 ),
         },
         {
-            key: 'createdAt',
             label: 'Date',
+            field: 'createdAt',
             render: (date) => (
                 <div>
                     <div>{new Date(date).toLocaleDateString('en-GB')}</div>
@@ -166,16 +196,16 @@ const AdminTransactions = () => {
         },
     ];
 
-    // Wallet transaction columns 
+    // Wallet transaction columns
     const walletColumns = [
         {
-            key: 'entityId',
             label: 'Entity',
+            field: 'entityId',
             render: (entity) => entity?.name || entity?.business_name || 'N/A',
         },
         {
-            key: 'professionalId',
             label: 'Professional',
+            field: 'professionalId',
             render: (user) => (
                 <div>
                     <div className="font-medium">{user?.name || 'N/A'}</div>
@@ -184,29 +214,29 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'orderId',
             label: 'Order ID',
+            field: 'orderId',
             render: (orderId) => (
                 <span className="text-xs font-mono">{orderId ? orderId.slice(-12) : 'N/A'}</span>
             ),
         },
         {
-            key: 'paymentId',
             label: 'Payment ID',
+            field: 'paymentId',
             render: (paymentId) => (
                 <span className="text-xs font-mono">{paymentId ? paymentId.slice(-12) : 'N/A'}</span>
             ),
         },
         {
-            key: 'amount',
             label: 'Amount',
+            field: 'amount',
             render: (amount) => (
                 <span className="font-semibold text-teal-600">₹{(amount / 100).toFixed(2)}</span>
             ),
         },
         {
-            key: 'type',
             label: 'Type',
+            field: 'type',
             render: (type) => (
                 <span className={`px-2 py-1 rounded-full text-xs ${type === 'purchase' ? 'bg-blue-100 text-blue-800' :
                         type === 'cashout-complete' ? 'bg-green-100 text-green-800' :
@@ -218,10 +248,10 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'status',
             label: 'Status',
+            field: 'status',
             render: (status, row) => (
-                <span 
+                <span
                     className={`px-2 py-1 rounded-full text-xs ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}
                     title={
                         (status === 'failed' || status === 'reversed') && row.failureReason
@@ -234,8 +264,8 @@ const AdminTransactions = () => {
             ),
         },
         {
-            key: 'createdAt',
             label: 'Date',
+            field: 'createdAt',
             render: (date) => (
                 <div>
                     <div>{new Date(date).toLocaleDateString('en-GB')}</div>
@@ -245,92 +275,81 @@ const AdminTransactions = () => {
         },
     ];
 
-    const renderFilters = () => {
-        if (activeTab === 'payments') {
-            return (
-                <div className="flex flex-wrap gap-3 mb-4">
-                    <input
-                        type="text"
-                        placeholder="Search Order/Payment ID..."
-                        value={paymentFilters.search}
-                        onChange={(e) => setPaymentFilters((f) => ({ ...f, search: e.target.value }))}
-                        className="border rounded-lg px-3 py-2 text-sm w-48"
-                    />
-                    <select
-                        value={paymentFilters.status}
-                        onChange={(e) => setPaymentFilters((f) => ({ ...f, status: e.target.value }))}
-                        className="border rounded-lg px-3 py-2 text-sm"
-                    >
-                        <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="completed">Completed</option>
-                        <option value="failed">Failed</option>
-                        <option value="refunded">Refunded</option>
-                        <option value="payment_captured_booking_failed">Payment Captured (Booking Failed)</option>
-                    </select>
-                    <input
-                        type="date"
-                        value={paymentFilters.startDate}
-                        onChange={(e) => setPaymentFilters((f) => ({ ...f, startDate: e.target.value }))}
-                        className="border rounded-lg px-3 py-2 text-sm"
-                    />
-                    <input
-                        type="date"
-                        value={paymentFilters.endDate}
-                        onChange={(e) => setPaymentFilters((f) => ({ ...f, endDate: e.target.value }))}
-                        className="border rounded-lg px-3 py-2 text-sm"
-                    />
-                </div>
-            );
-        }
+    // Filter configurations for each tab
+    const setPaymentFilter = (key) => (v) => setPaymentFilters((f) => ({ ...f, [key]: v }));
+    const setWalletFilter = (key) => (v) => setWalletFilters((f) => ({ ...f, [key]: v }));
 
-        return (
-            <div className="flex flex-wrap gap-3 mb-4">
-                <input
-                    type="text"
-                    placeholder="Search Order/Payment ID..."
-                    value={walletFilters.search}
-                    onChange={(e) => setWalletFilters((f) => ({ ...f, search: e.target.value }))}
-                    className="border rounded-lg px-3 py-2 text-sm w-48"
-                />
-                <select
-                    value={walletFilters.type}
-                    onChange={(e) => setWalletFilters((f) => ({ ...f, type: e.target.value }))}
-                    className="border rounded-lg px-3 py-2 text-sm"
-                >
-                    <option value="">All Types</option>
-                    <option value="purchase">Purchase</option>
-                    <option value="cashout-request">Cashout Request</option>
-                    <option value="cashout-complete">Cashout Complete</option>
-                    <option value="cashout-reject">Cashout Reject</option>
-                </select>
-                <select
-                    value={walletFilters.status}
-                    onChange={(e) => setWalletFilters((f) => ({ ...f, status: e.target.value }))}
-                    className="border rounded-lg px-3 py-2 text-sm"
-                >
-                    <option value="">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="processing">Processing</option>
-                    <option value="completed">Completed</option>
-                    <option value="failed">Failed</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="reversed">Reversed</option>
-                </select>
-                <input
-                    type="date"
-                    value={walletFilters.startDate}
-                    onChange={(e) => setWalletFilters((f) => ({ ...f, startDate: e.target.value }))}
-                    className="border rounded-lg px-3 py-2 text-sm"
-                />
-                <input
-                    type="date"
-                    value={walletFilters.endDate}
-                    onChange={(e) => setWalletFilters((f) => ({ ...f, endDate: e.target.value }))}
-                    className="border rounded-lg px-3 py-2 text-sm"
-                />
-            </div>
-        );
+    const getPaymentFilters = () => [
+        {
+            type: 'text',
+            value: paymentFilters.search,
+            onChange: setPaymentFilter('search'),
+            placeholder: 'Search Order / Payment ID',
+        },
+        {
+            type: 'select',
+            value: paymentFilters.status,
+            onChange: setPaymentFilter('status'),
+            placeholder: 'All Statuses',
+            options: paymentStatusOptions,
+        },
+        {
+            type: 'date',
+            value: paymentFilters.startDate,
+            onChange: setPaymentFilter('startDate'),
+            placeholder: 'Start Date',
+        },
+        {
+            type: 'date',
+            value: paymentFilters.endDate,
+            onChange: setPaymentFilter('endDate'),
+            placeholder: 'End Date',
+        },
+    ];
+
+    const getWalletFilters = () => [
+        {
+            type: 'text',
+            value: walletFilters.search,
+            onChange: setWalletFilter('search'),
+            placeholder: 'Search Order / Payment ID',
+        },
+        {
+            type: 'select',
+            value: walletFilters.type,
+            onChange: setWalletFilter('type'),
+            placeholder: 'All Types',
+            options: walletTypeOptions,
+        },
+        {
+            type: 'select',
+            value: walletFilters.status,
+            onChange: setWalletFilter('status'),
+            placeholder: 'All Statuses',
+            options: walletStatusOptions,
+        },
+        {
+            type: 'date',
+            value: walletFilters.startDate,
+            onChange: setWalletFilter('startDate'),
+            placeholder: 'Start Date',
+        },
+        {
+            type: 'date',
+            value: walletFilters.endDate,
+            onChange: setWalletFilter('endDate'),
+            placeholder: 'End Date',
+        },
+    ];
+
+    const handleResetPaymentFilters = () => {
+        setPaymentFilters({ status: '', search: '', startDate: '', endDate: '' });
+        setPaymentPage(1);
+    };
+
+    const handleResetWalletFilters = () => {
+        setWalletFilters({ status: '', type: '', search: '', startDate: '', endDate: '' });
+        setWalletPage(1);
     };
 
     const isLoading = activeTab === 'payments' ? paymentLoading : walletLoading;
@@ -340,13 +359,15 @@ const AdminTransactions = () => {
     const actions = activeTab === 'payments' ? paymentActions : [];
     const currentPage = activeTab === 'payments' ? paymentPage : walletPage;
     const setPage = activeTab === 'payments' ? setPaymentPage : setWalletPage;
+    const filters = activeTab === 'payments' ? getPaymentFilters() : getWalletFilters();
+    const onResetFilters = activeTab === 'payments' ? handleResetPaymentFilters : handleResetWalletFilters;
 
     return (
-        <div className="w-full">
+        <div className="w-full h-full">
             <AdminPortalHeader title="Transaction Management" />
-            <div className="px-6 py-6">
+            <div className="lg:grid gap-6 px-2 py-4 md:p-6">
                 {/* Tab Buttons */}
-                <div className="flex gap-2 mb-6">
+                <div className="flex gap-2 mb-2">
                     <button
                         onClick={() => setActiveTab('payments')}
                         className={`px-4 py-2 rounded-lg font-medium transition ${activeTab === 'payments'
@@ -367,46 +388,22 @@ const AdminTransactions = () => {
                     </button>
                 </div>
 
-                {/* Filters */}
-                {renderFilters()}
-
-                {/* Data Table */}
+                {/* Data Table with server-side pagination */}
                 {isLoading ? (
                     <Loading />
                 ) : (
-                    <>
-                        <DataTable
-                            columns={columns}
-                            data={data}
-                            actions={actions.length > 0 ? actions : undefined}
-                            keyField="_id"
-                            itemsPerPage={20}
-                            emptyMessage="No transactions found."
-                        />
-
-                        {/* Pagination */}
-                        {pagination && pagination.pages > 1 && (
-                            <div className="flex justify-center items-center gap-3 mt-4">
-                                <button
-                                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                    disabled={currentPage <= 1}
-                                    className="px-3 py-1 rounded border disabled:opacity-50"
-                                >
-                                    Previous
-                                </button>
-                                <span className="text-sm text-gray-600">
-                                    Page {currentPage} of {pagination.pages} ({pagination.total} total)
-                                </span>
-                                <button
-                                    onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-                                    disabled={currentPage >= pagination.pages}
-                                    className="px-3 py-1 rounded border disabled:opacity-50"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        )}
-                    </>
+                    <DataTable
+                        columns={columns}
+                        data={data}
+                        actions={actions.length > 0 ? actions : undefined}
+                        keyField="_id"
+                        filters={filters}
+                        onResetFilters={onResetFilters}
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        page={currentPage}
+                        totalCount={pagination?.total || 0}
+                        onPageChange={setPage}
+                    />
                 )}
             </div>
 

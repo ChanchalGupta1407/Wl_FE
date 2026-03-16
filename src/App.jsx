@@ -41,7 +41,6 @@ const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
-const CreateMenuItem = lazy(() => import('./features/EntityManager/Menu/CreateMenuItem'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
 const AmenitiesManagement = lazy(
@@ -114,10 +113,18 @@ const AdminTransactions = lazy(
 );
 const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
 const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManagement.jsx'));
+const AdminMenuManagement = lazy(
+  () => import('./features/AdminPortal/Menu/AdminMenuManagement.jsx'),
+);
+const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
+const FoodOrderModal = lazy(() => import('./components/FoodOrderModal.jsx'));
+const FoodOrdersDashboard = lazy(
+  () => import('./features/EntityManager/FoodOrders/FoodOrdersDashboard.jsx'),
+);
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
   () => import('./features/Organisation/Dashboard/OrganisationDashboard.jsx'),
@@ -332,7 +339,12 @@ const router = createBrowserRouter([
                   },
                   // All other routes are guarded by ProfileCompletionGuard
                   {
-                    element: <ProfileCompletionGuard role="entity_manager" profilePath="/entity-manager/profile" />,
+                    element: (
+                      <ProfileCompletionGuard
+                        role="entity_manager"
+                        profilePath="/entity-manager/profile"
+                      />
+                    ),
                     children: [
                       {
                         path: '',
@@ -341,10 +353,6 @@ const router = createBrowserRouter([
                       {
                         path: 'menu',
                         element: <MenuManagement />,
-                      },
-                      {
-                        path: 'create-menu-item',
-                        element: <CreateMenuItem />,
                       },
                       {
                         path: 'menu-items-details/:id',
@@ -385,6 +393,10 @@ const router = createBrowserRouter([
                       {
                         path: 'support',
                         element: <Support />,
+                      },
+                      {
+                        path: 'food-orders',
+                        element: <FoodOrdersDashboard />,
                       },
                     ],
                   },
@@ -435,6 +447,8 @@ const router = createBrowserRouter([
               { path: 'cashout-requests', element: <AdminCashoutRequests /> },
               { path: 'transactions', element: <AdminTransactions /> },
               { path: 'cron-management', element: <CronManagement /> },
+              { path: 'menu-management', element: <AdminMenuManagement /> },
+              { path: 'food-orders', element: <AdminFoodOrders /> },
             ],
           },
         ],
@@ -514,7 +528,7 @@ export default function App() {
     if (token && user_id && isAuthenticated) {
       const socket = connectSocket(token);
 
-      socket.on('connect', () => { });
+      socket.on('connect', () => {});
 
       socket.on('receiveMessage', (message) => {
         const { conversation: messageConversationId } = message;
@@ -603,6 +617,11 @@ export default function App() {
       {user && (
         <Suspense fallback={null}>
           <GlobalFeedbackModal />
+        </Suspense>
+      )}
+      {user?.role === 'professional' && (
+        <Suspense fallback={null}>
+          <FoodOrderModal />
         </Suspense>
       )}
 

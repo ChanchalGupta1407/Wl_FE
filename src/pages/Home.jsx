@@ -347,7 +347,7 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="public/hero.webp"
+            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
           />
@@ -363,8 +363,11 @@ premium hospitality space for work India,"
         </div>
       </div>
       {/* Stats Section */}
-      <section className="py-12 px-4 bg-teal-gradient white-text">
+      <section className="py-8 px-4 bg-teal-gradient white-text">
         <div className="container mx-auto">
+          <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-8 fade-in">
+            WHY CHOOSE US
+          </h2>
           <div className="mt-6 md:mt-0 px-5 md:px-[47px] lg:px-24 ">
             <div className="bg-color-custom rounded-xl shadow-md overflow-hidden">
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
@@ -399,15 +402,15 @@ premium hospitality space for work India,"
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">500+</p>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">100+</p>
               <p className="text-teal-light">Happy Clients</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">50+</p>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10+</p>
               <p className="text-teal-light">Partner Venues</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
-              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10K+</p>
+              <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">100+</p>
               <p className="text-teal-light">Work Hours</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
@@ -418,7 +421,7 @@ premium hospitality space for work India,"
         </div>
       </section>
       {/* Why Choose Us Section */}
-      <section className="py-10 px-4 white-bg">
+      {/* <section className="py-10 px-4 white-bg">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             WHY CHOOSE US
@@ -444,7 +447,7 @@ premium hospitality space for work India,"
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
       {/* ===about us-==== */}
       <div>
         <AboutUsSection />
@@ -502,7 +505,7 @@ premium hospitality space for work India,"
       </section>
 
       {/* Workspace Offering Carousel */}
-      <section
+      {/* <section
         className="py-10 px-4 bg-gray"
         data-aos="fade-up"
         data-aos-duration="1000"
@@ -550,7 +553,7 @@ premium hospitality space for work India,"
             </div>
           </Carousel>
         </div>
-      </section>
+      </section> */}
 
       {/* Featured Workspace */}
       <section
@@ -564,7 +567,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src="public/hero.webp"
+                  src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Image.png"
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                 />

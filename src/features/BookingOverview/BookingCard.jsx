@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import Button from '../../components/common/Button';
-import { Card, CardContent } from './ui/card';
+import { Link } from 'react-router-dom';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
 import Icon from '../../components/Icon/Icon';
 import toastService from '../../utils/toastService';
 
@@ -24,21 +25,22 @@ const BookingCard = React.memo(function BookingCard({
   const [showWarning, setShowWarning] = useState(false);
 
   useEffect(() => {
-    if (!b?.ends_at) return;
+    if (!b?.ends_at || !b?.starts_at) return;
     const bookingEndDateTime = new Date(b.ends_at);
-
+    const bookingStartDateTime = new Date(b.starts_at);
     const thirtyMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 30 * 60 * 1000);
     const fifteenMinBeforeEnd = new Date(bookingEndDateTime.getTime() - 15 * 60 * 1000);
 
     const interval = setInterval(() => {
       const now = new Date();
-
+      const hasStarted = now >= bookingStartDateTime;
       const isNotEnded = now < bookingEndDateTime;
       const isWithinLast30Min = now >= thirtyMinBeforeEnd;
       const isWithinLast15Min = now >= fifteenMinBeforeEnd;
       const isValidStatus = b.booking_status !== 'CANCELLED' && b.booking_status !== 'COMPLETED';
 
-      if (isNotEnded) {
+      // Only show timers and extension stuff if the booking has actually started
+      if (hasStarted && isNotEnded) {
         if (bookingType === 'active' || (isWithinLast30Min && isValidStatus)) {
           setRemainingTime(bookingEndDateTime - now);
         } else {
@@ -47,11 +49,7 @@ const BookingCard = React.memo(function BookingCard({
 
         if (isWithinLast30Min && isValidStatus) {
           setCanShowExtendBooking(true);
-          if (isWithinLast15Min) {
-            setShowWarning(true);
-          } else {
-            setShowWarning(false);
-          }
+          setShowWarning(isWithinLast15Min);
         } else {
           setCanShowExtendBooking(false);
           setShowWarning(false);
@@ -73,8 +71,6 @@ const BookingCard = React.memo(function BookingCard({
     return () => clearInterval(interval);
   }, [b]);
 
-
-
   const formatTime = (ms) => {
     if (!ms) return '';
     const totalSeconds = Math.floor(ms / 1000);
@@ -83,149 +79,179 @@ const BookingCard = React.memo(function BookingCard({
     return `${minutes}:${seconds}`;
   };
 
-  const typeClasses = {
-    pending: 'bg-yellow-100 text-yellow-600',
-    accepted: 'bg-blue-100 text-blue-600',
-    confirmed: 'bg-green-100 text-green-600',
-    active: 'bg-indigo-100 text-indigo-600',
-    upcoming: 'bg-purple-100 text-purple-600',
-    completed: 'bg-gray-200 text-gray-600',
-    cancelled: 'bg-red-100 text-red-600 no-underline',
+  // ─── Status badge config ───
+  const statusConfig = {
+    pending: { label: 'Pending', bg: 'bg-amber-500', text: 'text-white', pulse: false },
+    accepted: { label: 'Accepted', bg: 'bg-blue-500', text: 'text-white', pulse: false },
+    confirmed: { label: 'Confirmed', bg: 'bg-teal-600', text: 'text-white', pulse: false },
+    active: { label: 'Active', bg: 'bg-emerald-500', text: 'text-white', pulse: true },
+    upcoming: { label: 'Upcoming', bg: 'bg-purple-500', text: 'text-white', pulse: false },
+    completed: { label: 'Completed', bg: 'bg-gray-500', text: 'text-white', pulse: false },
+    cancelled: { label: 'Cancelled', bg: 'bg-red-500', text: 'text-white', pulse: false },
   };
 
-  const bookingTypeClass = typeClasses[bookingType] || 'bg-gray-100 text-gray-600';
+  const status = statusConfig[bookingType] || {
+    label: bookingType || 'Unknown',
+    bg: 'bg-gray-500',
+    text: 'text-white',
+    pulse: false,
+  };
+
+  const heroImage = b.entity_id?.images?.[0];
+  const workspaceName = b.entity_id?.name || 'Workspace';
+  const workspaceId = b.entity_id?._id || b.entity_id;
+  const address = b.entity_id?.address?.formattedAddress;
+
+  // Coordinates for Get Directions
+  const lat = b.entity_id?.latitude ?? b.entity_id?.location?.coordinates?.[1];
+  const lng = b.entity_id?.longitude ?? b.entity_id?.location?.coordinates?.[0];
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+
+  // Format date/time nicely
+  const formatDateTimeRange = () => {
+    if (!b.starts_at) return 'Date not set';
+    const start = new Date(b.starts_at);
+    const end = b.ends_at ? new Date(b.ends_at) : null;
+
+    const dateStr = start.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const startTime = start.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+
+    if (end) {
+      const endTime = end.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      // Check if same day
+      const sameDay = start.toDateString() === end.toDateString();
+      if (sameDay) {
+        return `${dateStr}, ${startTime} – ${endTime}`;
+      }
+      const endDateStr = end.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      return `${dateStr} ${startTime} – ${endDateStr} ${endTime}`;
+    }
+    return `${dateStr}, ${startTime}`;
+  };
 
   return (
-    <Card className="shadow-sm border rounded-lg hover:shadow-md">
-      <CardContent className="p-3 sm:p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-          <p className="text-xs sm:text-sm break-all">
-            Booking ID: <span className="font-medium">{String(b._id)}</span>
-          </p>
-          <span
-            className={`self-start sm:self-auto text-xs px-2 py-1 rounded-full capitalize ${bookingTypeClass}`}
-          >
-            {bookingType === 'active' && (
-              <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1"></span>
-            )}
-            {bookingType || 'unknown'}
+    <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+      {/* ─── Image Section ─── */}
+      <div className="relative w-full h-[160px] sm:h-[180px] overflow-hidden">
+        {heroImage ? (
+          <Link to={`/workspace/${workspaceId}`}>
+            <img
+              src={heroImage}
+              alt={workspaceName}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </Link>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+            <Icon name="ImageGallery" className="w-14 h-14 text-gray-300" />
+          </div>
+        )}
+
+        {/* Status badge overlay */}
+        <span
+          className={`absolute top-3 left-3 ${status.bg} ${status.text} text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1`}
+        >
+          {status.pulse && (
+            <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse" />
+          )}
+          {status.label}
+        </span>
+
+        {/* Remaining time badge (top-right) */}
+        {remainingTime && (
+          <span className="absolute top-3 right-3 bg-red-500/90 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+            ⏱ {formatTime(remainingTime)}
           </span>
-        </div>
+        )}
+      </div>
 
-        <h3 className="font-bold text-base sm:text-lg">{b.entity_id?.name || 'No Entity Name'}</h3>
+      {/* ─── Info Section ─── */}
+      <div className="flex flex-col flex-1 p-4 pt-3">
+        {/* Workspace Name */}
+        <Link to={`/workspace/${workspaceId}`} className="group/title">
+          <h3 className="font-bold text-gray-900 text-[15px] leading-tight truncate group-hover/title:text-teal-700 transition-colors">
+            {workspaceName}
+          </h3>
+        </Link>
 
-        <div className="flex items-start gap-2 text-xs sm:text-sm">
-          <Icon name="MapPin" className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-          <span className="break-words">
-            {b.entity_id?.address?.formattedAddress || 'No address available'}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs sm:text-sm">
-          <Icon name="CalenderIcon" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.starts_at ? new Date(b.starts_at).toLocaleDateString() : 'N/A'}
-          {b.starts_at && ` at ${new Date(b.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs sm:text-sm">
-          <Icon name="Clock" className="w-5 h-5 sm:w-6 sm:h-6" />
-          {b.ends_at ? new Date(b.ends_at).toLocaleDateString() : 'N/A'}{' '}
-          {b.ends_at && `- ${new Date(b.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
-        </div>
-
-        <p className="text-xs sm:text-sm text-gray mt-2">
-          {b.booking_name} | {b.booking_type} | {b.no_of_guests} guests
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-          <Button
-            className="bg-primary px-3 w-full sm:w-auto text-nowrap text-sm "
-            onClick={() => setSelectedBooking(b)}
-          >
-            View Details
-          </Button>
-
-          {bookingType === 'pending' && (
-            <>
-              <Button
-                size="sm"
-                className="w-full sm:w-auto bg-primary"
-                onClick={() => handleCompletePayment(b)}
-              >
-                Complete Payment
-              </Button>
-
-              <Button
-                size="sm"
-                bgColor="bg-red-500 hover:bg-red-600"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setCancelBooking(b)}
-              >
-                Cancel
-              </Button>
-            </>
+        {/* Location */}
+        <div className="flex items-center gap-1.5 relative right-3 text-gray-500 text-[13px]">
+          <Icon name="MapPin" className="w-10 h-10 shrink-0" />
+          <span className="truncate">{address || 'Location not specified'}</span>
+          {hasCoords && address && ['active', 'upcoming', 'confirmed'].includes(bookingType) && (
+            <a
+              href={`https://www.google.com/maps?q=${lat},${lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-primary underline whitespace-nowrap shrink-0"
+            >
+              Get Directions
+            </a>
           )}
+        </div>
 
-          {(bookingType === 'accepted' || bookingType === 'upcoming') && (
-            <>
-              <Button
-                size="sm"
-                bgColor="bg-red-500 hover:bg-red-600"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => setCancelBooking(b)}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                className="w-full sm:w-auto bg-primary"
-                onClick={() => handleRescheduleBooking(b)}
-              >
-                Reschedule
-              </Button>
-            </>
+        {/* Date & Time */}
+        <div className="flex items-center gap-1.5 relative right-1.5 text-gray-600 text-[13px]">
+          <Icon name="CalenderIcon" className="w-8 h-8 shrink-0" />
+          <span>{formatDateTimeRange()}</span>
+        </div>
+
+        {/* Booking detail pills */}
+        <div className="flex flex-wrap gap-1.5 mt-2.5">
+          {b.booking_name && (
+            <span className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full">
+              {b.booking_name}
+            </span>
           )}
-
-          {bookingType === 'confirmed' && (
-            <>
-              <Button
-                size="sm"
-                bgColor="bg-danger"
-                textColor="white-text"
-                className="w-full sm:w-auto"
-                onClick={() => setCancelBooking(b)}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                className="w-full sm:w-auto bg-primary"
-                onClick={() => handleRescheduleBooking(b)}
-              >
-                Reschedule
-              </Button>
-            </>
+          {b.booking_type && (
+            <span className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full">
+              {b.booking_type}
+            </span>
           )}
+          {b.no_of_guests > 0 && (
+            <span className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-600 text-xs px-2.5 py-1 rounded-full">
+              <Icon name="UserGroup" className="w-3.5 h-3.5" />
+              {b.no_of_guests} guest{b.no_of_guests !== 1 ? 's' : ''}
+            </span>
+          )}
+          {b.durationType && (
+            <span className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-700 text-xs px-2.5 py-1 rounded-full">
+              {b.durationType}
+            </span>
+          )}
+        </div>
 
-          {(bookingType === 'active' || bookingType === 'confirmed') && (bookingType === 'active' || canShowExtendBooking) && (
-            <div className="col-span-full p-3 rounded bg-red-50 border border-red-200">
-              <p className="text-sm font-semibold text-red-600 mb-2">
-                Booking ends in {formatTime(remainingTime)}
-              </p>
+        {/* Spacer */}
+        <div className="flex-1 min-h-[8px]" />
+
+        {/* ─── Extend / Warning Banner ─── */}
+        {(bookingType === 'active' || bookingType === 'confirmed') &&
+          (bookingType === 'active' || canShowExtendBooking) && (
+            <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200">
               {showWarning && (
-                <p className="text-xs text-red-500 mb-3">
-                  Your booking ends in {Math.ceil(remainingTime / 60000)} mins. Please extend or
-                  finish your booking.
+                <p className="text-xs text-red-500 mb-2">
+                  ⚠️ Your booking ends in {Math.ceil(remainingTime / 60000)} min
+                  {Math.ceil(remainingTime / 60000) !== 1 ? 's' : ''}. Please extend or finish.
                 </p>
               )}
-
-              <div className="flex flex-col sm:flex-row gap-2 flex-wrap">
+              <div className="flex gap-2">
                 <Button
                   type="button"
                   size="sm"
-                  className="flex-1 sm:flex-none bg-primary text-white hover:bg-primary/90"
+                  variant="default"
+                  className="flex-1 bg-primary text-white hover:bg-primary/90 text-xs"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -234,11 +260,11 @@ const BookingCard = React.memo(function BookingCard({
                 >
                   Extend
                 </Button>
-
                 <Button
                   type="button"
                   size="sm"
-                  className="flex-1 sm:flex-none bg-gray-600 text-white hover:bg-gray-700"
+                  variant="outline"
+                  className="flex-1 text-xs"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -251,42 +277,102 @@ const BookingCard = React.memo(function BookingCard({
             </div>
           )}
 
-          {bookingType === 'completed' && (
-            <>
-              {!b?.hasFeedback && (
-                <Button
-                  size="sm"
-                  bgColor="bg-primary"
-                  textColor="text-white"
-                  className="w-full sm:w-auto"
-                  onClick={() => setFeedbackBooking(b)}
-                >
-                  Feedback
-                </Button>
+        {/* ─── Footer Bar & Actions ─── */}
+        <div className="flex flex-col gap-3 mt-3 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-between">
+            {/* Price */}
+            <div className="text-left">
+              {b.total_price > 0 ? (
+                <>
+                  <div className="text-teal-700 font-bold text-base leading-tight">
+                    ₹{b.total_price.toLocaleString('en-IN')}
+                  </div>
+                  <div className="text-[10px] text-gray-400 leading-tight">Total paid</div>
+                </>
+              ) : (
+                <span className="text-xs text-gray-400 italic">Free booking</span>
+              )}
+            </div>
+
+            {/* Primary CTA */}
+            <Button size="card" className="shadow-sm ml-auto" onClick={() => setSelectedBooking(b)}>
+              View Details
+            </Button>
+          </div>
+
+          {/* ─── Secondary Actions ─── */}
+          {bookingType !== 'pending' && bookingType !== 'active' && (
+            <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
+              {bookingType === 'pending' && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="text-xs flex-1 sm:flex-none"
+                    onClick={() => handleCompletePayment(b)}
+                  >
+                    Complete Payment
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs border-red-200 text-red-600 hover:bg-red-50 flex-1 sm:flex-none"
+                    onClick={() => setCancelBooking(b)}
+                  >
+                    Cancel
+                  </Button>
+                </>
               )}
 
-              <Button
-                size="sm"
-                bgColor="bg-primary"
-                textColor="text-white"
-                className="w-full sm:w-auto"
-                onClick={() => handleRebook(b)}
-              >
-                Rebook
-              </Button>
+              {(bookingType === 'accepted' ||
+                bookingType === 'upcoming' ||
+                bookingType === 'confirmed') && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs border-red-200 text-red-600 hover:bg-red-50 flex-1 sm:flex-none"
+                    onClick={() => setCancelBooking(b)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs flex-1 sm:flex-none"
+                    onClick={() => handleRescheduleBooking(b)}
+                  >
+                    Reschedule
+                  </Button>
+                </>
+              )}
 
-            </>
+              {bookingType === 'completed' && (
+                <>
+                  {!b?.hasFeedback && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-xs flex-1 sm:flex-none"
+                      onClick={() => setFeedbackBooking(b)}
+                    >
+                      ✍️ Feedback
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs flex-1 sm:flex-none"
+                    onClick={() => handleRebook(b)}
+                  >
+                    Rebook
+                  </Button>
+                </>
+              )}
+            </div>
           )}
-          {/* 
-            {bookingType === 'cancelled' && (
-              <>
-                <Button size="sm" bgColor="bg-blue-500 hover:bg-blue-600" textColor="text-white" onClick={() => handleRebook(b)}>
-                  Rebook
-                </Button>
-              </>
-            )} */}
         </div>
-      </CardContent>
+      </div>
     </Card>
   );
 });

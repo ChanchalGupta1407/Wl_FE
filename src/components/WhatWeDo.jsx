@@ -81,7 +81,7 @@ const WhatWeDo = () => {
           <div className="md:w-2/5 relative">
             <div className="absolute inset-0 bg-teal-primary rounded-xl transform rotate-3"></div>
             <img
-              src="public/hero.webp"
+              src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
               alt="Team collaboration"
               className="rounded-xl shadow-xl relative z-10 transform -rotate-3 transition-transform duration-500 hover:rotate-0 w-full"
             />

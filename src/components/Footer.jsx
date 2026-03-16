@@ -3,6 +3,7 @@ import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import Chatbot from './Chatbot';
+import Button from './common/Button';
 
 const Footer = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const Footer = () => {
                   className="inline-block"
                 >
                   <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                    src="public/GooglePlayStore.png"
                     alt="Get it on Google Play"
                     className="h-12 w-auto"
                   />
@@ -168,20 +169,20 @@ const Footer = () => {
 
           <div className="pt-8 mt-8 border-t border-color text-center text-sm">
             <div className="flex justify-center space-x-6 mb-4">
-              <button
+              <Button
                 type="button"
                 className="white-text cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/privacy-policy')}
               >
                 Privacy Policy
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className="white-text cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/terms-conditions')}
               >
                 Terms & Conditions
-              </button>
+              </Button>
             </div>
             <p>© 2025 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
           </div>

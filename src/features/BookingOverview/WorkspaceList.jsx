@@ -70,7 +70,7 @@ const WorkspaceList = ({
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/signin');
       return;
     }
     toggleWishlist(entityId);

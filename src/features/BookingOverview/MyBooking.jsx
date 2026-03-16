@@ -358,10 +358,23 @@ const MyBooking = () => {
   const handleRescheduleBooking = (booking) => {
     setCancelBooking(null);
 
+    const startsAtDate = new Date(booking.starts_at);
+    let endInfo = {};
+    if (booking.ends_at) {
+      const endsAtDate = new Date(booking.ends_at);
+      endInfo = {
+        booking_end_date: endsAtDate.toISOString().split('T')[0],
+        booking_end_time: endsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      };
+    }
+
     setRescheduleBookingData({
+      ...booking,
       isReschedule: true,
       bookingId: booking._id,
-      ...booking,
+      booking_start_date: startsAtDate.toISOString().split('T')[0],
+      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      ...endInfo,
     });
   };
 

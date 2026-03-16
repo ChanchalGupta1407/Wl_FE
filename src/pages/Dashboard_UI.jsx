@@ -126,7 +126,7 @@ function Dashboard_UI() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
           <StatsCardDashboard
-            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-12 h-12" />}
+            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-10 h-10" />}
             title="Total Bookings"
             value={total_bookings}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
@@ -134,7 +134,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CheckmarkWhite" alt="Approved Bookings" className="w-8 h-8" />}
+            icon={<Icon name="CheckmarkWhite" alt="Approved Bookings" className="w-10 h-10" />}
             title="Approved Bookings"
             value={total_approved_bookings}
             trend="up"
@@ -144,7 +144,7 @@ function Dashboard_UI() {
 
           <StatsCardDashboard
             icon={
-              <Icon name="Close" alt="Rejected Reservations" className="w-8 h-8 filter brightness-0 invert" />
+              <Icon name="Close" alt="Rejected Reservations" className="w-10 h-10" />
             }
             title="Rejected Reservations"
             value={total_rejected_reservations}
@@ -154,7 +154,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-12 h-12" />}
+            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-10 h-10" />}
             title="Total Revenue (30 days)"
             value={monthly_revenue?.total_revenue || '$0'}
             trend="up"

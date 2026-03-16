@@ -81,16 +81,21 @@ const BookingCard = React.memo(function BookingCard({
 
   // ─── Status badge config ───
   const statusConfig = {
-    pending:   { label: 'Pending',   bg: 'bg-amber-500',   text: 'text-white', pulse: false },
-    accepted:  { label: 'Accepted',  bg: 'bg-blue-500',    text: 'text-white', pulse: false },
-    confirmed: { label: 'Confirmed', bg: 'bg-teal-600',    text: 'text-white', pulse: false },
-    active:    { label: 'Active',    bg: 'bg-emerald-500', text: 'text-white', pulse: true  },
-    upcoming:  { label: 'Upcoming',  bg: 'bg-purple-500',  text: 'text-white', pulse: false },
-    completed: { label: 'Completed', bg: 'bg-gray-500',    text: 'text-white', pulse: false },
-    cancelled: { label: 'Cancelled', bg: 'bg-red-500',     text: 'text-white', pulse: false },
+    pending: { label: 'Pending', bg: 'bg-amber-500', text: 'text-white', pulse: false },
+    accepted: { label: 'Accepted', bg: 'bg-blue-500', text: 'text-white', pulse: false },
+    confirmed: { label: 'Confirmed', bg: 'bg-teal-600', text: 'text-white', pulse: false },
+    active: { label: 'Active', bg: 'bg-emerald-500', text: 'text-white', pulse: true },
+    upcoming: { label: 'Upcoming', bg: 'bg-purple-500', text: 'text-white', pulse: false },
+    completed: { label: 'Completed', bg: 'bg-gray-500', text: 'text-white', pulse: false },
+    cancelled: { label: 'Cancelled', bg: 'bg-red-500', text: 'text-white', pulse: false },
   };
 
-  const status = statusConfig[bookingType] || { label: bookingType || 'Unknown', bg: 'bg-gray-500', text: 'text-white', pulse: false };
+  const status = statusConfig[bookingType] || {
+    label: bookingType || 'Unknown',
+    bg: 'bg-gray-500',
+    text: 'text-white',
+    pulse: false,
+  };
 
   const heroImage = b.entity_id?.images?.[0];
   const workspaceName = b.entity_id?.name || 'Workspace';
@@ -108,11 +113,23 @@ const BookingCard = React.memo(function BookingCard({
     const start = new Date(b.starts_at);
     const end = b.ends_at ? new Date(b.ends_at) : null;
 
-    const dateStr = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    const startTime = start.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const dateStr = start.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const startTime = start.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
 
     if (end) {
-      const endTime = end.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const endTime = end.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
       // Check if same day
       const sameDay = start.toDateString() === end.toDateString();
       if (sameDay) {
@@ -143,7 +160,9 @@ const BookingCard = React.memo(function BookingCard({
         )}
 
         {/* Status badge overlay */}
-        <span className={`absolute top-3 left-3 ${status.bg} ${status.text} text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1`}>
+        <span
+          className={`absolute top-3 left-3 ${status.bg} ${status.text} text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1`}
+        >
           {status.pulse && (
             <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse" />
           )}
@@ -168,8 +187,8 @@ const BookingCard = React.memo(function BookingCard({
         </Link>
 
         {/* Location */}
-        <div className="flex items-center gap-1.5 mt-1.5 text-gray-500 text-[13px]">
-          <Icon name="MapPin" className="w-5 h-5 shrink-0" />
+        <div className="flex items-center gap-1.5 relative right-3 text-gray-500 text-[13px]">
+          <Icon name="MapPin" className="w-10 h-10 shrink-0" />
           <span className="truncate">{address || 'Location not specified'}</span>
           {hasCoords && address && ['active', 'upcoming', 'confirmed'].includes(bookingType) && (
             <a
@@ -184,8 +203,8 @@ const BookingCard = React.memo(function BookingCard({
         </div>
 
         {/* Date & Time */}
-        <div className="flex items-center gap-1.5 mt-2 text-gray-600 text-[13px]">
-          <Icon name="CalenderIcon" className="w-5 h-5 shrink-0" />
+        <div className="flex items-center gap-1.5 relative right-1.5 text-gray-600 text-[13px]">
+          <Icon name="CalenderIcon" className="w-8 h-8 shrink-0" />
           <span>{formatDateTimeRange()}</span>
         </div>
 
@@ -218,43 +237,45 @@ const BookingCard = React.memo(function BookingCard({
         <div className="flex-1 min-h-[8px]" />
 
         {/* ─── Extend / Warning Banner ─── */}
-        {(bookingType === 'active' || bookingType === 'confirmed') && (bookingType === 'active' || canShowExtendBooking) && (
-          <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200">
-            {showWarning && (
-              <p className="text-xs text-red-500 mb-2">
-                ⚠️ Your booking ends in {Math.ceil(remainingTime / 60000)} min{Math.ceil(remainingTime / 60000) !== 1 ? 's' : ''}. Please extend or finish.
-              </p>
-            )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="default"
-                className="flex-1 bg-primary text-white hover:bg-primary/90 text-xs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleExtendBooking(b, userRole === 'professional');
-                }}
-              >
-                Extend
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="flex-1 text-xs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onFinishBooking(b);
-                }}
-              >
-                Finish Booking
-              </Button>
+        {(bookingType === 'active' || bookingType === 'confirmed') &&
+          (bookingType === 'active' || canShowExtendBooking) && (
+            <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200">
+              {showWarning && (
+                <p className="text-xs text-red-500 mb-2">
+                  ⚠️ Your booking ends in {Math.ceil(remainingTime / 60000)} min
+                  {Math.ceil(remainingTime / 60000) !== 1 ? 's' : ''}. Please extend or finish.
+                </p>
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  className="flex-1 bg-primary text-white hover:bg-primary/90 text-xs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleExtendBooking(b, userRole === 'professional');
+                  }}
+                >
+                  Extend
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 text-xs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onFinishBooking(b);
+                  }}
+                >
+                  Finish Booking
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* ─── Footer Bar & Actions ─── */}
         <div className="flex flex-col gap-3 mt-3 pt-3 border-t border-gray-100">
@@ -274,17 +295,13 @@ const BookingCard = React.memo(function BookingCard({
             </div>
 
             {/* Primary CTA */}
-            <Button
-              size="card"
-              className="shadow-sm ml-auto"
-              onClick={() => setSelectedBooking(b)}
-            >
+            <Button size="card" className="shadow-sm ml-auto" onClick={() => setSelectedBooking(b)}>
               View Details
             </Button>
           </div>
 
           {/* ─── Secondary Actions ─── */}
-          {(bookingType !== 'pending' && bookingType !== 'active') && (
+          {bookingType !== 'pending' && bookingType !== 'active' && (
             <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
               {bookingType === 'pending' && (
                 <>
@@ -307,7 +324,9 @@ const BookingCard = React.memo(function BookingCard({
                 </>
               )}
 
-              {(bookingType === 'accepted' || bookingType === 'upcoming' || bookingType === 'confirmed') && (
+              {(bookingType === 'accepted' ||
+                bookingType === 'upcoming' ||
+                bookingType === 'confirmed') && (
                 <>
                   <Button
                     size="sm"

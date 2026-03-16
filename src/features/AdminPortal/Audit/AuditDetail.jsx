@@ -120,7 +120,7 @@ export function AuditDetail() {
     contact_no,
     address,
     amenities = [],
-    spaceTypes = [],
+    spacetypes = [],
   } = entityAuditData.body;
   const masterAmenities = amenitiesData.data?.masterData || [];
   const masterSpaceTypes = spaceTypesData.data?.masterData || [];
@@ -129,7 +129,7 @@ export function AuditDetail() {
     auditType === 'Amenity'
       ? amenities.find((a) => a._id === auditItemId.split('-')[2])
       : auditType === 'SpaceType'
-        ? spaceTypes.find((s) => s._id === auditItemId.split('-')[2])
+        ? spacetypes.find((s) => s._id === auditItemId.split('-')[2])
         : null;
 
   return (
@@ -250,7 +250,7 @@ export function AuditDetail() {
               </h2>
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {masterSpaceTypes.map((space) => {
-                  const isSelected = spaceTypes.some((s) => s.value === space.value);
+                  const isSelected = spacetypes.some((s) => s.value === space.value);
                   return (
                     <div
                       key={space.value}

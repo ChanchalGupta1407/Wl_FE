@@ -7,6 +7,7 @@ import {
 import Button from './common/Button';
 import Modal from './Modal';
 import toastService from '../utils/toastService';
+import { FiStar } from 'react-icons/fi';
 
 const GlobalFeedbackModal = () => {
   const { user } = useSelector((state) => state.auth);
@@ -94,20 +95,21 @@ const GlobalFeedbackModal = () => {
 
   const renderStars = (category, label) => (
     <div className="mb-4">
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      <div className="flex gap-1">
+      <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>
+      <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
             type="button"
             onClick={() => handleStarClick(category, star)}
-            className="focus:outline-none transition-transform hover:scale-110"
+            className="focus:outline-none transition-all hover:scale-120 active:scale-90"
           >
-            <Icon
-              name="Star"
-              className={`w-6 h-6 ${
-                star <= ratings[category] ? 'text-yellow-400 fill-current' : 'text-gray-300'
-              }`}
+            <FiStar
+              className={`w-7 h-7 ${
+                star <= ratings[category] 
+                  ? 'text-yellow-400 fill-yellow-400' 
+                  : 'text-gray-300'
+              } transition-colors duration-200`}
             />
           </button>
         ))}
@@ -122,79 +124,32 @@ const GlobalFeedbackModal = () => {
         <strong>{booking.entityName || 'the venue'}</strong>?
       </p>
       
-      <div className="space-y-4 my-4">
-        {/* Workspace Rating */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Workspace</label>
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span
-                key={`workspace-${star}`}
-                className={`cursor-pointer text-2xl ${
-                  star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
-                }`}
-                onClick={() => handleStarClick('workspaceExperience', star)}
-              >
-                ★
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Food Rating */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Food & Beverages
-          </label>
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span
-                key={`food-${star}`}
-                className={`cursor-pointer text-2xl ${
-                  star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
-                }`}
-                onClick={() => handleStarClick('foodExperience', star)}
-              >
-                ★
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Overall Rating */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Overall Experience
-          </label>
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span
-                key={`overall-${star}`}
-                className={`cursor-pointer text-2xl ${
-                  star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
-                }`}
-                onClick={() => handleStarClick('overallExperience', star)}
-              >
-                ★
-              </span>
-            ))}
-          </div>
-        </div>
+      <div className="space-y-4 my-6">
+        {renderStars('workspaceExperience', 'Workspace')}
+        {renderStars('foodExperience', 'Food & Beverages')}
+        {renderStars('overallExperience', 'Overall Experience')}
       </div>
 
       <textarea
-        className="w-full border p-2 rounded-md text-sm"
+        className="w-full border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all resize-none shadow-inner bg-gray-50/30"
         rows="4"
-        placeholder="Write your feedback..."
+        placeholder="How can we improve? Write your thoughts here..."
         value={feedbackText}
         onChange={(e) => setFeedbackText(e.target.value)}
       />
 
-      <div className="flex justify-end gap-2 mt-4">
-        <Button variant="outline" onClick={handleClose}>
+      <div className="flex justify-end gap-3 mt-6">
+        <Button 
+          onClick={handleClose}
+          className="px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors shadow-sm"
+        >
           Cancel
         </Button>
-        <Button disabled={isSubmitting || !ratings.overallExperience} onClick={handleSubmit}>
+        <Button 
+          disabled={isSubmitting || !ratings.overallExperience} 
+          onClick={handleSubmit}
+          className="px-8 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
+        >
           {isSubmitting ? 'Submitting...' : 'Submit'}
         </Button>
       </div>

@@ -20,14 +20,15 @@ const BookingDetailsModal = ({ booking, onClose }) => {
           {/* Status Badge */}
           <div className="flex justify-end">
             <span
-              className={`px-3 py-1 rounded-lg text-sm font-semibold ${booking.booking_status === 'CONFIRMED'
+              className={`px-3 py-1 rounded-lg text-sm font-semibold ${
+                booking.booking_status === 'CONFIRMED'
                   ? 'bg-green-100 text-green-800'
                   : booking.booking_status === 'PENDING'
                     ? 'bg-yellow-100 text-yellow-800'
                     : booking.booking_status === 'CANCELLED'
                       ? 'bg-red-100 text-red-800'
                       : 'bg-gray-100 text-gray-800'
-                }`}
+              }`}
             >
               {booking.booking_status}
             </span>
@@ -66,14 +67,22 @@ const BookingDetailsModal = ({ booking, onClose }) => {
               <h3 className="text-sm font-medium text-primary">Start Date & Time</h3>
               <p className="text-gray-900">
                 {new Date(booking.starts_at).toLocaleDateString()} at{' '}
-                {new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                {new Date(booking.starts_at).toLocaleTimeString('en-IN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                })}
               </p>
             </div>
             <div>
               <h3 className="text-sm font-medium text-primary">End Date & Time</h3>
               <p className="text-gray-900">
                 {new Date(booking.ends_at).toLocaleDateString()} at{' '}
-                {new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                {new Date(booking.ends_at).toLocaleTimeString('en-IN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                })}
               </p>
             </div>
             <div>

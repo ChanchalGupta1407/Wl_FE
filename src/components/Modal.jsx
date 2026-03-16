@@ -3,7 +3,14 @@ import { useEffect } from 'react';
 import Button from './common/Button';
 import { HiXMark } from 'react-icons/hi2';
 
-function Modal({ children, onClose, showCloseButton = true, title, className, maxWidthClassName = 'max-w-md' }) {
+function Modal({
+  children,
+  onClose,
+  showCloseButton = true,
+  title,
+  className,
+  maxWidthClassName = 'max-w-md',
+}) {
   useEffect(() => {
     const handleEsc = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', handleEsc);
@@ -12,13 +19,13 @@ function Modal({ children, onClose, showCloseButton = true, title, className, ma
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center black-bg bg-opacity-40 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`relative py-6 px-0 bg-color-custom rounded-lg w-full border border-primary ${maxWidthClassName}`}
+        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-color-custom py-6 px-0 max-h-[90vh] overflow-y-auto`}
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -34,9 +41,7 @@ function Modal({ children, onClose, showCloseButton = true, title, className, ma
         )}
 
         <div className={className || 'px-6'}>
-          {title && (
-            <h2 className="text-lg font-semibold mb-4 pr-6">{title}</h2>
-          )}
+          {title && <h2 className="text-lg font-semibold mb-4 pr-6">{title}</h2>}
           {children}
         </div>
       </div>

@@ -191,7 +191,7 @@ const AmenityCard = ({
                 />
               </label>
               <div className="flex flex-col items-end">
-                {auditStatus === 'approved' && (
+                {auditStatus?.toLowerCase() === 'approved' && (
                   <div className="text-center">
                     <div className="text-xs md:text-sm text-success font-semibold flex items-center gap-1">
                       {checkIconUrl ? (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import CommonTimePickerV2 from './CommonTimePickerV2';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -46,6 +47,7 @@ const to24hHour = (hour12Str, period) => {
 };
 
 const CommonTimePicker = ({
+  variant = 'v1',
   value,
   onChange,
   disabled = false,
@@ -57,7 +59,27 @@ const CommonTimePicker = ({
   disabledMinutes,        // (hour24: number) => Set<number> of disabled minutes
   closedDay = false,      // If true, show "Closed" state instead of picker
   availabilityHint = '',  // e.g. "Open 9:00 AM – 6:00 PM"
+  defaultTime,            // Optional default time "HH:MM" 24h format
 }) => {
+  // ── V2 delegation ──
+  if (variant === 'v2') {
+    return (
+      <CommonTimePickerV2
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        placeholder={placeholder}
+        className={className}
+        theme={theme}
+        disabledHours={disabledHours}
+        disabledMinutes={disabledMinutes}
+        closedDay={closedDay}
+        availabilityHint={availabilityHint}
+        defaultTime={defaultTime}
+      />
+    );
+  }
+
   const wrapperRef = useRef(null);
   const popupRef = useRef(null);
   const hourListRef = useRef(null);

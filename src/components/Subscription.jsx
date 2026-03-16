@@ -126,7 +126,9 @@ export const PlanCard = ({
                 <div className="flex items-center justify-center gap-1 mb-1">
                   <span className="text-sm font-bold text-slate-400 self-start mt-1">₹</span>
                   <span className="text-4xl font-extrabold text-slate-900 tracking-tight">{plan.planPrice}</span>
-                  <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
+                  {plan.billingType !== 'one_time' && (
+                    <span className="text-slate-500 font-bold self-end mb-1">/{plan.period}</span>
+                  )}
                 </div>
                 {plan.originalPrice && (
                   <div className="flex items-center justify-center gap-2">
@@ -539,14 +541,50 @@ export default function Subscription({ userType }) {
                   </p>
 
                   {/* Pricing with more personality */}
-                  <div className="flex items-baseline gap-2 mb-10">
-                    <span className="text-sm font-bold text-slate-400 self-start mt-2">INR</span>
-                    <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
-                      {currentSubscription?.plan.planPrice}
-                    </span>
-                    <span className="text-xl font-bold text-slate-400">
-                      /{currentSubscription?.plan.period}
-                    </span>
+                  <div className="flex items-center justify-between mb-10">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm font-bold text-slate-400 self-start mt-2">INR</span>
+                      <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
+                        {currentSubscription?.plan.planPrice}
+                      </span>
+                      {currentSubscription?.plan.billingType !== 'one_time' && (
+                        <span className="text-xl font-bold text-slate-400">
+                          /{currentSubscription?.plan.period}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Quota Progress Display */}
+                    {currentSubscription?.totalHours !== null && (
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-sm font-bold text-slate-500">QUOTA</span>
+                          <span className={`text-lg font-black ${currentSubscription.remainingHours === 0 ? 'text-red-500' : 'text-emerald-600'}`}>
+                            {currentSubscription.remainingHours} / {currentSubscription.totalHours} hrs
+                          </span>
+                        </div>
+                        <div className="w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full transition-all duration-1000 ${currentSubscription.remainingHours === 0 ? 'bg-red-500' : 'bg-emerald-500'}`}
+                            style={{ width: `${Math.min(100, (currentSubscription.remainingHours / currentSubscription.totalHours) * 100)}%` }}
+                          ></div>
+                        </div>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Hours Remaining</span>
+
+                        {/* Rebuy Button for low quota day pass */}
+                        {currentSubscription.plan.period === 'day' && currentSubscription.remainingHours < 2 && (
+                          <Button 
+                            onClick={() => {
+                              setSelectedPlan(currentSubscription.plan);
+                              setShowUpgradeModal(true);
+                            }}
+                            className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-200"
+                          >
+                            Rebuy Day Pass
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -628,7 +666,7 @@ export default function Subscription({ userType }) {
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
                           ? `${getDaysUntilExpiry()} days remaining`
-                          : `Renews on ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                          : `${currentSubscription?.plan.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     </p>
                   </div>
 
@@ -839,7 +877,9 @@ export default function Subscription({ userType }) {
                       <span className="text-4xl font-extrabold text-gray-900">
                         ₹{selectedPlan.planPrice}
                       </span>
-                      <span className="text-gray-500 font-medium">{selectedPlan.period === 'day' ? '/ One Time' : `/${selectedPlan.period}`}</span>
+                      <span className="text-gray-500 font-medium">
+                        {selectedPlan.billingType === 'one_time' ? ' / One Time' : `/${selectedPlan.period}`}
+                      </span>
                     </div>
                     {selectedPlan.savings && (
                       <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 mb-2">

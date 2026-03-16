@@ -1,7 +1,7 @@
 import React from 'react';
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Chatbot from './Chatbot';
 
 const Footer = () => {
@@ -52,6 +52,22 @@ const Footer = () => {
                   className="bg-teal-700-hover-600 border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaYoutube />
+                </a>
+              </div>
+
+              <div className="mt-2">
+                <p className="text-sm font-semibold mb-2">Download App Now</p>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.deotech.workleisure&pcampaignid=web_share"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block"
+                >
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                    alt="Get it on Google Play"
+                    className="h-12 w-auto"
+                  />
                 </a>
               </div>
             </div>
@@ -152,18 +168,20 @@ const Footer = () => {
 
           <div className="pt-8 mt-8 border-t border-color text-center text-sm">
             <div className="flex justify-center space-x-6 mb-4">
-              <div
-                className="white-text  cursor-pointer"
+              <button
+                type="button"
+                className="white-text cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/privacy-policy')}
               >
                 Privacy Policy
-              </div>
-              <div
-                className="white-text  cursor-pointer"
+              </button>
+              <button
+                type="button"
+                className="white-text cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/terms-conditions')}
               >
                 Terms & Conditions
-              </div>
+              </button>
             </div>
             <p>© 2025 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
           </div>

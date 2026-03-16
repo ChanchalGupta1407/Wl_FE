@@ -17,7 +17,36 @@ const BookingCard = ({ booking }) => {
     no_of_guests,
     booking_status,
     booking_purpose,
+    // Legacy fallback fields
+    booking_start_date,
+    booking_start_time,
+    booking_end_time,
   } = booking;
+
+  // ─── Build safe Date objects with legacy fallback ───
+  const safeStartDate = (() => {
+    if (starts_at) return new Date(starts_at);
+    if (booking_start_date && booking_start_time) {
+      const d = new Date(booking_start_date);
+      const [h, m] = booking_start_time.split(':').map(Number);
+      d.setUTCHours(h, m, 0, 0);
+      return d;
+    }
+    return null;
+  })();
+
+  const safeEndDate = (() => {
+    if (ends_at) return new Date(ends_at);
+    if (booking_start_date && booking_end_time) {
+      const d = new Date(booking_start_date);
+      const [h, m] = booking_end_time.split(':').map(Number);
+      d.setUTCHours(h, m, 0, 0);
+      return d;
+    }
+    return null;
+  })();
+
+  const hasValidDates = safeStartDate && !isNaN(safeStartDate) && safeEndDate && !isNaN(safeEndDate);
 
   // SHOW Confirmed for ACCEPTED
   const statusLabelMap = {
@@ -41,8 +70,8 @@ const BookingCard = ({ booking }) => {
   };
 
   const duration = (() => {
-    if (!starts_at || !ends_at) return 'N/A';
-    const diffMinutes = (new Date(ends_at) - new Date(starts_at)) / 60000;
+    if (!hasValidDates) return 'N/A';
+    const diffMinutes = (safeEndDate - safeStartDate) / 60000;
     return (diffMinutes / 60).toFixed(1);
   })();
 
@@ -69,10 +98,10 @@ const BookingCard = ({ booking }) => {
         <div className="flex flex-col items-center min-w-[80px]">
           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
             <div className="text-2xl font-bold text-primary">
-              {format(new Date(starts_at), 'dd')}
+              {hasValidDates ? format(safeStartDate, 'dd') : '--'}
             </div>
             <div className="text-sm font-semibold uppercase text-gray-500">
-              {format(new Date(starts_at), 'MMM')}
+              {hasValidDates ? format(safeStartDate, 'MMM') : '---'}
             </div>
           </div>
           <div
@@ -111,7 +140,9 @@ const BookingCard = ({ booking }) => {
             <div className="flex justify-between">
               <span className="font-medium">Time:</span>
               <span>
-                {new Date(starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - {new Date(ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                {hasValidDates
+                  ? `${safeStartDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - ${safeEndDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+                  : 'N/A'}
               </span>
             </div>
             <div className="flex justify-between">

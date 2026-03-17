@@ -9,8 +9,8 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
       <div className="white-bg p-6 rounded-2xl shadow-xl w-11/12 max-w-md border border-gray-100">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-slate-800">Confirm Deletion</h2>
-          <button 
-            onClick={onClose} 
+          <button
+            onClick={onClose}
             className="p-2 -mr-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-full transition-all"
           >
             <FiX size={20} />
@@ -18,7 +18,8 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
         </div>
         <p className="text-slate-600 mb-8 leading-relaxed">
           Are you sure you want to delete the {itemType}{' '}
-          <span className="font-bold text-slate-900">"{itemName}"</span>? This action cannot be undone.
+          <span className="font-bold text-slate-900">"{itemName}"</span>? This action cannot be
+          undone.
         </p>
         <div className="flex justify-end gap-3">
           <button

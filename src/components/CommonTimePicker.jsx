@@ -55,11 +55,11 @@ const CommonTimePicker = ({
   className = '',
   theme = 'dark', // 'dark' | 'light'
   // Smart constraint props
-  disabledHours,          // Set<number> of disabled hours in 24h format (0-23)
-  disabledMinutes,        // (hour24: number) => Set<number> of disabled minutes
-  closedDay = false,      // If true, show "Closed" state instead of picker
-  availabilityHint = '',  // e.g. "Open 9:00 AM – 6:00 PM"
-  defaultTime,            // Optional default time "HH:MM" 24h format
+  disabledHours, // Set<number> of disabled hours in 24h format (0-23)
+  disabledMinutes, // (hour24: number) => Set<number> of disabled minutes
+  closedDay = false, // If true, show "Closed" state instead of picker
+  availabilityHint = '', // e.g. "Open 9:00 AM – 6:00 PM"
+  defaultTime, // Optional default time "HH:MM" 24h format
 }) => {
   // ── V2 delegation ──
   if (variant === 'v2') {
@@ -236,8 +236,9 @@ const CommonTimePicker = ({
 
       // Scroll hour list to selected or first enabled
       if (hourListRef.current) {
-        const selectedEl = hourListRef.current.querySelector('[data-selected="true"]')
-          || hourListRef.current.querySelector('[data-enabled="true"]');
+        const selectedEl =
+          hourListRef.current.querySelector('[data-selected="true"]') ||
+          hourListRef.current.querySelector('[data-enabled="true"]');
         if (selectedEl) {
           selectedEl.scrollIntoView({ block: 'center', behavior: 'instant' });
         }
@@ -245,8 +246,9 @@ const CommonTimePicker = ({
 
       // Scroll minute list to selected or first enabled
       if (minuteListRef.current) {
-        const selectedEl = minuteListRef.current.querySelector('[data-selected="true"]')
-          || minuteListRef.current.querySelector('[data-enabled="true"]');
+        const selectedEl =
+          minuteListRef.current.querySelector('[data-selected="true"]') ||
+          minuteListRef.current.querySelector('[data-enabled="true"]');
         if (selectedEl) {
           selectedEl.scrollIntoView({ block: 'center', behavior: 'instant' });
         }
@@ -339,7 +341,9 @@ const CommonTimePicker = ({
           outline-none
         "
       >
-        <span className={`${closedDay ? 'text-red-400' : displayValue ? textClass : placeholderClass}`}>
+        <span
+          className={`${closedDay ? 'text-red-400' : displayValue ? textClass : placeholderClass}`}
+        >
           {closedDay ? 'Closed' : displayValue || placeholder}
         </span>
 
@@ -376,106 +380,118 @@ const CommonTimePicker = ({
             z-[9999]
           "
           >
-          {/* Availability hint */}
-          {availabilityHint && (
-            <div className="mb-3 text-center text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg py-1.5 px-2">
-              {availabilityHint}
+            {/* Availability hint */}
+            {availabilityHint && (
+              <div className="mb-3 text-center text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg py-1.5 px-2">
+                {availabilityHint}
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-4 text-sm">
+              {/* Hours column */}
+              <ul ref={hourListRef} className="space-y-1 text-center max-h-40 overflow-y-auto">
+                {hours.map((h) => {
+                  const hourDisabled = isHourDisabled(h, selectedPeriod);
+                  const isSelected = selectedHour === h;
+                  return (
+                    <li key={h}>
+                      <button
+                        type="button"
+                        data-selected={isSelected ? 'true' : undefined}
+                        data-enabled={!hourDisabled ? 'true' : undefined}
+                        onClick={() => handleHourClick(h)}
+                        disabled={hourDisabled}
+                        title={
+                          hourDisabled
+                            ? 'This hour is unavailable for the selected date or period.'
+                            : undefined
+                        }
+                        className={`w-full py-1 rounded-md transition-colors ${
+                          hourDisabled
+                            ? 'opacity-30 cursor-not-allowed line-through text-gray-400'
+                            : isSelected
+                              ? 'font-semibold text-emerald-600 cursor-pointer'
+                              : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
+                        }`}
+                      >
+                        {isSelected && !hourDisabled ? `${h} h` : h}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Minutes column */}
+              <ul ref={minuteListRef} className="space-y-1 text-center max-h-40 overflow-y-auto">
+                {minutes.map((m) => {
+                  const minuteDisabled = isMinuteDisabled(m);
+                  const isSelected = selectedMinute === m;
+                  return (
+                    <li key={m}>
+                      <button
+                        type="button"
+                        data-selected={isSelected ? 'true' : undefined}
+                        data-enabled={!minuteDisabled ? 'true' : undefined}
+                        onClick={() => handleMinuteClick(m)}
+                        disabled={minuteDisabled}
+                        title={
+                          minuteDisabled
+                            ? 'This minute is unavailable for the selected date or period.'
+                            : undefined
+                        }
+                        className={`w-full py-1 rounded-md transition-colors ${
+                          minuteDisabled
+                            ? 'opacity-30 cursor-not-allowed line-through text-gray-400'
+                            : isSelected
+                              ? 'font-semibold text-emerald-600 cursor-pointer'
+                              : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
+                        }`}
+                      >
+                        {isSelected && !minuteDisabled ? `${m} min` : m}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Period column */}
+              <ul className="space-y-1 text-center max-h-40 overflow-y-auto">
+                {periods.map((p) => {
+                  const periodDisabled = isPeriodDisabled(p);
+                  const isSelected = selectedPeriod === p;
+                  return (
+                    <li key={p}>
+                      <button
+                        type="button"
+                        onClick={() => handlePeriodClick(p)}
+                        disabled={periodDisabled}
+                        title={
+                          periodDisabled
+                            ? 'This period is unavailable for the selected date or period.'
+                            : undefined
+                        }
+                        className={`w-full py-1 rounded-md transition-colors ${
+                          periodDisabled
+                            ? 'opacity-30 cursor-not-allowed text-gray-400'
+                            : isSelected
+                              ? 'font-semibold text-emerald-600 cursor-pointer'
+                              : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          )}
 
-          <div className="grid grid-cols-3 gap-4 text-sm">
-            {/* Hours column */}
-            <ul ref={hourListRef} className="space-y-1 text-center max-h-40 overflow-y-auto">
-              {hours.map((h) => {
-                const hourDisabled = isHourDisabled(h, selectedPeriod);
-                const isSelected = selectedHour === h;
-                return (
-                  <li key={h}>
-                    <button
-                      type="button"
-                      data-selected={isSelected ? 'true' : undefined}
-                      data-enabled={!hourDisabled ? 'true' : undefined}
-                      onClick={() => handleHourClick(h)}
-                      disabled={hourDisabled}
-                      title={hourDisabled ? "This hour is unavailable for the selected date or period." : undefined}
-                      className={`w-full py-1 rounded-md transition-colors ${
-                        hourDisabled
-                          ? 'opacity-30 cursor-not-allowed line-through text-gray-400'
-                          : isSelected
-                            ? 'font-semibold text-emerald-600 cursor-pointer'
-                            : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
-                      }`}
-                    >
-                      {isSelected && !hourDisabled ? `${h} h` : h}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Minutes column */}
-            <ul ref={minuteListRef} className="space-y-1 text-center max-h-40 overflow-y-auto">
-              {minutes.map((m) => {
-                const minuteDisabled = isMinuteDisabled(m);
-                const isSelected = selectedMinute === m;
-                return (
-                  <li key={m}>
-                    <button
-                      type="button"
-                      data-selected={isSelected ? 'true' : undefined}
-                      data-enabled={!minuteDisabled ? 'true' : undefined}
-                      onClick={() => handleMinuteClick(m)}
-                      disabled={minuteDisabled}
-                      title={minuteDisabled ? "This minute is unavailable for the selected date or period." : undefined}
-                      className={`w-full py-1 rounded-md transition-colors ${
-                        minuteDisabled
-                          ? 'opacity-30 cursor-not-allowed line-through text-gray-400'
-                          : isSelected
-                            ? 'font-semibold text-emerald-600 cursor-pointer'
-                            : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
-                      }`}
-                    >
-                      {isSelected && !minuteDisabled ? `${m} min` : m}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Period column */}
-            <ul className="space-y-1 text-center max-h-40 overflow-y-auto">
-              {periods.map((p) => {
-                const periodDisabled = isPeriodDisabled(p);
-                const isSelected = selectedPeriod === p;
-                return (
-                  <li key={p}>
-                    <button
-                      type="button"
-                      onClick={() => handlePeriodClick(p)}
-                      disabled={periodDisabled}
-                      title={periodDisabled ? "This period is unavailable for the selected date or period." : undefined}
-                      className={`w-full py-1 rounded-md transition-colors ${
-                        periodDisabled
-                          ? 'opacity-30 cursor-not-allowed text-gray-400'
-                          : isSelected
-                            ? 'font-semibold text-emerald-600 cursor-pointer'
-                            : 'text-[#4B5563] cursor-pointer hover:bg-emerald-50'
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="mt-3 text-center text-xs text-gray-500">
-            Selected: <span className="font-semibold">{format12hLabel(finalValue24)}</span>
-          </div>
+            <div className="mt-3 text-center text-xs text-gray-500">
+              Selected: <span className="font-semibold">{format12hLabel(finalValue24)}</span>
+            </div>
           </div>,
-        document.body
-      )}
+          document.body,
+        )}
     </div>
   );
 };

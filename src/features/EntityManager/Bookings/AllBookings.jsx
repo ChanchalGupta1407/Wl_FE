@@ -39,25 +39,25 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   const processedBookings = booking_Data?.data
     ? booking_Data.data.map((booking) => {
-      const startMs = new Date(booking.starts_at).getTime();
-      const endMs = new Date(booking.ends_at).getTime();
-      let diffMinutes = (endMs - startMs) / 60000;
-      if (diffMinutes < 0) diffMinutes += 24 * 60;
+        const startMs = new Date(booking.starts_at).getTime();
+        const endMs = new Date(booking.ends_at).getTime();
+        let diffMinutes = (endMs - startMs) / 60000;
+        if (diffMinutes < 0) diffMinutes += 24 * 60;
 
-      const duration = (diffMinutes / 60).toFixed(1);
+        const duration = (diffMinutes / 60).toFixed(1);
 
-      return {
-        ...booking,
-        duration,
-        customer: booking.user_id || { name: 'Unknown Customer' },
-        table: {
-          table_no: Array.isArray(booking.table_no)
-            ? booking.table_no.join(', ')
-            : booking.table_no,
-        },
-        seats_requested: booking.no_of_guests,
-      };
-    })
+        return {
+          ...booking,
+          duration,
+          customer: booking.user_id || { name: 'Unknown Customer' },
+          table: {
+            table_no: Array.isArray(booking.table_no)
+              ? booking.table_no.join(', ')
+              : booking.table_no,
+          },
+          seats_requested: booking.no_of_guests,
+        };
+      })
     : [];
 
   const totalBookings = processedBookings.length;

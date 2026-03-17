@@ -104,7 +104,16 @@ export const bookingApi = api.injectEndpoints({
       invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     extendBookingHours: builder.mutation({
-      query: ({ bookingId, extendedHours, newEndDate, newEndTime, paid_amount, payment_method, paymentId, points_redeemed }) => ({
+      query: ({
+        bookingId,
+        extendedHours,
+        newEndDate,
+        newEndTime,
+        paid_amount,
+        payment_method,
+        paymentId,
+        points_redeemed,
+      }) => ({
         url: `/bookings/${bookingId}/extend`,
         method: 'PUT',
         body: {

@@ -46,8 +46,6 @@ const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
   );
 };
 
-
-
 const WorkspaceList = ({
   filteredWorkspaces = [],
   entitiesData,
@@ -89,7 +87,9 @@ const WorkspaceList = ({
             const reviewCount = workspace.mockReview?.totalReviews || 0;
 
             const tables = Array.isArray(workspace.tables) ? workspace.tables : [];
-            const totalSeats = workspace.totalSeats || tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
+            const totalSeats =
+              workspace.totalSeats ||
+              tables.reduce((sum, table) => sum + Number(table.occupancy || 0), 0);
             const totalAvailableSeats = workspace.totalAvailableSeats || 0;
 
             const amenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
@@ -105,11 +105,9 @@ const WorkspaceList = ({
                 key={workspace._id}
                 className="group bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
               >
-
                 {/* ───────── Image Section ───────── */}
 
                 <div className="relative w-full h-[210px] overflow-hidden">
-
                   {workspace.images?.[0] ? (
                     <Link to={`/workspace/${workspace._id}`}>
                       <img
@@ -125,7 +123,6 @@ const WorkspaceList = ({
                   )}
 
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent"></div>
-
 
                   {/* Wishlist */}
 
@@ -161,12 +158,9 @@ const WorkspaceList = ({
                   )}
                 </div>
 
-
-
                 {/* ───────── Info Section ───────── */}
 
                 <div className="flex flex-col flex-1 py-3">
-
                   {/* Name */}
 
                   <Link to={`/workspace/${workspace._id}`} className="group/title px-3">
@@ -204,23 +198,18 @@ const WorkspaceList = ({
                     </span>
 
                     {reviewCount > 0 && (
-                      <span className="text-gray-400 text-xs">
-                        ({reviewCount} reviews)
-                      </span>
+                      <span className="text-gray-400 text-xs">({reviewCount} reviews)</span>
                     )}
                   </div>
 
                   {/* Amenity Tags */}
                   {displayAmenities.length > 0 && (
-
                     <div className="flex flex-wrap gap-2 mt-1 px-3">
-
                       {displayAmenities.map((amenity, idx) => {
                         // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
                         const resolved = amenity?.amenity || amenity;
 
-                        const name =
-                          resolved?.value || resolved?.name || `Amenity ${idx + 1}`;
+                        const name = resolved?.value || resolved?.name || `Amenity ${idx + 1}`;
 
                         const iconName = resolved?.icon;
 
@@ -229,9 +218,7 @@ const WorkspaceList = ({
                             key={idx}
                             className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full"
                           >
-                            {iconName && (
-                              <Icon name={iconName} className="w-8 h-8" />
-                            )}
+                            {iconName && <Icon name={iconName} className="w-8 h-8" />}
                             {name}
                           </span>
                         );
@@ -244,25 +231,16 @@ const WorkspaceList = ({
                     </div>
                   )}
 
-
-
                   {/* Promo */}
 
-                  <WorkspacePromoCodes
-                    workspaceId={workspace._id}
-                    entityId={workspace.entity_id}
-                  />
+                  <WorkspacePromoCodes workspaceId={workspace._id} entityId={workspace.entity_id} />
 
                   {/* Spacer */}
                   <div className="flex-1 min-h-[8px]" />
 
-
-
                   {/* ───────── Footer ───────── */}
 
                   <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 px-3">
-
-
                     {/* Seats */}
 
                     <div className="flex items-center gap-1.5 text-sm text-gray-600">
@@ -284,21 +262,13 @@ const WorkspaceList = ({
                         <div className="text-right">
                           <div className="text-primary font-bold text-lg leading-tight">
                             ₹{workspace.pricePerHour.toLocaleString('en-IN')}
-                            <span className="text-xs font-normal text-gray-500">
-                              /hr
-                            </span>
+                            <span className="text-xs font-normal text-gray-500">/hr</span>
                           </div>
 
-                          <div className="text-[11px] text-gray-400">
-                            Starting price
-                          </div>
+                          <div className="text-[11px] text-gray-400">Starting price</div>
                         </div>
                       ) : (
-
-                        <span className="text-xs text-gray-500 italic">
-                          Price on request
-                        </span>
-
+                        <span className="text-xs text-gray-500 italic">Price on request</span>
                       )}
 
                       <Link to={`/workspace/${workspace._id}`}>
@@ -316,40 +286,27 @@ const WorkspaceList = ({
             );
           })
         ) : (
-
-
           <div className="col-span-full text-center py-16">
-
             <Icon name="Search" className="w-10 h-10 mx-auto text-gray-300 mb-4" />
 
-            <div className="text-gray-700 text-lg font-semibold mb-1">
-              No workspaces found
-            </div>
+            <div className="text-gray-700 text-lg font-semibold mb-1">No workspaces found</div>
 
             {filters?.nearby ? (
-
               <p className="text-gray-500 text-sm">
                 No workspaces within {NEARBY_CONFIG.DEFAULT_RADIUS_KM} km of your location.
               </p>
-
             ) : (
-
               <p className="text-gray-500 text-sm">
                 Try adjusting filters or searching another location.
               </p>
-
             )}
-
           </div>
-
         )}
-
       </div>
 
       {/* Pagination */}
 
       {entitiesData?.pagination && entitiesData.pagination.total > 0 && (
-
         <div className="mt-8 flex justify-center">
           <TablePagination
             page={page}
@@ -358,11 +315,8 @@ const WorkspaceList = ({
             onPageChange={setPage}
             variant="workspace"
           />
-
         </div>
-
       )}
-
     </div>
   );
 };

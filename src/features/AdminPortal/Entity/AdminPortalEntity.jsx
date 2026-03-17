@@ -93,7 +93,10 @@ function AdminPortalEntity() {
       reader.readAsDataURL(blob);
       reader.onloadend = () => {
         const base64data = reader.result;
-        downloadBase64File(base64data, `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`);
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`,
+        );
         toastService.update(toastId, {
           render: 'QR Code downloaded successfully!',
           type: 'success',

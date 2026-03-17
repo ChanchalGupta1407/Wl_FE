@@ -40,13 +40,13 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
       <div className="flex items-center justify-between">
         {/* Mobile Back Button - visible only on mobile */}
         {canGoBack && (
-        <button
-          onClick={() => navigate(-1)}
-          className="lg:hidden p-2 ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
-          aria-label="Go back"
-        >
-          <Icon name="LeftArrow" className="w-6 h-6" />
-        </button>
+          <button
+            onClick={() => navigate(-1)}
+            className="lg:hidden p-2 ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+            aria-label="Go back"
+          >
+            <Icon name="LeftArrow" className="w-6 h-6" />
+          </button>
         )}
         {/* Spacer for desktop to balance the layout */}
         <div className="hidden lg:block w-10" />
@@ -54,7 +54,6 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
         <div className="relative">
           <div className="cursor-pointer mr-4" onClick={handleSettingsClick}>
             <Icon name="Setting" className="w-7 h-7" />
-
           </div>
           {dropdownOpen && (
             <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">

@@ -57,10 +57,10 @@ const RecentBookingsTable = ({ bookings }) => {
                       booking.booking_status === 'COMPLETED'
                         ? 'bg-emerald-50 text-emerald-600 border-emerald-200/60'
                         : booking.booking_status === 'CANCELLED'
-                        ? 'bg-rose-50 text-rose-600 border-rose-200/60'
-                        : booking.booking_status === 'CONFIRMED'
-                        ? 'bg-indigo-50 text-indigo-600 border-indigo-200/60'
-                        : 'bg-slate-50 text-slate-600 border-slate-200/60'
+                          ? 'bg-rose-50 text-rose-600 border-rose-200/60'
+                          : booking.booking_status === 'CONFIRMED'
+                            ? 'bg-indigo-50 text-indigo-600 border-indigo-200/60'
+                            : 'bg-slate-50 text-slate-600 border-slate-200/60'
                     }`}
                   >
                     {booking.booking_status}

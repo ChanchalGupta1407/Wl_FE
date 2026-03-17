@@ -77,36 +77,39 @@ const MyBooking = () => {
     error,
     isLoading,
   } = isUpcomingOrPrevious
-      ? useGetUserBookingsByTypeQuery({ userId, type: tab }, { skip: !userId })
-      : useGetUserBookingsQuery({ userId, status: tab.toUpperCase() }, { skip: !userId });
+    ? useGetUserBookingsByTypeQuery({ userId, type: tab }, { skip: !userId })
+    : useGetUserBookingsQuery({ userId, status: tab.toUpperCase() }, { skip: !userId });
 
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
   const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
 
   // Booking Type Helper
-  const getBookingType = useCallback((booking) => {
-    const now = currentTime;
-    const bookingStartDate = new Date(booking.starts_at);
-    const bookingEndDate = new Date(booking.ends_at);
+  const getBookingType = useCallback(
+    (booking) => {
+      const now = currentTime;
+      const bookingStartDate = new Date(booking.starts_at);
+      const bookingEndDate = new Date(booking.ends_at);
 
-    const { booking_status } = booking;
+      const { booking_status } = booking;
 
-    if (booking_status === 'COMPLETED') return 'completed';
-    if (booking_status === 'CANCELLED') return 'cancelled';
-    if (booking_status === 'PENDING') return 'pending';
+      if (booking_status === 'COMPLETED') return 'completed';
+      if (booking_status === 'CANCELLED') return 'cancelled';
+      if (booking_status === 'PENDING') return 'pending';
 
-    // Check time for active/completed status before returning confirmed/upcoming
-    if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
-    if (now > bookingEndDate) return 'completed';
+      // Check time for active/completed status before returning confirmed/upcoming
+      if (now >= bookingStartDate && now <= bookingEndDate) return 'active';
+      if (now > bookingEndDate) return 'completed';
 
-    if (booking_status === 'CONFIRMED') return 'confirmed';
+      if (booking_status === 'CONFIRMED') return 'confirmed';
 
-    // If the booking is 'ACCEPTED' and not yet active or completed by date
-    if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'upcoming';
+      // If the booking is 'ACCEPTED' and not yet active or completed by date
+      if (booking_status === 'ACCEPTED' && now < bookingStartDate) return 'upcoming';
 
-    return 'upcoming'; // All other statuses are considered upcoming
-  }, [currentTime]);
+      return 'upcoming'; // All other statuses are considered upcoming
+    },
+    [currentTime],
+  );
 
   // Normalize booking status for filtering
   const getBookingTabStatus = (booking) => {
@@ -129,18 +132,25 @@ const MyBooking = () => {
 
     const onCancelled = (data) => {
       dispatch(bookingApi.util.invalidateTags(['UserBookings']));
-      const refundMsg = data.refundAmount > 0
-        ? ` Refund of ₹${data.refundAmount} (${data.refundPercentage}%) initiated.`
-        : '';
+      const refundMsg =
+        data.refundAmount > 0
+          ? ` Refund of ₹${data.refundAmount} (${data.refundPercentage}%) initiated.`
+          : '';
       toastService.info(`Booking at ${data.entityName || 'workspace'} cancelled.${refundMsg}`);
     };
 
     const onExtended = (data) => {
       dispatch(bookingApi.util.invalidateTags(['UserBookings']));
       const endTime = data.newEndsAt
-        ? new Date(data.newEndsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+        ? new Date(data.newEndsAt).toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          })
         : '';
-      toastService.success(`Booking at ${data.entityName || 'workspace'} extended${endTime ? ` to ${endTime}` : ''} ⏱️`);
+      toastService.success(
+        `Booking at ${data.entityName || 'workspace'} extended${endTime ? ` to ${endTime}` : ''} ⏱️`,
+      );
     };
 
     const onCompleted = (data) => {
@@ -151,15 +161,21 @@ const MyBooking = () => {
     const onStatusChanged = (data) => {
       dispatch(bookingApi.util.invalidateTags(['UserBookings']));
       const status = data.newStatus || data.booking?.booking_status || 'updated';
-      toastService.info(`Booking at ${data.entityName || 'workspace'} is now ${status.toLowerCase()}.`);
+      toastService.info(
+        `Booking at ${data.entityName || 'workspace'} is now ${status.toLowerCase()}.`,
+      );
     };
 
     const onReminder = (data) => {
       const mins = data.minutesLeft || 0;
       if (data.reminderType === 'startingSoon') {
-        toastService.info(`🔔 Your booking at ${data.entityName || 'workspace'} starts in ${mins} minutes!`);
+        toastService.info(
+          `🔔 Your booking at ${data.entityName || 'workspace'} starts in ${mins} minutes!`,
+        );
       } else if (data.reminderType === 'endingSoon') {
-        toastService.warning(`⏰ Your booking at ${data.entityName || 'workspace'} ends in ${mins} minutes!`);
+        toastService.warning(
+          `⏰ Your booking at ${data.entityName || 'workspace'} ends in ${mins} minutes!`,
+        );
         // Refresh bookings so extend/finish UI appears
         dispatch(bookingApi.util.invalidateTags(['UserBookings']));
       }
@@ -254,7 +270,7 @@ const MyBooking = () => {
 
       if (result?.refund?.amount > 0) {
         toastService.success(
-          `Booking cancelled! ₹${result.refund.amount} (${result.refund.percentage}%) will be ${refundType === 'payment_method' ? 'refunded to your payment method' : 'added as credits'}.`
+          `Booking cancelled! ₹${result.refund.amount} (${result.refund.percentage}%) will be ${refundType === 'payment_method' ? 'refunded to your payment method' : 'added as credits'}.`,
         );
       } else {
         toastService.success('Booking cancelled successfully!');
@@ -280,7 +296,11 @@ const MyBooking = () => {
     setSelectedBooking(null);
 
     let newEndDate = new Date(booking.ends_at).toISOString().split('T')[0];
-    let newEndTime = new Date(booking.ends_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    let newEndTime = new Date(booking.ends_at).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
 
     if (hours) {
       const currentEnd = new Date(booking.ends_at);
@@ -301,7 +321,11 @@ const MyBooking = () => {
       bookingId: booking._id,
 
       booking_start_date: startsAtDate.toISOString().split('T')[0],
-      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
       booking_end_date: newEndDate,
       booking_end_time: newEndTime,
 
@@ -364,7 +388,11 @@ const MyBooking = () => {
       const endsAtDate = new Date(booking.ends_at);
       endInfo = {
         booking_end_date: endsAtDate.toISOString().split('T')[0],
-        booking_end_time: endsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        booking_end_time: endsAtDate.toLocaleTimeString('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }),
       };
     }
 
@@ -373,7 +401,11 @@ const MyBooking = () => {
       isReschedule: true,
       bookingId: booking._id,
       booking_start_date: startsAtDate.toISOString().split('T')[0],
-      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      booking_start_time: startsAtDate.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
       ...endInfo,
     });
   };
@@ -382,7 +414,10 @@ const MyBooking = () => {
   const handleConfirmFinish = async () => {
     if (!finishModalBooking) return;
     try {
-      await updateBookingStatus({ bookingId: finishModalBooking._id, status: 'COMPLETED' }).unwrap();
+      await updateBookingStatus({
+        bookingId: finishModalBooking._id,
+        status: 'COMPLETED',
+      }).unwrap();
       toastService.success('Booking finished successfully!');
       setFinishModalBooking(null);
     } catch (error) {
@@ -465,14 +500,25 @@ const MyBooking = () => {
               <p className="text-gray-700 text-[15px] mb-5">
                 Are you sure you want to finish this booking early?
               </p>
-              
+
               <div className="p-3 sm:p-4 flex items-start gap-3">
-                <svg className="w-5 h-5 text-orange-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  className="w-5 h-5 text-orange-500 mt-0.5 flex-shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <div className="text-sm text-gray-600">
                   <span className="font-medium block mb-0.5 text-orange-800">Note:</span>
-                  This will mark the booking as completed automatically. You won't be able to extend or resume it after this.
+                  This will mark the booking as completed automatically. You won't be able to extend
+                  or resume it after this.
                 </div>
               </div>
 
@@ -498,12 +544,14 @@ const MyBooking = () => {
 
         {/* ... (existing Cancel Modal, Feedback Modal, etc.) */}
 
-
         {/* Cancel Modal */}
         {cancelBooking && (
           <Modal
             title="Cancel Booking?"
-            onClose={() => { setCancelBooking(null); setRefundType('credits'); }}
+            onClose={() => {
+              setCancelBooking(null);
+              setRefundType('credits');
+            }}
             className="px-3 sm:px-6"
           >
             <p className="text-base text-gray relative bottom-1">
@@ -518,7 +566,9 @@ const MyBooking = () => {
                 <li>25% refund if cancelled 2–6 hours before.</li>
                 <li>No refund if cancelled less than 2 hours before.</li>
               </ul>
-              <p className="mt-2 text-xs text-gray-500">Points redeemed will be returned to your account.</p>
+              <p className="mt-2 text-xs text-gray-500">
+                Points redeemed will be returned to your account.
+              </p>
             </div>
 
             {/* Refund Type Selector */}
@@ -555,7 +605,10 @@ const MyBooking = () => {
             <div className="flex justify-end gap-4 mt-9">
               <Button
                 className="border border-[var(--color-red)] px-4 py-1 text-danger"
-                onClick={() => { setCancelBooking(null); setRefundType('credits'); }}
+                onClick={() => {
+                  setCancelBooking(null);
+                  setRefundType('credits');
+                }}
               >
                 No
               </Button>
@@ -585,8 +638,9 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`workspace-${star}`}
-                      className={`cursor-pointer text-2xl ${star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
-                        }`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.workspaceExperience ? 'text-yellow-400' : 'text-gray-300'
+                      }`}
                       onClick={() => setRatings((prev) => ({ ...prev, workspaceExperience: star }))}
                     >
                       ★
@@ -604,8 +658,9 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`food-${star}`}
-                      className={`cursor-pointer text-2xl ${star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
-                        }`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.foodExperience ? 'text-yellow-400' : 'text-gray-300'
+                      }`}
                       onClick={() => setRatings((prev) => ({ ...prev, foodExperience: star }))}
                     >
                       ★
@@ -623,8 +678,9 @@ const MyBooking = () => {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={`overall-${star}`}
-                      className={`cursor-pointer text-2xl ${star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
-                        }`}
+                      className={`cursor-pointer text-2xl ${
+                        star <= ratings.overallExperience ? 'text-yellow-400' : 'text-gray-300'
+                      }`}
                       onClick={() => setRatings((prev) => ({ ...prev, overallExperience: star }))}
                     >
                       ★
@@ -693,7 +749,7 @@ const MyBooking = () => {
           <BookingPopup
             workspace={{
               ...rescheduleBookingData.entity_id,
-              entity_id: rescheduleBookingData.entity_id?._id || rescheduleBookingData.entity_id
+              entity_id: rescheduleBookingData.entity_id?._id || rescheduleBookingData.entity_id,
             }}
             prefilledData={rescheduleBookingData}
             onClose={() => setRescheduleBookingData(null)}

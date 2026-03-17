@@ -41,10 +41,7 @@ const NotificationMenu = () => {
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
 
   // Fetch historical notifications
-  const {
-    data: historicalNotifications,
-    isSuccess,
-  } = useGetUserNotificationsQuery();
+  const { data: historicalNotifications, isSuccess } = useGetUserNotificationsQuery();
 
   const [clearUserNotificationsApi] = useClearUserNotificationsMutation();
   const [markNotificationAsOpened] = useMarkNotificationAsOpenedMutation();
@@ -77,7 +74,7 @@ const NotificationMenu = () => {
         if (role === 'admin') return '/admin/bookings-overview';
         if (role === 'professional') return '/booking/my-bookings';
         if (role === 'entity_manager') return '/entity-manager/all-bookings';
-        if (role === 'organisation') return '/org/dashboard'; 
+        if (role === 'organisation') return '/org/dashboard';
         break;
 
       case NOTIFICATION_TYPES.USER_REGISTER:
@@ -87,12 +84,12 @@ const NotificationMenu = () => {
       case NOTIFICATION_TYPES.PURCHASE:
       case NOTIFICATION_TYPES.CREDIT_EXPIRY:
         if (role === 'professional') return '/booking/credits';
-        if (role === 'entity_manager') return '/entity-manager/subscriptions'; 
+        if (role === 'entity_manager') return '/entity-manager/subscriptions';
         if (role === 'admin') return '/admin/subscriptions';
         break;
-      
+
       case NOTIFICATION_TYPES.INVITATION:
-         return '/'; 
+        return '/';
 
       default:
         return null;
@@ -112,7 +109,7 @@ const NotificationMenu = () => {
       if (link === 'CHAT_WIDGET') {
         dispatch(setWidgetOpen(true));
         if (notification.conversationId) {
-           dispatch(setActiveConversation(notification.conversationId));
+          dispatch(setActiveConversation(notification.conversationId));
         }
       } else if (link) {
         navigate(link);
@@ -139,7 +136,7 @@ const NotificationMenu = () => {
     const handleClickOutside = (event) => {
       // If the click is inside the modal (confirm popup), do not close the menu
       if (showConfirmPopup) return;
-      
+
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsOpen(false);
       }
@@ -170,7 +167,7 @@ const NotificationMenu = () => {
         return 'BellGrey';
     }
   };
-  
+
   // Format Date Helper
   const getTimeAgo = (dateRequest) => {
     if (!dateRequest) return '';
@@ -211,7 +208,7 @@ const NotificationMenu = () => {
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray bg-gray-50/50 backdrop-blur-sm">
               <h2 className="text-base font-bold text-primary">Notifications</h2>
               <div className="flex items-center gap-1">
-                 <button
+                <button
                   onClick={handleMarkAllAsRead}
                   className="p-2 text-gray hover:text-primary hover:bg-[var(--teal-light)] rounded-full transition-colors"
                   title="Mark all as read"
@@ -231,11 +228,11 @@ const NotificationMenu = () => {
                   <Icon name="Delete" className="w-6 h-6 text-current" />
                 </button>
                 <button
-                    onClick={() => setIsOpen(false)}
-                    className="p-2 text-gray hover:text-dark-gray hover:bg-[var(--bg-hover)] rounded-full transition-colors"
-                    title="Close"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2 text-gray hover:text-dark-gray hover:bg-[var(--bg-hover)] rounded-full transition-colors"
+                  title="Close"
                 >
-                   <Icon name="Close" className="w-6 h-6 text-current" />
+                  <Icon name="Close" className="w-6 h-6 text-current" />
                 </button>
               </div>
             </div>
@@ -248,7 +245,9 @@ const NotificationMenu = () => {
                     <Icon name="BellGrey" className="w-8 h-8 opacity-50" />
                   </div>
                   <p className="text-gray text-sm font-medium">No new notifications</p>
-                  <p className="text-light-gray text-xs mt-1">We'll let you know when something arrives.</p>
+                  <p className="text-light-gray text-xs mt-1">
+                    We'll let you know when something arrives.
+                  </p>
                 </div>
               ) : (
                 <ul className="divide-y divide-gray-50">
@@ -267,30 +266,39 @@ const NotificationMenu = () => {
 
                       {/* Icon */}
                       <div className="flex-shrink-0 pt-1">
-                         <div className={`h-10 w-10 rounded-full flex items-center justify-center border ${
-                           !notification.read 
-                             ? 'bg-white border-teal-100 shadow-sm text-primary' 
-                             : 'bg-[var(--bg-gray)] border-gray text-gray'
-                         }`}>
-                            <Icon name={getIconName(notification.type)} className="w-5 h-5 text-current" />
-                         </div>
+                        <div
+                          className={`h-10 w-10 rounded-full flex items-center justify-center border ${
+                            !notification.read
+                              ? 'bg-white border-teal-100 shadow-sm text-primary'
+                              : 'bg-[var(--bg-gray)] border-gray text-gray'
+                          }`}
+                        >
+                          <Icon
+                            name={getIconName(notification.type)}
+                            className="w-5 h-5 text-current"
+                          />
+                        </div>
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        <p className={`text-sm leading-snug ${
-                          !notification.read 
-                            ? 'text-primary font-bold' 
-                            : 'text-dark-gray font-medium'
-                        }`}>
-                           {/* We could try to extract a title, but message is usually the full text. Keeping it simple. */}
-                           {notification.type.replace(/_/g, ' ')}
+                        <p
+                          className={`text-sm leading-snug ${
+                            !notification.read
+                              ? 'text-primary font-bold'
+                              : 'text-dark-gray font-medium'
+                          }`}
+                        >
+                          {/* We could try to extract a title, but message is usually the full text. Keeping it simple. */}
+                          {notification.type.replace(/_/g, ' ')}
                         </p>
-                        <p className={`text-sm text-gray line-clamp-2 ${!notification.read ? 'font-medium' : ''}`}>
+                        <p
+                          className={`text-sm text-gray line-clamp-2 ${!notification.read ? 'font-medium' : ''}`}
+                        >
                           {notification.message}
                         </p>
                         <p className="text-xs text-light-gray pt-1">
-                           {getTimeAgo(notification.createdAt)}
+                          {getTimeAgo(notification.createdAt)}
                         </p>
                       </div>
                     </li>
@@ -298,12 +306,11 @@ const NotificationMenu = () => {
                 </ul>
               )}
             </div>
-            
+
             {/* Footer decoration */}
             <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray text-center">
-                 {/* Optional: View All link */}
+              {/* Optional: View All link */}
             </div>
-
           </motion.div>
         )}
       </AnimatePresence>
@@ -311,18 +318,18 @@ const NotificationMenu = () => {
       {/* Confirmation Popup */}
       {showConfirmPopup && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            {/* Backdrop */}
-          <div 
-             className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity" 
-             onClick={() => setShowConfirmPopup(false)}
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+            onClick={() => setShowConfirmPopup(false)}
           />
-          
+
           {/* Modal */}
           <div className="relative white-bg rounded-2xl shadow-2xl p-6 w-full max-w-sm scale-100 opacity-100 transition-all border border-gray">
             <div className="flex flex-col items-center text-center space-y-3">
-               <div className="bg-red-50 p-3 rounded-full">
-                  <Icon name="Delete" className="w-8 h-8 text-danger" />
-               </div>
+              <div className="bg-red-50 p-3 rounded-full">
+                <Icon name="Delete" className="w-8 h-8 text-danger" />
+              </div>
               <h3 className="text-lg font-bold text-dark-gray">Clear all notifications?</h3>
               <p className="text-sm text-gray">
                 This action cannot be undone. Are you sure you want to remove all notifications?
@@ -337,7 +344,7 @@ const NotificationMenu = () => {
               </button>
               <button
                 onClick={async () => {
-                   try {
+                  try {
                     await clearUserNotificationsApi().unwrap();
                     dispatch(clearNotifications());
                     setShowConfirmPopup(false);
@@ -359,5 +366,3 @@ const NotificationMenu = () => {
 };
 
 export default NotificationMenu;
-
-

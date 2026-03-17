@@ -97,19 +97,27 @@ const ReceiptModal = ({ booking, onClose }) => {
               label="Start Date"
               value={new Date(booking.starts_at).toLocaleDateString()}
             />
-            <ReceiptItem label="Start Time" value={new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} />
             <ReceiptItem
-              label="End Date"
-              value={new Date(booking.ends_at).toLocaleDateString()}
+              label="Start Time"
+              value={new Date(booking.starts_at).toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              })}
             />
-            <ReceiptItem label="End Time" value={new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} />
+            <ReceiptItem label="End Date" value={new Date(booking.ends_at).toLocaleDateString()} />
+            <ReceiptItem
+              label="End Time"
+              value={new Date(booking.ends_at).toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              })}
+            />
             <ReceiptItem label="Duration" value={booking.booking_type || 'N/A'} />
             <ReceiptItem label="Booking Type" value={booking.booking_name} />
             <ReceiptItem label="Guests" value={booking.no_of_guests} />
-            <ReceiptItem
-              label="Status"
-              value={<StatusBadge status={booking.booking_status} />}
-            />
+            <ReceiptItem label="Status" value={<StatusBadge status={booking.booking_status} />} />
 
             <Section title="User Information">
               <ReceiptItem label="Name" value={booking.user_id?.name} />
@@ -118,24 +126,13 @@ const ReceiptModal = ({ booking, onClose }) => {
             </Section>
 
             <Section title="Payment Details">
-              <ReceiptItem
-                label="Total Price"
-                value={`₹${booking.total_price || 0}`}
-                highlight
-              />
+              <ReceiptItem label="Total Price" value={`₹${booking.total_price || 0}`} highlight />
               <ReceiptItem
                 label="Payment Status"
                 value={<StatusBadge status={booking.payment_status} />}
               />
-              <ReceiptItem
-                label="Payment Method"
-                value={getPaymentMethod(booking)}
-              />
-              <ReceiptItem
-                label="Transaction ID"
-                value={booking.payment_id || 'N/A'}
-                truncate
-              />
+              <ReceiptItem label="Payment Method" value={getPaymentMethod(booking)} />
+              <ReceiptItem label="Transaction ID" value={booking.payment_id || 'N/A'} truncate />
             </Section>
           </div>
 
@@ -153,8 +150,9 @@ const ReceiptItem = ({ label, value, highlight, truncate }) => (
   <div className="flex justify-between items-start gap-3 sm:gap-4 border-b last:border-b-0 pb-2">
     <span className="text-black text-xs sm:text-sm whitespace-nowrap flex-shrink-0">{label}</span>
     <span
-      className={`text-right font-medium ${highlight ? 'text-base sm:text-lg text-black' : 'text-xs sm:text-sm text-gray-900'
-        } ${truncate ? 'break-all max-w-[200px] sm:max-w-[260px]' : ''}`}
+      className={`text-right font-medium ${
+        highlight ? 'text-base sm:text-lg text-black' : 'text-xs sm:text-sm text-gray-900'
+      } ${truncate ? 'break-all max-w-[200px] sm:max-w-[260px]' : ''}`}
     >
       {value}
     </span>

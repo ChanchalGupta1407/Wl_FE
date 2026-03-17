@@ -10,9 +10,9 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
     if (!isOpen) return;
 
     const scanner = new Html5QrcodeScanner(
-      "qr-reader",
+      'qr-reader',
       { fps: 10, qrbox: { width: 250, height: 250 } },
-      false
+      false,
     );
 
     const onScan = (decodedText, decodedResult) => {
@@ -28,8 +28,8 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
     scanner.render(onScan, onError);
 
     return () => {
-      scanner.clear().catch(error => {
-        console.error("Failed to clear html5QrcodeScanner. ", error);
+      scanner.clear().catch((error) => {
+        console.error('Failed to clear html5QrcodeScanner. ', error);
       });
     };
   }, [isOpen, onScanSuccess]);
@@ -46,11 +46,11 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           <FiX className="w-6 h-6" />
         </Button>
         <h2 className="text-xl font-bold mb-4 text-center">Scan QR Code</h2>
-        
+
         {error && <p className="text-red-500 text-center mb-2">{error}</p>}
-        
+
         <div id="qr-reader" className="w-full"></div>
-        
+
         <p className="text-sm text-gray-500 text-center mt-4">
           Point your camera at a Workleisure QR code.
         </p>

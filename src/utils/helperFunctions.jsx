@@ -81,9 +81,23 @@ export const downloadReceipt = (booking) => {
   addDetailRow('Entity', booking.entity_id?.name || 'N/A');
   addDetailRow('Location', booking.entity_id?.address?.formattedAddress || 'N/A');
   addDetailRow('Start Date', new Date(booking.starts_at).toLocaleDateString() || 'N/A');
-  addDetailRow('Start Time', new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }) || 'N/A');
+  addDetailRow(
+    'Start Time',
+    new Date(booking.starts_at).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }) || 'N/A',
+  );
   addDetailRow('End Date', new Date(booking.ends_at).toLocaleDateString() || 'N/A');
-  addDetailRow('End Time', new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }) || 'N/A');
+  addDetailRow(
+    'End Time',
+    new Date(booking.ends_at).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }) || 'N/A',
+  );
   addDetailRow('Duration', booking.booking_type || 'N/A');
   addDetailRow('Booking Type', booking.booking_name || 'N/A');
   addDetailRow('Guests', booking.no_of_guests || 'N/A');
@@ -116,7 +130,9 @@ export const downloadReceipt = (booking) => {
         ? 'Promo Code (Waived)'
         : booking.payment_id?.startsWith('SUBSCRIPTION_')
           ? 'Subscription'
-          : booking.payment_id ? 'Razorpay' : 'N/A';
+          : booking.payment_id
+            ? 'Razorpay'
+            : 'N/A';
   addDetailRow('Payment Method', paymentMethod);
   addDetailRow('Transaction ID', booking.payment_id || 'N/A');
   y += 20;
@@ -136,7 +152,7 @@ export const downloadReceipt = (booking) => {
   // Save file — handle WebView vs browser
   const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
   const base64Data = doc.output('datauristring').split(',')[1];
-  
+
   downloadBase64File(`data:application/pdf;base64,${base64Data}`, fileName);
 };
 
@@ -152,12 +168,13 @@ export const downloadBase64File = (dataUri, fileName) => {
   // Prefer native Flutter API bridge if available, over browser fallbacks
   if (window.FlutterDownload && window.FlutterDownload.postMessage) {
     // Bridge data to Flutter via JS channel
-    window.FlutterDownload.postMessage(
-      JSON.stringify({ data: base64Data, fileName })
-    );
+    window.FlutterDownload.postMessage(JSON.stringify({ data: base64Data, fileName }));
   } else if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
     // Fallback for alternate flutter webview plugin
-    window.flutter_inappwebview.callHandler('FlutterDownload', JSON.stringify({ data: base64Data, fileName }));
+    window.flutter_inappwebview.callHandler(
+      'FlutterDownload',
+      JSON.stringify({ data: base64Data, fileName }),
+    );
   } else {
     // Standard browser download
     const link = document.createElement('a');

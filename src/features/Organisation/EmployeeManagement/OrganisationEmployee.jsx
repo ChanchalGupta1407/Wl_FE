@@ -254,9 +254,7 @@ const OrganisationEmployee = () => {
                 />
               </div>
               <div className="relative w-full md:w-64 xl:w-72">
-                <Select
-                variant="legacy"
-                value={statusFilter} onValueChange={setStatusFilter}>
+                <Select variant="legacy" value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Filter by Status" />
                   </SelectTrigger>
@@ -630,7 +628,7 @@ const OrganisationEmployee = () => {
                 {/* Role Select */}
                 <div className="">
                   <Select
-                  variant="legacy"
+                    variant="legacy"
                     value={selectedEmployee.role}
                     onValueChange={(value) => {
                       handleUpdateEmployee(selectedEmployee._id, value);

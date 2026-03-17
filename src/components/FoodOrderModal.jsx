@@ -1,37 +1,67 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { IoClose, IoAdd, IoRemove, IoCart, IoSearch, IoChevronBack, IoCalendar, IoTime } from 'react-icons/io5';
+import {
+  IoClose,
+  IoAdd,
+  IoRemove,
+  IoCart,
+  IoSearch,
+  IoChevronBack,
+  IoCalendar,
+  IoTime,
+} from 'react-icons/io5';
 import { MdRestaurantMenu, MdEventAvailable } from 'react-icons/md';
 import toastService from '../utils/toastService';
 import {
-  closeFoodModal, addToCart, removeFromCart, updateQuantity,
-  clearCart, setOrderType, setSpecialInstructions, setSelectedBooking,
-  selectCartTotal, selectCartItemCount, resetFoodOrder,
+  closeFoodModal,
+  addToCart,
+  removeFromCart,
+  updateQuantity,
+  clearCart,
+  setOrderType,
+  setSpecialInstructions,
+  setSelectedBooking,
+  selectCartTotal,
+  selectCartItemCount,
+  resetFoodOrder,
 } from '@/store/slices/foodOrderSlice';
 import {
   useGetEntityMenuQuery,
   usePlaceOrderMutation,
-  useVerifyFoodOrderPaymentMutation
+  useVerifyFoodOrderPaymentMutation,
 } from '@/store/services/foodOrderApi';
-import { useGetConfirmedBookingsForEntityQuery, useGetUserCreditBalanceQuery } from '@/store/services/bookingApi';
+import {
+  useGetConfirmedBookingsForEntityQuery,
+  useGetUserCreditBalanceQuery,
+} from '@/store/services/bookingApi';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 
 const FOOD_TYPE_COLORS = {
-  veg: '#22c55e', 'non-veg': '#ef4444', egg: '#f59e0b', vegan: '#10b981',
+  veg: '#22c55e',
+  'non-veg': '#ef4444',
+  egg: '#f59e0b',
+  vegan: '#10b981',
 };
 
 const FoodOrderModal = () => {
   const dispatch = useDispatch();
   const {
-    isModalOpen, selectedBookingId, selectedEntityId,
-    selectedEntityName, cartItems, orderType, specialInstructions,
+    isModalOpen,
+    selectedBookingId,
+    selectedEntityId,
+    selectedEntityName,
+    cartItems,
+    orderType,
+    specialInstructions,
   } = useSelector((s) => s.foodOrder);
   const userId = useSelector((s) => s?.auth?.user?.id);
   const cartTotal = useSelector(selectCartTotal);
   const cartCount = useSelector(selectCartItemCount);
   const isAuthenticated = useSelector((store) => store.auth.isAuthenticated);
-  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
   const currentUser = userDetailsData?.data?.user || userDetailsData?.user || null;
 
   const [step, setStep] = useState('booking-select'); // 'booking-select' | 'menu' | 'cart'
@@ -45,10 +75,10 @@ const FoodOrderModal = () => {
     { skip: !selectedEntityId || !isModalOpen },
   );
 
-  const { data: confirmedBookingsData, isLoading: bookingsLoading } = useGetConfirmedBookingsForEntityQuery(
-    selectedEntityId,
-    { skip: !selectedEntityId || !isModalOpen || !isAuthenticated },
-  );
+  const { data: confirmedBookingsData, isLoading: bookingsLoading } =
+    useGetConfirmedBookingsForEntityQuery(selectedEntityId, {
+      skip: !selectedEntityId || !isModalOpen || !isAuthenticated,
+    });
 
   const confirmedBookings = confirmedBookingsData?.bookings || [];
 
@@ -61,11 +91,13 @@ const FoodOrderModal = () => {
     if (selectedBookingId) {
       setStep('menu');
     } else if (confirmedBookings.length === 1) {
-      dispatch(setSelectedBooking({
-        bookingId: confirmedBookings[0]._id,
-        entityId: selectedEntityId,
-        entityName: selectedEntityName,
-      }));
+      dispatch(
+        setSelectedBooking({
+          bookingId: confirmedBookings[0]._id,
+          entityId: selectedEntityId,
+          entityName: selectedEntityName,
+        }),
+      );
       setStep('menu');
     } else if (confirmedBookings.length > 1 && !selectedBookingId) {
       setStep('booking-select');
@@ -102,16 +134,18 @@ const FoodOrderModal = () => {
   }, [categories]);
 
   const filteredItems = useMemo(() => {
-    let items = activeCategory === 'All'
-      ? allItems
-      : categories.find((c) => c.category === activeCategory)?.items || [];
+    let items =
+      activeCategory === 'All'
+        ? allItems
+        : categories.find((c) => c.category === activeCategory)?.items || [];
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      items = items.filter((i) =>
-        i.name?.toLowerCase().includes(q) ||
-        i.description?.toLowerCase().includes(q) ||
-        i.tags?.some((t) => t.toLowerCase().includes(q)),
+      items = items.filter(
+        (i) =>
+          i.name?.toLowerCase().includes(q) ||
+          i.description?.toLowerCase().includes(q) ||
+          i.tags?.some((t) => t.toLowerCase().includes(q)),
       );
     }
     return items;
@@ -121,14 +155,22 @@ const FoodOrderModal = () => {
     return ['All', ...categories.map((c) => c.category)];
   }, [categories]);
 
-  const handleAddToCart = useCallback((menuItem) => {
-    dispatch(addToCart({ menuItem, quantity: 1, customizations: [] }));
-    toastService.success(`${menuItem.name} added to cart`, { autoClose: 1000 });
-  }, [dispatch]);
+  const handleAddToCart = useCallback(
+    (menuItem) => {
+      dispatch(addToCart({ menuItem, quantity: 1, customizations: [] }));
+      toastService.success(`${menuItem.name} added to cart`, { autoClose: 1000 });
+    },
+    [dispatch],
+  );
 
-  const getItemCartQty = useCallback((itemId) => {
-    return cartItems.filter((ci) => ci.menuItemId === itemId).reduce((sum, ci) => sum + ci.quantity, 0);
-  }, [cartItems]);
+  const getItemCartQty = useCallback(
+    (itemId) => {
+      return cartItems
+        .filter((ci) => ci.menuItemId === itemId)
+        .reduce((sum, ci) => sum + ci.quantity, 0);
+    },
+    [cartItems],
+  );
 
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) {
@@ -163,8 +205,10 @@ const FoodOrderModal = () => {
       if (res.data?.razorpayOrder) {
         const rpOrder = res.data.razorpayOrder;
         const foodOrderId = res.data.order._id;
-        
-        const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
+
+        const scriptLoaded = await loadRazorpayScript(
+          'https://checkout.razorpay.com/v1/checkout.js',
+        );
         if (!scriptLoaded) {
           return toastService.error('Razorpay SDK failed to load.');
         }
@@ -190,7 +234,7 @@ const FoodOrderModal = () => {
                 paymentId: response.razorpay_payment_id,
                 signature: response.razorpay_signature,
               }).unwrap();
-              
+
               toastService.success('Payment successful! Order placed. 🎉');
               dispatch(resetFoodOrder());
             } catch (vErr) {
@@ -201,14 +245,16 @@ const FoodOrderModal = () => {
             ondismiss: () => {
               toastService.info('Payment cancelled. You can retry from your orders.');
               dispatch(resetFoodOrder());
-            }
-          }
+            },
+          },
         };
 
         const rzp = new window.Razorpay(options);
         rzp.open();
       } else {
-        toastService.success(isScheduledOrder ? 'Scheduled order placed! 📅🎉' : 'Order placed successfully! 🎉');
+        toastService.success(
+          isScheduledOrder ? 'Scheduled order placed! 📅🎉' : 'Order placed successfully! 🎉',
+        );
         dispatch(resetFoodOrder());
       }
     } catch (err) {
@@ -226,23 +272,29 @@ const FoodOrderModal = () => {
   };
 
   const handleSelectBooking = (booking) => {
-    dispatch(setSelectedBooking({
-      bookingId: booking._id,
-      entityId: selectedEntityId,
-      entityName: selectedEntityName,
-    }));
+    dispatch(
+      setSelectedBooking({
+        bookingId: booking._id,
+        entityId: selectedEntityId,
+        entityName: selectedEntityName,
+      }),
+    );
     setStep('menu');
   };
 
   const formatBookingTime = (dateStr) => {
     return new Date(dateStr).toLocaleTimeString('en-IN', {
-      hour: '2-digit', minute: '2-digit', hour12: true,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
     });
   };
 
   const formatBookingDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
     });
   };
 
@@ -258,8 +310,10 @@ const FoodOrderModal = () => {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white/50 backdrop-blur-md">
           <div className="flex items-center gap-3">
             {step !== 'menu' && (
-              <button onClick={() => setStep(step === 'cart' ? 'menu' : 'menu')}
-                className="p-1 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100">
+              <button
+                onClick={() => setStep(step === 'cart' ? 'menu' : 'menu')}
+                className="p-1 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100"
+              >
                 <IoChevronBack size={22} />
               </button>
             )}
@@ -273,8 +327,10 @@ const FoodOrderModal = () => {
           </div>
           <div className="flex items-center gap-3">
             {step === 'menu' && cartCount > 0 && (
-              <button onClick={() => setStep('cart')}
-                className="relative flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#20B08E] rounded-lg hover:bg-[#1a9a7d] transition">
+              <button
+                onClick={() => setStep('cart')}
+                className="relative flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#20B08E] rounded-lg hover:bg-[#1a9a7d] transition"
+              >
                 <IoCart size={18} />
                 Cart
                 <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
@@ -282,8 +338,10 @@ const FoodOrderModal = () => {
                 </span>
               </button>
             )}
-            <button onClick={handleClose}
-              className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+            <button
+              onClick={handleClose}
+              className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"
+            >
               <IoClose size={22} />
             </button>
           </div>
@@ -295,7 +353,9 @@ const FoodOrderModal = () => {
           {step === 'booking-select' && (
             <div className="p-6">
               {bookingsLoading ? (
-                <div className="flex items-center justify-center py-20"><Loading /></div>
+                <div className="flex items-center justify-center py-20">
+                  <Loading />
+                </div>
               ) : !isAuthenticated ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                   <MdEventAvailable className="text-6xl mb-4 opacity-30" />
@@ -307,19 +367,28 @@ const FoodOrderModal = () => {
                   <MdEventAvailable className="text-6xl mb-4 opacity-30" />
                   <p className="font-semibold text-gray-600 text-lg mb-2">No Confirmed Booking</p>
                   <p className="text-sm text-gray-400 text-center max-w-xs">
-                    You need a confirmed booking at this restaurant to order food. Book a table first!
+                    You need a confirmed booking at this restaurant to order food. Book a table
+                    first!
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm font-medium text-gray-600 mb-4">Select a booking to order for:</p>
+                  <p className="text-sm font-medium text-gray-600 mb-4">
+                    Select a booking to order for:
+                  </p>
                   {confirmedBookings.map((booking) => (
-                    <button key={booking._id}
+                    <button
+                      key={booking._id}
                       onClick={() => handleSelectBooking(booking)}
-                      className="w-full flex items-center gap-4 p-4 rounded-2xl border border-gray-100 hover:border-[#20B08E]/40 hover:bg-[#20B08E]/5 transition-all text-left">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg ${
-                        booking.isActive ? 'bg-[#20B08E]' : 'bg-gradient-to-br from-blue-400 to-blue-600'
-                      }`}>
+                      className="w-full flex items-center gap-4 p-4 rounded-2xl border border-gray-100 hover:border-[#20B08E]/40 hover:bg-[#20B08E]/5 transition-all text-left"
+                    >
+                      <div
+                        className={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg ${
+                          booking.isActive
+                            ? 'bg-[#20B08E]'
+                            : 'bg-gradient-to-br from-blue-400 to-blue-600'
+                        }`}
+                      >
                         {booking.isActive ? <IoTime size={22} /> : <IoCalendar size={22} />}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -327,17 +396,21 @@ const FoodOrderModal = () => {
                           <span className="font-semibold text-gray-800 text-sm">
                             {formatBookingDate(booking.starts_at)}
                           </span>
-                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                            booking.isActive
-                              ? 'bg-[#20B08E]/10 text-[#20B08E]'
-                              : 'bg-blue-50 text-blue-600'
-                          }`}>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                              booking.isActive
+                                ? 'bg-[#20B08E]/10 text-[#20B08E]'
+                                : 'bg-blue-50 text-blue-600'
+                            }`}
+                          >
                             {booking.isActive ? '✅ Now' : '📅 Upcoming'}
                           </span>
                         </div>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {formatBookingTime(booking.starts_at)} – {formatBookingTime(booking.ends_at)}
-                          {' · '}{booking.no_of_guests} guest{booking.no_of_guests > 1 ? 's' : ''}
+                          {formatBookingTime(booking.starts_at)} –{' '}
+                          {formatBookingTime(booking.ends_at)}
+                          {' · '}
+                          {booking.no_of_guests} guest{booking.no_of_guests > 1 ? 's' : ''}
                         </p>
                       </div>
                       <IoChevronBack className="text-gray-300 rotate-180" size={18} />
@@ -355,8 +428,9 @@ const FoodOrderModal = () => {
                 <div className="mx-4 mt-3 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-2">
                   <IoCalendar className="text-blue-500 flex-shrink-0" size={18} />
                   <p className="text-xs text-blue-700">
-                    <span className="font-semibold">Scheduled order</span> — Food will be ready for your booking on{' '}
-                    {formatBookingDate(selectedBookingObj.starts_at)} at {formatBookingTime(selectedBookingObj.starts_at)}
+                    <span className="font-semibold">Scheduled order</span> — Food will be ready for
+                    your booking on {formatBookingDate(selectedBookingObj.starts_at)} at{' '}
+                    {formatBookingTime(selectedBookingObj.starts_at)}
                   </p>
                 </div>
               )}
@@ -365,19 +439,32 @@ const FoodOrderModal = () => {
                 <div className="flex items-center gap-3">
                   <div className="relative flex-1">
                     <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#20B08E]/30"
-                      placeholder="Search menu..." />
+                      placeholder="Search menu..."
+                    />
                   </div>
                   <div className="flex gap-1.5">
                     {['all', 'veg', 'non-veg'].map((ft) => (
-                      <button key={ft} onClick={() => setFoodTypeFilter(ft)}
+                      <button
+                        key={ft}
+                        onClick={() => setFoodTypeFilter(ft)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
                           foodTypeFilter === ft
-                            ? ft === 'all' ? 'bg-gray-800 text-white border-gray-800' : 'text-white border-transparent'
+                            ? ft === 'all'
+                              ? 'bg-gray-800 text-white border-gray-800'
+                              : 'text-white border-transparent'
                             : 'bg-white text-gray-600 border-gray-200'
                         }`}
-                        style={foodTypeFilter === ft && ft !== 'all' ? { backgroundColor: FOOD_TYPE_COLORS[ft] } : {}}>
+                        style={
+                          foodTypeFilter === ft && ft !== 'all'
+                            ? { backgroundColor: FOOD_TYPE_COLORS[ft] }
+                            : {}
+                        }
+                      >
                         {ft === 'all' ? 'All' : ft === 'veg' ? '🟢 Veg' : '🔴 Non-Veg'}
                       </button>
                     ))}
@@ -386,11 +473,15 @@ const FoodOrderModal = () => {
                 {/* Category Scroll */}
                 <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                   {categoryNames.map((cat) => (
-                    <button key={cat} onClick={() => setActiveCategory(cat)}
+                    <button
+                      key={cat}
+                      onClick={() => setActiveCategory(cat)}
                       className={`px-3 py-1 text-xs font-medium rounded-full whitespace-nowrap transition ${
                         activeCategory === cat
-                          ? 'bg-[#20B08E] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}>
+                          ? 'bg-[#20B08E] text-white'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
                       {cat}
                     </button>
                   ))}
@@ -399,7 +490,9 @@ const FoodOrderModal = () => {
 
               {/* Menu Items */}
               {menuLoading ? (
-                <div className="flex items-center justify-center py-20"><Loading /></div>
+                <div className="flex items-center justify-center py-20">
+                  <Loading />
+                </div>
               ) : filteredItems.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                   <MdRestaurantMenu className="text-5xl mb-3 opacity-30" />
@@ -410,31 +503,47 @@ const FoodOrderModal = () => {
                   {filteredItems.map((item) => {
                     const qty = getItemCartQty(item._id);
                     return (
-                      <div key={item._id}
-                        className="flex items-center gap-4 p-3 rounded-2xl border border-white/40 shadow-sm hover:shadow-md hover:border-[#20B08E]/30 transition bg-white/60 backdrop-blur-sm hover:bg-white/80">
+                      <div
+                        key={item._id}
+                        className="flex items-center gap-4 p-3 rounded-2xl border border-white/40 shadow-sm hover:shadow-md hover:border-[#20B08E]/30 transition bg-white/60 backdrop-blur-sm hover:bg-white/80"
+                      >
                         {/* Image */}
                         <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
                           {item.image ? (
-                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
                               <MdRestaurantMenu className="text-2xl text-gray-300" />
                             </div>
                           )}
-                          <span className="absolute top-1 left-1 w-3 h-3 rounded-sm border border-white"
-                            style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }} />
+                          <span
+                            className="absolute top-1 left-1 w-3 h-3 rounded-sm border border-white"
+                            style={{
+                              backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e',
+                            }}
+                          />
                         </div>
 
                         {/* Info */}
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-gray-800 text-sm leading-tight">{item.name}</h4>
+                          <h4 className="font-semibold text-gray-800 text-sm leading-tight">
+                            {item.name}
+                          </h4>
                           {item.description && (
-                            <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{item.description}</p>
+                            <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">
+                              {item.description}
+                            </p>
                           )}
                           <div className="flex items-center gap-2 mt-1">
                             <span className="font-bold text-[#20B08E]">₹{item.price}</span>
                             {item.preparationTime && (
-                              <span className="text-xs text-gray-400">⏱ {item.preparationTime}min</span>
+                              <span className="text-xs text-gray-400">
+                                ⏱ {item.preparationTime}min
+                              </span>
                             )}
                           </div>
                         </div>
@@ -442,22 +551,41 @@ const FoodOrderModal = () => {
                         {/* Add/Qty Controls */}
                         <div className="flex-shrink-0">
                           {qty === 0 ? (
-                            <button onClick={() => handleAddToCart(item)}
-                              className="px-4 py-1.5 text-sm font-medium text-[#20B08E] border border-[#20B08E] rounded-lg hover:bg-[#20B08E]/5 transition">
+                            <button
+                              onClick={() => handleAddToCart(item)}
+                              className="px-4 py-1.5 text-sm font-medium text-[#20B08E] border border-[#20B08E] rounded-lg hover:bg-[#20B08E]/5 transition"
+                            >
                               ADD
                             </button>
                           ) : (
                             <div className="flex items-center gap-2 bg-[#20B08E] rounded-lg px-1 py-0.5">
-                              <button onClick={() => {
-                                // Find specific item index in cart to decrement
-                                const idx = cartItems.findIndex((ci) => ci.menuItemId === item._id && JSON.stringify(ci.customizations) === '[]');
-                                if (idx >= 0) dispatch(updateQuantity({ index: idx, quantity: cartItems[idx].quantity - 1 }));
-                              }} className="p-1 text-white hover:bg-white/20 rounded">
+                              <button
+                                onClick={() => {
+                                  // Find specific item index in cart to decrement
+                                  const idx = cartItems.findIndex(
+                                    (ci) =>
+                                      ci.menuItemId === item._id &&
+                                      JSON.stringify(ci.customizations) === '[]',
+                                  );
+                                  if (idx >= 0)
+                                    dispatch(
+                                      updateQuantity({
+                                        index: idx,
+                                        quantity: cartItems[idx].quantity - 1,
+                                      }),
+                                    );
+                                }}
+                                className="p-1 text-white hover:bg-white/20 rounded"
+                              >
                                 <IoRemove size={16} />
                               </button>
-                              <span className="text-white font-bold text-sm min-w-[20px] text-center">{qty}</span>
-                              <button onClick={() => handleAddToCart(item)}
-                                className="p-1 text-white hover:bg-white/20 rounded">
+                              <span className="text-white font-bold text-sm min-w-[20px] text-center">
+                                {qty}
+                              </span>
+                              <button
+                                onClick={() => handleAddToCart(item)}
+                                className="p-1 text-white hover:bg-white/20 rounded"
+                              >
                                 <IoAdd size={16} />
                               </button>
                             </div>
@@ -483,34 +611,66 @@ const FoodOrderModal = () => {
                 <>
                   <div className="space-y-3">
                     {cartItems.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-4 p-4 rounded-2xl border border-white/40 bg-white/60 backdrop-blur-sm shadow-sm transition-all hover:bg-white/80">
+                      <div
+                        key={idx}
+                        className="flex items-center gap-4 p-4 rounded-2xl border border-white/40 bg-white/60 backdrop-blur-sm shadow-sm transition-all hover:bg-white/80"
+                      >
                         <div className="flex-1">
                           <h4 className="font-semibold text-gray-800 text-sm">{item.name}</h4>
-                          <p className="text-xs text-gray-500">₹{item.unitPrice} × {item.quantity}</p>
+                          <p className="text-xs text-gray-500">
+                            ₹{item.unitPrice} × {item.quantity}
+                          </p>
                         </div>
                         <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-1 py-0.5">
-                          <button onClick={() => dispatch(updateQuantity({ index: idx, quantity: item.quantity - 1 }))}
-                            className="p-1 hover:bg-gray-200 rounded"><IoRemove size={14} /></button>
-                          <span className="font-bold text-sm min-w-[20px] text-center">{item.quantity}</span>
-                          <button onClick={() => dispatch(updateQuantity({ index: idx, quantity: item.quantity + 1 }))}
-                            className="p-1 hover:bg-gray-200 rounded"><IoAdd size={14} /></button>
+                          <button
+                            onClick={() =>
+                              dispatch(updateQuantity({ index: idx, quantity: item.quantity - 1 }))
+                            }
+                            className="p-1 hover:bg-gray-200 rounded"
+                          >
+                            <IoRemove size={14} />
+                          </button>
+                          <span className="font-bold text-sm min-w-[20px] text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() =>
+                              dispatch(updateQuantity({ index: idx, quantity: item.quantity + 1 }))
+                            }
+                            className="p-1 hover:bg-gray-200 rounded"
+                          >
+                            <IoAdd size={14} />
+                          </button>
                         </div>
-                        <span className="font-bold text-[#20B08E] w-16 text-right">₹{item.subtotal}</span>
-                        <button onClick={() => dispatch(removeFromCart(idx))}
-                          className="text-gray-400 hover:text-red-500"><IoClose size={18} /></button>
+                        <span className="font-bold text-[#20B08E] w-16 text-right">
+                          ₹{item.subtotal}
+                        </span>
+                        <button
+                          onClick={() => dispatch(removeFromCart(idx))}
+                          className="text-gray-400 hover:text-red-500"
+                        >
+                          <IoClose size={18} />
+                        </button>
                       </div>
                     ))}
                   </div>
 
                   {/* Order Type */}
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Order Type</label>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Order Type
+                    </label>
                     <div className="flex gap-3">
                       {['dine-in', 'takeaway'].map((t) => (
-                        <button key={t} onClick={() => dispatch(setOrderType(t))}
+                        <button
+                          key={t}
+                          onClick={() => dispatch(setOrderType(t))}
                           className={`flex-1 py-2 text-sm font-medium rounded-lg border transition ${
-                            orderType === t ? 'bg-[#20B08E] text-white border-[#20B08E]' : 'bg-white text-gray-600 border-gray-200'
-                          }`}>
+                            orderType === t
+                              ? 'bg-[#20B08E] text-white border-[#20B08E]'
+                              : 'bg-white text-gray-600 border-gray-200'
+                          }`}
+                        >
                           {t === 'dine-in' ? '🍽️ Dine-in' : '📦 Takeaway'}
                         </button>
                       ))}
@@ -519,11 +679,17 @@ const FoodOrderModal = () => {
 
                   {/* Special Instructions */}
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Special Instructions</label>
-                    <textarea value={specialInstructions}
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">
+                      Special Instructions
+                    </label>
+                    <textarea
+                      value={specialInstructions}
                       onChange={(e) => dispatch(setSpecialInstructions(e.target.value))}
                       className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#20B08E]/30"
-                      rows={2} placeholder="Any special requests?" maxLength={500} />
+                      rows={2}
+                      placeholder="Any special requests?"
+                      maxLength={500}
+                    />
                   </div>
 
                   {/* Credits */}
@@ -533,10 +699,14 @@ const FoodOrderModal = () => {
                         <span className="text-sm font-medium text-amber-800">Use Credits</span>
                         <span className="text-xs text-amber-600">Balance: ₹{availableCredits}</span>
                       </div>
-                      <input type="range" min="0" max={Math.min(availableCredits, cartTotal)}
+                      <input
+                        type="range"
+                        min="0"
+                        max={Math.min(availableCredits, cartTotal)}
                         value={creditsToUse}
                         onChange={(e) => setCreditsToUse(parseInt(e.target.value) || 0)}
-                        className="w-full accent-amber-500" />
+                        className="w-full accent-amber-500"
+                      />
                       <div className="flex justify-between text-xs text-amber-700 mt-1">
                         <span>₹0</span>
                         <span className="font-bold">Using ₹{creditsToUse}</span>
@@ -571,9 +741,13 @@ const FoodOrderModal = () => {
         {/* Bottom Bar */}
         {step === 'menu' && cartCount > 0 && (
           <div className="px-6 py-4 border-t bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-            <button onClick={() => setStep('cart')}
-              className="w-full flex items-center justify-between px-6 py-3 bg-[#20B08E] text-white font-semibold rounded-xl hover:bg-[#1a9a7d] transition">
-              <span>{cartCount} item{cartCount > 1 ? 's' : ''} in cart</span>
+            <button
+              onClick={() => setStep('cart')}
+              className="w-full flex items-center justify-between px-6 py-3 bg-[#20B08E] text-white font-semibold rounded-xl hover:bg-[#1a9a7d] transition"
+            >
+              <span>
+                {cartCount} item{cartCount > 1 ? 's' : ''} in cart
+              </span>
               <span className="flex items-center gap-2">
                 ₹{cartTotal} <IoCart size={20} />
               </span>
@@ -582,8 +756,11 @@ const FoodOrderModal = () => {
         )}
         {step === 'cart' && cartItems.length > 0 && (
           <div className="px-6 py-4 border-t border-gray-100 bg-white/80 backdrop-blur-md shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-            <button onClick={handlePlaceOrder} disabled={isPlacing}
-              className="w-full py-4 bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg">
+            <button
+              onClick={handlePlaceOrder}
+              disabled={isPlacing}
+              className="w-full py-4 bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg"
+            >
               {isPlacing ? 'Processing...' : `Pay ₹${finalAmount} & Place Order`}
             </button>
           </div>

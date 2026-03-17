@@ -15,7 +15,7 @@ const WorkspaceHeroSlider = ({
 }) => {
   const trackRef = useRef(null);
   const touchStartX = useRef(0);
-const touchEndX = useRef(0);
+  const touchEndX = useRef(0);
   const navigate = useNavigate();
 
   const handleNavigate = () => {
@@ -30,24 +30,24 @@ const touchEndX = useRef(0);
   };
 
   const handleTouchStart = (e) => {
-  touchStartX.current = e.touches[0].clientX;
-};
+    touchStartX.current = e.touches[0].clientX;
+  };
 
-const handleTouchMove = (e) => {
-  touchEndX.current = e.touches[0].clientX;
-};
+  const handleTouchMove = (e) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
 
-const handleTouchEnd = () => {
-  const distance = touchStartX.current - touchEndX.current;
+  const handleTouchEnd = () => {
+    const distance = touchStartX.current - touchEndX.current;
 
-  const minSwipeDistance = 50;
+    const minSwipeDistance = 50;
 
-  if (distance > minSwipeDistance) {
-    next(); // swipe left
-  } else if (distance < -minSwipeDistance) {
-    prev(); // swipe right
-  }
-};
+    if (distance > minSwipeDistance) {
+      next(); // swipe left
+    } else if (distance < -minSwipeDistance) {
+      prev(); // swipe right
+    }
+  };
 
   const [itemsPerSlide, setItemsPerSlide] = useState(getItemsPerSlide);
 
@@ -180,11 +180,11 @@ const handleTouchEnd = () => {
         </div>
       )}
       <div
-  className="overflow-hidden w-full px-2 md:px-0"
-  onTouchStart={handleTouchStart}
-  onTouchMove={handleTouchMove}
-  onTouchEnd={handleTouchEnd}
->
+        className="overflow-hidden w-full px-2 md:px-0"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <div
           ref={trackRef}
           className="flex"

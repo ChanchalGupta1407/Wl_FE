@@ -65,7 +65,8 @@ const Footer = () => {
                   className="inline-block"
                 >
                   <img
-                    src="public/GooglePlayStore.png"
+                    src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/GooglePlayStore.png
+ "
                     alt="Get it on Google Play"
                     className="h-12 w-auto"
                   />

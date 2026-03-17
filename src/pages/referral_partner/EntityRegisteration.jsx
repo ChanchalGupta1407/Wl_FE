@@ -56,7 +56,7 @@ const EntityRegistration = () => {
           console.warn('Could not get location:', error.message);
           setShowLocationErrorModal(true);
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: true, timeout: 10000 },
       );
     }
   }, []);
@@ -641,8 +641,8 @@ const EntityRegistration = () => {
           <div className="p-6 text-center">
             <h2 className="text-xl font-bold mb-4">Location Access Required</h2>
             <p className="mb-6 text-gray-600">
-              We need your location for accurate entity placement. Please enable GPS/Location services
-              in your browser or device settings and try again.
+              We need your location for accurate entity placement. Please enable GPS/Location
+              services in your browser or device settings and try again.
             </p>
             <div className="flex justify-center gap-4">
               <Button onClick={() => setShowLocationErrorModal(false)} variant="secondary">

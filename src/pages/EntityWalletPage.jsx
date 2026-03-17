@@ -148,12 +148,12 @@ const EntityWalletPage = () => {
             <div>
               <p className="text-sm text-gray-500 mb-1">Available Balance</p>
               <div className="flex items-end gap-3">
-                 <h2 className="text-3xl font-bold text-teal-600">₹{walletBalance.toFixed(2)}</h2>
-                 {cashoutFrequency !== 'Manual' && (
-                     <span className="text-xs bg-gray-100 px-2 py-1 rounded-md text-gray-600 mb-1 font-medium border border-gray-200">
-                        {cashoutFrequency} Schedule
-                     </span>
-                 )}
+                <h2 className="text-3xl font-bold text-teal-600">₹{walletBalance.toFixed(2)}</h2>
+                {cashoutFrequency !== 'Manual' && (
+                  <span className="text-xs bg-gray-100 px-2 py-1 rounded-md text-gray-600 mb-1 font-medium border border-gray-200">
+                    {cashoutFrequency} Schedule
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex flex-col items-end">
@@ -166,9 +166,7 @@ const EntityWalletPage = () => {
                 Cashout
               </Button>
               {isCashoutDisabled && (
-                <p className="text-xs text-orange-600 mt-2 font-medium">
-                  {cashoutWarningMessage}
-                </p>
+                <p className="text-xs text-orange-600 mt-2 font-medium">{cashoutWarningMessage}</p>
               )}
             </div>
           </div>

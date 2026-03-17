@@ -16,7 +16,13 @@ import {
   isInstagramUrl,
 } from '../../../utils/helperFunctions';
 import Icon from '../../../components/Icon/Icon';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../BookingOverview/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();

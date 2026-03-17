@@ -96,10 +96,11 @@ const MyTickets = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setStatusFilter('')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${!statusFilter
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                !statusFilter
                   ? 'bg-teal-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+              }`}
             >
               All
             </button>
@@ -107,10 +108,11 @@ const MyTickets = () => {
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${statusFilter === status
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                  statusFilter === status
                     ? 'bg-teal-600 text-white'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
+                }`}
               >
                 {status.replace('_', ' ')}
               </button>

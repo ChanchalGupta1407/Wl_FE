@@ -158,15 +158,16 @@ const BookingCredits = () => {
                       </p>
                       {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
                         <div className="flex flex-col sm:flex-row gap-1 sm:gap-3 mt-1">
-                             <p className="text-gray text-xs">
-                                {(item.bookingId || item.sourceId).booking_type} | ₹{(item.bookingId || item.sourceId).total_price}
-                             </p>
-                             <button
-                                onClick={() => setSelectedBooking(item.bookingId || item.sourceId)}
-                                className="text-primary text-xs font-medium hover:underline text-left sm:text-center"
-                             >
-                                View Details
-                             </button>
+                          <p className="text-gray text-xs">
+                            {(item.bookingId || item.sourceId).booking_type} | ₹
+                            {(item.bookingId || item.sourceId).total_price}
+                          </p>
+                          <button
+                            onClick={() => setSelectedBooking(item.bookingId || item.sourceId)}
+                            className="text-primary text-xs font-medium hover:underline text-left sm:text-center"
+                          >
+                            View Details
+                          </button>
                         </div>
                       )}
                     </div>
@@ -272,10 +273,7 @@ const BookingCredits = () => {
         </main>
       </div>
       {selectedBooking && (
-        <BookingDetailsModal
-          booking={selectedBooking}
-          onClose={() => setSelectedBooking(null)}
-        />
+        <BookingDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} />
       )}
     </>
   );

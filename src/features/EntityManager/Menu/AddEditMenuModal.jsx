@@ -7,14 +7,23 @@ import {
   useEditMenuItemMutation,
   useUploadDocumentMutation,
   useGenerateMenuItemDescriptionMutation,
-  useGenerateMenuItemImageMutation
+  useGenerateMenuItemImageMutation,
 } from '@services/entityManagerApi';
 
 const BUYING_CATEGORIES = [
-  'Complementary Meals', 'Workleisure Combo Meals', 'Breakfast Meals',
-  'Gym Freaks Meals', 'Foody Meals', 'Healthy Meals', 'Fresh Meals',
-  'Jain Meals', 'Chai Sutta', 'Beer with Chakna', 'Friends Drinks',
-  'Party Drinks', 'Other',
+  'Complementary Meals',
+  'Workleisure Combo Meals',
+  'Breakfast Meals',
+  'Gym Freaks Meals',
+  'Foody Meals',
+  'Healthy Meals',
+  'Fresh Meals',
+  'Jain Meals',
+  'Chai Sutta',
+  'Beer with Chakna',
+  'Friends Drinks',
+  'Party Drinks',
+  'Other',
 ];
 
 const FOOD_TYPES = [
@@ -29,14 +38,28 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
   const [addMenuItem, { isLoading: isAdding }] = useAddMenuItemMutation();
   const [editMenuItem, { isLoading: isEditing }] = useEditMenuItemMutation();
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
-  const [generateDescription, { isLoading: isGeneratingDesc }] = useGenerateMenuItemDescriptionMutation();
+  const [generateDescription, { isLoading: isGeneratingDesc }] =
+    useGenerateMenuItemDescriptionMutation();
   const [generateImage, { isLoading: isGeneratingImg }] = useGenerateMenuItemImageMutation();
-  const entityId = useSelector((s) => s?.entities?.currentEntityId || s?.auth?.user?.entityId || s?.auth?.user?.entity_id || s?.auth?.entity_id);
+  const entityId = useSelector(
+    (s) =>
+      s?.entities?.currentEntityId ||
+      s?.auth?.user?.entityId ||
+      s?.auth?.user?.entity_id ||
+      s?.auth?.entity_id,
+  );
 
   const [form, setForm] = useState({
-    name: '', description: '', price: '', category: '',
-    buyingCategory: 'Other', foodType: 'veg', preparationTime: 15,
-    servingSize: '', isRecommended: false, tags: [],
+    name: '',
+    description: '',
+    price: '',
+    category: '',
+    buyingCategory: 'Other',
+    foodType: 'veg',
+    preparationTime: 15,
+    servingSize: '',
+    isRecommended: false,
+    tags: [],
     customizations: [],
   });
   const [tagInput, setTagInput] = useState('');
@@ -61,9 +84,16 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
       setImagePreview(item.image || item.imageUrl || null);
     } else if (!isEdit && isOpen) {
       setForm({
-        name: '', description: '', price: '', category: '',
-        buyingCategory: 'Other', foodType: 'veg', preparationTime: 15,
-        servingSize: '', isRecommended: false, tags: [],
+        name: '',
+        description: '',
+        price: '',
+        category: '',
+        buyingCategory: 'Other',
+        foodType: 'veg',
+        preparationTime: 15,
+        servingSize: '',
+        isRecommended: false,
+        tags: [],
         customizations: [],
       });
       setImagePreview(null);
@@ -91,7 +121,10 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
   const addCustomizationGroup = () => {
     setForm((prev) => ({
       ...prev,
-      customizations: [...prev.customizations, { name: '', required: false, maxSelections: 1, options: [{ label: '', extraPrice: 0 }] }],
+      customizations: [
+        ...prev.customizations,
+        { name: '', required: false, maxSelections: 1, options: [{ label: '', extraPrice: 0 }] },
+      ],
     }));
   };
 
@@ -106,7 +139,10 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
   const addOption = (gIdx) => {
     setForm((prev) => {
       const custs = [...prev.customizations];
-      custs[gIdx] = { ...custs[gIdx], options: [...custs[gIdx].options, { label: '', extraPrice: 0 }] };
+      custs[gIdx] = {
+        ...custs[gIdx],
+        options: [...custs[gIdx].options, { label: '', extraPrice: 0 }],
+      };
       return { ...prev, customizations: custs };
     });
   };
@@ -122,7 +158,10 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
   };
 
   const removeCustomization = (gIdx) => {
-    setForm((prev) => ({ ...prev, customizations: prev.customizations.filter((_, i) => i !== gIdx) }));
+    setForm((prev) => ({
+      ...prev,
+      customizations: prev.customizations.filter((_, i) => i !== gIdx),
+    }));
   };
 
   const removeOption = (gIdx, oIdx) => {
@@ -155,7 +194,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
         tags: form.tags,
       }).unwrap();
       if (result?.description) {
-        setForm(prev => ({ ...prev, description: result.description }));
+        setForm((prev) => ({ ...prev, description: result.description }));
         toastService.success('Description generated successfully!');
       }
     } catch (err) {
@@ -202,16 +241,23 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
       }
       onClose();
     } catch (err) {
-      toastService.error(err?.data?.message || `Failed to ${isEdit ? 'update' : 'create'} menu item`);
+      toastService.error(
+        err?.data?.message || `Failed to ${isEdit ? 'update' : 'create'} menu item`,
+      );
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn" onClick={onClose}>
-      <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-        
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div className="flex items-center gap-3">
@@ -219,31 +265,46 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
               {isEdit ? <IoCloudUploadOutline size={20} /> : <IoAdd size={20} />}
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-800 tracking-tight">{isEdit ? 'Update Menu Item' : 'Add New Item'}</h3>
-              <p className="text-xs text-gray-400">{isEdit ? 'Modify existing food offering' : 'Create a new food entry for your menu'}</p>
+              <h3 className="text-lg font-bold text-gray-800 tracking-tight">
+                {isEdit ? 'Update Menu Item' : 'Add New Item'}
+              </h3>
+              <p className="text-xs text-gray-400">
+                {isEdit ? 'Modify existing food offering' : 'Create a new food entry for your menu'}
+              </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition">
+          <button
+            onClick={onClose}
+            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition"
+          >
             <IoClose size={22} />
           </button>
         </div>
 
         {/* Form Content */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          
           {/* Image Upload */}
           <div className="bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
             <p className="text-sm font-semibold text-gray-700 mb-3">Item Photo</p>
             <div className="flex items-center gap-5">
               <div className="relative group flex-shrink-0">
                 {imagePreview ? (
-                  <img src={imagePreview} alt="Preview" className="w-20 h-20 rounded-xl object-cover border-2 border-white shadow-sm transition-transform group-hover:scale-105" />
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="w-20 h-20 rounded-xl object-cover border-2 border-white shadow-sm transition-transform group-hover:scale-105"
+                  />
                 ) : (
                   <div className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 bg-white">
                     <IoCloudUploadOutline size={24} />
                   </div>
                 )}
-                <input type="file" accept="image/*" onChange={handleImageChange} className="absolute inset-0 opacity-0 cursor-pointer" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-medium text-gray-700">Upload Product Image</p>

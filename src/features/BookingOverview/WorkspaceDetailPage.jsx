@@ -21,24 +21,28 @@ import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
 
 const FOOD_TYPE_COLORS = {
-  veg: '#22c55e', 'non-veg': '#ef4444', egg: '#f59e0b', vegan: '#10b981',
+  veg: '#22c55e',
+  'non-veg': '#ef4444',
+  egg: '#f59e0b',
+  vegan: '#10b981',
 };
 
 const MenuTabContent = ({ entityId, entityName }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
-  const { data: menuData, isLoading } = useGetEntityMenuQuery(
-    { entityId },
-    { skip: !entityId },
-  );
-  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(
-    entityId,
-    { skip: !entityId || !isAuthenticated },
-  );
+  const { data: menuData, isLoading } = useGetEntityMenuQuery({ entityId }, { skip: !entityId });
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(entityId, {
+    skip: !entityId || !isAuthenticated,
+  });
   const hasConfirmedBooking = confirmedBookingsData?.hasConfirmedBooking || false;
 
-  if (isLoading) return <div className="py-8 text-center"><Loading /></div>;
+  if (isLoading)
+    return (
+      <div className="py-8 text-center">
+        <Loading />
+      </div>
+    );
 
   const categories = menuData?.categories || [];
   if (categories.length === 0) {
@@ -92,21 +96,32 @@ const MenuTabContent = ({ entityId, entityName }) => {
               <h3 className="text-lg font-semibold text-gray-700 mb-3 px-6">{cat.category}</h3>
               <div className="space-y-2 px-6">
                 {cat.items?.map((item) => (
-                  <div key={item._id} className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition">
+                  <div
+                    key={item._id}
+                    className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition"
+                  >
                     <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
                       {item.image ? (
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <MdRestaurantMenu className="text-xl text-gray-300" />
                         </div>
                       )}
-                      <span className="absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-sm border border-white"
-                        style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }} />
+                      <span
+                        className="absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-sm border border-white"
+                        style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }}
+                      />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-gray-800 text-sm">{item.name}</h4>
-                      {item.description && <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>}
+                      {item.description && (
+                        <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>
+                      )}
                     </div>
                     <span className="font-bold text-[#20B08E]">₹{item.price}</span>
                   </div>
@@ -155,14 +170,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-      workspace.address.street,
-      workspace.address.city,
-      workspace.address.state,
-      workspace.address.pincode,
-      workspace.address.country,
-    ]
-      .filter(Boolean)
-      .join(', ')
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
     : 'Address not available';
 
   const isAddressAvailable = workspaceAddress !== 'Address not available';
@@ -233,8 +248,9 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-7 h-7 ${star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
-              }`}
+            className={`w-7 h-7 ${
+              star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
+            }`}
           />
         ))}
       </div>
@@ -416,8 +432,8 @@ const WorkspaceDetailPage = () => {
                                     alt={amenity?.value || amenity?.name || 'Amenity'}
                                     className="w-6 h-6 object-contain filter brightness-0 invert"
                                     onError={(e) =>
-                                    (e.currentTarget.src =
-                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                      (e.currentTarget.src =
+                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                     }
                                   />
                                 )}

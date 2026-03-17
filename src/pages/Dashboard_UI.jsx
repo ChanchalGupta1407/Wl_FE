@@ -18,13 +18,8 @@ import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityMa
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
 import Icon from '../components/Icon/Icon'; // Import the Icon component
-import { Card, Text, Metric, Flex, ProgressBar } from "@tremor/react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Card, Text, Metric, Flex, ProgressBar } from '@tremor/react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 ChartJS.register(
   CategoryScale,
@@ -143,9 +138,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={
-              <Icon name="Close" alt="Rejected Reservations" className="w-10 h-10" />
-            }
+            icon={<Icon name="Close" alt="Rejected Reservations" className="w-10 h-10" />}
             title="Rejected Reservations"
             value={total_rejected_reservations}
             trend="down"
@@ -168,47 +161,59 @@ function Dashboard_UI() {
       <div className="px-2 md:px-3 lg:px-4 mb-4">
         <h2 className="text-gray text-lg font-semibold mb-4">Customer Insights & Retention</h2>
         <TooltipProvider>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card decoration="top" decorationColor="indigo" className="shadow-md rounded-lg">
-            <div className="flex items-center gap-1.5">
-              <Text>Customer Retention Rate</Text>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button type="button" className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center">
-                    <Icon name="Information" className="w-5 h-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
-                  Percentage of unique customers who have booked with you more than once.
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <Metric>{customer_retention_rate !== undefined ? customer_retention_rate : 0}%</Metric>
-            <Flex className="mt-4">
-              <Text>{repeat_customers || 0} Repeat Customers</Text>
-              <Text>{total_completed_customers || 0} Total Customers</Text>
-            </Flex>
-            <ProgressBar value={customer_retention_rate || 0} color="indigo" className="mt-2" />
-          </Card>
-          
-          <Card decoration="top" decorationColor="emerald" className="shadow-md rounded-lg">
-            <div className="flex items-center gap-1.5">
-              <Text>Peak Booking Times</Text>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button type="button" className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center">
-                    <Icon name="Information" className="w-5 h-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
-                  A heatmap view identifying the busiest days of the week and hours of the day based on completed bookings.
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <Metric>Analytics Ready</Metric>
-            <Text className="mt-4 text-gray-500">Based on {peak_heatmap?.length || 0} hour-day frequency records, your full timezone heatmap will be displayed here.</Text>
-          </Card>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card decoration="top" decorationColor="indigo" className="shadow-md rounded-lg">
+              <div className="flex items-center gap-1.5">
+                <Text>Customer Retention Rate</Text>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                    >
+                      <Icon name="Information" className="w-5 h-5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
+                    Percentage of unique customers who have booked with you more than once.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Metric>
+                {customer_retention_rate !== undefined ? customer_retention_rate : 0}%
+              </Metric>
+              <Flex className="mt-4">
+                <Text>{repeat_customers || 0} Repeat Customers</Text>
+                <Text>{total_completed_customers || 0} Total Customers</Text>
+              </Flex>
+              <ProgressBar value={customer_retention_rate || 0} color="indigo" className="mt-2" />
+            </Card>
+
+            <Card decoration="top" decorationColor="emerald" className="shadow-md rounded-lg">
+              <div className="flex items-center gap-1.5">
+                <Text>Peak Booking Times</Text>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                    >
+                      <Icon name="Information" className="w-5 h-5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
+                    A heatmap view identifying the busiest days of the week and hours of the day
+                    based on completed bookings.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Metric>Analytics Ready</Metric>
+              <Text className="mt-4 text-gray-500">
+                Based on {peak_heatmap?.length || 0} hour-day frequency records, your full timezone
+                heatmap will be displayed here.
+              </Text>
+            </Card>
+          </div>
         </TooltipProvider>
       </div>
 

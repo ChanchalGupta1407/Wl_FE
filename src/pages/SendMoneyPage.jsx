@@ -33,7 +33,9 @@ const SendMoneyPage = () => {
   const { token, user, isAuthenticated } = useSelector((state) => state.auth);
 
   // Fetch fresh user details so Razorpay prefill has name, email, and contact_no
-  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
   const currentUser = userDetailsData?.data?.user || user;
 
   const {
@@ -52,7 +54,8 @@ const SendMoneyPage = () => {
   } = useGetWalletBalanceQuery();
 
   const [createSendMoneyOrder, { isLoading: isCreatingOrder }] = useCreateSendMoneyOrderMutation();
-  const [verifySendMoneyPayment, { isLoading: isVerifyingPayment }] = useVerifySendMoneyPaymentMutation();
+  const [verifySendMoneyPayment, { isLoading: isVerifyingPayment }] =
+    useVerifySendMoneyPaymentMutation();
 
   const [entityName, setEntityName] = useState('');
   const [currentBalance, setCurrentBalance] = useState(0);
@@ -125,7 +128,7 @@ const SendMoneyPage = () => {
       const orderRes = await createSendMoneyOrder({
         entityId,
         amount: payableAmount,
-        pointsToRedeem: creditsToRedeem
+        pointsToRedeem: creditsToRedeem,
       }).unwrap();
 
       const { order, transactionId, finalAmount } = orderRes;
@@ -177,7 +180,6 @@ const SendMoneyPage = () => {
         toastService.error(response.error.description || 'Payment Failed');
       });
       paymentObject.open();
-
     } catch (err) {
       console.error('Error initiating send money:', err);
       toastService.error(err?.data?.message || 'Failed to initiate payment.');
@@ -211,19 +213,26 @@ const SendMoneyPage = () => {
         return; // Success — exit retry loop
       } catch (retryErr) {
         lastError = retryErr;
-        console.warn(`[SendMoneyPage] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`, retryErr);
+        console.warn(
+          `[SendMoneyPage] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`,
+          retryErr,
+        );
         if (attempt < MAX_RETRIES) continue; // Try again
       }
     }
 
     // All retries exhausted — payment was captured but verification failed
     toastService.error(
-      'Payment received but could not be processed. You will receive an automatic refund within 5-7 business days.'
+      'Payment received but could not be processed. You will receive an automatic refund within 5-7 business days.',
     );
-    console.error('[SendMoneyPage] All verify retries exhausted. Payment captured, sending failed.', lastError);
+    console.error(
+      '[SendMoneyPage] All verify retries exhausted. Payment captured, sending failed.',
+      lastError,
+    );
   };
 
-  const overallLoading = isEntityLoading || isWalletLoading || isCreatingOrder || isVerifyingPayment;
+  const overallLoading =
+    isEntityLoading || isWalletLoading || isCreatingOrder || isVerifyingPayment;
   const overallError = isEntityError || isWalletError;
 
   const getAmountValue = () => parseFloat(amountToSend) || 0;
@@ -245,14 +254,14 @@ const SendMoneyPage = () => {
         <div className="mb-4 flex flex-col items-center justify-between border-b pb-4">
           <div className="text-center">
             <p className="text-lg font-semibold text-gray-700">Your Credits:</p>
-            <p className="text-2xl font-bold text-teal-primary">₹{(currentBalance || 0).toFixed(2)}</p>
+            <p className="text-2xl font-bold text-teal-primary">
+              ₹{(currentBalance || 0).toFixed(2)}
+            </p>
           </div>
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">
-            Amount to Send (₹):
-          </label>
+          <label className="block text-gray-700 text-sm font-bold mb-2">Amount to Send (₹):</label>
           <input
             type="number"
             value={amountToSend}
@@ -266,7 +275,9 @@ const SendMoneyPage = () => {
         <div className="mb-6">
           <label className="block text-gray-700 text-sm font-bold mb-2 flex justify-between">
             <span>Credits to Redeem:</span>
-            <span className="text-teal-600 font-normal">Max: ₹{Math.min(currentBalance, getAmountValue()).toFixed(2)}</span>
+            <span className="text-teal-600 font-normal">
+              Max: ₹{Math.min(currentBalance, getAmountValue()).toFixed(2)}
+            </span>
           </label>
           <input
             type="range"

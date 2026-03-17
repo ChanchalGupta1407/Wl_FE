@@ -119,7 +119,7 @@ const EntityOnboardingWorkflowModal = ({ open, onClose, entityId, paymentStatus,
               paymentId: paymentResponse.razorpay_payment_id,
               signature: paymentResponse.razorpay_signature,
             }).unwrap();
-            
+
             toastService.success('Payment Successful! You are one step closer to going live.');
           } catch (err) {
             console.error('Payment verification failed:', err);
@@ -214,14 +214,14 @@ max-h-[90vh] flex flex-col
                     <div className="flex-1">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
-                          {isComplete && (
-                            <span className="text-green-600 text-sm">✓</span>
-                          )}
+                          {isComplete && <span className="text-green-600 text-sm">✓</span>}
                           <h4 className="font-semibold text-gray-900">{step.title}</h4>
                         </div>
-                        {step.isPaymentStep && (
-                          isPaid ? (
-                            <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-medium">Paid</span>
+                        {step.isPaymentStep &&
+                          (isPaid ? (
+                            <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-medium">
+                              Paid
+                            </span>
                           ) : (
                             <Button
                               onClick={handlePayment}
@@ -230,8 +230,7 @@ max-h-[90vh] flex flex-col
                             >
                               {isPaymentCheckLoading ? 'Processing...' : 'Pay Now'}
                             </Button>
-                          )
-                        )}
+                          ))}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">{step.desc}</p>
                     </div>

@@ -12,8 +12,18 @@ import toastService from '@/utils/toastService';
 
 const ONBOARDING_STEPS = [
   { key: 'profile', label: 'Profile', path: '/entity-manager/profile', shortLabel: 'Profile' },
-  { key: 'tables', label: 'Tables', path: '/entity-manager/table-management', shortLabel: 'Tables' },
-  { key: 'amenities', label: 'Amenities', path: '/entity-manager/amenity', shortLabel: 'Amenities' },
+  {
+    key: 'tables',
+    label: 'Tables',
+    path: '/entity-manager/table-management',
+    shortLabel: 'Tables',
+  },
+  {
+    key: 'amenities',
+    label: 'Amenities',
+    path: '/entity-manager/amenity',
+    shortLabel: 'Amenities',
+  },
   { key: 'spaces', label: 'Space Types', path: '/entity-manager/space', shortLabel: 'Spaces' },
   { key: 'audit', label: 'Audit', path: '/entity-manager/audit', shortLabel: 'Audit' },
   { key: 'payment', label: 'Payment', path: null, shortLabel: 'Pay', isPayment: true },
@@ -26,7 +36,8 @@ const getStepStatus = (entityData, paymentStatus) => {
     entityData.name &&
     entityData.contact_no &&
     entityData.address &&
-    entityData.images && entityData.images.length > 0
+    entityData.images &&
+    entityData.images.length > 0
   );
   // Every entity starts with 1 default table (A1), so require > 1
   const hasTables = Array.isArray(entityData.tables) && entityData.tables.length > 1;
@@ -36,9 +47,9 @@ const getStepStatus = (entityData, paymentStatus) => {
   // Audit is only "done" if all prior steps are done AND entity has been submitted
   // (prevents false positive from default audit_status: 'Pending')
   const allPriorDone = hasProfile && hasTables && hasAmenities && hasSpaces;
-  const hasAudit = allPriorDone && (
-    entityData.audit_status === 'Approved' || entityData.audit_status === 'Pending'
-  );
+  const hasAudit =
+    allPriorDone &&
+    (entityData.audit_status === 'Approved' || entityData.audit_status === 'Pending');
 
   return {
     profile: hasProfile,
@@ -76,7 +87,10 @@ const EntityOnboardingStepper = () => {
 
   // Load Razorpay script
   useEffect(() => {
-    if (authUser?.isNewUser && !document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
+    if (
+      authUser?.isNewUser &&
+      !document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')
+    ) {
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
@@ -95,8 +109,8 @@ const EntityOnboardingStepper = () => {
 
   // Determine active step based on current path
   const currentPath = location.pathname;
-  const activeStepIndex = ONBOARDING_STEPS.findIndex((step) =>
-    step.path && currentPath.startsWith(step.path),
+  const activeStepIndex = ONBOARDING_STEPS.findIndex(
+    (step) => step.path && currentPath.startsWith(step.path),
   );
 
   const handlePayment = async () => {
@@ -180,7 +194,7 @@ const EntityOnboardingStepper = () => {
             <div
               className="absolute top-4 left-0 h-0.5 bg-teal-500 z-0 mx-8 transition-all duration-500"
               style={{
-                width: `${Math.max(0, activeStepIndex >= 0 ? activeStepIndex : 0) / (ONBOARDING_STEPS.length - 1) * 100}%`,
+                width: `${(Math.max(0, activeStepIndex >= 0 ? activeStepIndex : 0) / (ONBOARDING_STEPS.length - 1)) * 100}%`,
                 maxWidth: 'calc(100% - 4rem)',
               }}
             />
@@ -189,7 +203,8 @@ const EntityOnboardingStepper = () => {
               const isComplete = stepStatus[step.key];
               const isActive = index === activeStepIndex;
               const isPast = activeStepIndex >= 0 && index < activeStepIndex;
-              const isPaymentLoading = step.isPayment && (paymentProcessing || isCreatingOrder || isVerifying);
+              const isPaymentLoading =
+                step.isPayment && (paymentProcessing || isCreatingOrder || isVerifying);
 
               return (
                 <button
@@ -197,7 +212,11 @@ const EntityOnboardingStepper = () => {
                   onClick={() => handleStepClick(step, index)}
                   disabled={isPaymentLoading}
                   className="flex flex-col items-center relative z-10 group cursor-pointer bg-transparent border-none p-0"
-                  title={step.isPayment && !stepStatus.payment ? 'Click to pay onboarding fee' : step.label}
+                  title={
+                    step.isPayment && !stepStatus.payment
+                      ? 'Click to pay onboarding fee'
+                      : step.label
+                  }
                 >
                   {/* Step circle */}
                   <div
@@ -220,12 +239,33 @@ const EntityOnboardingStepper = () => {
                   >
                     {isPaymentLoading ? (
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                        />
                       </svg>
                     ) : isComplete ? (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={3}
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                     ) : step.isPayment ? (
                       <span className="text-[10px]">₹</span>

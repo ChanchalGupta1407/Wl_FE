@@ -559,7 +559,7 @@ const Register = () => {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          
+
           // Update user location state for backend submission
           setUserLocation({
             lat: latitude,
@@ -568,7 +568,7 @@ const Register = () => {
 
           // Reverse geocode to get address details
           const addressDetails = await reverseGeocode(latitude, longitude);
-          
+
           setFormData((prev) => ({
             ...prev,
             address: {
@@ -611,7 +611,7 @@ const Register = () => {
         toastService.dismiss(toastId);
         setShowLocationErrorModal(true);
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
@@ -632,12 +632,11 @@ const Register = () => {
   const termsPdf =
     termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
-
   const AuthCards = ({ isMobile = false }) => {
     // Determine which card to show based on current role (defaulting to 'professional' if null)
     // If current role is 'professional', show 'Register as Entity' option
     // If current role is 'entity_manager', show 'Register as Professional' option
-    
+
     // We use the local state role (formData.role) as the source of truth for the current page context
     const isProfessional = formData.role === 'professional';
 
@@ -731,7 +730,6 @@ const Register = () => {
           </p>
           <AuthCards />
         </div>
-
       }
     >
       {showLocationErrorModal && (
@@ -739,8 +737,8 @@ const Register = () => {
           <div className="p-6 text-center">
             <h2 className="text-xl font-bold mb-4">Location Access Required</h2>
             <p className="mb-6 text-gray-600">
-              We need your location to autofill your address. Please enable GPS/Location services
-              in your browser or device settings and try again.
+              We need your location to autofill your address. Please enable GPS/Location services in
+              your browser or device settings and try again.
             </p>
             <div className="flex justify-center gap-4">
               <Button onClick={() => setShowLocationErrorModal(false)} variant="secondary">
@@ -798,7 +796,10 @@ const Register = () => {
             )}
             <div>
               <label htmlFor="name" className="flex items-center gap-2 text-sm md:text-m font-bold">
-                <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" /> <span>User Name <RequiredLabel /></span>
+                <Icon name="User" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                <span>
+                  User Name <RequiredLabel />
+                </span>
               </label>
               <input
                 type="text"
@@ -819,7 +820,10 @@ const Register = () => {
                   htmlFor="name"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> <span>Entity Name <RequiredLabel /></span>
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                  <span>
+                    Entity Name <RequiredLabel />
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -841,8 +845,10 @@ const Register = () => {
                   htmlFor="companyName"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" /> <span>Company /
-                  Organization Name <RequiredLabel /></span>
+                  <Icon name="EntityOwners" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                  <span>
+                    Company / Organization Name <RequiredLabel />
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -866,7 +872,10 @@ const Register = () => {
                   htmlFor="email"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" /> <span>Email <RequiredLabel /></span>
+                  <Icon name="Email" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                  <span>
+                    Email <RequiredLabel />
+                  </span>
                 </label>
                 <input
                   type="email"
@@ -889,7 +898,10 @@ const Register = () => {
                   htmlFor="contactNo"
                   className="flex items-center gap-2 text-sm md:text-m font-bold"
                 >
-                  <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" /> <span>Contact No. <RequiredLabel /></span>
+                  <Icon name="Contact" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                  <span>
+                    Contact No. <RequiredLabel />
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -913,7 +925,10 @@ const Register = () => {
                 htmlFor="password"
                 className="flex items-center gap-2 text-sm md:text-m font-bold"
               >
-                <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" /> <span>Password <RequiredLabel /></span>
+                <Icon name="Lock" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                <span>
+                  Password <RequiredLabel />
+                </span>
               </label>
               <div className="relative">
                 <input
@@ -982,7 +997,7 @@ const Register = () => {
                   onClick={handleLocationClick}
                   className="flex items-center gap-1 text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors"
                 >
-                  <Icon name="Location" className="w-4 h-4" /> 
+                  <Icon name="Location" className="w-4 h-4" />
                   <span>Use Current Location</span>
                 </button>
               </div>
@@ -992,8 +1007,10 @@ const Register = () => {
                     htmlFor="street"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" /> <span>Street{' '}
-                    <RequiredLabel /></span>
+                    <Icon name="Street" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                    <span>
+                      Street <RequiredLabel />
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1011,7 +1028,10 @@ const Register = () => {
                     htmlFor="city"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" /> <span>City <RequiredLabel /></span>
+                    <Icon name="City" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                    <span>
+                      City <RequiredLabel />
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1029,8 +1049,10 @@ const Register = () => {
                     htmlFor="state"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" /> <span>State{' '}
-                    <RequiredLabel /></span>
+                    <Icon name="State" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                    <span>
+                      State <RequiredLabel />
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1048,8 +1070,10 @@ const Register = () => {
                     htmlFor="pincode"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" /> <span>Pincode{' '}
-                    <RequiredLabel /></span>
+                    <Icon name="Pincode" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                    <span>
+                      Pincode <RequiredLabel />
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1067,8 +1091,10 @@ const Register = () => {
                     htmlFor="country"
                     className="flex items-center gap-2 text-sm md:text-m font-bold"
                   >
-                    <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" /> <span>Country{' '}
-                    <RequiredLabel /></span>
+                    <Icon name="Country" className="h-8 w-8 md:h-12 md:w-12" />{' '}
+                    <span>
+                      Country <RequiredLabel />
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1099,14 +1125,16 @@ const Register = () => {
                 I agree to terms and conditions{' '}
                 <button
                   type="button"
-                  onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowTermsModal(true);
+                  }}
                   className="text-teal-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
                 >
                   Click here to view details
                 </button>
               </label>
             </div>
-
 
             <button
               type="submit"
@@ -1146,11 +1174,11 @@ const Register = () => {
               <h2 className="text-xl font-bold">Terms and Conditions</h2>
             </div>
             <div className="flex-1 w-full bg-gray-100 rounded border overflow-hidden">
-               <iframe 
-                 src={termsPdf} 
-                 className="w-full h-full border-none" 
-                 title="Terms and Conditions"
-               />
+              <iframe
+                src={termsPdf}
+                className="w-full h-full border-none"
+                title="Terms and Conditions"
+              />
             </div>
             <div className="mt-4 flex justify-end">
               <Button onClick={() => setShowTermsModal(false)}>Close</Button>

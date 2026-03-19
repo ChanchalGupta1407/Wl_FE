@@ -11,7 +11,10 @@ import {
   useCalculateBookingPriceMutation,
   useRescheduleBookingMutation,
 } from '../../store/services/bookingApi';
-import { useGetAvailableTablesQuery, useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
+import {
+  useGetAvailableTablesQuery,
+  useGetEntityDetailsQuery,
+} from '@/store/services/entityManagerApi';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useSelector } from 'react-redux';
@@ -138,7 +141,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const userId = user?.id || user?._id;
 
   // Fetch fresh user details so Razorpay prefill has name, email, and contact_no
-  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, { skip: !isAuthenticated });
+  const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
   const currentUser = userDetailsData?.data?.user || user;
 
   // State management
@@ -205,11 +210,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   });
   const activeSubscription = subscriptionData?.data;
 
-  const { data: entityData } = useGetEntityDetailsQuery({ id: formData.entity_id }, {
-    skip: !isReschedule
-  });
+  const { data: entityData } = useGetEntityDetailsQuery(
+    { id: formData.entity_id },
+    {
+      skip: !isReschedule,
+    },
+  );
 
-  const displayWorkspace = isReschedule ? (entityData?.data || workspace) : workspace;
+  const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
 
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
@@ -239,7 +247,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const newEndTime = `${String(newEndH).padStart(2, '0')}:${String(newEndM).padStart(2, '0')}`;
 
       if (newEndTime !== formData.booking_end_time) {
-        setFormData(prev => ({ ...prev, booking_end_time: newEndTime }));
+        setFormData((prev) => ({ ...prev, booking_end_time: newEndTime }));
       }
     }
 
@@ -289,7 +297,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       );
     }
 
-
     calculateBookingPrice({
       entityId: entity_id,
       bookingType: booking_type,
@@ -337,13 +344,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
   }, [useCreditPoints, creditPointsToUse, baseAmount]);
 
-  const startIso = formData.booking_start_date && formData.booking_start_time 
-    ? new Date(`${formData.booking_start_date}T${formData.booking_start_time}`).toISOString() 
-    : undefined;
+  const startIso =
+    formData.booking_start_date && formData.booking_start_time
+      ? new Date(`${formData.booking_start_date}T${formData.booking_start_time}`).toISOString()
+      : undefined;
 
-  const endIso = (formData.booking_end_date || formData.booking_start_date) && formData.booking_end_time 
-    ? new Date(`${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`).toISOString() 
-    : undefined;
+  const endIso =
+    (formData.booking_end_date || formData.booking_start_date) && formData.booking_end_time
+      ? new Date(
+          `${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`,
+        ).toISOString()
+      : undefined;
 
   const { data: availableData, isFetching: isFetchingTables } = useGetAvailableTablesQuery(
     {
@@ -353,7 +364,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       endTime: formData.booking_end_time,
       startDateIso: startIso,
       endDateIso: endIso,
-      excludeBookingId: (isExtension || isReschedule) ? prefilledData?.bookingId : undefined,
+      excludeBookingId: isExtension || isReschedule ? prefilledData?.bookingId : undefined,
     },
     {
       skip:
@@ -363,7 +374,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         !formData.booking_end_time ||
         !startIso ||
         !endIso,
-    }
+    },
   );
 
   const tables = availableData?.availableTables || availableData?.data?.availableTables || [];
@@ -380,7 +391,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       // Check if current selection is valid and available in the newly fetched suitable tables
       const currentTableValid = suitableTables.some((table) =>
-        currentSelectedTableIds.includes(table._id)
+        currentSelectedTableIds.includes(table._id),
       );
 
       if (!currentTableValid && currentSelectedTableIds.length === 0) {
@@ -436,7 +447,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
         let isOvernightAllowed = false;
         if (displayWorkspace?.weeklyAvailability) {
-          const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          const days = [
+            'Sunday',
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+          ];
           const dayOfWeek = days[new Date(startDate).getDay()];
           const availability = displayWorkspace.weeklyAvailability[dayOfWeek];
           if (availability && availability.status !== 'Closed') {
@@ -500,7 +519,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     isExtension,
     formData.booking_start_time,
     formData.booking_end_time,
-    displayWorkspace
+    displayWorkspace,
   ]);
 
   const isWithinBookingCutoff = useCallback((startDate, startTime, cutoffMinutes = 15) => {
@@ -514,25 +533,33 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   }, []);
 
   // --- Smart Time Constraints ---
-  const startTimeConstraints = useMemo(() =>
-    getTimeConstraints({
-      selectedDate: formData.booking_start_date,
-      weeklyAvailability: displayWorkspace?.weeklyAvailability,
-      role: 'start',
-      pairedTime: formData.booking_end_time || undefined,
-      cutoffMinutes: 15,
-    }),
-  [formData.booking_start_date, formData.booking_end_time, displayWorkspace]);
+  const startTimeConstraints = useMemo(
+    () =>
+      getTimeConstraints({
+        selectedDate: formData.booking_start_date,
+        weeklyAvailability: displayWorkspace?.weeklyAvailability,
+        role: 'start',
+        pairedTime: formData.booking_end_time || undefined,
+        cutoffMinutes: 15,
+      }),
+    [formData.booking_start_date, formData.booking_end_time, displayWorkspace],
+  );
 
-  const endTimeConstraints = useMemo(() =>
-    getTimeConstraints({
-      selectedDate: formData.booking_end_date || formData.booking_start_date,
-      weeklyAvailability: displayWorkspace?.weeklyAvailability,
-      role: 'end',
-      pairedTime: formData.booking_start_time || undefined,
-    }),
-  [formData.booking_end_date, formData.booking_start_date,
-   formData.booking_start_time, displayWorkspace]);
+  const endTimeConstraints = useMemo(
+    () =>
+      getTimeConstraints({
+        selectedDate: formData.booking_end_date || formData.booking_start_date,
+        weeklyAvailability: displayWorkspace?.weeklyAvailability,
+        role: 'end',
+        pairedTime: formData.booking_start_time || undefined,
+      }),
+    [
+      formData.booking_end_date,
+      formData.booking_start_date,
+      formData.booking_start_time,
+      displayWorkspace,
+    ],
+  );
 
   // Auto-set default start time when date is picked and time is empty
   useEffect(() => {
@@ -546,7 +573,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     ) {
       setFormData((prev) => ({ ...prev, booking_start_time: startTimeConstraints.defaultTime }));
     }
-  }, [formData.booking_start_date, startTimeConstraints.defaultTime, startTimeConstraints.closedDay, isExtension, isReschedule]);
+  }, [
+    formData.booking_start_date,
+    startTimeConstraints.defaultTime,
+    startTimeConstraints.closedDay,
+    isExtension,
+    isReschedule,
+  ]);
 
   // Auto-clear time if the selected day becomes closed
   useEffect(() => {
@@ -567,10 +600,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     if (!formData.booking_start_time) newErrors.booking_start_time = 'Start time is required.';
     if (!formData.booking_end_time) newErrors.booking_end_time = 'End time is required.';
     if (formData.booking_start_time && formData.booking_end_time) {
-      let startDateTime = new Date(`${formData.booking_start_date || ''}T${formData.booking_start_time}`);
-      let endDateTime = new Date(`${formData.booking_end_date || formData.booking_start_date || ''}T${formData.booking_end_time}`);
+      let startDateTime = new Date(
+        `${formData.booking_start_date || ''}T${formData.booking_start_time}`,
+      );
+      let endDateTime = new Date(
+        `${formData.booking_end_date || formData.booking_start_date || ''}T${formData.booking_end_time}`,
+      );
 
-      if (formData.booking_type === 'Day' && endDateTime.getTime() && startDateTime.getTime() && endDateTime <= startDateTime) {
+      if (
+        formData.booking_type === 'Day' &&
+        endDateTime.getTime() &&
+        startDateTime.getTime() &&
+        endDateTime <= startDateTime
+      ) {
         const [sh, sm] = formData.booking_start_time.split(':').map(Number);
         const [eh, em] = formData.booking_end_time.split(':').map(Number);
         if (sh * 60 + sm > eh * 60 + em) {
@@ -663,7 +705,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       // Check if extended end time exceeds workspace closing hours
       const endDay = new Date(formData.booking_end_date);
-      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayNames = [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ];
       const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
       if (daySchedule) {
         if (daySchedule.status === 'Closed') {
@@ -921,7 +971,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 }
               } catch (retryErr) {
                 lastError = retryErr;
-                console.warn(`[BookingModal] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`, retryErr);
+                console.warn(
+                  `[BookingModal] Verify attempt ${attempt + 1}/${MAX_RETRIES + 1} failed:`,
+                  retryErr,
+                );
                 if (attempt < MAX_RETRIES) continue; // Try again
               }
             }
@@ -929,10 +982,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             // All retries exhausted — payment was captured but booking failed
             // Backend recovery cron will attempt to create the booking within ~15 minutes
             toastService.info(
-              'Payment received! Your booking is being processed and will be confirmed shortly. You\'ll receive a confirmation email.',
-              { autoClose: 10000 }
+              "Payment received! Your booking is being processed and will be confirmed shortly. You'll receive a confirmation email.",
+              { autoClose: 10000 },
             );
-            console.warn('[BookingModal] All verify retries exhausted. Payment captured, booking pending recovery.', lastError);
+            console.warn(
+              '[BookingModal] All verify retries exhausted. Payment captured, booking pending recovery.',
+              lastError,
+            );
           } catch (err) {
             toastService.error(err?.data?.message || 'Payment verification failed');
           } finally {
@@ -976,7 +1032,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       if (isReschedule) {
         await rescheduleBooking({
           bookingId: prefilledData.bookingId,
-          bookingData: { ...formData }
+          bookingData: { ...formData },
         }).unwrap();
         toastService.success('Rescheduled successfully!');
         onClose?.();
@@ -1085,7 +1141,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             Back
           </Button>
 
-          <h1 className="text-xl font-semibold text-center flex-1">{isReschedule ? 'Reschedule Booking' : isExtension ? 'Extend Booking' : 'Book Workspace'}</h1>
+          <h1 className="text-xl font-semibold text-center flex-1">
+            {isReschedule
+              ? 'Reschedule Booking'
+              : isExtension
+                ? 'Extend Booking'
+                : 'Book Workspace'}
+          </h1>
 
           <Button onClick={handleClose} className="text-teal-primary">
             <Icon name="HiMarkRed" className="h-8 w-8" />
@@ -1102,7 +1164,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {isReschedule && (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
                       <p className="font-medium">📅 Rescheduling</p>
-                      <p className="text-xs mt-1">You can change the date and start time. Duration, seats, and table will remain the same.</p>
+                      <p className="text-xs mt-1">
+                        You can change the date and start time. Duration, seats, and table will
+                        remain the same.
+                      </p>
                     </div>
                   )}
                   {/* Booking Name Selection - Removed as per requirement */}
@@ -1137,10 +1202,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           type="button"
                           disabled={isExtension || isReschedule}
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
-                          className={`py-1 rounded-lg font-medium transition ${formData.booking_type === type
-                            ? 'bg-primary white-text'
-                            : 'white-bg border-2 border-gray text-gray'
-                            }`}
+                          className={`py-1 rounded-lg font-medium transition ${
+                            formData.booking_type === type
+                              ? 'bg-primary white-text'
+                              : 'white-bg border-2 border-gray text-gray'
+                          }`}
                           title={type}
                         >
                           {type}
@@ -1155,11 +1221,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {/* Date Selection */}
                   <div className="space-y-2">
                     <label className="text-teal-primary font-medium">Start Date</label>
-                    <div className={`border-2 rounded-lg ${errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      }`}>
+                    <div
+                      className={`border-2 rounded-lg ${
+                        errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
+                      }`}
+                    >
                       <CommonDatePicker
                         value={formData.booking_start_date || ''}
-                        onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_date: val }))}
+                        onChange={(val) =>
+                          setFormData((prev) => ({ ...prev, booking_start_date: val }))
+                        }
                         disabled={isExtension}
                         minDate={new Date().toISOString().split('T')[0]}
                         className="w-full"
@@ -1173,16 +1244,24 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   <div className="space-y-2">
                     <label className="text-teal-primary font-medium">End Date</label>
-                    <div className={`border-2 rounded-lg ${errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
-                      } ${formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
-                        ? 'bg-gray cursor-not-allowed'
-                        : ''
-                      }`}>
+                    <div
+                      className={`border-2 rounded-lg ${
+                        errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
+                      } ${
+                        formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
+                          ? 'bg-gray cursor-not-allowed'
+                          : ''
+                      }`}
+                    >
                       <CommonDatePicker
                         value={formData.booking_end_date || ''}
-                        onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_date: val }))}
+                        onChange={(val) =>
+                          setFormData((prev) => ({ ...prev, booking_end_date: val }))
+                        }
                         disabled={isExtension && formData.booking_type === 'Weekly'}
-                        minDate={formData.booking_start_date || new Date().toISOString().split('T')[0]}
+                        minDate={
+                          formData.booking_start_date || new Date().toISOString().split('T')[0]
+                        }
                         className="w-full"
                         theme="light"
                       />
@@ -1194,29 +1273,34 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <label className="text-teal-primary font-medium">Working Hours</label>
                     <div className="text-sm text-gray-500">
                       {displayWorkspace?.weeklyAvailability &&
-                        Object.entries(displayWorkspace.weeklyAvailability).map(([day, availability]) => (
-                          <div key={day} className="flex justify-between">
-                            <span>{day}</span>
-                            <span>
-                              {availability.status === 'Open'
-                                ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
-                                : 'Closed'}
-                            </span>
-                          </div>
-                        ))}
+                        Object.entries(displayWorkspace.weeklyAvailability).map(
+                          ([day, availability]) => (
+                            <div key={day} className="flex justify-between">
+                              <span>{day}</span>
+                              <span>
+                                {availability.status === 'Open'
+                                  ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
+                                  : 'Closed'}
+                              </span>
+                            </div>
+                          ),
+                        )}
                     </div>
 
                     {/* Start Time */}
                     <div className="space-y-1">
                       <label className="text-sm font-medium text-gray-700">Start Time</label>
-                      <div className={`border-2 rounded-lg px-3 py-2 ${errors.booking_start_time
-                        ? 'border-[var(--color-red)]'
-                        : 'border-gray'
-                        }`}>
+                      <div
+                        className={`border-2 rounded-lg px-3 py-2 ${
+                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}
+                      >
                         <CommonTimePicker
                           variant="v2"
                           value={formData.booking_start_time}
-                          onChange={(val) => setFormData((prev) => ({ ...prev, booking_start_time: val }))}
+                          onChange={(val) =>
+                            setFormData((prev) => ({ ...prev, booking_start_time: val }))
+                          }
                           disabled={isExtension}
                           className="w-full"
                           theme="light"
@@ -1243,10 +1327,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               if (newMin < 0) newMin += 24 * 60;
                               const newH = Math.floor(newMin / 60) % 24;
                               const newM = newMin % 60;
-                              setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
+                              setFormData((prev) => ({
+                                ...prev,
+                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
+                              }));
                             }}
                             className="bg-gray-200 text-gray-700 px-2 rounded"
-                          >- 30m</Button>
+                          >
+                            - 30m
+                          </Button>
                           <Button
                             type="button"
                             size="xs"
@@ -1257,10 +1346,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               if (newMin >= 24 * 60) newMin -= 24 * 60;
                               const newH = Math.floor(newMin / 60) % 24;
                               const newM = newMin % 60;
-                              setFormData(prev => ({ ...prev, booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}` }));
+                              setFormData((prev) => ({
+                                ...prev,
+                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
+                              }));
                             }}
                             className="bg-gray-200 text-gray-700 px-2 rounded"
-                          >+ 30m</Button>
+                          >
+                            + 30m
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -1268,14 +1362,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     {/* End Time */}
                     <div className="space-y-1">
                       <label className="text-sm font-medium text-gray-700">End Time</label>
-                      <div className={`border-2 rounded-lg px-3 py-2 ${errors.booking_end_time
-                        ? 'border-[var(--color-red)]'
-                        : 'border-gray'
-                        }`}>
+                      <div
+                        className={`border-2 rounded-lg px-3 py-2 ${
+                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
+                        }`}
+                      >
                         <CommonTimePicker
                           variant="v2"
                           value={formData.booking_end_time}
-                          onChange={(val) => setFormData((prev) => ({ ...prev, booking_end_time: val }))}
+                          onChange={(val) =>
+                            setFormData((prev) => ({ ...prev, booking_end_time: val }))
+                          }
                           disabled={isReschedule}
                           className="w-full"
                           theme="light"
@@ -1292,8 +1389,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       )}
                     </div>
                   </div>
-
-
 
                   {/* Quick Extend Buttons (Only for Extension) */}
                   {isExtension && (
@@ -1366,8 +1461,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       onChange={handleChange}
                       min="1"
                       disabled={isReschedule || isExtension}
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
-                        } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     />
                     {isReschedule && (
                       <p className="text-xs text-gray-400">Cannot change seats during reschedule</p>
@@ -1390,8 +1486,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       rows="3"
                       disabled={isReschedule || isExtension}
                       placeholder="e.g., Team meeting, client presentation, individual work"
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
-                        } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
+                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                        errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
+                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     ></textarea>
                     {errors.booking_purpose && (
                       <p className="text-danger text-sm">{errors.booking_purpose}</p>
@@ -1402,10 +1499,14 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
                     <label className="text-teal-primary font-medium">Select Table</label>
                     {isReschedule && (
-                      <p className="text-xs text-gray-400">Table cannot be changed during reschedule</p>
+                      <p className="text-xs text-gray-400">
+                        Table cannot be changed during reschedule
+                      </p>
                     )}
                     {isExtension && (
-                      <p className="text-xs text-gray-400">Table cannot be changed during extension</p>
+                      <p className="text-xs text-gray-400">
+                        Table cannot be changed during extension
+                      </p>
                     )}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1">
                       {suitableTables.length > 0 ? (
@@ -1426,12 +1527,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                   table_no: [table._id], // Single select for now
                                 }))
                               }
-                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${isSelected
-                                ? 'bg-teal-primary white-text border-teal-primary py-1.5'
-                                : isDisabled
-                                  ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                  : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
-                                }`}
+                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${
+                                isSelected
+                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                  : isDisabled
+                                    ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                                    : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
+                              }`}
                             >
                               Table {table.table_no} ({table.occupancy})
                               {!table.isAvailable && (
@@ -1444,7 +1546,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         <div className="col-span-full text-gray text-sm p-2 border rounded bg-gray-50">
                           {isFetchingTables
                             ? 'Loading tables...'
-                            : (!formData.booking_start_date || !formData.booking_start_time || !formData.booking_end_time)
+                            : !formData.booking_start_date ||
+                                !formData.booking_start_time ||
+                                !formData.booking_end_time
                               ? 'Please select date and time to view available tables'
                               : 'No suitable tables for the selected number of guests'}
                         </div>
@@ -1452,12 +1556,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     </div>
                     {!isReschedule && suitableTables.length > 0 && (
                       <p className="text-sm text-gray">
-                        {
-                          suitableTables.filter(
-                            (t) => t.isAvailable,
-                          ).length
-                        }{' '}
-                        table(s) available
+                        {suitableTables.filter((t) => t.isAvailable).length} table(s) available
                       </p>
                     )}
                     {errors.table_no && <p className="text-danger text-sm">{errors.table_no}</p>}
@@ -1470,9 +1569,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         <span className="text-lg mt-0.5">☀️</span>
                         <div className="text-sm w-full">
                           <p>
-                            Your <strong>{priceData.subscriptionInfo.planName}</strong> includes {priceData.subscriptionInfo.totalQuotaHours} free hours.
+                            Your <strong>{priceData.subscriptionInfo.planName}</strong> includes{' '}
+                            {priceData.subscriptionInfo.totalQuotaHours} free hours.
                             {priceData.subscriptionInfo.endDate && (
-                              <span className="text-gray-500"> Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}.</span>
+                              <span className="text-gray-500">
+                                {' '}
+                                Valid until{' '}
+                                {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString(
+                                  'en-IN',
+                                  { day: '2-digit', month: 'short', year: 'numeric' },
+                                )}
+                                .
+                              </span>
                             )}
                           </p>
                           <div className="mt-2 font-medium text-emerald-800 flex flex-col gap-0.5 bg-white/50 p-2 rounded-lg border border-emerald-100">
@@ -1489,8 +1597,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           </div>
                           {priceData.subscriptionInfo.excessHoursCharged > 0 && (
                             <p className="text-amber-600 mt-1.5 text-xs">
-                              {priceData.subscriptionInfo.excessHoursCharged} hours beyond your remaining quota are charged. 
-                              (Limit: {priceData.subscriptionInfo.coveredGuests} guests)
+                              {priceData.subscriptionInfo.excessHoursCharged} hours beyond your
+                              remaining quota are charged. (Limit:{' '}
+                              {priceData.subscriptionInfo.coveredGuests} guests)
                             </p>
                           )}
                         </div>
@@ -1538,10 +1647,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               setCreditPointsToUse(0);
                             }
                           }}
-                          className={`px-4 py-2 rounded-lg font-medium transition ${useCreditPoints
-                            ? 'bg-teal-primary white-text'
-                            : 'white-bg border border-primary text-teal-primary'
-                            }`}
+                          className={`px-4 py-2 rounded-lg font-medium transition ${
+                            useCreditPoints
+                              ? 'bg-teal-primary white-text'
+                              : 'white-bg border border-primary text-teal-primary'
+                          }`}
                           title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
                         >
                           {useCreditPoints ? 'Using Credits' : 'Use Credits'}
@@ -1612,12 +1722,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           }}
                           placeholder="Enter promo code"
                           disabled={!!promoApplied}
-                          className={`flex-1 p-3 border-2 rounded-lg focus:outline-none uppercase ${promoError
-                            ? 'border-red-400'
-                            : promoApplied
-                              ? 'border-green-400 bg-green-50'
-                              : 'border-gray'
-                            }`}
+                          className={`flex-1 p-3 border-2 rounded-lg focus:outline-none uppercase ${
+                            promoError
+                              ? 'border-red-400'
+                              : promoApplied
+                                ? 'border-green-400 bg-green-50'
+                                : 'border-gray'
+                          }`}
                         />
                         {promoApplied && (
                           <button
@@ -1693,44 +1804,75 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     {priceData?.subscriptionInfo?.isActive && (
                       <div className="flex flex-col space-y-2 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 h-auto shadow-sm">
                         <div className="flex items-center justify-between">
-                          <label className="font-medium text-emerald-800">🎫 Subscription Benefit</label>
+                          <label className="font-medium text-emerald-800">
+                            🎫 Subscription Benefit
+                          </label>
                           {priceData.subscriptionInfo.endDate && (
                             <span className="text-xs text-gray-500">
-                              Valid until {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                              Valid until{' '}
+                              {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString(
+                                'en-IN',
+                                { day: '2-digit', month: 'short', year: 'numeric' },
+                              )}
                             </span>
                           )}
                         </div>
                         <div className="space-y-1.5 text-sm">
                           <div className="flex justify-between">
                             <span className="text-gray-600">Plan:</span>
-                            <span className="font-medium">{priceData.subscriptionInfo.planName}</span>
+                            <span className="font-medium">
+                              {priceData.subscriptionInfo.planName}
+                            </span>
                           </div>
-                          
+
                           <div className="flex justify-between text-gray-600">
                             <span>Quota Usage:</span>
-                            <span>{priceData.subscriptionInfo.hoursToDebit} hrs (of {priceData.subscriptionInfo.remainingHours} hrs available)</span>
+                            <span>
+                              {priceData.subscriptionInfo.hoursToDebit} hrs (of{' '}
+                              {priceData.subscriptionInfo.remainingHours} hrs available)
+                            </span>
                           </div>
 
                           {priceData.subscriptionInfo.hoursToDebit > 0 && (
                             <div className="flex justify-between text-emerald-700">
-                              <span>Free hours × {priceData.subscriptionInfo.coveredGuests} guest{priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}</span>
+                              <span>
+                                Free hours × {priceData.subscriptionInfo.coveredGuests} guest
+                                {priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''}
+                              </span>
                               <span>Included</span>
                             </div>
                           )}
 
                           {priceData.subscriptionInfo.excessHoursCharged > 0 && (
                             <div className="flex justify-between text-amber-600 text-xs">
-                              <span>{priceData.subscriptionInfo.excessHoursCharged} excess hr{priceData.subscriptionInfo.excessHoursCharged > 1 ? 's' : ''} charged</span>
-                              <span>₹{priceData.subscriptionInfo.excessHoursCharged * 49}/guest</span>
+                              <span>
+                                {priceData.subscriptionInfo.excessHoursCharged} excess hr
+                                {priceData.subscriptionInfo.excessHoursCharged > 1 ? 's' : ''}{' '}
+                                charged
+                              </span>
+                              <span>
+                                ₹{priceData.subscriptionInfo.excessHoursCharged * 49}/guest
+                              </span>
                             </div>
                           )}
-                          
-                          {priceData.subscriptionInfo.totalGuests > priceData.subscriptionInfo.coveredGuests && (
+
+                          {priceData.subscriptionInfo.totalGuests >
+                            priceData.subscriptionInfo.coveredGuests && (
                             <div className="flex justify-between text-amber-600 text-xs">
-                              <span>{priceData.subscriptionInfo.totalGuests - priceData.subscriptionInfo.coveredGuests} extra guest{priceData.subscriptionInfo.totalGuests - priceData.subscriptionInfo.coveredGuests > 1 ? 's' : ''} at full rate</span>
+                              <span>
+                                {priceData.subscriptionInfo.totalGuests -
+                                  priceData.subscriptionInfo.coveredGuests}{' '}
+                                extra guest
+                                {priceData.subscriptionInfo.totalGuests -
+                                  priceData.subscriptionInfo.coveredGuests >
+                                1
+                                  ? 's'
+                                  : ''}{' '}
+                                at full rate
+                              </span>
                             </div>
                           )}
-                          
+
                           {priceData.subscriptionInfo.savedAmount > 0 && (
                             <div className="flex justify-between text-emerald-700 font-medium border-t border-emerald-200 pt-1">
                               <span>You save</span>
@@ -1871,7 +2013,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </Button>
                   <Button
                     type="button"
-                    onClick={() => { }}
+                    onClick={() => {}}
                     className="mt-2 text-teal-primary hover:underline text-sm"
                     title="View Transaction History"
                   >
@@ -1910,12 +2052,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               </p>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded-full ${txn.status === 'completed'
-                                ? 'bg-green-100 text-success'
-                                : txn.status === 'failed'
-                                  ? 'bg-red-100 text-danger'
-                                  : 'bg-yellow-100 text-warning'
-                                }`}
+                              className={`text-xs px-2 py-1 rounded-full ${
+                                txn.status === 'completed'
+                                  ? 'bg-green-100 text-success'
+                                  : txn.status === 'failed'
+                                    ? 'bg-red-100 text-danger'
+                                    : 'bg-yellow-100 text-warning'
+                              }`}
                             >
                               {txn.status}
                             </span>

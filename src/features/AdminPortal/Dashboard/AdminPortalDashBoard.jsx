@@ -97,7 +97,8 @@ function AdminPortalDashboard() {
     total_revenue,
     booking_revenue,
     subscription_revenue,
-    expired_credit_revenue,
+    qr_revenue,
+    expired_credits_released,
     recent_bookings,
     subscription_churn_rate,
     recent_churns,
@@ -150,10 +151,12 @@ function AdminPortalDashboard() {
       breakdown: [
         { label: 'Bookings', value: formatRevenue(booking_revenue) },
         { label: 'Subscriptions', value: formatRevenue(subscription_revenue) },
-        { label: 'Expired Credits', value: formatRevenue(expired_credit_revenue) },
+        { label: 'QR Payments', value: formatRevenue(qr_revenue) },
+        { label: 'Credits Released', value: formatRevenue(expired_credits_released) },
       ],
       tooltipText:
-        'Total gross revenue generated across the entire platform, combining paid bookings, subscription renewals, and credits that expired before usage.',
+        'Total cash revenue from paid bookings, subscriptions, and direct QR payments. Credits Released shows unredeemed promotional credits that expired (not included in total).',
+
     },
     {
       iconName: 'StayWhite',
@@ -271,9 +274,15 @@ function AdminPortalDashboard() {
           <TooltipProvider delayDuration={100}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <WidgetErrorBoundary>
-                <Card decoration="top" decorationColor="indigo" className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 transition-all hover:shadow-2xl duration-300 ring-1 ring-slate-900/5">
+                <Card
+                  decoration="top"
+                  decorationColor="indigo"
+                  className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 transition-all hover:shadow-2xl duration-300 ring-1 ring-slate-900/5"
+                >
                   <div className="flex items-center gap-1.5 mb-2 border-b border-slate-100 pb-3">
-                    <Text className="font-semibold text-slate-600 uppercase tracking-wider text-xs">GMV Trend (Last 6 Months)</Text>
+                    <Text className="font-semibold text-slate-600 uppercase tracking-wider text-xs">
+                      GMV Trend (Last 6 Months)
+                    </Text>
                     <RadixTooltip>
                       <TooltipTrigger asChild>
                         <button
@@ -302,11 +311,17 @@ function AdminPortalDashboard() {
               </WidgetErrorBoundary>
 
               <WidgetErrorBoundary>
-                <Card decoration="top" decorationColor="rose" className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 transition-all hover:shadow-2xl duration-300 ring-1 ring-slate-900/5">
+                <Card
+                  decoration="top"
+                  decorationColor="rose"
+                  className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 transition-all hover:shadow-2xl duration-300 ring-1 ring-slate-900/5"
+                >
                   <Flex alignItems="start">
                     <div>
                       <div className="flex items-center gap-1.5 mb-2 border-b border-slate-100 pb-3">
-                        <Text className="font-semibold text-slate-600 uppercase tracking-wider text-xs">Subscription Churn Rate</Text>
+                        <Text className="font-semibold text-slate-600 uppercase tracking-wider text-xs">
+                          Subscription Churn Rate
+                        </Text>
                         <RadixTooltip>
                           <TooltipTrigger asChild>
                             <button
@@ -358,7 +373,9 @@ function AdminPortalDashboard() {
               <WidgetErrorBoundary>
                 <div className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 hover:shadow-2xl transition-all duration-300">
                   <div className="flex items-center gap-1.5 mb-6 border-b border-slate-100 pb-3">
-                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Visitors by Date</h3>
+                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">
+                      Visitors by Date
+                    </h3>
                     <RadixTooltip>
                       <TooltipTrigger asChild>
                         <button
@@ -388,7 +405,9 @@ function AdminPortalDashboard() {
               <WidgetErrorBoundary>
                 <div className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 hover:shadow-2xl transition-all duration-300">
                   <div className="flex items-center gap-1.5 mb-6 border-b border-slate-100 pb-3">
-                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Entity Growth</h3>
+                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">
+                      Entity Growth
+                    </h3>
                     <RadixTooltip>
                       <TooltipTrigger asChild>
                         <button
@@ -460,7 +479,9 @@ function AdminPortalDashboard() {
               <WidgetErrorBoundary>
                 <div className="bg-white/90 backdrop-blur-xl border border-slate-200/60 shadow-xl shadow-slate-200/40 rounded-2xl p-6 hover:shadow-2xl transition-all duration-300">
                   <div className="flex items-center gap-1.5 mb-6 border-b border-slate-100 pb-3">
-                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Bookings by Time</h3>
+                    <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">
+                      Bookings by Time
+                    </h3>
                     <RadixTooltip>
                       <TooltipTrigger asChild>
                         <button
@@ -524,7 +545,9 @@ function AdminPortalDashboard() {
                         <span className="w-8 h-8 flex items-center justify-center bg-indigo-50 border border-indigo-100 rounded-full text-sm font-bold text-indigo-500 group-hover:scale-110 transition-transform">
                           {idx + 1}
                         </span>
-                        <span className="font-semibold text-slate-700 truncate">{workspace.name}</span>
+                        <span className="font-semibold text-slate-700 truncate">
+                          {workspace.name}
+                        </span>
                       </div>
                       <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-100 shadow-sm">
                         {workspace.count} bookings

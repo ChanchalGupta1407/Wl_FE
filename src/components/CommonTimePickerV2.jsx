@@ -14,8 +14,11 @@ const format12hLabel = (time24) => {
 const to24hValue = (hour12, minute, period) => {
   let h = Number(hour12);
   const m = Number(minute);
-  if (period === 'AM') { if (h === 12) h = 0; }
-  else { if (h !== 12) h += 12; }
+  if (period === 'AM') {
+    if (h === 12) h = 0;
+  } else {
+    if (h !== 12) h += 12;
+  }
   return `${pad2(h)}:${pad2(m)}`;
 };
 
@@ -27,8 +30,11 @@ const to12h = (h24) => {
 
 const to24hHour = (hour12Str, period) => {
   let h = Number(hour12Str);
-  if (period === 'AM') { if (h === 12) h = 0; }
-  else { if (h !== 12) h += 12; }
+  if (period === 'AM') {
+    if (h === 12) h = 0;
+  } else {
+    if (h !== 12) h += 12;
+  }
   return h;
 };
 
@@ -39,18 +45,18 @@ const HAND_LEN = 60;
 const DOT_R = 6;
 const CX = CLOCK_RADIUS;
 const CY = CLOCK_RADIUS;
-const BRAND = '#0D9488';       // teal-600
+const BRAND = '#0D9488'; // teal-600
 const BRAND_LIGHT = '#CCFBF1'; // teal-100
 
 /* ─── sub-components ─── */
 
 /** Analog clock face – renders hour (1-12) or minute (0-55 by 5) numerals */
 const ClockFace = ({
-  mode,          // 'hr' | 'min'
+  mode, // 'hr' | 'min'
   selectedValue, // number: 1-12 for hr, 0-59 for min
   onSelect,
   onInteractionEnd,
-  isDisabled,    // (val) => bool
+  isDisabled, // (val) => bool
 }) => {
   const items = useMemo(() => {
     if (mode === 'hr') {
@@ -139,7 +145,14 @@ const ClockFace = ({
       onPointerLeave={handlePointerUp}
     >
       {/* Background circle */}
-      <circle cx={CX} cy={CY} r={CLOCK_RADIUS - 2} fill={BRAND_LIGHT} stroke="#e2e8f0" strokeWidth="1.5" />
+      <circle
+        cx={CX}
+        cy={CY}
+        r={CLOCK_RADIUS - 2}
+        fill={BRAND_LIGHT}
+        stroke="#e2e8f0"
+        strokeWidth="1.5"
+      />
 
       {/* Inner tick marks for minutes mode */}
       {mode === 'min' &&
@@ -161,7 +174,15 @@ const ClockFace = ({
         })}
 
       {/* Hand line */}
-      <line x1={CX} y1={CY} x2={handX} y2={handY} stroke={BRAND} strokeWidth="2" strokeLinecap="round" />
+      <line
+        x1={CX}
+        y1={CY}
+        x2={handX}
+        y2={handY}
+        stroke={BRAND}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
 
       {/* Centre dot */}
       <circle cx={CX} cy={CY} r={3} fill={BRAND} />
@@ -187,9 +208,7 @@ const ClockFace = ({
             }}
             style={{ cursor: disabled ? 'not-allowed' : 'pointer' }}
           >
-            {isSelected && (
-              <circle cx={x} cy={y} r={16} fill={BRAND} />
-            )}
+            {isSelected && <circle cx={x} cy={y} r={16} fill={BRAND} />}
             <text
               x={x}
               y={y}
@@ -291,12 +310,9 @@ const CommonTimePickerV2 = ({
   );
 
   /* ─── handlers ─── */
-  const handleHourSelect = useCallback(
-    (hourNum) => {
-      setDraftHour(pad2(hourNum));
-    },
-    [],
-  );
+  const handleHourSelect = useCallback((hourNum) => {
+    setDraftHour(pad2(hourNum));
+  }, []);
 
   const handleInteractionEnd = useCallback(() => {
     if (clockMode === 'hr') {
@@ -304,12 +320,9 @@ const CommonTimePickerV2 = ({
     }
   }, [clockMode]);
 
-  const handleMinuteSelect = useCallback(
-    (minuteNum) => {
-      setDraftMinute(pad2(minuteNum));
-    },
-    [],
-  );
+  const handleMinuteSelect = useCallback((minuteNum) => {
+    setDraftMinute(pad2(minuteNum));
+  }, []);
 
   const handlePeriodToggle = useCallback(
     (p) => {
@@ -361,11 +374,12 @@ const CommonTimePickerV2 = ({
         <span
           className={`
             inline-flex items-center rounded-md px-2.5 py-1 text-sm font-semibold whitespace-nowrap
-            ${closedDay
-              ? 'bg-red-100 text-red-500'
-              : displayLabel
-                ? 'bg-teal-600 text-white'
-                : 'bg-gray-100 text-gray-400'
+            ${
+              closedDay
+                ? 'bg-red-100 text-red-500'
+                : displayLabel
+                  ? 'bg-teal-600 text-white'
+                  : 'bg-gray-100 text-gray-400'
             }
           `}
         >
@@ -409,9 +423,8 @@ const CommonTimePickerV2 = ({
               selectedValue={clockMode === 'hr' ? Number(draftHour) : Number(draftMinute)}
               onSelect={clockMode === 'hr' ? handleHourSelect : handleMinuteSelect}
               onInteractionEnd={handleInteractionEnd}
-              isDisabled={clockMode === 'hr'
-                ? (val) => isHourDisabled(val, draftPeriod)
-                : isMinuteDisabledFn
+              isDisabled={
+                clockMode === 'hr' ? (val) => isHourDisabled(val, draftPeriod) : isMinuteDisabledFn
               }
             />
 

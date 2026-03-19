@@ -83,8 +83,8 @@ export function isTimeInWindow(timeMin, openMin, closeMin, overnight) {
  * In a 6PM-2AM shift, 8PM is today (> open), 1AM is tomorrow (< close).
  */
 export function isSameDayInShift(timeMin, openMin, closeMin, overnight) {
-	if (!overnight) return true;
-	return timeMin >= openMin; // if it's past opening, it's considered "today" in the shift
+  if (!overnight) return true;
+  return timeMin >= openMin; // if it's past opening, it's considered "today" in the shift
 }
 
 /**
@@ -150,7 +150,7 @@ export function getTimeConstraints({
   // 2. Compute "earliest allowed" minute for same-day bookings
   let earliestAllowedMin = null; // null means no past-time constraint
   const now = nowOverride || new Date();
-  
+
   // Format local date correctly (avoiding UTC timezone shift issues)
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const isToday = selectedDate === todayStr;
@@ -175,7 +175,9 @@ export function getTimeConstraints({
 
     for (let m = 0; m <= 59; m++) {
       const t = hourStart + m;
-      if (isMinuteValid(t, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)) {
+      if (
+        isMinuteValid(t, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)
+      ) {
         validMinutes.add(m);
         anyMinuteValidForDay = true;
       }
@@ -210,20 +212,20 @@ export function getTimeConstraints({
   if (role === 'start') {
     // Determine where to start searching for the default time
     let startSearch = openMin;
-    
+
     if (earliestAllowedMin !== null) {
-        if (overnight) {
-            // Is earliestAllowedMin in the "tomorrow morning" block? (0 to closeMin)
-            if (earliestAllowedMin <= closeMin) {
-                startSearch = earliestAllowedMin; // e.g., 1:00 AM (60 mins)
-            } else if (earliestAllowedMin > openMin) {
-                startSearch = earliestAllowedMin; // e.g., 8:00 PM (1200 mins)
-            }
-        } else {
-            if (earliestAllowedMin > openMin) {
-                startSearch = earliestAllowedMin;
-            }
+      if (overnight) {
+        // Is earliestAllowedMin in the "tomorrow morning" block? (0 to closeMin)
+        if (earliestAllowedMin <= closeMin) {
+          startSearch = earliestAllowedMin; // e.g., 1:00 AM (60 mins)
+        } else if (earliestAllowedMin > openMin) {
+          startSearch = earliestAllowedMin; // e.g., 8:00 PM (1200 mins)
         }
+      } else {
+        if (earliestAllowedMin > openMin) {
+          startSearch = earliestAllowedMin;
+        }
+      }
     }
 
     // Check 15-min increments (max 96 checks)
@@ -231,8 +233,19 @@ export function getTimeConstraints({
       // Start trying at the ceil of our starting point
       let candidate = ceilToStep(startSearch, 15) + i;
       candidate = candidate % 1440; // Wrap around safely if overnight
-      
-      if (isMinuteValid(candidate, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)) {
+
+      if (
+        isMinuteValid(
+          candidate,
+          openMin,
+          closeMin,
+          overnight,
+          earliestAllowedMin,
+          pairedMin,
+          role,
+          isToday,
+        )
+      ) {
         defaultMin = candidate;
         break;
       }
@@ -243,7 +256,18 @@ export function getTimeConstraints({
     const candidateWrapped = candidateEnd % 1440;
 
     // Is start + 60 valid?
-    if (isMinuteValid(candidateWrapped, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)) {
+    if (
+      isMinuteValid(
+        candidateWrapped,
+        openMin,
+        closeMin,
+        overnight,
+        earliestAllowedMin,
+        pairedMin,
+        role,
+        isToday,
+      )
+    ) {
       defaultMin = candidateWrapped;
     } else {
       // Fallback: Just snap to the absolute closing time
@@ -253,13 +277,15 @@ export function getTimeConstraints({
 
   // Final fallback (just in case no 15-min step matched, though unlikely if anyMinuteValidForDay is true)
   if (defaultMin === null) {
-     // fallback to first valid minute available, irrespective of 15-min rounding
-     for (let m = 0; m < 1440; m++) {
-       if (isMinuteValid(m, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)) {
-         defaultMin = ceilToStep(m, 15) % 1440;
-         break;
-       }
-     }
+    // fallback to first valid minute available, irrespective of 15-min rounding
+    for (let m = 0; m < 1440; m++) {
+      if (
+        isMinuteValid(m, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)
+      ) {
+        defaultMin = ceilToStep(m, 15) % 1440;
+        break;
+      }
+    }
   }
 
   result.defaultTime = defaultMin !== null ? fromMinutes(defaultMin) : null;
@@ -270,7 +296,16 @@ export function getTimeConstraints({
 /**
  * Core validation logic for a specific minute
  */
-export function isMinuteValid(timeMin, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday) {
+export function isMinuteValid(
+  timeMin,
+  openMin,
+  closeMin,
+  overnight,
+  earliestAllowedMin,
+  pairedMin,
+  role,
+  isToday,
+) {
   // 1. Must be in availability window
   if (!isTimeInWindow(timeMin, openMin, closeMin, overnight)) {
     return false;
@@ -280,25 +315,25 @@ export function isMinuteValid(timeMin, openMin, closeMin, overnight, earliestAll
   if (isToday && earliestAllowedMin !== null) {
     if (overnight) {
       // In overnight, early morning hours (0-closeMin) are logically "tomorrow"
-      // If we are currently "today" (earliestAllowedMin is e.g., 22:00 = 1320), 
+      // If we are currently "today" (earliestAllowedMin is e.g., 22:00 = 1320),
       // then 01:00 (60) is valid because it represents tomorrow morning.
-      // But if we are currently "tomorrow morning" (e.g., 01:00 = 60), 
+      // But if we are currently "tomorrow morning" (e.g., 01:00 = 60),
       // then 00:30 (30) is invalid, as it's in the past.
       //
       // If timeMin represents "today" (timeMin >= openMin)
       if (timeMin >= openMin) {
         // If it's already "tomorrow morning" (e.g., 1 AM = 60), then ALL of "today" (e.g., 8 PM = 1200) is in the past.
         if (earliestAllowedMin < openMin) {
-           return false;
+          return false;
         }
         // Otherwise, standard check for "today"
         if (timeMin < earliestAllowedMin) return false;
-      } 
+      }
       // If timeMin represents "tomorrow morning" (timeMin <= closeMin)
       else if (timeMin <= closeMin) {
         // Did earliestAllowedMin also tick over to tomorrow morning?
-        if (earliestAllowedMin < openMin) { 
-           if (timeMin < earliestAllowedMin) return false;
+        if (earliestAllowedMin < openMin) {
+          if (timeMin < earliestAllowedMin) return false;
         }
       }
     } else {
@@ -318,7 +353,7 @@ export function isMinuteValid(timeMin, openMin, closeMin, overnight, earliestAll
         const normTime = timeMin <= closeMin ? timeMin + 1440 : timeMin;
         const normPaired = pairedMin <= closeMin ? pairedMin + 1440 : pairedMin;
         if (normTime <= normPaired) {
-           return false;
+          return false;
         }
       } else {
         if (timeMin <= pairedMin) {

@@ -70,7 +70,10 @@ const Profile = () => {
       reader.readAsDataURL(blob);
       reader.onloadend = () => {
         const base64data = reader.result;
-        downloadBase64File(base64data, `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`);
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+        );
         toastService.success('QR Code downloaded successfully');
       };
     } catch (err) {
@@ -183,7 +186,6 @@ const Profile = () => {
       toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
     }
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
-
 
   const handleNoImages = (areNoImages) => {
     setNoImages(areNoImages);
@@ -505,7 +507,8 @@ const Profile = () => {
           <div>
             <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
             <p className="text-amber-700 text-xs mt-1">
-              Fill in all required fields and save to unlock all features like dashboard, bookings, and more.
+              Fill in all required fields and save to unlock all features like dashboard, bookings,
+              and more.
             </p>
           </div>
         </div>

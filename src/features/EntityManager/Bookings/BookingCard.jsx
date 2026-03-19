@@ -46,7 +46,8 @@ const BookingCard = ({ booking }) => {
     return null;
   })();
 
-  const hasValidDates = safeStartDate && !isNaN(safeStartDate) && safeEndDate && !isNaN(safeEndDate);
+  const hasValidDates =
+    safeStartDate && !isNaN(safeStartDate) && safeEndDate && !isNaN(safeEndDate);
 
   // SHOW Confirmed for ACCEPTED
   const statusLabelMap = {

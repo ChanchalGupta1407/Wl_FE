@@ -39,9 +39,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
   const bookings = useMemo(() => {
     if (!bookingsData) return [];
     // Sort by date descending (newest first)
-    return [...bookingsData].sort(
-      (a, b) => new Date(b.starts_at) - new Date(a.starts_at),
-    );
+    return [...bookingsData].sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
   }, [bookingsData]);
   useEffect(() => {
     if (bookings.length > 0 && !formData.bookingId && !preselectedBookingId) {

@@ -197,9 +197,7 @@ px-4 py-1
 
         "
               >
-                <Select
-                variant="legacy"
-                closeOnSelect={false}>
+                <Select variant="legacy" closeOnSelect={false}>
                   <SelectTrigger
                     className="
               h-1

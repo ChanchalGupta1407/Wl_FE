@@ -10,8 +10,6 @@ import ErrorPage from './pages/Error';
 import { useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
-
-
 function ErrorFallback(props) {
   const navigate = useNavigate();
   return <ErrorPage {...props} onReset={() => navigate('/')} />;
@@ -24,12 +22,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-            <HelmetProvider>
-              <App />
-            </HelmetProvider>
+          <HelmetProvider>
+            <App />
+          </HelmetProvider>
         </PersistGate>
       </Provider>
     </ErrorBoundary>
   </React.StrictMode>,
 );
-

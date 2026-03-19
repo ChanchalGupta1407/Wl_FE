@@ -26,13 +26,7 @@ const Icon = ({ name, alt, className, style, ...rest }) => {
 
   // Container span receives Tailwind size classes, img fills it
   if (!imageUrl) {
-    return (
-      <span
-        className={className}
-        style={{ display: 'inline-block', ...style }}
-        {...rest}
-      />
-    );
+    return <span className={className} style={{ display: 'inline-block', ...style }} {...rest} />;
   }
 
   return (
@@ -52,4 +46,3 @@ const Icon = ({ name, alt, className, style, ...rest }) => {
 };
 
 export default Icon;
-

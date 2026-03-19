@@ -33,8 +33,8 @@ const GlobalFeedbackModal = () => {
   useEffect(() => {
     // Correctly access data from the response structure
     if (data?.success && data?.hasPending) {
-       // Force open if there is pending feedback
-       setIsOpen(true);
+      // Force open if there is pending feedback
+      setIsOpen(true);
     }
   }, [data]);
 
@@ -106,9 +106,7 @@ const GlobalFeedbackModal = () => {
           >
             <FiStar
               className={`w-7 h-7 ${
-                star <= ratings[category] 
-                  ? 'text-yellow-400 fill-yellow-400' 
-                  : 'text-gray-300'
+                star <= ratings[category] ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
               } transition-colors duration-200`}
             />
           </button>
@@ -120,10 +118,9 @@ const GlobalFeedbackModal = () => {
   return (
     <Modal title="Share Your Feedback" onClose={handleClose}>
       <p className="mb-4">
-        How was your experience with{' '}
-        <strong>{booking.entityName || 'the venue'}</strong>?
+        How was your experience with <strong>{booking.entityName || 'the venue'}</strong>?
       </p>
-      
+
       <div className="space-y-4 my-6">
         {renderStars('workspaceExperience', 'Workspace')}
         {renderStars('foodExperience', 'Food & Beverages')}
@@ -139,14 +136,14 @@ const GlobalFeedbackModal = () => {
       />
 
       <div className="flex justify-end gap-3 mt-6">
-        <Button 
+        <Button
           onClick={handleClose}
           className="px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors shadow-sm"
         >
           Cancel
         </Button>
-        <Button 
-          disabled={isSubmitting || !ratings.overallExperience} 
+        <Button
+          disabled={isSubmitting || !ratings.overallExperience}
           onClick={handleSubmit}
           className="px-8 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
         >

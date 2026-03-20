@@ -79,7 +79,9 @@ const Support = () => {
         {/* Header Content with Button */}
         <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex justify-between items-center">
           <div>
-            <h2 className="text-lg font-bold text-gray flex-grow lg:flex-grow-0">Track and view your support tickets</h2>
+            <h2 className="text-lg font-bold text-gray flex-grow lg:flex-grow-0">
+              Track and view your support tickets
+            </h2>
             <p className="text-gray mt-1 text-sm md:text-base hidden md:block">
               We are here to help you with any issue you might be having.
             </p>
@@ -93,187 +95,193 @@ const Support = () => {
           </button>
         </div>
 
-      {/* Filter */}
-      <div className="mb-6">
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setStatusFilter('')}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${!statusFilter
-                ? 'bg-teal-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-          >
-            All
-          </button>
-          {STATUS_OPTIONS.map((status) => (
+        {/* Filter */}
+        <div className="mb-6">
+          <div className="flex flex-wrap gap-2">
             <button
-              key={status}
-              onClick={() => setStatusFilter(status)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${statusFilter === status
+              onClick={() => setStatusFilter('')}
+              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                !statusFilter
                   ? 'bg-teal-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+              }`}
             >
-              {status.replace('_', ' ')}
+              All
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Error State */}
-      {error && (
-        <div className="p-6 text-center text-red-600 bg-red-50 rounded-lg">
-          Error loading tickets. Please try again.
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!error && tickets.length === 0 && (
-        <div className="p-12 text-center bg-gray-50 rounded-lg">
-          <Icon name="Feedback" className="w-16 h-16 mx-auto text-gray-300" />
-          <h3 className="text-lg font-medium text-gray-700 mt-4">No tickets yet</h3>
-          <p className="text-gray-500 mt-2">
-            Having an issue? Raise a support ticket and we'll help you out.
-          </p>
-          <button
-            onClick={() => setShowRaiseModal(true)}
-            className="mt-4 px-6 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700"
-          >
-            Raise Your First Ticket
-          </button>
-        </div>
-      )}
-
-      {/* Tickets List */}
-      {tickets.length > 0 && (
-        <div className="space-y-4">
-          {tickets.map((ticket) => (
-            <div
-              key={ticket._id}
-              className={`bg-white rounded-lg shadow border overflow-hidden ${getStatusColor(
-                ticket.status,
-              )}`}
-            >
-              {/* Ticket Header */}
-              <div
-                className="p-4 cursor-pointer"
-                onClick={() => setExpandedTicket(expandedTicket === ticket._id ? null : ticket._id)}
+            {STATUS_OPTIONS.map((status) => (
+              <button
+                key={status}
+                onClick={() => setStatusFilter(status)}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                  statusFilter === status
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
               >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span
-                        className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(
-                          ticket.status,
-                        )}`}
-                      >
-                        {ticket.status.replace('_', ' ')}
-                      </span>
-                      <span className={`text-xs font-medium ${getPriorityColor(ticket.priority)}`}>
-                        {ticket.priority} Priority
-                      </span>
-                    </div>
-                    <h3 className="font-medium text-gray-800">{ticket.subject}</h3>
-                    <p className="text-sm text-gray-500 mt-1">
-                      {getCategoryLabel(ticket.category)} • {formatDate(ticket.createdAt)}
-                    </p>
-                  </div>
-                  <Icon
-                    name={expandedTicket === ticket._id ? 'ChevronUp' : 'ChevronDown'}
-                    className="w-5 h-5 text-gray-400"
-                  />
-                </div>
-              </div>
+                {status.replace('_', ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
 
-              {/* Expanded Content */}
-              {expandedTicket === ticket._id && (
-                <div className="px-4 pb-4 border-t">
-                  <div className="mt-4">
-                    <h4 className="text-sm font-medium text-gray-700 mb-2">Description</h4>
-                    <p className="text-gray-600 whitespace-pre-wrap">{ticket.description}</p>
-                  </div>
+        {/* Error State */}
+        {error && (
+          <div className="p-6 text-center text-red-600 bg-red-50 rounded-lg">
+            Error loading tickets. Please try again.
+          </div>
+        )}
 
-                  {/* Related Booking */}
-                  {ticket.bookingId && (
-                    <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                      <h4 className="text-sm font-medium text-gray-700 mb-1">Related Booking</h4>
-                      <p className="text-sm text-gray-600">
-                        {ticket.bookingId?.entity_id?.name || 'Venue'} -{' '}
-                        {ticket.bookingId?.starts_at
-                          ? formatDate(ticket.bookingId.starts_at)
-                          : 'N/A'}
+        {/* Empty State */}
+        {!error && tickets.length === 0 && (
+          <div className="p-12 text-center bg-gray-50 rounded-lg">
+            <Icon name="Feedback" className="w-16 h-16 mx-auto text-gray-300" />
+            <h3 className="text-lg font-medium text-gray-700 mt-4">No tickets yet</h3>
+            <p className="text-gray-500 mt-2">
+              Having an issue? Raise a support ticket and we'll help you out.
+            </p>
+            <button
+              onClick={() => setShowRaiseModal(true)}
+              className="mt-4 px-6 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+            >
+              Raise Your First Ticket
+            </button>
+          </div>
+        )}
+
+        {/* Tickets List */}
+        {tickets.length > 0 && (
+          <div className="space-y-4">
+            {tickets.map((ticket) => (
+              <div
+                key={ticket._id}
+                className={`bg-white rounded-lg shadow border overflow-hidden ${getStatusColor(
+                  ticket.status,
+                )}`}
+              >
+                {/* Ticket Header */}
+                <div
+                  className="p-4 cursor-pointer"
+                  onClick={() =>
+                    setExpandedTicket(expandedTicket === ticket._id ? null : ticket._id)
+                  }
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span
+                          className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(
+                            ticket.status,
+                          )}`}
+                        >
+                          {ticket.status.replace('_', ' ')}
+                        </span>
+                        <span
+                          className={`text-xs font-medium ${getPriorityColor(ticket.priority)}`}
+                        >
+                          {ticket.priority} Priority
+                        </span>
+                      </div>
+                      <h3 className="font-medium text-gray-800">{ticket.subject}</h3>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {getCategoryLabel(ticket.category)} • {formatDate(ticket.createdAt)}
                       </p>
                     </div>
-                  )}
-
-                  {/* Images */}
-                  {ticket.images && ticket.images.length > 0 && (
-                    <div className="mt-4">
-                      <h4 className="text-sm font-medium text-gray-700 mb-2">Attached Images</h4>
-                      <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
-                        {ticket.images.map((image, index) => (
-                          <a key={index} href={image} target="_blank" rel="noopener noreferrer">
-                            <img
-                              src={image}
-                              alt={`Attachment ${index + 1}`}
-                              className="w-full h-16 object-cover rounded-lg border hover:opacity-90"
-                            />
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Admin Response */}
-                  {ticket.adminResponse && (
-                    <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-                      <h4 className="text-sm font-medium text-green-800 mb-1">Admin Response</h4>
-                      <p className="text-gray-600 whitespace-pre-wrap">{ticket.adminResponse}</p>
-                    </div>
-                  )}
+                    <Icon
+                      name={expandedTicket === ticket._id ? 'ChevronUp' : 'ChevronDown'}
+                      className="w-5 h-5 text-gray-400"
+                    />
+                  </div>
                 </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
 
-      {/* Pagination */}
-      {pagination.pages > 1 && (
-        <div className="mt-6 flex justify-center gap-2">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-          >
-            Previous
-          </button>
-          <span className="px-4 py-2">
-            Page {page} of {pagination.pages}
-          </span>
-          <button
-            onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-            disabled={page === pagination.pages}
-            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-          >
-            Next
-          </button>
-        </div>
-      )}
+                {/* Expanded Content */}
+                {expandedTicket === ticket._id && (
+                  <div className="px-4 pb-4 border-t">
+                    <div className="mt-4">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">Description</h4>
+                      <p className="text-gray-600 whitespace-pre-wrap">{ticket.description}</p>
+                    </div>
 
-      {/* Raise Ticket Modal */}
-      {showRaiseModal && (
-        <RaiseTicketModal
-          userId={user?.id}
-          onClose={() => {
-            setShowRaiseModal(false);
-            refetch();
-          }}
-        />
-      )}
+                    {/* Related Booking */}
+                    {ticket.bookingId && (
+                      <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                        <h4 className="text-sm font-medium text-gray-700 mb-1">Related Booking</h4>
+                        <p className="text-sm text-gray-600">
+                          {ticket.bookingId?.entity_id?.name || 'Venue'} -{' '}
+                          {ticket.bookingId?.starts_at
+                            ? formatDate(ticket.bookingId.starts_at)
+                            : 'N/A'}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Images */}
+                    {ticket.images && ticket.images.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="text-sm font-medium text-gray-700 mb-2">Attached Images</h4>
+                        <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
+                          {ticket.images.map((image, index) => (
+                            <a key={index} href={image} target="_blank" rel="noopener noreferrer">
+                              <img
+                                src={image}
+                                alt={`Attachment ${index + 1}`}
+                                className="w-full h-16 object-cover rounded-lg border hover:opacity-90"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Admin Response */}
+                    {ticket.adminResponse && (
+                      <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+                        <h4 className="text-sm font-medium text-green-800 mb-1">Admin Response</h4>
+                        <p className="text-gray-600 whitespace-pre-wrap">{ticket.adminResponse}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {pagination.pages > 1 && (
+          <div className="mt-6 flex justify-center gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+            >
+              Previous
+            </button>
+            <span className="px-4 py-2">
+              Page {page} of {pagination.pages}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+              disabled={page === pagination.pages}
+              className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
+
+        {/* Raise Ticket Modal */}
+        {showRaiseModal && (
+          <RaiseTicketModal
+            userId={user?.id}
+            onClose={() => {
+              setShowRaiseModal(false);
+              refetch();
+            }}
+          />
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
 };
 
 export default Support;

@@ -81,7 +81,9 @@ const AdminSpaceTypeCard = ({
 
       {bedrockResponse && (
         <div className="w-full mt-2 mb-3">
-          <p className="text-[10px] text-gray-600 font-semibold mb-1 uppercase tracking-wider">System Reasoning:</p>
+          <p className="text-[10px] text-gray-600 font-semibold mb-1 uppercase tracking-wider">
+            System Reasoning:
+          </p>
           <div className="bg-white/50 border border-gray-200 rounded p-2 max-h-24 overflow-y-auto">
             <p className="text-[10px] text-gray-700 whitespace-pre-wrap">{bedrockResponse}</p>
           </div>

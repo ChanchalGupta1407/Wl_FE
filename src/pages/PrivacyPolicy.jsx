@@ -19,7 +19,7 @@ const PrivacyPolicy = () => {
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
           <button
-            className=" white-text  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
+            className="bg-primary white-text px-4 py-1 rounded-lg text-sm xl:text-lg"
             onClick={() => navigate('/')} // Use `useNavigate` if using React Router
           >
             ← Back
@@ -189,7 +189,7 @@ const PrivacyPolicy = () => {
           </p>
           <ul className="list-disc list-inside text-gray-700">
             <li>Email: info@workleisure.in</li>
-            <li>Phone: +91 78775 31410</li>
+            <li>Phone: +91 7877531410</li>
           </ul>
           <p className="text-gray-700 mt-4">
             Thank you for trusting WorkLeisure. Your privacy is our priority.

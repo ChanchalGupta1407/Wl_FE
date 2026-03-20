@@ -40,44 +40,47 @@ const WorkspaceListingPage = () => {
   // Debounced fetch
   // Use useMemo (not useCallback) so debounce timer is preserved across renders
   const debouncedFetch = React.useMemo(() => {
-    return debounce(async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
-      try {
-        const requestBody = {
-          page: currentPage,
-          limit: currentLimit,
-          search: query,
-          spaceType: currentFilters.spaceType,
-          openNow: currentFilters.openNow,
-          amenities: currentFilters.amenities.join(','),
-          priceRange: currentFilters.priceRange,
-          nearby: currentFilters.nearby,
-        };
+    return debounce(
+      async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
+        try {
+          const requestBody = {
+            page: currentPage,
+            limit: currentLimit,
+            search: query,
+            spaceType: currentFilters.spaceType,
+            openNow: currentFilters.openNow,
+            amenities: currentFilters.amenities.join(','),
+            priceRange: currentFilters.priceRange,
+            nearby: currentFilters.nearby,
+          };
 
-        // Add location data if nearby filter is active and we have user location
-        if (currentFilters.nearby && currentUserLocation) {
-          requestBody.lat = currentUserLocation.lat;
-          requestBody.lng = currentUserLocation.lng;
+          // Add location data if nearby filter is active and we have user location
+          if (currentFilters.nearby && currentUserLocation) {
+            requestBody.lat = currentUserLocation.lat;
+            requestBody.lng = currentUserLocation.lng;
+          }
+
+          if (currentFilters.nearby) {
+            requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
+          }
+
+          if (
+            currentFilters.selectedDate &&
+            currentFilters.selectedFrom &&
+            currentFilters.selectedTo
+          ) {
+            requestBody.selectedDate = currentFilters.selectedDate;
+            requestBody.selectedFrom = currentFilters.selectedFrom;
+            requestBody.selectedTo = currentFilters.selectedTo;
+          }
+
+          await getAllEntities(requestBody).unwrap();
+        } catch (error) {
+          toastService.error('Error fetching entities:', error);
         }
-
-        if (currentFilters.nearby) {
-          requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
-        }
-
-        if (
-          currentFilters.selectedDate &&
-          currentFilters.selectedFrom &&
-          currentFilters.selectedTo
-        ) {
-          requestBody.selectedDate = currentFilters.selectedDate;
-          requestBody.selectedFrom = currentFilters.selectedFrom;
-          requestBody.selectedTo = currentFilters.selectedTo;
-        }
-
-        await getAllEntities(requestBody).unwrap();
-      } catch (error) {
-        toastService.error('Error fetching entities:', error);
-      }
-    }, 1000);
+      },
+      1000,
+    );
   }, [getAllEntities]);
 
   // Trigger API call only after user stops typing or filters change
@@ -210,7 +213,9 @@ const WorkspaceListingPage = () => {
         keywords="coworking Jaipur, cafe workspace, WorkLeisure, remote work cafes, work from cafe Jaipur"
         canonical="https://workleisure.in/workspace"
       />
-      <div className={`sticky top-14 sm:top-16 z-20 bg-gray-50 transition-all duration-300 ${isFilterCollapsed ? 'shadow-md' : ''}`}>
+      <div
+        className={`sticky top-14 sm:top-16 z-20 bg-gray-50 transition-all duration-300 ${isFilterCollapsed ? 'shadow-md' : ''}`}
+      >
         <WorkspaceFilter
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}

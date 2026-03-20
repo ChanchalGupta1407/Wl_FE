@@ -12,7 +12,7 @@ export const reverseGeocode = async (lat, lon) => {
         headers: {
           'User-Agent': 'WorkLeisure_Web_App/1.0', // Required by Nominatim policy
         },
-      }
+      },
     );
 
     if (!response.ok) {
@@ -26,7 +26,7 @@ export const reverseGeocode = async (lat, lon) => {
     }
 
     const address = data.address || {};
-    
+
     // Map OSM address fields to our application fields
     return {
       street: address.road || address.pedestrian || address.suburb || '',

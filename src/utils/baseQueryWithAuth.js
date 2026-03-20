@@ -13,7 +13,14 @@ const createBaseQuery = () => {
     baseUrl: base,
     credentials: 'include',
     prepareHeaders: (headers, { getState, endpoint }) => {
-      if (endpoint === 'login' || endpoint === 'verifyResetToken' || endpoint === 'register' || endpoint === 'forgetPassword' || endpoint === 'reset-password' || endpoint === 'resetPassword') {
+      if (
+        endpoint === 'login' ||
+        endpoint === 'verifyResetToken' ||
+        endpoint === 'register' ||
+        endpoint === 'forgetPassword' ||
+        endpoint === 'reset-password' ||
+        endpoint === 'resetPassword'
+      ) {
         return headers;
       }
 
@@ -41,9 +48,15 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     const isLogoutRequest = args.url === 'logout' || args.url?.includes('logout');
 
     // Check if this is an auth request (login, register, verify, etc.) - these expect 401 for invalid credentials
-    const isAuthRequest = ['login', 'register', 'google-login', 'verify-email', 'forgot-password', 'reset-password', 'verify_user_and_login'].some(
-      (authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint)
-    );
+    const isAuthRequest = [
+      'login',
+      'register',
+      'google-login',
+      'verify-email',
+      'forgot-password',
+      'reset-password',
+      'verify_user_and_login',
+    ].some((authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint));
 
     if (isLogoutRequest || isAuthRequest) {
       // For logout and auth endpoints, a 401 is expected behavior
@@ -66,8 +79,8 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
         url: 'refresh_token',
         method: 'GET',
         headers: {
-          'refresh-token': refreshToken
-        }
+          'refresh-token': refreshToken,
+        },
       },
       api,
       extraOptions,

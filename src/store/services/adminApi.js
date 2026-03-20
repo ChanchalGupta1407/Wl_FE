@@ -141,9 +141,9 @@ export const adminApi = api.injectEndpoints({
       providesTags: (result) =>
         result
           ? [
-            ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
-            { type: 'Users', id: 'LIST' },
-          ]
+              ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
+              { type: 'Users', id: 'LIST' },
+            ]
           : [{ type: 'Users', id: 'LIST' }],
     }),
     blockUser: builder.mutation({
@@ -483,7 +483,16 @@ export const adminApi = api.injectEndpoints({
       providesTags: ['PaymentTransactions'],
     }),
     getAdminWalletTransactions: builder.query({
-      query: ({ page = 1, limit = 20, status, type, entityId, startDate, endDate, search } = {}) => {
+      query: ({
+        page = 1,
+        limit = 20,
+        status,
+        type,
+        entityId,
+        startDate,
+        endDate,
+        search,
+      } = {}) => {
         const params = new URLSearchParams({ page, limit });
         if (status) params.append('status', status);
         if (type) params.append('type', type);

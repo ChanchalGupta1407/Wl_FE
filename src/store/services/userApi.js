@@ -106,4 +106,3 @@ export const {
   useGetWishlistQuery,
   useToggleWishlistMutation,
 } = userApi;
-

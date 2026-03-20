@@ -61,7 +61,7 @@ const DashboardHeader = ({ title }) => {
           }
         } catch (e) {
           // If not a valid URL, just log or show error
-          console.error("Invalid QR Code scanned", scannedUrl);
+          console.error('Invalid QR Code scanned', scannedUrl);
         }
       }
     };
@@ -78,7 +78,7 @@ const DashboardHeader = ({ title }) => {
           window.location.href = decodedText;
         }
       } catch (e) {
-        console.error("Invalid QR Code scanned", decodedText);
+        console.error('Invalid QR Code scanned', decodedText);
       }
     }
   };
@@ -112,7 +112,9 @@ const DashboardHeader = ({ title }) => {
           <Icon name="LeftArrow" className="w-6 h-6" />
         </button>
       )}
-      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">{title}</h1>
+      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">
+        {title}
+      </h1>
 
       <div className="flex items-center space-x-4">
         <button

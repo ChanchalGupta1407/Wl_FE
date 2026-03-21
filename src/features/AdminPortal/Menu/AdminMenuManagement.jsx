@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { MdRestaurantMenu, MdAutoFixHigh } from 'react-icons/md';
-import { FiSearch, FiEdit2, FiTrash2, FiEye, FiCheck } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiEye, FiCheck } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
 import toastService from '../../../utils/toastService';
 import Loading from '../../../components/Loading';
+import Icon from '../../../components/Icon/Icon';
 import {
   useGetMenuItemsQuery,
   useDeleteMenuItemMutation,
@@ -416,7 +417,7 @@ const AdminMenuManagement = () => {
           </div> */}
           <div className="flex items-center gap-3 flex-wrap xl:flex-nowrap">
             <div className="relative flex-1 min-w-[180px] max-w-sm">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search items or entities..."

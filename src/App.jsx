@@ -118,6 +118,12 @@ const AdminMenuManagement = lazy(
 );
 const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
 
+const AdminLeadsManagement = lazy(() => import('./features/AdminPortal/Leads/AdminLeadsManagement.jsx'));
+const AdminLeadDetail = lazy(() => import('./features/AdminPortal/Leads/AdminLeadDetail.jsx'));
+
+const AdminCampaignHistory = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignHistory.jsx'));
+const AdminCampaignCreate = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'));
+
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
@@ -428,6 +434,10 @@ const router = createBrowserRouter([
                 path: 'referral-management-detail',
                 element: <ReferralEntityDetail />,
               },
+              { path: 'leads', element: <AdminLeadsManagement /> },
+              { path: 'leads/:id', element: <AdminLeadDetail /> },
+              { path: 'email-campaigns', element: <AdminCampaignHistory /> },
+              { path: 'email-campaigns/create', element: <AdminCampaignCreate /> },
               { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
               { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
               { path: 'bookings-overview', element: <BookingOverview /> },
@@ -528,7 +538,7 @@ export default function App() {
     if (token && user_id && isAuthenticated) {
       const socket = connectSocket(token);
 
-      socket.on('connect', () => {});
+      socket.on('connect', () => { });
 
       socket.on('receiveMessage', (message) => {
         const { conversation: messageConversationId } = message;

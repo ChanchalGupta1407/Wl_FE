@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { IoEyeOutline, IoAddCircleOutline, IoCloudUploadOutline } from 'react-icons/io5';
-import { FiEdit2, FiTrash2, FiSearch } from 'react-icons/fi';
+import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../../components/Loading';
 import { useGetMenuItemsQuery, useDeleteMenuItemMutation } from '@services/entityManagerApi';
@@ -11,6 +11,7 @@ import toastService from '../../../utils/toastService';
 import MenuUploadModal from './MenuUploadModal';
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import AddEditMenuModal from './AddEditMenuModal';
+import Icon from '../../../components/Icon/Icon';
 import DashboardHeader from '../../../components/DashboardHeader';
 
 const BUYING_CATEGORIES = [
@@ -155,7 +156,7 @@ const MenuManagement = () => {
           {/* Search and Food Type Filter Row */}
           <div className="flex items-center gap-4 mb-4">
             <div className="relative flex-1 max-w-md">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search items, tags..."

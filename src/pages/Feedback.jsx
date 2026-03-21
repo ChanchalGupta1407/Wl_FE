@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FaSearch,
   FaFilter,
   FaStar,
   FaCalendarAlt,
@@ -15,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGetEntityFeedbackQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon/Icon';
 import DashboardHeader from '../components/DashboardHeader';
 import Loading from '../components/Loading';
 import {
@@ -174,7 +174,7 @@ const Feedback = () => {
         <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6">
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray" />
+              <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by name or venue..."

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import toastService from '../../../utils/toastService';
 import { IoHome } from 'react-icons/io5';
 import { BiSolidFoodMenu } from 'react-icons/bi';
 import { BiSolidCool } from 'react-icons/bi';
@@ -35,11 +36,9 @@ const AdminSidebar = ({ open, setOpen }) => {
   };
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
-      localStorage.removeItem('token');
-      // For now, this functionality is disabled.
-      // navigate("/signin");
-    }
+    localStorage.removeItem('token');
+    toastService.info('You have been logged out.');
+    // navigate("/signin");
   };
 
   const Menus = [

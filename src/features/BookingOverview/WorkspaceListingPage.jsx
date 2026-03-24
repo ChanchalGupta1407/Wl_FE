@@ -18,7 +18,7 @@ import NEARBY_CONFIG from '../../config/nearbyConfig';
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
-  const [itemPerPage] = useState(10);
+  const [itemPerPage] = useState(9);
   const [userLocation, setUserLocation] = useState(null);
   const [isFilterCollapsed, setIsFilterCollapsed] = useState(false);
   const navigate = useNavigate();

@@ -75,6 +75,12 @@ export function TableDemo() {
       return;
     }
 
+    const hasOddOccupancy = newTables.some((row) => parseInt(row.occupancy, 10) % 2 !== 0);
+    if (hasOddOccupancy) {
+      toastService.error('Seat count must be an even number for all tables.');
+      return;
+    }
+
     if (!currentUser?.entity_id) {
       toastService.error('No entity associated with this user. Please contact support.');
       return;
@@ -133,7 +139,16 @@ export function TableDemo() {
 
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
-    const updatedValue = name === 'table_no' ? value.toUpperCase() : value;
+    let updatedValue = name === 'table_no' ? value.toUpperCase() : value;
+
+    // Enforce even numbers for occupancy
+    if (name === 'occupancy' && value !== '') {
+      const num = parseInt(value, 10);
+      if (!isNaN(num) && num % 2 !== 0) {
+        updatedValue = String(num + 1); // round up to next even
+        toastService.info('Seat count must be an even number. Adjusted automatically.');
+      }
+    }
 
     // Update rows (UI)
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, [name]: updatedValue } : r)));
@@ -161,6 +176,11 @@ export function TableDemo() {
 
     if (!row.table_no || !row.occupancy) {
       toastService.error('Table number and occupancy are required');
+      return;
+    }
+
+    if (parseInt(row.occupancy, 10) % 2 !== 0) {
+      toastService.error('Seat count must be an even number.');
       return;
     }
 
@@ -223,9 +243,8 @@ export function TableDemo() {
                   <button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`flex items-center gap-2 font-semibold ${
-                      disable ? 'text-gray' : 'text-success'
-                    }`}
+                    className={`flex items-center gap-2 font-semibold ${disable ? 'text-gray' : 'text-success'
+                      }`}
                   >
                     <Icon name="Save" className="w-10 h-10" />
                     {currentUser?.isNewUser ? 'Save & Next' : 'Save'}
@@ -236,9 +255,8 @@ export function TableDemo() {
                   <button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`flex items-center gap-2 font-semibold ${
-                      disable ? 'text-gray' : 'text-success'
-                    }`}
+                    className={`flex items-center gap-2 font-semibold ${disable ? 'text-gray' : 'text-success'
+                      }`}
                   >
                     <Icon name="Save" className="w-10 h-10" />
                     Save

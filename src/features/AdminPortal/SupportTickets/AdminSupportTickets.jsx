@@ -181,18 +181,16 @@ const AdminSupportTickets = () => {
                     status: prev.status === status ? '' : status,
                   }))
                 }
-                className={`w-full text-left cursor-pointer transition-all duration-300 rounded-xl ${
-                  isActive ? 'ring-0 ring-teal-500 scale-[1.02]' : 'hover:scale-[1.01]'
-                }`}
+                className={`w-full text-left cursor-pointer transition-all duration-300 rounded-xl ${isActive ? 'ring-0 ring-teal-500 scale-[1.02]' : 'hover:scale-[1.01]'
+                  }`}
               >
                 <StatCardAdminSimple
                   value={statusCounts[status] || 0}
                   label={status.replace(/_/g, ' ')}
                   accentColor={ui.accent}
                   animation="fade"
-                  className={`bg-white ${
-                    isActive ? 'border-primary shadow-md' : 'border-border/40'
-                  }`}
+                  className={`bg-white ${isActive ? 'border-primary shadow-md' : 'border-border/40'
+                    }`}
                 />
               </Button>
             );
@@ -446,11 +444,10 @@ const AdminSupportTickets = () => {
 
                       <td className="px-4 md:px-6 lg:px-6 py-4">
                         <span
-                          className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-lg border ${
-                            ticket.role === 'entity_manager'
-                              ? 'bg-blue-50 text-blue-700 border-blue-100'
-                              : 'bg-purple-50 text-purple-700 border-purple-100'
-                          }`}
+                          className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-lg border ${ticket.role === 'entity_manager'
+                            ? 'bg-blue-50 text-blue-700 border-blue-100'
+                            : 'bg-purple-50 text-purple-700 border-purple-100'
+                            }`}
                         >
                           {ticket.role === 'entity_manager' ? 'Entity' : 'Working Professional'}
                         </span>
@@ -506,7 +503,7 @@ const AdminSupportTickets = () => {
                             onClick={() => handleViewDetails(ticket)}
                             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition"
                           >
-                            <Icon name="Eye" className="w-4 h-4" />
+                            <Icon name="EyeVisible" className="w-10 h-10 " />
                             <span>View</span>
                           </button>
                         </div>

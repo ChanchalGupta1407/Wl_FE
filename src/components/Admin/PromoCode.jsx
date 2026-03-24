@@ -68,11 +68,11 @@ function CreatePromoModal({
       is_global: isGlobal,
       special_promo_config: isSpecial
         ? {
-            is_special: true,
-            one_time_per_user: oneTimePerUser,
-            max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
-            max_guests: maxGuests ? Number(maxGuests) : null,
-          }
+          is_special: true,
+          one_time_per_user: oneTimePerUser,
+          max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
+          max_guests: maxGuests ? Number(maxGuests) : null,
+        }
         : null,
     });
 
@@ -165,11 +165,11 @@ function CreatePromoModal({
           placeholder="0 = unlimited"
         />
         <Input
-          label="Valid Until"
+          label="Valid Until (Date & Time)"
           name="valid_until"
-          type="date"
+          type="datetime-local"
           onChange={handleChange}
-          min={today}
+          min={new Date().toISOString().slice(0, 16)}
         />
 
         <ModalActions onClose={onClose} submitLabel="Create" />
@@ -193,7 +193,7 @@ function EditPromoModal({
     discount_value: promo.discount_value ?? '',
     discount_type: promo.discount_type ?? 'percentage',
     max_uses: promo.max_uses ?? '',
-    valid_until: promo.valid_until ? promo.valid_until.slice(0, 10) : '',
+    valid_until: promo.valid_until ? promo.valid_until.slice(0, 16) : '',
     is_active: promo.is_active ?? true,
   });
   const [voucherFile, setVoucherFile] = useState(null);
@@ -240,11 +240,11 @@ function EditPromoModal({
       is_global: isGlobal,
       special_promo_config: isSpecial
         ? {
-            is_special: true,
-            one_time_per_user: oneTimePerUser,
-            max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
-            max_guests: maxGuests ? Number(maxGuests) : null,
-          }
+          is_special: true,
+          one_time_per_user: oneTimePerUser,
+          max_booking_hours: maxBookingHours ? Number(maxBookingHours) : null,
+          max_guests: maxGuests ? Number(maxGuests) : null,
+        }
         : null,
     });
     onClose();
@@ -331,11 +331,12 @@ function EditPromoModal({
           placeholder="0 = unlimited"
         />
         <Input
-          label="Valid Until"
+          label="Valid Until (Date & Time)"
           name="valid_until"
-          type="date"
+          type="datetime-local"
           value={formData.valid_until}
           onChange={handleChange}
+          min={new Date().toISOString().slice(0, 16)}
         />
 
         <label className="flex gap-2 items-center">
@@ -453,13 +454,13 @@ export default function PromoCode() {
     setPromoCodes(
       Array.isArray(list)
         ? list.map((item) => ({
-            ...item,
-            id: item._id || item.id,
-            entity_name:
-              (item.entity_id && (item.entity_id.name || item.entity_id.entity_name)) ||
-              item.entity_name ||
-              '',
-          }))
+          ...item,
+          id: item._id || item.id,
+          entity_name:
+            (item.entity_id && (item.entity_id.name || item.entity_id.entity_name)) ||
+            item.entity_name ||
+            '',
+        }))
         : [],
     );
   }, [promoData]);
@@ -640,11 +641,11 @@ export default function PromoCode() {
                     )}
                   </div>
                   <Button
-                    className="rounded-full bg-primary"
+                    className="rounded-full bg-primary flex items-center justify-center"
                     onClick={() => setViewPromo(promo)}
                     title="View"
                   >
-                    <Icon name="EyeOutLIneWhite" className="w-7 h-7" />
+                    <Icon name="EyeOutLIneWhite" className="w-5 h-5" />
                   </Button>
                 </div>
 
@@ -664,7 +665,7 @@ export default function PromoCode() {
                     Uses: {promo.current_uses || 0}/{promo.max_uses || '∞'}
                   </div>
                   {promo.valid_until && (
-                    <div>Expires: {new Date(promo.valid_until).toLocaleDateString()}</div>
+                    <div>Expires: {new Date(promo.valid_until).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
                   )}
                   {promo.special_promo_config?.one_time_per_user && (
                     <span className="text-blue-600 text-xs">One-time per user</span>

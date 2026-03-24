@@ -111,13 +111,13 @@ const WorkspaceFilter = ({
             filters.selectedDate ||
             filters.selectedFrom ||
             filters.selectedTo) && (
-            <Badge variant="primary" className="bg-teal-primary text-white text-xs">
-              {filters.amenities.length +
-                (filters.spaceType ? 1 : 0) +
-                (filters.selectedDate ? 1 : 0)}{' '}
-              filters active
-            </Badge>
-          )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 text-white text-xs font-semibold px-2.5 py-0.5">
+                {filters.amenities.length +
+                  (filters.spaceType ? 1 : 0) +
+                  (filters.selectedDate ? 1 : 0)}{' '}
+                filters active
+              </span>
+            )}
         </div>
         <div className="relative -right-7 md:-right-5 xl:right-6">
           <Button
@@ -136,14 +136,7 @@ const WorkspaceFilter = ({
     <div className="w-full border-b shadow-sm relative">
       {/* Toggle Button for Expanded View */}
       <div className="absolute top-3.5 md:top-7 right-2 xl:right-12 z-10">
-        <Button
-          onClick={onToggleCollapse}
-          className="flex items-center gap-1 text-xs md:text-base underline text-primary hover:text-teal-primary transition-colors font-bold"
-          title="Hide Filters"
-        >
-          <span className="">Hide</span>
-          <Icon name="ChevronUp" className="w-4 h-4" />
-        </Button>
+
       </div>
 
       <div className="px-4 md:px-4 xl:px-16 py-4 sm:py-6">
@@ -183,6 +176,14 @@ const WorkspaceFilter = ({
 
           {/* Open Now + Nearby */}
           <div className="flex items-center justify-center md:justify-end lg:justify-start gap-6">
+            <Button
+              onClick={onToggleCollapse}
+              className="flex items-center gap-1 text-xs md:text-base underline text-primary hover:text-teal-primary transition-colors font-bold"
+              title="Hide Filters"
+            >
+              <span className="">Hide</span>
+              <Icon name="ChevronUp" className="w-4 h-4" />
+            </Button>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="openNow"
@@ -197,7 +198,6 @@ const WorkspaceFilter = ({
                 Open now
               </label>
             </div>
-
             <div className="flex items-center gap-2">
               <Checkbox
                 id="nearby"
@@ -237,10 +237,12 @@ const WorkspaceFilter = ({
                     filters.selectedDate ||
                     filters.selectedFrom ||
                     filters.selectedTo) && (
-                    <Badge variant="primary" className="ml-1 bg-teal-primary text-white">
-                      {filters.amenities.length}
-                    </Badge>
-                  )}
+                      <span className="inline-flex items-center justify-center ml-1 rounded-full bg-teal-600 text-white text-xs font-bold w-5 h-5">
+                        {filters.amenities.length +
+                          (filters.spaceType ? 1 : 0) +
+                          (filters.selectedDate ? 1 : 0)}
+                      </span>
+                    )}
                 </Button>
               </SheetTrigger>
 

@@ -165,11 +165,11 @@ function CreatePromoModal({
           placeholder="0 = unlimited"
         />
         <Input
-          label="Valid Until (Date & Time)"
+          label="Valid Until"
           name="valid_until"
-          type="datetime-local"
+          type="date"
           onChange={handleChange}
-          min={new Date().toISOString().slice(0, 16)}
+          min={new Date().toISOString().slice(0, 10)}
         />
 
         <ModalActions onClose={onClose} submitLabel="Create" />

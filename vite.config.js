@@ -42,33 +42,18 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // React core - framer-motion must be bundled WITH React
-            // to guarantee correct module initialization order
-            if (
-              id.includes('/react/') ||
-              id.includes('/react-dom/') ||
-              id.includes('/react-router-dom/') ||
-              id.includes('/framer-motion/')
-            ) {
-              return 'vendor-react';
-            }
-            if (id.includes('/chart.js/') || id.includes('/recharts/') || id.includes('/react-chartjs-2/')) {
-              return 'vendor-charts';
-            }
-            if (id.includes('/lodash/') || id.includes('/date-fns/')) {
-              return 'vendor-utils';
-            }
-            if (id.includes('/firebase/')) {
-              return 'vendor-firebase';
-            }
-            if (id.includes('/@tremor/') || id.includes('/@headlessui/')) {
-              return 'vendor-ui';
-            }
-            if (id.includes('/react-icons/') || id.includes('/lucide-react/')) {
-              return 'vendor-icons';
-            }
-            // Let Rollup handle remaining deps naturally instead of
-            // forcing them into a single chunk (avoids circular init issues)
+            // Only extract massive standalone leaf libraries that don't participate 
+            // in complex React context / circular dependency graphs.
+            // DO NOT manually chunk React, Recharts, Framer-Motion, or Tremor, 
+            // as this causes ESM execution order bugs (e.g. "createContext undefined" 
+            // or "cannot access lexical declaration before initialization").
+            if (id.includes('/html2canvas/')) return 'vendor-html2canvas';
+            if (id.includes('/jspdf/')) return 'vendor-jspdf';
+            if (id.includes('/exifreader/')) return 'vendor-exifreader';
+            if (id.includes('/html5-qrcode/')) return 'vendor-qr';
+            if (id.includes('/firebase/')) return 'vendor-firebase';
+            
+            // Let Rollup handle all other deps natively to guarantee correct initialization order
           }
         }
       },

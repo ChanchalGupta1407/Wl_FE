@@ -30,6 +30,9 @@ export default defineConfig({
       '@deotech-icons': path.resolve(__dirname, './node_modules/@deotech-solutions/icon-library/src/icons'),
     },
   },
+  optimizeDeps: {
+    include: ['framer-motion', 'motion', 'react', 'react-dom'],
+  },
   build: {
     sourcemap: true,
     // Using esbuild for minification (Vite default)

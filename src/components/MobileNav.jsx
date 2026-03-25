@@ -55,6 +55,11 @@ const MobileNav = () => {
             path: '/booking/my-bookings',
           },
           {
+            title: 'Community',
+            icon: <Icon name="UsersWhite" className="w-6 h-6" />,
+            path: '/booking/community',
+          },
+          {
             title: 'My Credits',
             icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />,
             path: '/booking/credits',

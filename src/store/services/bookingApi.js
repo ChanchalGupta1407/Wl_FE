@@ -126,7 +126,7 @@ export const bookingApi = api.injectEndpoints({
           points_redeemed,
         },
       }),
-      invalidatesTags: ['Booking', 'ProfessionalDashboard'],
+      invalidatesTags: ['Bookings', 'ProfessionalDashboard'],
     }),
     rescheduleBooking: builder.mutation({
       query: ({ bookingId, bookingData }) => ({
@@ -154,7 +154,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     getUserCreditBalance: builder.query({
       query: (userId) => ({
@@ -177,7 +177,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     getProfessionalDashboard: builder.query({
       query: (userId) => ({
@@ -193,7 +193,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'PUT',
         body: { status },
       }),
-      invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback'],
+      invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback', 'ProfessionalDashboard'],
     }),
     getConfirmedBookingsForEntity: builder.query({
       query: (entityId) => ({

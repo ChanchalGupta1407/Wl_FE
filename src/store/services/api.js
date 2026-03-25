@@ -29,6 +29,8 @@ export const api = createApi({
     'Entities',
     'Notifications',
     'Wishlist',
+    'CommunityPresence',
+    'CommunityConnections',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

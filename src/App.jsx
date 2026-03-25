@@ -5,21 +5,21 @@ import 'react-toastify/dist/ReactToastify.css';
 import './styles/_main.scss';
 import './styles/_theme.scss';
 import Loading from './components/Loading';
-import WorkspaceListingPage from './features/BookingOverview/WorkspaceListingPage.jsx';
-import WorkspaceDetailPage from './features/BookingOverview/WorkspaceDetailPage.jsx';
-import BookingDashboard from './features/BookingOverview/BookingDashboard.jsx';
-import BookingLayout from './features/BookingOverview/BookingLayout.jsx';
-import MyBooking from './features/BookingOverview/MyBooking.jsx';
-import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
-import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
-import WPHome from './components/common/WPHome.jsx';
-import Gift from './components/common/Gift.jsx';
-import EntityHome from './components/common/EntityHome.jsx';
-import OrganisationHome from './components/common/OrganisationHome.jsx';
-import ChatWidget from './components/ChatWidget'; // Import ChatWidget
+const WorkspaceListingPage = lazy(() => import('./features/BookingOverview/WorkspaceListingPage.jsx'));
+const WorkspaceDetailPage = lazy(() => import('./features/BookingOverview/WorkspaceDetailPage.jsx'));
+const BookingDashboard = lazy(() => import('./features/BookingOverview/BookingDashboard.jsx'));
+const BookingLayout = lazy(() => import('./features/BookingOverview/BookingLayout.jsx'));
+const MyBooking = lazy(() => import('./features/BookingOverview/MyBooking.jsx'));
+const BookingCredits = lazy(() => import('./features/BookingOverview/BookingCredits.jsx'));
+const BookingSubscription = lazy(() => import('./features/BookingOverview/BookingSubscription.jsx'));
+const WPHome = lazy(() => import('./components/common/WPHome.jsx'));
+const Gift = lazy(() => import('./components/common/Gift.jsx'));
+const EntityHome = lazy(() => import('./components/common/EntityHome.jsx'));
+const OrganisationHome = lazy(() => import('./components/common/OrganisationHome.jsx'));
+const ChatWidget = lazy(() => import('./components/ChatWidget')); // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
-import PromoCode from './components/Admin/PromoCode.jsx';
+const PromoCode = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import {
   addMessage,
   setConversations,
@@ -29,7 +29,8 @@ import {
 import { addNotification } from './store/slices/notificationSlice'; // Import addNotification
 import toastService from './utils/toastService'; // Corrected import for toastService
 // import NotificationMenu from './components/common/NotificationMenu'; // Import NotificationMenu
-import Support from './features/AdminPortal/Entity/Support.jsx';
+const Support = lazy(() => import('./features/AdminPortal/Entity/Support.jsx'));
+import ShadowWrapper from './dev-tools/ShadowWrapper';
 
 const NOTIFICATION_TYPES = {
   INVITATION: 'INVITATION',
@@ -56,6 +57,7 @@ const AdminPortalDashboard = lazy(
 );
 const AdminPortalLayout = lazy(() => import('./pages/AdminPortalAppLayout'));
 const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAudits.jsx'));
+const CommunityModeration = lazy(() => import('./features/AdminPortal/Community/CommunityModeration'));
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
@@ -65,7 +67,7 @@ const AdminSubscription = lazy(
 const AdminSubscriptionDetail = lazy(
   () => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'),
 );
-const ErrorPage = lazy(() => import('./pages/Error'));
+import ErrorPage from './pages/Error';
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
 const RefDashboard = lazy(() => import('./pages/referral_partner/RPDashboard'));
@@ -85,7 +87,6 @@ const AdminVisitors = lazy(() => import('./features/AdminPortal/Visitors/AdminVi
 const AdminReservations = lazy(
   () => import('./features/AdminPortal/Reservations/AdminReservations.jsx'),
 );
-const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess.jsx'));
 const ContactUs = lazy(() => import('./pages/ContactUs.jsx'));
 const AllBookings = lazy(() => import('./features/EntityManager/Bookings/AllBookings'));
 const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage.jsx'));
@@ -125,6 +126,7 @@ const AdminCampaignHistory = lazy(() => import('./features/AdminPortal/EmailCamp
 const AdminCampaignCreate = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'));
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
+const CommunityDashboard = lazy(() => import('./features/Community/CommunityDashboard.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
 const FoodOrderModal = lazy(() => import('./components/FoodOrderModal.jsx'));
@@ -150,9 +152,9 @@ const EmployeeDetails = lazy(
 const AddEmployeeForm = lazy(
   () => import('./features/Organisation/EmployeeManagement/AddEmployeeForm.jsx'),
 );
-import ProtectedRoute from './components/common/ProtectedRoute.jsx';
-import ProfileCompletionGuard from './components/common/ProfileCompletionGuard.jsx';
-import EntityOnboardingStepper from './components/EntityOnboardingStepper.jsx';
+const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
+const ProfileCompletionGuard = lazy(() => import('./components/common/ProfileCompletionGuard.jsx'));
+const EntityOnboardingStepper = lazy(() => import('./components/EntityOnboardingStepper.jsx'));
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
@@ -172,9 +174,9 @@ const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
 const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
-import AppLayout from './components/common/AppLayout.jsx';
-import WorkspaceLayout from './components/WorkspaceLayout.jsx';
-import UserDetailsPage from './features/AdminPortal/Users/UserDetailsPage.jsx';
+const AppLayout = lazy(() => import('./components/common/AppLayout.jsx'));
+const WorkspaceLayout = lazy(() => import('./components/WorkspaceLayout.jsx'));
+const UserDetailsPage = lazy(() => import('./features/AdminPortal/Users/UserDetailsPage.jsx'));
 
 const router = createBrowserRouter([
   {
@@ -294,10 +296,6 @@ const router = createBrowserRouter([
   {
     path: '/terms-conditions',
     element: <TermsConditions />,
-  },
-  {
-    path: '/payment-success',
-    element: <PaymentSuccess />,
   },
   {
     path: '/unauthorized',
@@ -426,6 +424,7 @@ const router = createBrowserRouter([
               { path: 'users-management/:id', element: <UserDetailsPage /> },
               { path: 'entities', element: <AdminPortalEntity /> },
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
+              { path: 'community-moderation', element: <CommunityModeration /> },
               { path: 'master-data', element: <AdminMasterData /> },
               { path: 'visitors', element: <AdminVisitors /> },
               { path: 'bookings', element: <AdminReservations /> },
@@ -514,6 +513,7 @@ const router = createBrowserRouter([
               { path: 'credits', element: <BookingCredits /> },
               { path: 'subscription', element: <BookingSubscription /> },
               { path: 'support', element: <MyTickets /> },
+              { path: 'community', element: <CommunityDashboard /> },
             ],
           },
         ],
@@ -524,6 +524,17 @@ const router = createBrowserRouter([
 
 export default function App() {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    // Delay pixel import to prevent main-thread blocking during initial paint
+    const timer = setTimeout(() => {
+      import('react-facebook-pixel').then((m) => {
+        m.default.init('806112052515198');
+        m.default.pageView();
+      });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
   const { token, user, isAuthenticated } = useSelector((state) => state.auth);
   const user_id = user?.id; // Get user_id from auth.user
   const { isWidgetOpen, activeConversationId } = useSelector(
@@ -618,12 +629,16 @@ export default function App() {
   }, [token, user_id, dispatch]);
 
   return (
-    <>
+    <ShadowWrapper>
       <Suspense fallback={<Loading />}>
         <RouterProvider router={router} />
       </Suspense>
 
-      {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
+      {(user?.role === 'organisation' || user?.role === 'employee' || user?.role === 'professional') && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
       {user && (
         <Suspense fallback={null}>
           <GlobalFeedbackModal />
@@ -645,6 +660,6 @@ export default function App() {
         draggable
         pauseOnHover
       />
-    </>
+    </ShadowWrapper>
   );
 }

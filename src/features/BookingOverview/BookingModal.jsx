@@ -17,6 +17,7 @@ import {
 } from '@/store/services/entityManagerApi';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import { useCheckInMutation } from '../../store/services/communityApi';
 import { useSelector } from 'react-redux';
 import Button from '../../components/common/Button';
 import { formatTo12Hour } from '../../utils/timeUtils';
@@ -145,6 +146,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     skip: !isAuthenticated,
   });
   const currentUser = userDetailsData?.data?.user || user;
+  const [isVisibilityEnabled, setIsVisibilityEnabled] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.communitySettings?.defaultVisibility !== undefined) {
+      setIsVisibilityEnabled(currentUser.communitySettings.defaultVisibility);
+    }
+  }, [currentUser]);
 
   // State management
   const [step, setStep] = useState(1);
@@ -199,6 +207,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const [extendBookingHours] = useExtendBookingHoursMutation();
   const [rescheduleBooking] = useRescheduleBookingMutation();
+  const [checkIn] = useCheckInMutation();
 
   // Fetch user credit points
   const { data: creditPointsData } = useGetUserCreditBalanceQuery(userId, {
@@ -870,16 +879,27 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           total_price: baseAmount,
         };
 
-        const result = await verifyPaymentAndCreateBooking({
-          orderId: order.id,
-          paymentId: 'CREDIT_ONLY',
-          signature: 'N/A',
-          transactionId,
-          bookingData: payload,
-        }).unwrap();
+          const result = await verifyPaymentAndCreateBooking({
+            orderId: order.id,
+            paymentId: 'CREDIT_ONLY',
+            signature: 'N/A',
+            transactionId,
+            bookingData: payload,
+          }).unwrap();
 
-        if (result.success) {
-          setBookingConfirmed(true);
+          if (result.success) {
+            // Call check-in with the selected visibility status
+            try {
+              await checkIn({
+                entityId: formData.entity_id,
+                bookingId: result.bookingId,
+                isActive: isVisibilityEnabled,
+              }).unwrap();
+            } catch (checkInErr) {
+              console.error('Failed to auto check-in:', checkInErr);
+            }
+
+            setBookingConfirmed(true);
           setTransactionHistory((prev) => [result.transaction, ...prev]);
           toastService.success('Booking confirmed with credits!');
           navigate('/booking/my-bookings');
@@ -962,6 +982,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 }).unwrap();
 
                 if (result.success) {
+                  // Call check-in with the selected visibility status
+                  try {
+                    await checkIn({
+                      entityId: formData.entity_id,
+                      bookingId: result.data?._id || result.bookingId,
+                      isActive: isVisibilityEnabled,
+                    }).unwrap();
+                  } catch (checkInErr) {
+                    console.error('Failed to auto check-in:', checkInErr);
+                  }
+
                   setBookingConfirmed(true);
                   setTransactionHistory((prev) => [result.transaction, ...prev]);
                   toastService.success('Payment successful! Booking confirmed.');
@@ -1560,6 +1591,33 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </p>
                     )}
                     {errors.table_no && <p className="text-danger text-sm">{errors.table_no}</p>}
+                  </div>
+
+                  {/* Community Visibility Toggle */}
+                  <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
+                    <div className="flex-1 pr-4">
+                      <p className="text-sm font-semibold text-gray-800">Community Visibility</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Show me to other professionals at this venue today.
+                      </p>
+                    </div>
+                    <div 
+                      className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary"
+                      onClick={() => setIsVisibilityEnabled(!isVisibilityEnabled)}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={isVisibilityEnabled}
+                        readOnly
+                      />
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                          isVisibilityEnabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                        style={{ backgroundColor: isVisibilityEnabled ? '#10B981' : '#ccc' }}
+                      ></span>
+                    </div>
                   </div>
 
                   {/* Subscription Info Banner — Step 1 */}

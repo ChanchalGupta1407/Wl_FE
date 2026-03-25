@@ -9,6 +9,8 @@ import { organisationCards } from '../../../public/content';
 import SEO from './SEO';
 import SU from '/public/SU.webp';
 
+import { getIconModule } from '../../utils/iconLoader';
+
 const OrganisationHome = () => {
   const dispatch = useDispatch();
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
@@ -17,9 +19,8 @@ const OrganisationHome = () => {
     let mounted = true;
     const fetchImage = async () => {
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        if (mounted) {
-          const url = await getIconUrl('OrganisationStartup');
+        const url = await getIconModule('OrganisationStartup');
+        if (mounted && url) {
           setBackgroundImageUrl(url);
         }
       } catch (error) {

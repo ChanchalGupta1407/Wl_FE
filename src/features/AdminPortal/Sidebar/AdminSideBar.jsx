@@ -64,6 +64,11 @@ const AdminSidebar = ({ open, setOpen }) => {
       icon: <MdPayment />,
       path: '/admin/transactions',
     },
+    {
+      title: 'Community',
+      icon: <MdShield />,
+      path: '/admin/community-moderation',
+    },
   ];
 
   const Logout = [{ title: 'Logout', icon: <CiLogout />, gap: true }];

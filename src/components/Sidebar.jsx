@@ -198,7 +198,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {
@@ -327,12 +327,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     // },
     {
       title: 'Transactions',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/transactions',
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {
@@ -344,6 +344,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Cron Jobs',
       icon: <Icon name="MousePointerWhite" className="w-10 h-10" />,
       path: '/admin/cron-management',
+    },
+    {
+      title: 'Community',
+      icon: <Icon name="UsersWhite" className="w-10 h-10" />,
+      path: '/admin/community-moderation',
     },
   ];
 
@@ -392,6 +397,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Booking',
       icon: <Icon name="MyBookings" alt="My Booking" className="w-10 h-10 rounded" />,
       path: '/booking/my-bookings',
+    },
+    {
+      title: 'Community',
+      icon: <Icon name="UsersWhite" alt="Community" className="w-10 h-10 rounded" />,
+      path: '/booking/community',
     },
     {
       title: 'My Credits',

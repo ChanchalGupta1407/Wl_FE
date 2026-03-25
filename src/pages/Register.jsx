@@ -23,6 +23,7 @@ import executeRecaptcha from '../utils/recaptcha';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import Modal from '../components/Modal';
 import Button from '../components/common/Button';
+import { useShadowDev } from '../dev-tools/useShadowDev';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -54,6 +55,10 @@ const Register = () => {
   const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
+
+  // Shadow Autofill State
+  const { isDeveloper, devEmail, identifyAsDev } = useShadowDev();
+  const [AutofillPanel, setAutofillPanel] = useState(null);
 
   const initialFormData = {
     name: '',
@@ -286,14 +291,19 @@ const Register = () => {
     }
 
     let currentRecaptchaToken;
-    try {
-      currentRecaptchaToken = await executeRecaptcha('signup');
-      setRecaptchaToken(currentRecaptchaToken);
-    } catch (error) {
-      console.error('reCAPTCHA execution error:', error);
-      toastService.error(error.message || 'reCAPTCHA verification failed. Please try again.');
-      setIsLoading(false);
-      return;
+    // Bypass reCAPTCHA for whitelisted devs in development
+    if (isDeveloper && import.meta.env.DEV) {
+      currentRecaptchaToken = 'dev-bypass-token';
+    } else {
+      try {
+        currentRecaptchaToken = await executeRecaptcha('signup');
+        setRecaptchaToken(currentRecaptchaToken);
+      } catch (error) {
+        console.error('reCAPTCHA execution error:', error);
+        toastService.error(error.message || 'reCAPTCHA verification failed. Please try again.');
+        setIsLoading(false);
+        return;
+      }
     }
 
     // Double-check token is valid before proceeding
@@ -621,6 +631,33 @@ const Register = () => {
       requestLocationSilently();
     }
   }, [formData.role]);
+
+  // Shadow Autofill Check Logic
+  useEffect(() => {
+    const checkTester = async () => {
+      // strictly for DEV for now
+      if (!import.meta.env.DEV) return;
+
+      // If already identified as a tester AND we have their email, just load the panel
+      if (isDeveloper && devEmail) {
+        if (!AutofillPanel) {
+          const { default: Panel } = await import('../dev-tools/AutofillPanel');
+          setAutofillPanel(() => Panel);
+        }
+        return;
+      }
+
+      const email = formData.email?.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (email && emailRegex.test(email)) {
+        identifyAsDev(email);
+      }
+    };
+
+    const timer = setTimeout(checkTester, 500); // Debounce check
+    return () => clearTimeout(timer);
+  }, [formData.email, isDeveloper, identifyAsDev, AutofillPanel]);
 
   const role = formData.role;
   const termsPdfMap = {
@@ -1165,6 +1202,25 @@ const Register = () => {
           </div>
           <AuthCards isMobile={true} />
         </>
+      )}
+
+      {/* Shadow Autofill UI (Loaded only for whitelisted users in DEV) */}
+      {AutofillPanel && (
+        <AutofillPanel
+          formId="register"
+          formData={formData}
+          setFormData={setFormData}
+          initialFormData={initialFormData}
+          devEmail={devEmail}
+          onValidationReset={() => {
+            // Clear ALL validation/error states after autofill
+            setFormErrors({});
+            setPasswordError('');
+            setIsFormValid(true);
+            setAgreedToTerms(true);
+            setShowTermsError(false);
+          }}
+        />
       )}
 
       {showTermsModal && (

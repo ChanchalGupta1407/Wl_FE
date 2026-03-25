@@ -1,0 +1,102 @@
+import { api } from '@/store/services/api';
+
+export const communityApi = api.injectEndpoints({
+  endpoints: (builder) => ({
+    // Presence (Check-in / Check-out)
+    checkIn: builder.mutation({
+      query: (body) => ({
+        url: '/community/check-in',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['CommunityPresence'],
+    }),
+    checkOut: builder.mutation({
+      query: (body) => ({
+        url: '/community/check-out',
+        method: 'DELETE',
+        body,
+      }),
+      invalidatesTags: ['CommunityPresence'],
+    }),
+
+    // People at Venue
+    getPeopleAtVenue: builder.query({
+      query: (venueId) => ({
+        url: `/community/venue/${venueId}/people`,
+        method: 'GET',
+      }),
+      providesTags: ['CommunityPresence'],
+    }),
+
+    // Connection Requests
+    sendConnectionRequest: builder.mutation({
+      query: (body) => ({
+        url: '/community/connect',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['CommunityConnections'],
+    }),
+    respondToConnection: builder.mutation({
+      query: ({ connectionId, action }) => ({
+        url: `/community/connect/${connectionId}/respond`,
+        method: 'PUT',
+        body: { action },
+      }),
+      invalidatesTags: ['CommunityConnections', 'Conversations'],
+    }),
+    getConnections: builder.query({
+      query: (type) => ({
+        url: '/community/connections',
+        method: 'GET',
+        params: { type },
+      }),
+      providesTags: ['CommunityConnections'],
+    }),
+
+    // Block & Report
+    blockConnection: builder.mutation({
+      query: (connectionId) => ({
+        url: `/community/connect/${connectionId}/block`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['CommunityConnections'],
+    }),
+
+    updateCommunitySettings: builder.mutation({
+      query: (settings) => ({
+        url: '/community/settings',
+        method: 'PUT',
+        body: settings,
+      }),
+      invalidatesTags: ['CommunityPresence'], // Affects visibility lists
+    }),
+
+    reportConnection: builder.mutation({
+      query: ({ connectionId, reason }) => ({
+        url: `/community/connect/${connectionId}/report`,
+        method: 'PUT',
+        body: { reason },
+      }),
+      // Reports don't necessarily invalidate local UI state immediately
+    }),
+
+    // Admin Abuse Metrics
+    getAbuseMetrics: builder.query({
+      query: () => '/community/admin/abuse-metrics',
+    }),
+  }),
+});
+
+export const {
+  useCheckInMutation,
+  useCheckOutMutation,
+  useGetPeopleAtVenueQuery,
+  useSendConnectionRequestMutation,
+  useRespondToConnectionMutation,
+  useGetConnectionsQuery,
+  useBlockConnectionMutation,
+  useReportConnectionMutation,
+  useGetAbuseMetricsQuery,
+} = communityApi;

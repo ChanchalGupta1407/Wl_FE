@@ -31,7 +31,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['framer-motion', 'motion', 'react', 'react-dom'],
+    include: ['framer-motion', 'react', 'react-dom'],
   },
   build: {
     sourcemap: true,
@@ -42,13 +42,20 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router-dom/')) {
+            // React core - framer-motion must be bundled WITH React
+            // to guarantee correct module initialization order
+            if (
+              id.includes('/react/') ||
+              id.includes('/react-dom/') ||
+              id.includes('/react-router-dom/') ||
+              id.includes('/framer-motion/')
+            ) {
               return 'vendor-react';
             }
             if (id.includes('/chart.js/') || id.includes('/recharts/') || id.includes('/react-chartjs-2/')) {
               return 'vendor-charts';
             }
-            if (id.includes('/lodash/') || id.includes('/date-fns/') || id.includes('/framer-motion/') || id.includes('/motion/')) {
+            if (id.includes('/lodash/') || id.includes('/date-fns/')) {
               return 'vendor-utils';
             }
             if (id.includes('/firebase/')) {
@@ -60,7 +67,8 @@ export default defineConfig({
             if (id.includes('/react-icons/') || id.includes('/lucide-react/')) {
               return 'vendor-icons';
             }
-            return 'vendor-core'; // Collect all other NPM dependencies here
+            // Let Rollup handle remaining deps naturally instead of
+            // forcing them into a single chunk (avoids circular init issues)
           }
         }
       },

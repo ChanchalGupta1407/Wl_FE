@@ -354,7 +354,7 @@ premium hospitality space for work India,"
             src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
-            loading="lazy"
+            fetchpriority="high"
           />
         </div>
         <div className="relative z-10">

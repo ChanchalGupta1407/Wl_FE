@@ -34,7 +34,7 @@ export default defineConfig({
     include: ['framer-motion', 'react', 'react-dom'],
   },
   build: {
-    sourcemap: true,
+    sourcemap: false,
     // Using esbuild for minification (Vite default)
     // Drop console/debugger in production for smaller bundles
     minify: 'esbuild',

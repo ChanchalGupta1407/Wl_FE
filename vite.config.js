@@ -53,6 +53,11 @@ export default defineConfig({
             if (id.includes('/html5-qrcode/')) return 'vendor-qr';
             if (id.includes('/firebase/')) return 'vendor-firebase';
             
+            // Group all icons into a single chunk to reduce request fragmentation
+            // (e.g. from 30+ tiny requests to 1). Using a separate vendor-icons chunk
+            // as these are simple leaf modules without React context/circularity risk.
+            if (id.includes('@deotech-solutions/icon-library')) return 'vendor-icons';
+            
             // Let Rollup handle all other deps natively to guarantee correct initialization order
           }
         }

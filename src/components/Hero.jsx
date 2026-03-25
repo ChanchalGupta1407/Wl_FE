@@ -8,20 +8,21 @@ import HeroWorkspaceFilter from './HeroWorkspaceFilter';
 import toastService from '../utils/toastService';
 import { debounce } from '../utils/helperFunctions';
 import NEARBY_CONFIG from '../config/nearbyConfig';
+const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 
 const slides = [
   {
-    bg: '/Slider1.webp',
+    bg: `${S3_BASE}/Slider1.webp`,
     line1: 'You own,',
     line2: 'Your own workspace',
   },
   {
-    bg: '/Slider2.webp',
+    bg: `${S3_BASE}/Slider2.webp`,
     line1: 'Flexible workspaces,',
     line2: 'Without an extra overhead',
   },
   {
-    bg: '/Slider3.webp',
+    bg: `${S3_BASE}/Slider3.webp`,
     line1: 'Turn idle hours into ',
     line2: 'income',
   },

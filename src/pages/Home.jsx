@@ -27,6 +27,9 @@ import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
+
+const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
+
 const Home = () => {
   const [showScroll, setShowScroll] = useState(false);
   useEffect(() => {
@@ -351,7 +354,7 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
+            src={`${S3_BASE}/hero.webp`}
             alt="Background"
             className="w-full h-full object-cover opacity-20"
             fetchpriority="high"
@@ -571,7 +574,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Image.png"
+                  src={`${S3_BASE}/Image.png`}
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                   loading="lazy"

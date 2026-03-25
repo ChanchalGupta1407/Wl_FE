@@ -271,6 +271,7 @@ const WorkspaceDetailPage = () => {
   };
 
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
+  const optimizedImages = Array.isArray(workspace.optimizedImages) ? workspace.optimizedImages : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
 
   const handleBookClick = () => {
@@ -330,9 +331,9 @@ const WorkspaceDetailPage = () => {
         <Card>
           <CardContent className="p-0 relative">
             <div className="w-full  h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
-              {workspaceImages[selectedImageIndex] ? (
+              {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
-                  src={workspaceImages[selectedImageIndex]}
+                  src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
                   alt={workspace.name}
                   className="w-full h-96 object-cover rounded-[20px]"
                 />

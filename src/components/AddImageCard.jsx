@@ -3,9 +3,9 @@ import Icon from './Icon/Icon';
 
 const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
   const onFileChange = async (event) => {
-    const imageUrl = await handleFileUpload(event);
-    if (imageUrl && onImageUploadSuccess) {
-      onImageUploadSuccess(imageUrl);
+    const result = await handleFileUpload(event);
+    if (result && onImageUploadSuccess) {
+      onImageUploadSuccess(result);
     }
   };
 

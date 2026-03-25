@@ -107,10 +107,10 @@ const WorkspaceList = ({
                 {/* ───────── Image Section ───────── */}
 
                 <div className="relative w-full h-[210px] overflow-hidden">
-                  {workspace.images?.[0] ? (
+                  {workspace.optimizedImages?.[0] || workspace.images?.[0] ? (
                     <Link to={`/workspace/${workspace._id}`}>
                       <img
-                        src={workspace.images[0]}
+                        src={workspace.optimizedImages?.[0] || workspace.images[0]}
                         alt={workspace.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />

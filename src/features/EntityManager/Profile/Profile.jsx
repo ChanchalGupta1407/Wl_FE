@@ -211,7 +211,10 @@ const Profile = () => {
       if (result?.data?.fileUrl) {
         toastService.success('Image uploaded successfully');
         setTimeout(() => setIsProfileImageUploading(false), 300);
-        return result.data.fileUrl;
+        return {
+          fileUrl: result.data.fileUrl,
+          optimizedImageUrl: result.data.optimizedImageUrl,
+        };
       }
     } catch (error) {
       setIsProfileImageUploading(false);

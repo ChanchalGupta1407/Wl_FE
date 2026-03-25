@@ -14,8 +14,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
       { 
         fps: 10, 
         qrbox: { width: 250, height: 250 },
-        rememberLastUsedCamera: true,
-        supportedScanTypes: [0] 
+        rememberLastUsedCamera: true
       },
       false,
     );

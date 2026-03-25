@@ -26,10 +26,18 @@ const WorkspaceListingPage = () => {
 
   const dispatch = useDispatch();
   const filters = useSelector((state) => state.workspaceFilter);
+  const [workspacesBuffer, setWorkspacesBuffer] = useState(undefined);
 
   // ✅ Fetch data from API
   const [getAllEntities, { data: entitiesData, isLoading, isError, error }] =
     useGetAllEntityDataMutation();
+
+  // Keep the buffer in sync with the latest successful result
+  useEffect(() => {
+    if (entitiesData) {
+      setWorkspacesBuffer(entitiesData);
+    }
+  }, [entitiesData]);
 
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
@@ -38,51 +46,55 @@ const WorkspaceListingPage = () => {
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
 
-  // Debounced fetch
-  // Use useMemo (not useCallback) so debounce timer is preserved across renders
-  const debouncedFetch = React.useMemo(() => {
-    return debounce(
-      async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
-        try {
-          const requestBody = {
-            page: currentPage,
-            limit: currentLimit,
-            search: query,
-            spaceType: currentFilters.spaceType,
-            openNow: currentFilters.openNow,
-            amenities: currentFilters.amenities.join(','),
-            priceRange: currentFilters.priceRange,
-            nearby: currentFilters.nearby,
-          };
+  // Extracted fetch logic for immediate execution
+  const fetchWorkspaces = React.useCallback(
+    async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
+      try {
+        const requestBody = {
+          page: currentPage,
+          limit: currentLimit,
+          search: query,
+          spaceType: currentFilters.spaceType,
+          openNow: currentFilters.openNow,
+          amenities: currentFilters.amenities.join(','),
+          priceRange: currentFilters.priceRange,
+          nearby: currentFilters.nearby,
+        };
 
-          // Add location data if nearby filter is active and we have user location
-          if (currentFilters.nearby && currentUserLocation) {
-            requestBody.lat = currentUserLocation.lat;
-            requestBody.lng = currentUserLocation.lng;
-          }
-
-          if (currentFilters.nearby) {
-            requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
-          }
-
-          if (
-            currentFilters.selectedDate &&
-            currentFilters.selectedFrom &&
-            currentFilters.selectedTo
-          ) {
-            requestBody.selectedDate = currentFilters.selectedDate;
-            requestBody.selectedFrom = currentFilters.selectedFrom;
-            requestBody.selectedTo = currentFilters.selectedTo;
-          }
-
-          await getAllEntities(requestBody).unwrap();
-        } catch (error) {
-          toastService.error('Error fetching entities:', error);
+        if (currentFilters.nearby && currentUserLocation) {
+          requestBody.lat = currentUserLocation.lat;
+          requestBody.lng = currentUserLocation.lng;
         }
-      },
-      1000,
-    );
-  }, [getAllEntities]);
+
+        if (currentFilters.nearby) {
+          requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
+        }
+
+        if (
+          currentFilters.selectedDate &&
+          currentFilters.selectedFrom &&
+          currentFilters.selectedTo
+        ) {
+          requestBody.selectedDate = currentFilters.selectedDate;
+          requestBody.selectedFrom = currentFilters.selectedFrom;
+          requestBody.selectedTo = currentFilters.selectedTo;
+        }
+
+        await getAllEntities(requestBody).unwrap();
+      } catch (error) {
+        toastService.error('Error fetching entities:', error);
+      }
+    },
+    [getAllEntities]
+  );
+
+  // Debounced fetch
+  const debouncedFetch = React.useMemo(() => {
+    return debounce(fetchWorkspaces, 1000);
+  }, [fetchWorkspaces]);
+
+  // Track initial load to bypass debounce
+  const isInitialLoad = React.useRef(true);
 
   // Trigger API call only after user stops typing or filters change
   const isPartialTime =
@@ -93,8 +105,15 @@ const WorkspaceListingPage = () => {
 
     if (filters.nearby && !userLocation) return;
 
-    debouncedFetch(searchTerm, filters, userLocation, page, itemPerPage);
-  }, [searchTerm, filters, debouncedFetch, userLocation, page, itemPerPage]);
+    if (isInitialLoad.current) {
+      // Make the very first request immediately (0ms delay) to fix LCP
+      fetchWorkspaces(searchTerm, filters, userLocation, page, itemPerPage);
+      isInitialLoad.current = false;
+    } else {
+      // Debounce all subsequent changes (typing, filters, etc)
+      debouncedFetch(searchTerm, filters, userLocation, page, itemPerPage);
+    }
+  }, [searchTerm, filters, debouncedFetch, userLocation, page, itemPerPage, fetchWorkspaces]);
 
   useEffect(() => {
     if (!filters.nearby) {
@@ -231,7 +250,7 @@ const WorkspaceListingPage = () => {
           onToggleCollapse={() => setIsFilterCollapsed(!isFilterCollapsed)}
         />
       </div>
-      {isLoading || isLoadingAmenities || isLoadingSpaceTypes ? (
+      {workspacesBuffer === undefined || isLoadingAmenities || isLoadingSpaceTypes ? (
         <div className="max-w-7xl mx-auto px-4 py-2 mt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -241,8 +260,8 @@ const WorkspaceListingPage = () => {
         </div>
       ) : (
         <WorkspaceList
-          filteredWorkspaces={entitiesData?.data || []}
-          entitiesData={entitiesData}
+          filteredWorkspaces={workspacesBuffer?.data || []}
+          entitiesData={workspacesBuffer}
           page={page}
           itemPerPage={itemPerPage}
           setPage={setPage}

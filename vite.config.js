@@ -20,7 +20,7 @@ export default defineConfig({
       }),
   ].filter(Boolean),
   define: {
-    global: 'window',
+    global: 'globalThis',
   },
   resolve: {
     alias: {

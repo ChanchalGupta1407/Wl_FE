@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { clearAllFilters } from '../store/slices/workspaceFilterSlice';
 import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../store/services/masterDataApi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -52,6 +52,13 @@ export default function Hero() {
   const { data: spaceTypesData } = useGetSpaceTypesQuery();
   const [getAllEntities, { data: heroEntitiesData, isLoading, isFetching }] =
     useGetAllEntityDataMutation();
+  const [heroWorkspacesBuffer, setHeroWorkspacesBuffer] = useState(undefined);
+
+  useEffect(() => {
+    if (heroEntitiesData) {
+      setHeroWorkspacesBuffer(heroEntitiesData);
+    }
+  }, [heroEntitiesData]);
 
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
@@ -92,13 +99,15 @@ export default function Hero() {
     }
   }, [filters.nearby]);
 
-  const sliderWorkspaces = Array.isArray(heroEntitiesData?.data) ? heroEntitiesData.data : [];
+  const sliderWorkspaces = Array.isArray(heroWorkspacesBuffer?.data) ? heroWorkspacesBuffer.data : [];
 
   const isPartialTime =
     (filters.selectedFrom && !filters.selectedTo) || (!filters.selectedFrom && filters.selectedTo);
 
-  const debouncedFetch = React.useMemo(() => {
-    return debounce(async (query, currentFilters, currentUserLocation) => {
+  const isInitialLoad = useRef(true);
+
+  const fetchHeroWorkspaces = useCallback(
+    async (query, currentFilters, currentUserLocation) => {
       try {
         const requestBody = {
           page: 1,
@@ -134,16 +143,28 @@ export default function Hero() {
       } catch (err) {
         toastService.error('Error fetching hero workspaces:', err);
       }
+    },
+    [getAllEntities]
+  );
+
+  const debouncedFetch = React.useMemo(() => {
+    return debounce((query, currentFilters, currentUserLocation) => {
+      fetchHeroWorkspaces(query, currentFilters, currentUserLocation);
     }, 800);
-  }, [getAllEntities]);
+  }, [fetchHeroWorkspaces]);
 
   useEffect(() => {
     if (isPartialTime) return;
 
     if (filters.nearby && !userLocation) return;
 
-    debouncedFetch(searchTerm, filters, userLocation);
-  }, [searchTerm, filters, userLocation, debouncedFetch, isPartialTime]);
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      fetchHeroWorkspaces(searchTerm, filters, userLocation);
+    } else {
+      debouncedFetch(searchTerm, filters, userLocation);
+    }
+  }, [searchTerm, filters, userLocation, fetchHeroWorkspaces, debouncedFetch, isPartialTime]);
 
   useEffect(() => {
     dispatch(clearAllFilters());
@@ -212,7 +233,7 @@ export default function Hero() {
             selectedFrom={filters.selectedFrom}
             selectedTo={filters.selectedTo}
             filters={filters}
-            loading={isLoading || isFetching}
+            loading={heroWorkspacesBuffer === undefined}
           />
         </div>
       </div>

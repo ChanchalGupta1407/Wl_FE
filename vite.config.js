@@ -39,22 +39,22 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
+            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router-dom/')) {
               return 'vendor-react';
             }
-            if (id.includes('chart.js') || id.includes('recharts') || id.includes('react-chartjs-2')) {
+            if (id.includes('/chart.js/') || id.includes('/recharts/') || id.includes('/react-chartjs-2/')) {
               return 'vendor-charts';
             }
-            if (id.includes('lodash') || id.includes('date-fns') || id.includes('framer-motion')) {
+            if (id.includes('/lodash/') || id.includes('/date-fns/') || id.includes('/framer-motion/') || id.includes('/motion/')) {
               return 'vendor-utils';
             }
-            if (id.includes('firebase')) {
+            if (id.includes('/firebase/')) {
               return 'vendor-firebase';
             }
-            if (id.includes('@tremor') || id.includes('@headlessui')) {
+            if (id.includes('/@tremor/') || id.includes('/@headlessui/')) {
               return 'vendor-ui';
             }
-            if (id.includes('react-icons') || id.includes('lucide-react')) {
+            if (id.includes('/react-icons/') || id.includes('/lucide-react/')) {
               return 'vendor-icons';
             }
             return 'vendor-core'; // Collect all other NPM dependencies here

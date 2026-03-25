@@ -18,8 +18,7 @@ import {
   CarouselPrevious,
 } from '../components/CarouselComponent';
 import Hero from '../components/Hero';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+// AOS loaded dynamically below to reduce initial bundle
 import Vision from '../components/Vision';
 import Mission from '../components/Mission';
 import WhatWeDo from '../components/WhatWeDo';
@@ -31,7 +30,12 @@ import SEO from '../components/common/SEO';
 const Home = () => {
   const [showScroll, setShowScroll] = useState(false);
   useEffect(() => {
-    AOS.init();
+    let mounted = true;
+    import('aos/dist/aos.css');
+    import('aos').then((AOS) => {
+      if (mounted) AOS.default.init();
+    });
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
@@ -350,13 +354,13 @@ premium hospitality space for work India,"
             src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/hero.webp"
             alt="Background"
             className="w-full h-full object-cover opacity-20"
+            loading="lazy"
           />
         </div>
         <div className="relative z-10">
           <Hero
             title="WorkLeisure Redefining the remote work experience"
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
-            imageUrl="public/Hero1.webp"
             ctaText="JOIN NOW"
             ctaLink="/signin"
           />
@@ -570,6 +574,7 @@ premium hospitality space for work India,"
                   src="https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com/Image.png"
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                  loading="lazy"
                 />
                 <div className="absolute top-4 left-4 bg-teal-primary white-text px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold">
                   FEATURED

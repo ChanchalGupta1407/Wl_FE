@@ -18,7 +18,7 @@ const EntityHome = lazy(() => import('./components/common/EntityHome.jsx'));
 const OrganisationHome = lazy(() => import('./components/common/OrganisationHome.jsx'));
 const ChatWidget = lazy(() => import('./components/ChatWidget')); // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
-import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+// Socket service load deferred until authenticated
 const PromoCode = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import {
   addMessage,
@@ -546,8 +546,16 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (token && user_id && isAuthenticated) {
-      const socket = connectSocket(token);
+    let activeSocket = null;
+    let localDisconnect = null;
+
+    const initSocket = async () => {
+      try {
+        const { connectSocket, disconnectSocket } = await import('./utils/socketService');
+        localDisconnect = disconnectSocket;
+        const socket = connectSocket(token);
+        activeSocket = socket;
+
 
       socket.on('connect', () => { });
 
@@ -618,15 +626,23 @@ export default function App() {
         }
       });
 
-      return () => {
-        disconnectSocket();
-        dispatch(resetChatState());
-      };
+      } catch (err) {
+        console.error('Failed to load socket service:', err);
+      }
+    };
+
+    if (token && user_id && isAuthenticated) {
+      initSocket();
     } else {
-      disconnectSocket();
+      if (localDisconnect) localDisconnect();
       dispatch(resetChatState());
     }
-  }, [token, user_id, dispatch]);
+
+    return () => {
+      if (localDisconnect) localDisconnect();
+      dispatch(resetChatState());
+    };
+  }, [token, user_id, dispatch, isAuthenticated]);
 
   return (
     <ShadowWrapper>

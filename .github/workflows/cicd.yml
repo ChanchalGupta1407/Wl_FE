@@ -70,15 +70,15 @@ jobs:
         run: |
           if [ "${{ github.ref_name }}" = "dev" ]; then
             echo "ENVIRONMENT=Dev" >> $GITHUB_ENV
-            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
-            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID}}" >> $GITHUB_ENV
+            echo "AWS_S3_URI=s3://dev-workleisure-fe" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=${{ secrets.DEV_AWS_DISTRIBUTION_ID || secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
           elif [ "${{ github.ref_name }}" = "stage" ]; then
             echo "ENVIRONMENT=Staging" >> $GITHUB_ENV
-            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
-            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+            echo "AWS_S3_URI=s3://stage-workleisure-fe" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=${{ secrets.STAGE_AWS_DISTRIBUTION_ID || secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
           elif [ "${{ github.ref_name }}" = "main" ]; then
             echo "ENVIRONMENT=Production" >> $GITHUB_ENV
-            echo "AWS_S3_URI=${{ secrets.AWS_S3_URI }}" >> $GITHUB_ENV
+            echo "AWS_S3_URI=s3://workleisure-restaurant-fe" >> $GITHUB_ENV
             echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
           fi
 
@@ -86,13 +86,20 @@ jobs:
         run: |
           echo "Deploying to $ENVIRONMENT..."
           echo "Target S3: $AWS_S3_URI"
-          aws s3 sync dist/ $AWS_S3_URI
+          
+          # Sync all files with delete flag
+          aws s3 sync dist/ $AWS_S3_URI --delete
+          
+          # Force no-cache for index.html to ensure people always get the new version
+          aws s3 cp dist/index.html $AWS_S3_URI/index.html --cache-control "no-cache, no-store, must-revalidate"
+          
           echo "Files uploaded to $ENVIRONMENT S3 bucket successfully!"
 
       - name: Invalidate CloudFront cache
         if: env.AWS_DISTRIBUTION_ID != ''
         run: |
           echo "Invalidating CloudFront cache for $ENVIRONMENT..."
+          echo "Distribution ID: $AWS_DISTRIBUTION_ID"
           INVALIDATION_ID=$(aws cloudfront create-invalidation \
             --distribution-id $AWS_DISTRIBUTION_ID \
             --paths "/*" \

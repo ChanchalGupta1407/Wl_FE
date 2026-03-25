@@ -71,19 +71,19 @@ jobs:
           if [ "${{ github.ref_name }}" = "dev" ]; then
             echo "ENVIRONMENT=Dev" >> $GITHUB_ENV
             echo "AWS_S3_URI=s3://dev-workleisure-fe" >> $GITHUB_ENV
-            DIST_ID="${{ secrets.DEV_AWS_DISTRIBUTION_ID }}"
-            [ -z "$DIST_ID" ] && DIST_ID="${{ secrets.AWS_DISTRIBUTION_ID }}"
+            DIST_ID=$(echo "${{ secrets.DEV_AWS_DISTRIBUTION_ID }}" | xargs)
+            [ -z "$DIST_ID" ] && DIST_ID=$(echo "${{ secrets.AWS_DISTRIBUTION_ID }}" | xargs)
             echo "AWS_DISTRIBUTION_ID=$DIST_ID" >> $GITHUB_ENV
           elif [ "${{ github.ref_name }}" = "stage" ]; then
             echo "ENVIRONMENT=Staging" >> $GITHUB_ENV
             echo "AWS_S3_URI=s3://stage-workleisure-fe" >> $GITHUB_ENV
-            DIST_ID="${{ secrets.STAGE_AWS_DISTRIBUTION_ID }}"
-            [ -z "$DIST_ID" ] && DIST_ID="${{ secrets.AWS_DISTRIBUTION_ID }}"
+            DIST_ID=$(echo "${{ secrets.STAGE_AWS_DISTRIBUTION_ID }}" | xargs)
+            [ -z "$DIST_ID" ] && DIST_ID=$(echo "${{ secrets.AWS_DISTRIBUTION_ID }}" | xargs)
             echo "AWS_DISTRIBUTION_ID=$DIST_ID" >> $GITHUB_ENV
           elif [ "${{ github.ref_name }}" = "main" ]; then
             echo "ENVIRONMENT=Production" >> $GITHUB_ENV
             echo "AWS_S3_URI=s3://workleisure-restaurant-fe" >> $GITHUB_ENV
-            echo "AWS_DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+            echo "AWS_DISTRIBUTION_ID=$(echo "${{ secrets.AWS_DISTRIBUTION_ID }}" | xargs)" >> $GITHUB_ENV
           fi
 
       - name: Deploy to S3

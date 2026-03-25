@@ -6,6 +6,7 @@ import DashboardHeader from '../../components/DashboardHeader';
 import { Card, Text, Metric, Flex } from '@tremor/react';
 import Icon from '../../components/Icon/Icon';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import InsightCard from '../../components/Dashboard/InsightCard';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
@@ -48,7 +49,7 @@ const BookingDashboardForUser = () => {
           : isProfessionalDashboardError
             ? 'Error'
             : upcomingBookings,
-        label: 'Upcoming Bookings',
+        label: 'Active Bookings',
         accentColor: 'bg-[#0d9488]',
         tooltipText: 'Bookings scheduled for today or in the future.',
         customIconStyle: { filter: 'brightness(0) invert(1)' },
@@ -88,7 +89,7 @@ const BookingDashboardForUser = () => {
         tooltipText: 'Your current unused wallet or reward points balance.',
       },
       {
-        iconName: 'WalletWhite_2',
+        iconName: 'WalletWhite',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -132,40 +133,41 @@ const BookingDashboardForUser = () => {
           ))}
         </div>
 
-        {/* My Insights */}
-        <div className="mt-8">
-          <h2 className="text-gray text-lg font-semibold mb-4 ml-2">My Insights</h2>
-          <TooltipProvider>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card decoration="top" decorationColor="fuchsia" className="shadow-md rounded-lg">
-                <div className="flex items-center gap-1.5">
-                  <Text>Most Frequented Workspace</Text>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
-                      >
-                        <Icon name="Information" className="w-5 h-5" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
-                      The workspace where you have finalized the highest number of completed
-                      bookings.
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-                <Metric className="mt-2 text-2xl font-bold text-fuchsia-600">
-                  {favoriteWorkspace || 'No bookings yet'}
-                </Metric>
-                <Text className="mt-2 text-gray-500">
-                  {favoriteWorkspace
-                    ? "You've booked this space more than any other!"
-                    : 'Start booking to unlock your favorite spots!'}
-                </Text>
-              </Card>
-            </div>
-          </TooltipProvider>
+        {/* My Insights Section */}
+        <div className="mt-12 mb-8">
+          <div className="flex items-center space-x-3 mb-6 ml-1">
+            <div className="w-1.5 h-8 bg-[#0d9488] rounded-full" />
+            <h2 className="text-slate-800 text-2xl font-bold tracking-tight">My Insights</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+            <InsightCard
+              title="Most Frequented Workspace"
+              value={favoriteWorkspace || 'No bookings yet'}
+              description={
+                favoriteWorkspace
+                  ? "You've booked this space more than any other! It seems like your perfect productive spot."
+                  : 'Start booking to unlock your favorite spots and see personalized insights here.'
+              }
+              iconName="MapPin"
+              tooltipText="The workspace where you have finalized the highest number of completed bookings."
+              delay={100}
+            />
+
+            <InsightCard
+              title="Membership Status"
+              value={totalBookings > 10 ? 'Power User' : 'Growth Journey'}
+              description={
+                totalBookings > 10
+                  ? "You're among our most active professionals! Keep exploring new spaces to maintain your status."
+                  : "You're on your way to becoming a power user. Book more sessions to unlock exclusive benefits."
+              }
+              iconName="GrowthJourney"
+              accentColor="bg-teal-600"
+              tooltipText="Your activity level based on total bookings completed."
+              delay={200}
+            />
+          </div>
         </div>
       </div>
     </>

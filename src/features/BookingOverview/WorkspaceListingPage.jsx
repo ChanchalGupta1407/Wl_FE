@@ -12,6 +12,7 @@ import { clearAllFilters, setFilters } from '../../store/slices/workspaceFilterS
 import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
+import WorkspaceSkeleton from '../../components/skeletons/WorkspaceSkeleton';
 import Button from '../../components/common/Button';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
 
@@ -231,7 +232,13 @@ const WorkspaceListingPage = () => {
         />
       </div>
       {isLoading || isLoadingAmenities || isLoadingSpaceTypes ? (
-        <LoadingIndicator />
+        <div className="max-w-7xl mx-auto px-4 py-2 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <WorkspaceSkeleton key={i} />
+            ))}
+          </div>
+        </div>
       ) : (
         <WorkspaceList
           filteredWorkspaces={entitiesData?.data || []}

@@ -1,5 +1,6 @@
 // src/components/Icon/Icon.jsx
 import React, { useState, useEffect } from 'react';
+import { getIconModule } from '../../utils/iconLoader';
 
 const Icon = ({ name, alt, className, style, ...rest }) => {
   const [imageUrl, setImageUrl] = useState('');
@@ -8,12 +9,10 @@ const Icon = ({ name, alt, className, style, ...rest }) => {
     let mounted = true;
     const fetchIcon = async () => {
       try {
-        // Dynamic import to avoid bundling the huge icon library in the main chunk
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        const url = getIconUrl(name);
-        if (mounted) setImageUrl(url);
+        const url = await getIconModule(name);
+        if (mounted && url) setImageUrl(url);
       } catch (error) {
-        console.error(`Icon "${name}" not found or failed to load.`, error);
+        console.error(`Icon "${name}" failed to load.`, error);
       }
     };
 

@@ -118,6 +118,7 @@ export default {
     },
   },
   plugins: [
+    require('tailwind-scrollbar'),
     function ({ addUtilities }) {
       addUtilities({
         '.border-neon-blue': {

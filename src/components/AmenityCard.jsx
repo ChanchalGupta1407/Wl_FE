@@ -4,6 +4,8 @@ import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
 import Icon from './Icon/Icon';
 
+import { getIconModule } from '../utils/iconLoader';
+
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -32,15 +34,18 @@ const AmenityCard = ({
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        const loadIcon = async (iconName, setter) => {
+          const url = await getIconModule(iconName);
+          if (mounted && url) setter(url);
+        };
 
         if (mounted) {
-          if (icon) setDynamicIconUrl(await getIconUrl(icon));
-          setUploadIconUrl(await getIconUrl('Upload'));
-          setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
-          setCheckIconUrl(await getIconUrl('ApprovedBooking'));
-          setTimesIconUrl(await getIconUrl('RejectedReservation'));
-          setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+          if (icon) await loadIcon(icon, setDynamicIconUrl);
+          await loadIcon('Upload', setUploadIconUrl);
+          await loadIcon('EyeOutlineThemeColour', setEyeIconUrl);
+          await loadIcon('ApprovedBooking', setCheckIconUrl);
+          await loadIcon('RejectedReservation', setTimesIconUrl);
+          await loadIcon('ProfileUpload', setImagesOutlineIconUrl);
         }
       } catch (error) {
         console.error('Error loading icons:', error);

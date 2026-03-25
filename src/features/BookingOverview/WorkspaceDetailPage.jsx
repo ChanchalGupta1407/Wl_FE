@@ -19,6 +19,9 @@ import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
+import CommunityTab from '../Community/CommunityTab';
+import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
+import { useCheckInMutation } from '@/store/services/communityApi';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e',
@@ -140,7 +143,6 @@ const WorkspaceDetailPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -209,16 +211,27 @@ const WorkspaceDetailPage = () => {
     }
   }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
-  if (isLoading)
-    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-        <img
-          className="w-1/2 h-1/2 object-contain"
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-          alt="Loading..."
-        />
-      </div>
-    );
+  // Check for active booking to prompt check-in
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (confirmedBookingsData?.hasConfirmedBooking && isAuthenticated) {
+      // Visibility is now handled during booking
+    }
+  }, [confirmedBookingsData, id, isAuthenticated]);
+
+  const handlePromptCheckIn = async () => {
+    try {
+      await checkIn({ entityId: id }).unwrap();
+      toastService.success("You're checked in! Visit the Community tab to see others.");
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check in');
+    }
+  };
+
+  if (isLoading) return <WorkspaceDetailSkeleton />;
 
   if (isError || !workspace) {
     return (
@@ -357,8 +370,9 @@ const WorkspaceDetailPage = () => {
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
-                <TabsTrigger value="menu">Menu</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                 <TabsTrigger value="menu">Menu</TabsTrigger>
+                 <TabsTrigger value="community">Community</TabsTrigger>
+                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">
@@ -487,54 +501,62 @@ const WorkspaceDetailPage = () => {
                 <MenuTabContent entityId={id} entityName={workspace?.name} />
               </TabsContent>
 
-              <TabsContent value="reviews" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
-                  <CardHeader>
-                    <CardTitle className="flex items-center justify-between">
-                      <span>Reviews ({totalReviews})</span>
-                      {/* <div className="flex items-center gap-2">
-                        {renderStars(averageRating)}
-                        <span className="text-lg font-bold">{averageRating}</span>
-                      </div> */}
-                      <div className="flex items-center gap-2">
-                        <StarRating rating={averageRating} size={16} />
-                        <span className="text-lg font-bold">{averageRating}</span>
-                      </div>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="px-6">
-                      {workspaceReviews.length ? (
-                        workspaceReviews.map((review) => (
-                          <div key={review.id} className="border-b pb-4 last:border-0">
-                            <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
-                                  {review.userId?.name?.charAt(0) || 'A'}
-                                </div>
-                                <div>
-                                  <div className="font-medium">
-                                    {review.userId?.name || 'Anonymous'}
-                                  </div>
-                                  <div className="text-sm text-gray">
-                                    {new Date(review.createdAt).toLocaleDateString()}
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="relative">
-                                <StarRating rating={review.ratings?.overallExperience} size={18} />
-                              </div>
-                            </div>
-                            <p className="mt-4 text-lg">{review.feedbackText}</p>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-gray">No reviews yet. Be the first to review!</p>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+               <TabsContent value="reviews" className="mt-6">
+                 <Card className="py-6 mt-16 md:mt-0">
+                   <CardHeader>
+                     <CardTitle className="flex items-center justify-between">
+                       <span>Reviews ({totalReviews})</span>
+                       {/* <div className="flex items-center gap-2">
+                         {renderStars(averageRating)}
+                         <span className="text-lg font-bold">{averageRating}</span>
+                       </div> */}
+                       <div className="flex items-center gap-2">
+                         <StarRating rating={averageRating} size={16} />
+                         <span className="text-lg font-bold">{averageRating}</span>
+                       </div>
+                     </CardTitle>
+                   </CardHeader>
+                   <CardContent>
+                     <div className="px-6">
+                       {workspaceReviews.length ? (
+                         workspaceReviews.map((review) => (
+                           <div key={review.id} className="border-b pb-4 last:border-0">
+                             <div className="flex items-center justify-between mb-2">
+                               <div className="flex items-center gap-3">
+                                 <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
+                                   {review.userId?.name?.charAt(0) || 'A'}
+                                 </div>
+                                 <div>
+                                   <div className="font-medium">
+                                     {review.userId?.name || 'Anonymous'}
+                                   </div>
+                                   <div className="text-sm text-gray">
+                                     {new Date(review.createdAt).toLocaleDateString()}
+                                   </div>
+                                 </div>
+                               </div>
+                               <div className="relative">
+                                 <StarRating rating={review.ratings?.overallExperience} size={18} />
+                               </div>
+                             </div>
+                             <p className="mt-4 text-lg">{review.feedbackText}</p>
+                           </div>
+                         ))
+                       ) : (
+                         <p className="text-gray">No reviews yet. Be the first to review!</p>
+                       )}
+                     </div>
+                   </CardContent>
+                 </Card>
+               </TabsContent>
+
+               <TabsContent value="community" className="mt-6">
+                 <Card className="py-6 mt-16 md:mt-0">
+                   <CardContent className="px-6">
+                     <CommunityTab venueId={id} />
+                   </CardContent>
+                 </Card>
+               </TabsContent>
             </Tabs>
           </div>
 
@@ -683,6 +705,7 @@ const WorkspaceDetailPage = () => {
           </div>
         </div>
       )}
+      
     </div>
   );
 };

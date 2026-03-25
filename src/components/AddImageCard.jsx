@@ -1,18 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
 import Icon from './Icon/Icon';
-
-const Card = styled.div`
-  position: relative;
-  width: 140px;
-  height: 140px;
-  overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  margin: 10px;
-  border: 1px dashed rgba(50, 69, 88, 0.5);
-  background-color: #f7fafc; /* Tailwind CSS gray-100 equivalent */
-`;
 
 const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
   const onFileChange = async (event) => {
@@ -23,10 +10,10 @@ const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
   };
 
   return (
-    <Card>
+    <div className="relative w-[140px] h-[140px] overflow-hidden rounded-lg shadow-md m-[10px] border border-dashed border-[#324558]/50 bg-gray-50">
       <div className="w-full h-full gap-2 flex flex-col justify-center items-center text-center px-2">
         {/* Hidden file input */}
-        <input type="file" onChange={onFileChange} style={{ display: 'none' }} id="fileInput" />
+        <input type="file" onChange={onFileChange} className="hidden" id="fileInput" />
 
         {/* Label for Add Images */}
         <label htmlFor="fileInput" className="hover:cursor-pointer">
@@ -48,7 +35,7 @@ const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 

@@ -1,54 +1,19 @@
 import React from 'react';
-import styled from 'styled-components';
 import { IoMdClose } from 'react-icons/io';
-
-const Card = styled.div`
-  position: relative;
-  width: 140px;
-  height: 140px;
-  overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  margin: 10px;
-`;
-
-const Image = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-`;
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  background: rgba(239, 68, 68, 0.9); /* Tailwind red-500 */
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s ease-in-out;
-
-  &:hover {
-    background: rgba(220, 38, 38, 1); /* Tailwind red-600 */
-  }
-`;
 
 const ImageCard = ({ imageUrl, onRemove }) => {
   return (
-    <Card>
-      <Image src={imageUrl} alt="Card Image" />
+    <div className="relative w-[140px] h-[140px] overflow-hidden rounded-lg shadow-md m-[10px]">
+      <img src={imageUrl} alt="Card Image" className="w-full h-full object-cover" />
       {onRemove && (
-        <CloseButton onClick={() => onRemove(imageUrl)}>
+        <button
+          onClick={() => onRemove(imageUrl)}
+          className="absolute top-[6px] right-[6px] bg-red-500/90 text-white rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-colors duration-200 hover:bg-red-600"
+        >
           <IoMdClose size={14} />
-        </CloseButton>
+        </button>
       )}
-    </Card>
+    </div>
   );
 };
 

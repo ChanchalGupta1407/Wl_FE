@@ -4,6 +4,8 @@ import Button from './common/Button';
 import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
 
+import { getIconModule } from '../utils/iconLoader';
+
 const SpaceTypeCard = ({
   title,
   uploaded,
@@ -31,15 +33,18 @@ const SpaceTypeCard = ({
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        const loadIcon = async (iconName, setter) => {
+          const url = await getIconModule(iconName);
+          if (mounted && url) setter(url);
+        };
 
         if (mounted) {
-          if (icon) setDynamicIconUrl(await getIconUrl(icon));
-          setUploadIconUrl(await getIconUrl('Upload'));
-          setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // Using 'Search'
-          setImagesOutlineIconUrl(await getIconUrl('ProfileUpload')); // Using 'ProfileUpload'
-          setCheckIconUrl(await getIconUrl('ApprovedBooking')); // Using 'ApprovedBooking'
-          setTimesIconUrl(await getIconUrl('RejectedReservation')); // Using 'RejectedReservation'
+          if (icon) await loadIcon(icon, setDynamicIconUrl);
+          await loadIcon('Upload', setUploadIconUrl);
+          await loadIcon('EyeOutlineThemeColour', setEyeIconUrl);
+          await loadIcon('ProfileUpload', setImagesOutlineIconUrl);
+          await loadIcon('ApprovedBooking', setCheckIconUrl);
+          await loadIcon('RejectedReservation', setTimesIconUrl);
         }
       } catch (error) {
         console.error('Error loading icons:', error);

@@ -20,6 +20,9 @@ import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import { getVenueEvents, initializeEventStore } from '../../pages/EventPage/eventStore';
+import NetworkingTab from '../Community/NetworkingTab';
+import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
+import { useCheckInMutation } from '@/store/services/communityApi';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e',
@@ -141,7 +144,6 @@ const WorkspaceDetailPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
@@ -221,16 +223,27 @@ const WorkspaceDetailPage = () => {
     }
   }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
-  if (isLoading)
-    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-        <img
-          className="w-1/2 h-1/2 object-contain"
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-          alt="Loading..."
-        />
-      </div>
-    );
+  // Check for active booking to prompt check-in
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (confirmedBookingsData?.hasConfirmedBooking && isAuthenticated) {
+      // Visibility is now handled during booking
+    }
+  }, [confirmedBookingsData, id, isAuthenticated]);
+
+  const handlePromptCheckIn = async () => {
+    try {
+      await checkIn({ entityId: id }).unwrap();
+      toastService.success("You're checked in! Visit the Community tab to see others.");
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check in');
+    }
+  };
+
+  if (isLoading) return <WorkspaceDetailSkeleton />;
 
   if (isError || !workspace) {
     return (
@@ -270,6 +283,7 @@ const WorkspaceDetailPage = () => {
   };
 
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
+  const optimizedImages = Array.isArray(workspace.optimizedImages) ? workspace.optimizedImages : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
 
   const handleBookClick = () => {
@@ -360,9 +374,9 @@ const WorkspaceDetailPage = () => {
         <Card>
           <CardContent className="p-0 relative">
             <div className="w-full  h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
-              {workspaceImages[selectedImageIndex] ? (
+              {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
-                  src={workspaceImages[selectedImageIndex]}
+                  src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
                   alt={workspace.name}
                   className="w-full h-96 object-cover rounded-[20px]"
                 />
@@ -373,8 +387,8 @@ const WorkspaceDetailPage = () => {
 
             <div className="flex items-center justify-between p-0">
               <div
-                className="absolute mb-40 w-72 md:w-96 px-3  md:px-7 py-3 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
-              -bottom-[160px] xl:-bottom-[160px] "
+                className="absolute w-72 md:w-96 px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
+              bottom-6 left-6 shadow-2xl backdrop-blur-sm bg-black/80"
               >
                 <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
@@ -396,13 +410,15 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-4">
+              <TabsList className="w-full flex justify-start sm:justify-center items-center gap-3 px-2 py-2 mb-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
                 <TabsTrigger value="menu">Menu</TabsTrigger>
+                <TabsTrigger value="networking">Networking</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
                 <TabsTrigger value="events">Events</TabsTrigger>
+
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">
@@ -411,36 +427,31 @@ const WorkspaceDetailPage = () => {
                     <CardTitle>KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap gap-2 px-6">
-                        <div className="flex flex-wrap gap-2 px-6">
-                          {workspace.keyHighlights?.length > 0 ? (
-                            workspace.keyHighlights.map((highlight, index) => (
-                              <div
-                                key={index}
-                                className="flex items-center gap-2 px-3 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm"
-                              >
-                                {highlight.image ? (
-                                  <img
-                                    src={highlight.image}
-                                    alt={highlight.name}
-                                    className="w-9 h-9 rounded-full object-cover border cursor-pointer hover:scale-110 transition"
-                                    onClick={() => setPreviewImage(highlight.image)}
-                                  />
-                                ) : (
-                                  <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
-                                )}
-
-                                <span className="text-sm font-medium">
-                                  {highlight.name || highlight.title || `Highlight ${index + 1}`}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="text-gray">No highlights available</p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="flex flex-wrap gap-3 px-6 py-2">
+                      {workspace.keyHighlights?.length > 0 ? (
+                        workspace.keyHighlights.map((highlight, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm hover:shadow-md transition-shadow"
+                          >
+                            {highlight.image ? (
+                              <img
+                                src={highlight.image}
+                                alt={highlight.name}
+                                className="w-8 h-8 rounded-full object-cover border border-teal-primary/10 cursor-pointer hover:scale-110 transition"
+                                onClick={() => setPreviewImage(highlight.image)}
+                              />
+                            ) : (
+                              <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+                            )}
+                            <span className="text-sm font-semibold">
+                              {highlight.name || highlight.title || `Highlight ${index + 1}`}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-gray italic">No highlights available</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -537,9 +548,9 @@ const WorkspaceDetailPage = () => {
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
                       {/* <div className="flex items-center gap-2">
-                        {renderStars(averageRating)}
-                        <span className="text-lg font-bold">{averageRating}</span>
-                      </div> */}
+                         {renderStars(averageRating)}
+                         <span className="text-lg font-bold">{averageRating}</span>
+                       </div> */}
                       <div className="flex items-center gap-2">
                         <StarRating rating={averageRating} size={16} />
                         <span className="text-lg font-bold">{averageRating}</span>
@@ -576,6 +587,14 @@ const WorkspaceDetailPage = () => {
                         <p className="text-gray">No reviews yet. Be the first to review!</p>
                       )}
                     </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="networking" className="mt-6">
+                <Card className="py-6 mt-16 md:mt-0">
+                  <CardContent className="px-6">
+                    <NetworkingTab venueId={id} venueName={workspace?.name} />
                   </CardContent>
                 </Card>
               </TabsContent>

@@ -558,19 +558,13 @@ const AdminEntityDetail = () => {
   const [waivePayment, { isLoading: isWaivingPayment }] = useWaiveOnboardingPaymentMutation();
 
   const handleWaivePayment = async () => {
-    if (
-      window.confirm(
-        'Are you sure you want to waive the onboarding payment for this entity? This action cannot be undone.',
-      )
-    ) {
-      try {
-        await waivePayment(entityId).unwrap();
-        toastService.success('Onboarding payment waived successfully.');
-        refetch();
-      } catch (err) {
-        console.error('Failed to waive payment:', err);
-        toastService.error(err?.data?.message || 'Failed to waive payment.');
-      }
+    try {
+      await waivePayment(entityId).unwrap();
+      toastService.success('Onboarding payment waived successfully.');
+      refetch();
+    } catch (err) {
+      console.error('Failed to waive payment:', err);
+      toastService.error(err?.data?.message || 'Failed to waive payment.');
     }
   };
 

@@ -20,27 +20,42 @@ const EditImagesOverlay = ({
   const dispatch = useDispatch();
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [localImages, setLocalImages] = useState([]);
+  const [localOptimizedImages, setLocalOptimizedImages] = useState([]);
   const hasImageChanges =
     propImages.length !== localImages.length ||
-    propImages.some((img) => !localImages.includes(img));
+    propImages.some((img) => !localImages.includes(img)) ||
+    (entityData?.optimizedImages || []).length !== localOptimizedImages.length;
 
   const isSaveDisabled = isProfileImageUploading || localImages.length === 0 || !hasImageChanges;
 
   useEffect(() => {
     if (isOpen) {
-      setLocalImages(propImages);
+      setLocalImages(propImages || []);
+      setLocalOptimizedImages(entityData?.optimizedImages || []);
     }
-  }, [isOpen, propImages]);
+  }, [isOpen, propImages, entityData?.optimizedImages]);
 
-  const handleRemoveImage = (imageUrl) => {
-    const updatedImages = localImages.filter((img) => img !== imageUrl);
+  const handleRemoveImage = (imageUrl, index) => {
+    const updatedImages = localImages.filter((_, i) => i !== index);
+    const updatedOptimizedImages = localOptimizedImages.filter((_, i) => i !== index);
     setLocalImages(updatedImages);
+    setLocalOptimizedImages(updatedOptimizedImages);
   };
 
   const handleSave = async () => {
     try {
-      await updateEntityDetails({ entityID: entityId, body: { images: localImages } }).unwrap();
-      setEntityData((prev) => ({ ...prev, images: localImages })); // Update parent state on successful save
+      await updateEntityDetails({ 
+        entityID: entityId, 
+        body: { 
+          images: localImages,
+          optimizedImages: localOptimizedImages
+        } 
+      }).unwrap();
+      setEntityData((prev) => ({ 
+        ...prev, 
+        images: localImages,
+        optimizedImages: localOptimizedImages
+      })); // Update parent state on successful save
       toastService.success('Images updated successfully!');
       handleNoImages(localImages.length === 0);
       togglePopup();
@@ -57,8 +72,10 @@ const EditImagesOverlay = ({
   };
 
   // This function will be called from Profile.jsx after a successful upload
-  const handleImageUploadSuccess = (newImageUrl) => {
-    setLocalImages((prev) => [...prev, newImageUrl]);
+  const handleImageUploadSuccess = (result) => {
+    const { fileUrl, optimizedImageUrl } = result;
+    setLocalImages((prev) => [...prev, fileUrl]);
+    setLocalOptimizedImages((prev) => [...prev, optimizedImageUrl]);
   };
 
   return (
@@ -72,7 +89,7 @@ const EditImagesOverlay = ({
         <div>
           <div className="flex flex-wrap justify-center gap-4">
             {localImages.map((image, index) => (
-              <ImageCard key={index} imageUrl={image} onRemove={handleRemoveImage} />
+              <ImageCard key={index} imageUrl={image} onRemove={(img) => handleRemoveImage(img, index)} />
             ))}
             <AddImageCard
               handleFileUpload={handleFileUpload}

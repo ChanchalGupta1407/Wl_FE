@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -7,7 +7,12 @@ import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
 import { PiListStarBold } from 'react-icons/pi';
-import { MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
+import {
+  MdRestaurantMenu,
+  MdDeliveryDining,
+  MdKeyboardArrowDown,
+  MdKeyboardArrowUp,
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
@@ -34,6 +39,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const navigate = useNavigate(); // Add useNavigate
 
+  const [openSubmenu, setOpenSubmenu] = useState(null);
+
+  const toggleSubmenu = (title) => {
+    setOpenSubmenu(openSubmenu === title ? null : title);
+  };
+
   const toggleSidebar = () => {
     setCollapsed(!collapsed);
   };
@@ -56,33 +67,92 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
   const renderMenu = (menus) =>
-    menus.map(({ title, icon, path, exact }, index) => (
-      <li key={index}>
-        <NavLink
-          to={path}
-          end={exact}
-          className={({ isActive }) =>
-            `${commonClass} ${isActive ? activeClass : hoverClass} ${
-              collapsed ? 'justify-center ' : ''
-            }`
-          }
-        >
-          {/* Fix icon stretch when collapsed */}
-          <span
-            className={
-              collapsed
-                ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]'
-                : 'flex items-center justify-center w-10 h-10'
+    menus.map(({ title, icon, path, exact, subMenus }, index) => {
+      const isSubmenuOpen = openSubmenu === title;
+      const isSubmenuActive = subMenus?.some((sub) => location.pathname.startsWith(sub.path));
+
+      if (subMenus) {
+        return (
+          <li key={index}>
+            <button
+              onClick={() => toggleSubmenu(title)}
+              className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
+                collapsed ? 'justify-center ' : 'justify-between'
+              }`}
+            >
+              <div className="flex items-center">
+                <span
+                  className={
+                    collapsed
+                      ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]'
+                      : 'flex items-center justify-center w-10 h-10'
+                  }
+                >
+                  {React.cloneElement(icon, {
+                    className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
+                  })}
+                </span>
+                {!collapsed && <span className="ml-4">{title}</span>}
+              </div>
+              {!collapsed && (
+                <span>
+                  {isSubmenuOpen ? (
+                    <MdKeyboardArrowUp size={20} />
+                  ) : (
+                    <MdKeyboardArrowDown size={20} />
+                  )}
+                </span>
+              )}
+            </button>
+            {isSubmenuOpen && !collapsed && (
+              <ul className="bg-black/10 mt-1 rounded-sm overflow-hidden">
+                {subMenus.map((sub, subIndex) => (
+                  <li key={subIndex}>
+                    <NavLink
+                      to={sub.path}
+                      end={sub.exact}
+                      className={({ isActive }) =>
+                        `flex items-center py-2 px-12 transition-all ${isActive ? 'text-white font-medium bg-white/10' : 'text-gray-300 hover:text-white hover:bg-[var(--color-secondary)]'}`
+                      }
+                    >
+                      {sub.title}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      }
+
+      return (
+        <li key={index}>
+          <NavLink
+            to={path}
+            end={exact}
+            className={({ isActive }) =>
+              `${commonClass} ${isActive ? activeClass : hoverClass} ${
+                collapsed ? 'justify-center ' : ''
+              }`
             }
           >
-            {React.cloneElement(icon, {
-              className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
-            })}
-          </span>
-          {!collapsed && <span className="ml-4">{title}</span>}
-        </NavLink>
-      </li>
-    ));
+            {/* Fix icon stretch when collapsed */}
+            <span
+              className={
+                collapsed
+                  ? 'flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px]'
+                  : 'flex items-center justify-center w-10 h-10'
+              }
+            >
+              {React.cloneElement(icon, {
+                className: collapsed ? 'w-10 h-10' : icon.props.className || 'w-10 h-10',
+              })}
+            </span>
+            {!collapsed && <span className="ml-4">{title}</span>}
+          </NavLink>
+        </li>
+      );
+    });
 
   const entityManagerMenus = [
     {
@@ -143,7 +213,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
     {
       title: 'Wallet',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10 rounded" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10 rounded" />,
       path: '/entity-manager/wallet',
     },
     {
@@ -182,6 +252,14 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
   ];
 
+  // Mock marketing permission check specifically for the Email Campaigns requirement
+  const hasMarketingPermission = user?.permissions?.includes('marketing') ?? true; // Fallback to true so it's visible by default during testing
+
+  const crmSubMenus = [{ title: 'Lead Management', path: '/admin/leads' }];
+  if (hasMarketingPermission) {
+    crmSubMenus.push({ title: 'Email Campaigns', path: '/admin/email-campaigns' });
+  }
+
   const adminMenus = [
     {
       title: 'Dashboard',
@@ -208,6 +286,9 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Event Approvals',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/event-approvals',
+      title: 'CRM Management',
+      icon: <Icon name="Entities" className="w-10 h-10 " />,
+      subMenus: crmSubMenus,
     },
     {
       title: 'Menu Management',
@@ -262,12 +343,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     // },
     {
       title: 'Transactions',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/transactions',
     },
     {
       title: 'Cashout Requests',
-      icon: <Icon name="WalletWhite_2" className="w-10 h-10" />,
+      icon: <Icon name="WalletWhite" className="w-10 h-10" />,
       path: '/admin/cashout-requests',
     },
     {
@@ -279,6 +360,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Cron Jobs',
       icon: <Icon name="MousePointerWhite" className="w-10 h-10" />,
       path: '/admin/cron-management',
+    },
+    {
+      title: 'Community',
+      icon: <Icon name="UsersWhite" className="w-10 h-10" />,
+      path: '/admin/community-moderation',
     },
   ];
 
@@ -327,6 +413,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Booking',
       icon: <Icon name="MyBookings" alt="My Booking" className="w-10 h-10 rounded" />,
       path: '/booking/my-bookings',
+    },
+    {
+      title: 'Networking Hub',
+      icon: <Icon name="UsersWhite" alt="Networking" className="w-10 h-10 rounded" />,
+      path: '/booking/networking',
     },
     {
       title: 'My Credits',

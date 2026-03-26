@@ -150,15 +150,14 @@ const AdminReservations = () => {
           onValueChange={(value) => handleStatusChange(row._id, value)}
         >
           <SelectTrigger
-            className={`min-w-[120px] text-xs font-medium border-primary ${
-              row.booking_status === 'CONFIRMED'
-                ? 'bg-green-100 text-green-800'
-                : row.booking_status === 'PENDING'
-                  ? 'bg-yellow-100 text-yellow-800'
-                  : row.booking_status === 'CANCELLED'
-                    ? 'bg-red-100 text-red-800'
-                    : 'bg-gray-100 text-gray-800'
-            }`}
+            className={`min-w-[120px] text-xs font-medium border-primary ${row.booking_status === 'CONFIRMED'
+              ? 'bg-green-100 text-green-800'
+              : row.booking_status === 'PENDING'
+                ? 'bg-yellow-100 text-yellow-800'
+                : row.booking_status === 'CANCELLED'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-gray-100 text-gray-800'
+              }`}
           >
             <SelectValue placeholder="Status" />
           </SelectTrigger>

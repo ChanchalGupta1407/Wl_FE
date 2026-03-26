@@ -4,6 +4,7 @@ import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import NEARBY_CONFIG from '../config/nearbyConfig';
+import WorkspaceSkeleton from './skeletons/WorkspaceSkeleton';
 
 const WorkspaceHeroSlider = ({
   workspaces = [],
@@ -158,7 +159,19 @@ const WorkspaceHeroSlider = ({
     setCurrentIndex(startIndex + dotIndex * itemsPerSlide);
   };
 
-  if (!totalOriginal && !loading) {
+  if (loading) {
+    return (
+      <div className="relative mt-8 w-full min-h-[260px] flex overflow-hidden">
+        {Array.from({ length: itemsPerSlide }).map((_, idx) => (
+          <div key={`skeleton-${idx}`} style={{ width: `${100 / itemsPerSlide}%` }} className="shrink-0 px-2 md:px-3">
+             <WorkspaceSkeleton />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!totalOriginal) {
     return (
       <p className="text-white text-center mt-6">
         {filters?.nearby
@@ -170,15 +183,6 @@ const WorkspaceHeroSlider = ({
 
   return (
     <div className="relative mt-8 w-full min-h-[260px]">
-      {loading && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
-          <img
-            src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-            alt="Loading..."
-            className="w-40 h-40 object-contain"
-          />
-        </div>
-      )}
       <div
         className="overflow-hidden w-full px-2 md:px-0"
         onTouchStart={handleTouchStart}

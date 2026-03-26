@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MdDeliveryDining } from 'react-icons/md';
-import { FiSearch } from 'react-icons/fi';
+import Icon from '../../../components/Icon/Icon';
 import { IoClose } from 'react-icons/io5';
 import toastService from '../../../utils/toastService';
 import Loading from '../../../components/Loading';
@@ -107,7 +107,7 @@ const AdminFoodOrders = () => {
 
           <div className="flex items-center gap-4 flex-wrap">
             <div className="relative flex-1 max-w-sm">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search order #, customer, entity..."

@@ -22,6 +22,7 @@ import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/booki
 import { downloadReceipt } from '../../utils/helperFunctions';
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
+import BookingSkeleton from '../../components/skeletons/BookingSkeleton';
 import toastService from '../../utils/toastService';
 import Button from '../../components/common/Button';
 
@@ -459,9 +460,11 @@ const MyBooking = () => {
         {/* Bookings Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6 mt-2 max-w-7xl mx-auto">
           {isLoading ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-10 sm:py-16 text-center">
-              <Loading />
-            </div>
+            <>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <BookingSkeleton key={i} />
+              ))}
+            </>
           ) : error ? (
             <div className="col-span-full text-center py-16">
               <p className="text-danger">Error fetching bookings.</p>

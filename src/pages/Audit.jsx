@@ -19,6 +19,7 @@ import { processEntityData } from '../utils/auditHelpers';
 import toastService from '../utils/toastService';
 // import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import Button from '../components/common/Button';
+import { getIconModule } from '../utils/iconLoader';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
@@ -28,10 +29,8 @@ const Audit = () => {
     let mounted = true;
     const fetchIcons = async () => {
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        if (mounted) {
-          setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
-        }
+        const url = await getIconModule('ApprovedBooking');
+        if (mounted && url) setCheckCircleIconUrl(url);
       } catch (error) {
         console.error('Failed to load icons', error);
       }

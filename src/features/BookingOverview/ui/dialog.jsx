@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import Icon from '../../../../components/Icon/Icon';
+import Icon from '../../../components/Icon/Icon';
 
 const DialogContext = React.createContext();
 

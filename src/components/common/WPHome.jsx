@@ -10,6 +10,8 @@ import WP from '/public/WorkingProfessional.webp';
 import { workingCards } from '../../../public/content';
 import SEO from './SEO';
 
+import { getIconModule } from '../../utils/iconLoader';
+
 const WPHome = () => {
   const dispatch = useDispatch();
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
@@ -18,9 +20,8 @@ const WPHome = () => {
     let mounted = true;
     const fetchImage = async () => {
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        if (mounted) {
-          const url = await getIconUrl('WorkingProfessional');
+        const url = await getIconModule('WorkingProfessional');
+        if (mounted && url) {
           setBackgroundImageUrl(url);
         }
       } catch (error) {

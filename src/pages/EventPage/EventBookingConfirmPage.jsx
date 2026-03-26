@@ -1,0 +1,359 @@
+import { useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Button } from '../../features/BookingOverview/ui/button';
+import toastService from '../../utils/toastService';
+import { getEventById, registerForEvent } from './eventStore';
+import { EVENT_PAYMENT_METHODS } from './eventMockData';
+import { formatCurrency, formatDate, formatTimeRange } from './eventPageUtils';
+
+const EventBookingConfirmPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentUser = useSelector((state) => state?.auth?.user);
+  const selectedEvent = location.state?.selectedEvent;
+
+  const event = useMemo(() => {
+    if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
+    return null;
+  }, [selectedEvent]);
+
+  const [selectedSeats, setSelectedSeats] = useState(1);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState('upi');
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
+        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Booking data missing</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Please open an event again before continuing with registration.
+          </p>
+          <Button
+            type="button"
+            onClick={() => navigate('/events')}
+            className="mt-5 rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
+          >
+            Go To Events
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const isFreeEvent = (event.pricingType || 'Free') === 'Free';
+  const isFull = Number(event.remainingSeats || 0) <= 0;
+  const groupingOffers = [...(event.groupingOffers || [])].sort((a, b) => Number(a.people) - Number(b.people));
+  const bestOffer = groupingOffers
+    .filter((offer) => selectedSeats >= Number(offer.people || 0))
+    .sort((a, b) => Number(b.people || 0) - Number(a.people || 0))[0];
+  const basePrice = Number(event.price || 0);
+  const effectivePrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
+  const subtotal = selectedSeats * effectivePrice;
+
+  const couponDiscount = useMemo(() => {
+    if (!appliedCoupon || isFreeEvent) return 0;
+    if (appliedCoupon.discountType === 'Percentage') {
+      return Math.min(subtotal, Math.round((subtotal * Number(appliedCoupon.discountValue || 0)) / 100));
+    }
+    return Math.min(subtotal, Number(appliedCoupon.discountValue || 0));
+  }, [appliedCoupon, isFreeEvent, subtotal]);
+
+  const totalAmount = Math.max(subtotal - couponDiscount, 0);
+
+  const handleApplyCoupon = () => {
+    const coupon = (event.coupons || []).find(
+      (item) =>
+        item.isActive &&
+        String(item.code || '').trim().toLowerCase() === couponCode.trim().toLowerCase(),
+    );
+
+    if (!coupon) {
+      toastService.error('Invalid or inactive coupon code');
+      return;
+    }
+
+    setAppliedCoupon(coupon);
+    toastService.success(`Coupon ${coupon.code} applied`);
+  };
+
+  const completeFreeBooking = () => {
+    const confirmedEvent = registerForEvent({
+      eventId: event._id,
+      userId: currentUser?.id || currentUser?._id || 'current-user',
+      userName: currentUser?.name || 'Current User',
+      bookedSeats: selectedSeats,
+      totalAmount: 0,
+      appliedCoupon: null,
+      paymentMethod: 'free',
+      paymentStatus: 'Free',
+    });
+
+    toastService.success('Seat confirmed for this free event.');
+    navigate('/booking/my-events', {
+      state: {
+        joinedEvent: confirmedEvent,
+      },
+    });
+  };
+
+  const proceedToPayment = () => {
+    navigate('/events/payment', {
+      state: {
+        selectedEvent: event,
+        bookingSummary: {
+          selectedSeats,
+          subtotal,
+          totalAmount,
+          appliedCoupon,
+          paymentMethod,
+          effectivePrice,
+        },
+      },
+    });
+  };
+
+  const handleContinue = () => {
+    if (isFull) return;
+
+    if (isFreeEvent) {
+      completeFreeBooking();
+      return;
+    }
+
+    if (!paymentMethod) {
+      toastService.error('Please select a payment method');
+      return;
+    }
+
+    proceedToPayment();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
+      <div className="mx-auto max-w-7xl px-1">
+        <div className="mb-4">
+          <Button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          >
+            Back
+          </Button>
+        </div>
+
+        <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
+          <div className="bg-[#0d9488] px-6 py-8 text-white">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
+              Registration Review
+            </p>
+            <h1 className="mt-2 text-3xl font-bold">Confirm Your Booking</h1>
+            <p className="mt-2 max-w-2xl text-sm text-white/85">
+              Review seats, offers, payment method, and event details before confirming your spot.
+            </p>
+          </div>
+
+          <div className="grid gap-6 p-6 lg:grid-cols-[1fr_0.85fr]">
+            <div className="space-y-6">
+              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
+                <h2 className="text-xl font-bold text-slate-900">Event Snapshot</h2>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-sm text-slate-500">Event</p>
+                    <p className="mt-1 font-semibold text-slate-900">{event.title}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-500">Venue</p>
+                    <p className="mt-1 font-semibold text-slate-900">{event.venueName}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-500">Date</p>
+                    <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-500">Time</p>
+                    <p className="mt-1 font-semibold text-slate-900">
+                      {formatTimeRange(event.startTime, event.endTime)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-500">Address</p>
+                    <p className="mt-1 font-semibold text-slate-900">
+                      {event.location?.fullAddress || event.venueAddress}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-500">Rules</p>
+                    <p className="mt-1 font-semibold text-slate-900">{event.rules || 'No special rules'}</p>
+                  </div>
+                </div>
+              </section>
+
+              {!isFreeEvent && (
+                <>
+                  <section className="rounded-[28px] border border-slate-200 bg-white p-6">
+                    <h2 className="text-xl font-bold text-slate-900">Coupons</h2>
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                        placeholder="Enter coupon code"
+                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+                      />
+                      <Button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
+                      >
+                        Apply
+                      </Button>
+                    </div>
+                    {appliedCoupon && (
+                      <p className="mt-3 text-sm text-[#0d9488]">
+                        {appliedCoupon.code} applied successfully.
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="rounded-[28px] border border-slate-200 bg-white p-6">
+                    <h2 className="text-xl font-bold text-slate-900">Payment Method</h2>
+                    <div className="mt-4 grid gap-3">
+                      {EVENT_PAYMENT_METHODS.map((method) => (
+                        <label
+                          key={method.value}
+                          className={`rounded-2xl border px-4 py-4 ${
+                            paymentMethod === method.value
+                              ? 'border-[#0d9488] bg-[#e6fffb]'
+                              : 'border-slate-200 bg-white'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <p className="font-semibold text-slate-900">{method.label}</p>
+                              <p className="mt-1 text-sm text-slate-500">{method.note}</p>
+                            </div>
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              value={method.value}
+                              checked={paymentMethod === method.value}
+                              onChange={(e) => setPaymentMethod(e.target.value)}
+                              className="mt-1 h-4 w-4 accent-[#0d9488]"
+                            />
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </section>
+                </>
+              )}
+            </div>
+
+            <aside className="space-y-6">
+              <section className="rounded-[28px] border border-slate-200 bg-[#f8fffe] p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-bold text-slate-900">Booking Summary</h2>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+                    }`}
+                  >
+                    {isFull ? 'Event Full' : `${event.remainingSeats} seats left`}
+                  </span>
+                </div>
+
+                <div className="mt-5 rounded-2xl bg-white p-4">
+                  <p className="text-sm text-slate-500">Seats</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSeats((prev) => Math.max(prev - 1, 1))}
+                      disabled={selectedSeats === 1}
+                      className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
+                    >
+                      -
+                    </button>
+                    <div className="min-w-[68px] rounded-xl border border-slate-200 px-4 py-2 text-center text-lg font-bold text-slate-900">
+                      {selectedSeats}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedSeats((prev) =>
+                          Math.min(prev + 1, Math.max(Number(event.remainingSeats || 1), 1)),
+                        )
+                      }
+                      disabled={selectedSeats >= Number(event.remainingSeats || 0) || isFull}
+                      className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-2xl bg-white p-4">
+                  <div className="space-y-3 text-sm text-slate-600">
+                    <div className="flex items-center justify-between">
+                      <span>Price per seat</span>
+                      <span className="font-semibold text-slate-900">
+                        {isFreeEvent ? 'Free' : formatCurrency(effectivePrice)}
+                      </span>
+                    </div>
+                    {bestOffer && !isFreeEvent && (
+                      <div className="flex items-center justify-between">
+                        <span>Group offer</span>
+                        <span className="font-semibold text-[#0d9488]">
+                          {bestOffer.people}+ seats pricing
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span>Subtotal</span>
+                      <span className="font-semibold text-slate-900">
+                        {isFreeEvent ? 'Free' : formatCurrency(subtotal)}
+                      </span>
+                    </div>
+                    {!isFreeEvent && couponDiscount > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span>Coupon discount</span>
+                        <span className="font-semibold text-emerald-700">- {formatCurrency(couponDiscount)}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between border-t border-slate-200 pt-3">
+                      <span>Total payable</span>
+                      <span className="text-lg font-bold text-slate-900">
+                        {isFreeEvent ? 'Free' : formatCurrency(totalAmount)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  onClick={handleContinue}
+                  disabled={isFull}
+                  className={`mt-5 w-full rounded-2xl px-6 py-3 text-white ${
+                    isFull ? 'cursor-not-allowed bg-slate-300' : 'bg-[#0d9488] hover:bg-[#0f766e]'
+                  }`}
+                >
+                  {isFreeEvent ? 'Confirm Free Booking' : 'Continue To Payment'}
+                </Button>
+
+                {!isFreeEvent && (
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    This is a dummy frontend payment workflow for now. No real payment will be processed.
+                  </p>
+                )}
+              </section>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default EventBookingConfirmPage;

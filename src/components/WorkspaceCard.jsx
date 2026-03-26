@@ -179,7 +179,7 @@ const WorkspaceCard = ({
 
         {/* Amenity Tags */}
         {displayAmenities.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-2.5 ml-1.5">
+          <div className="flex flex-wrap gap-1.5 mt-2 ml-1.5">
             {displayAmenities.map((amenity, idx) => {
               // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
               const resolved = amenity?.amenity || amenity;
@@ -204,39 +204,75 @@ const WorkspaceCard = ({
         )}
 
         {/* Spacer */}
-        <div className="flex-1 min-h-[3px]" />
+        <div className="flex-1 min-h-[1px]" />
 
         {/* ─── Footer Bar ─── */}
-        <div className="flex items-center justify-between mt-1 pt-2 border-t border-gray-100">
-          {/* Seats left */}
-          <div className="flex items-center gap-1.5 text-sm text-gray-600 ml-1.5">
-            <Icon name="UserGroup" className="w-10 h-10" />
-            <WorkspaceAvailability
-              entityId={workspace._id}
-              totalSeats={totalSeats}
-              totalAvailableSeats={totalAvailableSeats}
-              selectedDate={selectedDate}
-              selectedFrom={selectedFrom}
-              selectedTo={selectedTo}
-            />
+        <div className="mt-2 pt-2 border-t border-gray-100 px-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 text-sm text-gray-600 min-w-0">
+              <Icon name="UserGroup" className="w-8 h-8 shrink-0" />
+              <WorkspaceAvailability
+                entityId={workspace._id}
+                totalSeats={totalSeats}
+                totalAvailableSeats={totalAvailableSeats}
+                selectedDate={selectedDate}
+                selectedFrom={selectedFrom}
+                selectedTo={selectedTo}
+              />
+            </div>
+
+            <div className="text-right shrink-0">
+              {workspace.pricePerHour > 0 ? (
+                <>
+                  <div className="text-teal-700 font-bold text-sm leading-tight">
+                    ₹{workspace.pricePerHour.toLocaleString('en-IN')}
+                    <span className="text-[10px] font-normal text-gray-500">/hr</span>
+                  </div>
+                  <div className="text-[10px] text-gray-400 leading-tight">Starting price</div>
+                </>
+              ) : (
+                <span className="text-[11px] text-gray-500 italic">Price on request</span>
+              )}
+            </div>
           </div>
 
-          {/* Price + Book Now */}
-          <div className="flex items-center gap-3">
-            {workspace.pricePerHour > 0 ? (
-              <div className="text-right">
-                <div className="text-teal-700 font-bold text-base leading-tight">
-                  ₹{workspace.pricePerHour.toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-gray-500">/hr</span>
-                </div>
-                <div className="text-[10px] text-gray-400 leading-tight">Starting price</div>
-              </div>
-            ) : (
-              <span className="text-xs text-gray-500 italic">Price on request</span>
-            )}
+          <div className="mt-2 flex items-center gap-2">
+            {/* <Button
+              size="card"
+              variant="outline"
+              className="flex-1 border-teal-600 text-teal-600 hover:bg-teal-50 shadow-sm hover:scale-[1.02] transition-transform"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
 
-            <Link to={`/workspace/${workspace._id}`}>
-              <Button size="card" variant="button" className="shadow-sm">
+                if (!isAuthenticated) {
+                  navigate('/signin');
+                  return;
+                }
+
+                navigate('/events');
+              }}
+            >
+              <Icon name="CalenderIcon" className="w-6 h-6 mr-1" />
+              Join Event
+            </Button> */}
+
+            <Button
+              size="card"
+              variant="outline"
+              className="flex-1 border-teal-600 text-teal-600 hover:bg-teal-50 shadow-sm hover:scale-[1.02] transition-transform"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                navigate('/events');
+              }}
+            >
+              <Icon name="CalenderIcon" className="w-6 h-6 mr-1" />
+              Join Event
+            </Button>
+
+            <Link to={`/workspace/${workspace._id}`} className="flex-1">
+              <Button size="card" variant="button" className="w-full shadow-sm">
                 Book Now
               </Button>
             </Link>

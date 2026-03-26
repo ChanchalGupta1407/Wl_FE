@@ -5,13 +5,19 @@ import 'react-toastify/dist/ReactToastify.css';
 import './styles/_main.scss';
 import './styles/_theme.scss';
 import Loading from './components/Loading';
-const WorkspaceListingPage = lazy(() => import('./features/BookingOverview/WorkspaceListingPage.jsx'));
-const WorkspaceDetailPage = lazy(() => import('./features/BookingOverview/WorkspaceDetailPage.jsx'));
+const WorkspaceListingPage = lazy(
+  () => import('./features/BookingOverview/WorkspaceListingPage.jsx'),
+);
+const WorkspaceDetailPage = lazy(
+  () => import('./features/BookingOverview/WorkspaceDetailPage.jsx'),
+);
 const BookingDashboard = lazy(() => import('./features/BookingOverview/BookingDashboard.jsx'));
 const BookingLayout = lazy(() => import('./features/BookingOverview/BookingLayout.jsx'));
 const MyBooking = lazy(() => import('./features/BookingOverview/MyBooking.jsx'));
 const BookingCredits = lazy(() => import('./features/BookingOverview/BookingCredits.jsx'));
-const BookingSubscription = lazy(() => import('./features/BookingOverview/BookingSubscription.jsx'));
+const BookingSubscription = lazy(
+  () => import('./features/BookingOverview/BookingSubscription.jsx'),
+);
 const WPHome = lazy(() => import('./components/common/WPHome.jsx'));
 const Gift = lazy(() => import('./components/common/Gift.jsx'));
 const EntityHome = lazy(() => import('./components/common/EntityHome.jsx'));
@@ -57,7 +63,9 @@ const AdminPortalDashboard = lazy(
 );
 const AdminPortalLayout = lazy(() => import('./pages/AdminPortalAppLayout'));
 const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAudits.jsx'));
-const CommunityModeration = lazy(() => import('./features/AdminPortal/Community/CommunityModeration'));
+const CommunityModeration = lazy(
+  () => import('./features/AdminPortal/Community/CommunityModeration'),
+);
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
@@ -119,11 +127,17 @@ const AdminMenuManagement = lazy(
 );
 const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
 
-const AdminLeadsManagement = lazy(() => import('./features/AdminPortal/Leads/AdminLeadsManagement.jsx'));
+const AdminLeadsManagement = lazy(
+  () => import('./features/AdminPortal/Leads/AdminLeadsManagement.jsx'),
+);
 const AdminLeadDetail = lazy(() => import('./features/AdminPortal/Leads/AdminLeadDetail.jsx'));
 
-const AdminCampaignHistory = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignHistory.jsx'));
-const AdminCampaignCreate = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'));
+const AdminCampaignHistory = lazy(
+  () => import('./features/AdminPortal/EmailCampaigns/AdminCampaignHistory.jsx'),
+);
+const AdminCampaignCreate = lazy(
+  () => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'),
+);
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
 const NetworkingDashboard = lazy(() => import('./features/Community/NetworkingDashboard.jsx'));
@@ -177,6 +191,18 @@ const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // 
 const AppLayout = lazy(() => import('./components/common/AppLayout.jsx'));
 const WorkspaceLayout = lazy(() => import('./components/WorkspaceLayout.jsx'));
 const UserDetailsPage = lazy(() => import('./features/AdminPortal/Users/UserDetailsPage.jsx'));
+import CreateEvent from './pages/EventPage/CreateEvent.jsx';
+import EventSubmitted from './pages/EventPage/EventSubmitted.jsx';
+import EventDetailPage from './pages/EventPage/EventDetailPage.jsx';
+import MyEventsPage from './pages/EventPage/MyEventsPage.jsx';
+import AdminEventApprovalPage from './components/Admin/AdminEventApprovalPage.jsx';
+import AdminAllEventsPage from './components/Admin/AdminAllEventsPage.jsx';
+import EventBookingConfirmPage from './pages/EventPage/EventBookingConfirmPage.jsx';
+import EventPaymentPage from './pages/EventPage/EventPaymentPage.jsx';
+import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
+import EntityEvent from './features/AdminPortal/Entity/EntityEvent.jsx';
+import PublicEventsPage from './pages/EventPage/PublicEventPage.jsx';
+import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -302,10 +328,43 @@ const router = createBrowserRouter([
     element: <Unauthorized />,
   },
   {
+    path: '/events',
+    element: <PublicEventsPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/past',
+    element: <PastEventsPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/:eventId',
+    element: <EventDetailPage role="public" />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/payment',
+    element: <EventPaymentPage />,
+    errorElement: <ErrorPage />,
+  },
+
+  {
     element: <WorkspaceLayout />,
     children: [
-      { path: '/workspace', element: <WorkspaceListingPage /> },
-      { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
+      { path: 'workspace', element: <WorkspaceListingPage /> },
+      { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+      { path: 'events/create', element: <CreateEvent /> },
+      { path: 'events/detail', element: <EventDetailPage /> },
+      { path: 'my-events', element: <MyEventsPage /> },
+      { path: 'event-submitted', element: <EventSubmitted /> },
+      {
+        path: 'events/confirm-booking',
+        element: <EventBookingConfirmPage />,
+      },
+      {
+        path: '/workspace-events',
+        element: <WorkspaceEventsPage />,
+      },
     ],
   },
   {
@@ -337,6 +396,23 @@ const router = createBrowserRouter([
                 element: <EntityOnboardingStepper />,
                 children: [
                   // Profile is always accessible (outside the guard)
+                  {
+                    path: 'entity-events',
+                    element: <EntityEvent />,
+                  },
+                  {
+                    path: 'events/detail',
+                    element: <EventDetailPage role="entity_manager" />,
+                  },
+                  {
+                    path: 'events/create',
+                    element: <CreateEvent role="entity_manager" />,
+                  },
+                  {
+                    path: 'events/submitted',
+                    element: <EventSubmitted role="entity_manager" />,
+                  },
+
                   {
                     path: 'profile',
                     element: <Profile />,
@@ -422,6 +498,9 @@ const router = createBrowserRouter([
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
               { path: 'users-management/:id', element: <UserDetailsPage /> },
+              { path: 'event-approvals', element: <AdminEventApprovalPage /> },
+              { path: 'all-events', element: <AdminAllEventsPage /> },
+              { path: 'events/edit', element: <CreateEvent role="admin" /> },
               { path: 'entities', element: <AdminPortalEntity /> },
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
               { path: 'community-moderation', element: <CommunityModeration /> },
@@ -511,6 +590,10 @@ const router = createBrowserRouter([
               { path: 'my-bookings', element: <MyBooking /> },
               { path: 'gift', element: <Gift /> },
               { path: 'credits', element: <BookingCredits /> },
+              { path: 'my-events', element: <MyEventsPage /> },
+              { path: 'events/detail', element: <EventDetailPage role="professional" /> },
+              { path: 'events/create', element: <CreateEvent role="professional" /> },
+              { path: 'events/submitted', element: <EventSubmitted role="professional" /> },
               { path: 'subscription', element: <BookingSubscription /> },
               { path: 'support', element: <MyTickets /> },
               { path: 'networking', element: <NetworkingDashboard /> },
@@ -556,76 +639,74 @@ export default function App() {
         const socket = connectSocket(token);
         activeSocket = socket;
 
+        socket.on('connect', () => {});
 
-      socket.on('connect', () => { });
-
-      socket.on('receiveMessage', (message) => {
-        const { conversation: messageConversationId } = message;
-        if (message.clientId) {
-          // This is a confirmation for an optimistically sent message
-          dispatch(addMessage(message)); // Update the message in chatSlice
-        } else if (
-          !isWidgetOpen ||
-          (isWidgetOpen && activeConversationId !== messageConversationId)
-        ) {
-          // If chat widget is not open, or message is for a different conversation,
-          // add a notification and show a toast.
-          dispatch(
-            addNotification({
-              type: 'message',
-              message: `New message from ${message.sender.name}: ${message.content}`,
-              conversationId: messageConversationId,
-              senderId: message.sender._id,
-            }),
-          );
-          toastService.info(`New message from ${message.sender.name}`);
-        } else {
-          // If chat widget is open and message is for the active conversation, just add to chat
-          dispatch(addMessage(message));
-        }
-      });
-
-      socket.on('userConversations', (conversations) => {
-        dispatch(setConversations(conversations));
-      });
-
-      socket.on('conversationHistory', (messages) => {
-        dispatch(setMessages(messages));
-      });
-
-      socket.on('connect_error', (err) => {
-        console.warn('Socket connection error:', err);
-      });
-
-      socket.on('messageError', (data) => {
-        console.warn('Message error from socket:', data);
-        toastService.error(`Message error: ${data.message}`);
-      });
-
-      socket.on('notification', (data) => {
-        const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
-        if (type === NOTIFICATION_TYPES.INVITATION) {
-          dispatch(addNotification({ type, message, ...notificationData }));
-        } else {
-          switch (type) {
-            case 'success':
-              toastService.success(message);
-              break;
-            case 'error':
-              toastService.error(message);
-              break;
-            case 'info':
-              toastService.info(message);
-              break;
-            case 'warning':
-              toastService.warn(message);
-              break;
-            default:
-              toastService.info(message);
+        socket.on('receiveMessage', (message) => {
+          const { conversation: messageConversationId } = message;
+          if (message.clientId) {
+            // This is a confirmation for an optimistically sent message
+            dispatch(addMessage(message)); // Update the message in chatSlice
+          } else if (
+            !isWidgetOpen ||
+            (isWidgetOpen && activeConversationId !== messageConversationId)
+          ) {
+            // If chat widget is not open, or message is for a different conversation,
+            // add a notification and show a toast.
+            dispatch(
+              addNotification({
+                type: 'message',
+                message: `New message from ${message.sender.name}: ${message.content}`,
+                conversationId: messageConversationId,
+                senderId: message.sender._id,
+              }),
+            );
+            toastService.info(`New message from ${message.sender.name}`);
+          } else {
+            // If chat widget is open and message is for the active conversation, just add to chat
+            dispatch(addMessage(message));
           }
-        }
-      });
+        });
 
+        socket.on('userConversations', (conversations) => {
+          dispatch(setConversations(conversations));
+        });
+
+        socket.on('conversationHistory', (messages) => {
+          dispatch(setMessages(messages));
+        });
+
+        socket.on('connect_error', (err) => {
+          console.warn('Socket connection error:', err);
+        });
+
+        socket.on('messageError', (data) => {
+          console.warn('Message error from socket:', data);
+          toastService.error(`Message error: ${data.message}`);
+        });
+
+        socket.on('notification', (data) => {
+          const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
+          if (type === NOTIFICATION_TYPES.INVITATION) {
+            dispatch(addNotification({ type, message, ...notificationData }));
+          } else {
+            switch (type) {
+              case 'success':
+                toastService.success(message);
+                break;
+              case 'error':
+                toastService.error(message);
+                break;
+              case 'info':
+                toastService.info(message);
+                break;
+              case 'warning':
+                toastService.warn(message);
+                break;
+              default:
+                toastService.info(message);
+            }
+          }
+        });
       } catch (err) {
         console.error('Failed to load socket service:', err);
       }
@@ -650,7 +731,9 @@ export default function App() {
         <RouterProvider router={router} />
       </Suspense>
 
-      {(user?.role === 'organisation' || user?.role === 'employee' || user?.role === 'professional') && (
+      {(user?.role === 'organisation' ||
+        user?.role === 'employee' ||
+        user?.role === 'professional') && (
         <Suspense fallback={null}>
           <ChatWidget />
         </Suspense>

@@ -19,7 +19,7 @@ import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
-import CommunityTab from '../Community/CommunityTab';
+import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
 import { useCheckInMutation } from '@/store/services/communityApi';
 
@@ -344,8 +344,8 @@ const WorkspaceDetailPage = () => {
 
             <div className="flex items-center justify-between p-0">
               <div
-                className="absolute mb-40 w-72 md:w-96 px-3  md:px-7 py-3 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
-              -bottom-[160px] xl:-bottom-[160px] "
+                className="absolute w-72 md:w-96 px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
+              bottom-6 left-6 shadow-2xl backdrop-blur-sm bg-black/80"
               >
                 <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
@@ -367,12 +367,12 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
+              <TabsList className="w-full flex justify-start sm:justify-center items-center gap-3 px-2 py-2 mb-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
                  <TabsTrigger value="menu">Menu</TabsTrigger>
-                 <TabsTrigger value="community">Community</TabsTrigger>
+                 <TabsTrigger value="networking">Networking</TabsTrigger>
                  <TabsTrigger value="reviews">Reviews</TabsTrigger>
               </TabsList>
 
@@ -382,36 +382,31 @@ const WorkspaceDetailPage = () => {
                     <CardTitle>KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap gap-2 px-6">
-                        <div className="flex flex-wrap gap-2 px-6">
-                          {workspace.keyHighlights?.length > 0 ? (
-                            workspace.keyHighlights.map((highlight, index) => (
-                              <div
-                                key={index}
-                                className="flex items-center gap-2 px-3 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm"
-                              >
-                                {highlight.image ? (
-                                  <img
-                                    src={highlight.image}
-                                    alt={highlight.name}
-                                    className="w-9 h-9 rounded-full object-cover border cursor-pointer hover:scale-110 transition"
-                                    onClick={() => setPreviewImage(highlight.image)}
-                                  />
-                                ) : (
-                                  <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
-                                )}
-
-                                <span className="text-sm font-medium">
-                                  {highlight.name || highlight.title || `Highlight ${index + 1}`}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="text-gray">No highlights available</p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="flex flex-wrap gap-3 px-6 py-2">
+                      {workspace.keyHighlights?.length > 0 ? (
+                        workspace.keyHighlights.map((highlight, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm hover:shadow-md transition-shadow"
+                          >
+                            {highlight.image ? (
+                              <img
+                                src={highlight.image}
+                                alt={highlight.name}
+                                className="w-8 h-8 rounded-full object-cover border border-teal-primary/10 cursor-pointer hover:scale-110 transition"
+                                onClick={() => setPreviewImage(highlight.image)}
+                              />
+                            ) : (
+                              <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+                            )}
+                            <span className="text-sm font-semibold">
+                              {highlight.name || highlight.title || `Highlight ${index + 1}`}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-gray italic">No highlights available</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -551,10 +546,10 @@ const WorkspaceDetailPage = () => {
                  </Card>
                </TabsContent>
 
-               <TabsContent value="community" className="mt-6">
+               <TabsContent value="networking" className="mt-6">
                  <Card className="py-6 mt-16 md:mt-0">
                    <CardContent className="px-6">
-                     <CommunityTab venueId={id} />
+                      <NetworkingTab venueId={id} venueName={workspace?.name} />
                    </CardContent>
                  </Card>
                </TabsContent>

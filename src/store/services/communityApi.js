@@ -82,6 +82,59 @@ export const communityApi = api.injectEndpoints({
       // Reports don't necessarily invalidate local UI state immediately
     }),
 
+    // Community Feed (Posts)
+    getCommunityPosts: builder.query({
+      query: ({ venueId, page = 1, limit = 20 }) => ({
+        url: `/community/venue/${venueId}/posts`,
+        method: 'GET',
+        params: { page, limit },
+      }),
+      providesTags: ['CommunityPosts'],
+    }),
+    getGlobalPosts: builder.query({
+      query: ({ page = 1, limit = 20 } = {}) => ({
+        url: '/community/posts/global',
+        method: 'GET',
+        params: { page, limit },
+      }),
+      providesTags: ['CommunityPosts'],
+    }),
+    getMyPosts: builder.query({
+      query: ({ page = 1, limit = 20 } = {}) => ({
+        url: '/community/posts/me',
+        method: 'GET',
+        params: { page, limit },
+      }),
+      providesTags: ['CommunityPosts'],
+    }),
+    
+    createCommunityPost: builder.mutation({
+      query: ({ venueId, formData }) => ({
+        url: `/community/venue/${venueId}/posts`,
+        method: 'POST',
+        body: formData, // Assuming we might pass images, though for now it's just JSON { content, tags }
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+
+    // Entity Group Chat
+    getEntityGroupChat: builder.query({
+      query: (venueId) => ({
+        url: `/community/venue/${venueId}/chat`,
+        method: 'GET',
+      }),
+      // Does not provide standard tags as it usually just returns an ID to route to the chat socket
+    }),
+
+    voteInPoll: builder.mutation({
+      query: ({ postId, optionId }) => ({
+        url: `/community/posts/${postId}/vote`,
+        method: 'PUT',
+        body: { optionId },
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+
     // Admin Abuse Metrics
     getAbuseMetrics: builder.query({
       query: () => '/community/admin/abuse-metrics',
@@ -99,4 +152,10 @@ export const {
   useBlockConnectionMutation,
   useReportConnectionMutation,
   useGetAbuseMetricsQuery,
+  useGetCommunityPostsQuery,
+  useGetGlobalPostsQuery,
+  useGetMyPostsQuery,
+  useCreateCommunityPostMutation,
+  useLazyGetEntityGroupChatQuery,
+  useVoteInPollMutation,
 } = communityApi;

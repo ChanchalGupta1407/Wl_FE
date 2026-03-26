@@ -399,9 +399,9 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/booking/my-bookings',
     },
     {
-      title: 'Community',
-      icon: <Icon name="UsersWhite" alt="Community" className="w-10 h-10 rounded" />,
-      path: '/booking/community',
+      title: 'Networking Hub',
+      icon: <Icon name="UsersWhite" alt="Networking" className="w-10 h-10 rounded" />,
+      path: '/booking/networking',
     },
     {
       title: 'My Credits',

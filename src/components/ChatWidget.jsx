@@ -35,6 +35,13 @@ const ChatWidget = () => {
   const [messagePage, setMessagePage] = useState(1);
   const [isTyping, setIsTyping] = useState(false); // Current user typing status
   const [typingUsers, setTypingUsers] = useState([]); // Other users typing
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 640);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const {
     data: conversationMessages,
@@ -51,6 +58,16 @@ const ChatWidget = () => {
       refetch(); // Force a re-fetch when activeConversationId changes and widget is open
     }
   }, [activeConversationId, isWidgetOpen, refetch]);
+
+  // Scroll lock on mobile
+  useEffect(() => {
+    if (isWidgetOpen && isMobile) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+    return () => document.body.classList.remove('no-scroll');
+  }, [isWidgetOpen, isMobile]);
 
   useEffect(() => {
     if (conversationMessages?.body) {
@@ -310,21 +327,37 @@ const ChatWidget = () => {
             />
           ) : !activeConversationId ? (
             <div className="conversation-list">
-              <div className="flex justify-between items-center p-2 border-b border-gray-200">
-                <h3 className="text-lg font-semibold">Conversations</h3>
-                <button
-                  onClick={() => setIsNewChatMode(true)}
-                  className="bg-blue-500 white-text rounded-full w-8 h-8 flex items-center justify-center hover:bg-blue-600"
-                  title="Start New Chat"
-                >
-                  <Icon name="Plus" />
-                </button>
+              <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-white shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-lg">
+                    <Icon name="ChatText" className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Conversations</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setIsNewChatMode(true)}
+                    className="bg-slate-50 text-slate-800 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all shadow-sm"
+                    title="Start New Chat"
+                  >
+                    <Icon name="PlusThemeColour" className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={toggleChat}
+                    className="sm:hidden bg-slate-50 text-slate-400 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all"
+                    title="Close Chat"
+                  >
+                    <Icon name="Close" className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
               {conversations.length === 0 ? (
                 <p className="p-2 text-gray-500">No conversations yet. Start a new one!</p>
               ) : (
               <ul className="flex-1 overflow-y-auto">
-                {conversations.map((conv) => (
+                {conversations
+                  .filter((conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')))
+                  .map((conv) => (
                   <li
                     key={conv._id}
                     onClick={() => handleSelectConversation(conv._id)}
@@ -371,20 +404,20 @@ const ChatWidget = () => {
               <div className="chat-header flex items-center p-3 bg-white border-b border-gray-100 shadow-sm z-10">
                 <button
                   onClick={() => dispatch(setActiveConversation(null))}
-                  className="mr-3 p-1.5 rounded-full hover:bg-gray-100 text-teal-primary transition-colors"
+                  className="mr-3 p-2 rounded-xl hover:bg-slate-50 text-slate-800 transition-all active:scale-90"
                 >
                   <Icon name="LeftArrow" className="w-6 h-6" />
                 </button>
                 <div className="flex-1 flex items-center gap-3">
                   {renderAvatar(getOtherParticipant(activeConversation) || { name: activeConversation?.name || 'G' }, 'w-10 h-10', 'text-sm')}
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold text-gray-800 truncate">
+                    <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest truncate">
                       {getParticipantName(activeConversation)}
                     </h4>
                     {!activeConversation?.type === 'group' && (
-                      <div className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span className="text-[10px] text-gray-500">Online</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Online</span>
                       </div>
                     )}
                   </div>
@@ -393,15 +426,22 @@ const ChatWidget = () => {
                   {activeConversation?.type === 'group' && (
                     <button
                       onClick={() => setShowParticipantManagement(true)}
-                      className="p-1.5 rounded-full hover:bg-gray-100 text-teal-primary transition-colors"
+                      className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors"
                       title="Manage Participants"
                     >
                       <Icon name="PlusThemeColour" className="w-5 h-5" />
                     </button>
                   )}
-                  <Button className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500 transition-colors" title="Settings">
+                  <button
+                    onClick={toggleChat}
+                    className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors sm:hidden"
+                    title="Close Chat"
+                  >
+                    <Icon name="Close" className="w-5 h-5" />
+                  </button>
+                  <button className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors" title="Settings">
                     <Icon name="MoreOptions" className="w-5 h-5" />
-                  </Button>
+                  </button>
                 </div>
               </div>
               <div className="message-display flex-1 overflow-y-auto p-3" ref={messageDisplayRef}>

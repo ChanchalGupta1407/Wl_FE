@@ -126,7 +126,7 @@ const AdminCampaignHistory = lazy(() => import('./features/AdminPortal/EmailCamp
 const AdminCampaignCreate = lazy(() => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'));
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
-const CommunityDashboard = lazy(() => import('./features/Community/CommunityDashboard.jsx'));
+const NetworkingDashboard = lazy(() => import('./features/Community/NetworkingDashboard.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
 const FoodOrderModal = lazy(() => import('./components/FoodOrderModal.jsx'));
@@ -513,7 +513,7 @@ const router = createBrowserRouter([
               { path: 'credits', element: <BookingCredits /> },
               { path: 'subscription', element: <BookingSubscription /> },
               { path: 'support', element: <MyTickets /> },
-              { path: 'community', element: <CommunityDashboard /> },
+              { path: 'networking', element: <NetworkingDashboard /> },
             ],
           },
         ],

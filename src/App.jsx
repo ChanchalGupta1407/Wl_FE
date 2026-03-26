@@ -169,6 +169,18 @@ const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // 
 import AppLayout from './components/common/AppLayout.jsx';
 import WorkspaceLayout from './components/WorkspaceLayout.jsx';
 import UserDetailsPage from './features/AdminPortal/Users/UserDetailsPage.jsx';
+import CreateEvent from './pages/EventPage/CreateEvent.jsx';
+import EventSubmitted from './pages/EventPage/EventSubmitted.jsx';
+import EventDetailPage from './pages/EventPage/EventDetailPage.jsx';
+import MyEventsPage from './pages/EventPage/MyEventsPage.jsx';
+import AdminEventApprovalPage from './components/Admin/AdminEventApprovalPage.jsx';
+import AdminAllEventsPage from './components/Admin/AdminAllEventsPage.jsx';
+import EventBookingConfirmPage from './pages/EventPage/EventBookingConfirmPage.jsx';
+import EventPaymentPage from './pages/EventPage/EventPaymentPage.jsx';
+import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
+import EntityEvent from './features/AdminPortal/Entity/EntityEvent.jsx';
+import PublicEventsPage from './pages/EventPage/PublicEventPage.jsx';
+import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -298,10 +310,43 @@ const router = createBrowserRouter([
     element: <Unauthorized />,
   },
   {
+    path: '/events',
+    element: <PublicEventsPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/past',
+    element: <PastEventsPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/:eventId',
+    element: <EventDetailPage role="public" />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/events/payment',
+    element: <EventPaymentPage />,
+    errorElement: <ErrorPage />,
+  },
+
+  {
     element: <WorkspaceLayout />,
     children: [
-      { path: '/workspace', element: <WorkspaceListingPage /> },
-      { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
+      { path: 'workspace', element: <WorkspaceListingPage /> },
+      { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+      { path: 'events/create', element: <CreateEvent /> },
+      { path: 'events/detail', element: <EventDetailPage /> },
+      { path: 'my-events', element: <MyEventsPage /> },
+      { path: 'event-submitted', element: <EventSubmitted /> },
+      {
+        path: 'events/confirm-booking',
+        element: <EventBookingConfirmPage />,
+      },
+      {
+        path: '/workspace-events',
+        element: <WorkspaceEventsPage />,
+      },
     ],
   },
   {
@@ -333,6 +378,23 @@ const router = createBrowserRouter([
                 element: <EntityOnboardingStepper />,
                 children: [
                   // Profile is always accessible (outside the guard)
+                  {
+                    path: 'entity-events',
+                    element: <EntityEvent />,
+                  },
+                  {
+                    path: 'events/detail',
+                    element: <EventDetailPage role="entity_manager" />,
+                  },
+                  {
+                    path: 'events/create',
+                    element: <CreateEvent role="entity_manager" />,
+                  },
+                  {
+                    path: 'events/submitted',
+                    element: <EventSubmitted role="entity_manager" />,
+                  },
+
                   {
                     path: 'profile',
                     element: <Profile />,
@@ -418,6 +480,9 @@ const router = createBrowserRouter([
               { path: 'entity-audit', element: <EntityAudits /> },
               { path: 'users-management', element: <UserManagement /> },
               { path: 'users-management/:id', element: <UserDetailsPage /> },
+              { path: 'event-approvals', element: <AdminEventApprovalPage /> },
+              { path: 'all-events', element: <AdminAllEventsPage /> },
+              { path: 'events/edit', element: <CreateEvent role="admin" /> },
               { path: 'entities', element: <AdminPortalEntity /> },
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
               { path: 'master-data', element: <AdminMasterData /> },
@@ -502,6 +567,10 @@ const router = createBrowserRouter([
               { path: 'my-bookings', element: <MyBooking /> },
               { path: 'gift', element: <Gift /> },
               { path: 'credits', element: <BookingCredits /> },
+              { path: 'my-events', element: <MyEventsPage /> },
+              { path: 'events/detail', element: <EventDetailPage role="professional" /> },
+              { path: 'events/create', element: <CreateEvent role="professional" /> },
+              { path: 'events/submitted', element: <EventSubmitted role="professional" /> },
               { path: 'subscription', element: <BookingSubscription /> },
               { path: 'support', element: <MyTickets /> },
             ],

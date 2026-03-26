@@ -56,7 +56,7 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
       ref={ref}
       type="button"
       className={`
-        inline-flex items-center gap-12 justify-center whitespace-nowrap rounded-[30px] py-2 text-sm font-medium 
+        inline-flex items-center gap-12 justify-center whitespace-nowrap rounded-[30px] py-2 px-4 text-xs font-semibold 
         ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 
         focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50
         ${isActive ? 'bg-primary white-text shadow-sm' : 'hover:bg-background/50 border border-primary text-teal-primary '}

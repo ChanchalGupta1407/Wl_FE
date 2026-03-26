@@ -92,6 +92,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       exact: true,
     },
     {
+      title: 'My Events',
+      icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/entity-events',
+    },
+    {
       title: 'Profile',
       icon: <Icon name="ProfileWhite" className="w-10 h-10 rounded" />,
       path: '/entity-manager/profile',
@@ -198,6 +203,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Users',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/users-management',
+    },
+    {
+      title: 'Event Approvals',
+      icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
+      path: '/admin/event-approvals',
     },
     {
       title: 'Menu Management',
@@ -327,6 +337,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Subscription',
       icon: <Icon name="MySubscription" alt="My Subscription" className="w-10 h-10 rounded" />,
       path: '/booking/subscription',
+    },
+    {
+      title: 'My Events',
+      icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
+      path: '/booking/my-events',
     },
     {
       title: 'Gift Vouchers',

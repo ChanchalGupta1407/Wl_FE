@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
-import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import toastService from '../../utils/toastService';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
@@ -19,6 +18,8 @@ import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
+import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
+import { getVenueEvents, initializeEventStore } from '../../pages/EventPage/eventStore';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e',
@@ -153,6 +154,17 @@ const WorkspaceDetailPage = () => {
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
+
+  useEffect(() => {
+    initializeEventStore();
+  }, []);
+
+  const approvedEvents = useMemo(() => {
+    if (!workspace?._id) return [];
+    return getVenueEvents(workspace._id);
+  }, [workspace?._id]);
+
+  const canHostEvents = workspace?.allowEventHosting !== false;
 
   const hostPhone = workspace?.contact_no || workspace?.owner?.contact_no || null;
   // Prefer labeled fields from API; fall back to GeoJSON coordinates[lng, lat]
@@ -289,6 +301,37 @@ const WorkspaceDetailPage = () => {
     window.open(url, '_blank');
   };
 
+  const handleHostEventClick = () => {
+    if (!canHostEvents) {
+      toastService.info('This venue is not accepting event hosting requests right now.');
+      return;
+    }
+
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/create?workspaceId=${workspace._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/create?workspaceId=${workspace._id}`);
+  };
+
+  const handleJoinEventClick = (event) => {
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/${event?._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/${event._id}`, {
+      state: {
+        selectedEvent: event,
+        eventType: 'public',
+        action: 'join',
+      },
+    });
+  };
+
   return (
     <div>
       <SEO
@@ -353,12 +396,13 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
                 <TabsTrigger value="menu">Menu</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="events">Events</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">
@@ -534,6 +578,28 @@ const WorkspaceDetailPage = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value="events" className="mt-6">
+                <UpcomingEventsSection
+                  events={approvedEvents}
+                  canHostEvent={canHostEvents}
+                  onHostEvent={handleHostEventClick}
+                  onViewAllEvents={() =>
+                    navigate('/workspace-events', {
+                      state: {
+                        workspace,
+                        events: approvedEvents,
+                      },
+                    })
+                  }
+                  onViewEvent={(event) =>
+                    navigate(`/events/${event._id}`, {
+                      state: { selectedEvent: event, eventType: 'public', action: 'view' },
+                    })
+                  }
+                  onJoinEvent={handleJoinEventClick}
+                />
               </TabsContent>
             </Tabs>
           </div>

@@ -166,6 +166,7 @@ const Profile = () => {
       email: data?.email || '',
       images: Array.isArray(data?.images) ? data.images : [],
       keyHighlights: unifiedHighlights,
+      allowEventHosting: Boolean(data?.allowEventHosting),
     });
 
     setWifi({
@@ -425,6 +426,7 @@ const Profile = () => {
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
         cashoutFrequency: entityData.cashoutFrequency || 'Manual',
+        allowEventHosting: Boolean(entityData.allowEventHosting),
         ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
 
@@ -639,145 +641,204 @@ const Profile = () => {
                 </div>
 
                 {/* Bank Details Section */}
-                <div className="mt-6 mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Bank Details</h3>
-                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <div>
-                      <label className="text-sm font-medium text-gray">Account Number</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.accountNumber || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: {
-                              ...entityData.bankDetails,
-                              accountNumber: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Enter Account Number"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray">IFSC Code</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.ifsc || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
-                          })
-                        }
-                        placeholder="Enter IFSC Code"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="text-sm font-medium text-gray">Beneficiary Name</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.beneficiaryName || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: {
-                              ...entityData.bankDetails,
-                              beneficiaryName: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Enter Beneficiary Name"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray">Cashout Frequency</label>
-                      <Select
-                        variant="modern"
-                        value={entityData.cashoutFrequency || 'Manual'}
-                        onValueChange={(val) =>
-                          setEntityData({
-                            ...entityData,
-                            cashoutFrequency: val,
-                          })
-                        }
-                      >
-                        <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
-                          <SelectValue placeholder="Select Frequency" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Manual">Manual</SelectItem>
-                          <SelectItem value="Weekly">Weekly</SelectItem>
-                          <SelectItem value="Biweekly">Bi-weekly</SelectItem>
-                          <SelectItem value="Monthly">Monthly</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray mt-1 flex items-center gap-1">
-                        <Icon name="Info" className="w-4 h-4" />
-                        How often you can request cashouts.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {/* WiFi Details Section */}
-                <div className="mt-6 mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
-
-                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
-                    <div>
-                      <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
-                      <input
-                        type="text"
-                        value={wifi.ssid}
-                        autoComplete="off"
-                        name="wifi-ssid"
-                        onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
-                        placeholder="Enter WiFi Name"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-gray">WiFi Password</label>
-
-                      <div className="relative">
+                <div className="mt-6 md:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-8 items-start">
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Bank Details</h3>
+                    <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                      <div>
+                        <label className="text-sm font-medium text-gray">Account Number</label>
                         <input
-                          type={showPassword ? 'text' : 'password'}
-                          value={
-                            wifi.password !== '' ? wifi.password : hasWifiPassword ? '••••••••' : ''
+                          type="text"
+                          value={entityData.bankDetails?.accountNumber || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                accountNumber: e.target.value,
+                              },
+                            })
                           }
-                          autoComplete="new-password"
-                          name="wifi-password"
-                          onChange={(e) => {
-                            setWifi({ ...wifi, password: e.target.value });
-                            setHasWifiPassword(false);
-                          }}
-                          placeholder="Enter WiFi Password"
-                          className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                          placeholder="Enter Account Number"
+                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
-
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2"
-                        >
-                          {showPassword ? (
-                            <Icon name="EyeHidden" className="h-10 w-10" />
-                          ) : (
-                            <Icon name="EyeVisible" className="h-10 w-10" />
-                          )}
-                        </button>
                       </div>
 
-                      <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+                      <div>
+                        <label className="text-sm font-medium text-gray">IFSC Code</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.ifsc || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
+                            })
+                          }
+                          placeholder="Enter IFSC Code"
+                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
 
-                      <p className="text-xs text-gray mt-1">
-                        Password is saved securely and cannot be viewed again. You can reset it
-                        anytime.
-                      </p>
+                      <div className="md:col-span-2">
+                        <label className="text-sm font-medium text-gray">Beneficiary Name</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.beneficiaryName || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                beneficiaryName: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder="Enter Beneficiary Name"
+                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium text-gray">Cashout Frequency</label>
+                        <Select
+                          variant="modern"
+                          value={entityData.cashoutFrequency || 'Manual'}
+                          onValueChange={(val) =>
+                            setEntityData({
+                              ...entityData,
+                              cashoutFrequency: val,
+                            })
+                          }
+                        >
+                          <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
+                            <SelectValue placeholder="Select Frequency" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Manual">Manual</SelectItem>
+                            <SelectItem value="Weekly">Weekly</SelectItem>
+                            <SelectItem value="Biweekly">Bi-weekly</SelectItem>
+                            <SelectItem value="Monthly">Monthly</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray mt-1 flex items-center gap-1">
+                          <Icon name="Info" className="w-4 h-4" />
+                          How often you can request cashouts.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
+                      <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
+                        <div>
+                          <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                          <input
+                            type="text"
+                            value={wifi.ssid}
+                            autoComplete="off"
+                            name="wifi-ssid"
+                            onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
+                            placeholder="Enter WiFi Name"
+                            className="mt-1 block w-full p-3 border rounded-md shadow-sm"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium text-gray">WiFi Password</label>
+
+                          <div className="relative">
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              value={
+                                wifi.password !== ''
+                                  ? wifi.password
+                                  : hasWifiPassword
+                                    ? '••••••••'
+                                    : ''
+                              }
+                              autoComplete="new-password"
+                              name="wifi-password"
+                              onChange={(e) => {
+                                setWifi({ ...wifi, password: e.target.value });
+                                setHasWifiPassword(false);
+                              }}
+                              placeholder="Enter WiFi Password"
+                              className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                            >
+                              {showPassword ? (
+                                <Icon name="EyeHidden" className="h-10 w-10" />
+                              ) : (
+                                <Icon name="EyeVisible" className="h-10 w-10" />
+                              )}
+                            </button>
+                          </div>
+
+                          <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+                          <p className="text-xs text-gray mt-1">
+                            Password is saved securely and cannot be viewed again. You can reset it
+                            anytime.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="rounded-xl border border-gray-200 bg-white px-5 py-2.5 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-base font-semibold text-gray-900">Event Hosting</h3>
+                            <p className="mt-1 text-sm text-gray-500 max-w-sm">
+                              Let users request to host events at your venue. You’ll still approve
+                              every request.
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEntityData((prev) => ({
+                                ...prev,
+                                allowEventHosting: !prev.allowEventHosting,
+                              }))
+                            }
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${
+                              entityData?.allowEventHosting ? 'bg-teal-500' : 'bg-gray-300'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-all duration-300 ${
+                                entityData?.allowEventHosting ? 'translate-x-6' : 'translate-x-1'
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="mt-4 text-xs">
+                          <span
+                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
+                              entityData?.allowEventHosting
+                                ? 'bg-green-50 text-green-700'
+                                : 'bg-gray-100 text-gray-600'
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
+                              }`}
+                            />
+                            {entityData?.allowEventHosting ? 'Enabled' : 'Disabled'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -1,0 +1,482 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../features/BookingOverview/ui/button';
+import toastService from '../../utils/toastService';
+import Icon from '../../components/Icon/Icon';
+
+const OTP_LENGTH = 6;
+const OTP_DURATION_SECONDS = 30;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^[6-9]\d{9}$/;
+const textInputStyle = {
+  color: '#0f172a',
+  caretColor: '#14b8a6',
+  WebkitTextFillColor: '#0f172a',
+};
+
+const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
+  const [step, setStep] = useState('entry');
+  const [authMethod, setAuthMethod] = useState('email');
+  const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [otpDigits, setOtpDigits] = useState(() => Array(OTP_LENGTH).fill(''));
+  const [emailError, setEmailError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [otpError, setOtpError] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState(OTP_DURATION_SECONDS);
+  const otpInputRefs = useRef([]);
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    if (!open || step !== 'otp') return undefined;
+
+    if (secondsLeft <= 0) {
+      if (!otpError) {
+        toastService.error('OTP expired. Please resend OTP.');
+      }
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [open, otpError, secondsLeft, step]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (modalRef.current && !modalRef.current.contains(event.target)) {
+        onClose(); // close modal
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      setStep('entry');
+      setAuthMethod('email');
+      setEmail('');
+      setCountryCode('+91');
+      setPhoneNumber('');
+      setOtpDigits(Array(OTP_LENGTH).fill(''));
+      setEmailError('');
+      setPhoneError('');
+      setOtpError('');
+      setSecondsLeft(OTP_DURATION_SECONDS);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (open && step === 'otp') {
+      otpInputRefs.current[0]?.focus();
+    }
+  }, [open, step]);
+
+  if (!open) return null;
+
+  const isEmailMethod = authMethod === 'email';
+  const otpValue = otpDigits.join('');
+  const formattedTimer = `00:${String(secondsLeft).padStart(2, '0')}`;
+
+  const resetOtpState = (message) => {
+    setOtpDigits(Array(OTP_LENGTH).fill(''));
+    setOtpError('');
+    setSecondsLeft(OTP_DURATION_SECONDS);
+    toastService.success(message);
+  };
+
+  const handleSendOtp = () => {
+    if (isEmailMethod) {
+      const trimmedEmail = email.trim();
+
+      if (!trimmedEmail) {
+        setEmailError('Email is required.');
+        toastService.error('Email is required');
+        return;
+      }
+
+      if (!EMAIL_REGEX.test(trimmedEmail)) {
+        setEmailError('Please enter a valid email address.');
+        toastService.error('Please enter a valid email address');
+        return;
+      }
+
+      setEmail(trimmedEmail);
+      setEmailError('');
+      resetOtpState('OTP sent successfully to your email');
+      setStep('otp');
+      return;
+    }
+
+    const trimmedPhoneNumber = phoneNumber.trim();
+
+    if (!trimmedPhoneNumber) {
+      setPhoneError('Mobile number is required.');
+      toastService.error('Mobile number is required');
+      return;
+    }
+
+    if (!PHONE_REGEX.test(trimmedPhoneNumber)) {
+      setPhoneError('Please enter a valid 10-digit mobile number.');
+      toastService.error('Please enter a valid 10-digit mobile number');
+      return;
+    }
+
+    setPhoneNumber(trimmedPhoneNumber);
+    setPhoneError('');
+    resetOtpState('OTP sent successfully to your mobile number');
+    setStep('otp');
+  };
+
+  const handleVerifyOtp = () => {
+    if (secondsLeft <= 0) {
+      toastService.error('OTP expired. Please resend OTP');
+      return;
+    }
+
+    if (otpValue.length !== OTP_LENGTH) {
+      setOtpError('Please enter complete OTP');
+      toastService.error('Please enter complete OTP');
+      return;
+    }
+
+    setOtpError('');
+    toastService.success(
+      action === 'join'
+        ? `OTP verified via ${isEmailMethod ? 'email' : 'mobile'}. You can now join the event.`
+        : `OTP verified via ${isEmailMethod ? 'email' : 'mobile'}. You can now create your event.`,
+    );
+
+    setStep('entry');
+    setAuthMethod('email');
+    setEmail('');
+    setCountryCode('+91');
+    setPhoneNumber('');
+    setOtpDigits(Array(OTP_LENGTH).fill(''));
+    setSecondsLeft(OTP_DURATION_SECONDS);
+    onClose();
+    onVerified?.();
+  };
+
+  const handleResendOtp = () => {
+    if (isEmailMethod && !EMAIL_REGEX.test(email.trim())) {
+      setStep('entry');
+      setEmailError('Please enter a valid email address before requesting OTP again.');
+      return;
+    }
+
+    if (!isEmailMethod && !PHONE_REGEX.test(phoneNumber.trim())) {
+      setStep('entry');
+      setPhoneError('Please enter a valid mobile number before requesting OTP again.');
+      return;
+    }
+
+    resetOtpState(`OTP resent successfully to your ${isEmailMethod ? 'email' : 'mobile number'}`);
+    otpInputRefs.current[0]?.focus();
+  };
+
+  const handleBackToEntry = () => {
+    setStep('entry');
+    setOtpDigits(Array(OTP_LENGTH).fill(''));
+    setOtpError('');
+    setSecondsLeft(OTP_DURATION_SECONDS);
+  };
+
+  const handleSwitchMethod = () => {
+    setAuthMethod((prev) => (prev === 'email' ? 'phone' : 'email'));
+    setEmailError('');
+    setPhoneError('');
+    setOtpError('');
+    setEmail('');
+    setPhoneNumber('');
+  };
+
+  const handleOtpChange = (index, value) => {
+    const cleanValue = value.replace(/\D/g, '');
+
+    if (!cleanValue) {
+      setOtpDigits((prev) => {
+        const next = [...prev];
+        next[index] = '';
+        return next;
+      });
+      return;
+    }
+
+    setOtpError('');
+
+    if (cleanValue.length > 1) {
+      const pastedDigits = cleanValue.slice(0, OTP_LENGTH).split('');
+      setOtpDigits((prev) => {
+        const next = [...prev];
+        pastedDigits.forEach((digit, pastedIndex) => {
+          next[pastedIndex] = digit;
+        });
+        return next;
+      });
+
+      const nextFocusIndex = Math.min(pastedDigits.length, OTP_LENGTH - 1);
+      otpInputRefs.current[nextFocusIndex]?.focus();
+      return;
+    }
+
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = cleanValue;
+      return next;
+    });
+
+    if (index < OTP_LENGTH - 1) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, event) => {
+    if (event.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    }
+
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      otpInputRefs.current[index - 1]?.focus();
+    }
+
+    if (event.key === 'ArrowRight' && index < OTP_LENGTH - 1) {
+      event.preventDefault();
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (event) => {
+    event.preventDefault();
+    const pastedDigits = event.clipboardData
+      .getData('text')
+      .replace(/\D/g, '')
+      .slice(0, OTP_LENGTH)
+      .split('');
+
+    if (!pastedDigits.length) return;
+
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      for (let i = 0; i < OTP_LENGTH; i += 1) {
+        next[i] = pastedDigits[i] || '';
+      }
+      return next;
+    });
+
+    setOtpError('');
+    otpInputRefs.current[Math.min(pastedDigits.length, OTP_LENGTH - 1)]?.focus();
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-md"
+    >
+      <div
+        ref={modalRef}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-white/10 bg-[#101010]/65 px-6 py-6 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+      >
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#f59e0b]/15 blur-3xl" />
+          <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
+        </div>
+
+        <div className="relative z-10 flex items-start justify-between">
+          <div className="flex-1 text-center">
+            <p className="text-base font-medium leading-7 text-white/80">
+              Find offline experiences, join communities and connect with people
+            </p>
+            <h2 className="mt-8 text-2xl font-bold text-white">
+              {step === 'entry' ? 'Enter Your Email' : 'Enter Your OTP'}
+            </h2>
+            {step === 'entry' ? (
+              <p className="mt-4 text-sm text-white/60">
+                Use your email to receive a one-time OTP and continue.
+              </p>
+            ) : (
+              <p className="mt-4 text-sm text-white/60">We have sent the OTP to your email.</p>
+            )}
+            {eventTitle && (
+              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-[#5eead4]">
+                {eventTitle}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {step === 'entry' ? (
+          <div className="relative z-10 mt-8 space-y-5">
+            <div className="space-y-3">
+              <input
+                type="email"
+                name="event-auth-email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError('');
+                }}
+                placeholder="Enter your email"
+                style={textInputStyle}
+                className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                  emailError ? 'border-red-400/70' : 'border-slate-200'
+                }`}
+              />
+              {emailError && <p className="text-sm text-red-300">{emailError}</p>}
+            </div>
+
+            {/* {!isEmailMethod ? (
+              <div className="space-y-3">
+                <div className="flex gap-3">
+                  <div className="flex h-12 min-w-[80px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-base font-semibold text-slate-900">
+                    {countryCode}
+                  </div>
+
+                  <input
+                    type="tel"
+                    name="event-auth-phone"
+                    autoComplete="tel"
+                    value={phoneNumber}
+                    onChange={(e) => {
+                      setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10));
+                      setPhoneError('');
+                    }}
+                    placeholder="Enter mobile number"
+                    style={textInputStyle}
+                    className={`pointer-events-auto h-12 flex-1 rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                      phoneError ? 'border-red-400/70' : 'border-slate-200'
+                    }`}
+                  />
+                </div>
+                {phoneError && <p className="text-sm text-red-300">{phoneError}</p>}
+              </div>
+            ) : null} */}
+
+            <Button
+              type="button"
+              onClick={handleSendOtp}
+              className="h-12 w-full rounded-lg bg-[linear-gradient(180deg,#14b8a6_0%,#0f766e_100%)] text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95"
+            >
+              Send OTP
+            </Button>
+
+            <p className="text-center text-sm leading-6 text-white">
+              By continuing, you agree to our Terms of Service Privacy Policy
+            </p>
+
+            {/* <button
+              type="button"
+              onClick={handleSwitchMethod}
+              className="mx-auto block text-center text-base font-semibold text-primary transition underline"
+            >
+              {isEmailMethod ? 'Sign in with Phone Number' : 'Sign in with Email'}
+            </button> */}
+
+            <div className="border-t border-white/10 pt-5 text-center text-sm text-white/65">
+              Don&apos;t have an account?{' '}
+              <span className="font-semibold text-[#5eead4]">Create Account</span>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 mt-3 space-y-1">
+            <div className="rounded-lg border border-[#22c55e] bg-[#10321d]/70  text-center py-2 text-sm font-medium text-[#4ade80]">
+              OTP sent successfully to your email
+            </div>
+
+            <div className="rounded-lg bg-white/6 px-4 py-1 text-center">
+              {/* <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
+                OTP Valid For
+              </p> */}
+              <p
+                className={`mt-1 text-lg font-bold ${secondsLeft > 0 ? 'text-white' : 'text-red-300'}`}
+              >
+                {formattedTimer}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div
+                className="flex justify-between gap-3 rounded-xl  bg-white/8 px-3 py-4"
+                onPaste={handleOtpPaste}
+              >
+                {otpDigits.map((digit, index) => (
+                  <input
+                    key={index}
+                    ref={(element) => {
+                      otpInputRefs.current[index] = element;
+                    }}
+                    style={textInputStyle}
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                    onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                      digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
+                    }`}
+                  />
+                ))}
+              </div>
+              {otpError && <p className="text-sm text-red-300">{otpError}</p>}
+            </div>
+
+            <div className="space-y-4">
+              <Button
+                type="button"
+                onClick={handleVerifyOtp}
+                className="h-12 w-full rounded-lg bg-primary text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95"
+              >
+                Verify
+              </Button>
+
+              <p className="text-center text-sm text-white/55">
+                Didn&apos;t receive code?{' '}
+                {secondsLeft > 0 ? (
+                  <span>Resend in {secondsLeft}s</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    className="font-semibold text-[#5eead4] transition hover:text-[#99f6e4]"
+                  >
+                    Resend OTP
+                  </button>
+                )}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleBackToEntry}
+                className="mx-auto flex items-center gap-2 text-base font-medium text-white transition hover:text-[#5eead4]"
+              >
+                <span aria-hidden="true">&larr;</span>
+                Back to email entry
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EventAuthModal;

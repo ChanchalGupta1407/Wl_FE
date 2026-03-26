@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -34,7 +33,8 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
-    return `PLAN-${yyyy}${mm}${dd}-${nanoid(6).toUpperCase()}`;
+    const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+    return `PLAN-${yyyy}${mm}${dd}-${randomSuffix}`;
   };
 
   useEffect(() => {

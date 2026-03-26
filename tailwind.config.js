@@ -25,6 +25,11 @@ export default {
           orange: '#f97316',
           green: '#10b981',
         },
+        'teal-primary': 'var(--teal-primary)',
+        'teal-secondary': 'var(--teal-secondary)',
+        'teal-light': 'var(--teal-light)',
+        'teal-dark': 'var(--teal-dark)',
+        'teal-hover': 'var(--teal-hover)',
         tremor: {
           brand: {
             faint: '#eff6ff', // blue-50
@@ -118,6 +123,7 @@ export default {
     },
   },
   plugins: [
+    require('tailwind-scrollbar'),
     function ({ addUtilities }) {
       addUtilities({
         '.border-neon-blue': {

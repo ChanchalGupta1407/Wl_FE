@@ -5,7 +5,6 @@ import {
   IoAdd,
   IoRemove,
   IoCart,
-  IoSearch,
   IoChevronBack,
   IoCalendar,
   IoTime,
@@ -35,6 +34,7 @@ import {
   useGetUserCreditBalanceQuery,
 } from '@/store/services/bookingApi';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
+import Icon from './Icon/Icon';
 import Loading from './Loading';
 
 const FOOD_TYPE_COLORS = {
@@ -438,7 +438,7 @@ const FoodOrderModal = () => {
               <div className="sticky top-0 z-10 bg-white border-b px-6 py-3 space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="relative flex-1">
-                    <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
                       type="text"
                       value={searchQuery}

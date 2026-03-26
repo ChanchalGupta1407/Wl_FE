@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
-// import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import useHandleLogout from '../hooks/useHandleLogout';
 import NotificationMenu from './common/NotificationMenu';
 import Button from './common/Button';
@@ -12,6 +12,7 @@ import useCanGoBack from '../hooks/useCanGoBack';
 
 const DashboardHeader = ({ title }) => {
   const navigate = useNavigate();
+  const authUser = useSelector((store) => store.auth.user);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -117,13 +118,15 @@ const DashboardHeader = ({ title }) => {
       </h1>
 
       <div className="flex items-center space-x-4">
-        <button
-          onClick={handleQRScanClick}
-          className="flex items-center justify-center cursor-pointer rounded-full h-9 w-9 border-2 border-primary bg-primary hover:opacity-90 transition-opacity"
-          title="Scan QR Code"
-        >
-          <Icon name="CameraWhite" className="w-5 h-5" />
-        </button>
+        {authUser?.role === 'professional' && (
+          <button
+            onClick={handleQRScanClick}
+            className="flex items-center justify-center cursor-pointer rounded-full h-9 w-9 border-2 border-primary bg-primary hover:opacity-90 transition-opacity"
+            title="Scan QR Code"
+          >
+            <Icon name="CameraWhite" className="w-5 h-5" />
+          </button>
+        )}
         <div className="flex items-center justify-center">
           <NotificationMenu />
         </div>

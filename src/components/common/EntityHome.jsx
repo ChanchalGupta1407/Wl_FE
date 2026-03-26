@@ -9,6 +9,8 @@ import { entityCards } from '../../../public/content';
 import SEO from './SEO';
 import EO from '/public/EO.webp';
 
+import { getIconModule } from '../../utils/iconLoader';
+
 const EntityHome = () => {
   const dispatch = useDispatch();
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
@@ -17,9 +19,8 @@ const EntityHome = () => {
     let mounted = true;
     const fetchImage = async () => {
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        if (mounted) {
-          const url = await getIconUrl('EntityOwner');
+        const url = await getIconModule('EntityOwner');
+        if (mounted && url) {
           setBackgroundImageUrl(url);
         }
       } catch (error) {

@@ -19,7 +19,8 @@ const createBaseQuery = () => {
         endpoint === 'register' ||
         endpoint === 'forgetPassword' ||
         endpoint === 'reset-password' ||
-        endpoint === 'resetPassword'
+        endpoint === 'resetPassword' ||
+        endpoint === 'googleLogin'
       ) {
         return headers;
       }

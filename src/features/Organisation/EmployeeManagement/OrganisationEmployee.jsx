@@ -230,25 +230,13 @@ const OrganisationEmployee = () => {
             {/* Left: Search and Status Filter */}
             <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
               <div className="relative w-full md:w-80 lg:w-72 xl:w-96">
-                <span className="absolute inset-y-0 right-3 flex items-center text-gray">
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21 21l-4.35-4.35M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"
-                    />
-                  </svg>
+                <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  <Icon name="Search" className="w-5 h-5" />
                 </span>
                 <input
                   type="text"
                   placeholder="Search by Name or ID"
-                  className="text-sm border border-gray rounded-lg pl-3 pr-3 py-2 w-full"
+                  className="text-sm border border-gray rounded-lg pl-10 pr-3 py-2 w-full"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                 />

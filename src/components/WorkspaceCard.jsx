@@ -90,11 +90,12 @@ const WorkspaceCard = ({
     <div className="group bg-white rounded-2xl border border-primary shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full w-[90%]">
       {/* ─── Image Section ─── */}
       <div className="relative w-full h-[160px] sm:h-[150px] md:h-[160px] overflow-hidden">
-        {workspace.images?.[0] ? (
+        {workspace.optimizedImages?.[0] || workspace.images?.[0] ? (
           <Link to={`/workspace/${workspace._id}`}>
             <img
-              src={workspace.images[0]}
+              src={workspace.optimizedImages?.[0] || workspace.images[0]}
               alt={workspace.name}
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </Link>

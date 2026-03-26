@@ -32,13 +32,16 @@ const ReferralTable = () => {
   return (
     <div className="white-bg rounded-md shadow">
       <div className="p-4">
-        <input
-          type="text"
-          placeholder="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full border border-gray rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
-        />
+        <div className="relative w-full">
+          <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full border border-gray rounded-md pl-10 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+        </div>
       </div>
 
       <div className="overflow-x-auto">

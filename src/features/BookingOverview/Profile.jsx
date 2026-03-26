@@ -43,6 +43,11 @@ const ProfessionalProfile = () => {
     pincode: '',
     country: 'India',
   });
+  const [company, setCompany] = useState('');
+  const [linkedin, setLinkedin] = useState('');
+  const [website, setWebsite] = useState('');
+  const [defaultVisibility, setDefaultVisibility] = useState(false);
+  const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
 
   const [uploadFile] = useUploadFileMutation();
 
@@ -173,6 +178,13 @@ const ProfessionalProfile = () => {
         contact_no: contactNo,
         profile_img: profilePictureUrl,
         bio,
+        company,
+        linkedin,
+        website,
+        communitySettings: {
+          defaultVisibility: defaultVisibility,
+          hideMyRegularStatus: hideMyRegularStatus,
+        },
         address: address, // Send structured address object
         workLocation: workAddress, // Send structured workAddress object
       };
@@ -223,6 +235,11 @@ const ProfessionalProfile = () => {
           country: 'India',
         },
       );
+      setCompany(user?.company || '');
+      setLinkedin(user?.linkedin || '');
+      setWebsite(user?.website || '');
+      setDefaultVisibility(user?.communitySettings?.defaultVisibility || false);
+      setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
     }
   }, [fetchedUserData]);
 
@@ -379,6 +396,118 @@ const ProfessionalProfile = () => {
               onChange={(e) => setBio(e.target.value)}
               disabled={!isEditing}
             ></textarea>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="company" className="block text-sm font-medium text-gray">
+                Company
+              </label>
+              <input
+                type="text"
+                id="company"
+                className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 sm:text-sm"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                disabled={!isEditing}
+                placeholder="Where do you work?"
+              />
+            </div>
+            <div>
+              <label htmlFor="designation" className="block text-sm font-medium text-gray">
+                Designation
+              </label>
+              <input
+                type="text"
+                id="designation"
+                className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 sm:text-sm"
+                value={fetchedUserData?.data?.user?.designation || ''}
+                readOnly
+                disabled
+                placeholder="Title (from role)"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="linkedin" className="block text-sm font-medium text-gray">
+                LinkedIn Profile URL
+              </label>
+              <input
+                type="url"
+                id="linkedin"
+                className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 sm:text-sm"
+                value={linkedin}
+                onChange={(e) => setLinkedin(e.target.value)}
+                disabled={!isEditing}
+                placeholder="https://linkedin.com/in/username"
+              />
+            </div>
+            <div>
+              <label htmlFor="website" className="block text-sm font-medium text-gray">
+                Personal Website / Portfolio
+              </label>
+              <input
+                type="url"
+                id="website"
+                className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 sm:text-sm"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                disabled={!isEditing}
+                placeholder="https://yourwebsite.com"
+              />
+            </div>
+          </div>
+
+          <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mt-8">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Community & Privacy</h3>
+            <div className="flex items-center justify-between">
+              <div className="flex-1 pr-4">
+                <p className="text-sm font-semibold text-gray-800">Default Visibility</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Automatically show me to other professionals at the venue when I start a booking. You can still change this per visit.
+                </p>
+              </div>
+              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                 <input 
+                    type="checkbox" 
+                    className="sr-only" 
+                    checked={defaultVisibility}
+                    onChange={(e) => isEditing && setDefaultVisibility(e.target.checked)}
+                    disabled={!isEditing}
+                 />
+                 <span
+                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                     defaultVisibility ? 'translate-x-5' : 'translate-x-0'
+                   }`}
+                   style={{ backgroundColor: defaultVisibility ? '#20B08E' : '#ccc' }}
+                 ></span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-primary/10 pt-4 mt-4">
+              <div className="flex-1 pr-4">
+                <p className="text-sm font-semibold text-gray-800">Show in 'Regular Visitors' list</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  You will be shown in the regular visitors list of venues you visit frequently.
+                </p>
+              </div>
+              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                 <input 
+                    type="checkbox" 
+                    className="sr-only" 
+                    checked={!hideMyRegularStatus}
+                    onChange={(e) => isEditing && setHideMyRegularStatus(!e.target.checked)}
+                    disabled={!isEditing}
+                 />
+                 <span
+                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                     !hideMyRegularStatus ? 'translate-x-5' : 'translate-x-0'
+                   }`}
+                   style={{ backgroundColor: !hideMyRegularStatus ? '#20B08E' : '#ccc' }}
+                 ></span>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-4">

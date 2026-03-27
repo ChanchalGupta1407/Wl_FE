@@ -5,6 +5,7 @@ import {
   useRespondToConnectionMutation,
   useBlockConnectionMutation
 } from '../../store/services/communityApi';
+import DashboardHeader from '../../components/DashboardHeader';
 import { setActiveConversation, setWidgetOpen } from '../../store/slices/chatSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/BookingOverview/ui/tabs';
 import Loading from '../../components/Loading';
@@ -81,12 +82,14 @@ const NetworkingDashboard = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#f8fafc]">
-      <BookingHeader title="Networking Hub" />
+    <div className="flex flex-col min-h-screen bg-[#f8fafc]">
+      <div className="sticky top-0 !pt-0 z-40 w-full">
+        <DashboardHeader title="Networking Hub" />
+      </div>
       
       <div className="flex-1 overflow-y-auto w-full">
         {/* Luminous Hero Section */}
-        <div className="bg-gradient-to-br from-[#1EA181] via-[#20B08E] to-[#128a6e] text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
+        <div className="bg-primary text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl transform transition-all hover:scale-[1.01] duration-500">
@@ -94,23 +97,23 @@ const NetworkingDashboard = () => {
                   <Icon name="SecuredPayment" className="w-3 h-3" />
                   Verified Professional Network
                 </span>
-                <h1 className="text-4xl md:text-6xl font-black mb-6 tracking-tight leading-[1.1]">
+                <h1 className="text-2xl sm:text-3xl md:text-6xl font-black mb-6 tracking-tight leading-[1.1]">
                   Building <span className="text-emerald-100">Better</span> <br />
                   Professional <span className="underline decoration-emerald-200/40 underline-offset-8">Hub</span>
                 </h1>
-                <p className="text-emerald-50/90 text-lg max-w-xl font-medium leading-relaxed">
+                <p className="text-emerald-50/90 text-sm sm:text-base md:text-lg max-w-xl font-medium leading-relaxed">
                   Connect with fellow entrepreneurs, digital nomads, and remote workers visiting WorkLeisure spaces in real-time.
                 </p>
               </div>
               
               <div className="flex gap-4">
-                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-7 rounded-[2.5rem] w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-4xl font-black text-white">{connections.length}</div>
-                  <div className="text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Connections</div>
+                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-[2.5rem] w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
+                  <div className="text-3xl sm:text-4xl font-black text-white">{connections.length}</div>
+                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Connections</div>
                 </div>
-                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-7 rounded-[2.5rem] w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-4xl font-black text-emerald-100">{receivedRequests.length}</div>
-                  <div className="text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Interests</div>
+                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-[2.5rem] w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
+                  <div className="text-3xl sm:text-4xl font-black text-emerald-100">{receivedRequests.length}</div>
+                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Interests</div>
                 </div>
               </div>
             </div>
@@ -122,10 +125,10 @@ const NetworkingDashboard = () => {
         </div>
 
         {/* Search & Tabs Container */}
-        <div className="max-w-6xl mx-auto px-6 -mt-10 mb-20 relative z-20">
-          <div className="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 p-6 md:p-8 border border-slate-100">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-              <div className="relative flex-1 max-w-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 mb-20 relative z-20">
+          <div className="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 p-4 sm:p-6 md:p-8 border border-slate-100">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 mb-6">
+              <div className="relative flex-1 max-w-full md:max-w-md">
                 <Icon name="Search" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input 
                   type="text" 
@@ -138,20 +141,22 @@ const NetworkingDashboard = () => {
             </div>
 
             <Tabs defaultValue="connections" className="w-full">
-              <TabsList className="flex gap-2 p-1 bg-slate-100 rounded-2xl mb-8">
-                <TabsTrigger value="connections" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
-                  Active Connections
-                </TabsTrigger>
-                <TabsTrigger value="received" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
-                  Interest Received {receivedRequests.length > 0 && <span className="ml-2 bg-teal-500 text-white px-1.5 rounded-md text-[10px]">{receivedRequests.length}</span>}
-                </TabsTrigger>
-                <TabsTrigger value="sent" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
-                  Interests Sent
-                </TabsTrigger>
-                <TabsTrigger value="feed" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
-                  Community Feed
-                </TabsTrigger>
-              </TabsList>
+              <div className="sticky top-[83px] md:top-[88px] z-30 bg-white py-2 sm:py-3 mb-4 border-b border-slate-100">
+                <TabsList className="flex flex-wrap justify-center gap-2 p-1 bg-slate-100 rounded-2xl overflow-x-auto no-scrollbar whitespace-nowrap">
+                  <TabsTrigger value="connections" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
+                    Active Connections
+                  </TabsTrigger>
+                  <TabsTrigger value="received" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
+                    Interest Received {receivedRequests.length > 0 && <span className="ml-2 bg-teal-500 text-white px-1.5 rounded-md text-[10px]">{receivedRequests.length}</span>}
+                  </TabsTrigger>
+                  <TabsTrigger value="sent" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
+                    Interests Sent
+                  </TabsTrigger>
+                  <TabsTrigger value="feed" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all text-sm">
+                    Community Feed
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
               <TabsContent value="connections">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -175,7 +180,7 @@ const NetworkingDashboard = () => {
                       </div>
                       <h3 className="text-xl font-bold text-slate-800">Start Building Your Network</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">Visit venues and check-in to discover other professionals working there.</p>
-                      <Button className="mt-6 bg-slate-900 text-white px-6 rounded-xl font-bold hover:bg-slate-800 transition-all">Explore Venues</Button>
+                      <Button className="mt-6 bg-primary pb-1 text-white px-6 rounded-xl font-bold transition-all">Explore Venues</Button>
                     </div>
                   )}
                 </div>
@@ -263,16 +268,16 @@ const NetworkingDashboard = () => {
           {/* Luminous Bottom Banner */}
           <div className="mt-8 p-10 bg-gradient-to-r from-slate-50 to-white rounded-[2.5rem] border border-slate-200 shadow-xl shadow-slate-200/40 flex flex-col md:flex-row items-center justify-between gap-8 overflow-hidden relative group">
              <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-[80px] -mr-32 -mt-32 transition-all group-hover:bg-teal-500/10"></div>
-             <div className="flex items-center gap-8 relative z-10">
-               <div className="w-16 h-16 bg-[#20B08E]/10 rounded-2xl flex items-center justify-center border border-[#20B08E]/20 shadow-inner">
-                 <Icon name="SecuredPayment" className="w-8 h-8 text-[#20B08E]" />
+             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8 relative z-10">
+               <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#20B08E]/10 rounded-2xl flex items-center justify-center border border-[#20B08E]/20 shadow-inner">
+                 <Icon name="SecuredPayment" className="w-6 h-6 sm:w-8 sm:h-8 text-[#20B08E]" />
                </div>
                <div>
-                 <h4 className="font-black text-slate-800 text-xl tracking-tight">Your Privacy is Protected</h4>
-                 <p className="text-slate-500 max-w-lg mt-1 font-medium leading-relaxed">Your professional details are only shared with connections you've explicitly approved. WorkLeisure ensures secure encrypted networking.</p>
+                 <h4 className="font-black text-slate-800 text-lg sm:text-xl tracking-tight">Your Privacy is Protected</h4>
+                 <p className="text-slate-500 max-w-full sm:max-w-lg mt-1 text-sm sm:text-base font-medium leading-relaxed">Your professional details are only shared with connections you've explicitly approved. WorkLeisure ensures secure encrypted networking.</p>
                </div>
              </div>
-             <button className="relative z-10 px-8 py-3.5 bg-slate-900 text-white rounded-xl font-bold hover:shadow-xl hover:shadow-slate-900/20 active:scale-95 transition-all text-sm whitespace-nowrap">
+             <button className="relative z-10 px-8 py-3.5 bg-primary text-white rounded-xl font-bold hover:shadow-xl hover:shadow-slate-900/20 active:scale-95 transition-all text-sm whitespace-nowrap">
                Privacy Portal
              </button>
           </div>

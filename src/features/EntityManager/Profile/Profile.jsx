@@ -371,10 +371,10 @@ const Profile = () => {
       )}
       <div className="flex items-center justify-center min-h-screen xl:p-4 px-2 py-2">
         <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-          <div className="p-2 xl:p-4">
+          <div className="p-2 xl:p-4 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
-              <div className="h-[306px]">
+              <div className="md:h-[306px] h-[200px]">
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}

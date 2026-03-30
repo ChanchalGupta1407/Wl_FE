@@ -49,11 +49,11 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
     }
 
     if (role === 'professional') {
-      // Professionals need name, email, contact_no, and address
+      // Professionals need name, email, contact_no
       const user = userDetailsData?.data?.user;
       if (!user) return true; // Still loading or no data
-      const hasAddress = user.address && (user.address.city || user.address.street);
-      return !user.name || !user.email || !user.contact_no || !hasAddress;
+      // Address requirement removed to simplify onboarding
+      return !user.name || !user.email || !user.contact_no;
     }
 
     return false;

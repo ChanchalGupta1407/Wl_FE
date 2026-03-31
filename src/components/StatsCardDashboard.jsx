@@ -22,7 +22,7 @@ const StatsCardDashboard = ({
         >
           {/* Background container to handle overflow without clipping tooltips */}
           <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none"></div>
-          <div className="flex flex-col h-full space-y-1.5 p-6 relative">
+          <div className="flex flex-col h-full space-y-1.5 p-6 relative mt-7">
             <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-1.5 mb-1">

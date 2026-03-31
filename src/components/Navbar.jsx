@@ -56,13 +56,7 @@ export default function Navbar() {
   }, [isHomePage]);
 
   return (
-    <div
-      className={`${
-        isHomePage ? (scrolled ? 'fixed' : 'absolute') : 'fixed'
-      } inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${
-        scrolled ? 'top-5 md:top-8' : 'top-5 md:top-2'
-      }`}
-    >
+    <div className="fixed inset-x-0 top-0 z-50 px-3 sm:px-4 transition-all duration-300 bg-white/95 backdrop-blur-sm shadow-sm">
       {scrolled ? (
         <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-color bg-color-custom shadow-lg">
           <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
@@ -76,7 +70,7 @@ export default function Navbar() {
                 src={Logo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
+                className="h-10 w-auto md:h-12 lg:h-14 object-contain"
               />
             </Link>
 
@@ -197,7 +191,7 @@ export default function Navbar() {
                 src={Logo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
+                className="h-10 w-auto md:h-12 lg:h-14 object-contain"
               />
             </Link>
 
@@ -319,7 +313,7 @@ export default function Navbar() {
       />
       <aside
         id="mobile-sheet"
-        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[65%] max-w-[320px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[85%] max-w-[360px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
         role="dialog"
         aria-modal="true"
       >

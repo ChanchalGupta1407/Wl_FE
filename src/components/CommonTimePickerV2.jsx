@@ -137,7 +137,7 @@ const ClockFace = ({
       width={CLOCK_RADIUS * 2}
       height={CLOCK_RADIUS * 2}
       viewBox={`0 0 ${CLOCK_RADIUS * 2} ${CLOCK_RADIUS * 2}`}
-      className="select-none shrink-0"
+      className="select-none shrink-0 w-[180px] h-[180px] sm:w-[216px] sm:h-[216px]"
       style={{ touchAction: 'none' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -408,7 +408,7 @@ const CommonTimePickerV2 = ({
 
       {/* ─── Inline clock picker ─── */}
       {open && (
-        <div className="mt-3 rounded-xl border border-gray-200 bg-white shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="mt-3 w-full max-w-[95vw] md:max-w-[420px] rounded-xl border border-gray-200 bg-white shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Availability hint */}
           {availabilityHint && (
             <div className="mb-3 text-center text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg py-1.5 px-2">
@@ -416,7 +416,7 @@ const CommonTimePickerV2 = ({
             </div>
           )}
 
-          <div className="flex items-start gap-4 justify-center">
+          <div className="flex flex-col md:flex-row items-center md:items-start gap-4 justify-center w-full">
             {/* Clock face */}
             <ClockFace
               mode={clockMode}
@@ -429,7 +429,7 @@ const CommonTimePickerV2 = ({
             />
 
             {/* Right panel: digital readout + toggles */}
-            <div className="flex flex-col items-center gap-3 pt-2">
+            <div className="flex flex-col items-center md:items-start gap-3 pt-2 w-full md:w-auto">
               {/* Digital hour : minute */}
               <div className="flex items-baseline gap-1">
                 <button

@@ -169,7 +169,7 @@ const Feedback = () => {
   return (
     <div>
       <DashboardHeader title="Feedback Management" />
-      <div className="p-2 md:px-4 md:py-4">
+      <div className="p-2 md:px-4 md:py-4 md:mt-0 mt-4">
         {/* Search and Filters */}
         <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6">
           <div className="flex flex-col lg:flex-row gap-4">

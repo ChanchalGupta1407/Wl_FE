@@ -75,22 +75,22 @@ const Support = () => {
   return (
     <div>
       <DashboardHeader title="Help & Support" />
-      <div className="p-2 md:px-4 md:py-4">
+      <div className="p-2 md:px-4 md:py-4 text-sm md:text-base mt-3">
         {/* Header Content with Button */}
-        <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex justify-between items-center">
+        <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0">
           <div>
-            <h2 className="text-lg font-bold text-gray flex-grow lg:flex-grow-0">
+            <h2 className="text-base md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">
               Track and view your support tickets
             </h2>
-            <p className="text-gray mt-1 text-sm md:text-base hidden md:block">
+            <p className="text-gray mt-1 text-xs md:text-sm">
               We are here to help you with any issue you might be having.
             </p>
           </div>
           <button
             onClick={() => setShowRaiseModal(true)}
-            className="px-6 md:px-4 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-1 md:gap-2"
+            className="px-4 md:px-4 py-2 text-xs md:text-sm lg:text-base text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-1 md:gap-2"
           >
-            <Icon name="PlusWhite" className="w-5 h-5" />
+            <Icon name="PlusWhite" className="w-4 h-4 md:w-5 md:h-5" />
             {tickets.length === 0 ? 'Raise Your First Ticket' : 'Raise Ticket'}
           </button>
         </div>
@@ -100,7 +100,7 @@ const Support = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setStatusFilter('')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all ${
                 !statusFilter
                   ? 'bg-teal-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -133,15 +133,15 @@ const Support = () => {
 
         {/* Empty State */}
         {!error && tickets.length === 0 && (
-          <div className="p-12 text-center bg-gray-50 rounded-lg">
-            <Icon name="Feedback" className="w-16 h-16 mx-auto text-gray-300" />
-            <h3 className="text-lg font-medium text-gray-700 mt-4">No tickets yet</h3>
-            <p className="text-gray-500 mt-2">
+          <div className="p-8 md:p-12 text-center bg-gray-50 rounded-lg">
+            <Icon name="Feedback" className="w-14 h-14 md:w-16 md:h-16 mx-auto text-gray-300" />
+            <h3 className="text-base md:text-lg font-medium text-gray-700 mt-4">No tickets yet</h3>
+            <p className="text-xs md:text-sm text-gray-500 mt-2">
               Having an issue? Raise a support ticket and we'll help you out.
             </p>
             <button
               onClick={() => setShowRaiseModal(true)}
-              className="mt-4 px-6 py-1.5 lg:text-base text-sm text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+              className="mt-4 px-5 md:px-6 py-2 md:py-2 text-xs md:text-sm lg:text-base text-nowrap bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
               Raise Your First Ticket
             </button>
@@ -181,14 +181,14 @@ const Support = () => {
                           {ticket.priority} Priority
                         </span>
                       </div>
-                      <h3 className="font-medium text-gray-800">{ticket.subject}</h3>
-                      <p className="text-sm text-gray-500 mt-1">
+                      <h3 className="font-medium text-sm md:text-base text-gray-800">{ticket.subject}</h3>
+                      <p className="text-xs md:text-sm text-gray-500 mt-1">
                         {getCategoryLabel(ticket.category)} • {formatDate(ticket.createdAt)}
                       </p>
                     </div>
                     <Icon
                       name={expandedTicket === ticket._id ? 'ChevronUp' : 'ChevronDown'}
-                      className="w-5 h-5 text-gray-400"
+                      className="w-4 h-4 md:w-5 md:h-5 text-gray-400"
                     />
                   </div>
                 </div>
@@ -197,8 +197,8 @@ const Support = () => {
                 {expandedTicket === ticket._id && (
                   <div className="px-4 pb-4 border-t">
                     <div className="mt-4">
-                      <h4 className="text-sm font-medium text-gray-700 mb-2">Description</h4>
-                      <p className="text-gray-600 whitespace-pre-wrap">{ticket.description}</p>
+                      <h4 className="text-xs md:text-sm font-medium text-gray-700 mb-2">Description</h4>
+                      <p className="text-xs md:text-sm text-gray-600 whitespace-pre-wrap">{ticket.description}</p>
                     </div>
 
                     {/* Related Booking */}
@@ -235,8 +235,8 @@ const Support = () => {
                     {/* Admin Response */}
                     {ticket.adminResponse && (
                       <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-                        <h4 className="text-sm font-medium text-green-800 mb-1">Admin Response</h4>
-                        <p className="text-gray-600 whitespace-pre-wrap">{ticket.adminResponse}</p>
+                        <h4 className="text-xs md:text-sm font-medium text-green-800 mb-1">Admin Response</h4>
+                        <p className="text-xs md:text-sm text-gray-600 whitespace-pre-wrap">{ticket.adminResponse}</p>
                       </div>
                     )}
                   </div>
@@ -248,15 +248,15 @@ const Support = () => {
 
         {/* Pagination */}
         {pagination.pages > 1 && (
-          <div className="mt-6 flex justify-center gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+              className="px-3 md:px-4 py-2 border rounded-lg text-xs md:text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
             >
               Previous
             </button>
-            <span className="px-4 py-2">
+            <span className="px-3 md:px-4 py-2 text-xs md:text-sm">
               Page {page} of {pagination.pages}
             </span>
             <button

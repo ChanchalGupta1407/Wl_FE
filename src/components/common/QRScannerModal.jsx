@@ -38,6 +38,11 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <style>{`
+        #qr-reader__dashboard_section_csr span {
+          display: none !important;
+        }
+      `}</style>
       <div className="relative bg-white rounded-lg shadow-2xl w-full max-w-md p-6 m-4 border border-gray-100">
         <Button
           onClick={onClose}

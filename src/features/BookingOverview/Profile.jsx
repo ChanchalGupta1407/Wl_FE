@@ -10,6 +10,7 @@ import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel } from '@/utils/helperFunctions';
 import { reverseGeocode } from '@/utils/geocoding';
 import Loading from '../../components/Loading';
+import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 
@@ -180,7 +181,10 @@ const ProfessionalProfile = () => {
       // ✅ 6. API UPDATE
       await updateUserDetails(body).unwrap();
       toastService.success('Profile updated successfully!');
-      await refetch(); // Wait for fresh data before navigating
+      const freshData = await refetch();
+      if (freshData?.data?.data?.user) {
+        dispatch(addCurrentUser(freshData.data.data.user));
+      }
       setIsEditing(false);
 
       // If profile was previously incomplete, navigate to dashboard
@@ -201,7 +205,7 @@ const ProfessionalProfile = () => {
       setEmail(user?.email || '');
       setContactNo(user?.contact_no || '');
       setProfilePicture(
-        user?.profile_img ? user.profile_img : null, // Use null to indicate no image, so Icon will be shown
+        user?.profile_img || user?.photoURL || null, 
       );
       setBio(user?.bio || '');
       setSelectedFile(null); // Reset selected file on data fetch
@@ -228,7 +232,7 @@ const ProfessionalProfile = () => {
 
   // Check if profile is incomplete and auto-enable editing
   const hasAddress = address && (address.city || address.street);
-  const isProfileIncomplete = !name || !email || !contactNo || !hasAddress;
+  const isProfileIncomplete = !name || !email || !contactNo; // || !hasAddress;
 
   useEffect(() => {
     if (!isLoading && fetchedUserData && isProfileIncomplete) {
@@ -254,7 +258,7 @@ const ProfessionalProfile = () => {
           <div>
             <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
             <p className="text-amber-700 text-xs mt-1">
-              Fill in your name, email, contact number, and address to start booking workspaces.
+              Fill in your name, email, and contact number to start booking workspaces.
             </p>
           </div>
         </div>
@@ -382,6 +386,7 @@ const ProfessionalProfile = () => {
           </div>
 
           <div className="space-y-4">
+            {/* Address sections commented out for hotfix
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-lg font-semibold text-gray-800">Residential Address</h3>
@@ -569,6 +574,7 @@ const ProfessionalProfile = () => {
                 </div>
               </div>
             </div>
+            */}
             <div className="pt-4 flex justify-end space-x-2">
               {!isEditing ? null : (
                 <>
@@ -582,7 +588,7 @@ const ProfessionalProfile = () => {
                         setEmail(user?.email || '');
                         setContactNo(user?.contact_no || '');
                         setProfilePicture(
-                          user?.profile_picture || 'https://via.placeholder.com/150',
+                          user?.profile_img || user?.photoURL || null,
                         );
                         setBio(user?.bio || '');
                         setAddress({

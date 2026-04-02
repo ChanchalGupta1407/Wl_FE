@@ -27,12 +27,12 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
     <article className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-52 overflow-hidden">
         <img
-          src={event.image}
+          src={event.images?.[0] || event.image}
           alt={event.title}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/15 to-transparent" />
-        <div className="absolute left-4 top-4 rounded-full bg-white/92 px-3 py-1 text-xs font-semibold text-slate-900">
+        <div className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-semibold border border-white text-white">
           {formatCategoryLabel(event.category)}
         </div>
         <div className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${statusClass}`}>

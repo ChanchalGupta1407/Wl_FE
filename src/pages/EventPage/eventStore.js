@@ -49,7 +49,15 @@ const toBaseEvent = (event = {}) => {
     _id: event._id || `event-${Date.now()}`,
     title: event.title || '',
     tagline: event.tagline || '',
-    image: event.image || EVENT_DEFAULT_IMAGE,
+    images: Array.isArray(event.images)
+      ? event.images.filter(Boolean)
+      : event.image
+        ? [event.image]
+        : [],
+    image:
+      event.image ||
+      (Array.isArray(event.images) ? event.images.find(Boolean) : null) ||
+      EVENT_DEFAULT_IMAGE,
     description: event.description || '',
     category: normalizeCategories(event.category),
     date: event.date || '',

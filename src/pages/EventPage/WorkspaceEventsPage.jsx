@@ -7,6 +7,19 @@ const WorkspaceEventsPage = () => {
   const location = useLocation();
   const workspace = location.state?.workspace;
   const events = location.state?.events || [];
+  const canHostEvent = workspace?.allowEventHosting !== false;
+
+  const handleHostEventClick = () => {
+    if (!canHostEvent) {
+      return;
+    }
+
+    if (workspace?._id) {
+      window.location.href = `/events/create?workspaceId=${workspace._id}`;
+    } else {
+      window.location.href = '/events/create';
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
@@ -23,16 +36,29 @@ const WorkspaceEventsPage = () => {
 
         <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
           <div className="bg-[#0d9488] px-6 py-8 text-white">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
-              Venue Event Directory
-            </p>
-            <h1 className="mt-2 text-3xl font-bold">
-              {workspace?.name?.trim() ? workspace.name : 'Workspace'} Events
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-white/85">
-              Browse the same approved event inventory shown on the venue page, now expanded into a
-              full list for easier discovery.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
+                  Venue Event Directory
+                </p>
+                <h1 className="mt-2 text-3xl font-bold">
+                  {workspace?.name?.trim() ? workspace.name : 'Workspace'} Events
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm text-white/85">
+                  Browse the same approved event inventory shown on the venue page, now expanded into a
+                  full list for easier discovery.
+                </p>
+              </div>
+              {canHostEvent && (
+                <Button
+                  type="button"
+                  onClick={handleHostEventClick}
+                  className="rounded-lg bg-white px-4 py-2 text-primary font-semibold text-sm hover:bg-slate-100"
+                >
+                  + Host an Event
+                </Button>
+              )}
+            </div>
           </div>
 
           <div className="p-6">

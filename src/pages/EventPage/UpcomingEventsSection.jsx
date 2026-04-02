@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Button from '../../components/common/Button';
 import EventPreviewCard from './EventPreviewCard';
+import { getEventDateStatus } from './eventPageUtils';
 
 const UpcomingEventsSection = ({
   events = [],
@@ -15,11 +16,14 @@ const UpcomingEventsSection = ({
 
   const approvedEvents = useMemo(
     () =>
-      events.filter(
-        (event) =>
-          (event.status || 'Approved') === 'Approved' &&
-          Number(event.remainingSeats ?? event.capacity ?? 0) >= 0,
-      ),
+      events.filter((event) => {
+        const eventStatus = getEventDateStatus(event.date, event.startTime, event.endTime);
+        return (
+          (event.status || 'Pending Approval') === 'Approved' &&
+          Number(event.remainingSeats ?? event.capacity ?? 0) >= 0 &&
+          eventStatus !== 'past'
+        );
+      }),
     [events],
   );
 
@@ -40,7 +44,7 @@ const UpcomingEventsSection = ({
         </div>
 
         <div className="flex flex-wrap gap-3 relative bottom-9">
-          {approvedEvents.length > 2 && (
+          {/* {approvedEvents.length > 2 && (
             <Button
               type="button"
               onClick={onViewAllEvents}
@@ -48,7 +52,7 @@ const UpcomingEventsSection = ({
             >
               View All Events
             </Button>
-          )}
+          )} */}
           {canHostEvent && (
             <Button
               type="button"
@@ -91,8 +95,8 @@ const UpcomingEventsSection = ({
           <div className="rounded-[28px] border border-dashed border-slate-300 bg-[#f8fffe] px-6 py-12 text-center">
             <h3 className="text-xl font-bold text-slate-900">No approved events yet</h3>
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
-              Once the venue or WorkLeisure admin approves an event, it will appear here for the
-              community to discover and register.
+              Once WorkLeisure admin approves an event, it will appear here for the community to
+              discover and register.
             </p>
             {canHostEvent && (
               <Button

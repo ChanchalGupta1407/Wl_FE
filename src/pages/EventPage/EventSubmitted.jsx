@@ -1,11 +1,22 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
-import { formatCategoryLabel, formatDate, formatPrice, formatTimeRange } from './eventPageUtils';
+import {
+  formatCategoryLabel,
+  formatCurrency,
+  formatDate,
+  formatPrice,
+  formatTimeRange,
+} from './eventPageUtils';
 
 const EventSubmitted = ({ role = 'professional' }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const eventData = location.state?.eventData;
+  const eventImages = Array.isArray(eventData?.images)
+    ? eventData.images.filter(Boolean)
+    : eventData?.image
+      ? [eventData.image]
+      : [];
 
   const rolePaths = {
     create:
@@ -55,24 +66,51 @@ const EventSubmitted = ({ role = 'professional' }) => {
             </p>
             <h1 className="mt-2 text-3xl font-bold">Your event is now pending approval</h1>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
-              In this frontend flow, the event is stored locally with venue and admin notifications
-              marked as sent. Once approved, it will appear on the venue page and the public events list.
+              Once approved, it will appear on the venue page and the public events list.
             </p>
           </div>
 
           <div className="grid gap-6 p-6 lg:grid-cols-[1fr_0.85fr]">
             <section className="rounded-[28px] border border-slate-200 bg-white p-6">
               <h2 className="text-xl font-bold text-slate-900">Submission Summary</h2>
+              {eventImages.length > 0 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {eventImages.map((imageUrl, index) => (
+                    <div
+                      key={`${eventData?._id || 'event'}-submitted-image-${index + 1}`}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+                    >
+                      <img
+                        src={imageUrl}
+                        alt={`${eventData?.title || 'Event'} ${index + 1}`}
+                        className="h-48 w-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-sm text-slate-500">Event title</p>
                   <p className="mt-1 font-semibold text-slate-900">{eventData?.title || '-'}</p>
                 </div>
                 <div>
+                  <p className="text-sm text-slate-500">Tagline</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.tagline || '-'}</p>
+                </div>
+                <div>
                   <p className="text-sm text-slate-500">Category</p>
                   <p className="mt-1 font-semibold text-slate-900">
                     {formatCategoryLabel(eventData?.category)}
                   </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Pricing</p>
+                  <p className="mt-1 font-semibold text-slate-900">{formatPrice(eventData || {})}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Host name</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.hostName || '-'}</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Venue</p>
@@ -99,8 +137,8 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   <p className="mt-1 font-semibold text-slate-900">{eventData?.capacity || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-slate-500">Pricing</p>
-                  <p className="mt-1 font-semibold text-slate-900">{formatPrice(eventData || {})}</p>
+                  <p className="text-sm text-slate-500">Remaining seats</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.remainingSeats ?? '-'}</p>
                 </div>
                 <div className="sm:col-span-2">
                   <p className="text-sm text-slate-500">Description</p>
@@ -110,6 +148,52 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   <p className="text-sm text-slate-500">Rules</p>
                   <p className="mt-1 whitespace-pre-line text-slate-700">{eventData?.rules || '-'}</p>
                 </div>
+                <div className="sm:col-span-2">
+                  <p className="text-sm text-slate-500">Participant FAQ</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">{eventData?.questionnaire || '-'}</p>
+                </div>
+                {eventData?.pricingType === 'Paid' && (
+                  <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4">
+                    <p className="text-sm font-semibold text-slate-900">Ticketing details</p>
+                    <p className="mt-2 text-sm text-slate-700">
+                      Base price: {formatCurrency(eventData?.price)}
+                    </p>
+                    <p className="mt-3 text-sm font-medium text-slate-500">Grouping offers</p>
+                    {eventData?.groupingOffers?.length ? (
+                      <div className="mt-2 grid gap-2">
+                        {eventData.groupingOffers.map((offer) => (
+                          <div
+                            key={offer.id || `${offer.people}-${offer.price}`}
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                          >
+                            {offer.people} seats at {formatCurrency(offer.price)} per person
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-slate-700">No grouping offers added.</p>
+                    )}
+
+                    <p className="mt-4 text-sm font-medium text-slate-500">Coupons</p>
+                    {eventData?.coupons?.length ? (
+                      <div className="mt-2 grid gap-2">
+                        {eventData.coupons.map((coupon) => (
+                          <div
+                            key={coupon.id || coupon.code}
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                          >
+                            <span className="font-semibold text-slate-900">{coupon.code}</span>{' '}
+                            {coupon.discountType === 'Percentage'
+                              ? `(${coupon.discountValue}% off)`
+                              : `(${formatCurrency(coupon.discountValue)} off)`}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-slate-700">No coupons added.</p>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
 

@@ -4,61 +4,99 @@ import { useSelector } from 'react-redux';
 import DashboardHeader from '../../../components/DashboardHeader';
 import { Button } from '../../BookingOverview/ui/button';
 import {
-  getEventsForVenueOwner,
-  getHostedEventsForUser,
-  initializeEventStore,
-  reviewEvent,
-} from '../../../pages/EventPage/eventStore';
-import {
   formatCategoryLabel,
   formatDate,
   formatPrice,
   formatTimeRange,
   getEventDateStatus,
 } from '../../../pages/EventPage/eventPageUtils';
+import {
+  useGetMyEventsQuery,
+  useGetVenuePendingEventsQuery,
+  useApproveVenueEventMutation,
+  useRejectVenueEventMutation,
+} from '../../../store/services/eventApi';
+
+const getEventDisplayStatus = (event) => {
+  if (event.status === 'Rejected') return 'Rejected';
+  if (event.status === 'Approved' && event.venueApprovalStatus !== 'Approved') {
+    return 'Admin Approved';
+  }
+  if (event.status === 'Approved') return 'Approved';
+  if (event.venueApprovalStatus === 'Approved') return 'Venue Approved';
+  return event.status || 'Pending Approval';
+};
 
 const getHostedGroup = (event) => {
-  if (event.status === 'Rejected') return 'rejected';
-  if (event.status === 'Pending Approval') return 'pending';
-  return getEventDateStatus(event.date) === 'past' ? 'past' : 'active';
+  if (getEventDateStatus(event.date, event.startTime, event.endTime) === 'past') {
+    return 'past';
+  }
+
+  if (event.status === 'Approved' || event.venueApprovalStatus === 'Approved') {
+    return 'active';
+  }
+  return 'active';
+};
+
+const getApprovalGroup = (event) => {
+  if (String(event.venueApprovalStatus || '') === 'Rejected') return 'rejected';
+
+  return getEventDateStatus(event.date, event.startTime, event.endTime) === 'past'
+    ? 'past'
+    : String(event.status || '') === 'Approved' ||
+        String(event.venueApprovalStatus || 'Pending') === 'Approved'
+      ? 'active'
+      : 'pending';
+};
+
+const isEditableHostedEvent = (event = {}) => {
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  return (
+    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past'
+  );
 };
 
 const EntityEvent = () => {
   const navigate = useNavigate();
   const currentUser = useSelector((state) => state?.auth?.user);
-  const venueId = currentUser?.entity_id || currentUser?.id || currentUser?._id;
   const currentUserId = currentUser?.id || currentUser?._id;
-
-  const [refreshKey, setRefreshKey] = useState(0);
   const [activeMode, setActiveMode] = useState('hosted');
   const [activeFilter, setActiveFilter] = useState('active');
+  const [approvalFilter, setApprovalFilter] = useState('pending');
   const [notesById, setNotesById] = useState({});
+  const {
+    data: myEventsResponse,
+    isLoading: isHostedEventsLoading,
+    isError: isHostedEventsError,
+  } = useGetMyEventsQuery();
+  const hostedEvents = useMemo(() => myEventsResponse?.hosted || [], [myEventsResponse]);
 
-  useEffect(() => {
-    initializeEventStore();
-  }, []);
-
-  const hostedEvents = useMemo(() => getHostedEventsForUser(currentUser), [currentUser, refreshKey]);
-
+  const {
+    data: approvalEventsResponse,
+    isLoading: isApprovalEventsLoading,
+    isError: isApprovalEventsError,
+  } = useGetVenuePendingEventsQuery();
   const approvalEvents = useMemo(
     () =>
-      getEventsForVenueOwner(venueId).filter(
-        (event) =>
-          event.status === 'Pending Approval' &&
-          String(event.createdBy || event.hostId || '') !== String(currentUserId || ''),
+      (approvalEventsResponse?.data || []).filter(
+        (event) => String(event.createdBy || event.hostId || '') !== String(currentUserId || ''),
       ),
-    [currentUserId, refreshKey, venueId],
+    [approvalEventsResponse, currentUserId],
   );
+
+  const [approveEvent, { isLoading: isApproving }] = useApproveVenueEventMutation();
+  const [rejectEvent, { isLoading: isRejecting }] = useRejectVenueEventMutation();
 
   useEffect(() => {
     setNotesById(
-      Object.fromEntries(approvalEvents.map((event) => [event._id, event.internalNotes || ''])),
+      Object.fromEntries(approvalEvents.map((event) => [event._id, event.venueNotes || ''])),
     );
   }, [approvalEvents]);
 
   const counts = useMemo(
     () =>
-      ['active', 'past', 'pending', 'rejected'].reduce((accumulator, key) => {
+      ['active', 'past'].reduce((accumulator, key) => {
         accumulator[key] = hostedEvents.filter((event) => getHostedGroup(event) === key).length;
         return accumulator;
       }, {}),
@@ -70,12 +108,32 @@ const EntityEvent = () => {
     [activeFilter, hostedEvents],
   );
 
-  const handleVenueReview = (eventId, status) => {
-    reviewEvent(eventId, {
-      status,
-      internalNotes: notesById[eventId] || '',
-    });
-    setRefreshKey((prev) => prev + 1);
+  const approvalCounts = useMemo(
+    () =>
+      ['pending', 'active', 'past', 'rejected'].reduce((accumulator, key) => {
+        accumulator[key] = approvalEvents.filter((event) => getApprovalGroup(event) === key).length;
+        return accumulator;
+      }, {}),
+    [approvalEvents],
+  );
+
+  const filteredApprovalEvents = useMemo(
+    () => approvalEvents.filter((event) => getApprovalGroup(event) === approvalFilter),
+    [approvalEvents, approvalFilter],
+  );
+
+  const handleVenueReview = async (eventId, status) => {
+    try {
+      const venueNotes = notesById[eventId] || '';
+      if (status === 'Approved') {
+        await approveEvent({ eventId, venueNotes }).unwrap();
+      } else {
+        await rejectEvent({ eventId, venueNotes }).unwrap();
+      }
+      // The query will automatically refetch due to RTK Query
+    } catch (err) {
+      void err;
+    }
   };
 
   return (
@@ -91,7 +149,8 @@ const EntityEvent = () => {
                 </p>
                 <h1 className="mt-2 text-3xl font-bold">Entity Events</h1>
                 <p className="mt-2 max-w-2xl text-sm text-white/85">
-                  Manage events hosted by your entity and approve third-party host submissions for your venue.
+                  Track entity-hosted events separately from outside host requests that need venue
+                  review.
                 </p>
               </div>
               <Button
@@ -99,7 +158,7 @@ const EntityEvent = () => {
                 onClick={() => navigate('/entity-manager/events/create')}
                 className="rounded-2xl !bg-white px-5 py-3 font-semibold !text-[#0d9488] hover:bg-slate-100"
               >
-               + Create Event
+                + Create Event
               </Button>
             </div>
           </section>
@@ -114,15 +173,18 @@ const EntityEvent = () => {
               variant={activeMode === 'hosted' ? 'teal' : 'tealOutline'}
               className="rounded-2xl px-5 py-2"
             >
-              My Hosted Events
+              Entity Hosted Events
             </Button>
             <Button
               type="button"
-              onClick={() => setActiveMode('approvals')}
-              variant={activeMode === 'approvals' ? 'amber' : 'amberOutline'}
+              onClick={() => {
+                setActiveMode('approvals');
+                setApprovalFilter('pending');
+              }}
+              variant={activeMode === 'approvals' ? 'teal' : 'tealOutline'}
               className="rounded-2xl px-5 py-2"
             >
-              Venue Approvals ({approvalEvents.length})
+              Venue Review Requests ({approvalCounts.pending || 0})
             </Button>
           </div>
 
@@ -132,8 +194,6 @@ const EntityEvent = () => {
                 {[
                   ['active', 'Active'],
                   ['past', 'Past'],
-                  ['pending', 'Pending Approval'],
-                  ['rejected', 'Rejected'],
                 ].map(([key, label]) => (
                   <Button
                     key={key}
@@ -147,27 +207,41 @@ const EntityEvent = () => {
                 ))}
               </div>
 
-              {filteredHostedEvents.length > 0 ? (
+              {isHostedEventsLoading ? (
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                  <h2 className="text-xl font-bold text-slate-900">Loading hosted events...</h2>
+                </div>
+              ) : isHostedEventsError ? (
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                  <h2 className="text-xl font-bold text-slate-900">Failed to load hosted events</h2>
+                  <p className="mt-2 text-sm text-slate-500">Please refresh and try again.</p>
+                </div>
+              ) : filteredHostedEvents.length > 0 ? (
                 <div className="grid gap-5 md:grid-cols-2">
                   {filteredHostedEvents.map((event) => (
-                    <article key={event._id} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
+                    <article
+                      key={event._id}
+                      className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
-                            Hosted Event
+                            Entity Hosted Event
                           </p>
                           <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
                           <p className="mt-2 text-sm text-slate-500">{event.tagline}</p>
                         </div>
                         <span className="rounded-full bg-[#f8fffe] px-3 py-1 text-xs font-semibold text-[#0d9488]">
-                          {event.status}
+                          {getEventDisplayStatus(event)}
                         </span>
                       </div>
 
                       <div className="mt-5 grid gap-4 sm:grid-cols-2">
                         <div>
                           <p className="text-sm text-slate-500">Date</p>
-                          <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+                          <p className="mt-1 font-semibold text-slate-900">
+                            {formatDate(event.date)}
+                          </p>
                         </div>
                         <div>
                           <p className="text-sm text-slate-500">Time</p>
@@ -177,7 +251,9 @@ const EntityEvent = () => {
                         </div>
                         <div>
                           <p className="text-sm text-slate-500">Category</p>
-                          <p className="mt-1 font-semibold text-slate-900">{formatCategoryLabel(event.category)}</p>
+                          <p className="mt-1 font-semibold text-slate-900">
+                            {formatCategoryLabel(event.category)}
+                          </p>
                         </div>
                         <div>
                           <p className="text-sm text-slate-500">Pricing</p>
@@ -185,9 +261,9 @@ const EntityEvent = () => {
                         </div>
                       </div>
 
-                      <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                        <p className="font-semibold">Internal notes</p>
-                        <p className="mt-1">{event.internalNotes?.trim() || 'No notes yet.'}</p>
+                      <div className="mt-5 rounded-2xl border border-primary bg-white p-4 text-sm">
+                        <p className="font-semibold text-primary">Admin notes</p>
+                        <p className="mt-1">{event.adminNotes?.trim() || 'No admin notes yet.'}</p>
                       </div>
 
                       <div className="mt-5 flex flex-wrap gap-3">
@@ -202,7 +278,7 @@ const EntityEvent = () => {
                         >
                           View Details
                         </Button>
-                        {event.status !== 'Rejected' && getEventDateStatus(event.date) !== 'past' && (
+                        {isEditableHostedEvent(event) && (
                           <Button
                             type="button"
                             onClick={() =>
@@ -221,110 +297,224 @@ const EntityEvent = () => {
                 </div>
               ) : (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">No hosted events here</h2>
+                  <h2 className="text-xl font-bold text-slate-900">No entity-hosted events here</h2>
                   <p className="mt-2 text-sm text-slate-500">
                     There are no {activeFilter} entity-hosted events right now.
                   </p>
                 </div>
               )}
             </>
-          ) : approvalEvents.length > 0 ? (
-            <div className="grid gap-5 md:grid-cols-2">
-              {approvalEvents.map((event) => (
-                <article key={event._id} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
-                        Venue Approval
-                      </p>
-                      <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
-                      <p className="mt-2 text-sm text-slate-500">
-                        Submitted by {event.hostName} for {event.venueName}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                      Pending Approval
-                    </span>
-                  </div>
-
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <p className="text-sm text-slate-500">Date</p>
-                      <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-slate-500">Time</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {formatTimeRange(event.startTime, event.endTime)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-slate-500">Category</p>
-                      <p className="mt-1 font-semibold text-slate-900">{formatCategoryLabel(event.category)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-slate-500">Capacity</p>
-                      <p className="mt-1 font-semibold text-slate-900">{event.capacity}</p>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <p className="text-sm text-slate-500">Description</p>
-                      <p className="mt-1 text-slate-700">{event.description}</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5">
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">Venue notes</label>
-                    <textarea
-                      rows="4"
-                      value={notesById[event._id] || ''}
-                      onChange={(e) =>
-                        setNotesById((prev) => ({
-                          ...prev,
-                          [event._id]: e.target.value,
-                        }))
-                      }
-                      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
-                      placeholder="Add venue-specific approval notes"
-                    />
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <Button
-                      type="button"
-                      onClick={() =>
-                        navigate('/entity-manager/events/detail', {
-                          state: { selectedEvent: event, eventType: 'hosted' },
-                        })
-                      }
-                      className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
-                    >
-                      View Details
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => handleVenueReview(event._id, 'Approved')}
-                      className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
-                    >
-                      Approve
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => handleVenueReview(event._id, 'Rejected')}
-                      className="rounded-2xl border border-red-200 bg-white px-5 py-2 text-red-600 hover:bg-red-50"
-                    >
-                      Reject
-                    </Button>
-                  </div>
-                </article>
-              ))}
-            </div>
           ) : (
-            <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <h2 className="text-xl font-bold text-slate-900">No venue approvals pending</h2>
-              <p className="mt-2 text-sm text-slate-500">
-                New host submissions for this venue will appear here for review.
-              </p>
-            </div>
+            <>
+              <div className="mb-6 flex flex-wrap gap-3">
+                {[
+                  ['pending', 'Pending Review'],
+                  ['active', 'Active'],
+                  ['past', 'Past'],
+                  ['rejected', 'Rejected'],
+                ].map(([key, label]) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    onClick={() => setApprovalFilter(key)}
+                    variant={approvalFilter === key ? 'teal' : 'tealOutline'}
+                    className="rounded-2xl px-5 py-2"
+                  >
+                    {label} ({approvalCounts[key] || 0})
+                  </Button>
+                ))}
+              </div>
+
+              {isApprovalEventsLoading ? (
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                  <h2 className="text-xl font-bold text-slate-900">Loading venue approvals...</h2>
+                </div>
+              ) : isApprovalEventsError ? (
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Failed to load venue approvals
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-500">Please refresh and try again.</p>
+                </div>
+              ) : filteredApprovalEvents.length > 0 ? (
+                <div className="grid gap-5 md:grid-cols-2">
+                  {filteredApprovalEvents.map((event) => {
+                    const isPastEvent =
+                      getEventDateStatus(event.date, event.startTime, event.endTime) === 'past';
+                    const isVenueApproved = event.venueApprovalStatus === 'Approved';
+                    const isVenueRejected = event.venueApprovalStatus === 'Rejected';
+                    const isAdminApproved = event.status === 'Approved';
+                    const isEntityReviewLocked =
+                      isPastEvent || isVenueApproved || isVenueRejected || isAdminApproved;
+
+                    return (
+                      <article
+                        key={event._id}
+                        className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
+                              External Host Request
+                            </p>
+                            <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
+                            <p className="mt-2 text-sm text-slate-500">
+                              Submitted by {event.hostName} for {event.venueName}
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                              isVenueApproved
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : isVenueRejected
+                                  ? 'bg-red-100 text-red-700'
+                                : isAdminApproved
+                                  ? 'bg-blue-100 text-primary'
+                                  : 'bg-amber-100 text-amber-700'
+                            }`}
+                          >
+                            {isVenueApproved
+                              ? 'Venue Approved'
+                              : isVenueRejected
+                                ? 'Venue Rejected'
+                              : isAdminApproved
+                                ? 'Admin Approved, Venue Pending'
+                                : 'Pending Venue Review'}
+                          </span>
+                        </div>
+
+                        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <p className="text-sm text-slate-500">Date</p>
+                            <p className="mt-1 font-semibold text-slate-900">
+                              {formatDate(event.date)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-slate-500">Time</p>
+                            <p className="mt-1 font-semibold text-slate-900">
+                              {formatTimeRange(event.startTime, event.endTime)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-slate-500">Category</p>
+                            <p className="mt-1 font-semibold text-slate-900">
+                              {formatCategoryLabel(event.category)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-slate-500">Capacity</p>
+                            <p className="mt-1 font-semibold text-slate-900">{event.capacity}</p>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <p className="text-sm text-slate-500">Description</p>
+                            <p className="mt-1 text-slate-700">{event.description}</p>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <p className="text-sm text-slate-500">Admin notes</p>
+                            <p className="mt-1 text-slate-700">
+                              {event.adminNotes?.trim() || 'No admin notes yet.'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-5">
+                          <label
+                            htmlFor={`venue-notes-${event._id}`}
+                            className="mb-2 block text-sm font-semibold text-slate-700"
+                          >
+                            Venue notes
+                          </label>
+                          <textarea
+                            id={`venue-notes-${event._id}`}
+                            rows="4"
+                            value={notesById[event._id] || ''}
+                            onChange={(e) =>
+                              setNotesById((prev) => ({
+                                ...prev,
+                                [event._id]: e.target.value,
+                              }))
+                            }
+                            disabled={isEntityReviewLocked}
+                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+                            placeholder={
+                              isPastEvent
+                                ? 'Past event review is closed'
+                                : isVenueRejected
+                                  ? 'Venue rejection already submitted.'
+                                : isAdminApproved
+                                  ? 'Admin already approved this event. Venue review is view-only.'
+                                  : isVenueApproved
+                                    ? 'Venue approval already submitted.'
+                                    : 'Add venue-specific approval notes'
+                            }
+                          />
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-3">
+                          <Button
+                            type="button"
+                            onClick={() =>
+                              navigate('/entity-manager/events/detail', {
+                                state: { selectedEvent: event, eventType: 'hosted' },
+                              })
+                            }
+                            className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+                          >
+                            View Details
+                          </Button>
+                          {!isEntityReviewLocked ? (
+                            <>
+                              <Button
+                                type="button"
+                                disabled={isApproving || isRejecting}
+                                onClick={() => handleVenueReview(event._id, 'Approved')}
+                                className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                type="button"
+                                disabled={isApproving || isRejecting}
+                                onClick={() => handleVenueReview(event._id, 'Rejected')}
+                                className="rounded-2xl border border-red-200 bg-white px-5 py-2 text-red-600 hover:bg-red-50"
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          ) : isPastEvent ? (
+                            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                              This event date has passed, so venue review is closed.
+                            </div>
+                          ) : isVenueRejected ? (
+                            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                              Venue rejected this event request.
+                            </div>
+                          ) : isAdminApproved ? (
+                            <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                              Admin has already approved this event, so entity can only view it now.
+                            </div>
+                          ) : (
+                            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                              Venue approved. Awaiting final admin approval.
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    No venue approvals in this section
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-500">
+                    There are no {approvalFilter} venue approvals right now.
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

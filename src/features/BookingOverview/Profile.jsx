@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateUserDetailsMutation,
@@ -12,12 +12,14 @@ import { reverseGeocode } from '@/utils/geocoding';
 import Loading from '../../components/Loading';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import { updateUser } from '@/store/slices/authSlice';
 
 import DashboardHeader from '../../components/DashboardHeader';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const [isEditing, setIsEditing] = useState(false);
@@ -195,10 +197,29 @@ const ProfessionalProfile = () => {
       await refetch(); // Wait for fresh data before navigating
       setIsEditing(false);
 
+      const hasCompletedProfile = Boolean(
+        name &&
+          email &&
+          contactNo &&
+          (address?.city || address?.street),
+      );
+
+      if (hasCompletedProfile) {
+        dispatch(
+          updateUser({
+            isNewUser: false,
+            profileComplete: true,
+            name,
+            email,
+            contact_no: contactNo,
+          }),
+        );
+      }
+
       // If profile was previously incomplete, navigate to dashboard
       if (wasProfileIncomplete.current) {
         wasProfileIncomplete.current = false;
-        navigate('/booking/dashboard', { replace: true });
+        navigate(location.state?.from || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
       toastService.error('Failed to update profile.');

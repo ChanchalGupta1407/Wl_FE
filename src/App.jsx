@@ -500,6 +500,8 @@ const router = createBrowserRouter([
               { path: 'users-management/:id', element: <UserDetailsPage /> },
               { path: 'event-approvals', element: <AdminEventApprovalPage /> },
               { path: 'all-events', element: <AdminAllEventsPage /> },
+              { path: 'events/detail', element: <EventDetailPage role="admin" /> },
+              { path: 'events/create', element: <CreateEvent role="admin" /> },
               { path: 'events/edit', element: <CreateEvent role="admin" /> },
               { path: 'entities', element: <AdminPortalEntity /> },
               { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details

@@ -1,16 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '../AdminPortalHeader';
+import TablePagination from '../Pagination';
 import { Button } from '../../features/BookingOverview/ui/button';
-import { getStoredEvents, initializeEventStore } from '../../pages/EventPage/eventStore';
+import ActionMenu from '../common/ActionMenu';
+import Icon from '../Icon/Icon';
 import {
   formatCategoryLabel,
   formatDate,
   formatPrice,
   formatTimeRange,
+  getEventDateStatus,
 } from '../../pages/EventPage/eventPageUtils';
+import { useGetAdminEventsQuery } from '../../store/services/eventApi';
 
 const statuses = ['All', 'Pending Approval', 'Approved', 'Rejected'];
+const EVENTS_PER_PAGE = 10;
 
 const getStatusClass = (status) => {
   if (status === 'Approved') return 'bg-emerald-100 text-emerald-700';
@@ -18,29 +23,84 @@ const getStatusClass = (status) => {
   return 'bg-amber-100 text-amber-700';
 };
 
-const isEventEditable = (status) => status === 'Pending Approval';
+const isEventEditable = (event = {}) => {
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  return (
+    normalizedStatus === 'approved' &&
+    getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past'
+  );
+};
 
 const AdminAllEventsPage = () => {
   const navigate = useNavigate();
   const [activeStatus, setActiveStatus] = useState('All');
-  const [events, setEvents] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    initializeEventStore();
-    setEvents(getStoredEvents());
-  }, []);
-
-  const filteredEvents = useMemo(
-    () =>
-      activeStatus === 'All' ? events : events.filter((event) => event.status === activeStatus),
-    [activeStatus, events],
+  const adminQueryParams = useMemo(
+    () => ({
+      ...(activeStatus !== 'All' ? { status: activeStatus } : {}),
+      page: currentPage,
+      limit: EVENTS_PER_PAGE,
+    }),
+    [activeStatus, currentPage],
   );
+
+  const {
+    data: adminEventsResponse,
+    isLoading,
+    isError,
+  } = useGetAdminEventsQuery(adminQueryParams);
+
+  const events = useMemo(() => adminEventsResponse?.data || [], [adminEventsResponse]);
+  const totalCount = adminEventsResponse?.pagination?.total || 0;
+  const hasActiveFilters = activeStatus !== 'All';
+
+  const handleResetFilters = () => {
+    setActiveStatus('All');
+    setCurrentPage(1);
+  };
+
+  if (isLoading) {
+    return (
+      <div>
+        <AdminPortalHeader title="All Events" />
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <h2 className="text-xl font-bold text-slate-900">Loading events...</h2>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div>
+        <AdminPortalHeader title="All Events" />
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <h2 className="text-xl font-bold text-slate-900">Failed to load events</h2>
+            <p className="mt-2 text-sm text-slate-500">Please try again.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <AdminPortalHeader title="All Events" />
-      <div className="mx-auto max-w-7xl px-4 py-4">
-        <section className="overflow-hidden rounded-[28px] bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+      <div className="mx-auto max-w-7xl px-3 py-3">
+        <div className="mb-2">
+          <Button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          >
+            ← Back
+          </Button>
+        </div>
+        <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="px-6 py-6">
             <h1 className="text-2xl font-bold">All Event Records</h1>
             <p className="mt-1 text-sm text-white/85">
@@ -49,44 +109,90 @@ const AdminAllEventsPage = () => {
           </div>
         </section>
 
-        <div className="mt-4 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap gap-3">
-            {statuses.map((status) => (
-              <button
-                key={status}
+        <div className="mt-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-3">
+              {statuses.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setActiveStatus(status);
+                    setCurrentPage(1);
+                  }}
+                  className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
+                    activeStatus === status
+                      ? 'bg-[#0d9488] text-white'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:border-[#0d9488]/35'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+            {hasActiveFilters && (
+              <Button
                 type="button"
-                onClick={() => setActiveStatus(status)}
-                className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-                  activeStatus === status
-                    ? 'bg-[#0d9488] text-white'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:border-[#0d9488]/35'
-                }`}
+                onClick={handleResetFilters}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
               >
-                {status}
-              </button>
-            ))}
+                Reset Filters
+              </Button>
+            )}
           </div>
         </div>
 
         <div className="mt-4 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#0d9488] text-white">
+              <thead className="bg-[#0d9488] text-white ">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Title</th>
-                  <th className="px-5 py-4 font-semibold">Category</th>
-                  <th className="px-5 py-4 font-semibold">Host</th>
-                  <th className="px-5 py-4 font-semibold">Venue</th>
-                  <th className="px-5 py-4 font-semibold">Date</th>
-                  <th className="px-5 py-4 font-semibold">Time</th>
-                  <th className="px-5 py-4 font-semibold">Price</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                  <th className="px-5 py-4 font-semibold">Actions</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Title</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">
+                    Category
+                  </th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Host</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Venue</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Date</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Time</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Price</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Status</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {filteredEvents.map((event) => {
-                  const canEdit = isEventEditable(event.status);
+                {events.map((event) => {
+                  const actionItems = [
+                    {
+                      label: 'View Details',
+                      icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+                      onClick: () =>
+                        navigate('/admin/events/detail', {
+                          state: {
+                            selectedEvent: event,
+                            eventType: 'admin',
+                            isAdminView: true,
+                          },
+                        }),
+                    },
+                    isEventEditable(event)
+                      ? {
+                          label: 'Edit',
+                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          onClick: () =>
+                            navigate('/admin/events/edit', {
+                              state: { editEvent: event, isEditMode: true },
+                            }),
+                        }
+                      : {
+                          label: 'Edit Unavailable',
+                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          onClick: () => {},
+                          disabled: true,
+                        },
+                  ];
 
                   return (
                     <tr key={event._id} className="border-t border-slate-100">
@@ -94,13 +200,15 @@ const AdminAllEventsPage = () => {
                       <td className="px-5 py-4 text-slate-700">
                         {formatCategoryLabel(event.category)}
                       </td>
-                      <td className="px-5 py-4 text-slate-700">{event.hostName}</td>
-                      <td className="px-5 py-4 text-slate-700">{event.venueName}</td>
-                      <td className="px-5 py-4 text-slate-700">{formatDate(event.date)}</td>
-                      <td className="px-5 py-4 text-slate-700">
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{event.venueName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">
+                        {formatDate(event.date)}
+                      </td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">
                         {formatTimeRange(event.startTime, event.endTime)}
                       </td>
-                      <td className="px-5 py-4 text-slate-700">{formatPrice(event)}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{formatPrice(event)}</td>
                       <td className="px-5 py-4">
                         <span
                           className={`rounded-lg px-3 py-1 text-xs font-semibold text-nowrap ${getStatusClass(event.status)}`}
@@ -109,24 +217,7 @@ const AdminAllEventsPage = () => {
                         </span>
                       </td>
                       <td className="px-5 py-2">
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (!canEdit) return;
-
-                            navigate('/admin/events/edit', {
-                              state: { editEvent: event, isEditMode: true },
-                            });
-                          }}
-                          disabled={!canEdit}
-                          className={`rounded-lg border px-4 py-1 ${
-                            canEdit
-                              ? 'border-[#0d9488] bg-white text-[#0d9488] hover:bg-[#f0fdfa]'
-                              : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                          }`}
-                        >
-                          Edit
-                        </Button>
+                        <ActionMenu row={event} actions={actionItems} />
                       </td>
                     </tr>
                   );
@@ -135,7 +226,7 @@ const AdminAllEventsPage = () => {
             </table>
           </div>
 
-          {filteredEvents.length === 0 && (
+          {events.length === 0 && (
             <div className="px-6 py-14 text-center">
               <h2 className="text-xl font-bold text-slate-900">No events found</h2>
               <p className="mt-2 text-sm text-slate-500">
@@ -144,6 +235,17 @@ const AdminAllEventsPage = () => {
             </div>
           )}
         </div>
+
+        {totalCount > EVENTS_PER_PAGE && (
+          <div className="mt-4">
+            <TablePagination
+              page={currentPage}
+              totalCount={totalCount}
+              itemsPerPage={EVENTS_PER_PAGE}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -54,18 +54,22 @@ export const formatTimeRange = (startTime, endTime) => {
   return `${formatTimeTo12Hour(startTime)} - ${formatTimeTo12Hour(endTime)}`;
 };
 
-export const getEventDateStatus = (dateString) => {
+export const getEventDateStatus = (dateString, startTime = '00:00', endTime = '23:59') => {
   if (!dateString) return 'upcoming';
 
-  const eventDate = new Date(dateString);
-  if (Number.isNaN(eventDate.getTime())) return 'upcoming';
+  const eventStart = new Date(`${dateString}T${startTime || '00:00'}`);
+  const eventEnd = new Date(`${dateString}T${endTime || startTime || '23:59'}`);
+  if (Number.isNaN(eventStart.getTime()) || Number.isNaN(eventEnd.getTime())) return 'upcoming';
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  eventDate.setHours(0, 0, 0, 0);
+  const now = new Date();
+  const todayStart = new Date(now);
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEnd = new Date(now);
+  todayEnd.setHours(23, 59, 59, 999);
 
-  if (eventDate.getTime() < today.getTime()) return 'past';
-  if (eventDate.getTime() === today.getTime()) return 'today';
+  if (eventEnd.getTime() < now.getTime()) return 'past';
+  if (eventStart.getTime() > todayEnd.getTime()) return 'upcoming';
+  if (eventStart.getTime() < todayStart.getTime()) return 'today';
   return 'upcoming';
 };
 

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
+import {
+  useSendEmailOtpMutation,
+  useVerifyEmailOtpLoginMutation,
+} from '../../store/services/authApi';
+import { loginFulfilled } from '../../store/slices/authSlice';
 
 const OTP_LENGTH = 6;
 const OTP_DURATION_SECONDS = 30;
@@ -14,6 +20,7 @@ const textInputStyle = {
 };
 
 const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
+  const dispatch = useDispatch();
   const [step, setStep] = useState('entry');
   const [authMethod, setAuthMethod] = useState('email');
   const [email, setEmail] = useState('');
@@ -26,6 +33,9 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   const [secondsLeft, setSecondsLeft] = useState(OTP_DURATION_SECONDS);
   const otpInputRefs = useRef([]);
   const modalRef = useRef(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sendEmailOtp] = useSendEmailOtpMutation();
+  const [verifyEmailOtpLogin] = useVerifyEmailOtpLoginMutation();
 
   useEffect(() => {
     if (!open || step !== 'otp') return undefined;
@@ -79,6 +89,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       setPhoneError('');
       setOtpError('');
       setSecondsLeft(OTP_DURATION_SECONDS);
+      setIsSubmitting(false);
     }
   }, [open]);
 
@@ -102,6 +113,8 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   };
 
   const handleSendOtp = () => {
+    if (isSubmitting) return;
+
     if (isEmailMethod) {
       const trimmedEmail = email.trim();
 
@@ -116,11 +129,28 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         toastService.error('Please enter a valid email address');
         return;
       }
-
-      setEmail(trimmedEmail);
-      setEmailError('');
-      resetOtpState('OTP sent successfully to your email');
-      setStep('otp');
+      setIsSubmitting(true);
+      sendEmailOtp({
+        email: trimmedEmail,
+        source: 'event_auth_modal',
+        action: action === 'join' ? 'join event' : 'create event',
+        eventTitle,
+      })
+        .unwrap()
+        .then(() => {
+          setEmail(trimmedEmail);
+          setEmailError('');
+          resetOtpState('OTP sent successfully to your email');
+          setStep('otp');
+        })
+        .catch((err) => {
+          const errorMessage = err?.data?.message || 'Failed to send OTP to your email';
+          setEmailError(errorMessage);
+          toastService.error(errorMessage);
+        })
+        .finally(() => {
+          setIsSubmitting(false);
+        });
       return;
     }
 
@@ -145,6 +175,8 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   };
 
   const handleVerifyOtp = () => {
+    if (isSubmitting) return;
+
     if (secondsLeft <= 0) {
       toastService.error('OTP expired. Please resend OTP');
       return;
@@ -156,22 +188,42 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       return;
     }
 
-    setOtpError('');
-    toastService.success(
-      action === 'join'
-        ? `OTP verified via ${isEmailMethod ? 'email' : 'mobile'}. You can now join the event.`
-        : `OTP verified via ${isEmailMethod ? 'email' : 'mobile'}. You can now create your event.`,
-    );
+    setIsSubmitting(true);
+    verifyEmailOtpLogin({
+      email: email.trim(),
+      otp: otpValue,
+      source: 'event_auth_modal',
+      action: action === 'join' ? 'join event' : 'create event',
+      eventTitle,
+    })
+      .unwrap()
+      .then((response) => {
+        setOtpError('');
+        dispatch(loginFulfilled(response));
+        toastService.success(
+          action === 'join'
+            ? 'OTP verified successfully. You can continue to join the event.'
+            : 'OTP verified successfully. You can continue to create your event.',
+        );
 
-    setStep('entry');
-    setAuthMethod('email');
-    setEmail('');
-    setCountryCode('+91');
-    setPhoneNumber('');
-    setOtpDigits(Array(OTP_LENGTH).fill(''));
-    setSecondsLeft(OTP_DURATION_SECONDS);
-    onClose();
-    onVerified?.();
+        setStep('entry');
+        setAuthMethod('email');
+        setEmail('');
+        setCountryCode('+91');
+        setPhoneNumber('');
+        setOtpDigits(Array(OTP_LENGTH).fill(''));
+        setSecondsLeft(OTP_DURATION_SECONDS);
+        onClose();
+        onVerified?.(response);
+      })
+      .catch((err) => {
+        const errorMessage = err?.data?.message || 'Failed to verify OTP';
+        setOtpError(errorMessage);
+        toastService.error(errorMessage);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   };
 
   const handleResendOtp = () => {
@@ -187,8 +239,28 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       return;
     }
 
-    resetOtpState(`OTP resent successfully to your ${isEmailMethod ? 'email' : 'mobile number'}`);
-    otpInputRefs.current[0]?.focus();
+    setIsSubmitting(true);
+    sendEmailOtp({
+      email: email.trim(),
+      source: 'event_auth_modal',
+      action: action === 'join' ? 'join event' : 'create event',
+      eventTitle,
+    })
+      .unwrap()
+      .then(() => {
+        resetOtpState(
+          `OTP resent successfully to your ${isEmailMethod ? 'email' : 'mobile number'}`,
+        );
+        otpInputRefs.current[0]?.focus();
+      })
+      .catch((err) => {
+        const errorMessage = err?.data?.message || 'Failed to resend OTP';
+        setOtpError(errorMessage);
+        toastService.error(errorMessage);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   };
 
   const handleBackToEntry = () => {
@@ -293,30 +365,44 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-white/10 bg-[#101010]/65 px-6 py-6 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+        className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-primary
+   bg-[#0d9488]/90 px-6 py-6 text-white"
       >
+        {/* Background Effects */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
+          <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
+        </div>
+
+        {/* ✅ Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-2 right-2 z-50 flex items-center justify-center w-8 h-8 rounded-full bg-white transition"
+        >
+          <Icon name="close" size={18} />
+        </button>
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#f59e0b]/15 blur-3xl" />
+          <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
           <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
         </div>
 
         <div className="relative z-10 flex items-start justify-between">
           <div className="flex-1 text-center">
-            <p className="text-base font-medium leading-7 text-white/80">
+            <p className="text-base font-medium leading-7 text-white">
               Find offline experiences, join communities and connect with people
             </p>
             <h2 className="mt-8 text-2xl font-bold text-white">
               {step === 'entry' ? 'Enter Your Email' : 'Enter Your OTP'}
             </h2>
             {step === 'entry' ? (
-              <p className="mt-4 text-sm text-white/60">
+              <p className="mt-4 text-sm text-white">
                 Use your email to receive a one-time OTP and continue.
               </p>
             ) : (
-              <p className="mt-4 text-sm text-white/60">We have sent the OTP to your email.</p>
+              <p className="mt-4 text-sm text-white">We have sent the OTP to your email.</p>
             )}
             {eventTitle && (
-              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-[#5eead4]">
+              <p className="mt-2 text-sm tracking-[0.18em] font-bold  text-[#fff] underline">
                 {eventTitle}
               </p>
             )}
@@ -341,7 +427,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                   emailError ? 'border-red-400/70' : 'border-slate-200'
                 }`}
               />
-              {emailError && <p className="text-sm text-red-300">{emailError}</p>}
+              {emailError && <p className="text-base text-white">{emailError}</p>}
             </div>
 
             {/* {!isEmailMethod ? (
@@ -367,16 +453,17 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                     }`}
                   />
                 </div>
-                {phoneError && <p className="text-sm text-red-300">{phoneError}</p>}
+                {phoneError && <p className="text-base text-white">{phoneError}</p>}
               </div>
             ) : null} */}
 
             <Button
               type="button"
               onClick={handleSendOtp}
-              className="h-12 w-full rounded-lg bg-[linear-gradient(180deg,#14b8a6_0%,#0f766e_100%)] text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95"
+              disabled={isSubmitting}
+              className="h-12 w-full rounded-lg !bg-primary text-base font-bold uppercase tracking-[0.02em] !text-white hover:opacity-95 border border-white disabled:opacity-60"
             >
-              Send OTP
+              {isSubmitting ? 'Sending...' : 'Send OTP'}
             </Button>
 
             <p className="text-center text-sm leading-6 text-white">
@@ -390,11 +477,6 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
             >
               {isEmailMethod ? 'Sign in with Phone Number' : 'Sign in with Email'}
             </button> */}
-
-            <div className="border-t border-white/10 pt-5 text-center text-sm text-white/65">
-              Don&apos;t have an account?{' '}
-              <span className="font-semibold text-[#5eead4]">Create Account</span>
-            </div>
           </div>
         ) : (
           <div className="relative z-10 mt-3 space-y-1">
@@ -407,7 +489,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 OTP Valid For
               </p> */}
               <p
-                className={`mt-1 text-lg font-bold ${secondsLeft > 0 ? 'text-white' : 'text-red-300'}`}
+                className={`mt-1 text-lg font-bold ${secondsLeft > 0 ? 'text-white' : 'text-red-600'}`}
               >
                 {formattedTimer}
               </p>
@@ -436,19 +518,20 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                   />
                 ))}
               </div>
-              {otpError && <p className="text-sm text-red-300">{otpError}</p>}
+              {otpError && <p className="text-base text-white">{otpError}</p>}
             </div>
 
             <div className="space-y-4">
               <Button
                 type="button"
                 onClick={handleVerifyOtp}
-                className="h-12 w-full rounded-lg bg-primary text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95"
+                disabled={isSubmitting}
+                className="h-12 w-full rounded-lg bg-primary text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95 disabled:opacity-60"
               >
-                Verify
+                {isSubmitting ? 'Verifying...' : 'Verify'}
               </Button>
 
-              <p className="text-center text-sm text-white/55">
+              <p className="text-center text-sm text-white">
                 Didn&apos;t receive code?{' '}
                 {secondsLeft > 0 ? (
                   <span>Resend in {secondsLeft}s</span>
@@ -466,10 +549,10 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
               <button
                 type="button"
                 onClick={handleBackToEntry}
-                className="mx-auto flex items-center gap-2 text-base font-medium text-white transition hover:text-[#5eead4]"
+                className="mx-auto flex items-center gap-2 text-base font-medium text-white transition underline"
               >
                 <span aria-hidden="true">&larr;</span>
-                Back to email entry
+                Back to email
               </button>
             </div>
           </div>

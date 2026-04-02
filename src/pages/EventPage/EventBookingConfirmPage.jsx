@@ -1,17 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
-import { getEventById, registerForEvent } from './eventStore';
+import { getEventById } from './eventStore';
 import { EVENT_PAYMENT_METHODS } from './eventMockData';
 import { formatCurrency, formatDate, formatTimeRange } from './eventPageUtils';
+import { useRegisterForEventMutation } from '../../store/services/eventApi';
+import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 
 const EventBookingConfirmPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentUser = useSelector((state) => state?.auth?.user);
+  const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
   const selectedEvent = location.state?.selectedEvent;
+  const [registerForEvent, { isLoading: isRegistering }] = useRegisterForEventMutation();
+  const { data: professionalProfileResponse, isLoading: isProfessionalProfileLoading } =
+    useGetCurrentUserDetailsQuery(undefined, {
+      skip: currentUserRole !== 'professional',
+    });
 
   const event = useMemo(() => {
     if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
@@ -22,6 +30,34 @@ const EventBookingConfirmPage = () => {
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('upi');
+
+  useEffect(() => {
+    if (currentUserRole !== 'professional' || isProfessionalProfileLoading || !selectedEvent?._id) {
+      return;
+    }
+
+    const profileUser = professionalProfileResponse?.data?.user;
+    const isProfileComplete = Boolean(
+      profileUser?.name &&
+        profileUser?.email &&
+        profileUser?.contact_no &&
+        (profileUser?.address?.city || profileUser?.address?.street),
+    );
+
+    if (!isProfileComplete) {
+      toastService.info('Please complete your profile before joining an event.');
+      navigate('/booking/profile', {
+        replace: true,
+        state: { from: `/events/${selectedEvent._id}` },
+      });
+    }
+  }, [
+    currentUserRole,
+    isProfessionalProfileLoading,
+    professionalProfileResponse,
+    selectedEvent,
+    navigate,
+  ]);
 
   if (!event) {
     return (
@@ -79,24 +115,19 @@ const EventBookingConfirmPage = () => {
     toastService.success(`Coupon ${coupon.code} applied`);
   };
 
-  const completeFreeBooking = () => {
-    const confirmedEvent = registerForEvent({
-      eventId: event._id,
-      userId: currentUser?.id || currentUser?._id || 'current-user',
-      userName: currentUser?.name || 'Current User',
-      bookedSeats: selectedSeats,
-      totalAmount: 0,
-      appliedCoupon: null,
-      paymentMethod: 'free',
-      paymentStatus: 'Free',
-    });
+  const completeFreeBooking = async () => {
+    try {
+      const res = await registerForEvent({
+        eventId: event._id,
+        bookedSeats: selectedSeats,
+        paymentMethod: 'free',
+      }).unwrap();
 
-    toastService.success('Seat confirmed for this free event.');
-    navigate('/booking/my-events', {
-      state: {
-        joinedEvent: confirmedEvent,
-      },
-    });
+      toastService.success(res?.message || 'Seat confirmed for this free event.');
+      navigate('/booking/my-events');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to confirm seat.');
+    }
   };
 
   const proceedToPayment = () => {
@@ -115,11 +146,11 @@ const EventBookingConfirmPage = () => {
     });
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (isFull) return;
 
     if (isFreeEvent) {
-      completeFreeBooking();
+      await completeFreeBooking();
       return;
     }
 
@@ -140,7 +171,7 @@ const EventBookingConfirmPage = () => {
             onClick={() => navigate(-1)}
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
-            Back
+            ← Back
           </Button>
         </div>
 

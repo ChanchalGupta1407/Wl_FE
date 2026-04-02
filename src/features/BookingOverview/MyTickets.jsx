@@ -75,16 +75,16 @@ const MyTickets = () => {
   return (
     <>
       <DashboardHeader title="Help & Support" />
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="p-4 sm:p-6 max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Help & Support</h1>
+            <h1 className="text-xl md:text-3xl font-bold text-gray-800">Help & Support</h1>
             <p className="text-gray-600 mt-1">View and track your support tickets</p>
           </div>
           <button
             onClick={() => setShowRaiseModal(true)}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"
+            className="w-full md:w-auto px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center justify-center md:justify-start gap-2"
           >
             <Icon name="PlusWhite" className="w-5 h-5" />
             Raise Ticket
@@ -183,8 +183,8 @@ const MyTickets = () => {
                           {ticket.priority} Priority
                         </span>
                       </div>
-                      <h3 className="font-medium text-gray-800">{ticket.subject}</h3>
-                      <p className="text-sm text-gray-500 mt-1">
+                      <h3 className="font-medium text-gray-800 text-sm sm:text-base break-words">{ticket.subject}</h3>
+                      <p className="text-xs sm:text-sm text-gray-500 mt-1 break-words">
                         {getCategoryLabel(ticket.category)} • {formatDate(ticket.createdAt)}
                       </p>
                     </div>
@@ -220,13 +220,13 @@ const MyTickets = () => {
                     {ticket.images && ticket.images.length > 0 && (
                       <div className="mt-4">
                         <h4 className="text-sm font-medium text-gray-700 mb-2">Attached Images</h4>
-                        <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                           {ticket.images.map((image, index) => (
                             <a key={index} href={image} target="_blank" rel="noopener noreferrer">
                               <img
                                 src={image}
                                 alt={`Attachment ${index + 1}`}
-                                className="w-full h-16 object-cover rounded-lg border hover:opacity-90"
+                                className="w-full h-16 sm:h-20 object-cover rounded-lg border hover:opacity-90"
                               />
                             </a>
                           ))}

@@ -297,7 +297,7 @@ const ProfessionalProfile = () => {
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl">
+      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl pt-8">
         <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
           <div className="text-center ">
             <div className="h-24 w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">

@@ -35,10 +35,10 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
 
           <button
             onClick={() => onViewDetails(voucher)}
-            className="p-1.5 rounded-full bg-primary shadow-sm hover:bg-opacity-90 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-primary shadow-sm hover:bg-opacity-90 transition-colors"
             aria-label="View details"
           >
-            <Icon name="EyeOutLIneWhite" alt="View details" className="w-5 h-5" />
+            <Icon name="EyeOutLIneWhite" alt="View details" className="w-4 h-4" />
           </button>
         </div>
 
@@ -162,7 +162,7 @@ export default function Gift() {
   return (
     <>
       <DashboardHeader title="Gift Vouchers & Offers" />
-      <div className="min-h-screen bg-gray-50 pt-20 pb-6 lg:pt-6 lg:pb-12 px-2 sm:px-4">
+      <div className="min-h-screen bg-gray-50 pt-10 pb-6 lg:pt-6 lg:pb-12 px-2 sm:px-4">
         <div className="max-w-7xl mx-auto">
           {isLoading && (
             <div className="mb-4 text-sm text-gray-500">

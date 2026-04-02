@@ -44,15 +44,15 @@ const EditImagesOverlay = ({
 
   const handleSave = async () => {
     try {
-      await updateEntityDetails({ 
-        entityID: entityId, 
-        body: { 
+      await updateEntityDetails({
+        entityID: entityId,
+        body: {
           images: localImages,
           optimizedImages: localOptimizedImages
-        } 
+        }
       }).unwrap();
-      setEntityData((prev) => ({ 
-        ...prev, 
+      setEntityData((prev) => ({
+        ...prev,
         images: localImages,
         optimizedImages: localOptimizedImages
       })); // Update parent state on successful save
@@ -84,7 +84,7 @@ const EditImagesOverlay = ({
       <dialog
         id="custom-backdrop"
         open={isOpen}
-        className="custom-backdrop rounded-2xl p-6  max-w-md mx-auto z-50 overflow-y-auto top-[50px] bottom-[50px]"
+        className="custom-backdrop rounded-2xl bg-white p-4 md:p-6 md:mx-auto z-50 overflow-y-auto fixed inset-x-2 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 top-4 md:top-[15rem] bottom-4 md:bottom-auto md:max-h-[calc(100vh-10rem)] md:w-[min(640px,90vw)]"
       >
         <div>
           <div className="flex flex-wrap justify-center gap-4">

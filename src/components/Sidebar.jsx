@@ -66,14 +66,19 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   const activeClass = 'bg-white/20 border-r-4 border-white';
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
+  const isPathActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(path + '/');
+
   const renderMenu = (menus) =>
-    menus.map(({ title, icon, path, exact, subMenus }, index) => {
-      const isSubmenuOpen = openSubmenu === title;
-      const isSubmenuActive = subMenus?.some((sub) => location.pathname.startsWith(sub.path));
+    menus.map(({ title, icon, path, exact, subMenus, activePaths }, index) => {
+      const isCustomActive = activePaths?.some((p) => isPathActive(p));
+      const isSubmenuOpen =
+        openSubmenu === title || subMenus?.some((sub) => isPathActive(sub.path));
+      const isSubmenuActive = subMenus?.some((sub) => isPathActive(sub.path)) || isCustomActive;
 
       if (subMenus) {
         return (
-          <li key={index}>
+          <li key={title}>
             <button
               onClick={() => toggleSubmenu(title)}
               className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
@@ -107,7 +112,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
             {isSubmenuOpen && !collapsed && (
               <ul className="bg-black/10 mt-1 rounded-sm overflow-hidden">
                 {subMenus.map((sub, subIndex) => (
-                  <li key={subIndex}>
+                  <li key={sub.path}>
                     <NavLink
                       to={sub.path}
                       end={sub.exact}
@@ -126,15 +131,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }
 
       return (
-        <li key={index}>
+        <li key={title}>
           <NavLink
             to={path}
             end={exact}
-            className={({ isActive }) =>
-              `${commonClass} ${isActive ? activeClass : hoverClass} ${
-                collapsed ? 'justify-center ' : ''
-              }`
-            }
+            className={({ isActive }) => {
+              const finalActive = isActive || isCustomActive;
+
+              return `${commonClass} ${
+                finalActive ? activeClass : hoverClass
+              } ${collapsed ? 'justify-center ' : ''}`;
+            }}
           >
             {/* Fix icon stretch when collapsed */}
             <span
@@ -165,6 +172,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Events',
       icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
       path: '/entity-manager/entity-events',
+      activePaths: [
+        '/entity-manager/entity-events',
+        '/entity-manager/events/detail',
+        '/entity-manager/events/create',
+        '/entity-manager/events/edit',
+      ],
     },
     {
       title: 'Profile',
@@ -286,6 +299,9 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Event Approvals',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/event-approvals',
+      activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
+    },
+    {
       title: 'CRM Management',
       icon: <Icon name="Entities" className="w-10 h-10 " />,
       subMenus: crmSubMenus,
@@ -433,6 +449,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'My Events',
       icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
       path: '/booking/my-events',
+      activePaths: [
+        '/booking/my-events',
+        '/booking/events/detail',
+        '/booking/events/create',
+        '/booking/events/edit',
+      ],
     },
     {
       title: 'Gift Vouchers',

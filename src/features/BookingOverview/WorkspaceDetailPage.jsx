@@ -13,16 +13,17 @@ import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import StarRating from '../EntityManager/Feedback/StarRating';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
-import { getVenueEvents, initializeEventStore } from '../../pages/EventPage/eventStore';
 import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
 import { useCheckInMutation } from '@/store/services/communityApi';
+import { useGetEventsQuery } from '../../store/services/eventApi';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e',
@@ -156,15 +157,14 @@ const WorkspaceDetailPage = () => {
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
-
-  useEffect(() => {
-    initializeEventStore();
-  }, []);
+  const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id }, { skip: !id });
 
   const approvedEvents = useMemo(() => {
-    if (!workspace?._id) return [];
-    return getVenueEvents(workspace._id);
-  }, [workspace?._id]);
+    return (venueEventsResponse?.data || []).filter((event) => {
+      const dateStatus = getEventDateStatus(event.date, event.startTime, event.endTime);
+      return (event.status || 'Pending Approval') === 'Approved' && dateStatus !== 'past';
+    });
+  }, [venueEventsResponse]);
 
   const canHostEvents = workspace?.allowEventHosting !== false;
 
@@ -418,7 +418,6 @@ const WorkspaceDetailPage = () => {
                 <TabsTrigger value="networking">Networking</TabsTrigger>
                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
                 <TabsTrigger value="events">Events</TabsTrigger>
-
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">

@@ -11,7 +11,13 @@ import { IoCalendarSharp } from 'react-icons/io5';
 import { SiTablecheck } from 'react-icons/si';
 import { FiEdit } from 'react-icons/fi';
 import { FaRegSave } from 'react-icons/fa';
-import { MdOutlineEdit, MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
+import {
+  MdOutlineEdit,
+  MdRestaurantMenu,
+  MdDeliveryDining,
+  MdPayment,
+  MdShield,
+} from 'react-icons/md';
 
 const AdminSidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -58,6 +64,11 @@ const AdminSidebar = ({ open, setOpen }) => {
       title: 'Bookings',
       icon: <IoCalendarSharp />,
       path: '/admin/bookings',
+    },
+    {
+      title: 'Events',
+      icon: <MdOutlineEdit />,
+      path: '/admin/all-events',
     },
     {
       title: 'Transactions',

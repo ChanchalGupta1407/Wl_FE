@@ -124,7 +124,7 @@ const Select = ({
   );
 };
 
-const SelectTrigger = React.forwardRef(({ className = '', disabled, children }, ref) => {
+const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ...props }, ref) => {
   const { isOpen, setIsOpen, variant, triggerRef } = React.useContext(SelectContext);
 
   const legacyStyle = `
@@ -153,6 +153,7 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children }, 
       }}
       disabled={disabled}
       onClick={() => !disabled && setIsOpen(!isOpen)}
+      {...props}
       className={`
         ${variant === 'legacy' ? legacyStyle : modernStyle}
         ${isOpen ? 'ring-2 ring-[var(--color-primary)] border-[var(--color-primary)]' : ''}
@@ -237,13 +238,24 @@ const SelectItem = ({ children, value, className = '' }) => {
 
   const isSelected = selectedValue === value;
 
+  const handleSelect = () => {
+    if (variant === 'modern') {
+      onValueChange(value, children);
+    } else {
+      onValueChange(value);
+    }
+  };
+
   return (
     <div
-      onClick={() => {
-        if (variant === 'modern') {
-          onValueChange(value, children);
-        } else {
-          onValueChange(value);
+      role="option"
+      tabIndex={0}
+      aria-selected={isSelected}
+      onClick={handleSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
         }
       }}
       className={`

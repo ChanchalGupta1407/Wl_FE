@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useGoogleLoginMutation, useLoginMutation } from '@/store/services/authApi';
+import {
+  useGoogleLoginMutation,
+  useLoginMutation,
+  useSendEmailOtpMutation,
+  useVerifyEmailOtpLoginMutation,
+} from '@/store/services/authApi';
 import { motion } from 'framer-motion';
 import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
@@ -57,9 +62,12 @@ const SignIn = () => {
 
   const [login] = useLoginMutation();
   const [googleLogin] = useGoogleLoginMutation();
+  const [sendEmailOtp] = useSendEmailOtpMutation();
+  const [verifyEmailOtpLogin] = useVerifyEmailOtpLoginMutation();
 
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
   const role = useSelector((store) => store?.auth?.user?.role);
+  const profileComplete = useSelector((store) => store?.auth?.user?.profileComplete);
   const redirectIntent = useSelector((store) => store?.booking?.redirectIntent);
 
   const otpValue = otpDigits.join('');
@@ -143,12 +151,23 @@ const SignIn = () => {
 
   useEffect(() => {
     if (isAuthenticated && role) {
+      const lowerCaseRole = role.toLowerCase().trim();
+      const isProfessionalProfileIncomplete =
+        lowerCaseRole === 'professional' && profileComplete === false;
+
+      if (isProfessionalProfileIncomplete) {
+        navigate('/booking/profile', {
+          replace: true,
+          state: redirectFrom ? { from: redirectFrom } : location.state,
+        });
+        return;
+      }
+
       // Prioritize redirection from URL query parameter
       if (redirectFrom) {
         navigate(redirectFrom, { replace: true });
         return;
       }
-      const lowerCaseRole = role.toLowerCase().trim();
 
       const intent = redirectIntent || null;
       if (intent) dispatch(clearRedirectIntent());
@@ -208,7 +227,16 @@ const SignIn = () => {
         navigate('/org/dashboard', { replace: true });
       }
     }
-  }, [isAuthenticated, role, redirectIntent, navigate, dispatch, redirectFrom, location.state]);
+  }, [
+    isAuthenticated,
+    role,
+    profileComplete,
+    redirectIntent,
+    navigate,
+    dispatch,
+    redirectFrom,
+    location.state,
+  ]);
 
   const onHandleClick = () => {
     navigate('/forgot-password');
@@ -263,13 +291,27 @@ const SignIn = () => {
       return;
     }
 
-    setOtpContact((prev) => ({ ...prev, email: trimmedEmail }));
-    setOtpDigits(Array(OTP_LENGTH).fill(''));
-    setOtpError('');
-    setSecondsLeft(OTP_DURATION_SECONDS);
-    setOtpStep('verify');
-    toastService.success(`OTP sent to your email`);
-    //  Use ${DUMMY_OTP}
+    setIsLoading(true);
+    try {
+      await sendEmailOtp({
+        email: trimmedEmail,
+        source: 'signin',
+        action: 'sign in',
+      }).unwrap();
+
+      setOtpContact((prev) => ({ ...prev, email: trimmedEmail }));
+      setOtpDigits(Array(OTP_LENGTH).fill(''));
+      setOtpError('');
+      setSecondsLeft(OTP_DURATION_SECONDS);
+      setOtpStep('verify');
+      toastService.success('OTP sent to your email');
+    } catch (err) {
+      const errorMessage = err?.data?.message || 'Failed to send OTP to your email.';
+      setContactError(errorMessage);
+      toastService.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSendOtp = async () => {
@@ -322,15 +364,25 @@ const SignIn = () => {
       return;
     }
 
-    if (otpValue !== DUMMY_OTP) {
-      const errorMessage = 'Invalid OTP.';
+    setIsLoading(true);
+    try {
+      const response = await verifyEmailOtpLogin({
+        email: otpContact.email.trim(),
+        otp: otpValue,
+        source: 'signin',
+        action: 'sign in',
+      }).unwrap();
+
+      dispatch(loginFulfilled(response));
+      toastService.success(response?.message || 'Email verified successfully with OTP.');
+      resetOtpState('email-otp');
+    } catch (err) {
+      const errorMessage = err?.data?.message || 'Failed to verify OTP.';
       setOtpError(errorMessage);
       toastService.error(errorMessage);
-      return;
+    } finally {
+      setIsLoading(false);
     }
-
-    toastService.success('Email verified successfully with OTP.');
-    resetOtpState('email-otp');
   };
 
   const handleVerifyOtp = async () => {
@@ -515,10 +567,13 @@ const SignIn = () => {
 
           const userRole = responseData.user?.role?.toLowerCase()?.trim();
           const isNewUser = responseData.user?.isNewUser === true;
+          const isProfileComplete = responseData.user?.profileComplete !== false;
 
-          // Prioritize redirection from URL query parameter
-          if (redirectFrom) {
-            navigate(redirectFrom);
+          if (userRole === 'professional' && !isProfileComplete) {
+            navigate('/booking/profile', {
+              replace: true,
+              state: redirectFrom ? { from: redirectFrom } : undefined,
+            });
             return;
           }
 
@@ -531,6 +586,12 @@ const SignIn = () => {
 
           const openBooking = intent?.openBooking === true;
           const workspaceId = intent?.workspaceId;
+
+          // Prioritize redirection from URL query parameter
+          if (redirectFrom) {
+            navigate(redirectFrom);
+            return;
+          }
 
           if (userRole === 'entity_manager') {
             navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');

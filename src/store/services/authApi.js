@@ -4,6 +4,20 @@ import { PURGE } from 'redux-persist';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    sendEmailOtp: builder.mutation({
+      query: (body) => ({
+        url: '/send-email-otp',
+        method: 'POST',
+        body,
+      }),
+    }),
+    verifyEmailOtpLogin: builder.mutation({
+      query: (body) => ({
+        url: '/verify-email-otp-login',
+        method: 'POST',
+        body,
+      }),
+    }),
     verifyAndSignIn: builder.mutation({
       query: (body) => ({
         url: '/verify_user_and_login',
@@ -89,6 +103,8 @@ function performLogoutCleanup(dispatch) {
 }
 
 export const {
+  useSendEmailOtpMutation,
+  useVerifyEmailOtpLoginMutation,
   useVerifyAndSignInMutation,
   useLoginMutation,
   useRegisterMutation,

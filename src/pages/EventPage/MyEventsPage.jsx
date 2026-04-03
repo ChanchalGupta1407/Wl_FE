@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardHeader from '../../components/DashboardHeader';
 import { Button } from '../../features/BookingOverview/ui/button';
-import { getHostedEventsForUser, getJoinedEventsForUser, initializeEventStore } from './eventStore';
+import { useGetMyEventsQuery } from '../../store/services/eventApi';
 import {
   formatCategoryLabel,
   formatDate,
   formatPrice,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
+  getEventSortTime,
 } from './eventPageUtils';
 
 const FILTERS = [
@@ -25,11 +26,22 @@ const getEventGroup = (event, type) => {
 
   if (normalizedStatus === 'rejected') return 'rejected';
   if (normalizedStatus === 'pending approval' || normalizedStatus === 'pending') return 'pending';
-  return getEventDateStatus(event.date) === 'past' ? 'past' : 'active';
+  return getEventDateStatus(event) === 'past' ? 'past' : 'active';
 };
 
-const EventSummaryCard = ({ event, type, onView }) => (
-  <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+const isEditableHostedEvent = (event = {}) => {
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  return (
+    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    getEventDateStatus(event) !== 'past'
+  );
+};
+
+const EventSummaryCard = ({ event, type, onView, onEdit }) => {
+  const schedule = getEventSchedule(event);
+
+  return (
+    <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
@@ -46,11 +58,11 @@ const EventSummaryCard = ({ event, type, onView }) => (
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <div>
         <p className="text-sm text-slate-500">Date</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+        <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
       </div>
       <div>
         <p className="text-sm text-slate-500">Time</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(event.startTime, event.endTime)}</p>
+        <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
       </div>
       <div>
         <p className="text-sm text-slate-500">Category</p>
@@ -59,6 +71,12 @@ const EventSummaryCard = ({ event, type, onView }) => (
       <div>
         <p className="text-sm text-slate-500">Venue</p>
         <p className="mt-1 font-semibold text-slate-900">{event.venueName}</p>
+      </div>
+      <div>
+        <p className="text-sm text-slate-500">Host name</p>
+        <p className="mt-1 font-semibold text-slate-900">
+          {event.hostName || (type === 'hosted' ? 'You' : '-')}
+        </p>
       </div>
       <div>
         <p className="text-sm text-slate-500">Pricing</p>
@@ -74,8 +92,10 @@ const EventSummaryCard = ({ event, type, onView }) => (
 
     {type === 'hosted' && (
       <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">Admin review notes</p>
-        <p className="mt-1">{event.internalNotes?.trim() || 'No internal notes yet.'}</p>
+        <p className="font-semibold">Admin notes</p>
+        <p className="mt-1">{event.adminNotes?.trim() || 'No admin notes yet.'}</p>
+        <p className="mt-3 font-semibold">Venue notes</p>
+        <p className="mt-1">{event.venueNotes?.trim() || 'No venue notes yet.'}</p>
       </div>
     )}
 
@@ -89,47 +109,41 @@ const EventSummaryCard = ({ event, type, onView }) => (
       </div>
     )}
 
-    <Button
-      type="button"
-      onClick={() => onView?.(event)}
-      className="mt-5 rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
-    >
-      View Event
-    </Button>
-  </article>
-);
+    <div className="mt-5 flex flex-wrap gap-3">
+      <Button
+        type="button"
+        onClick={() => onView?.(event)}
+        className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
+      >
+        View Event
+      </Button>
+
+      {type === 'hosted' && isEditableHostedEvent(event) && (
+        <Button
+          type="button"
+          onClick={() => onEdit?.(event)}
+          className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+        >
+          Edit Event
+        </Button>
+      )}
+    </div>
+    </article>
+  );
+};
 
 const MyEventsPage = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const currentUser = useSelector((state) => state?.auth?.user);
 
   const [activeTab, setActiveTab] = useState('hosted');
   const [hostedFilter, setHostedFilter] = useState('active');
   const [joinedFilter, setJoinedFilter] = useState('active');
 
-  useEffect(() => {
-    initializeEventStore();
-  }, []);
+  const { data, isLoading, isError } = useGetMyEventsQuery();
 
-  const injectedHostedEvent = location.state?.hostedEvent;
-  const injectedJoinedEvent = location.state?.joinedEvent;
-
-  const hostedEvents = useMemo(() => {
-    const items = getHostedEventsForUser(currentUser);
-    const nextItems = injectedHostedEvent ? [injectedHostedEvent, ...items] : items;
-    return nextItems.filter(
-      (event, index, array) => index === array.findIndex((item) => item._id === event._id),
-    );
-  }, [currentUser, injectedHostedEvent]);
-
-  const joinedEvents = useMemo(() => {
-    const items = getJoinedEventsForUser(currentUser);
-    const nextItems = injectedJoinedEvent ? [injectedJoinedEvent, ...items] : items;
-    return nextItems.filter(
-      (event, index, array) => index === array.findIndex((item) => item._id === event._id),
-    );
-  }, [currentUser, injectedJoinedEvent]);
+  // transformResponse in eventApi returns { hosted: [], joined: [] }
+  const hostedEvents = useMemo(() => data?.hosted || [], [data]);
+  const joinedEvents = useMemo(() => data?.joined || [], [data]);
 
   const currentEvents = activeTab === 'hosted' ? hostedEvents : joinedEvents;
   const currentFilter = activeTab === 'hosted' ? hostedFilter : joinedFilter;
@@ -139,8 +153,8 @@ const MyEventsPage = () => {
       currentEvents
         .filter((event) => getEventGroup(event, activeTab) === currentFilter)
         .sort((left, right) => {
-          const leftDate = new Date(`${left.date}T${left.startTime || '00:00'}`).getTime();
-          const rightDate = new Date(`${right.date}T${right.startTime || '00:00'}`).getTime();
+          const leftDate = getEventSortTime(left);
+          const rightDate = getEventSortTime(right);
           return currentFilter === 'past' || currentFilter === 'rejected' || currentFilter === 'pending'
             ? rightDate - leftDate
             : leftDate - rightDate;
@@ -172,13 +186,22 @@ const MyEventsPage = () => {
                   Track the events you host, the events you join, and the approval state that controls visibility.
                 </p>
               </div>
-              <Button
-                type="white"
-                onClick={() => navigate('/booking/events/create')}
-                className="rounded-2xl !bg-white px-5 py-3 font-semibold !text-[#0d9488] hover:bg-slate-100"
-              >
-               + Create Event
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  onClick={() => navigate('/events')}
+                  className="rounded-2xl border border-white bg-transparent px-5 py-3 font-semibold text-white hover:bg-white/10"
+                >
+                  View All Events
+                </Button>
+                <Button
+                  type="white"
+                  onClick={() => navigate('/booking/events/create')}
+                  className="rounded-2xl !bg-white px-5 py-3 font-semibold !text-[#0d9488] hover:bg-slate-100"
+                >
+                  + Create Event
+                </Button>
+              </div>
             </div>
           </section>
 
@@ -225,7 +248,16 @@ const MyEventsPage = () => {
             ))}
           </div>
 
-          {filteredEvents.length > 0 ? (
+          {isLoading ? (
+            <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <h2 className="text-xl font-bold text-slate-900">Loading events...</h2>
+            </div>
+          ) : isError ? (
+            <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <h2 className="text-xl font-bold text-slate-900">Failed to load events</h2>
+              <p className="mt-2 text-sm text-slate-500">Please try again.</p>
+            </div>
+          ) : filteredEvents.length > 0 ? (
             <div className="grid gap-5 md:grid-cols-2">
               {filteredEvents.map((event) => (
                 <EventSummaryCard
@@ -237,6 +269,14 @@ const MyEventsPage = () => {
                       state: {
                         selectedEvent,
                         eventType: activeTab,
+                      },
+                    })
+                  }
+                  onEdit={(selectedEvent) =>
+                    navigate('/booking/events/create', {
+                      state: {
+                        editEvent: selectedEvent,
+                        isEditMode: true,
                       },
                     })
                   }

@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import Icon from '../../components/Icon/Icon';
+import EventAuthModal from './EventAuthModal';
 import { getEventById, getStoredEvents, initializeEventStore } from './eventStore';
 import {
   formatCategoryLabel,
@@ -10,7 +11,10 @@ import {
   formatDate,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
 } from './eventPageUtils';
+import { useGetAdminEventByIdQuery, useGetEventByIdQuery } from '../../store/services/eventApi';
+import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 
 const statusClasses = {
   Approved: 'bg-emerald-100 text-emerald-700',
@@ -19,19 +23,45 @@ const statusClasses = {
   Rejected: 'bg-red-100 text-red-700',
 };
 
+const isEditableHostedEvent = (event = {}) => {
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  return (
+    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    getEventDateStatus(event) !== 'past'
+  );
+};
+
 const EventDetailPage = ({ role = 'professional' }) => {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const currentUser = useSelector((state) => state?.auth?.user);
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
+  const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
+  const eventType = location.state?.eventType || 'public';
+  const selectedEvent = location.state?.selectedEvent;
+  const isAdminView = role === 'admin' || Boolean(location.state?.isAdminView);
+  const resolvedEventId = eventId || selectedEvent?._id;
+
+  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
+    resolvedEventId,
+    {
+      skip: !resolvedEventId || isAdminView,
+    },
+  );
+
+  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading } =
+    useGetAdminEventByIdQuery(resolvedEventId, {
+      skip: !resolvedEventId || !isAdminView,
+    });
+
+  const { data: professionalProfileResponse } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated || currentUserRole !== 'professional',
+  });
 
   useEffect(() => {
     initializeEventStore();
   }, []);
-
-  const eventType = location.state?.eventType || 'public';
-  const selectedEvent = location.state?.selectedEvent;
 
   const rolePaths = {
     create:
@@ -42,12 +72,41 @@ const EventDetailPage = ({ role = 'professional' }) => {
           : '/booking/events/create',
     booking: '/events/confirm-booking',
   };
+  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEvent: null });
 
   const event = useMemo(() => {
-    if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
+    // Always prefer API response if available (has proper hostName population)
+    if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
+    if (fetchedEventResponse?.data) return fetchedEventResponse.data;
+    // Fallback to state data if API fails or for pending events
+    if (selectedEvent?._id) return selectedEvent;
+    // Fallback to local store
     if (eventId) return getEventById(eventId);
     return getStoredEvents()[0] || null;
-  }, [eventId, selectedEvent]);
+  }, [eventId, selectedEvent, fetchedEventResponse, fetchedAdminEventResponse]);
+  const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
+
+  const eventImages = useMemo(() => {
+    if (!event) return [];
+    if (Array.isArray(event.images) && event.images.length > 0) return event.images.filter(Boolean);
+    return event.image ? [event.image] : [];
+  }, [event]);
+  const [selectedImage, setSelectedImage] = useState('');
+
+  useEffect(() => {
+    setSelectedImage(eventImages[0] || '');
+  }, [eventImages]);
+
+  if (!event && (isFetchedEventLoading || isFetchedAdminEventLoading)) {
+    return (
+      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
+        <div className="mx-auto max-w-4xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+          <p className="mt-2 text-sm text-slate-500">Please wait.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
@@ -73,18 +132,60 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const attendeeRecord = (event.attendees || []).find(
     (attendee) => String(attendee.userId) === String(userId),
   );
+  const hasReservedEvent = Boolean(attendeeRecord);
   const isHostedView = eventType === 'hosted';
   const isJoinedView = eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed';
-  const isPublicView = !isHostedView && !isJoinedView;
-  const isPastEvent = getEventDateStatus(event.date) === 'past';
+  const shouldShowRegistrationCta = !isAdminView && !isHostedView;
+  const isPastEvent = getEventDateStatus(event) === 'past';
   const isFull = Number(event.remainingSeats || 0) <= 0;
-  const eventStatus = isJoinedView ? attendeeRecord?.joinedStatus || 'Confirmed' : event.status || 'Approved';
-  const canEditHostedEvent = isHostedView && !isPastEvent && event.status !== 'Rejected';
+  const eventStatus = isJoinedView
+    ? attendeeRecord?.joinedStatus || 'Confirmed'
+    : event.status || 'Approved';
+  const canEditEvent = isEditableHostedEvent(event) && (isAdminView || isHostedView);
+  const professionalProfile = professionalProfileResponse?.data?.user;
+  const isProfessionalProfileComplete =
+    currentUserRole !== 'professional'
+      ? true
+      : Boolean(
+          professionalProfile?.name &&
+            professionalProfile?.email &&
+            professionalProfile?.contact_no &&
+            (professionalProfile?.address?.city || professionalProfile?.address?.street),
+        );
+  const primaryCtaLabel = hasReservedEvent
+    ? 'Reserved'
+    : isAuthenticated && currentUserRole === 'professional' && isProfessionalProfileComplete
+      ? 'Join Now'
+      : 'Register / Book';
 
   const handleRegister = () => {
     if (!isAuthenticated) {
-      const redirectPath = encodeURIComponent(`/events/${event._id}`);
-      navigate(`/signin?redirect=${redirectPath}`);
+      setAuthModal({ open: true, action: 'join', selectedEvent: event });
+      return;
+    }
+
+    if (currentUserRole === 'professional' && !isProfessionalProfileComplete) {
+      navigate('/booking/profile', {
+        state: { from: `/events/${event._id}` },
+      });
+      return;
+    }
+
+    navigate(rolePaths.booking, {
+      state: {
+        selectedEvent: event,
+      },
+    });
+  };
+
+  const handleAuthVerified = (authResponse) => {
+    const isProfileComplete =
+      authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
+
+    if (isProfileComplete === false) {
+      navigate('/booking/profile', {
+        state: { from: `/events/${event._id}` },
+      });
       return;
     }
 
@@ -113,14 +214,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
             onClick={() => navigate(-1)}
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
-            Back
+            ← Back
           </Button>
         </div>
 
         <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="relative min-h-[320px] overflow-hidden">
-              <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
+              <img
+                src={selectedImage || event.image}
+                alt={event.title}
+                className="h-full w-full object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                 <div className="mb-3 flex flex-wrap gap-2">
@@ -138,6 +243,28 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 <h1 className="max-w-3xl text-3xl font-bold md:text-4xl">{event.title}</h1>
                 <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">{event.tagline}</p>
               </div>
+              {eventImages.length > 1 && (
+                <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-4">
+                  {eventImages.map((imageUrl, index) => (
+                    <button
+                      key={`${event._id}-image-${index + 1}`}
+                      type="button"
+                      onClick={() => setSelectedImage(imageUrl)}
+                      className={`h-14 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${
+                        selectedImage === imageUrl
+                          ? 'border-white shadow-lg'
+                          : 'border-white/30 opacity-85'
+                      }`}
+                    >
+                      <img
+                        src={imageUrl}
+                        alt={`${event.title} ${index + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <aside className="bg-[#f8fffe] p-6">
@@ -160,11 +287,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 <div className="mt-5 space-y-3 text-sm text-slate-600">
                   <div className="flex items-center gap-3">
                     <Icon name="CalenderIcon" className="h-7 w-7 text-[#0d9488]" />
-                    <span>{formatDate(event.date)}</span>
+                    <span>{formatDate(schedule.date)}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <Icon name="Clock" className="h-7 w-7 text-[#0d9488]" />
-                    <span>{formatTimeRange(event.startTime, event.endTime)}</span>
+                    <span>{formatTimeRange(schedule.startTime, schedule.endTime)}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <Icon name="MapPin" className="h-8 w-8 text-[#0d9488]" />
@@ -178,23 +305,24 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     <p className="mt-2">Seats: {attendeeRecord.bookedSeats}</p>
                     <p className="mt-1">
                       Payment: {attendeeRecord.paymentStatus || 'Free'}
-                      {attendeeRecord.totalAmount > 0 ? ` (${formatCurrency(attendeeRecord.totalAmount)})` : ''}
+                      {attendeeRecord.totalAmount > 0
+                        ? ` (${formatCurrency(attendeeRecord.totalAmount)})`
+                        : ''}
                     </p>
                   </div>
                 )}
 
-                {isHostedView && (
+                {(isHostedView || isAdminView) && (
                   <div className="mt-5 rounded-2xl bg-[#fff8eb] p-4 text-sm text-slate-700">
                     <p className="font-semibold text-slate-900">Review status</p>
                     <p className="mt-2">Current status: {event.status || 'Pending Approval'}</p>
-                    <p className="mt-2">
-                      Internal notes: {event.internalNotes?.trim() || 'No internal notes yet.'}
-                    </p>
+                    <p className="mt-2">Admin notes: {event.adminNotes?.trim() || 'No admin notes yet.'}</p>
+                    <p className="mt-2">Venue notes: {event.venueNotes?.trim() || 'No venue notes yet.'}</p>
                   </div>
                 )}
 
                 <div className="mt-5 space-y-3">
-                  {canEditHostedEvent && (
+                  {canEditEvent && (
                     <Button
                       type="button"
                       onClick={handleEdit}
@@ -204,22 +332,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     </Button>
                   )}
 
-                  {isPublicView && (
+                  {shouldShowRegistrationCta && (
                     <Button
                       type="button"
                       onClick={handleRegister}
-                      disabled={isFull || isPastEvent}
+                      disabled={hasReservedEvent || isFull || isPastEvent}
                       className={`w-full rounded-2xl px-6 py-3 text-white ${
-                        isFull || isPastEvent
+                        hasReservedEvent || isFull || isPastEvent
                           ? 'cursor-not-allowed bg-slate-300'
                           : 'bg-[#0d9488] hover:bg-[#0f766e]'
                       }`}
                     >
-                      {isPastEvent ? 'Event Closed' : isFull ? 'Event Full' : 'Register / Book'}
+                      {isPastEvent ? 'Event Closed' : isFull ? 'Event Full' : primaryCtaLabel}
                     </Button>
                   )}
 
-                  {!isAuthenticated && isPublicView && (
+                  {!isAuthenticated && shouldShowRegistrationCta && !hasReservedEvent && (
                     <p className="text-center text-xs text-slate-500">
                       Sign in is required before registering for an event.
                     </p>
@@ -237,6 +365,28 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   {event.description}
                 </p>
               </section>
+
+              {eventImages.length > 1 && (
+                <section className="rounded-[28px] border border-slate-200 bg-white p-6">
+                  <h2 className="text-xl font-bold text-slate-900">Event Gallery</h2>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {eventImages.map((imageUrl, index) => (
+                      <button
+                        key={`${event._id}-gallery-${index + 1}`}
+                        type="button"
+                        onClick={() => setSelectedImage(imageUrl)}
+                        className="overflow-hidden rounded-2xl border border-slate-200"
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={`${event.title} gallery ${index + 1}`}
+                          className="h-44 w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <section className="rounded-[28px] border border-slate-200 bg-white p-6">
                 <h2 className="text-xl font-bold text-slate-900">Event Rules</h2>
@@ -277,7 +427,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-slate-500">City</p>
-                    <p className="mt-1 font-semibold text-slate-900">{event.location?.city || '-'}</p>
+                    <p className="mt-1 font-semibold text-slate-900">
+                      {event.location?.city || '-'}
+                    </p>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-slate-500">Remaining seats</p>
@@ -299,8 +451,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                               key={offer.id || `${offer.people}-${offer.price}`}
                               className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
                             >
-                              <span className="font-semibold text-slate-900">{offer.people} seats</span>
-                              <span className="ml-2 text-slate-600">at {formatCurrency(offer.price)} per person</span>
+                              <span className="font-semibold text-slate-900">
+                                {offer.people} seats
+                              </span>
+                              <span className="ml-2 text-slate-600">
+                                at {formatCurrency(offer.price)} per person
+                              </span>
                             </div>
                           ))}
                         </div>
@@ -334,19 +490,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </div>
                 </section>
               )}
-
-              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                <h2 className="text-xl font-bold text-slate-900">Frontend Integration Notes</h2>
-                <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  <li>Event status drives publication across venue, events listing, and dashboards.</li>
-                  <li>Venue data is attached directly to the event so API mapping stays predictable.</li>
-                  <li>Attendee records include seats, amount, payment method, and payment status.</li>
-                </ul>
-              </section>
             </div>
           </div>
         </section>
       </div>
+
+      <EventAuthModal
+        open={authModal.open}
+        action={authModal.action}
+        eventTitle={authModal.selectedEvent?.title}
+        onClose={() => setAuthModal({ open: false, action: '', selectedEvent: null })}
+        onVerified={handleAuthVerified}
+      />
     </div>
   );
 };

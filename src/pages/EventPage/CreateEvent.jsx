@@ -15,8 +15,15 @@ import {
   useGetAllEntityDataMutation,
   useGetEntityDataByIdQuery,
 } from '../../store/services/bookingApi';
+import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import { useUploadFileMutation } from '../../store/services/api';
 import toastService from '../../utils/toastService';
-import { upsertEvent } from './eventStore';
+import {
+  useAdminUpdateEventMutation,
+  useCreateAdminEventMutation,
+  useCreateEventMutation,
+  useUpdateEventMutation,
+} from '../../store/services/eventApi';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventMockData';
 
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
@@ -54,26 +61,100 @@ const clampNumericString = (value, { min = 0, max } = {}) => {
   return String(boundedValue);
 };
 
+const extractPostalCode = (value = '') => {
+  const match = String(value).match(/\b\d{6}\b/);
+  return match?.[0] || '';
+};
+
+const asValidDate = (value) => {
+  if (!value) return null;
+  const nextDate = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(nextDate.getTime()) ? null : nextDate;
+};
+
+const buildEventSchedule = ({ startDateTime, endDateTime, date, startTime, endTime } = {}) => {
+  const normalizedStart = asValidDate(startDateTime);
+  const normalizedEnd = asValidDate(endDateTime);
+  const derivedStart = asValidDate(date && startTime ? `${date}T${startTime}` : null);
+  let derivedEnd = asValidDate(date && endTime ? `${date}T${endTime}` : null);
+
+  if (derivedStart && derivedEnd && derivedEnd <= derivedStart) {
+    derivedEnd = new Date(derivedEnd.getTime() + 24 * 60 * 60 * 1000);
+  }
+
+  if (date && startTime && endTime) {
+    return {
+      startDateTime: normalizedStart || derivedStart,
+      endDateTime: normalizedEnd || derivedEnd,
+      date,
+      startTime,
+      endTime,
+    };
+  }
+
+  if (normalizedStart && normalizedEnd) {
+    return {
+      startDateTime: normalizedStart,
+      endDateTime: normalizedEnd,
+      date: normalizedStart.toISOString().slice(0, 10),
+      startTime: `${String(normalizedStart.getHours()).padStart(2, '0')}:${String(normalizedStart.getMinutes()).padStart(2, '0')}`,
+      endTime: `${String(normalizedEnd.getHours()).padStart(2, '0')}:${String(normalizedEnd.getMinutes()).padStart(2, '0')}`,
+    };
+  }
+
+  return {
+    startDateTime: derivedStart,
+    endDateTime: derivedEnd,
+    date: date || '',
+    startTime: startTime || '',
+    endTime: endTime || '',
+  };
+};
+
+const getAddressDetails = (source = {}) => {
+  const address = source?.address || source || {};
+  const fullAddress =
+    address.formattedAddress ||
+    [
+      address.street,
+      address.area,
+      address.locality,
+      address.city,
+      address.state,
+      address.pincode || address.postalCode || address.zipCode || address.postcode,
+      address.country,
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+  return {
+    fullAddress,
+    city: address.city || '',
+    state: address.state || '',
+    postalCode:
+      address.pincode ||
+      address.postalCode ||
+      address.zipCode ||
+      address.postcode ||
+      extractPostalCode(fullAddress),
+  };
+};
+
 const buildWorkspacePrefill = (workspace) => {
   if (!workspace) {
     return null;
   }
 
-  const address = workspace.address || {};
-  const fullAddress =
-    address.formattedAddress ||
-    [address.street, address.city, address.state, address.pincode, address.country]
-      .filter(Boolean)
-      .join(', ');
+  const addressDetails = getAddressDetails(workspace);
 
   return {
     venueId: workspace?._id || '',
     venueName: workspace?.name || '',
-    locationSearch: address.city || workspace?.name || '',
-    fullAddress,
-    city: address.city || '',
-    state: address.state || '',
-    postalCode: address.pincode || '',
+    locationSearch: addressDetails.city || workspace?.name || '',
+    fullAddress: addressDetails.fullAddress,
+    city: addressDetails.city,
+    state: addressDetails.state,
+    postalCode: addressDetails.postalCode,
   };
 };
 
@@ -83,7 +164,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
   const rolePaths = {
     create: isAdminRole
-      ? '/admin/events/edit'
+      ? '/admin/events/create'
       : isEntityRole
         ? '/entity-manager/events/create'
         : '/booking/events/create',
@@ -119,6 +200,13 @@ const CreateEvent = ({ role = 'professional' }) => {
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
   const currentUser = useSelector((s) => s?.auth?.user);
+
+  const [createEvent, { isLoading: isCreating }] = useCreateEventMutation();
+  const [createAdminEvent, { isLoading: isAdminCreating }] = useCreateAdminEventMutation();
+  const [updateEvent, { isLoading: isUpdating }] = useUpdateEventMutation();
+  const [adminUpdateEvent, { isLoading: isAdminUpdating }] = useAdminUpdateEventMutation();
+  const [uploadFile, { isLoading: isUploadingImages }] = useUploadFileMutation();
+
   const shouldShowWorkspaceVenueSelector = !isAdminRole && role === 'professional' && Boolean(workspaceId);
   const [getAllEntities, { data: allEntitiesResponse }] = useGetAllEntityDataMutation();
 
@@ -130,6 +218,17 @@ const CreateEvent = ({ role = 'professional' }) => {
     () => buildWorkspacePrefill(selectedWorkspace),
     [selectedWorkspace],
   );
+
+  // Fetch entity data for entity users to prefill venue information
+  const { data: entityResponse } = useGetEntityDataByIdQuery(currentUser?.entity_id, {
+    skip: !isEntityRole || !currentUser?.entity_id,
+  });
+  const { data: professionalProfileResponse, isLoading: isProfessionalProfileLoading } =
+    useGetCurrentUserDetailsQuery(undefined, {
+      skip: !isAuthenticated || userRole !== 'professional',
+    });
+  const userEntity = entityResponse?.data;
+  const entityPrefill = useMemo(() => buildWorkspacePrefill(userEntity), [userEntity]);
 
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
   const [venueSelection, setVenueSelection] = useState(
@@ -153,29 +252,24 @@ const CreateEvent = ({ role = 'professional' }) => {
 
     return venues
       .filter((venue) => venue?._id && venue?.name)
-      .map((venue) => ({
-        value: venue._id,
-        label: venue.name,
-        venueId: venue._id,
-        venueName: venue.name,
-        locationSearch: venue?.address?.city || venue.name,
-        fullAddress:
-          venue?.address?.formattedAddress ||
-          [
-            venue?.address?.street,
-            venue?.address?.city,
-            venue?.address?.state,
-            venue?.address?.pincode,
-            venue?.address?.country,
-          ]
-            .filter(Boolean)
-            .join(', '),
-        city: venue?.address?.city || '',
-        state: venue?.address?.state || '',
-        postalCode: venue?.address?.pincode || '',
-        capacity: Number(venue?.totalSeats || venue?.capacity || 0),
-        allowEventHosting: venue?.allowEventHosting !== false,
-      }))
+      .map((venue) => {
+        const addressDetails = getAddressDetails(venue);
+
+        return {
+          value: venue._id,
+          label: venue.name,
+          venueId: venue._id,
+          venueName: venue.name,
+          locationSearch: addressDetails.city || venue.name,
+          fullAddress: addressDetails.fullAddress,
+          city: addressDetails.city,
+          state: addressDetails.state,
+          postalCode: addressDetails.postalCode,
+          // Event capacity is initialized from venue capacity but remains separate from booking capacity (workspace tables / time-slot booking capacity).
+          capacity: Number(venue?.totalSeats || venue?.capacity || 0),
+          allowEventHosting: venue?.allowEventHosting !== false,
+        };
+      })
       .filter((venue) => venue.allowEventHosting !== false);
   }, [allEntitiesResponse?.data]);
 
@@ -183,10 +277,15 @@ const CreateEvent = ({ role = 'professional' }) => {
     title: editEvent?.title || '',
     tagline: editEvent?.tagline || '',
     description: editEvent?.description || '',
-    date: editEvent?.date || '',
-    startTime: editEvent?.startTime || '',
-    endTime: editEvent?.endTime || '',
-    capacity: editEvent?.capacity || '',
+    images: Array.isArray(editEvent?.images)
+      ? editEvent.images.filter(Boolean)
+      : editEvent?.image
+        ? [editEvent.image]
+        : [],
+    date: buildEventSchedule(editEvent || {}).date || '',
+    startTime: buildEventSchedule(editEvent || {}).startTime || '',
+    endTime: buildEventSchedule(editEvent || {}).endTime || '',
+    capacity: editEvent?.capacity || (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') || '',
     category: (() => {
       const categories = Array.isArray(editEvent?.category)
         ? editEvent.category
@@ -202,11 +301,11 @@ const CreateEvent = ({ role = 'professional' }) => {
         : normalizedCategories;
     })(),
     rules: editEvent?.rules || '',
-    locationSearch: editEvent?.location?.search || '',
-    fullAddress: editEvent?.location?.fullAddress || editEvent?.venueAddress || '',
-    city: editEvent?.location?.city || '',
-    state: editEvent?.location?.state || '',
-    postalCode: editEvent?.location?.postalCode || '',
+    locationSearch: editEvent?.location?.search || (isEntityRole && !isEditMode ? entityPrefill?.locationSearch : '') || '',
+    fullAddress: editEvent?.location?.fullAddress || editEvent?.venueAddress || (isEntityRole && !isEditMode ? entityPrefill?.fullAddress : '') || '',
+    city: editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
+    state: editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
+    postalCode: editEvent?.location?.postalCode || (isEntityRole && !isEditMode ? entityPrefill?.postalCode : '') || '',
     price: editEvent?.price ?? '',
     pricingType: editEvent?.pricingType || (editEvent?.price > 0 ? 'Paid' : 'Free'),
     enableGroupingOffers: !!editEvent?.groupingOffers?.length,
@@ -248,8 +347,8 @@ const CreateEvent = ({ role = 'professional' }) => {
             isActive: true,
           },
         ],
-    venueName: editEvent?.venueName || '',
-    venueId: editEvent?.venueId || workspaceId || '',
+    venueName: editEvent?.venueName || (isEntityRole ? entityPrefill?.venueName : '') || '',
+    venueId: editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
   });
   const [customCategory, setCustomCategory] = useState(() => {
     const eventCategories = Array.isArray(editEvent?.category)
@@ -313,6 +412,60 @@ const CreateEvent = ({ role = 'professional' }) => {
     isEntityRole,
   ]);
 
+  useEffect(() => {
+    if (!isAuthenticated || userRole !== 'professional' || isProfessionalProfileLoading) {
+      return;
+    }
+
+    const profileUser = professionalProfileResponse?.data?.user;
+    const isProfileComplete = Boolean(
+      profileUser?.name &&
+        profileUser?.email &&
+        profileUser?.contact_no &&
+        (profileUser?.address?.city || profileUser?.address?.street),
+    );
+
+    if (!isProfileComplete) {
+      const fromPath = workspaceId
+        ? `/booking/events/create?workspaceId=${workspaceId}`
+        : '/booking/events/create';
+      toastService.info('Please complete your profile before creating an event.');
+      navigate('/booking/profile', {
+        replace: true,
+        state: { from: fromPath },
+      });
+    }
+  }, [
+    isAuthenticated,
+    userRole,
+    isProfessionalProfileLoading,
+    professionalProfileResponse,
+    workspaceId,
+    navigate,
+  ]);
+
+  useEffect(() => {
+    if (!isEditMode || !editEvent) return;
+
+    const normalizedStatus = String(editEvent.status || '').toLowerCase();
+    const schedule = buildEventSchedule(editEvent);
+    if (schedule.endDateTime && schedule.endDateTime.getTime() < Date.now()) {
+      toastService.error('Past events are not editable.');
+      navigate(-1);
+      return;
+    }
+
+    if (
+      (isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus)) ||
+      (!isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus))
+    ) {
+      toastService.error(
+        isAdminRole ? 'Only pending upcoming events are editable for admin.' : 'Only pending events are editable.',
+      );
+      navigate(-1);
+    }
+  }, [editEvent, isEditMode, navigate, isAdminRole]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -343,6 +496,48 @@ const CreateEvent = ({ role = 'professional' }) => {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+  };
+
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    try {
+      const uploadedUrls = [];
+
+      for (const file of files) {
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', file);
+        const uploadResult = await uploadFile(uploadFormData).unwrap();
+        const imageUrl = uploadResult?.data?.fileUrl || uploadResult?.data?.imageUrl;
+
+        if (imageUrl) {
+          uploadedUrls.push(imageUrl);
+        }
+      }
+
+      if (!uploadedUrls.length) {
+        toastService.error('Image upload failed');
+        return;
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        images: [...prev.images, ...uploadedUrls],
+      }));
+      toastService.success('Event images uploaded successfully');
+    } catch (error) {
+      toastService.error('Failed to upload event images');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = (imageUrlToRemove) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((imageUrl) => imageUrl !== imageUrlToRemove),
     }));
   };
 
@@ -541,8 +736,10 @@ const CreateEvent = ({ role = 'professional' }) => {
   const isSelectedWorkspaceVenueLocked =
     (shouldShowWorkspaceVenueSelector && venueSelection === 'selected-workspace') ||
     (!shouldShowWorkspaceVenueSelector && venueSelection === 'partner-venue');
+  const isAutoVenueMode = venueSelection === 'selected-workspace' || venueSelection === 'partner-venue';
+  const isFieldLocked = (value) => isAutoVenueMode && Boolean(String(value || '').trim());
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.title.trim()) {
@@ -597,6 +794,14 @@ const CreateEvent = ({ role = 'professional' }) => {
 
     if (!formData.postalCode.trim()) {
       toastService.error('Zip/Postal Code is required');
+      return;
+    }
+
+    if (
+      !formData.venueId &&
+      !(venueSelection === 'selected-workspace' && selectedWorkspacePrefill?.venueId)
+    ) {
+      toastService.error('Please select a partner venue before submitting the event');
       return;
     }
 
@@ -683,7 +888,13 @@ const CreateEvent = ({ role = 'professional' }) => {
       }
     }
 
-    if (formData.startTime >= formData.endTime) {
+    const normalizedSchedule = buildEventSchedule(formData);
+    if (!normalizedSchedule.startDateTime || !normalizedSchedule.endDateTime) {
+      toastService.error('Valid event schedule is required');
+      return;
+    }
+
+    if (normalizedSchedule.endDateTime.getTime() === normalizedSchedule.startDateTime.getTime()) {
       toastService.error('End time must be later than start time');
       return;
     }
@@ -717,10 +928,13 @@ const CreateEvent = ({ role = 'professional' }) => {
       title: formData.title.trim(),
       tagline: formData.tagline.trim(),
       description: formData.description.trim(),
+      images: formData.images,
       category: normalizedCategories,
-      date: formData.date,
-      startTime: formData.startTime,
-      endTime: formData.endTime,
+      startDateTime: normalizedSchedule.startDateTime.toISOString(),
+      endDateTime: normalizedSchedule.endDateTime.toISOString(),
+      date: normalizedSchedule.date,
+      startTime: normalizedSchedule.startTime,
+      endTime: normalizedSchedule.endTime,
       capacity: normalizedCapacity,
       remainingSeats: isEditMode ? editEvent.remainingSeats : normalizedCapacity,
 
@@ -757,29 +971,53 @@ const CreateEvent = ({ role = 'professional' }) => {
       source: 'frontend',
     };
 
-    const storedEvent = upsertEvent(eventData);
+    eventData.image = formData.images[0] || null;
 
-    if (isEditMode) {
-      toastService.success('Event updated successfully');
+    const eventPayload = eventData;
+
+    try {
+      if (isEditMode) {
+        if (!editEvent?._id) {
+          toastService.error('Missing event id for update');
+          return;
+        }
+
+        const updateMutation = isAdminRole ? adminUpdateEvent : updateEvent;
+        const res = await updateMutation({ eventId: editEvent._id, ...eventPayload }).unwrap();
+        const updatedEvent = res?.data;
+
+        toastService.success('Event updated successfully');
+        if (isAdminRole) {
+          navigate(rolePaths.detail, { replace: true });
+        } else {
+          navigate(rolePaths.detail, {
+            state: {
+              selectedEvent: updatedEvent,
+              eventType: 'hosted',
+            },
+          });
+        }
+        return;
+      }
+
+      const createMutation = isAdminRole ? createAdminEvent : createEvent;
+      const res = await createMutation(eventPayload).unwrap();
+      const createdEvent = res?.data;
+
       if (isAdminRole) {
-        navigate(rolePaths.detail, { replace: true });
+        toastService.success('Event created successfully');
+        navigate(rolePaths.myEvents, { replace: true });
       } else {
-        navigate(rolePaths.detail, {
+        navigate(rolePaths.submitted, {
           state: {
-            selectedEvent: storedEvent,
-            eventType: 'hosted',
+            eventData: createdEvent,
+            role,
           },
         });
       }
-      return;
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to submit event');
     }
-
-    navigate(rolePaths.submitted, {
-      state: {
-        eventData: storedEvent,
-        role,
-      },
-    });
   };
 
   const inputClass =
@@ -807,12 +1045,16 @@ const CreateEvent = ({ role = 'professional' }) => {
                 WorkLeisure Events
               </p>
               <h1 className="text-3xl font-bold md:text-4xl">
-                {isEditMode ? 'Edit Event' : 'Host an Event'}
+                {isEditMode ? 'Edit Event' : isAdminRole ? 'Create Event' : 'Host an Event'}
               </h1>
               <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">
                 {isEditMode
-                  ? 'Update your event details, schedule, offers, and pricing.'
-                  : 'Create a beautiful event listing for your community. Once submitted, it will go for approval before getting published.'}
+                  ? isAdminRole
+                    ? 'Update pending event details, schedule, offers, and pricing before final approval.'
+                    : 'Update your event details, schedule, offers, and pricing.'
+                  : isAdminRole
+                    ? 'Create a live admin-managed event listing with venue, timing, pricing, offers, and participant details.'
+                    : 'Create a beautiful event listing for your community. Once submitted, it will go for approval before getting published.'}
               </p>
             </div>
 
@@ -833,7 +1075,9 @@ const CreateEvent = ({ role = 'professional' }) => {
             <div className="mb-8">
               <h2 className="text-xl font-bold text-slate-900">Event Details</h2>
               <p className="mt-1 text-sm text-slate-500">
-                Fill the details below to submit your event for approval.
+                {isAdminRole
+                  ? 'Fill the details below to publish an admin-created event.'
+                  : 'Fill the details below to submit your event for approval.'}
               </p>
             </div>
 
@@ -881,6 +1125,58 @@ const CreateEvent = ({ role = 'professional' }) => {
                   placeholder="Tell attendees what the event is about, who should join, and what they can expect."
                   className={inputClass}
                 />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Event Images
+                </label>
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex cursor-pointer items-center rounded-2xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f766e]">
+                      {isUploadingImages ? 'Uploading...' : 'Add Images'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-sm text-slate-500">
+                      Upload one or more event photos. The first image will be used as the cover.
+                    </p>
+                  </div>
+
+                  {formData.images.length > 0 && (
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {formData.images.map((imageUrl, index) => (
+                        <div
+                          key={`${imageUrl}-${index + 1}`}
+                          className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                        >
+                          <img
+                            src={imageUrl}
+                            alt={`Event upload ${index + 1}`}
+                            className="h-36 w-full object-cover"
+                          />
+                          <div className="flex items-center justify-between px-3 py-2 text-xs">
+                            <span className="font-semibold text-slate-600">
+                              {index === 0 ? 'Cover image' : `Image ${index + 1}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveImage(imageUrl)}
+                              className="font-semibold text-red-500"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="md:col-span-2">
@@ -946,7 +1242,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
               <div className="md:col-span-1">
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Venue Source <span className="text-red-500">*</span>
+                  Venue <span className="text-red-500">*</span>
                 </label>
                 <Select
                   value={venueSelection}
@@ -965,7 +1261,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                     {!shouldShowWorkspaceVenueSelector && partnerVenues.length > 0 && (
                       <SelectItem value="partner-venue">Choose Partner Venue</SelectItem>
                     )}
-                    <SelectItem value="direct-entry">Enter Venue Manually</SelectItem>
+                    <SelectItem value="direct-entry">Enter Manually</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1028,10 +1324,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                   required
                   value={formData.locationSearch}
                   onChange={handleChange}
-                  disabled={isSelectedWorkspaceVenueLocked}
+                  disabled={isFieldLocked(formData.locationSearch)}
                   placeholder="Search cafe, venue, or area"
                   className={`${inputClass} ${
-                    isSelectedWorkspaceVenueLocked
+                    isFieldLocked(formData.locationSearch)
                       ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                       : ''
                   }`}
@@ -1048,10 +1344,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                   required
                   value={formData.fullAddress}
                   onChange={handleChange}
-                  disabled={isSelectedWorkspaceVenueLocked}
+                  disabled={isFieldLocked(formData.fullAddress)}
                   placeholder="Complete address (Street, Area, Landmark)"
                   className={`${inputClass} ${
-                    isSelectedWorkspaceVenueLocked
+                    isFieldLocked(formData.fullAddress)
                       ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                       : ''
                   }`}
@@ -1068,10 +1364,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                   required
                   value={formData.city}
                   onChange={handleChange}
-                  disabled={isSelectedWorkspaceVenueLocked}
+                  disabled={isFieldLocked(formData.city)}
                   placeholder="City"
                   className={`${inputClass} ${
-                    isSelectedWorkspaceVenueLocked
+                    isFieldLocked(formData.city)
                       ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                       : ''
                   }`}
@@ -1088,10 +1384,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                   required
                   value={formData.state}
                   onChange={handleChange}
-                  disabled={isSelectedWorkspaceVenueLocked}
+                  disabled={isFieldLocked(formData.state)}
                   placeholder="State"
                   className={`${inputClass} ${
-                    isSelectedWorkspaceVenueLocked
+                    isFieldLocked(formData.state)
                       ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                       : ''
                   }`}
@@ -1108,10 +1404,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                   required
                   value={formData.postalCode}
                   onChange={handleChange}
-                  disabled={isSelectedWorkspaceVenueLocked}
+                  disabled={isFieldLocked(formData.postalCode)}
                   placeholder="Zip/Postal Code"
                   className={`${inputClass} ${
-                    isSelectedWorkspaceVenueLocked
+                    isFieldLocked(formData.postalCode)
                       ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                       : ''
                   }`}
@@ -1231,7 +1527,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 {formData.category.includes(CATEGORY_OTHER_OPTION) && (
                   <div className="mt-3">
                     <label className="mb-2 block text-sm font-medium text-slate-700">
-                      Custom Category <span className="text-red-500">*</span>
+                      Other Category <span className="text-red-500">*</span>
                     </label>
                       <input
                         type="text"
@@ -1654,9 +1950,20 @@ const CreateEvent = ({ role = 'professional' }) => {
 
               <Button
                 type="submit"
+                disabled={
+                  isCreating ||
+                  isAdminCreating ||
+                  isUpdating ||
+                  isAdminUpdating ||
+                  isUploadingImages
+                }
                 className="w-full rounded-lg bg-[#0d9488] px-6 !py-1 font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] sm:w-auto"
               >
-                {isEditMode ? 'Update Event' : 'Submit For Approval'}
+                {isEditMode
+                  ? 'Update Event'
+                  : isAdminRole
+                    ? 'Create Event'
+                    : 'Submit For Approval'}
               </Button>
             </div>
           </form>

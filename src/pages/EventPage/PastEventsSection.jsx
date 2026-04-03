@@ -3,6 +3,7 @@ import {
   formatDate,
   formatPrice,
   formatTimeRange,
+  getEventSchedule,
 } from './eventPageUtils';
 
 const PastEventsSection = ({ events, compact }) => {
@@ -45,6 +46,7 @@ const PastEventsSection = ({ events, compact }) => {
 
       <div className="mt-8 space-y-8">
         {events.map((event) => {
+          const schedule = getEventSchedule(event);
           const eventImages =
             Array.isArray(event.images) && event.images.length > 0
               ? event.images.filter(Boolean)
@@ -83,10 +85,10 @@ const PastEventsSection = ({ events, compact }) => {
                         Date
                       </p>
                       <p className="mt-2 text-base font-semibold text-slate-900">
-                        {formatDate(event.date)}
+                        {formatDate(schedule.date)}
                       </p>
                       <p className="mt-1 text-sm text-slate-500">
-                        {formatTimeRange(event.startTime, event.endTime)}
+                        {formatTimeRange(schedule.startTime, schedule.endTime)}
                       </p>
                     </div>
                     <div className="rounded-2xl bg-slate-50 p-4">

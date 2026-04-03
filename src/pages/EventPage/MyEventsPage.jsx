@@ -9,6 +9,8 @@ import {
   formatPrice,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
+  getEventSortTime,
 } from './eventPageUtils';
 
 const FILTERS = [
@@ -24,21 +26,22 @@ const getEventGroup = (event, type) => {
 
   if (normalizedStatus === 'rejected') return 'rejected';
   if (normalizedStatus === 'pending approval' || normalizedStatus === 'pending') return 'pending';
-  return getEventDateStatus(event.date, event.startTime, event.endTime) === 'past'
-    ? 'past'
-    : 'active';
+  return getEventDateStatus(event) === 'past' ? 'past' : 'active';
 };
 
 const isEditableHostedEvent = (event = {}) => {
   const normalizedStatus = String(event.status || '').toLowerCase();
   return (
     ['pending approval', 'pending'].includes(normalizedStatus) &&
-    getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past'
+    getEventDateStatus(event) !== 'past'
   );
 };
 
-const EventSummaryCard = ({ event, type, onView, onEdit }) => (
-  <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+const EventSummaryCard = ({ event, type, onView, onEdit }) => {
+  const schedule = getEventSchedule(event);
+
+  return (
+    <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
@@ -55,11 +58,11 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => (
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <div>
         <p className="text-sm text-slate-500">Date</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+        <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
       </div>
       <div>
         <p className="text-sm text-slate-500">Time</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(event.startTime, event.endTime)}</p>
+        <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
       </div>
       <div>
         <p className="text-sm text-slate-500">Category</p>
@@ -125,8 +128,9 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => (
         </Button>
       )}
     </div>
-  </article>
-);
+    </article>
+  );
+};
 
 const MyEventsPage = () => {
   const navigate = useNavigate();
@@ -149,8 +153,8 @@ const MyEventsPage = () => {
       currentEvents
         .filter((event) => getEventGroup(event, activeTab) === currentFilter)
         .sort((left, right) => {
-          const leftDate = new Date(`${left.date}T${left.startTime || '00:00'}`).getTime();
-          const rightDate = new Date(`${right.date}T${right.startTime || '00:00'}`).getTime();
+          const leftDate = getEventSortTime(left);
+          const rightDate = getEventSortTime(right);
           return currentFilter === 'past' || currentFilter === 'rejected' || currentFilter === 'pending'
             ? rightDate - leftDate
             : leftDate - rightDate;

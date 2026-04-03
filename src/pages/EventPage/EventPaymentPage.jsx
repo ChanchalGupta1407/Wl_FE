@@ -16,7 +16,7 @@ import { HiOutlineSparkles } from 'react-icons/hi2';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
 import { getEventById } from './eventStore';
-import { formatCurrency, formatDate, formatTimeRange } from './eventPageUtils';
+import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from './eventPageUtils';
 import { useRegisterForEventMutation } from '../../store/services/eventApi';
 
 const METHOD_META = {
@@ -207,6 +207,7 @@ const EventPaymentPage = () => {
     if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
     return null;
   }, [selectedEvent]);
+  const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
 
   const [registerForEvent] = useRegisterForEventMutation();
   const [selectedMethod, setSelectedMethod] = useState(bookingSummary?.paymentMethod || 'upi');
@@ -266,8 +267,8 @@ const EventPaymentPage = () => {
   const isVerificationBusy = verificationState.status === 'processing';
 
   const summaryRows = [
-    { label: 'Event date', value: formatDate(event.date) },
-    { label: 'Time', value: formatTimeRange(event.startTime, event.endTime) },
+    { label: 'Event date', value: formatDate(schedule.date) },
+    { label: 'Time', value: formatTimeRange(schedule.startTime, schedule.endTime) },
     { label: 'Seats', value: `${bookingSummary.selectedSeats}` },
     { label: 'Price / seat', value: formatCurrency(bookingSummary.effectivePrice || 0) },
   ];

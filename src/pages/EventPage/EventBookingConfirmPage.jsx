@@ -5,8 +5,9 @@ import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
 import { getEventById } from './eventStore';
 import { EVENT_PAYMENT_METHODS } from './eventMockData';
-import { formatCurrency, formatDate, formatTimeRange } from './eventPageUtils';
+import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from './eventPageUtils';
 import { useRegisterForEventMutation } from '../../store/services/eventApi';
+import { useValidatePromoCodeForBookingMutation } from '../../store/services/promoCodeApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 
 const EventBookingConfirmPage = () => {
@@ -16,6 +17,8 @@ const EventBookingConfirmPage = () => {
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
   const selectedEvent = location.state?.selectedEvent;
   const [registerForEvent, { isLoading: isRegistering }] = useRegisterForEventMutation();
+  const [validatePromoCodeForBooking, { isLoading: isValidatingPromo }] =
+    useValidatePromoCodeForBookingMutation();
   const { data: professionalProfileResponse, isLoading: isProfessionalProfileLoading } =
     useGetCurrentUserDetailsQuery(undefined, {
       skip: currentUserRole !== 'professional',
@@ -25,6 +28,7 @@ const EventBookingConfirmPage = () => {
     if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
     return null;
   }, [selectedEvent]);
+  const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
 
   const [selectedSeats, setSelectedSeats] = useState(1);
   const [couponCode, setCouponCode] = useState('');
@@ -99,20 +103,59 @@ const EventBookingConfirmPage = () => {
 
   const totalAmount = Math.max(subtotal - couponDiscount, 0);
 
-  const handleApplyCoupon = () => {
-    const coupon = (event.coupons || []).find(
-      (item) =>
-        item.isActive &&
-        String(item.code || '').trim().toLowerCase() === couponCode.trim().toLowerCase(),
-    );
+  const handleApplyCoupon = async () => {
+    const normalizedCode = couponCode.trim().toUpperCase();
 
-    if (!coupon) {
-      toastService.error('Invalid or inactive coupon code');
+    if (!normalizedCode) {
+      toastService.error('Please enter a coupon code');
       return;
     }
 
-    setAppliedCoupon(coupon);
-    toastService.success(`Coupon ${coupon.code} applied`);
+    try {
+      const response = await validatePromoCodeForBooking({
+        code: normalizedCode,
+        entity_id: event.venueId,
+        user_id: currentUser?.id || currentUser?._id,
+        no_of_guests: selectedSeats,
+      }).unwrap();
+
+      const validatedPromo = response?.data;
+      if (validatedPromo) {
+        const normalizedPromo = {
+          id: validatedPromo._id,
+          code: validatedPromo.code,
+          discountType:
+            validatedPromo.discount_type === 'percentage' ? 'Percentage' : 'Flat',
+          discountValue:
+            validatedPromo.discount_type === 'percentage'
+              ? Number(validatedPromo.discount_value || 0)
+              : Number(validatedPromo.discount_value || 0),
+          isActive: Boolean(validatedPromo.is_active),
+          source: 'promoCode',
+        };
+
+        setAppliedCoupon(normalizedPromo);
+        toastService.success(`Promo code ${normalizedPromo.code} applied`);
+        return;
+      }
+    } catch (error) {
+      const coupon = (event.coupons || []).find(
+        (item) =>
+          item.isActive &&
+          String(item.code || '').trim().toLowerCase() === normalizedCode.toLowerCase(),
+      );
+
+      if (coupon) {
+        setAppliedCoupon(coupon);
+        toastService.success(`Coupon ${coupon.code} applied`);
+        return;
+      }
+
+      toastService.error(error?.data?.message || 'Invalid or inactive coupon code');
+      return;
+    }
+
+    toastService.error('Invalid or inactive coupon code');
   };
 
   const completeFreeBooking = async () => {
@@ -201,12 +244,12 @@ const EventBookingConfirmPage = () => {
                   </div>
                   <div>
                     <p className="text-sm text-slate-500">Date</p>
-                    <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+                    <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
                   </div>
                   <div>
                     <p className="text-sm text-slate-500">Time</p>
                     <p className="mt-1 font-semibold text-slate-900">
-                      {formatTimeRange(event.startTime, event.endTime)}
+                      {formatTimeRange(schedule.startTime, schedule.endTime)}
                     </p>
                   </div>
                   <div>
@@ -237,9 +280,10 @@ const EventBookingConfirmPage = () => {
                       <Button
                         type="button"
                         onClick={handleApplyCoupon}
+                        disabled={isValidatingPromo}
                         className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
                       >
-                        Apply
+                        {isValidatingPromo ? 'Applying...' : 'Apply'}
                       </Button>
                     </div>
                     {appliedCoupon && (

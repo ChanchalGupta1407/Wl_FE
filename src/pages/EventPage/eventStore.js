@@ -4,6 +4,7 @@ import {
   HOSTED_SEED_EVENTS,
   PUBLIC_SEED_EVENTS,
 } from './eventMockData';
+import { getEventSortTime } from './eventPageUtils';
 
 const EVENT_STORE_KEY = 'workleisure_frontend_events_v2';
 
@@ -60,6 +61,8 @@ const toBaseEvent = (event = {}) => {
       EVENT_DEFAULT_IMAGE,
     description: event.description || '',
     category: normalizeCategories(event.category),
+    startDateTime: event.startDateTime || '',
+    endDateTime: event.endDateTime || '',
     date: event.date || '',
     startTime: event.startTime || '',
     endTime: event.endTime || '',
@@ -119,8 +122,8 @@ const applyStoredReviews = (events) => {
 
 const sortEvents = (events) =>
   [...events].sort((left, right) => {
-    const leftTime = new Date(`${left.date || ''}T${left.startTime || '00:00'}`).getTime();
-    const rightTime = new Date(`${right.date || ''}T${right.startTime || '00:00'}`).getTime();
+    const leftTime = getEventSortTime(left);
+    const rightTime = getEventSortTime(right);
     return leftTime - rightTime;
   });
 

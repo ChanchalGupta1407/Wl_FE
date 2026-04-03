@@ -19,6 +19,8 @@ import {
   formatPrice,
   formatTimeTo12Hour,
   getEventDateStatus,
+  getEventSchedule,
+  getEventSortTime,
   getTimeBucket,
 } from './eventPageUtils';
 
@@ -75,12 +77,10 @@ const PublicEventsPage = () => {
   const pastEventPreview = useMemo(
     () =>
       publicEvents
-        .filter(
-          (event) => getEventDateStatus(event.date, event.startTime, event.endTime) === 'past',
-        )
+        .filter((event) => getEventDateStatus(event) === 'past')
         .sort((left, right) => {
-          const leftTime = new Date(`${left.date}T${left.startTime || '00:00'}`).getTime();
-          const rightTime = new Date(`${right.date}T${right.startTime || '00:00'}`).getTime();
+          const leftTime = getEventSortTime(left);
+          const rightTime = getEventSortTime(right);
           return rightTime - leftTime;
         })
         .slice(0, 4),
@@ -102,7 +102,8 @@ const PublicEventsPage = () => {
         .join(' ')
         .toLowerCase();
 
-      const eventStatus = getEventDateStatus(event.date, event.startTime, event.endTime);
+      const eventStatus = getEventDateStatus(event);
+      const schedule = getEventSchedule(event);
 
       const matchesSearch = !searchText.trim() || haystack.includes(searchText.toLowerCase());
 
@@ -116,11 +117,11 @@ const PublicEventsPage = () => {
       const matchesVenue = selectedVenue === 'All Venues' || event.venueName === selectedVenue;
 
       const matchesTimeBucket =
-        selectedTimeBucket === 'Any Time' || getTimeBucket(event.startTime) === selectedTimeBucket;
+        selectedTimeBucket === 'Any Time' || getTimeBucket(schedule.startTime) === selectedTimeBucket;
 
-      const matchesDate = !selectedDate || event.date === selectedDate;
+      const matchesDate = !selectedDate || schedule.date === selectedDate;
 
-      const matchesTime = !selectedTime || event.startTime >= selectedTime;
+      const matchesTime = !selectedTime || schedule.startTime >= selectedTime;
 
       const matchesPublishedUpcoming = eventStatus !== 'past';
 
@@ -533,6 +534,7 @@ const PublicEventsPage = () => {
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {filteredEvents.map((event) => {
                 const isFull = Number(event.remainingSeats || 0) <= 0;
+                const schedule = getEventSchedule(event);
 
                 return (
                   <article
@@ -552,8 +554,8 @@ const PublicEventsPage = () => {
 
                     <div className="p-5">
                       <div className="flex items-center gap-4 text-sm text-slate-500">
-                        <span>{formatDate(event.date)}</span>
-                        <span>{formatTimeTo12Hour(event.startTime)}</span>
+                        <span>{formatDate(schedule.date)}</span>
+                        <span>{formatTimeTo12Hour(schedule.startTime)}</span>
                       </div>
                       <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-500">{event.tagline}</p>

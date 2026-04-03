@@ -11,6 +11,7 @@ import {
   formatDate,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
 } from './eventPageUtils';
 import { useGetAdminEventByIdQuery, useGetEventByIdQuery } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
@@ -26,7 +27,7 @@ const isEditableHostedEvent = (event = {}) => {
   const normalizedStatus = String(event.status || '').toLowerCase();
   return (
     ['pending approval', 'pending'].includes(normalizedStatus) &&
-    getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past'
+    getEventDateStatus(event) !== 'past'
   );
 };
 
@@ -83,6 +84,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     if (eventId) return getEventById(eventId);
     return getStoredEvents()[0] || null;
   }, [eventId, selectedEvent, fetchedEventResponse, fetchedAdminEventResponse]);
+  const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
 
   const eventImages = useMemo(() => {
     if (!event) return [];
@@ -134,7 +136,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const isHostedView = eventType === 'hosted';
   const isJoinedView = eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed';
   const shouldShowRegistrationCta = !isAdminView && !isHostedView;
-  const isPastEvent = getEventDateStatus(event.date, event.startTime, event.endTime) === 'past';
+  const isPastEvent = getEventDateStatus(event) === 'past';
   const isFull = Number(event.remainingSeats || 0) <= 0;
   const eventStatus = isJoinedView
     ? attendeeRecord?.joinedStatus || 'Confirmed'
@@ -285,11 +287,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 <div className="mt-5 space-y-3 text-sm text-slate-600">
                   <div className="flex items-center gap-3">
                     <Icon name="CalenderIcon" className="h-7 w-7 text-[#0d9488]" />
-                    <span>{formatDate(event.date)}</span>
+                    <span>{formatDate(schedule.date)}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <Icon name="Clock" className="h-7 w-7 text-[#0d9488]" />
-                    <span>{formatTimeRange(event.startTime, event.endTime)}</span>
+                    <span>{formatTimeRange(schedule.startTime, schedule.endTime)}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <Icon name="MapPin" className="h-8 w-8 text-[#0d9488]" />

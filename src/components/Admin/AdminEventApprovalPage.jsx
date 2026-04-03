@@ -22,8 +22,12 @@ import {
 
 const EVENTS_PER_PAGE = 10;
 const isAdminEditableEvent = (event) =>
-  ['Pending Approval', 'Pending'].includes(event.status) &&
-  getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past';
+  ['Pending Approval', 'Pending'].includes(event.status) && getEventDateStatus(event) !== 'past';
+
+const getPendingEditLabel = (event = {}) => {
+  if (getEventDateStatus(event) === 'past') return 'Past Event Locked';
+  return 'Edit';
+};
 
 const AdminEventApprovalPage = () => {
   const navigate = useNavigate();
@@ -247,8 +251,7 @@ const AdminEventApprovalPage = () => {
         {pendingEvents.length > 0 ? (
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
             {pendingEvents.map((event) => {
-              const isPastEvent =
-                getEventDateStatus(event.date, event.startTime, event.endTime) === 'past';
+              const isPastEvent = getEventDateStatus(event) === 'past';
 
               return (
                 <article
@@ -289,7 +292,7 @@ const AdminEventApprovalPage = () => {
                               }),
                           },
                           {
-                            label: isPastEvent ? 'Past Event' : 'Edit',
+                            label: getPendingEditLabel(event),
                             icon: isPastEvent ? (
                               <FaClock className="h-5 w-5" />
                             ) : (

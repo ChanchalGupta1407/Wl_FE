@@ -5,6 +5,7 @@ import {
   formatDate,
   formatTimeRange,
   getEventStatusLabel,
+  getEventSchedule,
 } from './eventPageUtils';
 
 const statusClasses = {
@@ -15,6 +16,7 @@ const statusClasses = {
 };
 
 const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
+  const schedule = getEventSchedule(event);
   const isJoined = event.joinedStatus === 'Confirmed';
   const isFull = Number(event.remainingSeats || 0) <= 0;
   const statusLabel = isJoined ? 'Registered' : getEventStatusLabel(event);
@@ -48,11 +50,11 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Date</p>
-            <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+            <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Time</p>
-            <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(event.startTime, event.endTime)}</p>
+            <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Venue</p>

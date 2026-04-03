@@ -6,12 +6,14 @@ import {
   formatDate,
   formatPrice,
   formatTimeRange,
+  getEventSchedule,
 } from './eventPageUtils';
 
 const EventSubmitted = ({ role = 'professional' }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const eventData = location.state?.eventData;
+  const schedule = getEventSchedule(eventData || {});
   const eventImages = Array.isArray(eventData?.images)
     ? eventData.images.filter(Boolean)
     : eventData?.image
@@ -124,12 +126,12 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Date</p>
-                  <p className="mt-1 font-semibold text-slate-900">{formatDate(eventData?.date)}</p>
+                  <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Time</p>
                   <p className="mt-1 font-semibold text-slate-900">
-                    {formatTimeRange(eventData?.startTime, eventData?.endTime)}
+                    {formatTimeRange(schedule.startTime, schedule.endTime)}
                   </p>
                 </div>
                 <div>

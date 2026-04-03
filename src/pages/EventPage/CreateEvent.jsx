@@ -66,6 +66,51 @@ const extractPostalCode = (value = '') => {
   return match?.[0] || '';
 };
 
+const asValidDate = (value) => {
+  if (!value) return null;
+  const nextDate = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(nextDate.getTime()) ? null : nextDate;
+};
+
+const buildEventSchedule = ({ startDateTime, endDateTime, date, startTime, endTime } = {}) => {
+  const normalizedStart = asValidDate(startDateTime);
+  const normalizedEnd = asValidDate(endDateTime);
+  const derivedStart = asValidDate(date && startTime ? `${date}T${startTime}` : null);
+  let derivedEnd = asValidDate(date && endTime ? `${date}T${endTime}` : null);
+
+  if (derivedStart && derivedEnd && derivedEnd <= derivedStart) {
+    derivedEnd = new Date(derivedEnd.getTime() + 24 * 60 * 60 * 1000);
+  }
+
+  if (date && startTime && endTime) {
+    return {
+      startDateTime: normalizedStart || derivedStart,
+      endDateTime: normalizedEnd || derivedEnd,
+      date,
+      startTime,
+      endTime,
+    };
+  }
+
+  if (normalizedStart && normalizedEnd) {
+    return {
+      startDateTime: normalizedStart,
+      endDateTime: normalizedEnd,
+      date: normalizedStart.toISOString().slice(0, 10),
+      startTime: `${String(normalizedStart.getHours()).padStart(2, '0')}:${String(normalizedStart.getMinutes()).padStart(2, '0')}`,
+      endTime: `${String(normalizedEnd.getHours()).padStart(2, '0')}:${String(normalizedEnd.getMinutes()).padStart(2, '0')}`,
+    };
+  }
+
+  return {
+    startDateTime: derivedStart,
+    endDateTime: derivedEnd,
+    date: date || '',
+    startTime: startTime || '',
+    endTime: endTime || '',
+  };
+};
+
 const getAddressDetails = (source = {}) => {
   const address = source?.address || source || {};
   const fullAddress =
@@ -237,9 +282,9 @@ const CreateEvent = ({ role = 'professional' }) => {
       : editEvent?.image
         ? [editEvent.image]
         : [],
-    date: editEvent?.date || '',
-    startTime: editEvent?.startTime || '',
-    endTime: editEvent?.endTime || '',
+    date: buildEventSchedule(editEvent || {}).date || '',
+    startTime: buildEventSchedule(editEvent || {}).startTime || '',
+    endTime: buildEventSchedule(editEvent || {}).endTime || '',
     capacity: editEvent?.capacity || (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') || '',
     category: (() => {
       const categories = Array.isArray(editEvent?.category)
@@ -403,19 +448,19 @@ const CreateEvent = ({ role = 'professional' }) => {
     if (!isEditMode || !editEvent) return;
 
     const normalizedStatus = String(editEvent.status || '').toLowerCase();
-    const eventEnd = new Date(`${editEvent.date}T${editEvent.endTime || editEvent.startTime || '23:59'}`);
-    if (!Number.isNaN(eventEnd.getTime()) && eventEnd.getTime() < Date.now()) {
+    const schedule = buildEventSchedule(editEvent);
+    if (schedule.endDateTime && schedule.endDateTime.getTime() < Date.now()) {
       toastService.error('Past events are not editable.');
       navigate(-1);
       return;
     }
 
     if (
-      (isAdminRole && normalizedStatus !== 'approved') ||
+      (isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus)) ||
       (!isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus))
     ) {
       toastService.error(
-        isAdminRole ? 'Only approved upcoming events are editable for admin.' : 'Only pending events are editable.',
+        isAdminRole ? 'Only pending upcoming events are editable for admin.' : 'Only pending events are editable.',
       );
       navigate(-1);
     }
@@ -843,7 +888,13 @@ const CreateEvent = ({ role = 'professional' }) => {
       }
     }
 
-    if (formData.startTime >= formData.endTime) {
+    const normalizedSchedule = buildEventSchedule(formData);
+    if (!normalizedSchedule.startDateTime || !normalizedSchedule.endDateTime) {
+      toastService.error('Valid event schedule is required');
+      return;
+    }
+
+    if (normalizedSchedule.endDateTime.getTime() === normalizedSchedule.startDateTime.getTime()) {
       toastService.error('End time must be later than start time');
       return;
     }
@@ -879,9 +930,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       description: formData.description.trim(),
       images: formData.images,
       category: normalizedCategories,
-      date: formData.date,
-      startTime: formData.startTime,
-      endTime: formData.endTime,
+      startDateTime: normalizedSchedule.startDateTime.toISOString(),
+      endDateTime: normalizedSchedule.endDateTime.toISOString(),
+      date: normalizedSchedule.date,
+      startTime: normalizedSchedule.startTime,
+      endTime: normalizedSchedule.endTime,
       capacity: normalizedCapacity,
       remainingSeats: isEditMode ? editEvent.remainingSeats : normalizedCapacity,
 
@@ -997,7 +1050,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">
                 {isEditMode
                   ? isAdminRole
-                    ? 'Update approved event details, schedule, offers, and pricing.'
+                    ? 'Update pending event details, schedule, offers, and pricing before final approval.'
                     : 'Update your event details, schedule, offers, and pricing.'
                   : isAdminRole
                     ? 'Create a live admin-managed event listing with venue, timing, pricing, offers, and participant details.'

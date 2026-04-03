@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import PastEventsSection from './PastEventsSection';
 import { useGetEventsQuery } from '../../store/services/eventApi';
-import { getEventDateStatus } from './eventPageUtils';
+import { getEventDateStatus, getEventSortTime } from './eventPageUtils';
 import Icon from '../../components/Icon/Icon';
 import Pagination from '../../components/Pagination';
 
@@ -17,12 +17,10 @@ const PastEventsPage = () => {
   const pastEvents = useMemo(
     () =>
       (eventsResponse?.data || [])
-        .filter(
-          (event) => getEventDateStatus(event.date, event.startTime, event.endTime) === 'past',
-        )
+        .filter((event) => getEventDateStatus(event) === 'past')
         .sort((left, right) => {
-          const leftTime = new Date(`${left.date}T${left.startTime || '00:00'}`).getTime();
-          const rightTime = new Date(`${right.date}T${right.startTime || '00:00'}`).getTime();
+          const leftTime = getEventSortTime(left);
+          const rightTime = getEventSortTime(right);
           return rightTime - leftTime;
         }),
     [eventsResponse],

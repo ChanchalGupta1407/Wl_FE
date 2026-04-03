@@ -14,7 +14,7 @@ import {
 } from '../../pages/EventPage/eventPageUtils';
 import { useGetAdminEventsQuery } from '../../store/services/eventApi';
 
-const statuses = ['All', 'Pending Approval', 'Approved', 'Rejected'];
+const statuses = ['All', 'Pending Approval', 'Approved', 'Rejected', 'Past Events'];
 const EVENTS_PER_PAGE = 10;
 
 const getStatusClass = (status) => {
@@ -26,9 +26,20 @@ const getStatusClass = (status) => {
 const isEventEditable = (event = {}) => {
   const normalizedStatus = String(event.status || '').toLowerCase();
   return (
-    normalizedStatus === 'approved' &&
-    getEventDateStatus(event.date, event.startTime, event.endTime) !== 'past'
+    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    getEventDateStatus(event) !== 'past'
   );
+};
+
+const getEditLockedLabel = (event = {}) => {
+  const eventDateStatus = getEventDateStatus(event);
+  if (eventDateStatus === 'past') return 'Past Locked';
+
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  if (normalizedStatus === 'approved') return 'Approved Locked';
+  if (normalizedStatus === 'rejected') return 'Rejected Locked';
+
+  return 'Edit Unavailable';
 };
 
 const AdminAllEventsPage = () => {
@@ -38,7 +49,8 @@ const AdminAllEventsPage = () => {
 
   const adminQueryParams = useMemo(
     () => ({
-      ...(activeStatus !== 'All' ? { status: activeStatus } : {}),
+      ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
+      dateFilter: activeStatus === 'Past Events' ? 'past' : 'active',
       page: currentPage,
       limit: EVENTS_PER_PAGE,
     }),
@@ -104,7 +116,7 @@ const AdminAllEventsPage = () => {
           <div className="px-6 py-6">
             <h1 className="text-2xl font-bold">All Event Records</h1>
             <p className="mt-1 text-sm text-white/85">
-              This is the unified moderation view for pending, approved, rejected, and seed events.
+              Review current event records by status, or switch to Past Events for events already gone by current date and time.
             </p>
           </div>
         </section>
@@ -187,7 +199,7 @@ const AdminAllEventsPage = () => {
                             }),
                         }
                       : {
-                          label: 'Edit Unavailable',
+                          label: getEditLockedLabel(event),
                           icon: <Icon name="Edit" className="w-10 h-10" />,
                           onClick: () => {},
                           disabled: true,
@@ -230,7 +242,9 @@ const AdminAllEventsPage = () => {
             <div className="px-6 py-14 text-center">
               <h2 className="text-xl font-bold text-slate-900">No events found</h2>
               <p className="mt-2 text-sm text-slate-500">
-                There are no events in this status right now.
+                {activeStatus === 'Past Events'
+                  ? 'There are no past events right now.'
+                  : 'There are no active events in this status right now.'}
               </p>
             </div>
           )}

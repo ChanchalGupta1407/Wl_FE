@@ -17,7 +17,7 @@ const UpcomingEventsSection = ({
   const approvedEvents = useMemo(
     () =>
       events.filter((event) => {
-        const eventStatus = getEventDateStatus(event.date, event.startTime, event.endTime);
+        const eventStatus = getEventDateStatus(event);
         return (
           (event.status || 'Pending Approval') === 'Approved' &&
           Number(event.remainingSeats ?? event.capacity ?? 0) >= 0 &&

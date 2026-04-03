@@ -56,7 +56,11 @@ export default function Navbar() {
   }, [isHomePage]);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 px-3 sm:px-4 transition-all duration-300 bg-white/95 backdrop-blur-sm shadow-sm">
+    <div
+      className={`${isHomePage ? (scrolled ? 'fixed' : 'absolute') : 'fixed'
+        } inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${scrolled ? 'top-5 md:top-8' : 'top-5 md:top-2'
+        }`}
+    >
       {scrolled ? (
         <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-color bg-color-custom shadow-lg">
           <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
@@ -70,7 +74,7 @@ export default function Navbar() {
                 src={Logo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-10 w-auto md:h-12 lg:h-14 object-contain"
+                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
               />
             </Link>
 
@@ -137,11 +141,10 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${
-                      isEventsRoute
-                        ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
-                        : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
-                    }`}
+                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                      ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
+                      : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
+                      }`}
                     to="/events"
                   >
                     <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -191,7 +194,7 @@ export default function Navbar() {
                 src={Logo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-10 w-auto md:h-12 lg:h-14 object-contain"
+                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
               />
             </Link>
 
@@ -258,11 +261,10 @@ export default function Navbar() {
 
                   <Link
                     to="/events"
-                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ${
-                      isEventsRoute
-                        ? 'border-white/70 bg-white text-[#0d9488] shadow-[0_14px_28px_rgba(15,23,42,0.2)]'
-                        : 'border-white/25 bg-white/10 text-white hover:border-white/55 hover:bg-white/16'
-                    }`}
+                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                      ? 'border-white/70 bg-white text-[#0d9488] shadow-[0_14px_28px_rgba(15,23,42,0.2)]'
+                      : 'border-white/25 bg-white/10 text-white hover:border-white/55 hover:bg-white/16'
+                      }`}
                   >
                     <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                     <span className="relative">Events</span>
@@ -409,11 +411,10 @@ export default function Navbar() {
                 <Link
                   to="/events"
                   onClick={() => setOpen(false)}
-                  className={`mt-2 flex items-center justify-between rounded-lg border px-4 py-3 text-base font-semibold transition ${
-                    isEventsRoute
-                      ? 'border-[#0d9488] bg-[linear-gradient(135deg,rgba(13,148,136,0.24),rgba(20,184,166,0.08))] text-white shadow-[0_12px_24px_rgba(13,148,136,0.18)]'
-                      : 'border-white/15 bg-white/5 text-white hover:border-[#2dd4bf]/40 hover:bg-white/10'
-                  }`}
+                  className={`mt-2 flex items-center justify-between rounded-lg border px-4 py-3 text-base font-semibold transition ${isEventsRoute
+                    ? 'border-[#0d9488] bg-[linear-gradient(135deg,rgba(13,148,136,0.24),rgba(20,184,166,0.08))] text-white shadow-[0_12px_24px_rgba(13,148,136,0.18)]'
+                    : 'border-white/15 bg-white/5 text-white hover:border-[#2dd4bf]/40 hover:bg-white/10'
+                    }`}
                 >
                   <span>Events</span>
                   <span className="h-2.5 w-2.5 rounded-full bg-[#14b8a6]" />

@@ -167,7 +167,7 @@ const AmenitiesManagement = () => {
   return (
     <>
       <DashboardHeader title="Amenities" />
-      <div className="w-full h-full min-h-screen bg-gray-100 p-3 lg:p-6 ">
+      <div className="w-full h-full min-h-screen bg-gray-100 p-2 md:px-4 md:py-4 pb-32 lg:pb-4">
         {/* {auth?.user?.isNewUser && (
           // <button
           //   className="text-lg text hover:underline font-semibold mb-4"
@@ -178,8 +178,8 @@ const AmenitiesManagement = () => {
         )} */}
 
         {/* Available Amenities Section */}
-        <h2 className="text-xl font-bold mb-4 px-2 pt-4 lg:pt-0">Available Amenities</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <h2 className="text-lg md:text-xl font-bold mb-4 px-2 pt-4 lg:pt-0">Available Amenities</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {availableAmenities.map((amenity, index) => {
             const uniqueKey = `${amenity._id || 'new'}-${index}`;
             return (
@@ -205,8 +205,8 @@ const AmenitiesManagement = () => {
           disabled={isPageLoading}
         />
 
-        <h2 className="text-xl font-bold mb-4 mt-8 px-2">Added Amenities</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 pb-6 ">
+        <h2 className="text-lg md:text-xl font-bold mb-4 mt-8 px-2">Added Amenities</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {(fetchedResData.data.amenities || []).map((item, index) => {
             const amenity = item.amenity || item; // Handle cases where amenity might be nested
             const masterAmenity = masterData?.masterData?.find(

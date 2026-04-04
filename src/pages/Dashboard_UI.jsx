@@ -17,7 +17,7 @@ import { useGetEntityDetailsQuery } from '@/store/services/entityManagerApi';
 import { useGetDashBoardDataEntityManagerQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../components/DashboardHeader';
 import StatsCardDashboard from '../components/StatsCardDashboard';
-import Icon from '../components/Icon/Icon'; // Import the Icon component
+import Icon from '../components/Icon/Icon';
 import { Card, Text, Metric, Flex, ProgressBar } from '@tremor/react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -51,17 +51,9 @@ function Dashboard_UI() {
 
   const authUser = useSelector((store) => store.auth.user);
   const navigate = useNavigate();
-  // const dispatch = useDispatch();
 
   const resId = authUser?.entity_id;
   const { data: fetchedResData } = useGetEntityDetailsQuery({ id: resId });
-
-  // useEffect(() => {
-  //   if (fetchedResData) {
-  //     dispatch(addUserData(fetchedResData?.data));
-  //     dispatch(addAmenities(fetchedResData?.data?.amenities));
-  //   }
-  // }, [fetchedResData]);
 
   const lineChartData = {
     labels: sales_over_time?.labels || [],
@@ -106,64 +98,53 @@ function Dashboard_UI() {
     <>
       <DashboardHeader title="Welcome to Entity Dashboard" />
 
-      {/* Upgrade Button */}
-      {/* <div className="flex justify-end mb-4 mt-6 relative right-2 md:right-3 lg:right-5">
-        <button
-          onClick={() => navigate('/entity-manager/subscriptions')}
-          className="bg-primary white-text px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
-        >
-          Upgrade Now
-          <span>→</span>
-        </button>
-      </div> */}
-
-      <div className="flex flex-col px-2 md:px-3 py-2 lg:p-4 mt-4">
+      <div className="flex flex-col p-2 md:px-4 md:py-4 mt-4 pb-32 lg:pb-4">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
           <StatsCardDashboard
-            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-10 h-10" />}
+            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-violet-100 dark:bg-violet-900/30"
             title="Total Bookings"
             value={total_bookings}
-            iconColor="bg-violet-100 dark:bg-violet-900/30"
             tooltipText="Total historical count of bookings across all statuses."
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CheckmarkWhite" alt="Approved Bookings" className="w-10 h-10" />}
+            icon={<Icon name="CheckmarkWhite" alt="Approved Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-emerald-100 dark:bg-emerald-900/30"
             title="Approved Bookings"
             value={total_approved_bookings}
             trend="up"
-            iconColor="bg-emerald-100 dark:bg-emerald-900/30"
             tooltipText="Bookings that have been reviewed and accepted by you."
           />
 
           <StatsCardDashboard
-            icon={<Icon name="Close" alt="Rejected Reservations" className="w-10 h-10" />}
+            icon={<Icon name="Close" alt="Rejected Reservations" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-rose-100 dark:bg-rose-900/30"
             title="Rejected Reservations"
             value={total_rejected_reservations}
             trend="down"
-            iconColor="bg-rose-100 dark:bg-rose-900/30"
             tooltipText="Booking requests that you declined."
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-10 h-10" />}
+            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-indigo-100 dark:bg-indigo-900/30"
             title="Total Revenue (30 days)"
             value={monthly_revenue?.total_revenue || '$0'}
             trend="up"
-            iconColor="bg-indigo-100 dark:bg-indigo-900/30"
             tooltipText="Gross revenue collected from completed bookings over the last 30 days."
           />
         </div>
       </div>
 
       {/* Customer Insights */}
-      <div className="px-2 md:px-3 lg:px-4 mb-4">
-        <h2 className="text-gray text-lg font-semibold mb-4">Customer Insights & Retention</h2>
+      <div className="px-4 md:px-4 lg:px-4 mb-4">
+        <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Customer Insights & Retention</h2>
         <TooltipProvider>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card decoration="top" decorationColor="indigo" className="shadow-md rounded-lg">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center text-xs md:text-sm gap-1.5">
                 <Text>Customer Retention Rate</Text>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -171,7 +152,7 @@ function Dashboard_UI() {
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
                     >
-                      <Icon name="Information" className="w-5 h-5" />
+                      <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
@@ -182,7 +163,7 @@ function Dashboard_UI() {
               <Metric>
                 {customer_retention_rate !== undefined ? customer_retention_rate : 0}%
               </Metric>
-              <Flex className="mt-4">
+              <Flex className="mt-4 text-xs md:text-sm">
                 <Text>{repeat_customers || 0} Repeat Customers</Text>
                 <Text>{total_completed_customers || 0} Total Customers</Text>
               </Flex>
@@ -190,7 +171,7 @@ function Dashboard_UI() {
             </Card>
 
             <Card decoration="top" decorationColor="emerald" className="shadow-md rounded-lg">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center text-xs md:text-sm gap-1.5">
                 <Text>Peak Booking Times</Text>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -198,7 +179,7 @@ function Dashboard_UI() {
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
                     >
-                      <Icon name="Information" className="w-5 h-5" />
+                      <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[250px] text-center p-2 text-xs">
@@ -207,8 +188,8 @@ function Dashboard_UI() {
                   </TooltipContent>
                 </Tooltip>
               </div>
-              <Metric>Analytics Ready</Metric>
-              <Text className="mt-4 text-gray-500">
+              <Metric className='text-xs md:text-sm font-medium'>Analytics Ready</Metric>
+              <Text className="mt-4 text-gray-500 text-xs md:text-sm">
                 Based on {peak_heatmap?.length || 0} hour-day frequency records, your full timezone
                 heatmap will be displayed here.
               </Text>
@@ -218,10 +199,10 @@ function Dashboard_UI() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start px-2 md:px-3 py-2 lg:p-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start p-4 md:px-4 md:py-4">
         {/* Monthly Revenue */}
         <div className="white-bg p-4 rounded-lg shadow-md">
-          <h2 className="text-gray text-lg font-semibold mb-4">Monthly Revenue</h2>
+          <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Monthly Revenue</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
               data={monthlyRevenueData}
@@ -232,7 +213,7 @@ function Dashboard_UI() {
 
         {/* Sales by Category */}
         <div className="white-bg p-4 rounded-lg shadow-md">
-          <h2 className="text-gray text-lg font-semibold mb-4">Sales by Category</h2>
+          <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Sales by Category</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Bar data={barChartData} options={{ responsive: true, maintainAspectRatio: false }} />
           </div>
@@ -241,7 +222,7 @@ function Dashboard_UI() {
 
       {/* Sales Over Time */}
       <div className="white-bg p-4 rounded-lg shadow-md my-6 mx-2 md:mx-4">
-        <h2 className="text-gray text-lg font-semibold mb-4">Sales Over Time</h2>
+        <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
         <div className="relative w-full h-72 min-h-[300px]">
           <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />
         </div>

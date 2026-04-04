@@ -169,7 +169,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
   const handleRemoveHighlight = async (highlight) => {
     const updated = highlights.filter((h) => getId(h) !== getId(highlight));
-    
+
     // Auto-save on removal too, or just update UI?
     // Let's perform immediate save here too for consistency
     try {
@@ -177,7 +177,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         entityID: entityId,
         body: { keyHighlights: updated },
       }).unwrap();
-      
+
       setHighlights(updated);
       onUpdate?.(updated);
       toastService.success('Highlight removed and saved');
@@ -222,7 +222,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         ))}
       </div>
 
-      <Button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-primary rounded-lg">
+      <Button onClick={() => setIsModalOpen(true)} className="px-4 py-2 text-sm bg-primary rounded-lg">
         Add Highlights
       </Button>
 
@@ -270,7 +270,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               ✕
             </button>
 
-            <h2 className="text-xl font-bold mb-6 text-center">Add Key Highlights</h2>
+            <h2 className="text-base md:text-2xl font-bold mb-6 text-center">Add Key Highlights</h2>
 
             {/* Custom Selection */}
             <div className="mb-6 p-4 border rounded-xl bg-gray-50 bg-gray">
@@ -317,9 +317,8 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                   <Button
                     key={getId(highlight)}
                     onClick={() => handleToggleAdminInModal(highlight)}
-                    className={`p-4 rounded-xl border transition-all duration-200 ${
-                      selected ? 'border-primary bg-primary text-white scale-105' : 'bg-gray'
-                    }`}
+                    className={`p-4 rounded-xl border transition-all duration-200 ${selected ? 'border-primary bg-primary text-white scale-105' : 'bg-gray'
+                      }`}
                   >
                     <div className="w-12 h-12 mx-auto mb-2 rounded-full overflow-hidden bg-white/50 flex items-center justify-center">
                       {highlight.image ? (
@@ -341,14 +340,14 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
             {/* Selection Summary */}
             <div className="border-t pt-4">
-               <p className="text-sm mb-2 font-medium">Selected for Profile ({modalHighlights.length})</p>
-               <div className="flex flex-wrap gap-2 mb-6">
-                  {modalHighlights.map((h, index) => (
-                    <span key={index} className="text-xs px-2 py-1 bg-primary/10 rounded-full border border-primary/20">
-                      {h.label || h.name}
-                    </span>
-                  ))}
-               </div>
+              <p className="text-sm mb-2 font-medium">Selected for Profile ({modalHighlights.length})</p>
+              <div className="flex flex-wrap gap-2 mb-6">
+                {modalHighlights.map((h, index) => (
+                  <span key={index} className="text-xs px-2 py-1 bg-primary/10 rounded-full border border-primary/20">
+                    {h.label || h.name}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Save Button */}

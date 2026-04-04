@@ -369,9 +369,9 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <div className="flex items-center justify-center min-h-screen xl:p-4 px-2 py-2">
+      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4">
         <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-          <div className="p-2 xl:p-4 md:mt-0 mt-2">
+          <div className="p-4 md:p-6 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
               <div className="md:h-[306px] h-[200px]">
@@ -382,7 +382,7 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray">Entity Name</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Entity Name</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -390,11 +390,11 @@ const Profile = () => {
                       value={entityData.name || ''}
                       onChange={handleNameChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray">Email</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Email</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -404,7 +404,7 @@ const Profile = () => {
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     {entityData.emailError && (
                       <p
@@ -417,7 +417,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray">Address</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Address</label>
                     <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
@@ -425,12 +425,12 @@ const Profile = () => {
                         name="formattedAddress"
                         value={entityData.address.formattedAddress || ''}
                         readOnly
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray focus:outline-none"
+                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-3 bg-primary white-text font-bold rounded-md shadow-md"
+                        className="mt-1 px-4 py-2.5 md:py-3 bg-primary white-text font-bold rounded-md shadow-md text-xs md:text-sm"
                       >
                         Edit
                       </button>
@@ -438,7 +438,7 @@ const Profile = () => {
                   </div>
                   {entityData.pricePerHour != 150 && (
                     <div>
-                      <label className="text-sm font-medium text-gray">
+                      <label className="text-xs md:text-sm font-medium text-gray">
                         Price Per Hour (₹){' '}
                         <span className="text-xs text-gray ml-1">(optional)</span>
                       </label>
@@ -448,12 +448,12 @@ const Profile = () => {
                         value={entityData.pricePerHour ?? ''}
                         onChange={handlePricePerHourChange}
                         placeholder="e.g., 250.00"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        className="mt-1 block w-full p-2.5 md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       />
                     </div>
                   )}
                   <div>
-                    <label className="text-sm font-medium text-gray">Contact No.</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Contact No.</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -463,7 +463,7 @@ const Profile = () => {
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     {entityData.contactError && (
                       <p
@@ -477,20 +477,20 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-teal-primary white-text font-bold py-0 px-4 rounded-md flex items-center justify-center"
+                      className="w-full bg-teal-600 hover:bg-teal-700 white-text font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-10 h-10" /> Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-4 h-4 md:w-5 md:h-5" /> Generate QR Code
                     </button>
                   </div>
                 </div>
 
                 {/* Bank Details Section */}
-                <div className="mt-6 md:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-8 items-start">
+                <div className="mt-0 md:mt-6 md:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-8 items-start">
                   <div className="mb-8">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Bank Details</h3>
-                    <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <h3 className="text-md md:text-xl font-semibold text-gray-800 mb-4">Bank Details</h3>
+                    <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border border-gray-200">
                       <div>
-                        <label className="text-sm font-medium text-gray">Account Number</label>
+                        <label className="text-xs md:text-sm font-medium text-gray">Account Number</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.accountNumber || ''}
@@ -504,12 +504,12 @@ const Profile = () => {
                             })
                           }
                           placeholder="Enter Account Number"
-                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-sm font-medium text-gray">IFSC Code</label>
+                        <label className="text-xs md:text-sm font-medium text-gray">IFSC Code</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.ifsc || ''}
@@ -520,12 +520,12 @@ const Profile = () => {
                             })
                           }
                           placeholder="Enter IFSC Code"
-                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="text-sm font-medium text-gray">Beneficiary Name</label>
+                        <label className="text-xs md:text-sm font-medium text-gray">Beneficiary Name</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.beneficiaryName || ''}
@@ -539,12 +539,12 @@ const Profile = () => {
                             })
                           }
                           placeholder="Enter Beneficiary Name"
-                          className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-sm font-medium text-gray">Cashout Frequency</label>
+                        <label className="text-xs md:text-sm font-medium text-gray">Cashout Frequency</label>
                         <Select
                           variant="modern"
                           value={entityData.cashoutFrequency || 'Manual'}
@@ -559,10 +559,10 @@ const Profile = () => {
                             <SelectValue placeholder="Select Frequency" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Manual">Manual</SelectItem>
-                            <SelectItem value="Weekly">Weekly</SelectItem>
-                            <SelectItem value="Biweekly">Bi-weekly</SelectItem>
-                            <SelectItem value="Monthly">Monthly</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Manual">Manual</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Weekly">Weekly</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Biweekly">Bi-weekly</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Monthly">Monthly</SelectItem>
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray mt-1 flex items-center gap-1">
@@ -575,10 +575,10 @@ const Profile = () => {
 
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
-                      <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
+                      <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">WiFi Details</h3>
+                      <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border">
                         <div>
-                          <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Name (SSID)</label>
                           <input
                             type="text"
                             value={wifi.ssid}
@@ -586,12 +586,12 @@ const Profile = () => {
                             name="wifi-ssid"
                             onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
                             placeholder="Enter WiFi Name"
-                            className="mt-1 block w-full p-3 border rounded-md shadow-sm"
+                            className="mt-1 block w-full text-sm md:text-base p-2.5 md:p-3 border rounded-md shadow-sm"
                           />
                         </div>
 
                         <div>
-                          <label className="text-sm font-medium text-gray">WiFi Password</label>
+                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Password</label>
 
                           <div className="relative">
                             <input
@@ -610,7 +610,7 @@ const Profile = () => {
                                 setHasWifiPassword(false);
                               }}
                               placeholder="Enter WiFi Password"
-                              className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                              className="mt-1 block text-sm md:text-base w-full p-2.5 md:p-3 pr-12 border rounded-md shadow-sm"
                             />
 
                             <button
@@ -654,30 +654,26 @@ const Profile = () => {
                                 allowEventHosting: !prev.allowEventHosting,
                               }))
                             }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${
-                              entityData?.allowEventHosting ? 'bg-teal-500' : 'bg-gray-300'
-                            }`}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${entityData?.allowEventHosting ? 'bg-teal-600' : 'bg-gray-300'
+                              }`}
                           >
                             <span
-                              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-all duration-300 ${
-                                entityData?.allowEventHosting ? 'translate-x-6' : 'translate-x-1'
-                              }`}
+                              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-all duration-300 ${entityData?.allowEventHosting ? 'translate-x-5' : 'translate-x-1'
+                                }`}
                             />
                           </button>
                         </div>
 
                         <div className="mt-4 text-xs">
                           <span
-                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
-                              entityData?.allowEventHosting
-                                ? 'bg-green-50 text-green-700'
-                                : 'bg-gray-100 text-gray-600'
-                            }`}
+                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${entityData?.allowEventHosting
+                              ? 'bg-green-50 text-green-700'
+                              : 'bg-gray-100 text-gray-600'
+                              }`}
                           >
                             <span
-                              className={`h-2 w-2 rounded-full ${
-                                entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
-                              }`}
+                              className={`h-2 w-2 rounded-full ${entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
+                                }`}
                             />
                             {entityData?.allowEventHosting ? 'Enabled' : 'Disabled'}
                           </span>
@@ -689,7 +685,7 @@ const Profile = () => {
               </div>
 
               {/* ✅ Key Highlights — NO onRefresh prop */}
-              <div className="mt-6">
+              <div className="mt-0 md:mt-6">
                 <KeyHighlights
                   entityId={resId}
                   keyHighlights={entityData?.keyHighlights || []}
@@ -698,7 +694,7 @@ const Profile = () => {
               </div>
 
               {/* Weekly Availability */}
-              <div className="mt-6">
+              <div className="mt-0 md:mt-6">
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-sm font-medium text-gray">Weekly Availability</label>
                   <button
@@ -709,16 +705,16 @@ const Profile = () => {
                     Edit Availability
                   </button>
                 </div>
-                <div className="bg-gray p-4 rounded-lg shadow-inner">
+                <div className="bg-gray p-4 md:p-6 rounded-lg shadow-inner">
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>
                       {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-sm">
+                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-xs md:text-sm">
                           Closed
                         </span>
                       ) : (
-                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-sm">
+                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-xs md:text-sm">
                           {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
                         </span>
                       )}
@@ -727,11 +723,13 @@ const Profile = () => {
                 </div>
               </div>
 
-              {authUser?.isNewUser ? (
-                <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
-              ) : (
-                <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
-              )}
+               <div className="pb-32 lg:pb-8 flex justify-center">
+                {authUser?.isNewUser ? (
+                  <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
+                ) : (
+                  <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
+                )}
+              </div>
             </form>
           </div>
         </div>
@@ -740,7 +738,7 @@ const Profile = () => {
         {isAvailabilityModalOpen && (
           <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
             <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
-              <h2 className="text-xl lg:text-2xl font-bold mb-6 text-teal-primary text-center">
+              <h2 className="text-lg md:text-xl font-bold mb-6 text-teal-primary text-center">
                 Set Weekly Availability
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -75,11 +75,11 @@ const Support = () => {
   return (
     <div>
       <DashboardHeader title="Help & Support" />
-      <div className="p-2 md:px-4 md:py-4 text-sm md:text-base mt-3">
+      <div className="p-2 md:px-4 md:py-4 text-sm md:text-base mt-3 pb-32 lg:pb-0">
         {/* Header Content with Button */}
         <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0">
           <div>
-            <h2 className="text-base md:text-xl lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0">
+            <h2 className="text-lg md:text-xl font-bold text-gray flex-grow lg:flex-grow-0">
               Track and view your support tickets
             </h2>
             <p className="text-gray mt-1 text-xs md:text-sm">
@@ -100,11 +100,10 @@ const Support = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setStatusFilter('')}
-              className={`px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                !statusFilter
-                  ? 'bg-teal-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
+              className={`px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-medium transition-all ${!statusFilter
+                ? 'bg-teal-600 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
             >
               All
             </button>
@@ -112,11 +111,10 @@ const Support = () => {
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  statusFilter === status
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${statusFilter === status
+                  ? 'bg-teal-600 text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
               >
                 {status.replace('_', ' ')}
               </button>

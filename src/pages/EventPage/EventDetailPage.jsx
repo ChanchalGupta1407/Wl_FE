@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import Icon from '../../components/Icon/Icon';
@@ -33,6 +33,7 @@ const isEditableHostedEvent = (event = {}) => {
 
 const EventDetailPage = ({ role = 'professional' }) => {
   const { eventId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
   const currentUser = useSelector((state) => state?.auth?.user);
@@ -41,7 +42,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const eventType = location.state?.eventType || 'public';
   const selectedEvent = location.state?.selectedEvent;
   const isAdminView = role === 'admin' || Boolean(location.state?.isAdminView);
-  const resolvedEventId = eventId || selectedEvent?._id;
+  const queryEventId = searchParams.get('eventId') || searchParams.get('id');
+  const resolvedEventId = eventId || queryEventId || selectedEvent?._id;
 
   const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
     resolvedEventId,

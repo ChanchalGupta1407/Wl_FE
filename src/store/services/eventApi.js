@@ -181,6 +181,25 @@ export const eventApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Events'],
     }),
+
+    // Event Payment - Create payment order for event registration
+    createEventPaymentOrder: builder.mutation({
+      query: ({ eventId, bookedSeats, amount, currency = 'INR' }) => ({
+        url: '/events/payment/create-order',
+        method: 'POST',
+        body: { eventId, bookedSeats, amount, currency },
+      }),
+    }),
+
+    // Event Payment - Verify payment and register for event
+    verifyEventPaymentAndRegister: builder.mutation({
+      query: ({ orderId, paymentId, signature, transactionId }) => ({
+        url: '/events/payment/verify-and-register',
+        method: 'POST',
+        body: { orderId, paymentId, signature, transactionId },
+      }),
+      invalidatesTags: ['Events'],
+    }),
   }),
 });
 
@@ -202,4 +221,6 @@ export const {
   useAdminUpdateEventMutation,
   useCancelEventMutation,
   useDeleteAdminEventMutation,
+  useCreateEventPaymentOrderMutation,
+  useVerifyEventPaymentAndRegisterMutation,
 } = eventApi;

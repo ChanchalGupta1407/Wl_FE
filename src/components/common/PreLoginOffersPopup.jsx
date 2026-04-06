@@ -192,19 +192,11 @@ export default function PreLoginOffersPopup() {
               {offers.map((voucher) => (
                 <div key={voucher._id || voucher.id || voucher.code} className="px-2 py-3 sm:px-3">
                   <article className="mx-auto flex h-full max-w-[330px] flex-col rounded-xl border border-primary bg-white px-4 py-3 ">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-center gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-rose-500">
                         <FiGift className="text-xs" />
                         Limited Time Offer
                       </span>
-                      {/* <button
-                        type="button"
-                        onClick={handleClose}
-                        className="text-lg leading-none text-primary transition "
-                        aria-label="Close offers popup"
-                      >
-                        ×
-                      </button> */}
                     </div>
 
                     <div className="mt-1 text-center">

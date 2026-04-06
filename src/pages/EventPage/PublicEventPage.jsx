@@ -51,13 +51,22 @@ const PublicEventsPage = () => {
     () => ['All Venues', ...new Set(publicEvents.map((event) => event.venueName).filter(Boolean))],
     [publicEvents],
   );
-  const cityOptions = useMemo(
-    () => [
-      'All Cities',
-      ...new Set(publicEvents.map((event) => event.location?.city).filter(Boolean)),
-    ],
-    [publicEvents],
-  );
+  const cityOptions = useMemo(() => {
+    const normalized = publicEvents
+      .map((event) => event.location?.city)
+      .filter(Boolean)
+      .map((city) => city.trim())
+      .reduce((acc, city) => {
+        const key = city.toLowerCase();
+        if (!acc.map[key]) {
+          acc.map[key] = city; // preserve original casing of first occurrence
+          acc.list.push(city);
+        }
+        return acc;
+      }, { map: {}, list: [] });
+
+    return ['All Cities', ...normalized.list];
+  }, [publicEvents]);
   const categoryOptions = useMemo(
     () => [
       'All Categories',

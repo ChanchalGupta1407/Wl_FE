@@ -9,6 +9,7 @@ import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from '.
 import { useRegisterForEventMutation } from '../../store/services/eventApi';
 import { useValidatePromoCodeForBookingMutation } from '../../store/services/promoCodeApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import EventPaymentModal from '../../components/EventPaymentModal';
 
 const EventBookingConfirmPage = () => {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ const EventBookingConfirmPage = () => {
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   useEffect(() => {
     if (currentUserRole !== 'professional' || isProfessionalProfileLoading || !selectedEvent?._id) {
@@ -174,19 +176,20 @@ const EventBookingConfirmPage = () => {
   };
 
   const proceedToPayment = () => {
-    navigate('/events/payment', {
-      state: {
-        selectedEvent: event,
-        bookingSummary: {
-          selectedSeats,
-          subtotal,
-          totalAmount,
-          appliedCoupon,
-          paymentMethod,
-          effectivePrice,
-        },
-      },
-    });
+    setShowPaymentModal(true);
+  };
+
+  const handlePaymentSuccess = (message, registration) => {
+    setShowPaymentModal(false);
+    toastService.success(message || 'Registration successful!');
+    navigate('/booking/my-events');
+  };
+
+  const handlePaymentCancel = (error) => {
+    setShowPaymentModal(false);
+    if (error) {
+      toastService.error(error);
+    }
   };
 
   const handleContinue = async () => {
@@ -199,6 +202,23 @@ const EventBookingConfirmPage = () => {
 
     if (!paymentMethod) {
       toastService.error('Please select a payment method');
+      return;
+    }
+
+    if (paymentMethod === 'pay-at-venue') {
+      try {
+        const res = await registerForEvent({
+          eventId: event._id,
+          bookedSeats: selectedSeats,
+          paymentMethod: 'pay-at-venue',
+          customPaymentStatus: 'Pending',
+        }).unwrap();
+
+        toastService.success(res?.message || 'Seat reserved. Pay at venue.');
+        navigate('/booking/my-events');
+      } catch (err) {
+        toastService.error(err?.data?.message || 'Failed to reserve seat for pay-at-venue');
+      }
       return;
     }
 
@@ -427,6 +447,19 @@ const EventBookingConfirmPage = () => {
           </div>
         </section>
       </div>
+
+      {/* Event Payment Modal */}
+      <EventPaymentModal
+        event={event}
+        bookedSeats={selectedSeats}
+        payableAmount={totalAmount}
+        couponDiscount={couponDiscount}
+        selectedPaymentMethod={paymentMethod}
+        user={currentUser}
+        onSuccess={handlePaymentSuccess}
+        onCancel={handlePaymentCancel}
+        isOpen={showPaymentModal}
+      />
     </div>
   );
 };

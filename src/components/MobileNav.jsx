@@ -290,13 +290,12 @@ const MobileNav = () => {
                   to={item.path}
                   onClick={() => setShowMoreMenu(false)}
                   className={({ isActive }) =>
-                    `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${
-                      isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
+                    `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
                     }`
                   }
                 >
                   <div
-                    className={`p-2 rounded-full mb-2 ${item.path === location.pathname ? 'bg-white/30' : 'bg-white/10'}`}
+                    className={`w-12 h-12 flex items-center justify-center rounded-full mb-2 ${item.path === location.pathname ? 'bg-white/30' : 'bg-white/10'}`}
                   >
                     {React.cloneElement(item.icon, { className: 'w-6 h-6' })}
                   </div>
@@ -317,8 +316,7 @@ const MobileNav = () => {
                 to={item.path}
                 end={item.path.endsWith('dashboard') || item.path === '/entity-manager'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                    isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                  `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${isActive ? 'text-white' : 'text-white/70 hover:text-white'
                   }`
                 }
               >
@@ -336,9 +334,8 @@ const MobileNav = () => {
             <li className="flex-1">
               <button
                 onClick={() => setShowMoreMenu(!showMoreMenu)}
-                className={`flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                  showMoreMenu ? 'text-white' : 'text-white/70 hover:text-white'
-                }`}
+                className={`flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${showMoreMenu ? 'text-white' : 'text-white/70 hover:text-white'
+                  }`}
               >
                 <span className="flex items-center justify-center w-6 h-6 mb-1">
                   <Icon name="MoreOptions" className="w-6 h-6" />

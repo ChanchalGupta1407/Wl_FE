@@ -129,12 +129,12 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ..
 
   const legacyStyle = `
     flex h-10 w-full md:w-56 items-center justify-between
-    border border-primary rounded-lg white-bg px-6 text-sm
+    border border-primary rounded-lg white-bg px-6 text-xs md:text-sm
   `;
 
   const modernStyle = `
     mt-1 w-full px-3 py-2 flex justify-between items-center
-    border border-primary rounded-lg text-sm
+    border border-primary rounded-lg text-xs md:text-sm
     hover:border-[var(--color-primary)]
   `;
 
@@ -259,7 +259,7 @@ const SelectItem = ({ children, value, className = '' }) => {
         }
       }}
       className={`
-  px-3 py-2 text-sm cursor-pointer text-slate-900
+  px-3 py-2 text-xs md:text-sm cursor-pointer text-slate-900
   ${isSelected ? 'bg-[#effbff] text-[var(--color-primary)] font-medium' : ''}
   hover:bg-[var(--color-primary)] hover:text-white
   ${className}

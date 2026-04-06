@@ -152,7 +152,7 @@ const SpaceTypeManagement = () => {
       <div className="w-full min-h-screen p-6">
         <div>
           {/* Available Space Types Section */}
-          <h2 className="text-xl font-bold mb-4">Available Space Types</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4">Available Space Types</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {availableSpaceTypes.map((spaceType, index) => {
               const uniqueKey = `${spaceType._id || 'new'}-${index}`;
@@ -178,7 +178,7 @@ const SpaceTypeManagement = () => {
           />
 
           {/* Added Space Types Section */}
-          <h2 className="text-xl font-bold mb-4 mt-8">Added Space Types</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4 font-bold mb-4 mt-0 md:mt-8">Added Space Types</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {(fetchedResData.data.spacetypes || []).map((item, index) => {
               const spaceType = item.spacetype || item; // Handle cases where spaceType might be nested

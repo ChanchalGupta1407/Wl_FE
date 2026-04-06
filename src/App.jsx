@@ -190,6 +190,7 @@ const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
 const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 const AppLayout = lazy(() => import('./components/common/AppLayout.jsx'));
 const WorkspaceLayout = lazy(() => import('./components/WorkspaceLayout.jsx'));
+const PublicLayout = lazy(() => import('./components/common/PublicLayout.jsx'));
 const UserDetailsPage = lazy(() => import('./features/AdminPortal/Users/UserDetailsPage.jsx'));
 import CreateEvent from './pages/EventPage/CreateEvent.jsx';
 import EventSubmitted from './pages/EventPage/EventSubmitted.jsx';
@@ -206,164 +207,146 @@ import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
 
 const router = createBrowserRouter([
   {
-    path: '/',
-    element: <Home />,
+    element: <PublicLayout />,
     errorElement: <ErrorPage />,
-  },
-  {
-    path: '/send-money/:entityId', // New route
-    element: <SendMoneyPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/contact-us',
-    element: <ContactUs />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/error',
-    element: <ErrorPage />,
-  },
-  {
-    path: '/about',
-    element: <AboutUs />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/register',
-    element: <Register />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/otp-login',
-    element: <OtpLogin />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/subscription-plans',
-    element: <SubscriptionLanding />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/forgot-password',
-    element: <ForgotPassword />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/reset-password',
-    element: <ResetPassword />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/signin',
-    element: <SignIn />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/verify-email/:token', // Add this route
-    element: <EmailVerificationPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/invitations/:token',
-    element: <InvitationHandler />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/change-profile-password',
-    element: <ChangeProfilePassword />,
-    errorElement: <ErrorPage />,
-  },
-
-  {
-    path: '/coming-soon',
-    element: <ComingSoon />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/referral-partner-home',
-    element: <RefHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/working-professional',
-    element: <WPHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/working-professional/subscription-plans',
-    element: <SubscriptionLanding userType="individual" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/entity',
-    element: <EntityHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/entity/subscription-plans',
-    element: <SubscriptionLanding userType="entity" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/organisation',
-    element: <OrganisationHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/organisation/subscription-plans',
-    element: <SubscriptionLanding userType="corporate" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/privacy-policy',
-    element: <PrivacyPolicy />,
-  },
-  {
-    path: '/terms-conditions',
-    element: <TermsConditions />,
-  },
-  {
-    path: '/unauthorized',
-    element: <Unauthorized />,
-  },
-  {
-    path: '/events',
-    element: <PublicEventsPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/events/past',
-    element: <PastEventsPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/events/:eventId',
-    element: <EventDetailPage role="public" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/events/payment',
-    element: <EventPaymentPage />,
-    errorElement: <ErrorPage />,
-  },
-
-  {
-    element: <WorkspaceLayout />,
     children: [
-      { path: 'workspace', element: <WorkspaceListingPage /> },
-      { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
-      { path: 'events/create', element: <CreateEvent /> },
-      { path: 'events/detail', element: <EventDetailPage /> },
-      { path: 'my-events', element: <MyEventsPage /> },
-      { path: 'event-submitted', element: <EventSubmitted /> },
       {
-        path: 'events/confirm-booking',
-        element: <EventBookingConfirmPage />,
+        index: true,
+        element: <Home />,
       },
       {
-        path: '/workspace-events',
-        element: <WorkspaceEventsPage />,
+        path: 'send-money/:entityId',
+        element: <SendMoneyPage />,
+      },
+      {
+        path: 'contact-us',
+        element: <ContactUs />,
+      },
+      {
+        path: 'error',
+        element: <ErrorPage />,
+      },
+      {
+        path: 'about',
+        element: <AboutUs />,
+      },
+      {
+        path: 'register',
+        element: <Register />,
+      },
+      {
+        path: 'otp-login',
+        element: <OtpLogin />,
+      },
+      {
+        path: 'subscription-plans',
+        element: <SubscriptionLanding />,
+      },
+      {
+        path: 'forgot-password',
+        element: <ForgotPassword />,
+      },
+      {
+        path: 'reset-password',
+        element: <ResetPassword />,
+      },
+      {
+        path: 'signin',
+        element: <SignIn />,
+      },
+      {
+        path: 'verify-email/:token',
+        element: <EmailVerificationPage />,
+      },
+      {
+        path: 'invitations/:token',
+        element: <InvitationHandler />,
+      },
+      {
+        path: 'change-profile-password',
+        element: <ChangeProfilePassword />,
+      },
+      {
+        path: 'coming-soon',
+        element: <ComingSoon />,
+      },
+      {
+        path: 'referral-partner-home',
+        element: <RefHome />,
+      },
+      {
+        path: 'working-professional',
+        element: <WPHome />,
+      },
+      {
+        path: 'working-professional/subscription-plans',
+        element: <SubscriptionLanding userType="individual" />,
+      },
+      {
+        path: 'entity',
+        element: <EntityHome />,
+      },
+      {
+        path: 'entity/subscription-plans',
+        element: <SubscriptionLanding userType="entity" />,
+      },
+      {
+        path: 'organisation',
+        element: <OrganisationHome />,
+      },
+      {
+        path: 'organisation/subscription-plans',
+        element: <SubscriptionLanding userType="corporate" />,
+      },
+      {
+        path: 'privacy-policy',
+        element: <PrivacyPolicy />,
+      },
+      {
+        path: 'terms-conditions',
+        element: <TermsConditions />,
+      },
+      {
+        path: 'unauthorized',
+        element: <Unauthorized />,
+      },
+      {
+        path: 'events',
+        element: <PublicEventsPage />,
+      },
+      {
+        path: 'events/past',
+        element: <PastEventsPage />,
+      },
+      {
+        path: 'events/:eventId',
+        element: <EventDetailPage role="public" />,
+      },
+      {
+        path: 'events/payment',
+        element: <EventPaymentPage />,
+      },
+      {
+        element: <WorkspaceLayout />,
+        children: [
+          { path: 'workspace', element: <WorkspaceListingPage /> },
+          { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+          { path: 'events/create', element: <CreateEvent /> },
+          { path: 'events/detail', element: <EventDetailPage /> },
+          { path: 'my-events', element: <MyEventsPage /> },
+          {
+            path: 'event-submitted',
+            element: <EventSubmitted />,
+          },
+          {
+            path: 'events/confirm-booking',
+            element: <EventBookingConfirmPage />,
+          },
+          {
+            path: 'workspace-events',
+            element: <WorkspaceEventsPage />,
+          },
+        ],
       },
     ],
   },

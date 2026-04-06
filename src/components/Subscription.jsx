@@ -183,7 +183,7 @@ export const PlanCard = ({
             }
           }}
           disabled={isPreview || isCurrentPlan}
-          className={`w-full py-3.5 rounded-2xl font-bold text-xs md:text-sm lg:text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
+          className={`w-full py-3 md:py-3.5 rounded-2xl font-bold text-xs md:text-sm lg:text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
             ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
             : plan.recommended
               ? `white-text shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
@@ -457,8 +457,8 @@ export default function Subscription({ userType }) {
   return (
     <div className="min-h-screen overflow-y-hidden bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
       {/* Hero Section */}
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-1 rounded-full text-xs md:text-sm font-medium text-gray mb-4 mt-12 md:mt-4">
+      <div className="text-center md:mb-6 mb-2">
+        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-1 rounded-full text-xs md:text-sm font-medium text-gray mb-4 mt-2 md:mt-4">
           <Icon name="StarFilled" className="w-4 h-4 md:w-5 md:h-5 text-warning" />
           Your trust is our first milestone
         </div>
@@ -474,7 +474,7 @@ export default function Subscription({ userType }) {
         </p>
       </div>
       <div className="text-center text-gray text-xs md:text-sm">
-        <div className="flex justify-center items-center gap-8 flex-wrap">
+        <div className="flex justify-center items-center md:gap-8 gap-0 flex-wrap">
           <div className="flex items-center gap-2">
             <Icon name="Lock" className="w-8 h-8 md:w-10 md:h-10" />
             <span>SSL secured payments</span>
@@ -776,8 +776,8 @@ export default function Subscription({ userType }) {
 
       {/* Pricing Cards */}
       {userType ? (
-        <div className="max-w-7xl mx-auto mt-4">
-          <h2 className="text-lg md:text-xl font-bold mb-8 text-center">All Available Plans</h2>
+        <div className="max-w-7xl mx-auto mt-2 md:mt-4">
+          <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-8 text-center">All Available Plans</h2>
           <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
             {[...plans]
               .sort((a, b) => {
@@ -1024,7 +1024,7 @@ export default function Subscription({ userType }) {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="white-bg rounded-3xl max-w-lg w-full shadow-2xl animate-slideUp">
             <div className="p-8">
-              <div className="text-center mb-6">
+              <div className="text-center mb-2 md:mb-6">
                 <h2 className="text-lg md:text-xl font-bold mb-2">Cancel Subscription</h2>
                 <p className="text-gray text-xs md:text-sm">
                   Are you sure you want to cancel your subscription? You will still have access to

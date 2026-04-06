@@ -98,7 +98,7 @@ function Dashboard_UI() {
     <>
       <DashboardHeader title="Welcome to Entity Dashboard" />
 
-      <div className="flex flex-col p-2 md:px-4 md:py-4 mt-4 pb-32 lg:pb-4">
+      <div className="flex flex-col p-2 md:px-4 md:py-4 mt-4 pb-5 lg:pb-4">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
           <StatsCardDashboard

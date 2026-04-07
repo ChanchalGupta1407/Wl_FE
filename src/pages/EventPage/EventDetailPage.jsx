@@ -273,11 +273,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     ? isAdminEventEditable(event)
     : isEditableHostedEvent(event) && isHostedView;
   const canRequestChange =
-    isHostedView &&
-    String(event.status || '')
-      .trim()
-      .toLowerCase() === 'approved' &&
-    !isPastEvent;
+    isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
   const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
   const hasVisibleChangeRequest =
     event.changeRequest?.status === 'pending' || event.changeRequest?.status === 'completed';
@@ -497,7 +493,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
               </div>
 
               <aside className="bg-[#f8fffe] p-6">
-                <div className="rounded-lg  border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Seats</p>
@@ -685,9 +681,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       // Toggle off
                                       return {
                                         ...prev,
-                                        sections: currentSections
-                                          .filter((s) => s !== section)
-                                          .join(', '),
+                                        sections: currentSections.filter((s) => s !== section).join(', '),
                                       };
                                     } else {
                                       // Toggle on

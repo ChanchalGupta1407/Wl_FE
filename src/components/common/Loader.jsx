@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from '../../../public/WL.webp';
+import Logo from '../../../public/latestLogo.webp';
 
 const Loader = ({ variant = 'branded', size = 'medium', className = '' }) => {
   const isBranded = variant === 'branded';

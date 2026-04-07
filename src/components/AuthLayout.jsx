@@ -46,7 +46,7 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
           </svg>
           Back
         </a>
-        <img src="/WL.webp" alt="Logo" className="h-24 w-auto object-contain" />
+        <img src="/latestLogo.webp" alt="Logo" className="h-24 w-auto object-contain" />
       </div>
 
       <div className="w-full max-w-6xl flex flex-col lg:flex-row rounded-2xl overflow-hidden shadow-2xl mx-2">

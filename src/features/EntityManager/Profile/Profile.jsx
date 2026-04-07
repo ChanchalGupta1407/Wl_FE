@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
@@ -7,7 +7,7 @@ import {
   useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
   useGenerateEntityQRCodeQuery,
-  useDownloadEntityQRCodeMutation, // Import the new hook
+  useDownloadEntityQRCodeMutation,
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel, downloadBase64File } from '../../../../src/utils/helperFunctions';
@@ -17,7 +17,7 @@ import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
-import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
+import AddressEditModal from './AddressEditModal';
 import { useNavigate } from 'react-router-dom';
 import {
   Select,
@@ -27,7 +27,6 @@ import {
   SelectValue,
 } from '../../BookingOverview/ui/select';
 
-// Default Weekly Availability
 const defaultWeeklyAvailability = {
   Monday: { open: '09:00', close: '18:00', status: 'Open' },
   Tuesday: { open: '09:00', close: '18:00', status: 'Open' },
@@ -50,18 +49,122 @@ const Profile = () => {
   const [fileName, setFileName] = useState('');
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
+  const [showQrCodeModal, setShowQrCodeModal] = useState(false);
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
   const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
-  const [wifi, setWifi] = useState({
-    ssid: '',
-    password: '',
-  });
+  const [wifi, setWifi] = useState({ ssid: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [hasWifiPassword, setHasWifiPassword] = useState(false);
+
+  const resId = authUser?.entity_id;
+
+  const {
+    data: fetchedResData,
+    isLoading,
+    isError: isEntityDetailsError,
+    error: entityDetailsError,
+    refetch,
+  } = useGetEntityProfileQuery(resId, { skip: !resId });
+
+  const {
+    data: qrCodeRes,
+    isLoading: isQrCodeLoading,
+    isError: isQrCodeError,
+    error: qrCodeError,
+  } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal });
+
+  const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
+
+  useEffect(() => {
+    if (isLoading || isEntityDetailsError) {
+      if (isEntityDetailsError) console.error('Error fetching entity details:', entityDetailsError);
+      return;
+    }
+    if (!fetchedResData) return;
+
+    const responseData = fetchedResData.data || fetchedResData;
+    const data = responseData?.data || responseData || {};
+
+    setWeeklyAvailability({
+      ...defaultWeeklyAvailability,
+      ...(responseData.weeklyAvailability || {}),
+    });
+
+    // ✅ Sync keyHighlights from server (Relies on RTK Query refetch)
+    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
+      (h) => ({
+        _id: h?._id || '',
+        id: h?._id || '',
+        name: h?.name || h?.label || '',
+        label: h?.label || h?.name || '',
+        icon: h?.icon || 'Star',
+        color: h?.color || '#000000',
+        isCustom: Boolean(h?.isCustom),
+        image: h?.image || null,
+        text: h?.text || '',
+      }),
+    );
+
+    console.log(
+      '%c[Profile] ✅ Syncing highlights from server',
+      'color: lightgreen',
+      unifiedHighlights,
+    );
+
+    setEntityData({
+      ...data,
+      name: data?.name || '',
+      address: {
+        street: data?.address?.street || '',
+        city: data?.address?.city || '',
+        state: data?.address?.state || '',
+        pincode: data?.address?.pincode || '',
+        country: data?.address?.country || '',
+        formattedAddress: data?.address?.formattedAddress || '',
+      },
+      contact_no: data?.contact_no || '',
+      email: data?.email || '',
+      images: Array.isArray(data?.images) ? data.images : [],
+      keyHighlights: unifiedHighlights,
+    });
+
+    setWifi({ ssid: data?.wifi?.ssid || '', password: '' });
+    setHasWifiPassword(!!data?.wifi?.ssid);
+    setNoImages(!(data?.images?.length > 0));
+  }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
+
+  useEffect(() => {
+    if (qrCodeRes?.data) setQrCodeDataUrl(qrCodeRes.data);
+    if (isQrCodeError)
+      toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
+  }, [qrCodeRes, isQrCodeError, qrCodeError]);
+
+  const handleUpdateKeyHighlight = (newHighlights) => {
+    if (!Array.isArray(newHighlights)) {
+      return;
+    }
+
+    const normalized = newHighlights.map((hl) => ({
+      _id: hl._id || hl.id || '',
+      id: hl._id || hl.id || '',
+      name: hl.name || hl.label || '',
+      label: hl.label || hl.name || '',
+      icon: hl.icon || 'Star',
+      color: hl.color || '#000000',
+      isCustom: Boolean(hl.isCustom),
+      image: hl.image || null,
+      text: hl.text || '',
+    }));
+
+    setEntityData((prev) => {
+      const updated = { ...prev, keyHighlights: normalized };
+
+      return updated;
+    });
+  };
 
   const handleDownloadQRCode = async () => {
     try {
@@ -82,139 +185,31 @@ const Profile = () => {
     }
   };
 
-  const handleEditAddressClick = () => {
-    setIsEditingAddress(true);
-  };
-
-  const handleAddressModalClose = () => {
-    setIsEditingAddress(false);
-  };
-
+  const handleEditAddressClick = () => setIsEditingAddress(true);
+  const handleAddressModalClose = () => setIsEditingAddress(false);
   const handleAddressModalSave = (updatedAddress) => {
-    setEntityData((prevEntityData) => ({
-      ...prevEntityData,
-      address: updatedAddress,
-    }));
+    setEntityData((prev) => ({ ...prev, address: updatedAddress }));
     setIsEditingAddress(false);
-    // For now, we'll rely on the main form submission (handleNextClick)
   };
 
-  const resId = authUser?.entity_id;
-  const {
-    data: fetchedResData,
-    isLoading,
-    isError: isEntityDetailsError,
-    error: entityDetailsError,
-    refetch,
-  } = useGetEntityProfileQuery(resId, { skip: !resId });
-
-  const {
-    data: qrCodeRes,
-    isLoading: isQrCodeLoading,
-    isError: isQrCodeError,
-    error: qrCodeError,
-    refetch: refetchQrCode,
-  } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal }); // Only fetch when modal is open
-
-  const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
-
-  useEffect(() => {
-    if (isLoading || isEntityDetailsError) {
-      if (isEntityDetailsError) console.error('Error fetching entity details:', entityDetailsError);
-      return;
-    }
-
-    if (!fetchedResData) return;
-
-    const responseData = fetchedResData.data || fetchedResData;
-    const data = responseData?.data || responseData || {};
-
-    // Merge weekly availability with defaults
-    setWeeklyAvailability({
-      ...defaultWeeklyAvailability,
-      ...(responseData.weeklyAvailability || {}),
-    });
-
-    // Normalize keyHighlights
-    const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
-      (h) => ({
-        _id: h?._id || '',
-        id: h?._id || '',
-        name: h?.name || h?.label || '',
-        label: h?.label || h?.name || '',
-        icon: h?.icon || '',
-        color: h?.color || '',
-        isCustom: Boolean(h?.isCustom),
-        image: h?.image || null,
-        text: h?.text || '',
-      }),
-    );
-
-    // Set entity data with defaults and unified highlights
-    setEntityData({
-      ...data,
-      name: data?.name || '',
-      address: {
-        street: data?.address?.street || '',
-        city: data?.address?.city || '',
-        state: data?.address?.state || '',
-        pincode: data?.address?.pincode || '',
-        country: data?.address?.country || '',
-        formattedAddress: data?.address?.formattedAddress || '',
-      },
-      contact_no: data?.contact_no || '',
-      email: data?.email || '',
-      images: Array.isArray(data?.images) ? data.images : [],
-      keyHighlights: unifiedHighlights,
-    });
-
-    setWifi({
-      ssid: data?.wifi?.ssid || '',
-      password: '',
-    });
-
-    setHasWifiPassword(!!data?.wifi?.ssid);
-
-    setNoImages(!(data?.images?.length > 0));
-  }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
-
-  useEffect(() => {
-    if (qrCodeRes?.data) {
-      setQrCodeDataUrl(qrCodeRes.data);
-    }
-    if (isQrCodeError) {
-      toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
-    }
-  }, [qrCodeRes, isQrCodeError, qrCodeError]);
-
-  const handleNoImages = (areNoImages) => {
-    setNoImages(areNoImages);
-  };
-  // useEffect(() => {
-  //   dispatch(addUserData(entityData));
-  // }, [entityData]);
+  const handleNoImages = (areNoImages) => setNoImages(areNoImages);
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
-
     setIsProfileImageUploading(true);
     setFileName(file.name);
-
     try {
       const formData = new FormData();
       formData.append('file', file);
-
       const result = await uploadFile(formData).unwrap();
-
       if (result?.data?.fileUrl) {
         toastService.success('Image uploaded successfully');
-
-        setTimeout(() => {
-          setIsProfileImageUploading(false);
-        }, 300);
-
-        return result.data.fileUrl;
+        setTimeout(() => setIsProfileImageUploading(false), 300);
+        return {
+          fileUrl: result.data.fileUrl,
+          optimizedImageUrl: result.data.optimizedImageUrl,
+        };
       }
     } catch (error) {
       setIsProfileImageUploading(false);
@@ -222,187 +217,75 @@ const Profile = () => {
     }
   };
 
-  const togglePopup = () => {
-    setIsPopupVisible(!isPopupVisible);
-  };
-
-  const handleNameChange = (e) => {
-    setEntityData({
-      ...entityData,
-      name: e.target.value,
-    });
-  };
-
-  const handleAddressChange = (e) => {
-    setEntityData((prevEntityData) => ({
-      ...prevEntityData,
-      address: {
-        ...prevEntityData.address,
-        formattedAddress: e.target.value,
-      },
+  const togglePopup = () => setIsPopupVisible(!isPopupVisible);
+  const handleNameChange = (e) => setEntityData({ ...entityData, name: e.target.value });
+  const handleAddressChange = (e) =>
+    setEntityData((prev) => ({
+      ...prev,
+      address: { ...prev.address, formattedAddress: e.target.value },
     }));
-  };
-
-  const handleContactChange = (e) => {
-    setEntityData({
-      ...entityData,
-      contact_no: e.target.value,
-      contactError: '',
-    });
-  };
+  const handleContactChange = (e) =>
+    setEntityData({ ...entityData, contact_no: e.target.value, contactError: '' });
   const handlePricePerHourChange = (e) => {
     const value = e.target.value;
-    // Only allow numbers and one decimal point
     if (value === '' || /^\d*\.?\d*$/.test(value)) {
-      setEntityData({
-        ...entityData,
-        pricePerHour: value,
-      });
+      setEntityData({ ...entityData, pricePerHour: value });
     }
   };
-
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(entityData.contact_no)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        contactError: 'Please enter a valid mobile number',
-      }));
+    if (!/^\d{10}$/.test(entityData.contact_no)) {
+      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid mobile number' }));
     }
   };
-
-  const handleEmailChange = (e) => {
-    setEntityData({
-      ...entityData,
-      email: e.target.value,
-      emailError: '',
-    });
-  };
-
+  const handleEmailChange = (e) =>
+    setEntityData({ ...entityData, email: e.target.value, emailError: '' });
   const validateEmail = () => {
     setErrorVibrate(false);
-    const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(entityData.email)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        emailError: 'Please enter a valid email address',
-      }));
+    if (!/\S+@\S+\.\S+/.test(entityData.email)) {
+      setEntityData((prev) => ({ ...prev, emailError: 'Please enter a valid email address' }));
     }
   };
-
-  // Weekly Availability Handler
-  const handleAvailabilityChange = (day, field, value) => {
-    setWeeklyAvailability((prev) => ({
-      ...prev,
-      [day]: { ...prev[day], [field]: value },
-    }));
-  };
-
-  const handleUpdateKeyHighlight = async (newHighlights, closePopup) => {
-    try {
-      // Prepare the update payload
-      const updatePayload = {
-        entityID: resId,
-        body: {
-          keyHighlights: newHighlights.map((hl) => ({
-            _id: hl._id,
-            name: hl.name || hl.label,
-            label: hl.label || hl.name,
-            icon: hl.icon || 'Star',
-            color: hl.color || '#000000',
-            isCustom: Boolean(hl.isCustom),
-            image: hl.image || null,
-            text: hl.text || '',
-          })),
-        },
-      };
-
-      // Update local state immediately for better UX
-      setEntityData((prev) => ({
-        ...prev,
-        keyHighlights: updatePayload.body.keyHighlights,
-      }));
-
-      // Send to backend
-      const response = await updateEntityDetails(updatePayload).unwrap();
-
-      // If the backend returns the updated highlights, use them
-      if (response?.data?.keyHighlights) {
-        setEntityData((prev) => ({
-          ...prev,
-          keyHighlights: response.data.keyHighlights,
-        }));
-      }
-
-      toastService.success('Highlights updated successfully');
-
-      // Close the popup if provided
-      if (closePopup && typeof closePopup === 'function') {
-        closePopup();
-      }
-
-      return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
-    } catch (error) {
-      console.error('Error updating highlights:', error);
-      toastService.error('Failed to update highlights');
-      // Revert to server state on error
-      await refetch();
-      throw error;
-    }
-  };
+  const handleAvailabilityChange = (day, field, value) =>
+    setWeeklyAvailability((prev) => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
 
   const validateWifi = () => {
-    if (!wifi.ssid && !wifi.password) return true; // optional field
-
+    if (!wifi.ssid && !wifi.password) return true;
     if (!wifi.ssid) {
       toastService.error('WiFi name required if password added');
       return false;
     }
-
     if (!wifi.password && !hasWifiPassword) {
       toastService.error('WiFi password required if SSID added');
       return false;
     }
-
     if (wifi.password && wifi.password !== '••••••••' && wifi.password.length < 8) {
       toastService.error('WiFi password must be at least 8 characters');
       return false;
     }
-
     return true;
   };
 
   const handleNextClick = async (e) => {
     if (e) e.preventDefault();
-
     if (!entityData) {
       toastService.error('Entity data not available');
       return;
     }
-
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(entityData.contact_no)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        contactError: 'Please enter a valid mobile number',
-      }));
+    if (!/^\d{10}$/.test(entityData.contact_no)) {
+      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid mobile number' }));
       toastService.error('Invalid contact number. Please enter 10 digits.');
       return;
     }
-
-    // Validate pricePerHour if provided
     if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {
       const price = parseFloat(entityData.pricePerHour);
       if (isNaN(price) || price < 0) {
-        toastService.error('Please enter a valid price per hour (must be a positive number)');
+        toastService.error('Please enter a valid price per hour');
         return;
       }
     }
     if (!validateWifi()) return;
-
     try {
-      // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
         _id: h._id,
         name: h.name,
@@ -413,74 +296,50 @@ const Profile = () => {
         image: h.image || null,
         text: h.text || '',
       }));
-
       const body = {
         name: entityData.name,
         description: entityData.description,
-        address: entityData.address, // Send the entire address object
+        address: entityData.address,
         contact_no: entityData.contact_no,
         images: entityData.images,
         weeklyAvailability,
-        keyHighlights: keyHighlights,
+        keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
         cashoutFrequency: entityData.cashoutFrequency || 'Manual',
+        allowEventHosting: Boolean(entityData.allowEventHosting),
         ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
-
       await updateEntityDetails({ entityID: resId, body }).unwrap();
-
       toastService.success('Profile updated successfully');
-
-      setWifi((prev) => ({
-        ssid: prev.ssid,
-        password: '',
-      }));
+      setWifi((prev) => ({ ssid: prev.ssid, password: '' }));
       setHasWifiPassword(true);
-
       await refetch();
-      if (authUser?.isNewUser) {
-        navigate('/entity-manager/table-management');
-      }
+      if (authUser?.isNewUser) navigate('/entity-manager/table-management');
     } catch (error) {
       toastService.error('Error updating profile');
       console.error('Error updating profile:', error);
     }
   };
-  // Handle saving availability changes
+
   const handleSaveAvailability = async () => {
     try {
-      // Validation: Check for 00:00 to 00:00 on Open days
       for (const [day, schedule] of Object.entries(weeklyAvailability)) {
         if (schedule.status === 'Open' && schedule.open === '00:00' && schedule.close === '00:00') {
-          toastService.error(
-            `Invalid hours for ${day}. Please use 00:00 - 23:59 for full day availability.`,
-          );
-          // Keep the modal open so they can fix it
+          toastService.error(`Invalid hours for ${day}.`);
           return;
         }
       }
-
       await updateEntityDetails({
         entityID: resId,
-        body: {
-          ...entityData,
-          weeklyAvailability,
-        },
+        body: { ...entityData, weeklyAvailability },
       }).unwrap();
-
-      setEntityData((prev) => ({
-        ...prev,
-        weeklyAvailability,
-      }));
-
+      setEntityData((prev) => ({ ...prev, weeklyAvailability }));
       toastService.success('Availability settings saved successfully');
       setIsAvailabilityModalOpen(false);
-
       refetch();
     } catch (error) {
       toastService.error('Error saving availability');
-      console.error('Error saving availability:', error);
     }
   };
 
@@ -489,14 +348,12 @@ const Profile = () => {
       toastService.error('Entity ID not available.');
       return;
     }
-    setShowQrCodeModal(true); // This will trigger the RTK Query hook
+    setShowQrCodeModal(true);
   };
 
   let images = entityData?.images || [];
 
-  if (isLoading || !entityData) {
-    return <Loading />;
-  }
+  if (isLoading || !entityData) return <Loading />;
 
   return (
     <>
@@ -507,18 +364,17 @@ const Profile = () => {
           <div>
             <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
             <p className="text-amber-700 text-xs mt-1">
-              Fill in all required fields and save to unlock all features like dashboard, bookings,
-              and more.
+              Fill in all required fields and save to unlock all features.
             </p>
           </div>
         </div>
       )}
-      <div className="flex items-center justify-center min-h-screen  xl:p-4 px-2 py-2">
+      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4">
         <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-          <div className="p-2 xl:p-4">
+          <div className="p-4 md:p-6 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
-              <div className="h-[306px]">
+              <div className="md:h-[306px] h-[200px]">
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}
@@ -526,7 +382,7 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray">Entity Name</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Entity Name</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -534,11 +390,11 @@ const Profile = () => {
                       value={entityData.name || ''}
                       onChange={handleNameChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray">Email</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Email</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -548,13 +404,11 @@ const Profile = () => {
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${
-                          errorVibrate ? 'animate-vibrate' : ''
-                        }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.emailError}
                       </p>
@@ -563,7 +417,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray">Address</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Address</label>
                     <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
@@ -571,22 +425,21 @@ const Profile = () => {
                         name="formattedAddress"
                         value={entityData.address.formattedAddress || ''}
                         readOnly
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray focus:outline-none"
+                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-3 bg-primary white-text font-bold rounded-md shadow-md  focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        className="mt-1 px-4 py-2.5 md:py-3 bg-primary white-text font-bold rounded-md shadow-md text-xs md:text-sm"
                       >
                         Edit
                       </button>
                     </div>
                   </div>
-                  {/* Only show Price Per Hour if it's NOT the default 150 (set by admin) */}
                   {entityData.pricePerHour != 150 && (
                     <div>
-                      <label className="text-sm font-medium text-gray">
-                        Price Per Hour (₹)
+                      <label className="text-xs md:text-sm font-medium text-gray">
+                        Price Per Hour (₹){' '}
                         <span className="text-xs text-gray ml-1">(optional)</span>
                       </label>
                       <input
@@ -595,15 +448,12 @@ const Profile = () => {
                         value={entityData.pricePerHour ?? ''}
                         onChange={handlePricePerHourChange}
                         placeholder="e.g., 250.00"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        className="mt-1 block w-full p-2.5 md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                       />
-                      <p className="text-xs text-gray mt-1">
-                        Leave empty if you don't want to charge per hour
-                      </p>
                     </div>
                   )}
                   <div>
-                    <label className="text-sm font-medium text-gray">Contact No.</label>
+                    <label className="text-xs md:text-sm font-medium text-gray">Contact No.</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -613,187 +463,238 @@ const Profile = () => {
                       onChange={handleContactChange}
                       onBlur={validatePhoneNumber}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
-
                     {entityData.contactError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${
-                          errorVibrate ? 'animate-vibrate' : ''
-                        }`}
+                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.contactError}
                       </p>
                     )}
                   </div>
-                  {/* New QR Code Button */}
                   <div className="mt-5">
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-teal-primary white-text font-bold py-0 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-teal-600 hover:bg-teal-700 white-text font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-10 h-10" /> Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-4 h-4 md:w-5 md:h-5" /> Generate QR Code
                     </button>
                   </div>
                 </div>
 
                 {/* Bank Details Section */}
-                <div className="mt-6 mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Bank Details</h3>
-                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <div>
-                      <label className="text-sm font-medium text-gray">Account Number</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.accountNumber || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: {
-                              ...entityData.bankDetails,
-                              accountNumber: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Enter Account Number"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray">IFSC Code</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.ifsc || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
-                          })
-                        }
-                        placeholder="Enter IFSC Code"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="text-sm font-medium text-gray">Beneficiary Name</label>
-                      <input
-                        type="text"
-                        value={entityData.bankDetails?.beneficiaryName || ''}
-                        onChange={(e) =>
-                          setEntityData({
-                            ...entityData,
-                            bankDetails: {
-                              ...entityData.bankDetails,
-                              beneficiaryName: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Enter Beneficiary Name"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray">Cashout Frequency</label>
-                      <Select
-                        variant="modern"
-                        value={entityData.cashoutFrequency || 'Manual'}
-                        onValueChange={(val) =>
-                          setEntityData({
-                            ...entityData,
-                            cashoutFrequency: val,
-                          })
-                        }
-                      >
-                        <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
-                          <SelectValue placeholder="Select Frequency" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Manual">Manual</SelectItem>
-                          <SelectItem value="Weekly">Weekly</SelectItem>
-                          <SelectItem value="Biweekly">Bi-weekly</SelectItem>
-                          <SelectItem value="Monthly">Monthly</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray mt-1 flex items-center gap-1">
-                        <Icon name="Info" className="w-4 h-4" />
-                        How often you can request cashouts.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {/* WiFi Details Section */}
-                <div className="mt-6 mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">WiFi Details</h3>
-
-                  <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 rounded-lg border">
-                    <div>
-                      <label className="text-sm font-medium text-gray">WiFi Name (SSID)</label>
-                      <input
-                        type="text"
-                        value={wifi.ssid}
-                        autoComplete="off"
-                        name="wifi-ssid"
-                        onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
-                        placeholder="Enter WiFi Name"
-                        className="mt-1 block w-full p-3 border rounded-md shadow-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-gray">WiFi Password</label>
-
-                      <div className="relative">
+                <div className="mt-0 md:mt-6 md:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-8 items-start">
+                  <div className="mb-8">
+                    <h3 className="text-md md:text-xl font-semibold text-gray-800 mb-4">Bank Details</h3>
+                    <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border border-gray-200">
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray">Account Number</label>
                         <input
-                          type={showPassword ? 'text' : 'password'}
-                          value={
-                            wifi.password !== '' ? wifi.password : hasWifiPassword ? '••••••••' : ''
+                          type="text"
+                          value={entityData.bankDetails?.accountNumber || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                accountNumber: e.target.value,
+                              },
+                            })
                           }
-                          autoComplete="new-password"
-                          name="wifi-password"
-                          onChange={(e) => {
-                            setWifi({ ...wifi, password: e.target.value });
-                            setHasWifiPassword(false);
-                          }}
-                          placeholder="Enter WiFi Password"
-                          className="mt-1 block w-full p-3 pr-12 border rounded-md shadow-sm"
+                          placeholder="Enter Account Number"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
-
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2"
-                        >
-                          {showPassword ? (
-                            <Icon name="EyeHidden" className="h-10 w-10" />
-                          ) : (
-                            <Icon name="EyeVisible" className="h-10 w-10" />
-                          )}
-                        </button>
                       </div>
 
-                      <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray">IFSC Code</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.ifsc || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
+                            })
+                          }
+                          placeholder="Enter IFSC Code"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
 
-                      <p className="text-xs text-gray mt-1">
-                        Password is saved securely and cannot be viewed again. You can reset it
-                        anytime.
-                      </p>
+                      <div className="md:col-span-2">
+                        <label className="text-xs md:text-sm font-medium text-gray">Beneficiary Name</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.beneficiaryName || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                beneficiaryName: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder="Enter Beneficiary Name"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray">Cashout Frequency</label>
+                        <Select
+                          variant="modern"
+                          value={entityData.cashoutFrequency || 'Manual'}
+                          onValueChange={(val) =>
+                            setEntityData({
+                              ...entityData,
+                              cashoutFrequency: val,
+                            })
+                          }
+                        >
+                          <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
+                            <SelectValue placeholder="Select Frequency" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem className='text-sm md:text-base' value="Manual">Manual</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Weekly">Weekly</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Biweekly">Bi-weekly</SelectItem>
+                            <SelectItem className='text-sm md:text-base' value="Monthly">Monthly</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray mt-1 flex items-center gap-1">
+                          <Icon name="Info" className="w-4 h-4" />
+                          How often you can request cashouts.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">WiFi Details</h3>
+                      <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border">
+                        <div>
+                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                          <input
+                            type="text"
+                            value={wifi.ssid}
+                            autoComplete="off"
+                            name="wifi-ssid"
+                            onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
+                            placeholder="Enter WiFi Name"
+                            className="mt-1 block w-full text-sm md:text-base p-2.5 md:p-3 border rounded-md shadow-sm"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Password</label>
+
+                          <div className="relative">
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              value={
+                                wifi.password !== ''
+                                  ? wifi.password
+                                  : hasWifiPassword
+                                    ? '••••••••'
+                                    : ''
+                              }
+                              autoComplete="new-password"
+                              name="wifi-password"
+                              onChange={(e) => {
+                                setWifi({ ...wifi, password: e.target.value });
+                                setHasWifiPassword(false);
+                              }}
+                              placeholder="Enter WiFi Password"
+                              className="mt-1 block text-sm md:text-base w-full p-2.5 md:p-3 pr-12 border rounded-md shadow-sm"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                            >
+                              {showPassword ? (
+                                <Icon name="EyeHidden" className="h-10 w-10" />
+                              ) : (
+                                <Icon name="EyeVisible" className="h-10 w-10" />
+                              )}
+                            </button>
+                          </div>
+
+                          <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
+                          <p className="text-xs text-gray mt-1">
+                            Password is saved securely and cannot be viewed again. You can reset it
+                            anytime.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="rounded-xl border border-gray-200 bg-white px-5 py-2.5 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-base font-semibold text-gray-900">Event Hosting</h3>
+                            <p className="mt-1 text-sm text-gray-500 max-w-sm">
+                              Let users request to host events at your venue. You’ll still approve
+                              every request.
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEntityData((prev) => ({
+                                ...prev,
+                                allowEventHosting: !prev.allowEventHosting,
+                              }))
+                            }
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${entityData?.allowEventHosting ? 'bg-teal-600' : 'bg-gray-300'
+                              }`}
+                          >
+                            <span
+                              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-all duration-300 ${entityData?.allowEventHosting ? 'translate-x-5' : 'translate-x-1'
+                                }`}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="mt-4 text-xs">
+                          <span
+                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${entityData?.allowEventHosting
+                              ? 'bg-green-50 text-green-700'
+                              : 'bg-gray-100 text-gray-600'
+                              }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full ${entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
+                                }`}
+                            />
+                            {entityData?.allowEventHosting ? 'Enabled' : 'Disabled'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Key Highlights Section */}
-              <div className="mt-6">
+              {/* ✅ Key Highlights — NO onRefresh prop */}
+              <div className="mt-0 md:mt-6">
                 <KeyHighlights
                   entityId={resId}
-                  keyHighlights={entityData.keyHighlights || []}
+                  keyHighlights={entityData?.keyHighlights || []}
                   onUpdate={handleUpdateKeyHighlight}
                 />
               </div>
 
-              {/* Weekly Availability Section */}
-              <div className="mt-6">
+              {/* Weekly Availability */}
+              <div className="mt-0 md:mt-6">
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-sm font-medium text-gray">Weekly Availability</label>
                   <button
@@ -804,16 +705,16 @@ const Profile = () => {
                     Edit Availability
                   </button>
                 </div>
-                <div className="bg-gray p-4 rounded-lg shadow-inner">
+                <div className="bg-gray p-4 md:p-6 rounded-lg shadow-inner">
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>
                       {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-sm">
+                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-xs md:text-sm">
                           Closed
                         </span>
                       ) : (
-                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-sm">
+                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-xs md:text-sm">
                           {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
                         </span>
                       )}
@@ -822,12 +723,13 @@ const Profile = () => {
                 </div>
               </div>
 
-              {authUser?.isNewUser && (
-                <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
-              )}
-              {!authUser?.isNewUser && (
-                <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
-              )}
+               <div className="pb-32 lg:pb-8 flex justify-center">
+                {authUser?.isNewUser ? (
+                  <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
+                ) : (
+                  <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
+                )}
+              </div>
             </form>
           </div>
         </div>
@@ -835,24 +737,13 @@ const Profile = () => {
         {/* Availability Modal */}
         {isAvailabilityModalOpen && (
           <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
-            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary ">
-              {/* <button
-                onClick={() => setIsAvailabilityModalOpen(false)}
-                className="absolute top-1 right-4 text-gray hover:text-[var(--color-red)] text-2xl"
-              >
-                ✕
-              </button> */}
-
-              <h2 className="text-xl lg:text-2xl font-bold mb-6 text-teal-primary text-center">
+            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
+              <h2 className="text-lg md:text-xl font-bold mb-6 text-teal-primary text-center">
                 Set Weekly Availability
               </h2>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {Object.keys(weeklyAvailability).map((day) => (
-                  <div
-                    key={day}
-                    className="bg-gray border border-gray p-5 rounded-lg shadow-sm hover:shadow-md transition"
-                  >
+                  <div key={day} className="bg-gray border border-gray p-5 rounded-lg shadow-sm">
                     <h3 className="font-semibold mb-3 text-teal-primary">{day}</h3>
                     <div className="flex space-x-4 mb-3">
                       <div>
@@ -861,7 +752,7 @@ const Profile = () => {
                           type="time"
                           value={weeklyAvailability[day].open}
                           onChange={(e) => handleAvailabilityChange(day, 'open', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                          className="mt-1 block w-full p-2 border rounded-md shadow"
                         />
                       </div>
                       <div>
@@ -870,11 +761,10 @@ const Profile = () => {
                           type="time"
                           value={weeklyAvailability[day].close}
                           onChange={(e) => handleAvailabilityChange(day, 'close', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                          className="mt-1 block w-full p-2 border rounded-md shadow"
                         />
                       </div>
                     </div>
-
                     <div>
                       <label className="text-sm text-gray">Status</label>
                       <Select
@@ -885,7 +775,6 @@ const Profile = () => {
                         <SelectTrigger className="mt-1">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
-
                         <SelectContent>
                           <SelectItem value="Open">Open</SelectItem>
                           <SelectItem value="Closed">Closed</SelectItem>
@@ -895,7 +784,6 @@ const Profile = () => {
                   </div>
                 ))}
               </div>
-
               <div className="flex justify-end mt-8 space-x-4 pb-8 lg:pb-0">
                 <button
                   onClick={() => setIsAvailabilityModalOpen(false)}
@@ -905,7 +793,7 @@ const Profile = () => {
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-1 lg:py-2 rounded-lg bg-primary white-text md:font-semibold shadow-md hover:shadow-lg transition text-nowrap"
+                  className="px-6 py-1 lg:py-2 rounded-lg bg-primary white-text md:font-semibold shadow-md"
                 >
                   Save Changes
                 </button>
@@ -914,13 +802,13 @@ const Profile = () => {
           </div>
         )}
 
-        {/* QR Code Display Modal */}
+        {/* QR Code Modal */}
         {showQrCodeModal && (
           <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50 px-6 md:px-0">
             <div className="white-bg p-8 rounded-lg shadow-xl relative">
               <button
                 onClick={() => setShowQrCodeModal(false)}
-                className="absolute top-2 right-2 text-gray hover:text-[var(--color-red)] text-2xl"
+                className="absolute top-2 right-2 text-gray text-2xl"
               >
                 ✕
               </button>
@@ -941,7 +829,7 @@ const Profile = () => {
                       type="button"
                       onClick={handleDownloadQRCode}
                       disabled={isDownloadingQR}
-                      className="bg-primary white-text font-bold py-2 px-6 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="bg-primary white-text font-bold py-2 px-6 rounded-md flex items-center justify-center"
                     >
                       <Icon name="Download" className="mr-2 w-10 h-10" />
                       {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
@@ -951,9 +839,6 @@ const Profile = () => {
               ) : (
                 <p className="text-danger text-center">Failed to load QR Code.</p>
               )}
-              <p className="text-center text-gray mt-4">
-                Customers can scan this QR code to send money to your entity.
-              </p>
             </div>
           </div>
         )}
@@ -971,7 +856,6 @@ const Profile = () => {
           isProfileImageUploading={isProfileImageUploading}
         />
 
-        {/* Address Edit Modal */}
         {isEditingAddress && (
           <AddressEditModal
             isOpen={isEditingAddress}

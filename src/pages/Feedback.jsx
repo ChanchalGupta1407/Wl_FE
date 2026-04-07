@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FaSearch,
   FaFilter,
   FaStar,
   FaCalendarAlt,
@@ -15,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGetEntityFeedbackQuery } from '@/store/services/entityManagerApi';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon/Icon';
 import DashboardHeader from '../components/DashboardHeader';
 import Loading from '../components/Loading';
 import {
@@ -169,25 +169,25 @@ const Feedback = () => {
   return (
     <div>
       <DashboardHeader title="Feedback Management" />
-      <div className="p-2 md:px-4 md:py-4">
+      <div className="p-2 md:px-4 md:py-4 md:mt-0 mt-4">
         {/* Search and Filters */}
         <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6">
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray" />
+              <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by name or venue..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-1 md:pr-4 py-2 lg:py-3 border border-gray rounded-lg focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent text-sm md:text-base"
+                className="w-full pl-10 pr-3 md:pr-4 py-2 md:py-2.5 lg:py-3 border border-gray rounded-lg focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent text-xs md:text-sm lg:text-base"
               />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 px-4 py-2 lg:py-3 border border-gray rounded-lg  hover:bg-[var(--bg-hover)] transition-colors text-sm md:text-base"
+              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 lg:py-3 border border-gray rounded-lg  hover:bg-[var(--bg-hover)] transition-colors text-xs md:text-sm lg:text-base"
             >
-              <FaFilter /> Filters
+              <FaFilter className="w-3.5 h-3.5 md:w-4 md:h-4" /> Filters
             </button>
           </div>
 
@@ -203,7 +203,7 @@ const Feedback = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Rating Filter */}
                   <div>
-                    <label htmlFor="ratingFilter" className="block text-sm font-medium text-gray">
+                    <label htmlFor="ratingFilter" className="block text-xs md:text-sm font-medium text-gray">
                       Rating
                     </label>
                     <Select variant="modern" value={ratingFilter} onValueChange={setRatingFilter}>
@@ -224,7 +224,7 @@ const Feedback = () => {
 
                   {/* Category Filter */}
                   <div>
-                    <label htmlFor="categoryFilter" className="block text-sm font-medium text-gray">
+                    <label htmlFor="categoryFilter" className="block text-xs md:text-sm font-medium text-gray">
                       Category
                     </label>
                     <Select
@@ -247,7 +247,7 @@ const Feedback = () => {
 
                   {/* User Type Filter */}
                   <div>
-                    <label htmlFor="userTypeFilter" className="block text-sm font-medium text-gray">
+                    <label htmlFor="userTypeFilter" className="block text-xs md:text-sm font-medium text-gray">
                       User Type
                     </label>
                     <Select
@@ -268,7 +268,7 @@ const Feedback = () => {
                   </div>
                 </div>
 
-                <div className="mt-4 flex justify-end gap-2">
+                <div className="mt-4 flex justify-end gap-2 flex-col md:flex-row">
                   <button
                     onClick={() => {
                       setRatingFilter('');
@@ -276,13 +276,13 @@ const Feedback = () => {
                       setUserTypeFilter('');
                       setShowFilters(false);
                     }}
-                    className="px-4 py-2 text-sm font-medium text-gray white-bg border border-gray rounded-md hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+                    className="px-3 py-2 md:px-4 md:py-2 text-xs md:text-sm font-medium text-gray white-bg border border-gray rounded-md hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
                   >
                     Clear Filters
                   </button>
                   <button
                     onClick={() => setShowFilters(false)}
-                    className="px-4 py-2 text-sm font-medium white-text bg-primary border border-transparent rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+                    className="px-3 py-2 md:px-4 md:py-2 text-xs md:text-sm font-medium white-text bg-primary border border-transparent rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
                   >
                     Apply Filters
                   </button>
@@ -312,14 +312,14 @@ const Feedback = () => {
                 <div className="p-4 md:p-6">
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-full bg-gray flex items-center justify-center text-gray">
-                          <FaUser className="w-5 h-5" />
+                      <div className="flex items-center gap-2 md:gap-3 mb-2">
+                        <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gray flex items-center justify-center text-gray flex-shrink-0">
+                          <FaUser className="w-4 h-4 md:w-5 md:h-5" />
                         </div>
-                        <div>
-                          <h2 className="font-medium ">
+                        <div className="min-w-0">
+                          <h2 className="font-medium text-sm md:text-base truncate">
                             {feedback.userName}
-                            <span className="ml-2 text-xs px-2 py-1 bg-gray text-gray rounded-full">
+                            <span className="ml-1 md:ml-2 text-xs px-1.5 py-0.5 md:px-2 md:py-1 bg-gray text-gray rounded-full">
                               {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
                             </span>
                           </h2>
@@ -334,16 +334,16 @@ const Feedback = () => {
                       <p className="text-gray mt-2">{feedback.feedback}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(
-                            feedback.category,
-                          )}`}
+                          className={`inline-flex items-center gap-0.5 md:gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(feedback.category)}`}
                         >
-                          {getCategoryIcon(feedback.category)}
-                          {feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}
+                          <span className="w-3 h-3 md:w-3.5 md:h-3.5 flex items-center justify-center">{getCategoryIcon(feedback.category)}</span>
+                          <span className="hidden md:inline">{feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}</span>
+                          <span className="inline md:hidden">{feedback.category.charAt(0).toUpperCase()}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray text-gray">
+                        <span className="inline-flex items-center gap-0.5 md:gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray text-gray">
                           <FaCalendarAlt className="w-3 h-3" />
-                          {feedback.date}
+                          <span className="hidden md:inline">{feedback.date}</span>
+                          <span className="inline md:hidden text-xs">{feedback.date?.split('-').slice(1).join('/')}</span>
                         </span>
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray text-gray">
                           {feedback.venue}
@@ -353,9 +353,9 @@ const Feedback = () => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleViewFeedback(feedback)}
-                        className="flex items-center gap-1 px-3 py-1.5 text-sm text-teal-hover-600 bg-[var(--text-teal-light)] hover:bg-[var(--text-teal-light)] rounded-md transition-colors"
+                        className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 text-xs md:text-sm text-teal-hover-600 bg-[var(--text-teal-light)] hover:bg-[var(--text-teal-light)] rounded-md transition-colors flex-shrink-0"
                       >
-                        <FaEye className="w-3.5 h-3.5" /> <span>View</span>
+                        <FaEye className="w-3 h-3 md:w-3.5 md:h-3.5" /> <span>View</span>
                       </button>
                     </div>
                   </div>
@@ -404,14 +404,14 @@ const Feedback = () => {
 
                         <div className="mt-4">
                           <div className="bg-gray p-4 rounded-lg">
-                            <div className="flex items-center gap-3 mb-3">
-                              <div className="w-12 h-12 rounded-full bg-gray flex items-center justify-center text-gray">
-                                <FaUser className="w-6 h-6" />
+                              <div className="flex items-center gap-2 md:gap-3 mb-3">
+                              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray flex items-center justify-center text-gray flex-shrink-0">
+                                <FaUser className="w-5 h-5 md:w-6 md:h-6" />
                               </div>
-                              <div>
-                                <h4 className="font-medium ">
+                              <div className="min-w-0">
+                                <h4 className="font-medium text-sm md:text-base truncate">
                                   {selectedFeedback.userName}
-                                  <span className="ml-2 text-xs px-2 py-1 bg-gray text-gray rounded-full">
+                                  <span className="ml-1 md:ml-2 text-xs px-1.5 py-0.5 md:px-2 md:py-1 bg-gray text-gray rounded-full">
                                     {selectedFeedback.userType === 'customer'
                                       ? 'Customer'
                                       : 'Partner'}
@@ -428,29 +428,29 @@ const Feedback = () => {
 
                             <div className="space-y-3">
                               <div>
-                                <h5 className="text-sm font-medium text-gray">Date & Time</h5>
-                                <p className="">
+                                <h5 className="text-xs md:text-sm font-medium text-gray">Date & Time</h5>
+                                <p className="text-xs md:text-sm">
                                   {selectedFeedback.date} at {selectedFeedback.time}
                                 </p>
                               </div>
 
                               <div>
-                                <h5 className="text-sm font-medium text-gray">Feedback</h5>
-                                <p className=" whitespace-pre-line">{selectedFeedback.feedback}</p>
+                                <h5 className="text-xs md:text-sm font-medium text-gray">Feedback</h5>
+                                <p className="text-xs md:text-sm whitespace-pre-line">{selectedFeedback.feedback}</p>
                               </div>
 
                               {/* Detailed Ratings */}
                               <div className="space-y-2">
-                                <h5 className="text-sm font-medium text-gray">Detailed Ratings</h5>
-                                <div className="flex items-center gap-2">
+                                <h5 className="text-xs md:text-sm font-medium text-gray">Detailed Ratings</h5>
+                                <div className="flex items-center gap-2 flex-wrap text-xs md:text-sm">
                                   <span>🍽️ Food:</span>
                                   {getRatingStars(selectedFeedback.ratings?.foodExperience)}
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap text-xs md:text-sm">
                                   <span>🏢 Workspace:</span>
                                   {getRatingStars(selectedFeedback.ratings?.workspaceExperience)}
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap text-xs md:text-sm">
                                   <span>⭐ Overall:</span>
                                   {getRatingStars(selectedFeedback.ratings?.overallExperience)}
                                 </div>
@@ -458,8 +458,8 @@ const Feedback = () => {
 
                               {selectedFeedback.response && (
                                 <div>
-                                  <h5 className="text-sm font-medium text-gray">Your Response</h5>
-                                  <p className=" whitespace-pre-line">
+                                  <h5 className="text-xs md:text-sm font-medium text-gray">Your Response</h5>
+                                  <p className="text-xs md:text-sm whitespace-pre-line">
                                     {selectedFeedback.response}
                                   </p>
                                 </div>
@@ -470,10 +470,10 @@ const Feedback = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                  <div className="bg-gray px-3 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button
                       type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium white-text focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] sm:ml-3 sm:w-auto sm:text-sm"
+                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-3 py-2 md:px-4 md:py-2 bg-primary text-xs md:text-sm lg:text-base font-medium white-text focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] sm:ml-3 sm:w-auto"
                       onClick={() => setShowModal(false)}
                     >
                       Close

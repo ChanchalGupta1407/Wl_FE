@@ -295,9 +295,9 @@ const BookingCard = React.memo(function BookingCard({
             </div>
 
             {/* Primary CTA */}
-            <Button size="card" className="shadow-sm ml-auto" onClick={() => setSelectedBooking(b)}>
+            <button size="card" className="shadow-sm bg-primary py-2 px-4 rounded-lg text-xs md:text-sm ml-auto" onClick={() => setSelectedBooking(b)}>
               View Details
-            </Button>
+            </button>
           </div>
 
           {/* ─── Secondary Actions ─── */}

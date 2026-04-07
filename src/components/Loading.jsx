@@ -1,11 +1,9 @@
+import Loader from './common/Loader';
+
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-      <img
-        className="w-1/2 h-1/2 object-contain"
-        src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-        alt="Loading..."
-      />
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/90 backdrop-blur-md transition-all duration-500">
+      <Loader size="xl" variant="branded" />
     </div>
   );
 }

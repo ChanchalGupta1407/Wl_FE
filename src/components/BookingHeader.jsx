@@ -4,12 +4,14 @@ import ConfirmationModal from './ConfirmationModal';
 import { useLogoutMutation } from '@/store/services/authApi';
 import NotificationMenu from './common/NotificationMenu';
 import Icon from './Icon/Icon';
+import QRScannerModal from './common/QRScannerModal';
 
 const BookingHeader = ({ title }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
   const [logout] = useLogoutMutation();
 
   const handleSettingsClick = () => {
@@ -28,6 +30,33 @@ const BookingHeader = ({ title }) => {
     setIsModalOpen(false);
     setDropdownOpen(false);
   };
+
+  const handleQRScanClick = () => {
+    // Check if running in full native mode via flutter
+    const isWebView = navigator.userAgent.includes('WorkLisureMobile');
+    if (isWebView && window.FlutterScanner) {
+      window.FlutterScanner.postMessage('scan_qr');
+    } else {
+      setIsQRScannerOpen(true);
+    }
+  };
+
+  const handleQRScanSuccess = (decodedText) => {
+    setIsQRScannerOpen(false);
+    if (decodedText) {
+      try {
+        const url = new URL(decodedText);
+        if (url.pathname.includes('/send-money/')) {
+          navigate(url.pathname);
+        } else {
+          window.location.href = decodedText;
+        }
+      } catch (e) {
+        console.error('Invalid QR Code scanned', decodedText);
+      }
+    }
+  };
+
   const handleConfirmLogout = () => {
     if (isLoggingOut) return;
 
@@ -51,6 +80,13 @@ const BookingHeader = ({ title }) => {
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray"> {title}</h1>
 
       <div className="flex items-center space-x-4">
+        <button
+          onClick={handleQRScanClick}
+          className="flex items-center justify-center cursor-pointer rounded-full h-9 w-9 border-2 border-primary bg-primary hover:opacity-90 transition-opacity"
+          title="Scan QR Code"
+        >
+          <Icon name="CameraWhite" className="w-5 h-5" />
+        </button>
         <div className="flex items-center justify-center">
           <NotificationMenu />
         </div>
@@ -90,6 +126,12 @@ const BookingHeader = ({ title }) => {
         confirmText={isLoggingOut ? 'Logging out…' : 'Yes'}
         disableConfirm={isLoggingOut}
         onConfirm={handleConfirmLogout}
+      />
+
+      <QRScannerModal
+        isOpen={isQRScannerOpen}
+        onClose={() => setIsQRScannerOpen(false)}
+        onScanSuccess={handleQRScanSuccess}
       />
     </div>
   );

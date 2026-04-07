@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
 const SelectContext = React.createContext();
 
@@ -25,6 +26,7 @@ const Select = ({
     [value, selectedValue],
   );
   const selectRef = useRef(null);
+  const contentRef = useRef(null);
   const [rect, setRect] = useState(null);
   const triggerRef = useRef(null);
 
@@ -36,17 +38,39 @@ const Select = ({
     }
   }, [value, selectedValue]);
 
-  // Measure trigger width
+  // Measure trigger width and position
   useLayoutEffect(() => {
     if (isOpen && triggerRef.current) {
       setRect(triggerRef.current.getBoundingClientRect());
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const updateRect = () => {
+      if (triggerRef.current) {
+        setRect(triggerRef.current.getBoundingClientRect());
+      }
+    };
+
+    updateRect();
+    window.addEventListener('resize', updateRect);
+    window.addEventListener('scroll', updateRect, true);
+
+    return () => {
+      window.removeEventListener('resize', updateRect);
+      window.removeEventListener('scroll', updateRect, true);
+    };
+  }, [isOpen]);
+
   // Close on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (selectRef.current && !selectRef.current.contains(event.target)) {
+      const clickedTriggerArea = selectRef.current?.contains(event.target);
+      const clickedPortalContent = contentRef.current?.contains(event.target);
+
+      if (!clickedTriggerArea && !clickedPortalContent) {
         setIsOpen(false);
       }
     };
@@ -87,6 +111,7 @@ const Select = ({
         onValueChange: handleValueChange,
         registerLabel,
         selectRef,
+        contentRef,
         rect,
         variant,
         triggerRef,
@@ -99,17 +124,17 @@ const Select = ({
   );
 };
 
-const SelectTrigger = React.forwardRef(({ className = '', disabled, children }, ref) => {
+const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ...props }, ref) => {
   const { isOpen, setIsOpen, variant, triggerRef } = React.useContext(SelectContext);
 
   const legacyStyle = `
     flex h-10 w-full md:w-56 items-center justify-between
-    border border-primary rounded-lg white-bg px-6 text-sm
+    border border-primary rounded-lg white-bg px-6 text-xs md:text-sm
   `;
 
   const modernStyle = `
     mt-1 w-full px-3 py-2 flex justify-between items-center
-    border border-gray-300 rounded-lg text-sm
+    border border-primary rounded-lg text-xs md:text-sm
     hover:border-[var(--color-primary)]
   `;
 
@@ -128,6 +153,7 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children }, 
       }}
       disabled={disabled}
       onClick={() => !disabled && setIsOpen(!isOpen)}
+      {...props}
       className={`
         ${variant === 'legacy' ? legacyStyle : modernStyle}
         ${isOpen ? 'ring-2 ring-[var(--color-primary)] border-[var(--color-primary)]' : ''}
@@ -165,7 +191,7 @@ const SelectValue = ({ placeholder = 'Select' }) => {
 };
 
 const SelectContent = ({ className = '', children, ...props }) => {
-  const { isOpen, rect } = React.useContext(SelectContext);
+  const { isOpen, rect, contentRef } = React.useContext(SelectContext);
 
   // Always render children so SelectItem can register labels on mount.
   // When closed, render in a hidden container to keep items mounted.
@@ -173,20 +199,30 @@ const SelectContent = ({ className = '', children, ...props }) => {
     return <div className="hidden">{children}</div>;
   }
 
-  return (
+  if (typeof document === 'undefined' || !rect) {
+    return null;
+  }
+
+  return createPortal(
     <div
+      ref={contentRef}
       className={`
-        absolute left-0 top-full mt-1 z-50
-        bg-white border border-gray-200
-        rounded-lg shadow-lg
-        max-h-60 overflow-auto
-        ${className}
-      `}
-      style={{ width: rect?.width || 220 }}
+    fixed z-[1000]
+    bg-white border border-gray-200 text-slate-900
+    rounded-lg shadow-lg
+    max-h-60 overflow-auto
+    ${className}
+  `}
+      style={{
+        top: rect.bottom + 8,
+        left: rect.left,
+        width: rect.width || 220,
+      }}
       {...props}
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   );
 };
 
@@ -202,21 +238,32 @@ const SelectItem = ({ children, value, className = '' }) => {
 
   const isSelected = selectedValue === value;
 
+  const handleSelect = () => {
+    if (variant === 'modern') {
+      onValueChange(value, children);
+    } else {
+      onValueChange(value);
+    }
+  };
+
   return (
     <div
-      onClick={() => {
-        if (variant === 'modern') {
-          onValueChange(value, children);
-        } else {
-          onValueChange(value);
+      role="option"
+      tabIndex={0}
+      aria-selected={isSelected}
+      onClick={handleSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
         }
       }}
       className={`
-        px-3 py-2 text-sm cursor-pointer
-        ${isSelected ? 'bg-[#effbff] text-[var(--color-primary)] font-medium' : ''}
-        hover:bg-[var(--color-primary)] hover:text-white
-        ${className}
-      `}
+  px-3 py-2 text-xs md:text-sm cursor-pointer text-slate-900
+  ${isSelected ? 'bg-[#effbff] text-[var(--color-primary)] font-medium' : ''}
+  hover:bg-[var(--color-primary)] hover:text-white
+  ${className}
+`}
     >
       {children}
     </div>

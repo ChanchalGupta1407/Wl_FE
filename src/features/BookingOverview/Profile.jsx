@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateUserDetailsMutation,
@@ -13,12 +13,14 @@ import Loading from '../../components/Loading';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import { updateUser } from '@/store/slices/authSlice';
 
 import DashboardHeader from '../../components/DashboardHeader';
 
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const [isEditing, setIsEditing] = useState(false);
@@ -44,6 +46,11 @@ const ProfessionalProfile = () => {
     pincode: '',
     country: 'India',
   });
+  const [company, setCompany] = useState('');
+  const [linkedin, setLinkedin] = useState('');
+  const [website, setWebsite] = useState('');
+  const [defaultVisibility, setDefaultVisibility] = useState(false);
+  const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
 
   const [uploadFile] = useUploadFileMutation();
 
@@ -174,6 +181,13 @@ const ProfessionalProfile = () => {
         contact_no: contactNo,
         profile_img: profilePictureUrl,
         bio,
+        company,
+        linkedin,
+        website,
+        communitySettings: {
+          defaultVisibility: defaultVisibility,
+          hideMyRegularStatus: hideMyRegularStatus,
+        },
         address: address, // Send structured address object
         workLocation: workAddress, // Send structured workAddress object
       };
@@ -187,10 +201,29 @@ const ProfessionalProfile = () => {
       }
       setIsEditing(false);
 
+      const hasCompletedProfile = Boolean(
+        name &&
+          email &&
+          contactNo &&
+          (address?.city || address?.street),
+      );
+
+      if (hasCompletedProfile) {
+        dispatch(
+          updateUser({
+            isNewUser: false,
+            profileComplete: true,
+            name,
+            email,
+            contact_no: contactNo,
+          }),
+        );
+      }
+
       // If profile was previously incomplete, navigate to dashboard
       if (wasProfileIncomplete.current) {
         wasProfileIncomplete.current = false;
-        navigate('/booking/dashboard', { replace: true });
+        navigate(location.state?.from || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
       toastService.error('Failed to update profile.');
@@ -227,6 +260,11 @@ const ProfessionalProfile = () => {
           country: 'India',
         },
       );
+      setCompany(user?.company || '');
+      setLinkedin(user?.linkedin || '');
+      setWebsite(user?.website || '');
+      setDefaultVisibility(user?.communitySettings?.defaultVisibility || false);
+      setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
     }
   }, [fetchedUserData]);
 
@@ -263,10 +301,10 @@ const ProfessionalProfile = () => {
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl">
+      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl pt-8">
         <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
           <div className="text-center ">
-            <div className="h-24 w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
+            <div className="h-12 w-12 md:h-24 md:w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
               {profilePicture && typeof profilePicture === 'string' ? (
                 <img
                   src={profilePicture}
@@ -274,12 +312,12 @@ const ProfessionalProfile = () => {
                   className="w-full h-full object-cover rounded-full"
                 />
               ) : (
-                <Icon name="Profile" className="w-16 h-16 lg:w-20 lg:h-20 text-teal-600" />
+                <Icon name="Profile" className="w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 text-teal-600" />
               )}
               {isEditing && (
                 <label
                   htmlFor="profile-picture-upload"
-                  className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 white-text text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+                  className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 white-text text-sm md:text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
                 >
                   <Icon name="Profile" className="w-8 h-8" />
                 </label>
@@ -312,18 +350,17 @@ const ProfessionalProfile = () => {
           </div>
         </div>
 
-        <div className="flex flex-col items-center mb-6 relative"></div>
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="name" className="flex items-center gap-2 text-sm font-medium text-gray">
+            <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray">
               <Icon name="Profile" className="w-10 h-10 text-teal-primary" />
               Name <RequiredLabel />
             </label>
             <input
               type="text"
               id="name"
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={!isEditing}
@@ -341,7 +378,7 @@ const ProfessionalProfile = () => {
             <input
               type="email"
               id="email"
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={!isEditing}
@@ -361,7 +398,7 @@ const ProfessionalProfile = () => {
               id="contactNo"
               maxLength={10}
               pattern="[0-9]*"
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
               value={contactNo}
               onChange={(e) => {
                 const val = e.target.value.replace(/\D/g, '').slice(0, 10);
@@ -378,18 +415,130 @@ const ProfessionalProfile = () => {
             <textarea
               id="bio"
               rows={4}
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 bg-white border shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] rounded-lg focus:border-teal-500 transition-all duration-200 sm:text-sm"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               disabled={!isEditing}
             ></textarea>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="company" className="block text-sm font-medium text-gray">
+                Company
+              </label>
+              <input
+                type="text"
+                id="company"
+                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                disabled={!isEditing}
+                placeholder="Where do you work?"
+              />
+            </div>
+            <div>
+              <label htmlFor="designation" className="block text-sm font-medium text-gray">
+                Designation
+              </label>
+              <input
+                type="text"
+                id="designation"
+                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                value={fetchedUserData?.data?.user?.designation || ''}
+                readOnly
+                disabled
+                placeholder="Title (from role)"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="linkedin" className="block text-sm font-medium text-gray">
+                LinkedIn Profile URL
+              </label>
+              <input
+                type="url"
+                id="linkedin"
+                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                value={linkedin}
+                onChange={(e) => setLinkedin(e.target.value)}
+                disabled={!isEditing}
+                placeholder="https://linkedin.com/in/username"
+              />
+            </div>
+            <div>
+              <label htmlFor="website" className="block text-sm font-medium text-gray">
+                Personal Website / Portfolio
+              </label>
+              <input
+                type="url"
+                id="website"
+                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                disabled={!isEditing}
+                placeholder="https://yourwebsite.com"
+              />
+            </div>
+          </div>
+
+          <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mt-8">
+            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">Community & Privacy</h3>
+            <div className="flex items-center justify-between">
+              <div className="flex-1 pr-4">
+                <p className="text-sm font-semibold text-gray-800">Default Visibility</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Automatically show me to other professionals at the venue when I start a booking. You can still change this per visit.
+                </p>
+              </div>
+              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                 <input 
+                    type="checkbox" 
+                    className="sr-only" 
+                    checked={defaultVisibility}
+                    onChange={(e) => isEditing && setDefaultVisibility(e.target.checked)}
+                    disabled={!isEditing}
+                 />
+                 <span
+                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                     defaultVisibility ? 'translate-x-5' : 'translate-x-0'
+                   }`}
+                   style={{ backgroundColor: defaultVisibility ? '#20B08E' : '#ccc' }}
+                 ></span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-primary/10 pt-4 mt-4">
+              <div className="flex-1 pr-4">
+                <p className="text-sm font-semibold text-gray-800">Show in 'Regular Visitors' list</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  You will be shown in the regular visitors list of venues you visit frequently.
+                </p>
+              </div>
+              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                 <input 
+                    type="checkbox" 
+                    className="sr-only" 
+                    checked={!hideMyRegularStatus}
+                    onChange={(e) => isEditing && setHideMyRegularStatus(!e.target.checked)}
+                    disabled={!isEditing}
+                 />
+                 <span
+                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                     !hideMyRegularStatus ? 'translate-x-5' : 'translate-x-0'
+                   }`}
+                   style={{ backgroundColor: !hideMyRegularStatus ? '#20B08E' : '#ccc' }}
+                 ></span>
+              </div>
+            </div>
+          </div>
+
           <div className="space-y-4">
             {/* Address sections commented out for hotfix
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-semibold text-gray-800">Residential Address</h3>
+                <h3 className="md:text-lg text-base font-semibold text-gray-800">Residential Address</h3>
                 {isEditing && (
                   <button
                     type="button"
@@ -409,7 +558,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-street"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={address.street || ''}
                     onChange={(e) => handleAddressChange('street', e.target.value)}
                     disabled={!isEditing}
@@ -423,7 +572,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-city"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={address.city || ''}
                     onChange={(e) => handleAddressChange('city', e.target.value)}
                     disabled={!isEditing}
@@ -437,7 +586,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-state"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={address.state || ''}
                     onChange={(e) => handleAddressChange('state', e.target.value)}
                     disabled={!isEditing}
@@ -453,7 +602,7 @@ const ProfessionalProfile = () => {
                     id="address-pincode"
                     maxLength={6}
                     pattern="[0-9]*"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={address.pincode || ''}
                     onChange={(e) => {
                       const val = e.target.value.replace(/\D/g, '').slice(0, 6);
@@ -470,7 +619,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="address-country"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={address.country || 'India'}
                     onChange={(e) => handleAddressChange('country', e.target.value)}
                     disabled={!isEditing}
@@ -480,7 +629,7 @@ const ProfessionalProfile = () => {
             </div>
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-semibold text-gray-800">Work Address</h3>
+                <h3 className="md:text-lg text-base font-semibold text-gray-800">Work Address</h3>
                 {isEditing && (
                   <button
                     type="button"
@@ -503,7 +652,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="workAddressStreet"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={workAddress.street}
                     onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
                     disabled={!isEditing}
@@ -516,7 +665,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="workAddressCity"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={workAddress.city}
                     onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
                     disabled={!isEditing}
@@ -529,7 +678,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="workAddressState"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={workAddress.state}
                     onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
                     disabled={!isEditing}
@@ -547,7 +696,7 @@ const ProfessionalProfile = () => {
                     id="workAddressPincode"
                     maxLength={6}
                     pattern="[0-9]*"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={workAddress.pincode}
                     onChange={(e) => {
                       const val = e.target.value.replace(/\D/g, '').slice(0, 6);
@@ -566,7 +715,7 @@ const ProfessionalProfile = () => {
                   <input
                     type="text"
                     id="workAddressCountry"
-                    className="mt-1 block w-full px-4 py-3 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
                     value={workAddress.country}
                     onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
                     disabled={!isEditing}
@@ -575,7 +724,8 @@ const ProfessionalProfile = () => {
               </div>
             </div>
             */}
-            <div className="pt-4 flex justify-end space-x-2">
+           
+            <div className="pt-4 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
               {!isEditing ? null : (
                 <>
                   <Button
@@ -611,7 +761,7 @@ const ProfessionalProfile = () => {
                       }
                       setIsEditing(false);
                     }}
-                    className="inline-flex justify-center py-2 px-4 border border-gray shadow-sm text-sm font-medium rounded-md text-gray white-bg hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+                    className="flex justify-center py-2 px-4 border border-gray shadow-sm text-sm font-medium rounded-md text-gray white-bg hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto"
                   >
                     Cancel
                   </Button>
@@ -619,7 +769,7 @@ const ProfessionalProfile = () => {
                     type="submit"
                     onClick={handleSave}
                     disabled={isUpdating}
-                    className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
                   >
                     {isUpdating ? 'Saving...' : 'Save Profile'}
                   </Button>

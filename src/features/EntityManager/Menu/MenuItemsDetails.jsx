@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library';
 import AddEditMenuModal from './AddEditMenuModal';
 import Loading from '../../../components/Loading';
 import toastService from '../../../utils/toastService';
 import { useGetMenuItemByIdQuery, useDeleteMenuItemMutation } from '@services/entityManagerApi'; // Import RTK Query hooks
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
+import { getIconModule } from '../../../utils/iconLoader';
 
 function MenuItemsDetails() {
   const navigate = useNavigate();
@@ -17,6 +18,31 @@ function MenuItemsDetails() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Fallback icons loaded dynamically
+  const [restaurantIcon, setRestaurantIcon] = useState('');
+  const [backwardIcon, setBackwardIcon] = useState('');
+  const [editIcon, setEditIcon] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const loadIcons = async () => {
+      try {
+        const loadIcon = async (iconName, setter) => {
+          const url = await getIconModule(iconName);
+          if (mounted && url) setter(url);
+        };
+
+        await loadIcon('Restaurant', setRestaurantIcon);
+        await loadIcon('Backward', setBackwardIcon);
+        await loadIcon('Edit', setEditIcon);
+      } catch (e) {
+         console.warn("Failed to load generic icons:", e);
+      }
+    };
+    loadIcons();
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -61,7 +87,7 @@ function MenuItemsDetails() {
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 px-6 py-2.5 bg-white/60 backdrop-blur-md text-gray-700 font-bold rounded-xl shadow-sm border border-white/60 hover:bg-white/80 transition-all hover:-translate-x-1"
           >
-            <img src={getIconUrl('Backward')} alt="" className="w-4 h-4 object-contain" /> Back to
+            <img src={backwardIcon} alt="" className="w-4 h-4 object-contain" /> Back to
             Menu
           </button>
         </div>
@@ -92,7 +118,7 @@ function MenuItemsDetails() {
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <img
-                    src={getIconUrl('Restaurant')}
+                    src={restaurantIcon}
                     alt=""
                     className="w-16 h-16 object-contain opacity-20"
                   />
@@ -142,7 +168,7 @@ function MenuItemsDetails() {
             <div className="bg-white/70 backdrop-blur-xl p-8 rounded-[40px] shadow-2xl border border-white/60 h-fit">
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl shadow-inner">
-                  <img src={getIconUrl('Edit')} alt="" className="w-6 h-6 object-contain" />
+                  <img src={editIcon} alt="" className="w-6 h-6 object-contain" />
                 </div>
                 <div>
                   <h3 className="text-xl font-black text-slate-800 tracking-tight">
@@ -178,7 +204,7 @@ function MenuItemsDetails() {
                 </p>
               </div>
               <img
-                src={getIconUrl('Restaurant')}
+                src={restaurantIcon}
                 alt=""
                 className="absolute -bottom-4 -right-4 w-32 h-32 opacity-10 object-contain group-hover:scale-110 group-hover:rotate-12 transition-transform duration-700"
               />

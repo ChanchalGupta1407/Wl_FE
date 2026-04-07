@@ -153,7 +153,7 @@ const PlanManagementPage = () => {
         {/* Filters Section */}
         <div className="flex flex-col md:flex-row gap-4 mb-6 justify-between items-center bg-white p-4 rounded-lg shadow-sm">
           <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto flex-1">
-            <div className="relative w-full md:w-64">
+            <div className="relative w-full md:w-full">
               <input
                 type="text"
                 placeholder="Search by Name or ID..."
@@ -185,6 +185,14 @@ const PlanManagementPage = () => {
               </SelectContent>
             </Select>
           </div>
+          {(search || userTypeFilter) && (
+            <button
+              onClick={() => { setSearch(''); setUserTypeFilter(''); setPage(1); }}
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-primary bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-300 transition whitespace-nowrap"
+            >
+              Reset Filters
+            </button>
+          )}
           <Button
             textColor="white-text"
             className="flex items-center bg-teal-primary whitespace-nowrap px-4"

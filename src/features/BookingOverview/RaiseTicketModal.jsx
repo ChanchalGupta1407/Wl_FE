@@ -140,13 +140,13 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
         {/* Header */}
         <div className="px-5 py-6 md:p-6 border-b flex justify-between items-center">
           <div>
-            <h2 className="md:text-xl font-bold text-gray-800">Raise Support Ticket</h2>
+            <h2 className="text-lg md:text-xl font-bold text-gray-800">Raise Support Ticket</h2>
             <p className="text-gray-500 text-sm mt-1">
               Describe your issue and we'll get back to you soon
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <Icon name="Close" className="w-12 h-12 mb-9 md:mb-3" />
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
+            <Icon name="Close" className="w-4 h-4 md:w-5 md:h-5" />
           </button>
         </div>
         {/* Form */}
@@ -313,14 +313,14 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1 text-xs md:text-base border rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 text-xs md:text-sm lg:text-base border rounded-lg hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-1 text-xs md:text-base bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-2 text-xs md:text-sm lg:text-base bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>

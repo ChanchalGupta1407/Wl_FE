@@ -30,12 +30,10 @@ const AppLayout = () => {
       </div>
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Add padding-top for fixed header on mobile, padding-bottom for MobileNav */}
-        <div className={`flex-1 overflow-y-auto ${isMobile ? 'pt-16' : ''}`}>
+        <div className={`flex-1 overflow-y-auto ${isMobile ? 'pt-16 pb-24 md:pb-28' : ''}`}>
           <Suspense fallback={<Loading />}>
             <Outlet context={{ open: !collapsed }} />
           </Suspense>
-          {/* Spacer for MobileNav */}
-          {isMobile && <div className="h-32" />}
         </div>
       </div>
       {/* MobileNav: visible only on mobile (< lg) */}

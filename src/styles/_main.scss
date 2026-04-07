@@ -28,6 +28,7 @@ body,
   --color-primary: #0d9488;
 }
 
+
 html {
   scroll-behavior: smooth;
 }
@@ -38,6 +39,19 @@ body {
 
 .App {
   min-height: 100vh;
+}
+
+.no-scroll {
+  overflow: hidden !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 /* Background patterns */

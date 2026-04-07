@@ -22,11 +22,11 @@ const StatsCardDashboard = ({
         >
           {/* Background container to handle overflow without clipping tooltips */}
           <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none"></div>
-          <div className="flex flex-col h-full space-y-1.5 p-6 relative">
+          <div className="flex flex-col h-full space-y-1.5 p-4 md:p-6 relative mt-2">
             <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-1.5 mb-1">
-                  <p className="text-sm font-medium text-muted-foreground">{title}</p>
+                  <p className="text-xs md:text-sm font-medium text-muted-foreground">{title}</p>
                   {tooltipText && (
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -34,7 +34,7 @@ const StatsCardDashboard = ({
                           type="button"
                           className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
                         >
-                          <Icon name="Information" className="w-5 h-5" />
+                          <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent
@@ -46,11 +46,11 @@ const StatsCardDashboard = ({
                     </Tooltip>
                   )}
                 </div>
-                <p className="text-3xl font-bold tracking-tight">{value}</p>
+                <p className="text-2xl md:text-3xl font-bold tracking-tight">{value}</p>
               </div>
               <div
                 className={cn(
-                  'rounded-full p-2 transition-transform duration-300 hover:scale-110',
+                  'rounded-full w-8 h-8 md:w-10 md:h-10 flex items-center justify-center transition-transform duration-300 hover:scale-110 shrink-0',
                   iconColor,
                 )}
               >
@@ -61,7 +61,7 @@ const StatsCardDashboard = ({
               <div className="mt-4">
                 <div
                   className={cn(
-                    'flex items-center text-xs font-medium',
+                    'flex items-center text-xs md:text-sm font-medium',
                     trend === 'up' && 'text-success',
                     trend === 'down' && 'text-danger',
                   )}
@@ -71,7 +71,7 @@ const StatsCardDashboard = ({
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      className="w-4 h-4 mr-1"
+                      className="w-4 h-4 md:w-5 md:h-5 mr-1"
                     >
                       <path
                         fillRule="evenodd"
@@ -85,7 +85,7 @@ const StatsCardDashboard = ({
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      className="w-4 h-4 mr-1"
+                      className="w-4 h-4 md:w-5 md:h-5 mr-1"
                     >
                       <path
                         fillRule="evenodd"

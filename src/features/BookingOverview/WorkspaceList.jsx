@@ -33,7 +33,7 @@ const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 mt-2 px-3">
+    <div className="flex flex-wrap gap-2 mt-1.5 px-3">
       {promosFor.slice(0, 2).map((p) => (
         <span
           key={p._id}
@@ -77,9 +77,8 @@ const WorkspaceList = ({
   return (
     <div className="max-w-7xl mx-auto px-4 py-2">
       <div
-        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 ${
-          !hasResults ? 'min-h-[40vh] place-items-center' : ''
-        }`}
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 ${!hasResults ? 'min-h-[40vh] place-items-center' : ''
+          }`}
       >
         {hasResults ? (
           workspacesToDisplay.map((workspace) => {
@@ -108,10 +107,10 @@ const WorkspaceList = ({
                 {/* ───────── Image Section ───────── */}
 
                 <div className="relative w-full h-[210px] overflow-hidden">
-                  {workspace.images?.[0] ? (
+                  {workspace.optimizedImages?.[0] || workspace.images?.[0] ? (
                     <Link to={`/workspace/${workspace._id}`}>
                       <img
-                        src={workspace.images[0]}
+                        src={workspace.optimizedImages?.[0] || workspace.images[0]}
                         alt={workspace.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -136,11 +135,10 @@ const WorkspaceList = ({
                       fill={wishlistIds.includes(workspace._id) ? 'currentColor' : 'none'}
                       stroke="currentColor"
                       strokeWidth="1.8"
-                      className={`w-5 h-5 ${
-                        wishlistIds.includes(workspace._id)
-                          ? 'text-red-500'
-                          : 'text-gray-500 hover:text-red-400'
-                      }`}
+                      className={`w-5 h-5 ${wishlistIds.includes(workspace._id)
+                        ? 'text-red-500'
+                        : 'text-gray-500 hover:text-red-400'
+                        }`}
                     >
                       <path
                         strokeLinecap="round"
@@ -160,7 +158,7 @@ const WorkspaceList = ({
 
                 {/* ───────── Info Section ───────── */}
 
-                <div className="flex flex-col flex-1 py-3">
+                <div className="flex flex-col flex-1 py-2">
                   {/* Name */}
 
                   <Link to={`/workspace/${workspace._id}`} className="group/title px-3">
@@ -204,7 +202,7 @@ const WorkspaceList = ({
 
                   {/* Amenity Tags */}
                   {displayAmenities.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-1 px-3">
+                    <div className="flex flex-wrap gap-1.5 mt-0 px-3">
                       {displayAmenities.map((amenity, idx) => {
                         // Listing API nests data as amenity.amenity.{value,icon}, detail API flattens it
                         const resolved = amenity?.amenity || amenity;
@@ -236,45 +234,60 @@ const WorkspaceList = ({
                   <WorkspacePromoCodes workspaceId={workspace._id} entityId={workspace.entity_id} />
 
                   {/* Spacer */}
-                  <div className="flex-1 min-h-[8px]" />
+                  {/* <div className="flex-1 min-h-[8px]" /> */}
 
                   {/* ───────── Footer ───────── */}
+                  <div className="mt-3 pt-1 border-t border-gray-100 px-3">
+                    {/* Top Row */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5 text-sm text-gray-600 min-w-0">
+                        <Icon name="UserGroup" className="w-8 h-8 shrink-0" />
 
-                  <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 px-3">
-                    {/* Seats */}
+                        <WorkspaceAvailability
+                          entityId={workspace._id}
+                          totalSeats={totalSeats}
+                          totalAvailableSeats={totalAvailableSeats}
+                          selectedDate={selectedDate}
+                          selectedFrom={selectedFrom}
+                          selectedTo={selectedTo}
+                        />
+                      </div>
 
-                    <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                      <Icon name="UserGroup" className="w-8 h-8" />
-
-                      <WorkspaceAvailability
-                        entityId={workspace._id}
-                        totalSeats={totalSeats}
-                        totalAvailableSeats={totalAvailableSeats}
-                        selectedDate={selectedDate}
-                        selectedFrom={selectedFrom}
-                        selectedTo={selectedTo}
-                      />
+                      <div className="text-right shrink-0">
+                        {workspace.pricePerHour > 0 ? (
+                          <>
+                            <div className="text-primary font-bold text-lg leading-tight">
+                              ₹{workspace.pricePerHour.toLocaleString('en-IN')}
+                              <span className="text-xs font-normal text-gray-500">/hr</span>
+                            </div>
+                            <div className="text-[11px] text-gray-400">Starting price</div>
+                          </>
+                        ) : (
+                          <span className="text-xs text-gray-500 italic">Price on request</span>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Price + Book Now */}
-                    <div className="flex items-center gap-3">
-                      {workspace.pricePerHour > 0 ? (
-                        <div className="text-right">
-                          <div className="text-primary font-bold text-lg leading-tight">
-                            ₹{workspace.pricePerHour.toLocaleString('en-IN')}
-                            <span className="text-xs font-normal text-gray-500">/hr</span>
-                          </div>
+                    {/* Bottom Row */}
+                    <div className="mt-1 grid grid-cols-2 gap-2">
+                      <Button
+                        size="card"
+                        variant="outline"
+                        className="flex-1 border-teal-600 text-teal-600 hover:bg-teal-50 shadow-sm hover:scale-[1.02] transition-transform"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          navigate('/events');
+                        }}
+                      >
+                        <Icon name="CalenderIcon" className="w-6 h-6 mr-1" />
+                        Join Event
+                      </Button>
 
-                          <div className="text-[11px] text-gray-400">Starting price</div>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-500 italic">Price on request</span>
-                      )}
-
-                      <Link to={`/workspace/${workspace._id}`}>
+                      <Link to={`/workspace/${workspace._id}`} className="w-full">
                         <Button
                           size="card"
-                          className="shadow-sm hover:scale-[1.03] transition-transform"
+                          className="w-full shadow-sm hover:scale-[1.02] transition-transform"
                         >
                           Book Now
                         </Button>

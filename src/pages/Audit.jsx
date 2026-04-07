@@ -19,6 +19,7 @@ import { processEntityData } from '../utils/auditHelpers';
 import toastService from '../utils/toastService';
 // import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import Button from '../components/common/Button';
+import { getIconModule } from '../utils/iconLoader';
 
 const Audit = () => {
   const [checkCircleIconUrl, setCheckCircleIconUrl] = useState('');
@@ -28,10 +29,8 @@ const Audit = () => {
     let mounted = true;
     const fetchIcons = async () => {
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
-        if (mounted) {
-          setCheckCircleIconUrl(await getIconUrl('ApprovedBooking'));
-        }
+        const url = await getIconModule('ApprovedBooking');
+        if (mounted && url) setCheckCircleIconUrl(url);
       } catch (error) {
         console.error('Failed to load icons', error);
       }
@@ -559,7 +558,7 @@ const Audit = () => {
           infoText="Upload your GST certificate for verification"
         />
         {isGSTOpen && (
-          <div className="mb-8">
+          <div className="mb-3 md:mb-8">
             {isGstVerified && !isNewGstUploadPending ? (
               <div className="p-6 border-2 border-gray rounded-lg flex flex-col md:flex-row items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -599,16 +598,18 @@ const Audit = () => {
             )}
           </div>
         )}
-        <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
+        <div className="flex items-center justify-center mt-3 md:mt-0 md:justify-end">
           <Button
             type="button"
-            className="px-6 py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
+            className="px-4 py-2 md:px-6 md:py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
             onClick={handleSubmit}
             disabled={isAnyUploading || submitLockRef.current}
             title="Submit for Verification"
           >
-            <Icon name="informationwhite" alt="Status" className="h-5 w-5" />
-            {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}
+            <Icon name="informationwhite" alt="Status" className="h-4 w-4 md:h-5 md:w-5" />
+            <span className="text-xs md:text-sm lg:text-base">
+              {isAnyUploading ? 'Uploading...' : 'Submit for Verification'}
+            </span>
           </Button>
         </div>
       </div>

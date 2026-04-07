@@ -1,0 +1,717 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Button } from '../../features/BookingOverview/ui/button';
+import EventAuthModal from './EventAuthModal';
+import Icon from '../../components/Icon/Icon';
+import CommonDatePicker from '../../components/CommonDatePicker';
+import CommonTimePicker from '../../components/CommonTimePicker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../features/BookingOverview/ui/select';
+import { useGetEventsQuery } from '../../store/services/eventApi';
+import {
+  formatDate,
+  formatPrice,
+  formatTimeTo12Hour,
+  getEventDateStatus,
+  getEventSchedule,
+  getEventSortTime,
+  getTimeBucket,
+} from './eventPageUtils';
+import { EVENT_TIME_OPTIONS } from './eventConstants';
+
+const PublicEventsPage = () => {
+  const navigate = useNavigate();
+  const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
+
+  const [searchText, setSearchText] = useState('');
+  const [selectedCity, setSelectedCity] = useState('All Cities');
+  const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const [selectedVenue, setSelectedVenue] = useState('All Venues');
+  const [selectedTimeBucket, setSelectedTimeBucket] = useState('Any Time');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [sortBy, setSortBy] = useState('date-asc');
+  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEventId: null, eventTitle: '' });
+
+  const {
+    data: eventsResponse,
+    isLoading: isEventsLoading,
+    isError: isEventsError,
+  } = useGetEventsQuery({});
+
+  const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
+  const venueOptions = useMemo(
+    () => ['All Venues', ...new Set(publicEvents.map((event) => event.venueName).filter(Boolean))],
+    [publicEvents],
+  );
+  const cityOptions = useMemo(() => {
+    const normalized = publicEvents
+      .map((event) => event.location?.city)
+      .filter(Boolean)
+      .map((city) => city.trim())
+      .reduce((acc, city) => {
+        const key = city.toLowerCase();
+        if (!acc.map[key]) {
+          acc.map[key] = city; // preserve original casing of first occurrence
+          acc.list.push(city);
+        }
+        return acc;
+      }, { map: {}, list: [] });
+
+    return ['All Cities', ...normalized.list];
+  }, [publicEvents]);
+  const categoryOptions = useMemo(
+    () => [
+      'All Categories',
+      ...Array.from(
+        new Set(
+          publicEvents.flatMap((event) =>
+            Array.isArray(event.category) ? event.category : [event.category],
+          ),
+        ),
+      ).filter(Boolean),
+    ],
+    [publicEvents],
+  );
+
+  const featuredCities = cityOptions.filter((city) => city !== 'All Cities');
+  const featuredCategories = categoryOptions.filter((item) => item !== 'All Categories').slice(0, 4);
+  const pastEventPreview = useMemo(
+    () =>
+      publicEvents
+        .filter((event) => getEventDateStatus(event) === 'past')
+        .sort((left, right) => {
+          const leftTime = getEventSortTime(left);
+          const rightTime = getEventSortTime(right);
+          return rightTime - leftTime;
+        })
+        .slice(0, 4),
+    [publicEvents],
+  );
+
+  const filteredEvents = useMemo(() => {
+    const matches = publicEvents.filter((event) => {
+      const categoryText = Array.isArray(event.category) ? event.category : [event.category];
+
+      const haystack = [
+        event.title,
+        event.tagline,
+        event.venueName,
+        event.location?.city,
+        event.location?.search,
+        ...categoryText,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const eventStatus = getEventDateStatus(event);
+      const schedule = getEventSchedule(event);
+
+      const matchesSearch = !searchText.trim() || haystack.includes(searchText.toLowerCase());
+
+      const matchesCity =
+        selectedCity === 'All Cities' ||
+        (event.location?.city || '').toLowerCase() === selectedCity.toLowerCase();
+
+      const matchesCategory =
+        selectedCategory === 'All Categories' || categoryText.includes(selectedCategory);
+
+      const matchesVenue = selectedVenue === 'All Venues' || event.venueName === selectedVenue;
+
+      const matchesTimeBucket =
+        selectedTimeBucket === 'Any Time' || getTimeBucket(schedule.startTime) === selectedTimeBucket;
+
+      const matchesDate = !selectedDate || schedule.date === selectedDate;
+
+      const matchesTime = !selectedTime || schedule.startTime >= selectedTime;
+
+      const matchesPublishedUpcoming = eventStatus !== 'past';
+
+      return (
+        matchesSearch &&
+        matchesCity &&
+        matchesCategory &&
+        matchesVenue &&
+        matchesTimeBucket &&
+        matchesDate &&
+        matchesTime &&
+        matchesPublishedUpcoming
+      );
+    });
+
+    return matches;
+  }, [
+    publicEvents,
+    searchText,
+    selectedCity,
+    selectedCategory,
+    selectedVenue,
+    selectedTimeBucket,
+    selectedDate,
+    selectedTime,
+    sortBy,
+  ]);
+
+  const openCreateFlow = () => {
+    if (isAuthenticated) {
+      navigate('/booking/events/create');
+      return;
+    }
+
+    setAuthModal({ open: true, action: 'create', selectedEventId: null, eventTitle: '' });
+  };
+
+  const openJoinFlow = (event) => {
+    if (isAuthenticated) {
+      navigate(`/events/${event._id}`, {
+        state: {
+          eventType: 'public',
+          action: 'join',
+          eventId: event._id,
+        },
+      });
+      return;
+    }
+
+    setAuthModal({ open: true, action: 'join', selectedEventId: event._id, eventTitle: event.title });
+  };
+
+  const handleAuthVerified = (authResponse) => {
+    const isProfileComplete = authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
+
+    if (isProfileComplete === false) {
+      const targetPath =
+        authModal.action === 'create'
+          ? '/booking/events/create'
+          : authModal.selectedEventId
+            ? `/events/${authModal.selectedEventId}`
+            : '/events';
+
+      navigate('/booking/profile', {
+        state: { from: targetPath },
+      });
+      return;
+    }
+
+    if (authModal.action === 'create') {
+      navigate('/booking/events/create');
+      return;
+    }
+
+    if (authModal.action === 'join' && authModal.selectedEventId) {
+      navigate(`/events/${authModal.selectedEventId}`, {
+        state: {
+          eventType: 'public',
+          action: 'join',
+          eventId: authModal.selectedEventId,
+        },
+      });
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchText('');
+    setSelectedCity('All Cities');
+    setSelectedCategory('All Categories');
+    setSelectedVenue('All Venues');
+    setSelectedTimeBucket('Any Time');
+    setSelectedDate('');
+    setSelectedTime('');
+    setSortBy('date-asc');
+  };
+
+  const hasActiveFilters = useMemo(() => {
+    return (
+      searchText.trim() !== '' ||
+      selectedCity !== 'All Cities' ||
+      selectedCategory !== 'All Categories' ||
+      selectedVenue !== 'All Venues' ||
+      selectedTimeBucket !== 'Any Time' ||
+      selectedDate !== '' ||
+      selectedTime !== '' ||
+      sortBy !== 'date-asc'
+    );
+  }, [
+    searchText,
+    selectedCity,
+    selectedCategory,
+    selectedVenue,
+    selectedTimeBucket,
+    selectedDate,
+    selectedTime,
+    sortBy,
+  ]);
+
+  return (
+    <div className="mx-auto mt-4 max-w-7xl px-2">
+      <div className="mb-4">
+        <Button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+        >
+          ← Back
+        </Button>
+      </div>
+
+      <section className="relative overflow-hidden rounded-2xl bg-primary">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80"
+            alt="Events"
+            className="h-full w-full object-cover opacity-25"
+          />
+          <div className="absolute inset-0 bg-[#0d9488]/0" />
+        </div>
+
+        <div className="relative px-6 py-12 text-white">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <h1 className="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
+                Discover, host, and book community events across partner venues
+              </h1>
+            </div>
+            <div className="relative bottom-5">
+              <Button
+                type="button"
+                onClick={openCreateFlow}
+                className="rounded-2xl border border-slate-200 !bg-white px-5 py-2 !text-primary !hover:bg-white hover:border-[#0d9488]/35 "
+              >
+                + Host An Event
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-lg border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+            {hasActiveFilters && (
+              <div className="mb-3 flex justify-end">
+                <Button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-2xl border border-slate-200 bg-white px-5 py-2 text-slate-700 hover:border-[#0d9488]/35"
+                >
+                  Reset Filters
+                </Button>
+              </div>
+            )}
+
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div className="xl:col-span-1">
+                <label className="mb-2 block text-xs font-medium text-white/80">Search</label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    <Icon name="Search" className="h-7 w-7 mt-2" />
+                  </div>
+                  <input
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search by title, category, venue, or city"
+                    className="h-12 w-full rounded-lg border border-white/10 bg-white pl-12 pr-4 text-sm text-slate-900 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">City</label>
+                <Select value={selectedCity} onValueChange={setSelectedCity} variant="modern">
+                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select city" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cityOptions.map((city) => (
+                      <SelectItem key={city} value={city}>
+                        {city}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Category</label>
+                <Select
+                  value={selectedCategory}
+                  onValueChange={setSelectedCategory}
+                  variant="modern"
+                >
+                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categoryOptions.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
+                <div className="flex h-12 items-center rounded-lg border border-white/10 bg-white px-2">
+                  <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Start after</label>
+                <div className="flex h-12 items-center rounded-lg border border-white/10 bg-white px-3">
+                  <CommonTimePicker value={selectedTime} onChange={setSelectedTime} theme="light" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
+                <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
+                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select venue" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {venueOptions.map((venue) => (
+                      <SelectItem key={venue} value={venue}>
+                        {venue}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Time bucket</label>
+                <Select
+                  value={selectedTimeBucket}
+                  onValueChange={setSelectedTimeBucket}
+                  variant="modern"
+                >
+                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EVENT_TIME_OPTIONS.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Sort by</label>
+                <Select value={sortBy} onValueChange={setSortBy} variant="modern">
+                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Sort events" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date-asc">Date: Earliest</SelectItem>
+                    <SelectItem value="date-desc">Date: Latest</SelectItem>
+                    <SelectItem value="seats-desc">Seats: Most Left</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="px-0 py-8">
+        <section>
+          <h2 className="text-xl font-bold text-slate-900">Browse By City</h2>
+          {featuredCities.length > 0 ? (
+            <div className="mt-5 flex flex-wrap gap-3">
+              {featuredCities.map((city) => {
+                const count = publicEvents.filter((event) => event.location?.city === city).length;
+                const active = selectedCity === city;
+
+                return (
+                  <button
+                    key={city}
+                    type="button"
+                    onClick={() => setSelectedCity(city)}
+                    className={`rounded-lg border border-primary px-4 py-1.5 text-left transition ${
+                      active
+                        ? 'border-[#0d9488] bg-[#e6fffb] text-[#0d9488]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-[#0d9488]/40'
+                    }`}
+                  >
+                    <p className="font-semibold">{city}</p>
+                    <p className="mt-1 text-xs opacity-80">{count} events</p>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-[24px] border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+              <p className="text-base font-semibold text-slate-900">No cities available yet</p>
+              <p className="mt-2 text-sm text-slate-500">
+                Cities will appear here automatically once public events are published.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-bold text-slate-900">Popular Categories</h2>
+          {featuredCategories.length > 0 ? (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredCategories.map((category) => {
+                const event = publicEvents.find((item) =>
+                  Array.isArray(item.category)
+                    ? item.category.includes(category)
+                    : item.category === category,
+                );
+
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className="group relative overflow-hidden rounded-2xl"
+                  >
+                    <img
+                      src={event?.image}
+                      alt={category}
+                      className="h-40 w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-4 text-left text-white">
+                      <p className="text-lg font-bold">{category}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-[24px] border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+              <p className="text-base font-semibold text-slate-900">No categories available yet</p>
+              <p className="mt-2 text-sm text-slate-500">
+                Categories will appear here once your approved public events are live.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className="mt-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">Upcoming Events</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {isEventsLoading ? 'Loading...' : `${filteredEvents.length} events found`}
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={() => navigate('/events/past')}
+              className="rounded-2xl border border-slate-200 bg-white px-5 py-2 text-slate-700 hover:border-[#0d9488]/35"
+            >
+              View Past Events
+            </Button>
+          </div>
+
+          {isEventsLoading ? (
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  // eslint-disable-next-line react/no-array-index-key
+                  key={idx}
+                  className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm"
+                >
+                  <div className="h-56 w-full bg-slate-100" />
+                  <div className="p-5">
+                    <div className="h-4 w-2/3 rounded bg-slate-100" />
+                    <div className="mt-3 h-10 w-full rounded bg-slate-100" />
+                    <div className="mt-4 h-9 w-full rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isEventsError ? (
+            <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <h3 className="text-xl font-bold text-slate-900">Failed to load events</h3>
+              <p className="mt-2 text-sm text-slate-500">Please try again.</p>
+            </div>
+          ) : filteredEvents.length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {filteredEvents.map((event) => {
+                const isFull = Number(event.remainingSeats || 0) <= 0;
+                const schedule = getEventSchedule(event);
+
+                return (
+                  <article
+                    key={event._id}
+                    className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                  >
+                    <div className="relative">
+                      <img
+                        src={event.image}
+                        alt={event.title}
+                        className="h-56 w-full object-cover"
+                      />
+                      <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900">
+                        {Array.isArray(event.category) ? event.category.join(', ') : event.category}
+                      </div>
+                    </div>
+
+                    <div className="p-5">
+                      <div className="flex items-center gap-4 text-sm text-slate-500">
+                        <span>{formatDate(schedule.date)}</span>
+                        <span>{formatTimeTo12Hour(schedule.startTime)}</span>
+                      </div>
+                      <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-slate-500">{event.tagline}</p>
+
+                      <div className="mt-4 space-y-2 text-sm text-slate-600">
+                        <div className="flex items-center gap-2">
+                          <Icon name="User" className="h-9 w-9 text-[#0d9488]" />
+                          <span>{event.venueName}</span>
+                        </div>
+                        <div className="flex items-center gap-2 relative right-1.5 bottom-3">
+                          <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
+                          <span>{event.location?.city}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between mx-2">
+                        <div>
+                          <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                            Price
+                          </p>
+                          <p className="mt-1 text-lg font-bold text-slate-900">
+                            {formatPrice(event)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                            Seats left
+                          </p>
+                          <p className="mt-1 text-lg font-bold text-[#0d9488]">
+                            {event.remainingSeats}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex gap-3">
+                        <Button
+                          type="button"
+                                onClick={() =>
+                                  navigate(`/events/${event._id}`, {
+                                    state: {
+                                      eventType: 'public',
+                                      eventId: event._id,
+                                    },
+                                  })
+                                }
+                          className="flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+                        >
+                          View Details
+                        </Button>
+                        <Button
+                          type="button"
+                          disabled={isFull}
+                          onClick={() => openJoinFlow(event)}
+                          className={`flex-1 rounded-2xl px-5 py-2 text-white ${
+                            isFull
+                              ? 'cursor-not-allowed bg-slate-300'
+                              : 'bg-[#0d9488] hover:bg-[#0f766e]'
+                          }`}
+                        >
+                          {isFull ? 'Event Full' : 'Register'}
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <h3 className="text-xl font-bold text-slate-900">
+                {hasActiveFilters ? 'No events match your filters' : 'No upcoming events yet'}
+              </h3>
+              <p className="mt-2 text-sm text-slate-500">
+                {hasActiveFilters
+                  ? 'Try a different city, category, venue, or search term.'
+                  : 'Approved public events will appear here once they are published.'}
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className="mt-10 overflow-hidden rounded-[30px] border border-slate-200 bg-[linear-gradient(135deg,#ecfeff_0%,#ffffff_45%,#f8fafc_100%)] p-6 shadow-sm">
+          <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[#0d9488]">
+                Archive
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-slate-900 md:text-3xl">
+                Past events stay in a dedicated archive page
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
+                The archive keeps completed events separate from active discovery so attendees can
+                browse event history without mixing it into upcoming registrations.
+              </p>
+              <Button
+                type="button"
+                onClick={() => navigate('/events/past')}
+                className="mt-5 rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
+              >
+                Open Past Events
+              </Button>
+            </div>
+
+            {pastEventPreview.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3">
+                {pastEventPreview.map((event) => (
+                  <div
+                    key={event._id}
+                    className="overflow-hidden rounded-[24px] border border-white/60 bg-white shadow-sm"
+                  >
+                    <img
+                      src={event.images?.[0] || event.image}
+                      alt={event.title}
+                      className="h-32 w-full object-cover"
+                    />
+                    <div className="p-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d9488]">
+                        {Array.isArray(event.category) ? event.category.join(', ') : event.category}
+                      </p>
+                      <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">
+                        {event.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">{event.hostName}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-[24px] border border-dashed border-slate-300 bg-white px-5 py-8 text-center shadow-sm">
+                <p className="text-base font-semibold text-slate-900">No past events yet</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Completed public events will show up here as soon as the archive has data.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <EventAuthModal
+        open={authModal.open}
+        action={authModal.action}
+        eventTitle={authModal.eventTitle}
+        onClose={() => setAuthModal({ open: false, action: '', selectedEventId: null, eventTitle: '' })}
+        onVerified={handleAuthVerified}
+      />
+    </div>
+  );
+};
+
+export default PublicEventsPage;

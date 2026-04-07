@@ -4,6 +4,8 @@ import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
 import Icon from './Icon/Icon';
 
+import { getIconModule } from '../utils/iconLoader';
+
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -32,15 +34,18 @@ const AmenityCard = ({
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        const { getIconUrl } = await import('@deotech-solutions/icon-library');
+        const loadIcon = async (iconName, setter) => {
+          const url = await getIconModule(iconName);
+          if (mounted && url) setter(url);
+        };
 
         if (mounted) {
-          if (icon) setDynamicIconUrl(await getIconUrl(icon));
-          setUploadIconUrl(await getIconUrl('Upload'));
-          setEyeIconUrl(await getIconUrl('EyeOutlineThemeColour')); // <-- Use EyeOutlineThemeColour
-          setCheckIconUrl(await getIconUrl('ApprovedBooking'));
-          setTimesIconUrl(await getIconUrl('RejectedReservation'));
-          setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+          if (icon) await loadIcon(icon, setDynamicIconUrl);
+          await loadIcon('Upload', setUploadIconUrl);
+          await loadIcon('EyeOutlineThemeColour', setEyeIconUrl);
+          await loadIcon('ApprovedBooking', setCheckIconUrl);
+          await loadIcon('RejectedReservation', setTimesIconUrl);
+          await loadIcon('ProfileUpload', setImagesOutlineIconUrl);
         }
       } catch (error) {
         console.error('Error loading icons:', error);
@@ -111,7 +116,7 @@ const AmenityCard = ({
       </div>
       <div className="p-4">
         <div className="flex items-center flex-col justify-between">
-          <div className="flex items-center pb-4 gap-4">
+          <div className="flex items-center md:pb-4 pb-0 gap-4">
             <div className="relative w-full h-32 mb-4 rounded-lg overflow-hidden">
               {imageUrl ? (
                 <img
@@ -146,22 +151,22 @@ const AmenityCard = ({
               )}
               <div className="absolute top-1 left-1 p-0 rounded-lg white-bg white-text">
                 {dynamicIconUrl ? (
-                  <img src={dynamicIconUrl} alt={icon} className="h-14 w-16" />
+                  <img src={dynamicIconUrl} alt={icon} className="md:h-14 md:w-16 h-12 w-12" />
                 ) : (
-                  <img src="/placeholder-icon.png" className="h-14 w-16" alt="Placeholder" />
+                  <img src="/placeholder-icon.png" className="md:h-14 md:w-16 h-12 w-12" alt="Placeholder" />
                 )}
               </div>
             </div>
             <div className="space-y-1">
-              <h3 className="font-semibold text-lg ">{title}</h3>
+              <h3 className="font-semibold  text-sm md:text-lg ">{title}</h3>
               {auditStatus?.toLowerCase() !== 'approved' && (
-                <p className="text-sm text-gray">Upload a valid image for verification</p>
+                <p className="md:text-sm text-xs text-gray">Upload a valid image for verification</p>
               )}
             </div>
           </div>
 
           {auditStatus?.toLowerCase() !== 'approved' && (
-            <div className="flex items-center justify-between pt-4 border-t border-gray w-full">
+            <div className="flex items-center justify-between pt-0 md:pt-4 border-t border-gray w-full">
               <label
                 className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray cursor-pointer'}`}
               >

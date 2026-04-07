@@ -9,6 +9,13 @@ const FOLLOW_UP_PROMPT = 'Would you like additional information ?';
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 640);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   const [messages, setMessages] = useState([{ from: 'bot', text: BOT_GREETING }]);
   const [input, setInput] = useState('');
   const [suggestedOptions, setSuggestedOptions] = useState([]);
@@ -33,6 +40,16 @@ const Chatbot = () => {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, open]);
+
+  // Scroll lock on mobile
+  useEffect(() => {
+    if (open && !minimized && isMobile) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+    return () => document.body.classList.remove('no-scroll');
+  }, [open, minimized, isMobile]);
 
   const handleSend = async (msg) => {
     const messageToSend = typeof msg === 'string' ? msg : input;
@@ -119,42 +136,59 @@ const Chatbot = () => {
       )}
       {/*====================== Chat Window ======================*/}
       {open && !minimized && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 min-w-[320px] max-w-[90vw] white-bg rounded-xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border border-primary">
+        <div className="fixed bottom-0 right-0 sm:bottom-6 sm:right-6 z-50 w-full h-full sm:h-auto sm:w-80 sm:min-w-[360px] sm:max-w-[90vw] bg-white sm:rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-fade-in-up border-none sm:border sm:border-slate-100">
           {/* Header */}
-          <div className="bg-teal-primary white-text flex items-center justify-between px-4 py-3">
-            <div className="flex items-center gap-2">
-              <img
-                src={Logo}
-                alt="WorkLeisure Logo"
-                className="w-7 h-7 rounded-full white-bg object-contain"
-                style={{ background: 'white' }}
-              />
-              <span className="font-bold text-lg">WorkLeisure Support</span>
+          <div className="bg-slate-900 text-white flex items-center justify-between px-6 py-5 sm:py-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-md">
+                <img
+                  src={Logo}
+                  alt="WorkLeisure Logo"
+                  className="w-7 h-7 object-contain brightness-0 invert"
+                />
+              </div>
+              <div>
+                <span className="font-black text-sm uppercase tracking-widest block">WorkLeisure</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">AI Support Assistant</span>
+              </div>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => setMinimized(true)} aria-label="Minimize chatbot">
-                <FaMinus className="text-xl text-[var(--color-white)] hover:text-[var(--text-hover)] transition" />
+              <button 
+                onClick={() => setMinimized(true)} 
+                className="p-2 rounded-xl hover:bg-white/10 transition-all active:scale-90 hidden sm:block"
+                aria-label="Minimize"
+              >
+                <FaMinus className="text-lg" />
               </button>
-              <button onClick={() => setOpen(false)} aria-label="Close chatbot">
-                <FaTimes className="text-xl text-[var(--color-white)] hover:text-[var(--text-hover)] transition" />
+              <button 
+                onClick={() => setOpen(false)} 
+                className="p-2 rounded-xl hover:bg-white/10 transition-all active:scale-90"
+                aria-label="Close"
+              >
+                <FaTimes className="text-lg" />
               </button>
             </div>
           </div>
           {/*====================== Messages ======================*/}
           <div
-            className="flex-1 p-4 space-y-2 overflow-y-auto bg-gray scrollbar-thin scrollbar-thumb-teal-300 scrollbar-track-gray-100"
-            style={{ minHeight: '320px', maxHeight: '60vh' }}
+            className="flex-1 p-6 space-y-4 overflow-y-auto bg-slate-50/50"
+            style={{ 
+              minHeight: '400px', 
+              maxHeight: 'calc(100vh - 180px)',
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgb(15, 23, 42, 0.1) transparent'
+            }}
           >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
-                className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}
+                className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}
               >
                 <div
-                  className={`px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] ${
+                  className={`px-4 py-3 rounded-2xl shadow-sm text-sm max-w-[85%] font-medium leading-relaxed ${
                     msg.from === 'user'
-                      ? 'bg-teal-primary white-text rounded-br-none'
-                      : 'white-bg text-teal-primary border border-primary rounded-bl-none'
+                      ? 'bg-slate-900 text-white rounded-br-none shadow-slate-200'
+                      : 'bg-white text-slate-800 border border-slate-100 rounded-bl-none'
                   }`}
                 >
                   {msg.text}
@@ -187,23 +221,29 @@ const Chatbot = () => {
             )}
           </div>
           {/*====================== Input ======================*/}
-          <div className="flex items-center border-t border-gray white-bg px-2 py-2">
-            <input
-              className="flex-1 px-3 py-2 rounded-lg border border-teal-light  focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none text-sm mr-2"
-              type="text"
-              placeholder="Type your message..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isLoading}
-            />
+          <div className="flex items-center border-t border-slate-100 bg-white px-4 py-4 sm:py-5 gap-3">
+            <div className="flex-1 relative">
+              <input
+                className="w-full pl-4 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-1 focus:ring-slate-900/10 focus:border-slate-300 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700 transition-all"
+                type="text"
+                placeholder="How can I help you?"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={isLoading}
+              />
+            </div>
             <button
-              className="bg-teal-700-hover-600 white-text rounded-full p-2 transition-colors"
+              className={`rounded-2xl w-12 h-12 flex items-center justify-center transition-all ${
+                input.trim() 
+                  ? 'bg-slate-900 text-white shadow-lg shadow-slate-200 hover:scale-105 active:scale-95' 
+                  : 'bg-slate-100 text-slate-300 cursor-not-allowed'
+              }`}
               onClick={() => handleSend()}
               aria-label="Send message"
-              disabled={isLoading}
+              disabled={isLoading || !input.trim()}
             >
-              <FaPaperPlane />
+              <FaPaperPlane className="text-sm translate-x-0.5" />
             </button>
           </div>
         </div>

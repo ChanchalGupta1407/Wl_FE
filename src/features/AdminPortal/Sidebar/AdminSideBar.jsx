@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import toastService from '../../../utils/toastService';
 import { IoHome } from 'react-icons/io5';
 import { BiSolidFoodMenu } from 'react-icons/bi';
 import { BiSolidCool } from 'react-icons/bi';
@@ -10,7 +11,13 @@ import { IoCalendarSharp } from 'react-icons/io5';
 import { SiTablecheck } from 'react-icons/si';
 import { FiEdit } from 'react-icons/fi';
 import { FaRegSave } from 'react-icons/fa';
-import { MdOutlineEdit, MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
+import {
+  MdOutlineEdit,
+  MdRestaurantMenu,
+  MdDeliveryDining,
+  MdPayment,
+  MdShield,
+} from 'react-icons/md';
 
 const AdminSidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -35,11 +42,9 @@ const AdminSidebar = ({ open, setOpen }) => {
   };
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
-      localStorage.removeItem('token');
-      // For now, this functionality is disabled.
-      // navigate("/signin");
-    }
+    localStorage.removeItem('token');
+    toastService.info('You have been logged out.');
+    // navigate("/signin");
   };
 
   const Menus = [
@@ -61,9 +66,19 @@ const AdminSidebar = ({ open, setOpen }) => {
       path: '/admin/bookings',
     },
     {
+      title: 'Events',
+      icon: <MdOutlineEdit />,
+      path: '/admin/all-events',
+    },
+    {
       title: 'Transactions',
       icon: <MdPayment />,
       path: '/admin/transactions',
+    },
+    {
+      title: 'Community',
+      icon: <MdShield />,
+      path: '/admin/community-moderation',
     },
   ];
 

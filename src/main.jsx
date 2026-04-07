@@ -7,12 +7,10 @@ import store, { persistor } from './store/index';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ErrorBoundary } from 'react-error-boundary';
 import ErrorPage from './pages/Error';
-import { useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
 function ErrorFallback(props) {
-  const navigate = useNavigate();
-  return <ErrorPage {...props} onReset={() => navigate('/')} />;
+  return <ErrorPage {...props} onReset={() => (window.location.href = '/')} />;
 }
 
 // Config is now available at build time via import.meta.env

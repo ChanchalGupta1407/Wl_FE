@@ -11,7 +11,11 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
 
     const scanner = new Html5QrcodeScanner(
       'qr-reader',
-      { fps: 10, qrbox: { width: 250, height: 250 } },
+      { 
+        fps: 10, 
+        qrbox: { width: 250, height: 250 },
+        rememberLastUsedCamera: true
+      },
       false,
     );
 

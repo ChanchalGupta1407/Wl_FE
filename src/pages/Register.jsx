@@ -242,6 +242,7 @@ const Register = () => {
     }
 
     // Address validation for specific roles
+    /*
     if (['employee', 'professional', 'entity_manager', 'organisation'].includes(formData.role)) {
       if (!formData.address?.street?.trim())
         errors['address.street'] = 'Street address is required';
@@ -253,6 +254,7 @@ const Register = () => {
         errors['address.pincode'] = 'Pincode must be 6 digits';
       }
     }
+    */
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -364,6 +366,7 @@ const Register = () => {
       formData.role === 'entity_manager' ||
       formData.role === 'organisation' // Add organisation role here
     ) {
+      /*
       if (
         !formData.address.street ||
         !formData.address.city ||
@@ -373,6 +376,7 @@ const Register = () => {
         toastService.error('Complete Address is required.');
         return;
       }
+      */
       formReqBody = {
         ...formReqBody,
         address: formData.address,
@@ -1026,6 +1030,7 @@ const Register = () => {
               </div>
             )}
 
+            {/* Address fields commented out for hotfix
             <div>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3 mb-3">
                 <h3 className="text-sm sm:text-base lg:text-lg font-bold text-gray-700">Personal Address Details</h3>
@@ -1146,6 +1151,7 @@ const Register = () => {
                 </div>
               </div>
             </div>
+            */}
 
             <div className="flex items-start gap-2">
               <input

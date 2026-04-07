@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.deotech.workleisure",
+      "sha256_cert_fingerprints": [
+        "E8:DC:AF:47:59:7A:8B:F4:54:AA:7A:81:63:A4:D1:31:83:6C:74:03:34:C9:2E:69:43:7F:EA:2E:2B:6C:B3:A7"
+      ]
+    }
+  }
+]

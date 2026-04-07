@@ -140,8 +140,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       : Boolean(
           professionalProfile?.name &&
             professionalProfile?.email &&
-            professionalProfile?.contact_no &&
-            (professionalProfile?.address?.city || professionalProfile?.address?.street),
+            professionalProfile?.contact_no,
         );
   const primaryCtaLabel = hasReservedEvent
     ? 'Reserved'

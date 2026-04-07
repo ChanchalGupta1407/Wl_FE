@@ -52,10 +52,7 @@ const EventBookingConfirmPage = () => {
 
     const profileUser = professionalProfileResponse?.data?.user;
     const isProfileComplete = Boolean(
-      profileUser?.name &&
-        profileUser?.email &&
-        profileUser?.contact_no &&
-        (profileUser?.address?.city || profileUser?.address?.street),
+      profileUser?.name && profileUser?.email && profileUser?.contact_no,
     );
 
     if (!isProfileComplete) {

@@ -52,13 +52,13 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center mb-3">
           {voucher.apply_to_bookings && (
             <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[9px] sm:text-[10px] font-medium border border-blue-100 whitespace-nowrap">
-              Bookings
+                Applies to bookings
             </span>
           )}
 
           {voucher.apply_to_fnb_orders && (
             <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[9px] sm:text-[10px] font-medium border border-amber-100 whitespace-nowrap">
-              F&B Orders
+               Applies to F&B orders
             </span>
           )}
         </div>

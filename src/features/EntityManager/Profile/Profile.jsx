@@ -93,7 +93,6 @@ const Profile = () => {
       ...(responseData.weeklyAvailability || {}),
     });
 
-    // ✅ Sync keyHighlights from server (Relies on RTK Query refetch)
     const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
       (h) => ({
         _id: h?._id || '',
@@ -143,9 +142,7 @@ const Profile = () => {
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
   const handleUpdateKeyHighlight = (newHighlights) => {
-    if (!Array.isArray(newHighlights)) {
-      return;
-    }
+    if (!Array.isArray(newHighlights)) return;
 
     const normalized = newHighlights.map((hl) => ({
       _id: hl._id || hl.id || '',
@@ -159,11 +156,7 @@ const Profile = () => {
       text: hl.text || '',
     }));
 
-    setEntityData((prev) => {
-      const updated = { ...prev, keyHighlights: normalized };
-
-      return updated;
-    });
+    setEntityData((prev) => ({ ...prev, keyHighlights: normalized }));
   };
 
   const handleDownloadQRCode = async () => {
@@ -479,7 +472,7 @@ const Profile = () => {
                       onClick={handleGenerateQrCode}
                       className="w-full bg-teal-600 hover:bg-teal-700 white-text font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-4 h-4 md:w-5 md:h-5" /> Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-5 h-5 md:w-5 md:h-5" /> Generate QR Code
                     </button>
                   </div>
                 </div>
@@ -559,10 +552,10 @@ const Profile = () => {
                             <SelectValue placeholder="Select Frequency" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem className='text-sm md:text-base' value="Manual">Manual</SelectItem>
-                            <SelectItem className='text-sm md:text-base' value="Weekly">Weekly</SelectItem>
-                            <SelectItem className='text-sm md:text-base' value="Biweekly">Bi-weekly</SelectItem>
-                            <SelectItem className='text-sm md:text-base' value="Monthly">Monthly</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Manual">Manual</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Weekly">Weekly</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Biweekly">Bi-weekly</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Monthly">Monthly</SelectItem>
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray mt-1 flex items-center gap-1">
@@ -592,7 +585,6 @@ const Profile = () => {
 
                         <div>
                           <label className="text-xs md:text-sm font-medium text-gray">WiFi Password</label>
-
                           <div className="relative">
                             <input
                               type={showPassword ? 'text' : 'password'}
@@ -612,7 +604,6 @@ const Profile = () => {
                               placeholder="Enter WiFi Password"
                               className="mt-1 block text-sm md:text-base w-full p-2.5 md:p-3 pr-12 border rounded-md shadow-sm"
                             />
-
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
@@ -625,23 +616,22 @@ const Profile = () => {
                               )}
                             </button>
                           </div>
-
                           <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
                           <p className="text-xs text-gray mt-1">
-                            Password is saved securely and cannot be viewed again. You can reset it
-                            anytime.
+                            Password is saved securely and cannot be viewed again. You can reset it anytime.
                           </p>
                         </div>
                       </div>
                     </div>
 
+                    {/* ✅ FIXED: Event Hosting toggle — mobile responsive */}
                     <div>
-                      <div className="rounded-xl border border-gray-200 bg-white px-5 py-2.5 shadow-sm">
-                        <div className="flex items-center justify-between">
-                          <div>
+                      <div className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm overflow-hidden">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 flex-1">
                             <h3 className="text-base font-semibold text-gray-900">Event Hosting</h3>
-                            <p className="mt-1 text-sm text-gray-500 max-w-sm">
-                              Let users request to host events at your venue. You’ll still approve
+                            <p className="mt-1 text-sm text-gray-500">
+                              Let users request to host events at your venue. You'll still approve
                               every request.
                             </p>
                           </div>
@@ -654,26 +644,30 @@ const Profile = () => {
                                 allowEventHosting: !prev.allowEventHosting,
                               }))
                             }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 ${entityData?.allowEventHosting ? 'bg-teal-600' : 'bg-gray-300'
-                              }`}
+                            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-all duration-300 mt-1 ${
+                              entityData?.allowEventHosting ? 'bg-teal-600' : 'bg-gray-300'
+                            }`}
                           >
                             <span
-                              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-all duration-300 ${entityData?.allowEventHosting ? 'translate-x-5' : 'translate-x-1'
-                                }`}
+                              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-all duration-300 ${
+                                entityData?.allowEventHosting ? 'translate-x-5' : 'translate-x-1'
+                              }`}
                             />
                           </button>
                         </div>
 
                         <div className="mt-4 text-xs">
                           <span
-                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${entityData?.allowEventHosting
-                              ? 'bg-green-50 text-green-700'
-                              : 'bg-gray-100 text-gray-600'
-                              }`}
+                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
+                              entityData?.allowEventHosting
+                                ? 'bg-green-50 text-green-700'
+                                : 'bg-gray-100 text-gray-600'
+                            }`}
                           >
                             <span
-                              className={`h-2 w-2 rounded-full ${entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
-                                }`}
+                              className={`h-2 w-2 rounded-full ${
+                                entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
+                              }`}
                             />
                             {entityData?.allowEventHosting ? 'Enabled' : 'Disabled'}
                           </span>
@@ -684,7 +678,7 @@ const Profile = () => {
                 </div>
               </div>
 
-              {/* ✅ Key Highlights — NO onRefresh prop */}
+              {/* Key Highlights */}
               <div className="mt-0 md:mt-6">
                 <KeyHighlights
                   entityId={resId}
@@ -723,7 +717,7 @@ const Profile = () => {
                 </div>
               </div>
 
-               <div className="pb-32 lg:pb-8 flex justify-center">
+              <div className="md:pb-32 pb-5 lg:pb-8 flex justify-center">
                 {authUser?.isNewUser ? (
                   <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
                 ) : (

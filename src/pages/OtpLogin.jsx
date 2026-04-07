@@ -10,6 +10,7 @@ import { loginFulfilled } from '@/store/slices/authSlice';
 import { useDispatch } from 'react-redux';
 import { FaPhoneSquareAlt } from 'react-icons/fa';
 import toastService from '../utils/toastService';
+import { getFCMToken } from '../utils/fcmBridge';
 
 const OtpLogin = () => {
   const [phone, setPhone] = useState('');
@@ -61,7 +62,8 @@ const OtpLogin = () => {
       }
       let backendResponse;
       try {
-        backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
+        const fcmToken = await getFCMToken();
+        backendResponse = await verifyAndSignIn({ idToken, contact_number, fcmToken }).unwrap();
       } catch (err) {
         let message = 'Login failed. Please try again.';
         if (err?.data?.message === 'Unauthorized') {

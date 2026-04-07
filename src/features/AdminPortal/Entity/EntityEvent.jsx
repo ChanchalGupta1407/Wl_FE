@@ -140,16 +140,16 @@ const EntityEvent = () => {
   return (
     <div>
       <DashboardHeader title="Entity Events" />
-      <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
+      <div className="min-h-screen bg-gradient-to-br md:pt-0 pt-10 from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
         <div className="mx-auto max-w-7xl px-1">
           <section className="mb-6 overflow-hidden rounded-[30px] shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
-            <div className="flex flex-col gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-4 bg-[#0d9488] px-4 sm:px-6 py-6 sm:py-8 text-white md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                   Venue Event Console
                 </p>
-                <h1 className="mt-2 text-3xl font-bold">Entity Events</h1>
-                <p className="mt-2 max-w-2xl text-sm text-white/85">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-bold">Entity Events</h1>
+                <p className="mt-2 max-w-2xl text-xs sm:text-sm text-white/85">
                   Track entity-hosted events separately from outside host requests that need venue
                   review.
                 </p>
@@ -157,14 +157,14 @@ const EntityEvent = () => {
               <Button
                 type="button"
                 onClick={() => navigate('/entity-manager/events/create')}
-                className="rounded-2xl !bg-white px-5 py-3 font-semibold !text-[#0d9488] hover:bg-slate-100"
+                className="rounded-2xl !bg-white px-4 sm:px-5 md:py-2 py-1 sm:py-3 text-xs sm:text-base font-semibold !text-[#0d9488] hover:bg-slate-100"
               >
                 + Create Event
               </Button>
             </div>
           </section>
 
-          <div className="mb-4 flex flex-wrap gap-3">
+          <div className="mb-4 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
             <Button
               type="button"
               onClick={() => {
@@ -172,7 +172,7 @@ const EntityEvent = () => {
                 setActiveFilter('active');
               }}
               variant={activeMode === 'hosted' ? 'teal' : 'tealOutline'}
-              className="rounded-2xl px-5 py-2"
+              className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
             >
               Entity Hosted Events
             </Button>
@@ -183,7 +183,7 @@ const EntityEvent = () => {
                 setApprovalFilter('pending');
               }}
               variant={activeMode === 'approvals' ? 'teal' : 'tealOutline'}
-              className="rounded-2xl px-5 py-2"
+              className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
             >
               Venue Review Requests ({approvalCounts.pending || 0})
             </Button>
@@ -191,7 +191,7 @@ const EntityEvent = () => {
 
           {activeMode === 'hosted' ? (
             <>
-              <div className="mb-6 flex flex-wrap gap-3">
+              <div className="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
                 {[
                   ['active', 'Active'],
                   ['past', 'Past'],
@@ -201,7 +201,7 @@ const EntityEvent = () => {
                     type="button"
                     onClick={() => setActiveFilter(key)}
                     variant={activeFilter === key ? 'teal' : 'tealOutline'}
-                    className="rounded-2xl px-5 py-2"
+                    className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
                   >
                     {label} ({counts[key] || 0})
                   </Button>
@@ -209,16 +209,16 @@ const EntityEvent = () => {
               </div>
 
               {isHostedEventsLoading ? (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">Loading hosted events...</h2>
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Loading hosted events...</h2>
                 </div>
               ) : isHostedEventsError ? (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">Failed to load hosted events</h2>
-                  <p className="mt-2 text-sm text-slate-500">Please refresh and try again.</p>
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Failed to load hosted events</h2>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">Please refresh and try again.</p>
                 </div>
               ) : filteredHostedEvents.length > 0 ? (
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
                   {filteredHostedEvents.map((event) => (
                     (() => {
                       const schedule = getEventSchedule(event);
@@ -226,58 +226,58 @@ const EntityEvent = () => {
                       return (
                         <article
                           key={event._id}
-                          className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
+                          className="rounded-[28px] border border-slate-200 bg-white p-4 sm:p-5 shadow-sm"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                                 Entity Hosted Event
                               </p>
-                              <h3 className="mt-2 text-xl font-bold text-slate-900">
+                              <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900 line-clamp-2">
                                 {event.title}
                               </h3>
-                              <p className="mt-2 text-sm text-slate-500">{event.tagline}</p>
+                              <p className="mt-2 text-xs sm:text-sm text-slate-500 line-clamp-2">{event.tagline}</p>
                             </div>
-                            <span className="rounded-full bg-[#f8fffe] px-3 py-1 text-xs font-semibold text-[#0d9488]">
+                            <span className="rounded-full bg-[#f8fffe] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold text-[#0d9488] whitespace-nowrap">
                               {getEventDisplayStatus(event)}
                             </span>
                           </div>
 
                           <div className="mt-5 grid gap-4 sm:grid-cols-2">
                             <div>
-                              <p className="text-sm text-slate-500">Date</p>
-                              <p className="mt-1 font-semibold text-slate-900">
+                              <p className="text-xs sm:text-sm text-slate-500">Date</p>
+                              <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">
                                 {formatDate(schedule.date)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-sm text-slate-500">Time</p>
-                              <p className="mt-1 font-semibold text-slate-900">
+                              <p className="text-xs sm:text-sm text-slate-500">Time</p>
+                              <p className="mt-1 text-xs sm:text-base font-semibold text-slate-900">
                                 {formatTimeRange(schedule.startTime, schedule.endTime)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-sm text-slate-500">Category</p>
-                              <p className="mt-1 font-semibold text-slate-900">
+                              <p className="text-xs sm:text-sm text-slate-500">Category</p>
+                              <p className="mt-1 text-xs sm:text-base font-semibold text-slate-900">
                                 {formatCategoryLabel(event.category)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-sm text-slate-500">Pricing</p>
-                              <p className="mt-1 font-semibold text-slate-900">
+                              <p className="text-xs sm:text-sm text-slate-500">Pricing</p>
+                              <p className="mt-1 text-xs sm:text-base font-semibold text-slate-900">
                                 {formatPrice(event)}
                               </p>
                             </div>
                           </div>
 
-                          <div className="mt-5 rounded-2xl border border-primary bg-white p-4 text-sm">
+                          <div className="mt-5 rounded-2xl border border-primary bg-white p-3 sm:p-4 text-xs sm:text-sm">
                             <p className="font-semibold text-primary">Admin notes</p>
                             <p className="mt-1">
                               {event.adminNotes?.trim() || 'No admin notes yet.'}
                             </p>
                           </div>
 
-                          <div className="mt-5 flex flex-wrap gap-3">
+                          <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
                             <Button
                               type="button"
                               onClick={() =>
@@ -285,7 +285,7 @@ const EntityEvent = () => {
                                   state: { eventType: 'hosted', eventId: event._id },
                                 })
                               }
-                              className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+                              className="rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
                             >
                               View Details
                             </Button>
@@ -297,7 +297,7 @@ const EntityEvent = () => {
                                     state: { editEvent: event, isEditMode: true, eventId: event._id },
                                   })
                                 }
-                                className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
+                                className="rounded-2xl bg-[#0d9488] px-4 sm:px-5 py-2 text-xs sm:text-base text-white hover:bg-[#0f766e]"
                               >
                                 Edit Event
                               </Button>
@@ -309,9 +309,9 @@ const EntityEvent = () => {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">No entity-hosted events here</h2>
-                  <p className="mt-2 text-sm text-slate-500">
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">No entity-hosted events here</h2>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">
                     There are no {activeFilter} entity-hosted events right now.
                   </p>
                 </div>
@@ -319,7 +319,7 @@ const EntityEvent = () => {
             </>
           ) : (
             <>
-              <div className="mb-6 flex flex-wrap gap-3">
+              <div className="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
                 {[
                   ['pending', 'Pending Review'],
                   ['active', 'Active'],
@@ -331,7 +331,7 @@ const EntityEvent = () => {
                     type="button"
                     onClick={() => setApprovalFilter(key)}
                     variant={approvalFilter === key ? 'teal' : 'tealOutline'}
-                    className="rounded-2xl px-5 py-2"
+                    className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
                   >
                     {label} ({approvalCounts[key] || 0})
                   </Button>
@@ -339,18 +339,18 @@ const EntityEvent = () => {
               </div>
 
               {isApprovalEventsLoading ? (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">Loading venue approvals...</h2>
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Loading venue approvals...</h2>
                 </div>
               ) : isApprovalEventsError ? (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                     Failed to load venue approvals
                   </h2>
-                  <p className="mt-2 text-sm text-slate-500">Please refresh and try again.</p>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">Please refresh and try again.</p>
                 </div>
               ) : filteredApprovalEvents.length > 0 ? (
-                <div className="grid gap-5 md:grid-cols-2">
+<div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
                   {filteredApprovalEvents.map((event) => {
                     const schedule = getEventSchedule(event);
                     const isPastEvent = getEventDateStatus(event) === 'past';
@@ -363,69 +363,69 @@ const EntityEvent = () => {
                     return (
                       <article
                         key={event._id}
-                        className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
+                        className="rounded-[28px] border border-slate-200 bg-white p-4 sm:p-5 shadow-sm"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                               External Host Request
                             </p>
-                            <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
-                            <p className="mt-2 text-sm text-slate-500">
+                            <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900 line-clamp-2">{event.title}</h3>
+                            <p className="mt-2 text-xs sm:text-sm text-slate-500 line-clamp-2">
                               Submitted by {event.hostName} for {event.venueName}
                             </p>
                           </div>
                           <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            className={`rounded-full px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${
                               isVenueApproved
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : isVenueRejected
                                   ? 'bg-red-100 text-red-700'
-                                : isAdminApproved
-                                  ? 'bg-blue-100 text-primary'
-                                  : 'bg-amber-100 text-amber-700'
+                                  : isAdminApproved
+                                    ? 'bg-blue-100 text-primary'
+                                    : 'bg-amber-100 text-amber-700'
                             }`}
                           >
                             {isVenueApproved
                               ? 'Venue Approved'
                               : isVenueRejected
                                 ? 'Venue Rejected'
-                              : isAdminApproved
-                                ? 'Admin Approved, Venue Pending'
-                                : 'Pending Venue Review'}
+                                : isAdminApproved
+                                  ? 'Admin Approved, Venue Pending'
+                                  : 'Pending Venue Review'}
                           </span>
                         </div>
 
                         <div className="mt-5 grid gap-4 sm:grid-cols-2">
                           <div>
-                            <p className="text-sm text-slate-500">Date</p>
-                            <p className="mt-1 font-semibold text-slate-900">
+                            <p className="text-xs sm:text-sm text-slate-500">Date</p>
+                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">
                               {formatDate(schedule.date)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-sm text-slate-500">Time</p>
-                            <p className="mt-1 font-semibold text-slate-900">
+                            <p className="text-xs sm:text-sm text-slate-500">Time</p>
+                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">
                               {formatTimeRange(schedule.startTime, schedule.endTime)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-sm text-slate-500">Category</p>
-                            <p className="mt-1 font-semibold text-slate-900">
+                            <p className="text-xs sm:text-sm text-slate-500">Category</p>
+                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">
                               {formatCategoryLabel(event.category)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-sm text-slate-500">Capacity</p>
-                            <p className="mt-1 font-semibold text-slate-900">{event.capacity}</p>
+                            <p className="text-xs sm:text-sm text-slate-500">Capacity</p>
+                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">{event.capacity}</p>
                           </div>
                           <div className="sm:col-span-2">
-                            <p className="text-sm text-slate-500">Description</p>
-                            <p className="mt-1 text-slate-700">{event.description}</p>
+                            <p className="text-xs sm:text-sm text-slate-500">Description</p>
+                            <p className="mt-1 text-xs sm:text-base text-slate-700">{event.description}</p>
                           </div>
                           <div className="sm:col-span-2">
-                            <p className="text-sm text-slate-500">Admin notes</p>
-                            <p className="mt-1 text-slate-700">
+                            <p className="text-xs sm:text-sm text-slate-500">Admin notes</p>
+                            <p className="mt-1 text-xs sm:text-base text-slate-700">
                               {event.adminNotes?.trim() || 'No admin notes yet.'}
                             </p>
                           </div>
@@ -434,7 +434,7 @@ const EntityEvent = () => {
                         <div className="mt-5">
                           <label
                             htmlFor={`venue-notes-${event._id}`}
-                            className="mb-2 block text-sm font-semibold text-slate-700"
+                            className="mb-2 block text-xs sm:text-sm font-semibold text-slate-700"
                           >
                             Venue notes
                           </label>
@@ -449,7 +449,7 @@ const EntityEvent = () => {
                               }))
                             }
                             disabled={isEntityReviewLocked}
-                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs sm:text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
                             placeholder={
                               isPastEvent
                                 ? 'Past event review is closed'
@@ -464,7 +464,7 @@ const EntityEvent = () => {
                           />
                         </div>
 
-                        <div className="mt-5 flex flex-wrap gap-3">
+                        <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
                           <Button
                             type="button"
                             onClick={() =>
@@ -472,7 +472,7 @@ const EntityEvent = () => {
                                 state: { eventType: 'hosted', eventId: event._id },
                               })
                             }
-                            className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+                            className="rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
                           >
                             View Details
                           </Button>
@@ -482,7 +482,7 @@ const EntityEvent = () => {
                                 type="button"
                                 disabled={isApproving || isRejecting}
                                 onClick={() => handleVenueReview(event._id, 'Approved')}
-                                className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
+                                className="rounded-2xl bg-[#0d9488] px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-white hover:bg-[#0f766e]"
                               >
                                 Approve
                               </Button>
@@ -490,25 +490,25 @@ const EntityEvent = () => {
                                 type="button"
                                 disabled={isApproving || isRejecting}
                                 onClick={() => handleVenueReview(event._id, 'Rejected')}
-                                className="rounded-2xl border border-red-200 bg-white px-5 py-2 text-red-600 hover:bg-red-50"
+                                className="rounded-2xl border border-red-200 bg-white px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-red-600 hover:bg-red-50"
                               >
                                 Reject
                               </Button>
                             </>
                           ) : isPastEvent ? (
-                            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm text-slate-600">
                               This event date has passed, so venue review is closed.
                             </div>
                           ) : isVenueRejected ? (
-                            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-800">
                               Venue rejected this event request.
                             </div>
                           ) : isAdminApproved ? (
-                            <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                            <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm text-blue-800">
                               Admin has already approved this event, so entity can only view it now.
                             </div>
                           ) : (
-                            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800">
                               Venue approved. Awaiting final admin approval.
                             </div>
                           )}
@@ -518,11 +518,11 @@ const EntityEvent = () => {
                   })}
                 </div>
               ) : (
-                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                  <h2 className="text-xl font-bold text-slate-900">
+                <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                     No venue approvals in this section
                   </h2>
-                  <p className="mt-2 text-sm text-slate-500">
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">
                     There are no {approvalFilter} venue approvals right now.
                   </p>
                 </div>

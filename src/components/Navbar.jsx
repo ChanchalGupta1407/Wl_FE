@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import Button from './common/Button';
-import Logo from '../../public/WL.webp';
+import Logo from '../../public/latestLogo.webp';
 import Icon from './Icon/Icon';
 export default function Navbar() {
   const [open, setOpen] = useState(false);

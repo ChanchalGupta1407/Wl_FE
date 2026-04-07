@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 
-const PrivacyPolicy = () => {
+const PrivacyPolicy = ({ onClose }) => {
   const navigate = useNavigate();
   return (
     <div className="font-sans">
@@ -20,14 +20,17 @@ const PrivacyPolicy = () => {
           {/* Back Button */}
           <button
             className="bg-primary white-text px-4 py-1 rounded-lg text-sm xl:text-lg"
-            onClick={() => navigate('/')} // Use `useNavigate` if using React Router
+            onClick={() => {
+              if (onClose) onClose();
+              else navigate(-1);
+            }} 
           >
             ← Back
           </button>
 
           {/* Logo */}
           {/* <img
-                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.webpp"
                         alt="WorkLeisure Logo"
                         className="h-14 lg:h-20 rounded-[50%]"
                     /> */}

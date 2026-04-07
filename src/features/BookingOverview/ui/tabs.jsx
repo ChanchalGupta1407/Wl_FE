@@ -35,7 +35,7 @@ const TabsList = React.forwardRef(({ className = '', children, ...props }, ref) 
     <div
       ref={ref}
       className={`
-        inline-flex items-center justify-start rounded-2xl gap-2 p-5 text-muted-foreground
+        inline-flex items-center justify-start rounded-2xl gap-2 p-1 text-muted-foreground w-full
         overflow-x-auto no-scrollbar scroll-smooth
         ${className}
       `}

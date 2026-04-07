@@ -128,82 +128,84 @@ const MenuManagement = () => {
       <DashboardHeader title="Menu Management" />
       <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
         <div className="max-w-[1400px] mx-auto mb-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div className="flex items-center gap-3">
-              <MdRestaurantMenu className="text-3xl text-primary" />
-              <span className="px-3 py-1 text-xs font-semibold bg-white text-primary border border-primary/20 rounded-full shadow-sm">
-                {items.length} Total Items
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowUploadModal(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
-              >
-                <IoCloudUploadOutline className="text-lg" />
-                Upload Menu
-              </button>
-              <button
-                onClick={() => setMenuModal({ isOpen: true, item: null })}
-                className="flex items-center gap-2 px-5 py-2.5 text-sm font-bold white-text bg-primary rounded-xl hover:shadow-lg transition-all shadow-md"
-              >
-                <IoAddCircleOutline className="text-xl" />
-                Add Item
-              </button>
-            </div>
-          </div>
-
-          {/* Search and Food Type Filter Row */}
-          <div className="flex items-center gap-4 mb-4">
-            <div className="relative flex-1 max-w-md">
-              <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search items, tags..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              {['all', 'veg', 'non-veg', 'egg', 'vegan'].map((ft) => (
+          <div className="flex flex-col gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 pt-3 md:pt-0">
+                <MdRestaurantMenu className="text-3xl sm:text-4xl text-primary" />
+                <span className="px-3 py-1 text-xs sm:text-sm font-semibold bg-white text-primary border border-primary/20 rounded-full shadow-sm">
+                  {items.length} Total Items
+                </span>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <button
-                  key={ft}
-                  onClick={() => setFoodTypeFilter(ft)}
-                  className={`px-4 py-2 text-xs font-bold rounded-lg border transition-all duration-300 ${
-                    foodTypeFilter === ft
-                      ? ft === 'all'
-                        ? 'bg-primary text-white border-primary shadow-lg'
-                        : `text-white border-transparent shadow-lg`
-                      : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:border-[#20B08E]/30 hover:bg-[#20B08E]/5'
-                  }`}
-                  style={
-                    foodTypeFilter === ft && ft !== 'all'
-                      ? { backgroundColor: FOOD_TYPE_COLORS[ft] }
-                      : {}
-                  }
+                  onClick={() => setShowUploadModal(true)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm sm:text-base font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
                 >
-                  {ft === 'all' ? 'All Types' : FOOD_TYPE_LABELS[ft]}
+                  <IoCloudUploadOutline className="text-base sm:text-lg" />
+                  Upload Menu
+                </button>
+                <button
+                  onClick={() => setMenuModal({ isOpen: true, item: null })}
+                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold white-text bg-primary rounded-xl hover:shadow-lg transition-all shadow-md"
+                >
+                  <IoAddCircleOutline className="text-lg sm:text-xl" />
+                  Add Item
+                </button>
+              </div>
+            </div>
+
+            {/* Search and Food Type Filter Row */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+              <div className="relative flex-1 min-w-0 max-w-full sm:max-w-md">
+                <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <input
+                  type="text"
+                  placeholder="Search items, tags..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 text-sm sm:text-base bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 justify-start sm:justify-end">
+                {['all', 'veg', 'non-veg', 'egg', 'vegan'].map((ft) => (
+                  <button
+                    key={ft}
+                    onClick={() => setFoodTypeFilter(ft)}
+                    className={`px-3 py-2 text-[11px] sm:text-xs font-bold rounded-lg border transition-all duration-300 ${
+                      foodTypeFilter === ft
+                        ? ft === 'all'
+                          ? 'bg-primary text-white border-primary shadow-lg'
+                          : `text-white border-transparent shadow-lg`
+                        : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:border-[#20B08E]/30 hover:bg-[#20B08E]/5'
+                    }`}
+                    style={
+                      foodTypeFilter === ft && ft !== 'all'
+                        ? { backgroundColor: FOOD_TYPE_COLORS[ft] }
+                        : {}
+                    }
+                  >
+                    {ft === 'all' ? 'All Types' : FOOD_TYPE_LABELS[ft]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Category Pills */}
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              {BUYING_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-full whitespace-nowrap transition-all duration-300 ${
+                    activeCategory === cat
+                      ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
+                      : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
+                  }`}
+                >
+                  {cat}
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* Category Pills */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            {BUYING_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2 text-sm font-bold rounded-full whitespace-nowrap transition-all duration-300 ${
-                  activeCategory === cat
-                    ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
-                    : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -224,7 +226,7 @@ const MenuManagement = () => {
                 }`}
               >
                 {/* Image */}
-                <div className="relative h-44 bg-gray-100 overflow-hidden">
+                <div className="relative h-36 sm:h-44 bg-gray-100 overflow-hidden">
                   {item.image ? (
                     <img
                       src={item.image}
@@ -233,13 +235,13 @@ const MenuManagement = () => {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <MdRestaurantMenu className="text-4xl text-gray-300" />
+                      <MdRestaurantMenu className="text-3xl sm:text-4xl text-gray-300" />
                     </div>
                   )}
 
                   {/* Food Type Badge */}
                   <span
-                    className="absolute top-3 left-3 px-2 py-0.5 text-xs font-bold text-white rounded"
+                    className="absolute top-3 left-3 px-2 py-0.5 text-[10px] sm:text-xs font-bold text-white rounded"
                     style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#6b7280' }}
                   >
                     {FOOD_TYPE_LABELS[item.foodType] || 'Veg'}
@@ -247,7 +249,7 @@ const MenuManagement = () => {
 
                   {/* Recommended Badge */}
                   {item.isRecommended && (
-                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
+                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
                       ⭐ Featured
                     </span>
                   )}
@@ -255,7 +257,7 @@ const MenuManagement = () => {
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggle(item._id)}
-                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-black tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
+                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-bold tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
                       item.isAvailable
                         ? 'bg-green-100/80 text-green-700 border-green-200/50'
                         : 'bg-red-100/80 text-red-700 border-red-200/50'
@@ -267,25 +269,25 @@ const MenuManagement = () => {
 
                 {/* Content */}
                 <div className="p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-bold text-gray-800 text-base leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
+                    <h3 className="font-bold text-gray-800 text-base sm:text-lg leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors min-w-0">
                       {item.name}
                     </h3>
-                    <span className="font-black text-[#20B08E] text-lg whitespace-nowrap ml-2">
+                    <span className="font-bold text-[#20B08E] text-base sm:text-lg whitespace-nowrap ml-0 sm:ml-2">
                       ₹{item.price}
                     </span>
                   </div>
 
                   {item.description && (
-                    <p className="text-xs text-gray-500 mb-2 line-clamp-2">{item.description}</p>
+                    <p className="text-[11px] sm:text-sm text-gray-500 mb-2 line-clamp-2">{item.description}</p>
                   )}
 
-                  <div className="flex items-center gap-2 mb-4 flex-wrap">
-                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
+                    <span className="px-2.5 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
                       {item.buyingCategory || item.category}
                     </span>
                     {item.preparationTime && (
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                         ⏱ {item.preparationTime} min
                       </span>
                     )}
@@ -306,27 +308,28 @@ const MenuManagement = () => {
                   )}
 
                   {/* Actions */}
-                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-gray-100">
                     <Link
                       to={`/entity-manager/menu-items-details/${item._id}`}
-                      className="flex items-center gap-1 text-xs text-gray-500 hover:text-[#20B08E] transition"
+                      className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 hover:text-[#20B08E] transition"
                     >
-                      <IoEyeOutline /> View
+                      <IoEyeOutline className="text-sm sm:text-base" />
+                      <span>View</span>
                     </Link>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={() => setMenuModal({ isOpen: true, item })}
-                        className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
+                        className="p-2 sm:p-2.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
                       >
-                        <FiEdit2 size={16} />
+                        <FiEdit2 size={18} />
                       </button>
                       <button
                         onClick={() =>
                           setDeleteModal({ isOpen: true, id: item._id, name: item.name })
                         }
-                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                        className="p-2 sm:p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
                       >
-                        <FiTrash2 size={16} />
+                        <FiTrash2 size={18} />
                       </button>
                     </div>
                   </div>

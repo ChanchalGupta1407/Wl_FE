@@ -88,6 +88,11 @@ const MobileNav = () => {
             path: '/entity-manager',
           },
           {
+            title: 'My Events',
+            icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />,
+            path: '/entity-manager/entity-events',
+          },
+          {
             title: 'Bookings',
             icon: <Icon name="Bookings" className="w-6 h-6" />,
             path: '/entity-manager/all-bookings',
@@ -106,6 +111,16 @@ const MobileNav = () => {
             title: 'Tables',
             icon: <Icon name="Tables" className="w-6 h-6" />,
             path: '/entity-manager/table-management',
+          },
+          {
+            title: 'Menu',
+            icon: <Icon name="MenuManagementWebp" className="w-6 h-6" />,
+            path: '/entity-manager/menu',
+          },
+          {
+            title: 'Food Orders',
+            icon: <Icon name="FoodOrdersWebp" className="w-6 h-6" />,
+            path: '/entity-manager/food-orders',
           },
           {
             title: 'Amenities',

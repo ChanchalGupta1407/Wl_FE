@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   useGetConnectionsQuery,
   useRespondToConnectionMutation,
@@ -17,12 +18,15 @@ import BookingHeader from '@/components/BookingHeader';
 import CommunityFeed from './CommunityFeed';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetUserBookingsQuery } from '../../store/services/bookingApi';
+import PrivacyPolicy from '../../pages/PrivacyPolicy';
 
 const NetworkingDashboard = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const currentUserId = user?.id || user?._id;
   const [searchQuery, setSearchQuery] = useState('');
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
 
   const { data: acceptedData, isLoading: loadingAccepted } = useGetConnectionsQuery('accepted');
   const { data: receivedData, isLoading: loadingReceived } = useGetConnectionsQuery('received');
@@ -32,12 +36,14 @@ const NetworkingDashboard = () => {
   const [blockUser] = useBlockConnectionMutation();
   const { data: subscriptionData } = useGetSubscriptionStatusQuery();
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
-
+  
   // Fetch bookings to find a venue for global posts
   const { data: userBookings } = useGetUserBookingsQuery({
     userId: currentUserId,
     status: 'CONFIRMED'
   }, { skip: !currentUserId });
+
+  const hasAnyActiveBooking = (userBookings?.data && userBookings.data.length > 0) || false;
 
   // Get a venue ID to associate with posts made from this dashboard
   const activeVenueId = userBookings?.data?.[0]?.entity_id?._id || userBookings?.data?.[0]?.entity_id;
@@ -251,7 +257,7 @@ const NetworkingDashboard = () => {
               <TabsContent value="feed">
                 <div className="mt-4">
                   <CommunityFeed
-                    canPost={hasActiveSubscription}
+                    canPost={hasActiveSubscription || hasAnyActiveBooking}
                     mode="global"
                     venueId={activeVenueId}
                   />
@@ -291,13 +297,22 @@ const NetworkingDashboard = () => {
             </div>
 
             {/* Button */}
-            <button className="w-full md:w-auto relative z-10 px-4 md:px-8 py-2 md:py-3.5 bg-primary text-white rounded-lg font-bold hover:shadow-xl hover:shadow-slate-900/20 active:scale-95 transition-all text-sm">
+            <button 
+              onClick={() => setShowPrivacyModal(true)}
+              className="w-full md:w-auto relative z-10 px-4 md:px-8 py-2 md:py-3.5 bg-primary text-white rounded-lg font-bold hover:shadow-xl hover:shadow-slate-900/20 active:scale-95 transition-all text-sm"
+            >
               Privacy Portal
             </button>
 
           </div>
         </div>
       </div>
+
+      {showPrivacyModal && (
+        <div className="fixed inset-0 z-[100] bg-white overflow-y-auto">
+          <PrivacyPolicy onClose={() => setShowPrivacyModal(false)} />
+        </div>
+      )}
     </div>
   );
 };

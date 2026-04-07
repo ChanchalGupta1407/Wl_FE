@@ -283,8 +283,8 @@ const ChatWidget = () => {
     if (!userObj) return null;
     return (
       <div className={`${size} rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-teal-primary text-white font-bold shadow-sm border-2 border-white`}>
-        {userObj.profile_img ? (
-          <img src={userObj.profile_img} alt={userObj.name} className="w-full h-full object-cover" />
+        {userObj.profile_img || userObj.photoURL ? (
+          <img src={userObj.profile_img || userObj.photoURL} alt={userObj.name} className="w-full h-full object-cover" />
         ) : (
           <span className={textClassName}>{userObj.name?.charAt(0) || 'U'}</span>
         )}
@@ -329,8 +329,8 @@ const ChatWidget = () => {
             <div className="conversation-list">
               <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-lg">
-                    <Icon name="ChatText" className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-teal-primary flex items-center justify-center text-white shadow-lg">
+                    <Icon name="Comment" className="w-8 h-8" />
                   </div>
                   <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Conversations</h3>
                 </div>
@@ -344,7 +344,7 @@ const ChatWidget = () => {
                   </button>
                   <button
                     onClick={toggleChat}
-                    className="sm:hidden bg-slate-50 text-slate-400 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all"
+                    className="bg-slate-50 text-slate-400 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all"
                     title="Close Chat"
                   >
                     <Icon name="Close" className="w-5 h-5" />
@@ -434,7 +434,7 @@ const ChatWidget = () => {
                   )}
                   <button
                     onClick={toggleChat}
-                    className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors sm:hidden"
+                    className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors"
                     title="Close Chat"
                   >
                     <Icon name="Close" className="w-5 h-5" />

@@ -21,6 +21,7 @@ import {
 } from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
+import { getFCMToken } from '../utils/fcmBridge';
 import { RequiredLabel } from '../utils/helperFunctions';
 import { addRole } from '@/store/slices/currentUserSlice';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
@@ -491,12 +492,14 @@ const SignIn = () => {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
       const idToken = await user.getIdToken();
+      const fcmToken = await getFCMToken();
 
       const response = await googleLogin({
         idToken,
         email: user.email,
         name: user.displayName,
         photoURL: user.photoURL,
+        fcmToken,
       }).unwrap();
 
       if (response.success) {
@@ -553,7 +556,12 @@ const SignIn = () => {
     }
 
     try {
-      const responseAction = await login({ ...formData, recaptchaToken: currentRecaptchaToken });
+      const fcmToken = await getFCMToken();
+      const responseAction = await login({ 
+        ...formData, 
+        recaptchaToken: currentRecaptchaToken,
+        fcmToken,
+      });
 
       if (responseAction.data) {
         const responseData = responseAction.data;

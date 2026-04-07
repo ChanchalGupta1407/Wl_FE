@@ -136,7 +136,7 @@ const MenuManagement = () => {
                   {items.length} Total Items
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-roaw sm:items-center gap-3">
                 <button
                   onClick={() => setShowUploadModal(true)}
                   className="flex items-center gap-2 px-3 py-2 text-sm sm:text-base font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
@@ -146,7 +146,7 @@ const MenuManagement = () => {
                 </button>
                 <button
                   onClick={() => setMenuModal({ isOpen: true, item: null })}
-                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold white-text bg-primary rounded-xl hover:shadow-lg transition-all shadow-md"
+                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold white-text bg-primary rounded-lg hover:shadow-lg transition-all shadow-md"
                 >
                   <IoAddCircleOutline className="text-lg sm:text-xl" />
                   Add Item
@@ -163,7 +163,7 @@ const MenuManagement = () => {
                   placeholder="Search items, tags..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm sm:text-base bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm sm:text-base bg-white/50 backdrop-blur-md border border-white/60 rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2 justify-start sm:justify-end">
@@ -196,7 +196,7 @@ const MenuManagement = () => {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-full whitespace-nowrap transition-all duration-300 ${
+                  className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap transition-all duration-300 ${
                     activeCategory === cat
                       ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
                       : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
@@ -221,7 +221,7 @@ const MenuManagement = () => {
             {filteredItems.map((item) => (
               <div
                 key={item._id}
-                className={`bg-white/70 backdrop-blur-xl rounded-3xl overflow-hidden shadow-sm border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
+                className={`bg-white/70 backdrop-blur-xl rounded-lg overflow-hidden shadow-sm border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
                   !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
                 }`}
               >
@@ -319,7 +319,7 @@ const MenuManagement = () => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setMenuModal({ isOpen: true, item })}
-                        className="p-2 sm:p-2.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
+                        className="p-2 sm:p-2.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
                       >
                         <FiEdit2 size={18} />
                       </button>
@@ -327,7 +327,7 @@ const MenuManagement = () => {
                         onClick={() =>
                           setDeleteModal({ isOpen: true, id: item._id, name: item.name })
                         }
-                        className="p-2 sm:p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                        className="p-2 sm:p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                       >
                         <FiTrash2 size={18} />
                       </button>

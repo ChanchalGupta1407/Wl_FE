@@ -221,7 +221,7 @@ function Dashboard_UI() {
       </div>
 
       {/* Sales Over Time */}
-      <div className="white-bg p-4 rounded-lg shadow-md my-6 mx-2 md:mx-4">
+      <div className="white-bg p-4 rounded-lg shadow-md md:my-6 my-0  mx-2 md:mx-4">
         <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
         <div className="relative w-full h-72 min-h-[300px]">
           <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />

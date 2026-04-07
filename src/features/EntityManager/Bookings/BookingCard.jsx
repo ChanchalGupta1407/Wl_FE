@@ -49,11 +49,11 @@ const BookingCard = ({ booking }) => {
   const hasValidDates =
     safeStartDate && !isNaN(safeStartDate) && safeEndDate && !isNaN(safeEndDate);
 
-  // SHOW Confirmed for ACCEPTED
   const statusLabelMap = {
     CONFIRMED: 'Confirmed',
     COMPLETED: 'Completed',
     CANCELLED: 'Cancelled',
+    PENDING: 'Pending',
   };
 
   // Status badge colors
@@ -61,9 +61,9 @@ const BookingCard = ({ booking }) => {
     CONFIRMED: 'bg-green-100 text-green-600',
     COMPLETED: 'bg-gray-200 text-gray-600',
     CANCELLED: 'bg-red-100 text-red-600 line-through',
+    PENDING: 'bg-yellow-100 text-yellow-600',
   };
 
-  // No longer need to map CONFIRMED to ACCEPTED, backend sends CONFIRMED directly
   const frontendToBackendStatusMap = {
     CONFIRMED: 'CONFIRMED',
     COMPLETED: 'COMPLETED',
@@ -78,7 +78,6 @@ const BookingCard = ({ booking }) => {
 
   const handleUpdateStatus = async (newStatus) => {
     const apiStatus = frontendToBackendStatusMap[newStatus] || newStatus;
-
     try {
       await updateBookingStatus({ bookingId: _id, status: apiStatus }).unwrap();
       toastService.success(`Booking ${statusLabelMap[newStatus]} successfully!`);
@@ -93,67 +92,92 @@ const BookingCard = ({ booking }) => {
     : table_no;
 
   return (
-    <div className="white-bg shadow-md rounded-xl p-4 hover:shadow-lg transition-shadow duration-300 border border-gray h-full flex flex-col justify-between">
-      <div className="flex justify-between items-start gap-4">
+    <div className="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition-shadow duration-300 border border-gray-200 h-full flex flex-col justify-between min-w-0 overflow-hidden">
+      
+      <div className="flex gap-3 items-start min-w-0">
+        
         {/* LEFT SECTION - Date & Status */}
-        <div className="flex flex-col items-center min-w-[80px]">
+        <div className="flex flex-col items-center flex-shrink-0 w-16">
           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
-            <div className="text-2xl font-bold text-primary">
+            <div className="text-2xl font-bold text-primary leading-none">
               {hasValidDates ? format(safeStartDate, 'dd') : '--'}
             </div>
-            <div className="text-sm font-semibold uppercase text-gray-500">
+            <div className="text-xs font-semibold uppercase text-gray-500 mt-1">
               {hasValidDates ? format(safeStartDate, 'MMM') : '---'}
             </div>
           </div>
           <div
-            className={`mt-3 px-3 py-1 rounded-full text-xs font-bold ${statusClasses[booking_status] || 'bg-gray-100 text-gray-600'}`}
+            className={`mt-2 px-2 py-1 rounded-full text-xs font-bold text-center w-full truncate ${
+              statusClasses[booking_status] || 'bg-gray-100 text-gray-600'
+            }`}
+            title={statusLabelMap[booking_status] || booking_status}
           >
             {statusLabelMap[booking_status] || booking_status}
           </div>
         </div>
 
         {/* RIGHT SECTION - Details */}
-        <div className="flex-1 space-y-2">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="flex-1 min-w-0 space-y-2">
+          
+          {/* User row */}
+          <div className="flex items-center gap-2 min-w-0">
             {user_id?.photo ? (
               <img
                 src={user_id.photo}
-                className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                className="w-8 h-8 rounded-full object-cover border border-gray-200 flex-shrink-0"
                 alt="User"
               />
             ) : (
-              <FaUserCircle className="text-gray-400 w-8 h-8" />
+              <FaUserCircle className="text-gray-400 flex-shrink-0" size={32} />
             )}
-            <h2 className="font-semibold text-gray-800 truncate" title={customerName}>
+            <h2
+              className="font-semibold text-gray-800 truncate min-w-0 text-sm"
+              title={customerName}
+            >
               {customerName}
             </h2>
           </div>
 
-          <div className="text-sm text-gray-600 grid grid-cols-1 gap-1">
-            <div className="flex justify-between">
-              <span className="font-medium">Table:</span>
-              <span>{tableNo || 'N/A'}</span>
+          {/* Info rows */}
+          <div className="text-sm text-gray-600 space-y-1">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium flex-shrink-0">Table:</span>
+              <span className="truncate text-right text-gray-700" title={tableNo || 'N/A'}>
+                {tableNo || 'N/A'}
+              </span>
             </div>
-            <div className="flex justify-between">
-              <span className="font-medium">Guests:</span>
-              <span>{no_of_guests}</span>
+            <div className="flex justify-between gap-2">
+              <span className="font-medium flex-shrink-0">Guests:</span>
+              <span className="text-right text-gray-700">{no_of_guests}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="font-medium">Time:</span>
-              <span>
+            <div className="flex justify-between gap-2">
+              <span className="font-medium flex-shrink-0">Time:</span>
+              <span className="truncate text-right text-gray-700">
                 {hasValidDates
-                  ? `${safeStartDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - ${safeEndDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+                  ? `${safeStartDate.toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false,
+                    })} - ${safeEndDate.toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false,
+                    })}`
                   : 'N/A'}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="font-medium">Duration:</span>
-              <span>{duration} hrs</span>
+            <div className="flex justify-between gap-2">
+              <span className="font-medium flex-shrink-0">Duration:</span>
+              <span className="text-right text-gray-700">{duration} hrs</span>
             </div>
           </div>
 
+          {/* Booking purpose */}
           {booking_purpose && (
-            <div className="text-xs text-gray-500 italic mt-1 border-t pt-1">
+            <div
+              className="text-xs text-gray-500 italic mt-1 border-t pt-1 truncate"
+              title={`"${booking_purpose}"`}
+            >
               "{booking_purpose}"
             </div>
           )}
@@ -164,15 +188,14 @@ const BookingCard = ({ booking }) => {
       {booking_status === 'PENDING' && (
         <div className="flex gap-2 mt-4 pt-3 border-t border-gray-100">
           <Button
-            className="flex-1 bg-primary hover:bg-primary-dark text-white"
+            className="flex-1 bg-primary hover:bg-primary-dark text-white text-sm"
             size="sm"
-            onClick={() => handleUpdateStatus('ACCEPTED')}
+            onClick={() => handleUpdateStatus('CONFIRMED')}
           >
             Confirm
           </Button>
-
           <Button
-            className="flex-1 border border-red-500 text-red-500 hover:bg-red-50"
+            className="flex-1 border border-red-500 text-red-500 hover:bg-red-50 text-sm"
             size="sm"
             variant="outline"
             onClick={() => handleUpdateStatus('CANCELLED')}

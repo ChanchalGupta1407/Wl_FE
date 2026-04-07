@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 
-const PrivacyPolicy = () => {
+const PrivacyPolicy = ({ onClose }) => {
   const navigate = useNavigate();
   return (
     <div className="font-sans">
@@ -20,7 +20,10 @@ const PrivacyPolicy = () => {
           {/* Back Button */}
           <button
             className="bg-primary white-text px-4 py-1 rounded-lg text-sm xl:text-lg"
-            onClick={() => navigate('/')} // Use `useNavigate` if using React Router
+            onClick={() => {
+              if (onClose) onClose();
+              else navigate(-1);
+            }} 
           >
             ← Back
           </button>

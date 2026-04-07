@@ -11,6 +11,7 @@ import {
   formatPrice,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
 } from '../../pages/EventPage/eventPageUtils';
 import { useGetAdminEventsQuery } from '../../store/services/eventApi';
 
@@ -176,16 +177,17 @@ const AdminAllEventsPage = () => {
               </thead>
               <tbody>
                 {events.map((event) => {
+                  const schedule = getEventSchedule(event);
                   const actionItems = [
                     {
                       label: 'View Details',
                       icon: <Icon name="EyeVisible" className="w-10 h-10" />,
                       onClick: () =>
-                        navigate('/admin/events/detail', {
+                        navigate(`/admin/events/detail?eventId=${event._id}`, {
                           state: {
-                            selectedEvent: event,
                             eventType: 'admin',
                             isAdminView: true,
+                            eventId: event._id,
                           },
                         }),
                     },
@@ -194,8 +196,8 @@ const AdminAllEventsPage = () => {
                           label: 'Edit',
                           icon: <Icon name="Edit" className="w-10 h-10" />,
                           onClick: () =>
-                            navigate('/admin/events/edit', {
-                              state: { editEvent: event, isEditMode: true },
+                            navigate(`/admin/events/edit?eventId=${event._id}`, {
+                              state: { editEvent: event, isEditMode: true, eventId: event._id },
                             }),
                         }
                       : {
@@ -215,10 +217,10 @@ const AdminAllEventsPage = () => {
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.venueName}</td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">
-                        {formatDate(event.date)}
+                        {formatDate(schedule.date)}
                       </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">
-                        {formatTimeRange(event.startTime, event.endTime)}
+                        {formatTimeRange(schedule.startTime, schedule.endTime)}
                       </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{formatPrice(event)}</td>
                       <td className="px-5 py-4">

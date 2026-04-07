@@ -265,18 +265,19 @@ const MyEventsPage = () => {
                   event={event}
                   type={activeTab}
                   onView={(selectedEvent) =>
-                    navigate('/booking/events/detail', {
+                    navigate(`/booking/events/detail?eventId=${selectedEvent._id}`, {
                       state: {
-                        selectedEvent,
                         eventType: activeTab,
+                        eventId: selectedEvent._id,
                       },
                     })
                   }
                   onEdit={(selectedEvent) =>
-                    navigate('/booking/events/create', {
+                    navigate(`/booking/events/create?eventId=${selectedEvent._id}`, {
                       state: {
                         editEvent: selectedEvent,
                         isEditMode: true,
+                        eventId: selectedEvent._id,
                       },
                     })
                   }

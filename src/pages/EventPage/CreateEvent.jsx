@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
-import CommonDatePicker from '../../components/CommonDatePicker';
-import CommonTimePicker from '../../components/CommonTimePicker';
 import {
   Select,
   SelectContent,
@@ -19,12 +17,19 @@ import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useUploadFileMutation } from '../../store/services/api';
 import toastService from '../../utils/toastService';
 import {
+  useGetAdminEventByIdQuery,
+  useGetEventByIdQuery,
   useAdminUpdateEventMutation,
   useCreateAdminEventMutation,
   useCreateEventMutation,
   useUpdateEventMutation,
 } from '../../store/services/eventApi';
-import { EVENT_FORM_CATEGORY_OPTIONS } from './eventMockData';
+import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
+import CouponManager from './components/CouponManager';
+import EventScheduleFields from './components/EventScheduleFields';
+import OfferTierManager from './components/OfferTierManager';
+import PricingSection from './components/PricingSection';
+import VenueSelector from './components/VenueSelector';
 
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
   label: item,
@@ -72,11 +77,25 @@ const asValidDate = (value) => {
   return Number.isNaN(nextDate.getTime()) ? null : nextDate;
 };
 
+const IST_OFFSET_MINUTES = 330;
+
+const formatLocalDate = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+const parseDateTimeInIST = (date, time) => {
+  if (!date || !time) return null;
+
+  const [year, month, day] = String(date).split('-').map(Number);
+  const [hour = 0, minute = 0] = String(time).split(':').map(Number);
+  const utcMillis = Date.UTC(year, month - 1, day, hour, minute) - IST_OFFSET_MINUTES * 60 * 1000;
+  return new Date(utcMillis);
+};
+
 const buildEventSchedule = ({ startDateTime, endDateTime, date, startTime, endTime } = {}) => {
   const normalizedStart = asValidDate(startDateTime);
   const normalizedEnd = asValidDate(endDateTime);
-  const derivedStart = asValidDate(date && startTime ? `${date}T${startTime}` : null);
-  let derivedEnd = asValidDate(date && endTime ? `${date}T${endTime}` : null);
+  const derivedStart = parseDateTimeInIST(date, startTime);
+  let derivedEnd = parseDateTimeInIST(date, endTime);
 
   if (derivedStart && derivedEnd && derivedEnd <= derivedStart) {
     derivedEnd = new Date(derivedEnd.getTime() + 24 * 60 * 60 * 1000);
@@ -96,7 +115,7 @@ const buildEventSchedule = ({ startDateTime, endDateTime, date, startTime, endTi
     return {
       startDateTime: normalizedStart,
       endDateTime: normalizedEnd,
-      date: normalizedStart.toISOString().slice(0, 10),
+      date: formatLocalDate(normalizedStart),
       startTime: `${String(normalizedStart.getHours()).padStart(2, '0')}:${String(normalizedStart.getMinutes()).padStart(2, '0')}`,
       endTime: `${String(normalizedEnd.getHours()).padStart(2, '0')}:${String(normalizedEnd.getMinutes()).padStart(2, '0')}`,
     };
@@ -158,6 +177,116 @@ const buildWorkspacePrefill = (workspace) => {
   };
 };
 
+const getCustomCategoryFromEvent = (event) => {
+  const eventCategories = Array.isArray(event?.category)
+    ? event.category
+    : event?.category
+      ? [event.category]
+      : [];
+
+  return eventCategories.find((item) => !STANDARD_CATEGORY_VALUES.has(item)) || '';
+};
+
+const buildEventFormState = ({
+  editEvent,
+  isEntityRole,
+  isEditMode,
+  entityPrefill,
+  workspaceId,
+  currentUser,
+}) => ({
+  title: editEvent?.title || '',
+  tagline: editEvent?.tagline || '',
+  description: editEvent?.description || '',
+  images: Array.isArray(editEvent?.images)
+    ? editEvent.images.filter(Boolean)
+    : editEvent?.image
+      ? [editEvent.image]
+      : [],
+  date: buildEventSchedule(editEvent || {}).date || '',
+  startTime: buildEventSchedule(editEvent || {}).startTime || '',
+  endTime: buildEventSchedule(editEvent || {}).endTime || '',
+  capacity:
+    editEvent?.capacity ||
+    (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') ||
+    '',
+  category: (() => {
+    const categories = Array.isArray(editEvent?.category)
+      ? editEvent.category
+      : editEvent?.category
+        ? [editEvent.category]
+        : [];
+
+    const normalizedCategories = categories.filter((item) => STANDARD_CATEGORY_VALUES.has(item));
+    const hasCustomCategory = categories.some((item) => !STANDARD_CATEGORY_VALUES.has(item));
+
+    return hasCustomCategory
+      ? [...normalizedCategories, CATEGORY_OTHER_OPTION]
+      : normalizedCategories;
+  })(),
+  rules: editEvent?.rules || '',
+  locationSearch:
+    editEvent?.location?.search ||
+    (isEntityRole && !isEditMode ? entityPrefill?.locationSearch : '') ||
+    '',
+  fullAddress:
+    editEvent?.location?.fullAddress ||
+    editEvent?.venueAddress ||
+    (isEntityRole && !isEditMode ? entityPrefill?.fullAddress : '') ||
+    '',
+  city:
+    editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
+  state:
+    editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
+  postalCode:
+    editEvent?.location?.postalCode ||
+    (isEntityRole && !isEditMode ? entityPrefill?.postalCode : '') ||
+    '',
+  price: editEvent?.price ?? '',
+  pricingType: editEvent?.pricingType || (editEvent?.price > 0 ? 'Paid' : 'Free'),
+  enableGroupingOffers: !!editEvent?.groupingOffers?.length,
+  offerTiers: editEvent?.groupingOffers?.length
+    ? editEvent.groupingOffers.map((offer) => ({
+        people: String(Math.max(Number(offer.people ?? 2), 2)),
+        price: String(
+          Math.min(Number(offer.price ?? 0), Number(editEvent?.price ?? offer.price ?? 0)),
+        ),
+      }))
+    : [{ people: '2', price: '' }],
+  enableQuestionnaire: !!editEvent?.questionnaire,
+  questionnaire: editEvent?.questionnaire || '',
+  enableCoupons: !!editEvent?.coupons?.length,
+  coupons: editEvent?.coupons?.length
+    ? editEvent.coupons.map((coupon) => ({
+        code: coupon.code || '',
+        discountType: coupon.discountType || 'Percentage',
+        discountValue: String(
+          Math.min(
+            Number(coupon.discountValue ?? 0),
+            Number(editEvent?.price ?? coupon.discountValue ?? 0),
+          ),
+        ),
+        maxTotalUses: String(coupon.maxTotalUses ?? ''),
+        maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
+        expiryDate: coupon.expiryDate || '',
+        isActive: Boolean(coupon.isActive),
+      }))
+    : [
+        {
+          code: '',
+          discountType: 'Percentage',
+          discountValue: '',
+          maxTotalUses: '',
+          maxUsesPerUser: '',
+          expiryDate: '',
+          isActive: true,
+        },
+      ],
+  venueName: editEvent?.venueName || (isEntityRole ? entityPrefill?.venueName : '') || '',
+  venueId:
+    editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
+});
+
 const CreateEvent = ({ role = 'professional' }) => {
   const isEntityRole = role === 'entity_manager';
   const isAdminRole = role === 'admin';
@@ -194,8 +323,9 @@ const CreateEvent = ({ role = 'professional' }) => {
   const navigate = useNavigate();
   const workspaceId = searchParams.get('workspaceId');
   const location = useLocation();
-  const editEvent = location.state?.editEvent;
+  const routeEditEvent = location.state?.editEvent;
   const isEditMode = location.state?.isEditMode;
+  const routeEditEventId = searchParams.get('eventId') || location.state?.eventId || routeEditEvent?._id;
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
@@ -206,8 +336,19 @@ const CreateEvent = ({ role = 'professional' }) => {
   const [updateEvent, { isLoading: isUpdating }] = useUpdateEventMutation();
   const [adminUpdateEvent, { isLoading: isAdminUpdating }] = useAdminUpdateEventMutation();
   const [uploadFile, { isLoading: isUploadingImages }] = useUploadFileMutation();
+  const { data: editEventResponse, isLoading: isEditEventLoading } = useGetEventByIdQuery(
+    routeEditEventId,
+    {
+      skip: !isEditMode || !routeEditEventId || isAdminRole,
+    },
+  );
+  const { data: adminEditEventResponse, isLoading: isAdminEditEventLoading } =
+    useGetAdminEventByIdQuery(routeEditEventId, {
+      skip: !isEditMode || !routeEditEventId || !isAdminRole,
+    });
 
-  const shouldShowWorkspaceVenueSelector = !isAdminRole && role === 'professional' && Boolean(workspaceId);
+  const shouldShowWorkspaceVenueSelector =
+    !isAdminRole && role === 'professional' && Boolean(workspaceId);
   const [getAllEntities, { data: allEntitiesResponse }] = useGetAllEntityDataMutation();
 
   const { data: workspaceResponse } = useGetEntityDataByIdQuery(workspaceId, {
@@ -229,8 +370,13 @@ const CreateEvent = ({ role = 'professional' }) => {
     });
   const userEntity = entityResponse?.data;
   const entityPrefill = useMemo(() => buildWorkspacePrefill(userEntity), [userEntity]);
+  const editEvent = useMemo(() => {
+    if (adminEditEventResponse?.data) return adminEditEventResponse.data;
+    if (editEventResponse?.data) return editEventResponse.data;
+    return routeEditEvent || null;
+  }, [adminEditEventResponse, editEventResponse, routeEditEvent]);
 
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const today = useMemo(() => formatLocalDate(new Date()), []);
   const [venueSelection, setVenueSelection] = useState(
     shouldShowWorkspaceVenueSelector ? 'selected-workspace' : 'direct-entry',
   );
@@ -273,93 +419,36 @@ const CreateEvent = ({ role = 'professional' }) => {
       .filter((venue) => venue.allowEventHosting !== false);
   }, [allEntitiesResponse?.data]);
 
-  const [formData, setFormData] = useState({
-    title: editEvent?.title || '',
-    tagline: editEvent?.tagline || '',
-    description: editEvent?.description || '',
-    images: Array.isArray(editEvent?.images)
-      ? editEvent.images.filter(Boolean)
-      : editEvent?.image
-        ? [editEvent.image]
-        : [],
-    date: buildEventSchedule(editEvent || {}).date || '',
-    startTime: buildEventSchedule(editEvent || {}).startTime || '',
-    endTime: buildEventSchedule(editEvent || {}).endTime || '',
-    capacity: editEvent?.capacity || (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') || '',
-    category: (() => {
-      const categories = Array.isArray(editEvent?.category)
-        ? editEvent.category
-        : editEvent?.category
-          ? [editEvent.category]
-          : [];
+  const [formData, setFormData] = useState(() =>
+    buildEventFormState({
+      editEvent,
+      isEntityRole,
+      isEditMode,
+      entityPrefill,
+      workspaceId,
+      currentUser,
+    }),
+  );
+  const [customCategory, setCustomCategory] = useState(() => getCustomCategoryFromEvent(editEvent));
+  const [hasManualEdits, setHasManualEdits] = useState(false);
 
-      const normalizedCategories = categories.filter((item) => STANDARD_CATEGORY_VALUES.has(item));
-      const hasCustomCategory = categories.some((item) => !STANDARD_CATEGORY_VALUES.has(item));
+  useEffect(() => {
+    if (hasManualEdits) {
+      return;
+    }
 
-      return hasCustomCategory
-        ? [...normalizedCategories, CATEGORY_OTHER_OPTION]
-        : normalizedCategories;
-    })(),
-    rules: editEvent?.rules || '',
-    locationSearch: editEvent?.location?.search || (isEntityRole && !isEditMode ? entityPrefill?.locationSearch : '') || '',
-    fullAddress: editEvent?.location?.fullAddress || editEvent?.venueAddress || (isEntityRole && !isEditMode ? entityPrefill?.fullAddress : '') || '',
-    city: editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
-    state: editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
-    postalCode: editEvent?.location?.postalCode || (isEntityRole && !isEditMode ? entityPrefill?.postalCode : '') || '',
-    price: editEvent?.price ?? '',
-    pricingType: editEvent?.pricingType || (editEvent?.price > 0 ? 'Paid' : 'Free'),
-    enableGroupingOffers: !!editEvent?.groupingOffers?.length,
-    offerTiers: editEvent?.groupingOffers?.length
-      ? editEvent.groupingOffers.map((offer) => ({
-          people: String(Math.max(Number(offer.people ?? 2), 2)),
-          price: String(
-            Math.min(Number(offer.price ?? 0), Number(editEvent?.price ?? offer.price ?? 0)),
-          ),
-        }))
-      : [{ people: '2', price: '' }],
-
-    enableQuestionnaire: !!editEvent?.questionnaire,
-    questionnaire: editEvent?.questionnaire || '',
-    enableCoupons: !!editEvent?.coupons?.length,
-    coupons: editEvent?.coupons?.length
-      ? editEvent.coupons.map((coupon) => ({
-          code: coupon.code || '',
-          discountType: coupon.discountType || 'Percentage',
-          discountValue: String(
-            Math.min(
-              Number(coupon.discountValue ?? 0),
-              Number(editEvent?.price ?? coupon.discountValue ?? 0),
-            ),
-          ),
-          maxTotalUses: String(coupon.maxTotalUses ?? ''),
-          maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
-          expiryDate: coupon.expiryDate || '',
-          isActive: Boolean(coupon.isActive),
-        }))
-      : [
-          {
-            code: '',
-            discountType: 'Percentage',
-            discountValue: '',
-            maxTotalUses: '',
-            maxUsesPerUser: '',
-            expiryDate: '',
-            isActive: true,
-          },
-        ],
-    venueName: editEvent?.venueName || (isEntityRole ? entityPrefill?.venueName : '') || '',
-    venueId: editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
-  });
-  const [customCategory, setCustomCategory] = useState(() => {
-    const eventCategories = Array.isArray(editEvent?.category)
-      ? editEvent.category
-      : editEvent?.category
-        ? [editEvent.category]
-        : [];
-
-    const customValue = eventCategories.find((item) => !STANDARD_CATEGORY_VALUES.has(item));
-    return customValue || '';
-  });
+    setFormData(
+      buildEventFormState({
+        editEvent,
+        isEntityRole,
+        isEditMode,
+        entityPrefill,
+        workspaceId,
+        currentUser,
+      }),
+    );
+    setCustomCategory(getCustomCategoryFromEvent(editEvent));
+  }, [editEvent, isEntityRole, isEditMode, entityPrefill, workspaceId, currentUser, hasManualEdits]);
 
   useEffect(() => {
     if (!shouldShowWorkspaceVenueSelector || !selectedWorkspacePrefill || isEditMode) {
@@ -396,8 +485,8 @@ const CreateEvent = ({ role = 'professional' }) => {
         isAdminRole
           ? 'Only admins can access this event moderation flow.'
           : isEntityRole
-          ? 'Only entities can host events.'
-          : 'Only working professionals can host events.',
+            ? 'Only entities can host events.'
+            : 'Only working professionals can host events.',
       );
       navigate(rolePaths.profile, { replace: true });
     }
@@ -460,14 +549,28 @@ const CreateEvent = ({ role = 'professional' }) => {
       (!isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus))
     ) {
       toastService.error(
-        isAdminRole ? 'Only pending upcoming events are editable for admin.' : 'Only pending events are editable.',
+        isAdminRole
+          ? 'Only pending upcoming events are editable for admin.'
+          : 'Only pending events are editable.',
       );
       navigate(-1);
     }
   }, [editEvent, isEditMode, navigate, isAdminRole]);
 
+  if (isEditMode && !editEvent && (isEditEventLoading || isAdminEditEventLoading)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-10">
+        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+          <p className="mt-2 text-sm text-slate-500">Fetching the latest event data for editing.</p>
+        </div>
+      </div>
+    );
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setHasManualEdits(true);
 
     if (name === 'price') {
       const nextPrice = clampNumericString(value, { min: 0 });
@@ -526,8 +629,9 @@ const CreateEvent = ({ role = 'professional' }) => {
         ...prev,
         images: [...prev.images, ...uploadedUrls],
       }));
+      setHasManualEdits(true);
       toastService.success('Event images uploaded successfully');
-    } catch (error) {
+    } catch {
       toastService.error('Failed to upload event images');
     } finally {
       e.target.value = '';
@@ -535,6 +639,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const handleRemoveImage = (imageUrlToRemove) => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       images: prev.images.filter((imageUrl) => imageUrl !== imageUrlToRemove),
@@ -543,6 +648,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
   const updateOfferTier = (index, field, value) => {
     const basePrice = Number(formData.price);
+    setHasManualEdits(true);
 
     setFormData((prev) => ({
       ...prev,
@@ -564,6 +670,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const addOfferTier = () => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       offerTiers: [...prev.offerTiers, { people: '2', price: '' }],
@@ -571,6 +678,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const removeOfferTier = (index) => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       offerTiers: prev.offerTiers.filter((_, i) => i !== index),
@@ -579,6 +687,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
   const updateCoupon = (index, field, value) => {
     const basePrice = Number(formData.price);
+    setHasManualEdits(true);
 
     setFormData((prev) => ({
       ...prev,
@@ -600,6 +709,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const addCoupon = () => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       coupons: [
@@ -618,6 +728,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const removeCoupon = (index) => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       coupons: prev.coupons.filter((_, i) => i !== index),
@@ -625,6 +736,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const handlePricingTypeChange = (value) => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       pricingType: value,
@@ -635,6 +747,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const resetOfferTiers = () => {
+    setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
       offerTiers: [{ people: '2', price: '' }],
@@ -642,6 +755,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const handleCategorySelect = (value) => {
+    setHasManualEdits(true);
     setFormData((prev) => {
       if (prev.category.includes(value)) {
         if (value === CATEGORY_OTHER_OPTION) {
@@ -661,6 +775,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const handleCustomCategoryChange = (e) => {
+    setHasManualEdits(true);
     setCustomCategory(e.target.value);
   };
 
@@ -681,6 +796,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   );
 
   const handleVenueSelectionChange = (value) => {
+    setHasManualEdits(true);
     setVenueSelection(value);
 
     if (value === 'selected-workspace' && selectedWorkspacePrefill) {
@@ -714,6 +830,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
     if (!selectedVenue) return;
 
+    setHasManualEdits(true);
     setVenueSelection('partner-venue');
     setFormData((prev) => ({
       ...prev,
@@ -736,7 +853,8 @@ const CreateEvent = ({ role = 'professional' }) => {
   const isSelectedWorkspaceVenueLocked =
     (shouldShowWorkspaceVenueSelector && venueSelection === 'selected-workspace') ||
     (!shouldShowWorkspaceVenueSelector && venueSelection === 'partner-venue');
-  const isAutoVenueMode = venueSelection === 'selected-workspace' || venueSelection === 'partner-venue';
+  const isAutoVenueMode =
+    venueSelection === 'selected-workspace' || venueSelection === 'partner-venue';
   const isFieldLocked = (value) => isAutoVenueMode && Boolean(String(value || '').trim());
 
   const handleSubmit = async (e) => {
@@ -932,9 +1050,6 @@ const CreateEvent = ({ role = 'professional' }) => {
       category: normalizedCategories,
       startDateTime: normalizedSchedule.startDateTime.toISOString(),
       endDateTime: normalizedSchedule.endDateTime.toISOString(),
-      date: normalizedSchedule.date,
-      startTime: normalizedSchedule.startTime,
-      endTime: normalizedSchedule.endTime,
       capacity: normalizedCapacity,
       remainingSeats: isEditMode ? editEvent.remainingSeats : normalizedCapacity,
 
@@ -986,6 +1101,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         const res = await updateMutation({ eventId: editEvent._id, ...eventPayload }).unwrap();
         const updatedEvent = res?.data;
 
+        setHasManualEdits(false);
         toastService.success('Event updated successfully');
         if (isAdminRole) {
           navigate(rolePaths.detail, { replace: true });
@@ -1004,6 +1120,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       const res = await createMutation(eventPayload).unwrap();
       const createdEvent = res?.data;
 
+      setHasManualEdits(false);
       if (isAdminRole) {
         toastService.success('Event created successfully');
         navigate(rolePaths.myEvents, { replace: true });
@@ -1024,6 +1141,21 @@ const CreateEvent = ({ role = 'professional' }) => {
     'w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15';
 
   const cardClass = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4';
+
+  const handlePriceInputChange = (e) => {
+    let val = e.target.value;
+
+    if (val === '') {
+      setFormData((prev) => ({ ...prev, price: '' }));
+      return;
+    }
+
+    if (Number(val) < 0) val = 0;
+
+    handleChange({
+      target: { name: 'price', value: val },
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
@@ -1083,10 +1215,14 @@ const CreateEvent = ({ role = 'professional' }) => {
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="event-title"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Event Title <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="event-title"
                   type="text"
                   name="title"
                   required
@@ -1098,10 +1234,14 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="event-tagline"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Tagline <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="event-tagline"
                   type="text"
                   name="tagline"
                   required
@@ -1113,10 +1253,14 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="event-description"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
+                  id="event-description"
                   name="description"
                   rows="5"
                   required
@@ -1128,9 +1272,9 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">
                   Event Images
-                </label>
+                </span>
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="inline-flex cursor-pointer items-center rounded-2xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f766e]">
@@ -1179,332 +1323,74 @@ const CreateEvent = ({ role = 'professional' }) => {
                 </div>
               </div>
 
-              <div className="md:col-span-2">
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      Event Date <span className="text-red-500">*</span>
-                    </label>
-                    <div className="w-full rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
-                      <CommonDatePicker
-                        value={formData.date}
-                        minDate={today}
-                        theme="light"
-                        onChange={(value) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            date: value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
+              <EventScheduleFields
+                date={formData.date}
+                startTime={formData.startTime}
+                endTime={formData.endTime}
+                minDate={today}
+                onDateChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    date: value,
+                  }))
+                }
+                onStartTimeChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    startTime: value,
+                  }))
+                }
+                onEndTimeChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    endTime: value,
+                  }))
+                }
+              />
 
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      Start Time <span className="text-red-500">*</span>
-                    </label>
-                    <div className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-3 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
-                      <CommonTimePicker
-                        value={formData.startTime}
-                        theme="light"
-                        placeholder="hh:mm"
-                        onChange={(value) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            startTime: value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
+              <VenueSelector
+                venueSelection={venueSelection}
+                onVenueSelectionChange={handleVenueSelectionChange}
+                shouldShowWorkspaceVenueSelector={shouldShowWorkspaceVenueSelector}
+                selectedWorkspacePrefill={selectedWorkspacePrefill}
+                partnerVenues={partnerVenues}
+                formData={formData}
+                onPartnerVenuePick={handlePartnerVenuePick}
+                onFieldChange={handleChange}
+                inputClass={inputClass}
+                isSelectedWorkspaceVenueLocked={isSelectedWorkspaceVenueLocked}
+                isFieldLocked={isFieldLocked}
+              />
 
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      End Time <span className="text-red-500">*</span>
-                    </label>
-                    <div className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-3 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
-                      <CommonTimePicker
-                        value={formData.endTime}
-                        theme="light"
-                        placeholder="hh:mm"
-                        onChange={(value) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            endTime: value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Venue <span className="text-red-500">*</span>
-                </label>
-                <Select
-                  value={venueSelection}
-                  onValueChange={handleVenueSelectionChange}
-                  variant="modern"
-                >
-                  <SelectTrigger className={inputClass}>
-                    <SelectValue placeholder="Select venue flow" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {shouldShowWorkspaceVenueSelector && (
-                      <SelectItem value="selected-workspace">
-                        {selectedWorkspacePrefill?.venueName || 'Selected Workspace'}
-                      </SelectItem>
-                    )}
-                    {!shouldShowWorkspaceVenueSelector && partnerVenues.length > 0 && (
-                      <SelectItem value="partner-venue">Choose Partner Venue</SelectItem>
-                    )}
-                    <SelectItem value="direct-entry">Enter Manually</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {!shouldShowWorkspaceVenueSelector && venueSelection === 'partner-venue' ? (
-                <div className="md:col-span-1">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Partner Venue <span className="text-red-500">*</span>
-                  </label>
-                  <Select
-                    value={formData.venueId || undefined}
-                    onValueChange={handlePartnerVenuePick}
-                    variant="modern"
-                  >
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Search and select a venue" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {partnerVenues.map((venue) => (
-                        <SelectItem key={venue.value} value={venue.value}>
-                          {venue.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              ) : (
-                <div className="md:col-span-1">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Venue Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="venueName"
-                    required
-                    value={
-                      venueSelection === 'selected-workspace'
-                        ? selectedWorkspacePrefill?.venueName || formData.venueName
-                        : formData.venueName
-                    }
-                    onChange={handleChange}
-                    disabled={isSelectedWorkspaceVenueLocked}
-                    placeholder="Enter venue name"
-                    className={`${inputClass} ${
-                      isSelectedWorkspaceVenueLocked
-                        ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                        : ''
-                    }`}
-                  />
-                </div>
-              )}
-
-              <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Location <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="locationSearch"
-                  required
-                  value={formData.locationSearch}
-                  onChange={handleChange}
-                  disabled={isFieldLocked(formData.locationSearch)}
-                  placeholder="Search cafe, venue, or area"
-                  className={`${inputClass} ${
-                    isFieldLocked(formData.locationSearch)
-                      ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                      : ''
-                  }`}
-                />
-              </div>
-
-              <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Complete Address <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="fullAddress"
-                  required
-                  value={formData.fullAddress}
-                  onChange={handleChange}
-                  disabled={isFieldLocked(formData.fullAddress)}
-                  placeholder="Complete address (Street, Area, Landmark)"
-                  className={`${inputClass} ${
-                    isFieldLocked(formData.fullAddress)
-                      ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                      : ''
-                  }`}
-                />
-              </div>
+              <PricingSection
+                pricingType={formData.pricingType}
+                price={formData.price}
+                onPricingTypeChange={handlePricingTypeChange}
+                onPriceChange={handlePriceInputChange}
+                inputClass={inputClass}
+              />
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  City <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="city"
-                  required
-                  value={formData.city}
-                  onChange={handleChange}
-                  disabled={isFieldLocked(formData.city)}
-                  placeholder="City"
-                  className={`${inputClass} ${
-                    isFieldLocked(formData.city)
-                      ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                      : ''
-                  }`}
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  State <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="state"
-                  required
-                  value={formData.state}
-                  onChange={handleChange}
-                  disabled={isFieldLocked(formData.state)}
-                  placeholder="State"
-                  className={`${inputClass} ${
-                    isFieldLocked(formData.state)
-                      ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                      : ''
-                  }`}
-                />
-              </div>
-
-              <div className="md:col-span-1">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Zip/Postal Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="postalCode"
-                  required
-                  value={formData.postalCode}
-                  onChange={handleChange}
-                  disabled={isFieldLocked(formData.postalCode)}
-                  placeholder="Zip/Postal Code"
-                  className={`${inputClass} ${
-                    isFieldLocked(formData.postalCode)
-                      ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                      : ''
-                  }`}
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Capacity <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  name="capacity"
-                  min="1"
-                  required
-                  value={formData.capacity}
-                  onChange={handleChange}
-                  placeholder="e.g. 30"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Pricing Type <span className="text-red-500">*</span>
-                </label>
-                <Select
-                  value={formData.pricingType}
-                  onValueChange={handlePricingTypeChange}
-                  variant="modern"
-                >
-                  <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
-                    <SelectValue placeholder="Select pricing type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Free">Free</SelectItem>
-                    <SelectItem value="Paid">Paid</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Price {formData.pricingType === 'Paid' && <span className="text-red-500">*</span>}
-                </label>
-                <input
-                  type="number"
-                  name="price"
-                  min="0"
-                  disabled={formData.pricingType === 'Free'} // ✅ ADD THIS
-                  value={formData.pricingType === 'Free' ? 0 : formData.price}
-                  onChange={(e) => {
-                    let val = e.target.value;
-
-                    if (val === '') {
-                      setFormData((prev) => ({ ...prev, price: '' }));
-                      return;
-                    }
-
-                    if (Number(val) < 0) val = 0;
-
-                    handleChange({
-                      target: { name: 'price', value: val },
-                    });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === '-' || e.key === 'e') e.preventDefault();
-                  }}
-                  className={`${inputClass} ${
-                    formData.pricingType === 'Free' ? 'bg-slate-100 cursor-not-allowed' : ''
-                  }`}
-                />
-                {formData.price > 0 && (
-                  <p className="text-xs text-slate-500 mt-1">
-                    All offers & discounts must be ≤ ₹{formData.price}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">
                   Event Category <span className="text-red-500">*</span>
-                </label>
+                </span>
 
                 <Select onValueChange={handleCategorySelect} closeOnSelect={false} variant="modern">
-                    <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
-                      <SelectValue
-                        placeholder={
-                          selectedCategoryLabels.length
-                            ? selectedCategoryLabels.join(', ')
-                            : 'Select categories (multi-select)'
-                        }
-                      />
-                    </SelectTrigger>
+                  <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
+                    <SelectValue
+                      placeholder={
+                        selectedCategoryLabels.length
+                          ? selectedCategoryLabels.join(', ')
+                          : 'Select categories (multi-select)'
+                      }
+                    />
+                  </SelectTrigger>
 
                   <SelectContent className="rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_30px_rgba(15,23,42,0.12)]">
-                    {[...categoryOptions, { label: CATEGORY_OTHER_OPTION, value: CATEGORY_OTHER_OPTION }].map((category) => {
+                    {[
+                      ...categoryOptions,
+                      { label: CATEGORY_OTHER_OPTION, value: CATEGORY_OTHER_OPTION },
+                    ].map((category) => {
                       const selected = formData.category.includes(category.value);
 
                       return (
@@ -1526,18 +1412,22 @@ const CreateEvent = ({ role = 'professional' }) => {
 
                 {formData.category.includes(CATEGORY_OTHER_OPTION) && (
                   <div className="mt-3">
-                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                    <label
+                      htmlFor="event-custom-category"
+                      className="mb-2 block text-sm font-medium text-slate-700"
+                    >
                       Other Category <span className="text-red-500">*</span>
                     </label>
-                      <input
-                        type="text"
-                        value={customCategory}
-                        onChange={handleCustomCategoryChange}
-                        onBlur={handleCustomCategoryCommit}
-                        onKeyDown={handleCustomCategoryKeyDown}
-                        placeholder="Enter your category"
-                        className={inputClass}
-                      />
+                    <input
+                      id="event-custom-category"
+                      type="text"
+                      value={customCategory}
+                      onChange={handleCustomCategoryChange}
+                      onBlur={handleCustomCategoryCommit}
+                      onKeyDown={handleCustomCategoryKeyDown}
+                      placeholder="Enter your category"
+                      className={inputClass}
+                    />
                   </div>
                 )}
 
@@ -1554,7 +1444,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                           onClick={() => handleCategorySelect(item)}
                           className="text-xs font-bold"
                         >
-                          ×
+                          x
                         </button>
                       </div>
                     ))}
@@ -1563,10 +1453,14 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="event-rules"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Event Rules
                 </label>
                 <textarea
+                  id="event-rules"
                   name="rules"
                   rows="4"
                   value={formData.rules}
@@ -1575,151 +1469,24 @@ const CreateEvent = ({ role = 'professional' }) => {
                   className={inputClass}
                 />
               </div>
-              {formData.pricingType === 'Paid' && (
-                <div className="md:col-span-2 space-y-4">
-                  <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      disabled={!formData.price}
-                      checked={formData.enableGroupingOffers}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          enableGroupingOffers: e.target.checked,
-                        }))
-                      }
-                      className="h-4 w-4 accent-[#0d9488]"
-                    />
-                    Grouping Offers
-                  </label>
-
-                  {formData.enableGroupingOffers && (
-                    <div className={cardClass}>
-                      <div className="space-y-4">
-                        {formData.offerTiers.map((tier, index) => (
-                          <div key={index} className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-                            <div>
-                              <input
-                                type="number"
-                                min="2"
-                                step="1"
-                                placeholder="Number of people (min 2)"
-                                value={tier.people}
-                                onChange={(e) => {
-                                  let val = e.target.value;
-
-                                  if (val === '') {
-                                    updateOfferTier(index, 'people', '');
-                                    return;
-                                  }
-
-                                  if (Number(val) < 2) val = 2;
-
-                                  updateOfferTier(index, 'people', val);
-                                }}
-                                onBlur={(e) => {
-                                  if (Number(e.target.value) < 2) {
-                                    updateOfferTier(index, 'people', '2');
-                                  }
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === '-' || e.key === 'e') {
-                                    e.preventDefault();
-                                  }
-
-                                  if (
-                                    e.key === '1' &&
-                                    (e.target.value === '' || e.target.value === '0')
-                                  ) {
-                                    e.preventDefault();
-                                  }
-                                }}
-                                onPaste={(e) => {
-                                  const paste = e.clipboardData.getData('text');
-
-                                  if (Number(paste) < 2) {
-                                    e.preventDefault();
-                                  }
-                                }}
-                                className={inputClass}
-                              />
-                              <p className="text-xs text-slate-500">Minimum 2 people required</p>
-                            </div>
-
-                            <div>
-                              <input
-                                type="number"
-                                min="0"
-                                max={formData.price || undefined}
-                                placeholder={`Price per group (≤ ₹${formData.price})`}
-                                value={tier.price}
-                                onKeyDown={(e) => {
-                                  if (e.key === '-' || e.key === 'e') e.preventDefault();
-                                }}
-                                onChange={(e) => {
-                                  const basePrice = Number(formData.price);
-                                  let val = e.target.value;
-
-                                  if (val === '') {
-                                    updateOfferTier(index, 'price', '');
-                                    return;
-                                  }
-
-                                  if (Number(val) > basePrice) {
-                                    updateOfferTier(index, 'price', basePrice.toString());
-                                    return;
-                                  }
-
-                                  updateOfferTier(index, 'price', val);
-                                }}
-                                className={inputClass}
-                              />
-
-                              {formData.price && Number(tier.price) === Number(formData.price) && (
-                                <p className="text-xs text-slate-400">Max allowed price</p>
-                              )}
-                            </div>
-
-                            {index > 0 ? (
-                              <Button
-                                type="button"
-                                onClick={() => removeOfferTier(index)}
-                                className="rounded-2xl border border-red-200 bg-white px-4 py-3 text-red-500 hover:bg-red-50"
-                              >
-                                Remove
-                              </Button>
-                            ) : (
-                              <div />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                      {/* {peopleError && <p className="text-sm text-red-500 mt-2">{peopleError}</p>} */}
-                      {/* 
-                      {groupPriceError && (
-                        <p className="text-sm text-red-500 mt-2">{groupPriceError}</p>
-                      )} */}
-                      <div className="mt-4 flex gap-3">
-                        <Button
-                          type="button"
-                          onClick={addOfferTier}
-                          className="rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
-                        >
-                          + Add More
-                        </Button>
-
-                        <Button
-                          type="button"
-                          onClick={resetOfferTiers}
-                          className="rounded-2xl border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50"
-                        >
-                          Reset
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              <OfferTierManager
+                pricingType={formData.pricingType}
+                price={formData.price}
+                enableGroupingOffers={formData.enableGroupingOffers}
+                onToggle={(checked) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    enableGroupingOffers: checked,
+                  }))
+                }
+                offerTiers={formData.offerTiers}
+                onUpdateOfferTier={updateOfferTier}
+                onAddOfferTier={addOfferTier}
+                onRemoveOfferTier={removeOfferTier}
+                onResetOfferTiers={resetOfferTiers}
+                inputClass={inputClass}
+                cardClass={cardClass}
+              />
 
               <div className="md:col-span-2 space-y-4">
                 <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
@@ -1748,195 +1515,24 @@ const CreateEvent = ({ role = 'professional' }) => {
                   />
                 )}
               </div>
-              {formData.pricingType === 'Paid' && (
-                <div className="md:col-span-2 space-y-4">
-                  <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={formData.enableCoupons}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          enableCoupons: e.target.checked,
-                        }))
-                      }
-                      className="h-4 w-4 accent-[#0d9488]"
-                    />
-                    Create Coupon Codes
-                  </label>
-
-                  {formData.enableCoupons && (
-                    <div className="space-y-4">
-                      {formData.coupons.map((coupon, index) => (
-                        <div key={index} className={cardClass}>
-                          <div className="mb-4 flex items-center justify-between">
-                            <h3 className="text-sm font-semibold text-slate-800">
-                              Coupon {index + 1}
-                            </h3>
-                            {index > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => removeCoupon(index)}
-                                className="text-sm font-medium text-red-500"
-                              >
-                                Remove
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="grid gap-4 md:grid-cols-2">
-                            <div className="md:col-span-2">
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Coupon Code
-                              </label>
-                              <input
-                                type="text"
-                                value={coupon.code}
-                                onChange={(e) => updateCoupon(index, 'code', e.target.value)}
-                                placeholder="E.g. INDULGE100"
-                                className={inputClass}
-                              />
-                            </div>
-
-                            <div>
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Discount Type
-                              </label>
-                              <Select
-                                value={coupon.discountType}
-                                onValueChange={(value) =>
-                                  updateCoupon(index, 'discountType', value)
-                                }
-                                variant="modern"
-                              >
-                                <SelectTrigger className={inputClass}>
-                                  <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="Percentage">Percentage</SelectItem>
-                                  <SelectItem value="Flat">Flat</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div>
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Discount Value
-                              </label>
-                              <input
-                                type="number"
-                                min="0"
-                                max={formData.price || undefined}
-                                value={coupon.discountValue}
-                                onChange={(e) => {
-                                  const basePrice = Number(formData.price);
-                                  let val = e.target.value;
-
-                                  if (Number(val) > basePrice) {
-                                    val = basePrice;
-                                  }
-
-                                  updateCoupon(index, 'discountValue', val);
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === '-' || e.key === 'e') e.preventDefault();
-                                }}
-                                className={inputClass}
-                              />
-                              {Number(coupon.discountValue) > Number(formData.price) && (
-                                <p className="text-xs text-red-500 mt-1">
-                                  Cannot exceed ₹{formData.price}
-                                </p>
-                              )}
-                            </div>
-
-                            <div>
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Max Total Uses
-                              </label>
-                              <input
-                                type="number"
-                                min="1"
-                                value={coupon.maxTotalUses}
-                                onChange={(e) =>
-                                  updateCoupon(index, 'maxTotalUses', e.target.value)
-                                }
-                                placeholder="Leave empty for unlimited"
-                                className={inputClass}
-                              />
-                            </div>
-
-                            <div>
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Max Uses Per User
-                              </label>
-                              <input
-                                type="number"
-                                min="1"
-                                value={coupon.maxUsesPerUser}
-                                onChange={(e) =>
-                                  updateCoupon(index, 'maxUsesPerUser', e.target.value)
-                                }
-                                placeholder="1"
-                                className={inputClass}
-                              />
-                            </div>
-
-                            <div className="md:col-span-2">
-                              <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Expiry Date (Optional)
-                              </label>
-                              <div className="flex items-center gap-3">
-                                <div className="flex-1 rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
-                                  <CommonDatePicker
-                                    key={coupon.expiryDate || `empty-${index}`}
-                                    value={coupon.expiryDate || null}
-                                    minDate={today}
-                                    theme="light"
-                                    onChange={(value) => updateCoupon(index, 'expiryDate', value)}
-                                  />
-                                </div>
-
-                                {coupon.expiryDate && (
-                                  <Button
-                                    type="button"
-                                    onClick={() => updateCoupon(index, 'expiryDate', null)}
-                                    className="whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-50"
-                                  >
-                                    Reset
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="md:col-span-2">
-                              <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
-                                <input
-                                  type="checkbox"
-                                  checked={coupon.isActive}
-                                  onChange={(e) =>
-                                    updateCoupon(index, 'isActive', e.target.checked)
-                                  }
-                                  className="h-4 w-4 accent-[#0d9488]"
-                                />
-                                Coupon is active
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-
-                      <Button
-                        type="button"
-                        onClick={addCoupon}
-                        className="rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
-                      >
-                        + Add Coupon Code
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
+              <CouponManager
+                pricingType={formData.pricingType}
+                enableCoupons={formData.enableCoupons}
+                onToggle={(checked) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    enableCoupons: checked,
+                  }))
+                }
+                coupons={formData.coupons}
+                price={formData.price}
+                onUpdateCoupon={updateCoupon}
+                onAddCoupon={addCoupon}
+                onRemoveCoupon={removeCoupon}
+                today={today}
+                inputClass={inputClass}
+                cardClass={cardClass}
+              />
             </div>
 
             <div className="mt-3 flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
@@ -1959,11 +1555,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 }
                 className="w-full rounded-lg bg-[#0d9488] px-6 !py-1 font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] sm:w-auto"
               >
-                {isEditMode
-                  ? 'Update Event'
-                  : isAdminRole
-                    ? 'Create Event'
-                    : 'Submit For Approval'}
+                {isEditMode ? 'Update Event' : isAdminRole ? 'Create Event' : 'Submit For Approval'}
               </Button>
             </div>
           </form>

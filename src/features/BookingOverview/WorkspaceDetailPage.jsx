@@ -161,7 +161,7 @@ const WorkspaceDetailPage = () => {
 
   const approvedEvents = useMemo(() => {
     return (venueEventsResponse?.data || []).filter((event) => {
-      const dateStatus = getEventDateStatus(event.date, event.startTime, event.endTime);
+      const dateStatus = getEventDateStatus(event);
       return (event.status || 'Pending Approval') === 'Approved' && dateStatus !== 'past';
     });
   }, [venueEventsResponse]);
@@ -339,9 +339,9 @@ const WorkspaceDetailPage = () => {
 
     navigate(`/events/${event._id}`, {
       state: {
-        selectedEvent: event,
         eventType: 'public',
         action: 'join',
+        eventId: event._id,
       },
     });
   };
@@ -607,13 +607,12 @@ const WorkspaceDetailPage = () => {
                     navigate('/workspace-events', {
                       state: {
                         workspace,
-                        events: approvedEvents,
                       },
                     })
                   }
                   onViewEvent={(event) =>
                     navigate(`/events/${event._id}`, {
-                      state: { selectedEvent: event, eventType: 'public', action: 'view' },
+                      state: { eventType: 'public', action: 'view', eventId: event._id },
                     })
                   }
                   onJoinEvent={handleJoinEventClick}

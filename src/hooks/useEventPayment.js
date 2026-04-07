@@ -25,14 +25,14 @@ export const useEventPayment = () => {
     });
   };
 
-  const createPaymentOrder = async (eventId, bookedSeats, eventPrice, payableAmount = null) => {
+  const createPaymentOrder = async (eventId, bookedSeats, couponCode = '', payableAmount = null) => {
     setError(null);
     try {
-      const amount = typeof payableAmount === 'number' ? payableAmount : eventPrice * bookedSeats;
       const response = await createPaymentOrderApi({
         eventId,
         bookedSeats,
-        amount,
+        couponCode,
+        amount: payableAmount,
         currency: 'INR',
       }).unwrap();
 

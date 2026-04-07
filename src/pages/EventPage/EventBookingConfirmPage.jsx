@@ -1,42 +1,52 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
-import { getEventById } from './eventStore';
-import { EVENT_PAYMENT_METHODS } from './eventMockData';
+import { EVENT_PAYMENT_METHODS } from './eventConstants';
 import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from './eventPageUtils';
-import { useRegisterForEventMutation } from '../../store/services/eventApi';
-import { useValidatePromoCodeForBookingMutation } from '../../store/services/promoCodeApi';
+import {
+  useCalculateEventPriceMutation,
+  useGetEventByIdQuery,
+  useRegisterForEventMutation,
+} from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import EventPaymentModal from '../../components/EventPaymentModal';
 
 const EventBookingConfirmPage = () => {
+  const PRICE_API_UNAVAILABLE_KEY = 'event_price_api_unavailable_v1';
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
-  const selectedEvent = location.state?.selectedEvent;
+  const routeEventId = searchParams.get('eventId') || location.state?.eventId || location.state?.selectedEvent?._id;
   const [registerForEvent, { isLoading: isRegistering }] = useRegisterForEventMutation();
-  const [validatePromoCodeForBooking, { isLoading: isValidatingPromo }] =
-    useValidatePromoCodeForBookingMutation();
+  const [calculateEventPriceApi, { isLoading: isCalculatingPrice }] = useCalculateEventPriceMutation();
+  const { data: eventResponse, isLoading: isEventLoading } = useGetEventByIdQuery(routeEventId, {
+    skip: !routeEventId,
+  });
   const { data: professionalProfileResponse, isLoading: isProfessionalProfileLoading } =
     useGetCurrentUserDetailsQuery(undefined, {
       skip: currentUserRole !== 'professional',
     });
 
-  const event = useMemo(() => {
-    if (selectedEvent?._id) return getEventById(selectedEvent._id) || selectedEvent;
-    return null;
-  }, [selectedEvent]);
+  const event = useMemo(() => eventResponse?.data || null, [eventResponse]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
 
   const [selectedSeats, setSelectedSeats] = useState(1);
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [serverPricing, setServerPricing] = useState(null);
+  const [isPriceApiUnavailable, setIsPriceApiUnavailable] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.sessionStorage.getItem(PRICE_API_UNAVAILABLE_KEY) === '1';
+  });
 
   useEffect(() => {
-    if (currentUserRole !== 'professional' || isProfessionalProfileLoading || !selectedEvent?._id) {
+    if (currentUserRole !== 'professional' || isProfessionalProfileLoading || !event?._id) {
       return;
     }
 
@@ -52,24 +62,35 @@ const EventBookingConfirmPage = () => {
       toastService.info('Please complete your profile before joining an event.');
       navigate('/booking/profile', {
         replace: true,
-        state: { from: `/events/${selectedEvent._id}` },
+        state: { from: `/events/${event._id}` },
       });
     }
   }, [
     currentUserRole,
+    event,
     isProfessionalProfileLoading,
     professionalProfileResponse,
-    selectedEvent,
     navigate,
   ]);
+
+  if (!event && isEventLoading) {
+    return (
+      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
+        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+          <p className="mt-2 text-sm text-slate-500">Fetching latest event details from server.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
         <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Booking data missing</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
           <p className="mt-2 text-sm text-slate-500">
-            Please open an event again before continuing with registration.
+            Please open the event again before continuing with registration.
           </p>
           <Button
             type="button"
@@ -85,23 +106,85 @@ const EventBookingConfirmPage = () => {
 
   const isFreeEvent = (event.pricingType || 'Free') === 'Free';
   const isFull = Number(event.remainingSeats || 0) <= 0;
-  const groupingOffers = [...(event.groupingOffers || [])].sort((a, b) => Number(a.people) - Number(b.people));
+  const appliedCouponCode = appliedCoupon?.code || '';
+  const groupingOffers = [...(event.groupingOffers || [])].sort(
+    (a, b) => Number(a.people) - Number(b.people),
+  );
   const bestOffer = groupingOffers
     .filter((offer) => selectedSeats >= Number(offer.people || 0))
     .sort((a, b) => Number(b.people || 0) - Number(a.people || 0))[0];
   const basePrice = Number(event.price || 0);
-  const effectivePrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
-  const subtotal = selectedSeats * effectivePrice;
-
-  const couponDiscount = useMemo(() => {
+  const localSeatPrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
+  const localSubtotal = selectedSeats * localSeatPrice;
+  const localCouponDiscount = (() => {
     if (!appliedCoupon || isFreeEvent) return 0;
     if (appliedCoupon.discountType === 'Percentage') {
-      return Math.min(subtotal, Math.round((subtotal * Number(appliedCoupon.discountValue || 0)) / 100));
+      return Math.min(localSubtotal, Math.round((localSubtotal * Number(appliedCoupon.discountValue || 0)) / 100));
     }
-    return Math.min(subtotal, Number(appliedCoupon.discountValue || 0));
-  }, [appliedCoupon, isFreeEvent, subtotal]);
+    return Math.min(localSubtotal, Number(appliedCoupon.discountValue || 0));
+  })();
+  const localFinalAmount = Math.max(localSubtotal - localCouponDiscount, 0);
 
-  const totalAmount = Math.max(subtotal - couponDiscount, 0);
+  useEffect(() => {
+    if (!event?._id) return;
+    if (isFreeEvent) {
+      setServerPricing({
+        seatPrice: 0,
+        subtotal: 0,
+        couponDiscount: 0,
+        finalAmount: 0,
+        groupOfferPeople: null,
+      });
+      return;
+    }
+    if (isPriceApiUnavailable) {
+      setServerPricing(null);
+      return;
+    }
+
+    let isCancelled = false;
+    const fetchPrice = async () => {
+      try {
+        const response = await calculateEventPriceApi({
+          eventId: event._id,
+          bookedSeats: selectedSeats,
+          couponCode: appliedCouponCode,
+        }).unwrap();
+        if (!isCancelled) {
+          setServerPricing(response?.data || null);
+        }
+      } catch (_error) {
+        if (_error?.status === 404 || _error?.originalStatus === 404) {
+          if (typeof window !== 'undefined') {
+            window.sessionStorage.setItem(PRICE_API_UNAVAILABLE_KEY, '1');
+          }
+          setIsPriceApiUnavailable(true);
+        }
+        if (!isCancelled) {
+          setServerPricing(null);
+        }
+      }
+    };
+
+    fetchPrice();
+    return () => {
+      isCancelled = true;
+    };
+  }, [
+    calculateEventPriceApi,
+    event?._id,
+    isFreeEvent,
+    selectedSeats,
+    appliedCouponCode,
+    isPriceApiUnavailable,
+  ]);
+
+  const effectivePrice = Number(serverPricing?.seatPrice ?? localSeatPrice);
+  const subtotal = Number(serverPricing?.subtotal ?? localSubtotal);
+  const couponDiscount = Number(serverPricing?.couponDiscount ?? localCouponDiscount);
+  const totalAmount = Number(serverPricing?.finalAmount ?? localFinalAmount);
+  const appliedGroupOfferPeople = Number(serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0));
+  const hasAppliedGroupOffer = !isFreeEvent && appliedGroupOfferPeople > 0;
 
   const handleApplyCoupon = async () => {
     const normalizedCode = couponCode.trim().toUpperCase();
@@ -112,45 +195,32 @@ const EventBookingConfirmPage = () => {
     }
 
     try {
-      const response = await validatePromoCodeForBooking({
-        code: normalizedCode,
-        entity_id: event.venueId,
-        user_id: currentUser?.id || currentUser?._id,
-        no_of_guests: selectedSeats,
+      const response = await calculateEventPriceApi({
+        eventId: event._id,
+        bookedSeats: selectedSeats,
+        couponCode: normalizedCode,
       }).unwrap();
 
-      const validatedPromo = response?.data;
-      if (validatedPromo) {
-        const normalizedPromo = {
-          id: validatedPromo._id,
-          code: validatedPromo.code,
-          discountType:
-            validatedPromo.discount_type === 'percentage' ? 'Percentage' : 'Flat',
-          discountValue:
-            validatedPromo.discount_type === 'percentage'
-              ? Number(validatedPromo.discount_value || 0)
-              : Number(validatedPromo.discount_value || 0),
-          isActive: Boolean(validatedPromo.is_active),
-          source: 'promoCode',
-        };
+      const pricing = response?.data;
+      if (pricing) {
+        setServerPricing(pricing);
+        const matchedCoupon = (event.coupons || []).find(
+          (item) =>
+            Boolean(item?.isActive) &&
+            String(item?.code || '').trim().toUpperCase() === normalizedCode,
+        );
 
-        setAppliedCoupon(normalizedPromo);
-        toastService.success(`Promo code ${normalizedPromo.code} applied`);
+        setAppliedCoupon(
+          matchedCoupon || {
+            code: normalizedCode,
+            isActive: true,
+            source: 'eventCoupon',
+          },
+        );
+        toastService.success(`Coupon ${normalizedCode} applied`);
         return;
       }
     } catch (error) {
-      const coupon = (event.coupons || []).find(
-        (item) =>
-          item.isActive &&
-          String(item.code || '').trim().toLowerCase() === normalizedCode.toLowerCase(),
-      );
-
-      if (coupon) {
-        setAppliedCoupon(coupon);
-        toastService.success(`Coupon ${coupon.code} applied`);
-        return;
-      }
-
       toastService.error(error?.data?.message || 'Invalid or inactive coupon code');
       return;
     }
@@ -164,6 +234,7 @@ const EventBookingConfirmPage = () => {
         eventId: event._id,
         bookedSeats: selectedSeats,
         paymentMethod: 'free',
+        couponCode: appliedCouponCode,
       }).unwrap();
 
       toastService.success(res?.message || 'Seat confirmed for this free event.');
@@ -174,19 +245,20 @@ const EventBookingConfirmPage = () => {
   };
 
   const proceedToPayment = () => {
-    navigate('/events/payment', {
-      state: {
-        selectedEvent: event,
-        bookingSummary: {
-          selectedSeats,
-          subtotal,
-          totalAmount,
-          appliedCoupon,
-          paymentMethod,
-          effectivePrice,
-        },
-      },
-    });
+    setShowPaymentModal(true);
+  };
+
+  const handlePaymentSuccess = (message, registration) => {
+    setShowPaymentModal(false);
+    toastService.success(message || 'Registration successful!');
+    navigate('/booking/my-events');
+  };
+
+  const handlePaymentCancel = (error) => {
+    setShowPaymentModal(false);
+    if (error) {
+      toastService.error(error);
+    }
   };
 
   const handleContinue = async () => {
@@ -199,6 +271,23 @@ const EventBookingConfirmPage = () => {
 
     if (!paymentMethod) {
       toastService.error('Please select a payment method');
+      return;
+    }
+
+    if (paymentMethod === 'pay-at-venue') {
+      try {
+        const res = await registerForEvent({
+          eventId: event._id,
+          bookedSeats: selectedSeats,
+          paymentMethod: 'pay-at-venue',
+          couponCode: appliedCouponCode,
+        }).unwrap();
+
+        toastService.success(res?.message || 'Seat reserved. Pay at venue.');
+        navigate('/booking/my-events');
+      } catch (err) {
+        toastService.error(err?.data?.message || 'Failed to reserve seat for pay-at-venue');
+      }
       return;
     }
 
@@ -280,10 +369,10 @@ const EventBookingConfirmPage = () => {
                       <Button
                         type="button"
                         onClick={handleApplyCoupon}
-                        disabled={isValidatingPromo}
+                        disabled={isCalculatingPrice}
                         className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
                       >
-                        {isValidatingPromo ? 'Applying...' : 'Apply'}
+                        {isCalculatingPrice ? 'Applying...' : 'Apply'}
                       </Button>
                     </div>
                     {appliedCoupon && (
@@ -374,17 +463,17 @@ const EventBookingConfirmPage = () => {
                     <div className="flex items-center justify-between">
                       <span>Price per seat</span>
                       <span className="font-semibold text-slate-900">
-                        {isFreeEvent ? 'Free' : formatCurrency(effectivePrice)}
+                          {isFreeEvent ? 'Free' : formatCurrency(effectivePrice)}
                       </span>
                     </div>
-                    {bestOffer && !isFreeEvent && (
-                      <div className="flex items-center justify-between">
-                        <span>Group offer</span>
-                        <span className="font-semibold text-[#0d9488]">
-                          {bestOffer.people}+ seats pricing
-                        </span>
-                      </div>
-                    )}
+                      {hasAppliedGroupOffer && (
+                        <div className="flex items-center justify-between">
+                          <span>Group offer</span>
+                          <span className="font-semibold text-[#0d9488]">
+                            {appliedGroupOfferPeople}+ seats pricing
+                          </span>
+                        </div>
+                      )}
                     <div className="flex items-center justify-between">
                       <span>Subtotal</span>
                       <span className="font-semibold text-slate-900">
@@ -409,17 +498,21 @@ const EventBookingConfirmPage = () => {
                 <Button
                   type="button"
                   onClick={handleContinue}
-                  disabled={isFull}
+                  disabled={isFull || (!isFreeEvent && isCalculatingPrice)}
                   className={`mt-5 w-full rounded-2xl px-6 py-3 text-white ${
                     isFull ? 'cursor-not-allowed bg-slate-300' : 'bg-[#0d9488] hover:bg-[#0f766e]'
                   }`}
                 >
-                  {isFreeEvent ? 'Confirm Free Booking' : 'Continue To Payment'}
+                  {isFreeEvent
+                    ? 'Confirm Free Booking'
+                    : isCalculatingPrice
+                      ? 'Calculating...'
+                      : 'Continue To Payment'}
                 </Button>
 
                 {!isFreeEvent && (
                   <p className="mt-3 text-center text-xs text-slate-500">
-                    This is a dummy frontend payment workflow for now. No real payment will be processed.
+                    payment will be done through razorpay
                   </p>
                 )}
               </section>
@@ -427,6 +520,20 @@ const EventBookingConfirmPage = () => {
           </div>
         </section>
       </div>
+
+      {/* Event Payment Modal */}
+      <EventPaymentModal
+        event={event}
+        bookedSeats={selectedSeats}
+        payableAmount={totalAmount}
+        couponDiscount={couponDiscount}
+        couponCode={appliedCoupon?.code || ''}
+        selectedPaymentMethod={paymentMethod}
+        user={currentUser}
+        onSuccess={handlePaymentSuccess}
+        onCancel={handlePaymentCancel}
+        isOpen={showPaymentModal}
+      />
     </div>
   );
 };

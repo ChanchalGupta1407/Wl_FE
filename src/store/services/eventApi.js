@@ -4,14 +4,17 @@ export const eventApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // Public
     getEvents: builder.query({
-      query: ({ venueId, category, hostId } = {}) => {
+      query: ({ venueId, category, hostId, page = 1, limit = 20 } = {}) => {
         const params = new URLSearchParams();
         if (venueId) params.append('venueId', venueId);
         if (category) params.append('category', category);
         if (hostId) params.append('hostId', hostId);
+        params.append('page', page);
+        params.append('limit', limit);
         const qs = params.toString();
         return { url: `/events${qs ? `?${qs}` : ''}`, method: 'GET' };
       },
+      refetchOnMountOrArgChange: true,
       providesTags: ['Events'],
     }),
 
@@ -20,6 +23,7 @@ export const eventApi = api.injectEndpoints({
         url: `/events/${eventId}`,
         method: 'GET',
       }),
+      refetchOnMountOrArgChange: true,
       providesTags: (result, error, eventId) => [{ type: 'Events', id: eventId }],
     }),
 
@@ -43,12 +47,16 @@ export const eventApi = api.injectEndpoints({
     }),
 
     registerForEvent: builder.mutation({
-      query: ({ eventId, bookedSeats = 1, paymentMethod = '', customPaymentStatus } = {}) => ({
+      query: ({ eventId, bookedSeats = 1, paymentMethod = '', couponCode = '' } = {}) => ({
         url: `/events/${eventId}/register`,
         method: 'POST',
-        body: { bookedSeats, paymentMethod, customPaymentStatus },
+        body: { bookedSeats, paymentMethod, couponCode },
       }),
-      invalidatesTags: ['Events'],
+      invalidatesTags: (result, error, { eventId }) => [
+        { type: 'Events', id: eventId },
+        { type: 'Events', id: 'LIST' },
+        'Events',
+      ],
     }),
 
     getMyEvents: builder.query({
@@ -56,6 +64,7 @@ export const eventApi = api.injectEndpoints({
         url: '/events/user/me',
         method: 'GET',
       }),
+      refetchOnMountOrArgChange: true,
       providesTags: ['Events'],
       transformResponse: (response) =>
         response?.success ? response.data : { hosted: [], joined: [] },
@@ -71,6 +80,7 @@ export const eventApi = api.injectEndpoints({
           limit,
         },
       }),
+      refetchOnMountOrArgChange: true,
       providesTags: ['Events'],
     }),
 
@@ -119,6 +129,7 @@ export const eventApi = api.injectEndpoints({
           limit,
         },
       }),
+      refetchOnMountOrArgChange: true,
       providesTags: ['Events'],
     }),
 
@@ -127,6 +138,7 @@ export const eventApi = api.injectEndpoints({
         url: `/admin/events/${eventId}`,
         method: 'GET',
       }),
+      refetchOnMountOrArgChange: true,
       providesTags: (result, error, eventId) => [{ type: 'Events', id: eventId }],
     }),
 
@@ -181,6 +193,42 @@ export const eventApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Events'],
     }),
+
+    // Event Payment - Create payment order for event registration
+    calculateEventPrice: builder.mutation({
+      query: ({ eventId, bookedSeats, couponCode = '' }) => ({
+        url: '/events/payment/calculate-price',
+        method: 'POST',
+        body: { eventId, bookedSeats, couponCode },
+      }),
+    }),
+
+    // Event Payment - Create payment order for event registration
+    createEventPaymentOrder: builder.mutation({
+      query: ({ eventId, bookedSeats, couponCode = '', amount, currency = 'INR' }) => ({
+        url: '/events/payment/create-order',
+        method: 'POST',
+        body: { eventId, bookedSeats, couponCode, amount, currency },
+      }),
+    }),
+
+    // Event Payment - Verify payment and register for event
+    verifyEventPaymentAndRegister: builder.mutation({
+      query: ({ orderId, paymentId, signature, transactionId }) => ({
+        url: '/events/payment/verify-and-register',
+        method: 'POST',
+        body: { orderId, paymentId, signature, transactionId },
+      }),
+      invalidatesTags: (result) => {
+        const eventId =
+          result?.data?.event?._id ||
+          result?.data?.registration?.eventId?._id ||
+          result?.data?.registration?.eventId;
+        return eventId
+          ? [{ type: 'Events', id: eventId }, { type: 'Events', id: 'LIST' }, 'Events']
+          : [{ type: 'Events', id: 'LIST' }, 'Events'];
+      },
+    }),
   }),
 });
 
@@ -202,4 +250,7 @@ export const {
   useAdminUpdateEventMutation,
   useCancelEventMutation,
   useDeleteAdminEventMutation,
+  useCalculateEventPriceMutation,
+  useCreateEventPaymentOrderMutation,
+  useVerifyEventPaymentAndRegisterMutation,
 } = eventApi;

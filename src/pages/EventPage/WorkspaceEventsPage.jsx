@@ -1,12 +1,17 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
+import { useGetEventsQuery } from '../../store/services/eventApi';
 import EventPreviewCard from './EventPreviewCard';
 
 const WorkspaceEventsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const workspace = location.state?.workspace;
-  const events = location.state?.events || [];
+  const { data: workspaceEventsResponse } = useGetEventsQuery(
+    { venueId: workspace?._id },
+    { skip: !workspace?._id },
+  );
+  const events = workspaceEventsResponse?.data || [];
   const canHostEvent = workspace?.allowEventHosting !== false;
 
   const handleHostEventClick = () => {
@@ -71,17 +76,17 @@ const WorkspaceEventsPage = () => {
                     onViewEvent={(selectedEvent) =>
                       navigate(`/events/${selectedEvent._id}`, {
                         state: {
-                          selectedEvent,
                           eventType: 'public',
+                          eventId: selectedEvent._id,
                         },
                       })
                     }
                     onJoinEvent={(selectedEvent) =>
                       navigate(`/events/${selectedEvent._id}`, {
                         state: {
-                          selectedEvent,
                           eventType: 'public',
                           action: 'join',
+                          eventId: selectedEvent._id,
                         },
                       })
                     }

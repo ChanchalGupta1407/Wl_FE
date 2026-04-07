@@ -27,7 +27,7 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
 
   return (
     <article className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative h-52 overflow-hidden">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         <img
           src={event.images?.[0] || event.image}
           alt={event.title}

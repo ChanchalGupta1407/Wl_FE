@@ -429,13 +429,13 @@ const MyBooking = () => {
   return (
     <>
       <DashboardHeader title="My Bookings" />
-      <div className="w-full bg-gray min-h-screen pt-[72px] lg:pt-0">
+      <div className="w-full bg-gray min-h-screen pt-[0px] lg:pt-0">
         {/* Sticky Header for Mobile: Tabs and Filter */}
         <div className="sticky top-[72px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
-          <div className="p-3 sm:p-4 flex flex-col gap-2 sm:gap-3">
+          <div className="p-2 sm:p-3 flex flex-col gap-2 sm:gap-3">
             {/* Top Row: Scrollable Tabs + Create Button */}
             <div className="flex flex-row justify-between items-center w-full gap-2">
-              <div className="flex w-full overflow-x-auto bg-gray-50 rounded-lg p-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] gap-2 items-center">
+              <div className="flex w-full overflow-x-auto bg-gray-50 rounded-lg p-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] gap-1.5 items-center">
                 {BOOKING_STATUS_TABS.map((status) => (
                   <TabButton
                     key={status}
@@ -443,6 +443,8 @@ const MyBooking = () => {
                     currentTab={tab}
                     setTab={setTab}
                     tabKey={status}
+                    size="sm"
+                    className="rounded-full text-[10px] sm:text-xs"
                   />
                 ))}
               </div>

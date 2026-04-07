@@ -13,23 +13,22 @@ const EntityManagerAmenityCard = ({
   return (
     <>
       <div
-        className={`group transition-all  duration-300 ${isSaved ? 'cursor-not-allowed' : 'cursor-pointer'
-          } border-2 rounded-lg ${selected
-            ? 'border-primary bg-[var(--text-teal-light)] shadow-lg'
-            : 'border-gray white-bg hover:border-[var(--focus-color)] hover:bg-[var(--text-teal-light)] hover:shadow-md'
+        className={`group transition-all duration-300 ${isSaved ? 'cursor-not-allowed' : 'cursor-pointer'} border-2 rounded-lg border-primary ${selected
+            ? 'border-teal-500 bg-teal-50 shadow-lg'
+            : 'border-gray-200 bg-white hover:border-teal-400 hover:bg-teal-50 hover:shadow-md'
           }`}
         onClick={isSaved ? null : handleClickAmenityOrSpace}
       >
         <div className="p-4 md:p-6 transition-transform duration-200 ease-in-out group-hover:scale-[1.01]">
           <div className="flex items-start justify-between">
-            <div className="flex items-start items-center space-x-4">
+            <div className="flex md:items-start items-center space-x-4">
               <div
                 className={`p-1 rounded-lg border-2 ${selected ? 'border-primary white-bg' : 'border-primary white-bg'
                   } transition-colors duration-300`}
               >
                 <Icon
                   name={icon}
-                  className={`h-14 w-16 md:w-12 h-12 ${selected ? 'text-teal-primary' : 'black-text'}`}
+                  className={`h-14 w-16 md:w-16 md:h-16 ${selected ? 'text-teal-primary' : 'black-text'}`}
                 />
               </div>
               <div>

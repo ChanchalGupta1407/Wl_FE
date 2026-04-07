@@ -602,8 +602,12 @@ const SignIn = () => {
   const renderPasswordForm = () => (
     <form onSubmit={onSubmit} className="space-y-6">
       <motion.div className="animate-fade-in">
-        <label htmlFor="email" className=" items-center gap-2 text-sm md:text-m font-bold flex">
-          <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" /> Email <RequiredLabel />
+        <label
+          htmlFor="email"
+          className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
+        >
+          <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Email{' '}
+          <RequiredLabel />
         </label>
         <input
           type="email"
@@ -611,13 +615,17 @@ const SignIn = () => {
           name="email"
           value={formData.email}
           onChange={onChange}
-          className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+          className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
           required
         />
       </motion.div>
       <motion.div className="animate-fade-in-delay-1">
-        <label htmlFor="password" className="flex items-center gap-2 text-sm md:text-m font-bold">
-          <Icon name="Lock" className="h-6 w-6 md:h-12 md:w-12" /> Password <RequiredLabel />
+        <label
+          htmlFor="password"
+          className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+        >
+          <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Password{' '}
+          <RequiredLabel />
         </label>
         <div className="relative">
           <input
@@ -626,7 +634,7 @@ const SignIn = () => {
             name="password"
             value={formData.password}
             onChange={onChange}
-            className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
+            className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
             required
           />
           <span
@@ -643,9 +651,9 @@ const SignIn = () => {
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
-              <Icon name="EyeHidden" className="h-7 w-7 md:h-12 md:w-12" />
+              <Icon name="EyeHidden" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
             ) : (
-              <Icon name="EyeVisible" className="h-7 w-7 md:h-12 md:w-12" />
+              <Icon name="EyeVisible" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
             )}
           </span>
         </div>
@@ -661,7 +669,7 @@ const SignIn = () => {
       </div>
       <button
         type="submit"
-        className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+        className="button w-full white-text py-2 sm:py-3 bg-primary rounded-lg text-sm sm:text-base font-semibold transition-transform duration-300 ease-in-out"
         disabled={isLoading || !isRecaptchaReady}
       >
         {isLoading ? 'Signing In..' : 'Sign In'}
@@ -712,9 +720,9 @@ const SignIn = () => {
             OTP sent successfully to your email.
           </div>
 
-          <div className="rounded-lg border border-gray-200 px-4 py-3 text-center">
-            <p className="text-sm text-gray-500">OTP valid for</p>
-            <p className="text-xl font-bold text-gray-900">
+          <div className="rounded-lg border border-gray-200 px-3 sm:px-4 py-2 sm:py-3 text-center">
+            <p className="text-xs sm:text-sm text-gray-500">OTP valid for</p>
+            <p className="text-lg sm:text-xl font-bold text-gray-900">
               00:{String(secondsLeft).padStart(2, '0')}
             </p>
           </div>
@@ -722,12 +730,12 @@ const SignIn = () => {
           <div className="space-y-2">
             <label
               htmlFor="otp-digit-0"
-              className="items-center gap-2 text-sm md:text-m font-bold flex"
+              className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
             >
-              <Icon name="Lock" className="h-6 w-6 md:h-12 md:w-12" />
+              <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
               Enter OTP <RequiredLabel />
             </label>
-            <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+            <div className="flex justify-center gap-1.5 sm:gap-2" onPaste={handleOtpPaste}>
               {otpDigits.map((digit, index) => (
                 <input
                   key={index}
@@ -741,7 +749,7 @@ const SignIn = () => {
                   value={digit}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  className="h-12 w-12 rounded-lg border border-gray-300 text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg border border-gray-300 text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
                   aria-label={`OTP digit ${index + 1}`}
                 />
               ))}
@@ -759,20 +767,20 @@ const SignIn = () => {
             {isVerifyingOtp ? 'Verifying..' : 'Verify OTP'}
           </button>
 
-          <div className="flex items-center justify-between gap-4 text-sm">
+          <div className="flex items-center justify-between gap-3 sm:gap-4 text-xs sm:text-sm">
             <Button
               type="button"
               onClick={() => resetOtpState(authMode)}
               className="font-semibold text-white hover:underline"
             >
-              <div className="flex items-center gap-2 bg-primary px-4 py-1.5 rounded-lg">
-                <Icon name="ArrrowLeftWhite" className="w-5 h-5" />
+              <div className="flex items-center gap-2 bg-primary px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm">
+                <Icon name="ArrrowLeftWhite" className="w-4 h-4" />
                 Back
               </div>
             </Button>
 
             {secondsLeft > 0 ? (
-              <span className="text-gray-500">Resend OTP in {secondsLeft}s</span>
+              <span className="text-gray-500 text-xs sm:text-sm">Resend OTP in {secondsLeft}s</span>
             ) : (
               <Button
                 type="button"
@@ -795,7 +803,9 @@ const SignIn = () => {
   };
 
   const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-4 ${isMobile ? 'mt-8 lg:hidden' : 'mt-6'}`}>
+    <div
+      className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}
+    >
       <div
         onClick={() => handleRoleSelection('professional')}
         onKeyDown={(e) => {
@@ -823,7 +833,7 @@ const SignIn = () => {
               </div>
 
               <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+                className={`font-medium text-base md:text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
               >
                 Register as a
                 <br />
@@ -867,7 +877,7 @@ const SignIn = () => {
               </div>
 
               <p
-                className={`font-medium text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
+                className={`font-medium md:text-lg text-base leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
               >
                 Register as an
                 <br />
@@ -899,8 +909,8 @@ const SignIn = () => {
         </div>
       }
     >
-      <div className="space-y-6 px-2 md:px-0 mt-6 lg:mt-0">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="space-y-6 px-2 md:px-0 mt-4 sm:mt-6 lg:mt-0">
+        <div className="grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-2">
           {[
             { id: 'password', label: 'Password' },
             { id: 'email-otp', label: 'Email OTP' },
@@ -909,7 +919,7 @@ const SignIn = () => {
               key={mode.id}
               type="button"
               onClick={() => handleAuthModeChange(mode.id)}
-              className={`rounded-lg border px-4 py-3 text-sm font-semibold transition-all ${
+              className={`rounded-lg border px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold transition-all ${
                 authMode === mode.id
                   ? 'border-primary bg-primary text-white'
                   : 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-primary'
@@ -939,19 +949,20 @@ const SignIn = () => {
 
       <AuthCards isMobile={true} />
 
-      <div className="flex flex-col gap-4 mt-8 justify-center items-center w-full px-2 md:px-0">
+      <div className="flex flex-col gap-3 sm:gap-4 mt-6 sm:mt-8 justify-center items-center w-full px-2 md:px-0">
         <button
           type="button"
-          className="flex justify-center gap-3 items-center py-2 px-4 border border-gray rounded-md shadow-sm white-bg text-sm font-medium gray-button"
+          className="flex justify-center gap-2 sm:gap-3 items-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray rounded-md shadow-sm white-bg text-xs sm:text-sm font-medium gray-button whitespace-nowrap"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
         >
           <img
             src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
             alt="Google logo"
-            className="w-5 h-5 md:w-6 md:h-6"
+            className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
           />
-          <span>Sign in with Google</span>
+          <span className="hidden sm:inline">Sign in with Google</span>
+          <span className="inline sm:hidden">Google Sign In</span>
         </button>
 
         {!isOtpMode ? (
@@ -967,8 +978,8 @@ const SignIn = () => {
           </div>
         ) : null}
 
-        <div className="mt-1 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="mt-2 text-center">
+          <p className="text-xs sm:text-sm text-gray-600">
             Don&apos;t have an account?{' '}
             <button
               onClick={() => {

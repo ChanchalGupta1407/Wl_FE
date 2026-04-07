@@ -53,7 +53,7 @@ const StatCardAdmin = ({
 
         <div className="mt-auto">
           <div className="flex items-baseline gap-1">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 tabular-nums">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-800 tabular-nums">
               {value}
             </h2>
           </div>

@@ -56,12 +56,12 @@ const InsightCard = ({
             </div>
             
             <div className={cn(
-              "p-2 rounded-xl shadow-lg transition-all duration-500 group-hover:scale-110",
+              "rounded-xl p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-110 shadow-lg bg-[#0d9488]",
               accentColor
             )}>
               <Icon 
                 name={iconName} 
-                className="w-5 h-5 text-white" 
+                className="w-8 h-8 text-white" 
                 style={{ filter: 'brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,0.15))' }}
               />
             </div>
@@ -69,11 +69,11 @@ const InsightCard = ({
 
           {/* Value */}
           <div className="flex-grow">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight">
               {value}
             </h2>
             {description && (
-              <p className="mt-3 text-sm font-medium text-slate-600 leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base font-medium text-slate-600 leading-relaxed">
                 {description}
               </p>
             )}

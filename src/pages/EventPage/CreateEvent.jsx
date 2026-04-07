@@ -1156,7 +1156,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const inputClass =
-    'w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15';
+    'w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm sm:text-base text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15';
 
   const cardClass = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4';
 
@@ -1182,28 +1182,28 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
-      <div className="mx-auto max-w-7xl px-1">
+    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-7xl px-2 sm:px-4">
         <div className="mb-4">
-          <Button
+          <button
             type="button"
             onClick={() => navigate(-1)}
-            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-lg border border-[#0d9488]/20 bg-white px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             ← Back
-          </Button>
+          </button>
         </div>
 
         <div className="mb-4 overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
-          <div className="grid gap-6 px-6 py-8 md:grid-cols-[1.3fr_0.7fr] md:px-10">
+          <div className="grid gap-5 px-4 py-6 sm:px-6 sm:py-8 md:grid-cols-[1.3fr_0.7fr] md:px-10">
             <div>
-              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
+              <p className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                 WorkLeisure Events
               </p>
-              <h1 className="text-3xl font-bold md:text-4xl">
+              <h1 className="text-2xl sm:text-3xl font-bold md:text-4xl">
                 {isEditMode ? 'Edit Event' : isAdminRole ? 'Create Event' : 'Host an Event'}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">
+              <p className="mt-3 max-w-2xl text-xs sm:text-sm text-white/85 md:text-base">
                 {isEditMode
                   ? isAdminRole
                     ? 'Update pending event details, schedule, offers, and pricing before final approval.'
@@ -1214,9 +1214,9 @@ const CreateEvent = ({ role = 'professional' }) => {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
-              <p className="text-sm font-medium text-white/80">Quick checklist</p>
-              <ul className="mt-3 space-y-2 text-sm text-white">
+            <div className="rounded-2xl bg-white/10 p-4 sm:p-5 backdrop-blur-sm">
+              <p className="text-xs sm:text-sm font-medium text-white/80">Quick checklist</p>
+              <ul className="mt-3 space-y-2 text-xs sm:text-sm text-white">
                 <li>Event title and tagline</li>
                 <li>Date, timing and location</li>
                 <li>Capacity, price and category</li>
@@ -1233,8 +1233,8 @@ const CreateEvent = ({ role = 'professional' }) => {
             className="p-6 md:px-8 md:py-6"
           >
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-slate-900">Event Details</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">Event Details</h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-500">
                 {isAdminRole
                   ? 'Fill the details below to publish an admin-created event.'
                   : 'Fill the details below to submit your event for approval.'}
@@ -1245,7 +1245,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <div className="md:col-span-1">
                 <label
                   htmlFor="event-title"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
                 >
                   Event Title <span className="text-red-500">*</span>
                 </label>
@@ -1264,7 +1264,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <div className="md:col-span-1">
                 <label
                   htmlFor="event-tagline"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
                 >
                   Tagline <span className="text-red-500">*</span>
                 </label>
@@ -1283,7 +1283,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <div className="md:col-span-2">
                 <label
                   htmlFor="event-description"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
                 >
                   Description <span className="text-red-500">*</span>
                 </label>
@@ -1300,12 +1300,12 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <span className="mb-2 block text-sm font-semibold text-slate-700">
+                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
                   Event Images
                 </span>
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center rounded-2xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f766e]">
+                    <label className="inline-flex cursor-pointer items-center rounded-2xl bg-[#0d9488] px-4 py-2 text-sm sm:text-sm font-semibold text-white hover:bg-[#0f766e]">
                       {isUploadingImages ? 'Uploading...' : 'Add Images'}
                       <input
                         type="file"
@@ -1315,7 +1315,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                         className="hidden"
                       />
                     </label>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm sm:text-base text-slate-500">
                       Upload one or more event photos. The first image will be used as the cover.
                     </p>
                   </div>
@@ -1404,12 +1404,12 @@ const CreateEvent = ({ role = 'professional' }) => {
               />
 
               <div>
-                <span className="mb-2 block text-sm font-semibold text-slate-700">
+                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
                   Event Category <span className="text-red-500">*</span>
                 </span>
 
                 <Select onValueChange={handleCategorySelect} closeOnSelect={false} variant="modern">
-                  <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
+                  <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
                     <SelectValue
                       placeholder={
                         selectedCategoryLabels.length
@@ -1447,7 +1447,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                   <div className="mt-3">
                     <label
                       htmlFor="event-custom-category"
-                      className="mb-2 block text-sm font-medium text-slate-700"
+                      className="mb-2 block text-sm sm:text-base font-medium text-slate-700"
                     >
                       Other Category <span className="text-red-500">*</span>
                     </label>
@@ -1469,13 +1469,13 @@ const CreateEvent = ({ role = 'professional' }) => {
                     {formData.category.map((item) => (
                       <div
                         key={item}
-                        className="flex items-center gap-2 rounded-full bg-[#e6fffb] px-3 py-1 text-sm font-medium text-[#0d9488]"
+                        className="flex items-center gap-2 rounded-full bg-[#e6fffb] px-3 py-1 text-[10px] sm:text-xs font-medium text-[#0d9488]"
                       >
                         <span>{getCategoryDisplayLabel(item, customCategory)}</span>
                         <button
                           type="button"
                           onClick={() => handleCategorySelect(item)}
-                          className="text-xs font-bold"
+                          className="text-[10px] sm:text-xs font-bold"
                         >
                           x
                         </button>
@@ -1488,7 +1488,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <div className="md:col-span-2">
                 <label
                   htmlFor="event-rules"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
                 >
                   Event Rules
                 </label>
@@ -1522,7 +1522,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               />
 
               <div className="md:col-span-2 space-y-4">
-                <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                <label className="flex items-center gap-3 text-sm sm:text-base font-semibold text-slate-700">
                   <input
                     type="checkbox"
                     checked={formData.enableQuestionnaire}
@@ -1574,7 +1574,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <Button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="w-full rounded-lg border border-slate-300 px-6 !py-1 text-slate-700 shadow-none hover:bg-slate-50 sm:w-auto"
+                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none hover:bg-slate-50 sm:w-auto"
               >
                 Cancel
               </Button>
@@ -1588,7 +1588,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                   isAdminUpdating ||
                   isUploadingImages
                 }
-                className="w-full rounded-lg bg-[#0d9488] px-6 !py-1 font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] sm:w-auto"
+                className="w-full rounded-lg bg-[#0d9488] px-5 py-2.5 text-sm sm:text-base font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] sm:w-auto"
               >
                 {isEditMode ? 'Update Event' : isAdminRole ? 'Create Event' : 'Submit For Approval'}
               </Button>

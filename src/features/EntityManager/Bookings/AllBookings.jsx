@@ -109,9 +109,10 @@ const AllBookings = ({ handleSeeBookings }) => {
     <>
       <DashboardHeader title="All Bookings" />
 
-      <div className="min-h-screen px-4 py-6">
-        {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          {/* Filters */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {/* From Date */}
           <div className="flex flex-col">
             <span className="font-bold mb-1">From</span>
@@ -199,6 +200,7 @@ const AllBookings = ({ handleSeeBookings }) => {
           </div>
         )}
       </div>
+    </div>
     </>
   );
 };

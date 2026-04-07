@@ -1320,7 +1320,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                     </p>
                   </div>
                   <p className="mt-3 text-sm font-medium text-slate-600">
-                    Only image files up to 2 MB are allowed.
+                    Only image files up to 1 MB are allowed.
                   </p>
 
                   {formData.images.length > 0 && (

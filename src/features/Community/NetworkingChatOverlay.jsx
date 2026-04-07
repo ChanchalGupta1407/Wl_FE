@@ -24,15 +24,15 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
   const currentUserId = user?._id || user?.id;
 
   // Access control queries
-  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(venueId, {
+  const { data: confirmedBookingsData, isLoading: isLoadingBookings } = useGetConfirmedBookingsForEntityQuery(venueId, {
     skip: !venueId || !isAuthenticated,
   });
-  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+  const { data: subscriptionData, isLoading: isLoadingSubscription } = useGetSubscriptionStatusQuery(undefined, {
     skip: !isAuthenticated,
   });
 
   const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
-  const hasActiveSubscription = subscriptionData?.data?.status === 'active';
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
   const canChat = hasActiveBooking || hasActiveSubscription;
 
   const { data: history, isLoading } = useGetConversationMessagesQuery(
@@ -163,8 +163,8 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
         )}
         
         <div className="flex-1 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-slate-900 text-white shadow-lg">
-            <Icon name="ChatText" className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-teal-primary text-white shadow-lg">
+            <Icon name="Comment" className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
             <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest truncate">
@@ -192,7 +192,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
 
       {/* Access Control Notice - Clean Integrated Design */}
       {!canChat && (
-        <div className="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div className="px-4 py-2.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
              <Icon name="StarFilled" className="w-4 h-4 text-amber-400" />
              <p className="text-[10px] font-black uppercase tracking-widest opacity-90">Read-Only Mode</p>
@@ -288,7 +288,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
           disabled={!message.trim() || !canChat}
           className={`rounded-2xl w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-all shadow-lg ${
             message.trim() && canChat
-              ? 'bg-slate-900 text-white hover:bg-slate-800 hover:scale-105 active:scale-95 shadow-slate-200'
+              ? 'bg-gradient-to-r from-teal-400 to-teal-600 text-white hover:shadow-lg hover:scale-105 active:scale-95 shadow-teal-500/20'
               : 'bg-slate-100 text-slate-300 cursor-not-allowed shadow-none'
           }`}
         >

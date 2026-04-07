@@ -59,15 +59,15 @@ const NetworkingTab = ({ venueId, venueName }) => {
   }, [venueId, isAuthenticated, getEntityGroupChat, activeConversationId]);
 
   // Access control queries
-  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(venueId, {
+  const { data: confirmedBookingsData, isLoading: isLoadingBookings } = useGetConfirmedBookingsForEntityQuery(venueId, {
     skip: !venueId || !isAuthenticated,
   });
-  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+  const { data: subscriptionData, isLoading: isLoadingSubscription } = useGetSubscriptionStatusQuery(undefined, {
     skip: !isAuthenticated,
   });
 
   const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
-  const hasActiveSubscription = subscriptionData?.data?.status === 'active';
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
 
   // Listen for socket events
@@ -93,8 +93,9 @@ const NetworkingTab = ({ venueId, venueName }) => {
 
   // Check if current user is in hereNow list and handle automatic check-in
   useEffect(() => {
-    if (peopleData?.data?.hereNow && currentUserId) {
-      const isHere = peopleData.data.hereNow.some(u => u._id === currentUserId);
+    if (peopleData?.data && currentUserId) {
+      // Check if backend tells us we are checked in, OR fallback to checking hereNow
+      const isHere = peopleData.data.isCurrentUserActive || (peopleData.data.hereNow && peopleData.data.hereNow.some(u => u._id === currentUserId));
       setIsOptedIn(isHere);
 
       // Automatic check-in for active bookers/subscribers if not already in and not manually opted out
@@ -155,7 +156,8 @@ const NetworkingTab = ({ venueId, venueName }) => {
     }
   };
 
-  if (isLoading) return <Loading />;
+    const isCheckingAccess = isAuthenticated && (isLoadingBookings || isLoadingSubscription);
+    if (isLoading || isCheckingAccess) return <Loading />;
 
   const { hereNow = [], regulars = [] } = peopleData?.data || {};
   const isCurrentlyVisible = isOptedIn;
@@ -163,55 +165,55 @@ const NetworkingTab = ({ venueId, venueName }) => {
   return (
     <div className="space-y-12 pt-8">
       {/* Premium Networking Hub Section */}
-      <div className="bg-white border border-slate-100 rounded-[2.5rem] p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
+      <div className="bg-white border border-slate-100 rounded-3xl p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-[100px] -mr-40 -mt-40 transition-all group-hover:bg-primary/10"></div>
         <div className="flex flex-col lg:flex-row items-center justify-between gap-10 relative z-10">
           <div className="flex-1 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-4 mb-4">
               <div className="p-3 bg-primary/10 rounded-2xl shadow-sm border border-primary/10">
-                <Icon name="UsersThemeColour" className="w-6 h-6 text-primary" />
+                <Icon name="UsersThemeColour" className="w-10 h-10 text-primary" />
               </div>
               <div>
                 <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Networking Hub</h3>
                 <div className="flex items-center justify-center lg:justify-start gap-2 mt-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
+                  <span className="text-xs font-black text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
                 </div>
               </div>
             </div>
-            <p className="text-[15px] text-slate-500 leading-relaxed max-w-2xl font-medium">
+            <p className="text-sm text-slate-500 leading-relaxed max-w-2xl font-medium">
               Connect with fellow WorkLeisure members currently at {venueName || 'this venue'}. Your profile is only visible to others while you are checked in.
             </p>
           </div>
           <div className="flex-shrink-0 w-full lg:w-auto flex flex-col sm:flex-row items-center gap-4">
-             <Button
+             {/* <Button
                 onClick={handleOpenGroupChat}
                 disabled={isChatLoading}
-                className="w-full sm:w-auto bg-slate-900 text-white px-10 py-4 text-[11px] font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-slate-900/20 hover:bg-slate-800 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border border-slate-800"
+                className="w-full sm:w-auto bg-slate-900 text-white px-10 py-4 text-xs font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-slate-900/20 hover:bg-slate-800 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border border-slate-800"
              >
-                <Icon name="ChatText" className="w-5 h-5" />
+                <Icon name="Comment" className="w-5 h-5" />
                 {isChatLoading ? 'Opening...' : 'Join Group Chat'}
-             </Button>
+             </Button> */}
              
              {isCurrentlyVisible ? (
                 <Button 
                   onClick={handleCheckOut} 
-                  className="w-full sm:w-auto bg-white text-slate-400 border-2 border-slate-100 px-8 py-4 text-[11px] font-black uppercase tracking-widest rounded-2xl hover:bg-slate-50 hover:border-slate-200 transition-all group/btn flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto bg-white text-slate-400 border-2 border-slate-100 px-8 py-4 text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-slate-50 hover:border-slate-200 transition-all group/btn flex items-center justify-center gap-2"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover/btn:bg-slate-400 transition-colors"></span>
+                  <span className="w-2 h-2 rounded-full bg-slate-300 group-hover/btn:bg-slate-400 transition-colors"></span>
                   Hide Profile
                 </Button>
               ) : (
                 <Button 
                  onClick={handleCheckIn} 
                  disabled={!canAccessNetworking}
-                 className={`w-full sm:w-auto px-12 py-4 text-[11px] font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 ${
+                 className={`w-full sm:w-auto px-12 py-4 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 ${
                    canAccessNetworking 
                      ? 'bg-[#20B08E] text-white shadow-[#20B08E]/20 hover:scale-[1.02] active:scale-95 hover:shadow-[#20B08E]/40' 
                      : 'bg-slate-50 text-slate-300 cursor-not-allowed border border-slate-100 shadow-none'
                  }`}
                 >
-                  <Icon name="Location" className={`w-5 h-5 ${canAccessNetworking ? 'text-white' : 'text-slate-200'}`} />
+                  <Icon name="CheckmarkWhite" className={`w-8 h-8 ${canAccessNetworking ? 'text-white' : 'text-slate-200'}`} />
                   {canAccessNetworking ? "I'm Working Here" : "Booking Required"}
                 </Button>
               )}
@@ -221,9 +223,9 @@ const NetworkingTab = ({ venueId, venueName }) => {
 
       <Tabs defaultValue="hub" className="w-full">
         <TabsList className="flex justify-start sm:justify-center items-center gap-6 px-4 mb-10 overflow-x-auto no-scrollbar border-b-2 border-slate-50 pb-0">
-          <TabsTrigger value="hub" className="text-[11px] px-2">Present Now</TabsTrigger>
-          <TabsTrigger value="feed" className="text-[11px] px-2">Networking Feed</TabsTrigger>
-          <TabsTrigger value="chat" className="text-[11px] px-2">Venue Chat</TabsTrigger>
+          <TabsTrigger value="hub" className="text-xs px-2">Present Now</TabsTrigger>
+          <TabsTrigger value="feed" className="text-xs px-2">Networking Feed</TabsTrigger>
+          <TabsTrigger value="chat" className="text-xs px-2">Venue Chat</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hub" className="animate-in fade-in duration-500">
@@ -234,7 +236,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
                 <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight flex items-center gap-3">
                    People Here Now
                    <span className="flex items-center gap-1.5 text-[9px] bg-emerald-50 text-emerald-500 px-3 py-1 rounded-full border border-emerald-100 font-black tracking-widest shadow-sm">
-                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                      LIVE
                    </span>
                 </h3>
@@ -252,12 +254,12 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     />
                   ))
                 ) : (
-                  <div className="bg-slate-50/50 rounded-[2.5rem] p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
+                  <div className="bg-slate-50/50 rounded-3xl p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
                     <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
-                      <Icon name="Users" className="w-8 h-8 text-slate-200" />
+                      <Icon name="GlobeICON" className="w-8 h-8 text-slate-200" />
                     </div>
                     <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Be the first to check in!</p>
-                    <p className="text-[10px] text-slate-300 mt-2 font-bold">Network with others working here today.</p>
+                    <p className="text-xs text-slate-300 mt-2 font-bold">Network with others working here today.</p>
                   </div>
                 )}
               </div>
@@ -280,12 +282,12 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     />
                   ))
                 ) : (
-                  <div className="bg-slate-50/50 rounded-[2.5rem] p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
+                  <div className="bg-slate-50/50 rounded-3xl p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
                     <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
                       <Icon name="StarFilled" className="w-8 h-8 text-amber-100" />
                     </div>
                     <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No regulars yet</p>
-                    <p className="text-[10px] text-slate-300 mt-2 font-bold">Regular activity appears after multiple visits.</p>
+                    <p className="text-xs text-slate-300 mt-2 font-bold">Regular activity appears after multiple visits.</p>
                   </div>
                 )}
               </div>
@@ -299,7 +301,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
 
         <TabsContent value="chat" className="animate-in fade-in duration-500">
           <div className="max-w-4xl mx-auto px-2 sm:px-0">
-            <div className="bg-white border border-slate-100 rounded-[2.5rem] p-4 sm:p-6 shadow-2xl shadow-slate-200/40">
+            <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-slate-200/40">
               <NetworkingChatOverlay 
                 conversationId={activeConversationId}
                 venueId={venueId}

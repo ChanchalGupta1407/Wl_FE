@@ -892,7 +892,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             try {
               await checkIn({
                 entityId: formData.entity_id,
-                bookingId: result.bookingId,
+                bookingId: result.booking?._id || result.bookingId,
                 isActive: isVisibilityEnabled,
               }).unwrap();
             } catch (checkInErr) {
@@ -986,7 +986,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   try {
                     await checkIn({
                       entityId: formData.entity_id,
-                      bookingId: result.data?._id || result.bookingId,
+                      bookingId: result.booking?._id || result.bookingId,
                       isActive: isVisibilityEnabled,
                     }).unwrap();
                   } catch (checkInErr) {

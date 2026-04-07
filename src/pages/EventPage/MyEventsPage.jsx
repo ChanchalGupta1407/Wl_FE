@@ -41,7 +41,7 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => {
   const schedule = getEventSchedule(event);
 
   return (
-    <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
@@ -175,7 +175,7 @@ const MyEventsPage = () => {
       <DashboardHeader title="My Events" />
       <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
         <div className="mx-auto max-w-7xl px-1">
-          <section className="mb-6 overflow-hidden rounded-[30px] shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+          <section className="mb-6 overflow-hidden rounded-xl shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
             <div className="flex flex-col gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">

@@ -52,7 +52,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
   const categories = menuData?.categories || [];
   if (categories.length === 0) {
     return (
-      <Card className="py-6 mt-16 md:mt-0">
+      <Card className="py-6 mt-0 md:mt-16">
         <CardContent>
           <div className="text-center py-8 text-gray-400">
             <MdRestaurantMenu className="mx-auto text-5xl mb-3 opacity-30" />
@@ -64,7 +64,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
   }
 
   return (
-    <Card className="py-6 mt-16 md:mt-0">
+    <Card className="py-6 mt-0 md:mt-16">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Food Menu</CardTitle>
@@ -347,7 +347,7 @@ const WorkspaceDetailPage = () => {
   };
 
   return (
-    <div>
+    <div className="overflow-x-hidden">
       <SEO
         title="WorkLeisure | Redefining Remote Work Experience"
         description="WorkLeisure transforms cafes & spaces into work-friendly venues."
@@ -359,7 +359,7 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl flex mx-auto px-4 py-4">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-[18px] font-medium px-4 py-0.5 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
+            className="flex items-center gap-2 text-sm sm:text-base font-medium px-3 sm:px-4 py-2 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
             variant="ghost"
           >
             <span className="flex items-center justify-center p-1">
@@ -373,24 +373,23 @@ const WorkspaceDetailPage = () => {
       <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
         <Card>
           <CardContent className="p-0 relative">
-            <div className="w-full  h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
+            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
               {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
                   src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
                   alt={workspace.name}
-                  className="w-full h-96 object-cover rounded-[20px]"
+                  className="w-full h-[26rem] sm:h-96 object-cover rounded-[20px]"
                 />
               ) : (
                 <Icon name="ImageGallery" className="w-40 h-40 opacity-40" />
               )}
             </div>
 
-            <div className="flex items-center justify-between p-0">
+            <div className="relative p-0">
               <div
-                className="absolute w-72 md:w-96 px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl black-bg rounded-br-2xl
-              bottom-6 left-6 shadow-2xl backdrop-blur-sm bg-black/80"
+                className="absolute left-4 right-4 sm:left-6 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl rounded-br-2xl bottom-4 sm:bottom-6 shadow-2xl backdrop-blur-sm bg-black/80"
               >
-                <h1 className="md:text-2xl  font-bold white-text mb-2">{workspace.name}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold white-text mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   {totalReviews > 0 && (
@@ -410,20 +409,20 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview">
-              <TabsList className="w-full flex justify-start sm:justify-center items-center gap-3 px-2 py-2 mb-4">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
-                <TabsTrigger value="hours">Available Hours</TabsTrigger>
-                <TabsTrigger value="menu">Menu</TabsTrigger>
-                <TabsTrigger value="networking">Networking</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                <TabsTrigger value="events">Events</TabsTrigger>
+              <TabsList className="w-full flex flex-wrap sm:flex-nowrap justify-start sm:justify-center items-center gap-3 px-2 py-2 md:mb-0 mb-0 overflow-x-auto">
+                <TabsTrigger value="overview" className="min-w-max">Overview</TabsTrigger>
+                <TabsTrigger value="amenities" className="min-w-max">Available Amenities</TabsTrigger>
+                <TabsTrigger value="hours" className="min-w-max">Available Hours</TabsTrigger>
+                <TabsTrigger value="menu" className="min-w-max">Menu</TabsTrigger>
+                <TabsTrigger value="networking" className="min-w-max">Networking</TabsTrigger>
+                <TabsTrigger value="reviews" className="min-w-max">Reviews</TabsTrigger>
+                <TabsTrigger value="events" className="min-w-max">Events</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
+              <TabsContent value="overview" className="mt-3">
+                <Card className="py-6">
                   <CardHeader>
-                    <CardTitle>KeyHighlights</CardTitle>
+                    <CardTitle className="text-xl">KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-3 px-6 py-2">
@@ -457,7 +456,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="amenities" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
+                <Card className="py-6 mt-0 md:mt-16">
                   <CardHeader>
                     <CardTitle>Available Amenities</CardTitle>
                   </CardHeader>
@@ -509,7 +508,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="hours" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
+                <Card className="py-6 mt-0 md:mt-16">
                   <CardHeader>
                     <CardTitle>Opening Hours</CardTitle>
                   </CardHeader>
@@ -542,7 +541,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="reviews" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
+                <Card className="py-6 mt-0 md:mt-16">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
@@ -591,7 +590,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="networking" className="mt-6">
-                <Card className="py-6 mt-16 md:mt-0">
+                <Card className="py-6 mt-0 md:mt-16">
                   <CardContent className="px-6">
                     <NetworkingTab venueId={id} venueName={workspace?.name} />
                   </CardContent>
@@ -622,15 +621,15 @@ const WorkspaceDetailPage = () => {
           </div>
 
           <div className="space-y-6 sticky top-4 h-fit">
-            <Card className="py-2 mt-16">
+            <Card className="py-2 md:mt-16 mt-0">
               <CardHeader>
-                <CardTitle className="mb-1">Book This Space</CardTitle>
+                <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>
                 <div className="">
-                  <div className="text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
+                  <div className="text-xl sm:text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-6 px-6 mb-2">
+              <CardContent className="space-y-6 px-4 sm:px-6 mb-2">
                 <div className="p-3 bg-gray rounded-lg">
                   <div className="flex items-center justify-between text-sm">
                     <span>Available Seats:</span>
@@ -668,7 +667,7 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-primary white-text py-1.5 text-lg font-semibold rounded-lg shadow"
+                  className="w-full bg-primary white-text py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Now' : 'Fully Booked'}
@@ -689,28 +688,30 @@ const WorkspaceDetailPage = () => {
               }}
             >
               <CardHeader>
-                <CardTitle className="text-teal-primary text-2xl font-semibold mb-2">
+                <CardTitle className="text-teal-primary text-xl sm:text-2xl font-semibold mb-2">
                   Contact Host
                 </CardTitle>
               </CardHeader>
-              <div className="flex items-center gap-2 px-6 mb-4">
-                <Icon name="MapPin" className="w-12 h-12 text-teal-primary" />
-                <span className="text-gray text-base">{workspaceAddress}</span>
-
+              <div className="rounded-[18px] bg-slate-50 px-4 py-4 sm:px-6 mb-4">
+                <div className="flex items-start gap-3 mb-3 items-center">
+                  <Icon name="MapPin" className="w-9 h-9 text-teal-primary mt-1" />
+                  <span className="text-sm sm:text-base text-gray break-words">{workspaceAddress}</span>
+                </div>
                 {hasCoords && isAddressAvailable && (
-                  <span
+                  <button
+                    type="button"
                     onClick={() => openGoogleMapsByCoords(lat, lng)}
-                    className="text-xs text-primary underline whitespace-nowrap cursor-pointer"
+                    className="text-xs sm:text-sm text-primary underline whitespace-nowrap cursor-pointer"
                   >
                     Get Directions
-                  </span>
+                  </button>
                 )}
               </div>
 
-              <CardContent className="flex flex-col items-center px-6 pb-8">
+              <CardContent className="flex flex-col items-center px-4 sm:px-6 pb-8">
                 <a
                   href={hostPhone ? `tel:${hostPhone}` : undefined}
-                  className={`flex items-center justify-center rounded-lg py-1.5 px-5 w-full max-w-xs bg-primary white-text text-lg font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center justify-center rounded-[14px] py-2 px-4 w-full bg-primary white-text text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
                   onClick={(e) => {
                     if (!isAuthenticated) {
                       e.preventDefault();

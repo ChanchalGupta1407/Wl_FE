@@ -366,10 +366,10 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-primary
-   bg-[#0d9488]/90 px-6 py-6 text-white"
+   bg-white px-6 py-6 text-primary"
       >
         {/* Background Effects */}
-        <div className="pointer-events-none absolute inset-0 z-0">
+        <div className="pointer-events-none bg-white absolute inset-0 z-0">
           <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
           <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
         </div>
@@ -381,25 +381,25 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         >
           <Icon name="close" size={18} />
         </button>
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 bg-white">
           <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
           <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
         </div>
 
         <div className="relative z-10 flex items-start justify-between">
           <div className="flex-1 text-center">
-            <p className="text-base font-medium leading-7 text-white">
+            <p className="text-base font-medium leading-7 text-primary">
               Find offline experiences, join communities and connect with people
             </p>
-            <h2 className="mt-8 text-2xl font-bold text-white">
+            <h2 className="md:mt-8 mt-4 text-2xl font-bold text-primary">
               {step === 'entry' ? 'Enter Your Email' : 'Enter Your OTP'}
             </h2>
             {step === 'entry' ? (
-              <p className="mt-4 text-sm text-white">
+              <p className="mt-4 text-sm text-primary">
                 Use your email to receive a one-time OTP and continue.
               </p>
             ) : (
-              <p className="mt-4 text-sm text-white">We have sent the OTP to your email.</p>
+              <p className="mt-4 text-sm text-primary">We have sent the OTP to your email.</p>
             )}
             {eventTitle && (
               <p className="mt-2 text-sm tracking-[0.18em] font-bold  text-[#fff] underline">
@@ -410,7 +410,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         </div>
 
         {step === 'entry' ? (
-          <div className="relative z-10 mt-8 space-y-5">
+          <div className="relative z-10 md:mt-8 mt-3 space-y-5">
             <div className="space-y-3">
               <input
                 type="email"
@@ -423,11 +423,10 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 }}
                 placeholder="Enter your email"
                 style={textInputStyle}
-                className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
-                  emailError ? 'border-red-400/70' : 'border-slate-200'
-                }`}
+                className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${emailError ? 'border-red-400/70' : 'border-slate-200'
+                  }`}
               />
-              {emailError && <p className="text-base text-white">{emailError}</p>}
+              {emailError && <p className="text-base text-primary">{emailError}</p>}
             </div>
 
             {/* {!isEmailMethod ? (
@@ -466,7 +465,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
               {isSubmitting ? 'Sending...' : 'Send OTP'}
             </Button>
 
-            <p className="text-center text-sm leading-6 text-white">
+            <p className="text-center text-sm leading-6 text-primary">
               By continuing, you agree to our Terms of Service Privacy Policy
             </p>
 
@@ -512,9 +511,8 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
-                      digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
-                    }`}
+                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
+                      }`}
                   />
                 ))}
               </div>

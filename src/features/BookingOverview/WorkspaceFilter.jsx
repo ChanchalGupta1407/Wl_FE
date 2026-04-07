@@ -226,7 +226,7 @@ const WorkspaceFilter = ({
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 border-teal-primary rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:max-w-xl lg:w-auto text-teal-primary font-medium text-base h-10 border"
+                  className="flex items-center text-xs justify-center gap-2 px-4 md:py-2.5 py-1 border-teal-primary rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:max-w-xl lg:w-auto text-teal-primary font-medium h-10 border"
                   title="Filters"
                 >
                   <Icon name="Filter" className="w-6 h-6 text-teal-primary fill-teal-primary" />

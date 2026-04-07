@@ -251,16 +251,16 @@ const PublicEventsPage = () => {
   return (
     <div className="mx-auto mt-4 max-w-7xl px-2">
       <div className="mb-4">
-        <Button
+        <button
           type="button"
           onClick={() => navigate(-1)}
-          className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          className="md:w-full inline-flex bg-primary sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20 bg-white px-5 md:py-2 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
         >
           ← Back
-        </Button>
+        </button>
       </div>
 
-      <section className="relative overflow-hidden rounded-2xl bg-primary">
+      <section className="relative overflow-hidden rounded-xl bg-primary">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80"
@@ -273,7 +273,7 @@ const PublicEventsPage = () => {
         <div className="relative px-6 py-12 text-white">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h1 className="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
+              <h1 className="mt-3 max-w-4xl text-2xl md:mb-0 mb-4 font-bold leading-tight md:text-5xl">
                 Discover, host, and book community events across partner venues
               </h1>
             </div>
@@ -281,20 +281,20 @@ const PublicEventsPage = () => {
               <Button
                 type="button"
                 onClick={openCreateFlow}
-                className="rounded-2xl border border-slate-200 !bg-white px-5 py-2 !text-primary !hover:bg-white hover:border-[#0d9488]/35 "
+                className="w-full sm:w-auto text-xs md:text-sm rounded-2xl border border-slate-200 !bg-white px-5 md:py-2 py-1 !text-primary !hover:bg-white"
               >
                 + Host An Event
               </Button>
             </div>
           </div>
 
-          <div className="mt-8 rounded-lg border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+          <div className="md:mt-8 mt-0 rounded-lg border border-white/10 bg-white/10 p-4 backdrop-blur-md">
             {hasActiveFilters && (
               <div className="mb-3 flex justify-end">
                 <Button
                   type="button"
                   onClick={resetFilters}
-                  className="rounded-2xl border border-slate-200 bg-white px-5 py-2 text-slate-700 hover:border-[#0d9488]/35"
+                  className="rounded-2xl border border-slate-200 bg-white px-5 md:py-2 py-1 text-slate-700 hover:border-[#0d9488]/35"
                 >
                   Reset Filters
                 </Button>
@@ -313,7 +313,7 @@ const PublicEventsPage = () => {
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
                     placeholder="Search by title, category, venue, or city"
-                    className="h-12 w-full rounded-lg border border-white/10 bg-white pl-12 pr-4 text-sm text-slate-900 outline-none"
+                    className="md:h-12 h-9 w-full rounded-lg border border-white/10 bg-white pl-12 pr-4 text-sm text-slate-900 outline-none"
                   />
                 </div>
               </div>
@@ -321,7 +321,7 @@ const PublicEventsPage = () => {
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">City</label>
                 <Select value={selectedCity} onValueChange={setSelectedCity} variant="modern">
-                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                     <SelectValue placeholder="Select city" />
                   </SelectTrigger>
                   <SelectContent>
@@ -341,7 +341,7 @@ const PublicEventsPage = () => {
                   onValueChange={setSelectedCategory}
                   variant="modern"
                 >
-                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -356,14 +356,14 @@ const PublicEventsPage = () => {
 
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
-                <div className="flex h-12 items-center rounded-lg border border-white/10 bg-white px-2">
+                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white px-2">
                   <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
                 </div>
               </div>
 
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Start after</label>
-                <div className="flex h-12 items-center rounded-lg border border-white/10 bg-white px-3">
+                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white px-3">
                   <CommonTimePicker value={selectedTime} onChange={setSelectedTime} theme="light" />
                 </div>
               </div>
@@ -371,7 +371,7 @@ const PublicEventsPage = () => {
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
                 <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
-                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                     <SelectValue placeholder="Select venue" />
                   </SelectTrigger>
                   <SelectContent>
@@ -391,7 +391,7 @@ const PublicEventsPage = () => {
                   onValueChange={setSelectedTimeBucket}
                   variant="modern"
                 >
-                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                     <SelectValue placeholder="Select time" />
                   </SelectTrigger>
                   <SelectContent>
@@ -407,7 +407,7 @@ const PublicEventsPage = () => {
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Sort by</label>
                 <Select value={sortBy} onValueChange={setSortBy} variant="modern">
-                  <SelectTrigger className="h-12 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                     <SelectValue placeholder="Sort events" />
                   </SelectTrigger>
                   <SelectContent>
@@ -458,7 +458,7 @@ const PublicEventsPage = () => {
           )}
         </section>
 
-        <section className="mt-10">
+        <section className="md:mt-10 mt-6">
           <h2 className="text-xl font-bold text-slate-900">Popular Categories</h2>
           {featuredCategories.length > 0 ? (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -510,7 +510,7 @@ const PublicEventsPage = () => {
             <Button
               type="button"
               onClick={() => navigate('/events/past')}
-              className="rounded-2xl border border-slate-200 bg-white px-5 py-2 text-slate-700 hover:border-[#0d9488]/35"
+              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-white px-5 md:py-2 py-1 text-slate-700 hover:border-[#0d9488]/35"
             >
               View Past Events
             </Button>
@@ -547,7 +547,7 @@ const PublicEventsPage = () => {
                 return (
                   <article
                     key={event._id}
-                    className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                    className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                   >
                     <div className="relative">
                       <img
@@ -568,13 +568,13 @@ const PublicEventsPage = () => {
                       <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-500">{event.tagline}</p>
 
-                      <div className="mt-4 space-y-2 text-sm text-slate-600">
+                      <div className="md:mt-4 mt-2 space-y-2 text-sm text-slate-600">
                         <div className="flex items-center gap-2">
                           <Icon name="User" className="h-9 w-9 text-[#0d9488]" />
                           <span>{event.venueName}</span>
                         </div>
                         <div className="flex items-center gap-2 relative right-1.5 bottom-3">
-                          <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
+                          <Icon name="MapPin" className="h-9 w-9 text-[#0d9488]" />
                           <span>{event.location?.city}</span>
                         </div>
                       </div>
@@ -598,7 +598,7 @@ const PublicEventsPage = () => {
                         </div>
                       </div>
 
-                      <div className="mt-5 flex gap-3">
+                      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                         <Button
                           type="button"
                                 onClick={() =>
@@ -609,7 +609,7 @@ const PublicEventsPage = () => {
                                     },
                                   })
                                 }
-                          className="flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+                          className="w-full sm:flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 md:py-2 py-1 text-[#0d9488] hover:bg-[#f0fdfa]"
                         >
                           View Details
                         </Button>
@@ -617,7 +617,7 @@ const PublicEventsPage = () => {
                           type="button"
                           disabled={isFull}
                           onClick={() => openJoinFlow(event)}
-                          className={`flex-1 rounded-2xl px-5 py-2 text-white ${
+                          className={`w-full sm:flex-1 rounded-2xl px-5 md:py-2 py-1 text-white ${
                             isFull
                               ? 'cursor-not-allowed bg-slate-300'
                               : 'bg-[#0d9488] hover:bg-[#0f766e]'
@@ -645,7 +645,7 @@ const PublicEventsPage = () => {
           )}
         </section>
 
-        <section className="mt-10 overflow-hidden rounded-[30px] border border-slate-200 bg-[linear-gradient(135deg,#ecfeff_0%,#ffffff_45%,#f8fafc_100%)] p-6 shadow-sm">
+        <section className="mt-10 overflow-hidden rounded-lg border border-slate-200 bg-[linear-gradient(135deg,#ecfeff_0%,#ffffff_45%,#f8fafc_100%)] p-6 shadow-sm">
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[#0d9488]">
@@ -668,7 +668,7 @@ const PublicEventsPage = () => {
             </div>
 
             {pastEventPreview.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {pastEventPreview.map((event) => (
                   <div
                     key={event._id}

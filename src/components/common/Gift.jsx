@@ -25,10 +25,10 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
       <div className="p-4">
         <div className="flex justify-between items-start mb-3">
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-0.5 leading-tight">
+            <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-0.5 leading-tight break-words">
               {voucher.code}
             </h3>
-            <p className="text-xs text-gray-500 font-medium">
+            <p className="text-xs text-gray-500 font-medium line-clamp-1">
               {voucher.entity_name || (voucher.entity_id && voucher.entity_id.name) || ''}
             </p>
           </div>
@@ -43,38 +43,38 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         </div>
 
         <div className="mb-3">
-          <div className="text-xl font-bold text-primary mb-1">{discountLabel}</div>
-          <p className="text-xs text-gray-600 line-clamp-2">
+          <div className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-1">{discountLabel}</div>
+          <p className="text-xs sm:text-xs text-gray-600 line-clamp-2">
             {voucher.message || voucher.description || ''}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 items-center mb-3">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center mb-3">
           {voucher.apply_to_bookings && (
-            <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-medium border border-blue-100">
-              Applies to bookings
+            <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[9px] sm:text-[10px] font-medium border border-blue-100 whitespace-nowrap">
+                Applies to bookings
             </span>
           )}
 
           {voucher.apply_to_fnb_orders && (
-            <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[10px] font-medium border border-amber-100">
-              Applies to F&B orders
+            <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[9px] sm:text-[10px] font-medium border border-amber-100 whitespace-nowrap">
+               Applies to F&B orders
             </span>
           )}
         </div>
 
-        <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-3">
-          <span>Valid until {validUntil}</span>
+        <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-3 gap-2">
+          <span className="text-[11px] sm:text-xs truncate">Valid until {validUntil}</span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+            className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium whitespace-nowrap ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
           >
             {voucher.is_active ? 'Active' : 'Inactive'}
           </span>
         </div>
       </div>
 
-      <div className="h-10 bg-primary flex items-center justify-center">
-        <span className="text-sm font-mono text-white tracking-wider">CODE: {voucher.code}</span>
+      <div className="h-10 bg-primary flex items-center justify-center px-2">
+        <span className="text-xs sm:text-sm font-mono text-white tracking-wider truncate">CODE: {voucher.code}</span>
       </div>
     </div>
   );
@@ -105,43 +105,43 @@ function VoucherModal({ voucher, onClose }) {
   if (voucher.apply_to_fnb_orders) terms.push('Applies to F&B orders');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md sm:max-w-2xl mx-14 max-h-[90vh] overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md sm:max-w-2xl mx-auto max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 rounded-full"
+          className="absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
         >
-          <Icon name="Close" alt="Close" className="w-10 h-10" />
+          <Icon name="Close" alt="Close" className="w-6 h-6 sm:w-8 sm:h-8" />
         </button>
 
         <div className="h-2 sm:h-3 bg-gradient-to-r bg-primary" />
 
         <div className="p-4 sm:p-8">
-          <div className="flex gap-2 sm:gap-4 mb-4 items-center sm:mb-6">
-            <div className="p-2 sm:p-3 bg-primary rounded-xl flex items-center justify-center">
-              <Icon name="GiftWhite" alt="Gift" className="w-6 h-6 sm:w-8 sm:h-8" />
+          <div className="flex gap-2 sm:gap-4 mb-4 items-start sm:mb-6">
+            <div className="p-2 sm:p-3 bg-primary rounded-xl flex items-center justify-center flex-shrink-0">
+              <Icon name="GiftWhite" alt="Gift" className="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
-            <div>
-              <h2 className="text-xl sm:text-3xl font-bold text-gray-800">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold text-gray-800 break-words">
                 {voucher.title || voucher.code}
               </h2>
-              <p className="text-gray-600">{voucher.subtitle || voucher.entity_name || ''}</p>
+              <p className="text-sm sm:text-base text-gray-600 line-clamp-1">{voucher.subtitle || voucher.entity_name || ''}</p>
             </div>
           </div>
 
-          <div className="bg-blue-50 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 text-center">
+          <div className="bg-blue-50 rounded-xl p-3 sm:p-6 mb-4 sm:mb-6 text-center">
             {voucher.voucher_image || voucher.voucher_image_url ? (
               <div className="relative">
                 <img
                   src={voucher.voucher_image || voucher.voucher_image_url}
                   alt="voucher"
-                  className="mx-auto max-h-[30vh] sm:max-h-[60vh] w-auto object-contain rounded-md"
+                  className="mx-auto max-h-[25vh] sm:max-h-[50vh] lg:max-h-[60vh] w-auto object-contain rounded-md"
                 />
               </div>
             ) : (
-              <div className="text-gray-600">No voucher image available</div>
+              <div className="text-gray-600 text-sm">No voucher image available</div>
             )}
           </div>
         </div>

@@ -134,10 +134,10 @@ const BookingDashboardForUser = () => {
         </div>
 
         {/* My Insights Section */}
-        <div className="mt-12 mb-8">
-          <div className="flex items-center space-x-3 mb-6 ml-1">
+        <div className="md:mt-12 md:mb-8 mt-8 mb-0">
+          <div className="flex items-center space-x-3 mb-6 md:mb-2 ml-1">
             <div className="w-1.5 h-8 bg-[#0d9488] rounded-full" />
-            <h2 className="text-slate-800 text-2xl font-bold tracking-tight">My Insights</h2>
+            <h2 className=" text-xl sm:text-2xl font-semibold tracking-tight">My Insights</h2>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">

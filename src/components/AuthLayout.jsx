@@ -17,7 +17,7 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}
-      <div className="w-full max-w-6xl flex justify-between items-center mb-6 lg:hidden px-2">
+      <div className="w-full max-w-6xl flex justify-between items-center md:mb-6 mb-0 lg:hidden px-2">
         <a
           href="/"
           className="flex items-center gap-2 text-teal-primary font-medium hover:opacity-80 transition-opacity"

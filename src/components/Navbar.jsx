@@ -36,6 +36,7 @@ export default function Navbar() {
   })();
   const [scrolled, setScrolled] = useState(false);
   const isHomePage = pathname === '/';
+  const isEventsRoute = pathname === '/events' || pathname.startsWith('/events/');
 
   useEffect(() => {
     if (!isHomePage) {
@@ -56,11 +57,9 @@ export default function Navbar() {
 
   return (
     <div
-      className={`${
-        isHomePage ? (scrolled ? 'fixed' : 'absolute') : 'fixed'
-      } inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${
-        scrolled ? 'top-5 md:top-8' : 'top-5 md:top-2'
-      }`}
+      className={`${isHomePage ? (scrolled ? 'fixed' : 'absolute') : 'fixed'
+        } inset-x-0 z-50 px-3 sm:px-4 transition-all duration-300 ${scrolled ? 'top-5 md:top-8' : 'top-5 md:top-2'
+        }`}
     >
       {scrolled ? (
         <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-color bg-color-custom shadow-lg">
@@ -139,6 +138,18 @@ export default function Navbar() {
                     to="/working-professional/subscription-plans"
                   >
                     Subscription Plans
+                  </Link>
+
+                  <Link
+                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                      ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
+                      : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
+                      }`}
+                    to="/events"
+                  >
+                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <span className="relative">Events</span>
+                    <span className="relative h-2.5 w-2.5 rounded-full bg-[#14b8a6]" />
                   </Link>
 
                   <Link to="/register">
@@ -248,8 +259,25 @@ export default function Navbar() {
                     Subscription Plans
                   </Link>
 
+                  <Link
+                    to="/events"
+                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                      ? 'border-white/70 bg-white text-[#0d9488] shadow-[0_14px_28px_rgba(15,23,42,0.2)]'
+                      : 'border-white/25 bg-white/10 text-white hover:border-white/55 hover:bg-white/16'
+                      }`}
+                  >
+                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <span className="relative">Events</span>
+                    <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
+                    {/* <span
+                      className={`relative h-2.5 w-2.5 rounded-full ${
+                        isEventsRoute ? 'bg-[#14b8a6]' : 'bg-white/80 group-hover:bg-white'
+                      }`}
+                    /> */}
+                  </Link>
+
                   <Link to="/register">
-                    <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
+                    <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary">
                       Register
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
@@ -287,7 +315,7 @@ export default function Navbar() {
       />
       <aside
         id="mobile-sheet"
-        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[65%] max-w-[320px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`md:hidden fixed inset-y-0 left-0 z-[70] w-[85%] max-w-[360px] transform transition-transform duration-300 ease-out ${open ? 'translate-x-0' : '-translate-x-full'}`}
         role="dialog"
         aria-modal="true"
       >
@@ -379,6 +407,17 @@ export default function Navbar() {
                   className="block py-3 text-base font-semibold"
                 >
                   Subscription Plans
+                </Link>
+                <Link
+                  to="/events"
+                  onClick={() => setOpen(false)}
+                  className={`mt-2 flex items-center justify-between rounded-lg border px-4 py-3 text-base font-semibold transition ${isEventsRoute
+                    ? 'border-[#0d9488] bg-[linear-gradient(135deg,rgba(13,148,136,0.24),rgba(20,184,166,0.08))] text-white shadow-[0_12px_24px_rgba(13,148,136,0.18)]'
+                    : 'border-white/15 bg-white/5 text-white hover:border-[#2dd4bf]/40 hover:bg-white/10'
+                    }`}
+                >
+                  <span>Events</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#14b8a6]" />
                 </Link>
                 <Link to="/signin">
                   <Button

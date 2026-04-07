@@ -1,0 +1,270 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import AdminPortalHeader from '../AdminPortalHeader';
+import TablePagination from '../Pagination';
+import { Button } from '../../features/BookingOverview/ui/button';
+import ActionMenu from '../common/ActionMenu';
+import Icon from '../Icon/Icon';
+import {
+  formatCategoryLabel,
+  formatDate,
+  formatPrice,
+  formatTimeRange,
+  getEventDateStatus,
+  getEventSchedule,
+} from '../../pages/EventPage/eventPageUtils';
+import { useGetAdminEventsQuery } from '../../store/services/eventApi';
+
+const statuses = ['All', 'Pending Approval', 'Approved', 'Rejected', 'Past Events'];
+const EVENTS_PER_PAGE = 10;
+
+const getStatusClass = (status) => {
+  if (status === 'Approved') return 'bg-emerald-100 text-emerald-700';
+  if (status === 'Rejected') return 'bg-red-100 text-red-700';
+  return 'bg-amber-100 text-amber-700';
+};
+
+const isEventEditable = (event = {}) => {
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  return (
+    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    getEventDateStatus(event) !== 'past'
+  );
+};
+
+const getEditLockedLabel = (event = {}) => {
+  const eventDateStatus = getEventDateStatus(event);
+  if (eventDateStatus === 'past') return 'Past Locked';
+
+  const normalizedStatus = String(event.status || '').toLowerCase();
+  if (normalizedStatus === 'approved') return 'Approved Locked';
+  if (normalizedStatus === 'rejected') return 'Rejected Locked';
+
+  return 'Edit Unavailable';
+};
+
+const AdminAllEventsPage = () => {
+  const navigate = useNavigate();
+  const [activeStatus, setActiveStatus] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const adminQueryParams = useMemo(
+    () => ({
+      ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
+      dateFilter: activeStatus === 'Past Events' ? 'past' : 'active',
+      page: currentPage,
+      limit: EVENTS_PER_PAGE,
+    }),
+    [activeStatus, currentPage],
+  );
+
+  const {
+    data: adminEventsResponse,
+    isLoading,
+    isError,
+  } = useGetAdminEventsQuery(adminQueryParams);
+
+  const events = useMemo(() => adminEventsResponse?.data || [], [adminEventsResponse]);
+  const totalCount = adminEventsResponse?.pagination?.total || 0;
+  const hasActiveFilters = activeStatus !== 'All';
+
+  const handleResetFilters = () => {
+    setActiveStatus('All');
+    setCurrentPage(1);
+  };
+
+  if (isLoading) {
+    return (
+      <div>
+        <AdminPortalHeader title="All Events" />
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <h2 className="text-xl font-bold text-slate-900">Loading events...</h2>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div>
+        <AdminPortalHeader title="All Events" />
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <h2 className="text-xl font-bold text-slate-900">Failed to load events</h2>
+            <p className="mt-2 text-sm text-slate-500">Please try again.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <AdminPortalHeader title="All Events" />
+      <div className="mx-auto max-w-7xl px-3 py-3">
+        <div className="mb-2">
+          <Button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          >
+            ← Back
+          </Button>
+        </div>
+        <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+          <div className="px-6 py-6">
+            <h1 className="text-2xl font-bold">All Event Records</h1>
+            <p className="mt-1 text-sm text-white/85">
+              Review current event records by status, or switch to Past Events for events already gone by current date and time.
+            </p>
+          </div>
+        </section>
+
+        <div className="mt-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-3">
+              {statuses.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setActiveStatus(status);
+                    setCurrentPage(1);
+                  }}
+                  className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
+                    activeStatus === status
+                      ? 'bg-[#0d9488] text-white'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:border-[#0d9488]/35'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                onClick={handleResetFilters}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+              >
+                Reset Filters
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-[#0d9488] text-white ">
+                <tr>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Title</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">
+                    Category
+                  </th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Host</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Venue</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Date</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Time</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Price</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Status</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((event) => {
+                  const schedule = getEventSchedule(event);
+                  const actionItems = [
+                    {
+                      label: 'View Details',
+                      icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+                      onClick: () =>
+                        navigate(`/admin/events/detail?eventId=${event._id}`, {
+                          state: {
+                            eventType: 'admin',
+                            isAdminView: true,
+                            eventId: event._id,
+                          },
+                        }),
+                    },
+                    isEventEditable(event)
+                      ? {
+                          label: 'Edit',
+                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          onClick: () =>
+                            navigate(`/admin/events/edit?eventId=${event._id}`, {
+                              state: { editEvent: event, isEditMode: true, eventId: event._id },
+                            }),
+                        }
+                      : {
+                          label: getEditLockedLabel(event),
+                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          onClick: () => {},
+                          disabled: true,
+                        },
+                  ];
+
+                  return (
+                    <tr key={event._id} className="border-t border-slate-100">
+                      <td className="px-5 py-4 font-semibold text-slate-900">{event.title}</td>
+                      <td className="px-5 py-4 text-slate-700">
+                        {formatCategoryLabel(event.category)}
+                      </td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{event.venueName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">
+                        {formatDate(schedule.date)}
+                      </td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">
+                        {formatTimeRange(schedule.startTime, schedule.endTime)}
+                      </td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap">{formatPrice(event)}</td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-lg px-3 py-1 text-xs font-semibold text-nowrap ${getStatusClass(event.status)}`}
+                        >
+                          {event.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-2">
+                        <ActionMenu row={event} actions={actionItems} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {events.length === 0 && (
+            <div className="px-6 py-14 text-center">
+              <h2 className="text-xl font-bold text-slate-900">No events found</h2>
+              <p className="mt-2 text-sm text-slate-500">
+                {activeStatus === 'Past Events'
+                  ? 'There are no past events right now.'
+                  : 'There are no active events in this status right now.'}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {totalCount > EVENTS_PER_PAGE && (
+          <div className="mt-4">
+            <TablePagination
+              page={currentPage}
+              totalCount={totalCount}
+              itemsPerPage={EVENTS_PER_PAGE}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminAllEventsPage;

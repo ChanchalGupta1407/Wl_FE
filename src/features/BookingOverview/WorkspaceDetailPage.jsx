@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
-import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
 import toastService from '../../utils/toastService';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
@@ -14,14 +13,17 @@ import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import StarRating from '../EntityManager/Feedback/StarRating';
 import { formatTo12Hour } from '../../utils/timeUtils';
+import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
 import { MdRestaurantMenu } from 'react-icons/md';
 import Loading from '../../components/Loading';
+import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
 import { useCheckInMutation } from '@/store/services/communityApi';
+import { useGetEventsQuery } from '../../store/services/eventApi';
 
 const FOOD_TYPE_COLORS = {
   veg: '#22c55e',
@@ -155,6 +157,16 @@ const WorkspaceDetailPage = () => {
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
+  const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id }, { skip: !id });
+
+  const approvedEvents = useMemo(() => {
+    return (venueEventsResponse?.data || []).filter((event) => {
+      const dateStatus = getEventDateStatus(event);
+      return (event.status || 'Pending Approval') === 'Approved' && dateStatus !== 'past';
+    });
+  }, [venueEventsResponse]);
+
+  const canHostEvents = workspace?.allowEventHosting !== false;
 
   const hostPhone = workspace?.contact_no || workspace?.owner?.contact_no || null;
   // Prefer labeled fields from API; fall back to GeoJSON coordinates[lng, lat]
@@ -303,6 +315,37 @@ const WorkspaceDetailPage = () => {
     window.open(url, '_blank');
   };
 
+  const handleHostEventClick = () => {
+    if (!canHostEvents) {
+      toastService.info('This venue is not accepting event hosting requests right now.');
+      return;
+    }
+
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/create?workspaceId=${workspace._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/create?workspaceId=${workspace._id}`);
+  };
+
+  const handleJoinEventClick = (event) => {
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/${event?._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/${event._id}`, {
+      state: {
+        eventType: 'public',
+        action: 'join',
+        eventId: event._id,
+      },
+    });
+  };
+
   return (
     <div>
       <SEO
@@ -371,9 +414,10 @@ const WorkspaceDetailPage = () => {
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="amenities">Available Amenities</TabsTrigger>
                 <TabsTrigger value="hours">Available Hours</TabsTrigger>
-                 <TabsTrigger value="menu">Menu</TabsTrigger>
-                 <TabsTrigger value="networking">Networking</TabsTrigger>
-                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="menu">Menu</TabsTrigger>
+                <TabsTrigger value="networking">Networking</TabsTrigger>
+                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="events">Events</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-6">
@@ -497,62 +541,83 @@ const WorkspaceDetailPage = () => {
                 <MenuTabContent entityId={id} entityName={workspace?.name} />
               </TabsContent>
 
-               <TabsContent value="reviews" className="mt-6">
-                 <Card className="py-6 mt-16 md:mt-0">
-                   <CardHeader>
-                     <CardTitle className="flex items-center justify-between">
-                       <span>Reviews ({totalReviews})</span>
-                       {/* <div className="flex items-center gap-2">
+              <TabsContent value="reviews" className="mt-6">
+                <Card className="py-6 mt-16 md:mt-0">
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <span>Reviews ({totalReviews})</span>
+                      {/* <div className="flex items-center gap-2">
                          {renderStars(averageRating)}
                          <span className="text-lg font-bold">{averageRating}</span>
                        </div> */}
-                       <div className="flex items-center gap-2">
-                         <StarRating rating={averageRating} size={16} />
-                         <span className="text-lg font-bold">{averageRating}</span>
-                       </div>
-                     </CardTitle>
-                   </CardHeader>
-                   <CardContent>
-                     <div className="px-6">
-                       {workspaceReviews.length ? (
-                         workspaceReviews.map((review) => (
-                           <div key={review.id} className="border-b pb-4 last:border-0">
-                             <div className="flex items-center justify-between mb-2">
-                               <div className="flex items-center gap-3">
-                                 <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
-                                   {review.userId?.name?.charAt(0) || 'A'}
-                                 </div>
-                                 <div>
-                                   <div className="font-medium">
-                                     {review.userId?.name || 'Anonymous'}
-                                   </div>
-                                   <div className="text-sm text-gray">
-                                     {new Date(review.createdAt).toLocaleDateString()}
-                                   </div>
-                                 </div>
-                               </div>
-                               <div className="relative">
-                                 <StarRating rating={review.ratings?.overallExperience} size={18} />
-                               </div>
-                             </div>
-                             <p className="mt-4 text-lg">{review.feedbackText}</p>
-                           </div>
-                         ))
-                       ) : (
-                         <p className="text-gray">No reviews yet. Be the first to review!</p>
-                       )}
-                     </div>
-                   </CardContent>
-                 </Card>
-               </TabsContent>
+                      <div className="flex items-center gap-2">
+                        <StarRating rating={averageRating} size={16} />
+                        <span className="text-lg font-bold">{averageRating}</span>
+                      </div>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="px-6">
+                      {workspaceReviews.length ? (
+                        workspaceReviews.map((review) => (
+                          <div key={review.id} className="border-b pb-4 last:border-0">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
+                                  {review.userId?.name?.charAt(0) || 'A'}
+                                </div>
+                                <div>
+                                  <div className="font-medium">
+                                    {review.userId?.name || 'Anonymous'}
+                                  </div>
+                                  <div className="text-sm text-gray">
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="relative">
+                                <StarRating rating={review.ratings?.overallExperience} size={18} />
+                              </div>
+                            </div>
+                            <p className="mt-4 text-lg">{review.feedbackText}</p>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-gray">No reviews yet. Be the first to review!</p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-               <TabsContent value="networking" className="mt-6">
-                 <Card className="py-6 mt-16 md:mt-0">
-                   <CardContent className="px-6">
-                      <NetworkingTab venueId={id} venueName={workspace?.name} />
-                   </CardContent>
-                 </Card>
-               </TabsContent>
+              <TabsContent value="networking" className="mt-6">
+                <Card className="py-6 mt-16 md:mt-0">
+                  <CardContent className="px-6">
+                    <NetworkingTab venueId={id} venueName={workspace?.name} />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="events" className="mt-6">
+                <UpcomingEventsSection
+                  events={approvedEvents}
+                  canHostEvent={canHostEvents}
+                  onHostEvent={handleHostEventClick}
+                  onViewAllEvents={() =>
+                    navigate('/workspace-events', {
+                      state: {
+                        workspace,
+                      },
+                    })
+                  }
+                  onViewEvent={(event) =>
+                    navigate(`/events/${event._id}`, {
+                      state: { eventType: 'public', action: 'view', eventId: event._id },
+                    })
+                  }
+                  onJoinEvent={handleJoinEventClick}
+                />
+              </TabsContent>
             </Tabs>
           </div>
 
@@ -701,7 +766,6 @@ const WorkspaceDetailPage = () => {
           </div>
         </div>
       )}
-      
     </div>
   );
 };

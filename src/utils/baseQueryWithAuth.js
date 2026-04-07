@@ -20,7 +20,9 @@ const createBaseQuery = () => {
         endpoint === 'forgetPassword' ||
         endpoint === 'reset-password' ||
         endpoint === 'resetPassword' ||
-        endpoint === 'googleLogin'
+        endpoint === 'googleLogin' ||
+        endpoint === 'sendEmailOtp' ||
+        endpoint === 'verifyEmailOtpLogin'
       ) {
         return headers;
       }
@@ -53,6 +55,8 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       'login',
       'register',
       'google-login',
+      'send-email-otp',
+      'verify-email-otp-login',
       'verify-email',
       'forgot-password',
       'reset-password',

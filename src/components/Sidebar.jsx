@@ -7,7 +7,12 @@ import { IoHome, IoWalletOutline } from 'react-icons/io5';
 // import { CiLogout } from 'react-icons/ci';
 // import { GrDocumentVerified } from 'react-icons/gr';
 import { PiListStarBold } from 'react-icons/pi';
-import { MdRestaurantMenu, MdDeliveryDining, MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
+import {
+  MdRestaurantMenu,
+  MdDeliveryDining,
+  MdKeyboardArrowDown,
+  MdKeyboardArrowUp,
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
@@ -61,14 +66,19 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   const activeClass = 'bg-white/20 border-r-4 border-white';
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
 
+  const isPathActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(path + '/');
+
   const renderMenu = (menus) =>
-    menus.map(({ title, icon, path, exact, subMenus }, index) => {
-      const isSubmenuOpen = openSubmenu === title;
-      const isSubmenuActive = subMenus?.some(sub => location.pathname.startsWith(sub.path));
+    menus.map(({ title, icon, path, exact, subMenus, activePaths }, index) => {
+      const isCustomActive = activePaths?.some((p) => isPathActive(p));
+      const isSubmenuOpen =
+        openSubmenu === title || subMenus?.some((sub) => isPathActive(sub.path));
+      const isSubmenuActive = subMenus?.some((sub) => isPathActive(sub.path)) || isCustomActive;
 
       if (subMenus) {
         return (
-          <li key={index}>
+          <li key={title}>
             <button
               onClick={() => toggleSubmenu(title)}
               className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
@@ -91,14 +101,18 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
               </div>
               {!collapsed && (
                 <span>
-                  {isSubmenuOpen ? <MdKeyboardArrowUp size={20} /> : <MdKeyboardArrowDown size={20} />}
+                  {isSubmenuOpen ? (
+                    <MdKeyboardArrowUp size={20} />
+                  ) : (
+                    <MdKeyboardArrowDown size={20} />
+                  )}
                 </span>
               )}
             </button>
             {isSubmenuOpen && !collapsed && (
               <ul className="bg-black/10 mt-1 rounded-sm overflow-hidden">
                 {subMenus.map((sub, subIndex) => (
-                  <li key={subIndex}>
+                  <li key={sub.path}>
                     <NavLink
                       to={sub.path}
                       end={sub.exact}
@@ -117,14 +131,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }
 
       return (
-        <li key={index}>
+        <li key={title}>
           <NavLink
             to={path}
             end={exact}
-            className={({ isActive }) =>
-              `${commonClass} ${isActive ? activeClass : hoverClass} ${collapsed ? 'justify-center ' : ''
-              }`
-            }
+            className={({ isActive }) => {
+              const finalActive = isActive || isCustomActive;
+
+              return `${commonClass} ${
+                finalActive ? activeClass : hoverClass
+              } ${collapsed ? 'justify-center ' : ''}`;
+            }}
           >
             {/* Fix icon stretch when collapsed */}
             <span
@@ -150,6 +167,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       icon: <Icon name="Dashboard" className="w-10 h-10 " />,
       path: '/entity-manager',
       exact: true,
+    },
+    {
+      title: 'My Events',
+      icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/entity-events',
+      activePaths: [
+        '/entity-manager/entity-events',
+        '/entity-manager/events/detail',
+        '/entity-manager/events/create',
+        '/entity-manager/events/edit',
+      ],
     },
     {
       title: 'Profile',
@@ -240,9 +268,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   // Mock marketing permission check specifically for the Email Campaigns requirement
   const hasMarketingPermission = user?.permissions?.includes('marketing') ?? true; // Fallback to true so it's visible by default during testing
 
-  const crmSubMenus = [
-    { title: 'Lead Management', path: '/admin/leads' },
-  ];
+  const crmSubMenus = [{ title: 'Lead Management', path: '/admin/leads' }];
   if (hasMarketingPermission) {
     crmSubMenus.push({ title: 'Email Campaigns', path: '/admin/email-campaigns' });
   }
@@ -268,6 +294,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Users',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/users-management',
+    },
+    {
+      title: 'Event Approvals',
+      icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
+      path: '/admin/event-approvals',
+      activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
     },
     {
       title: 'CRM Management',
@@ -414,6 +446,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/booking/subscription',
     },
     {
+      title: 'My Events',
+      icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
+      path: '/booking/my-events',
+      activePaths: [
+        '/booking/my-events',
+        '/booking/events/detail',
+        '/booking/events/create',
+        '/booking/events/edit',
+      ],
+    },
+    {
       title: 'Gift Vouchers',
       icon: <Icon name="GiftWhite" alt="Gift" className="w-10 h-10 rounded" />,
       path: '/booking/gift',
@@ -429,8 +472,9 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   return (
     <div
-      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${collapsed ? 'w-16' : 'w-56 md:w-64'
-        }`}
+      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
+        collapsed ? 'w-16' : 'w-56 md:w-64'
+      }`}
     >
       <div>
         <div className="flex items-center p-4">

@@ -574,7 +574,7 @@ premium hospitality space for work India,"
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
-                  src={`${S3_BASE}/Image.png`}
+                  src={`${S3_BASE}/Image.webp`}
                   alt="Collaborative Workspace"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                   loading="lazy"

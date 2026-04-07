@@ -1186,7 +1186,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         </div>
 
         {/* Scrollable form content */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-8 md:mb-0 mb-10">
           {!bookingConfirmed ? (
             <>
               {/* Step 1: Booking Details Form */}

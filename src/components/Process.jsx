@@ -52,12 +52,12 @@ const Process = () => {
   ];
 
   return (
-    <div className="py-5 max-w-2xl mx-auto">
-      <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+    <div className="py-5 max-w-2xl mx-auto">  
+      <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 justify-items-center md:justify-items-stretch">
         {cards.map((card, index) => (
           <div
             key={index}
-            className="group h-72 w-full max-w-xs [perspective:1000px] flex flex-col justify-between items-center"
+            className="group h-72 w-full max-w-xs mx-auto md:mx-0 [perspective:1000px] flex flex-col justify-between items-center"
             data-aos="fade-up"
             data-aos-duration="1000"
             data-aos-easing="ease-in-out"

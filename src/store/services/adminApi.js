@@ -146,6 +146,60 @@ export const adminApi = api.injectEndpoints({
             ]
           : [{ type: 'Users', id: 'LIST' }],
     }),
+    getAdminLeads: builder.query({
+      query: () => '/admin/leads',
+      providesTags: (result) =>
+        result
+          ? [
+              ...(result?.data?.map((lead) => ({ type: 'Leads', id: lead._id })) || []),
+              { type: 'Leads', id: 'LIST' },
+            ]
+          : [{ type: 'Leads', id: 'LIST' }],
+    }),
+    createAdminLead: builder.mutation({
+      query: (body) => ({
+        url: '/admin/leads',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Leads', id: 'LIST' }],
+    }),
+    getAdminLeadById: builder.query({
+      query: (leadId) => `/admin/leads/${leadId}`,
+      providesTags: (result, error, leadId) => [{ type: 'Leads', id: leadId }],
+    }),
+    updateAdminLead: builder.mutation({
+      query: ({ leadId, ...body }) => ({
+        url: `/admin/leads/${leadId}`,
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: (result, error, { leadId }) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
+    addAdminLeadActivity: builder.mutation({
+      query: ({ leadId, ...body }) => ({
+        url: `/admin/leads/${leadId}/activities`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, { leadId }) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
+    deleteAdminLead: builder.mutation({
+      query: (leadId) => ({
+        url: `/admin/leads/${leadId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, leadId) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
         url: `/admin/users/${userId}/block`,
@@ -243,7 +297,7 @@ export const adminApi = api.injectEndpoints({
         url: `/masterdata/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: (result, error, id) => ['MasterData'],
+      invalidatesTags: (_result, _error, _id) => ['MasterData'],
     }),
     getReferrals: builder.query({
       query: ({ referrerId, status, fromDate, toDate, entity_name } = {}) => {
@@ -538,6 +592,12 @@ export const {
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
   useGetAllUsersQuery,
+  useGetAdminLeadsQuery,
+  useCreateAdminLeadMutation,
+  useGetAdminLeadByIdQuery,
+  useUpdateAdminLeadMutation,
+  useAddAdminLeadActivityMutation,
+  useDeleteAdminLeadMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
   useGetAllBookingsQuery,

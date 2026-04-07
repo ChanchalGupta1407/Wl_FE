@@ -88,12 +88,12 @@ const FoodOrdersDashboard = () => {
       <DashboardHeader title="Food Orders" />
       <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
         <div className="max-w-[1400px] mx-auto mb-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-5 md:pt-0 mb-6">
             <div className="flex items-center gap-3">
-              <MdDeliveryDining className="text-3xl text-primary" />
+              <MdDeliveryDining className="md:text-3xl text-xl text-primary" />
               <div>
-                <h2 className="text-2xl font-black text-gray-800 tracking-tight">Active Orders</h2>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <h2 className="md:text-2xl text-lg font-bold text-gray-800 tracking-tight">Active Orders</h2>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
                   Manage your entity's food flow
                 </p>
               </div>
@@ -106,7 +106,7 @@ const FoodOrdersDashboard = () => {
               <button
                 key={key}
                 onClick={() => setActiveTab(key)}
-                className={`flex items-center gap-2.5 px-5 py-2.5 text-xs font-black uppercase tracking-widest rounded-2xl whitespace-nowrap transition-all duration-300 ${
+                className={`flex items-center gap-2.5 px-5 md:py-2.5 py-2 text-xs font-semibold uppercase tracking-widest rounded-xl whitespace-nowrap transition-all duration-300 ${
                   activeTab === key
                     ? 'text-white shadow-xl translate-y-[-2px]'
                     : 'bg-white/40 backdrop-blur-md text-gray-500 border border-white/60 hover:bg-white/60'
@@ -190,34 +190,34 @@ const FoodOrdersDashboard = () => {
                       </div>
 
                       {/* Customer */}
-                      <div className="bg-slate-50/50 rounded-2xl p-4 mb-5 border border-slate-100/50">
+                      <div className="bg-slate-50/50 rounded-xl p-4 mb-5 border border-slate-100/50">
                         <div className="flex items-center gap-2 mb-1">
                           <div className="w-6 h-6 rounded-full bg-[#20B08E]/10 flex items-center justify-center text-[10px] font-bold text-[#20B08E]">
                             {order.customer?.name?.charAt(0) || 'C'}
                           </div>
-                          <span className="text-sm font-black text-gray-700">
+                          <span className="text-sm font-semibold text-gray-700">
                             {order.customer?.name || 'Customer'}
                           </span>
                         </div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-8">
+                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest ml-8">
                           {order.orderType}
                         </p>
                       </div>
 
                       {/* Items Preview */}
-                      <div className="space-y-3 mb-6 bg-white/30 rounded-2xl p-4">
+                      <div className="space-y-3 mb-6 bg-white/30 rounded-xl p-4">
                         {order.items?.slice(0, 2).map((item, i) => (
                           <div key={i} className="flex justify-between items-center text-xs">
                             <span className="font-bold text-gray-600 block max-w-[150px] truncate">
                               {item.quantity}× {item.name}
                             </span>
-                            <span className="font-black text-slate-400 tracking-wider">
+                            <span className="font-bold text-slate-400 tracking-wider">
                               ₹{item.subtotal}
                             </span>
                           </div>
                         ))}
                         {order.items?.length > 2 && (
-                          <p className="text-[10px] font-black uppercase text-[#20B08E] tracking-widest">
+                          <p className="text-[10px] font-bold uppercase text-[#20B08E] tracking-widest">
                             +{order.items.length - 2} more items
                           </p>
                         )}
@@ -226,10 +226,10 @@ const FoodOrdersDashboard = () => {
                       {/* Total & Action */}
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
                             Final Total
                           </p>
-                          <span className="text-xl font-black text-slate-800 tracking-tight">
+                          <span className="text-xl font-bold text-slate-800 tracking-tight">
                             ₹{order.finalAmount}
                           </span>
                         </div>
@@ -240,7 +240,7 @@ const FoodOrdersDashboard = () => {
                               handleStatusUpdate(order._id, NEXT_STATUS[order.status]);
                             }}
                             disabled={isUpdating}
-                            className="px-5 py-3 text-xs font-black uppercase tracking-widest text-white rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+                            className="px-5 py-3 text-xs font-bold uppercase tracking-widest text-white rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
                             style={{
                               background: `linear-gradient(135deg, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}ee)`,
                               boxShadow: `0 10px 20px -5px ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}44`,
@@ -270,21 +270,21 @@ const FoodOrdersDashboard = () => {
             >
               <div className="flex items-center justify-between px-8 py-6 border-b border-black/5">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black shadow-xl">
+                  <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white font-semibold shadow-xl">
                     #{selectedOrder.orderNumber?.split('-').pop()}
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-slate-800 tracking-tight">
+                    <h3 className="text-lg font-bold text-slate-800 tracking-tight">
                       Order Receipt
                     </h3>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                       {new Date(selectedOrder.createdAt).toLocaleString()}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedOrder(null)}
-                  className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-2xl transition-colors"
+                  className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl transition-colors"
                 >
                   <IoClose size={20} />
                 </button>
@@ -311,11 +311,11 @@ const FoodOrdersDashboard = () => {
                     Customer Details
                   </p>
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-[#20B08E]/10 flex items-center justify-center text-sm font-black text-[#20B08E]">
+                    <div className="w-10 h-10 rounded-full bg-[#20B08E]/10 flex items-center justify-center text-sm font-bold text-[#20B08E]">
                       {selectedOrder.customer?.name?.charAt(0) || 'C'}
                     </div>
                     <div>
-                      <p className="text-md font-black text-slate-800">
+                      <p className="text-md font-bold text-slate-800">
                         {selectedOrder.customer?.name}
                       </p>
                       <p className="text-xs font-bold text-slate-500 lowercase">
@@ -325,7 +325,7 @@ const FoodOrdersDashboard = () => {
                   </div>
                   {selectedOrder.customer?.contact_no && (
                     <p className="text-xs font-bold text-slate-400 mt-2 flex items-center gap-2">
-                      <span className="p-1 px-2 bg-slate-100 rounded-md text-[10px] font-black uppercase">
+                      <span className="p-1 px-2 bg-slate-100 rounded-md text-[10px] font-bold uppercase">
                         Phone
                       </span>
                       {selectedOrder.customer.contact_no}
@@ -336,10 +336,10 @@ const FoodOrdersDashboard = () => {
                 {/* Items */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 font-medium text-gray-700">
+                    <h4 className="text-[10px] uppercase tracking-widest font-medium text-gray-700">
                       Order Breakdown
                     </h4>
-                    <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-widest bg-slate-800 text-white rounded-md">
+                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-slate-800 text-white rounded-md">
                       {selectedOrder.orderType}
                     </span>
                   </div>
@@ -347,7 +347,7 @@ const FoodOrdersDashboard = () => {
                     {selectedOrder.items?.map((item, i) => (
                       <div key={i} className="flex justify-between items-center p-4">
                         <div>
-                          <span className="text-sm font-black text-slate-700">
+                          <span className="text-sm font-semibold text-slate-700">
                             {item.quantity}× {item.name}
                           </span>
                           {item.customizations?.length > 0 && (
@@ -358,7 +358,7 @@ const FoodOrdersDashboard = () => {
                             </p>
                           )}
                         </div>
-                        <span className="text-sm font-black text-slate-800 tracking-wider">
+                        <span className="text-sm font-semibold text-slate-800 tracking-wider">
                           ₹{item.subtotal}
                         </span>
                       </div>
@@ -369,7 +369,7 @@ const FoodOrdersDashboard = () => {
                 {/* Special Instructions */}
                 {selectedOrder.specialInstructions && (
                   <div className="p-5 bg-amber-50/50 backdrop-blur-md border border-amber-100/50 rounded-3xl">
-                    <p className="text-[10px] font-black uppercase text-amber-600 tracking-widest mb-1 leading-none">
+                    <p className="text-[10px] font-bold uppercase text-amber-600 tracking-widest mb-1 leading-none">
                       Note from customer
                     </p>
                     <p className="text-sm font-bold text-amber-900 italic">
@@ -394,14 +394,14 @@ const FoodOrdersDashboard = () => {
                     )}
                     <div className="flex justify-between items-end pt-2">
                       <div>
-                        <p className="text-[10px] font-black uppercase text-white/30 tracking-[0.2em] mb-1 leading-none">
+                        <p className="text-[10px] font-bold uppercase text-white/30 tracking-[0.2em] mb-1 leading-none">
                           Grand Total
                         </p>
-                        <span className="text-3xl font-black tracking-tight">
+                        <span className="text-3xl font-bold tracking-tight">
                           ₹{selectedOrder.finalAmount}
                         </span>
                       </div>
-                      <span className="px-3 py-1 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-[#20B08E]">
+                      <span className="px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest text-[#20B08E]">
                         Settled
                       </span>
                     </div>
@@ -415,7 +415,7 @@ const FoodOrdersDashboard = () => {
                       handleStatusUpdate(selectedOrder._id, NEXT_STATUS[selectedOrder.status])
                     }
                     disabled={isUpdating}
-                    className="w-full py-5 text-white font-black tracking-[0.2em] uppercase rounded-3xl transition-all duration-300 shadow-lg active:scale-95"
+                    className="w-full py-5 text-white font-bold tracking-[0.2em] uppercase rounded-2xl transition-all duration-300 shadow-lg active:scale-95"
                     style={{
                       background: `linear-gradient(135deg, ${STATUS_CONFIG[NEXT_STATUS[selectedOrder.status]]?.color}, ${STATUS_CONFIG[NEXT_STATUS[selectedOrder.status]]?.color}cc)`,
                       boxShadow: `0 15px 30px -5px ${STATUS_CONFIG[NEXT_STATUS[selectedOrder.status]]?.color}66`,

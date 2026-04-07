@@ -1,0 +1,256 @@
+import { api } from '@/store/services/api';
+
+export const eventApi = api.injectEndpoints({
+  endpoints: (builder) => ({
+    // Public
+    getEvents: builder.query({
+      query: ({ venueId, category, hostId, page = 1, limit = 20 } = {}) => {
+        const params = new URLSearchParams();
+        if (venueId) params.append('venueId', venueId);
+        if (category) params.append('category', category);
+        if (hostId) params.append('hostId', hostId);
+        params.append('page', page);
+        params.append('limit', limit);
+        const qs = params.toString();
+        return { url: `/events${qs ? `?${qs}` : ''}`, method: 'GET' };
+      },
+      refetchOnMountOrArgChange: true,
+      providesTags: ['Events'],
+    }),
+
+    getEventById: builder.query({
+      query: (eventId) => ({
+        url: `/events/${eventId}`,
+        method: 'GET',
+      }),
+      refetchOnMountOrArgChange: true,
+      providesTags: (result, error, eventId) => [{ type: 'Events', id: eventId }],
+    }),
+
+    // Authenticated user
+    createEvent: builder.mutation({
+      query: (payload) => ({
+        url: '/events',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    updateEvent: builder.mutation({
+      query: ({ eventId, ...patch }) => ({
+        url: `/events/${eventId}`,
+        method: 'PUT',
+        body: patch,
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    registerForEvent: builder.mutation({
+      query: ({ eventId, bookedSeats = 1, paymentMethod = '', couponCode = '' } = {}) => ({
+        url: `/events/${eventId}/register`,
+        method: 'POST',
+        body: { bookedSeats, paymentMethod, couponCode },
+      }),
+      invalidatesTags: (result, error, { eventId }) => [
+        { type: 'Events', id: eventId },
+        { type: 'Events', id: 'LIST' },
+        'Events',
+      ],
+    }),
+
+    getMyEvents: builder.query({
+      query: () => ({
+        url: '/events/user/me',
+        method: 'GET',
+      }),
+      refetchOnMountOrArgChange: true,
+      providesTags: ['Events'],
+      transformResponse: (response) =>
+        response?.success ? response.data : { hosted: [], joined: [] },
+    }),
+
+    // Entity Manager - Get events pending approval at their venue
+    getVenuePendingEvents: builder.query({
+      query: ({ page = 1, limit = 50 } = {}) => ({
+        url: '/events/venue/pending',
+        method: 'GET',
+        params: {
+          page,
+          limit,
+        },
+      }),
+      refetchOnMountOrArgChange: true,
+      providesTags: ['Events'],
+    }),
+
+    // Entity Manager - Approve event at their venue
+    approveVenueEvent: builder.mutation({
+      query: ({ eventId, venueNotes, visibility } = {}) => ({
+        url: `/events/venue/${eventId}/approve`,
+        method: 'PUT',
+        body: { venueNotes, visibility },
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    // Entity Manager - Reject event at their venue
+    rejectVenueEvent: builder.mutation({
+      query: ({ eventId, venueNotes, visibility } = {}) => ({
+        url: `/events/venue/${eventId}/reject`,
+        method: 'PUT',
+        body: { venueNotes, visibility },
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    // Admin
+    getAdminEvents: builder.query({
+      query: ({
+        status,
+        venueId,
+        hostId,
+        visibility,
+        category,
+        dateFilter,
+        page = 1,
+        limit = 50,
+      } = {}) => ({
+        url: `/admin/events`,
+        method: 'GET',
+        params: {
+          ...(status ? { status } : {}),
+          ...(venueId ? { venueId } : {}),
+          ...(hostId ? { hostId } : {}),
+          ...(visibility ? { visibility } : {}),
+          ...(category ? { category } : {}),
+          ...(dateFilter ? { dateFilter } : {}),
+          page,
+          limit,
+        },
+      }),
+      refetchOnMountOrArgChange: true,
+      providesTags: ['Events'],
+    }),
+
+    getAdminEventById: builder.query({
+      query: (eventId) => ({
+        url: `/admin/events/${eventId}`,
+        method: 'GET',
+      }),
+      refetchOnMountOrArgChange: true,
+      providesTags: (result, error, eventId) => [{ type: 'Events', id: eventId }],
+    }),
+
+    createAdminEvent: builder.mutation({
+      query: (payload) => ({
+        url: '/admin/events',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    approveEvent: builder.mutation({
+      query: ({ eventId, adminNotes, visibility } = {}) => ({
+        url: `/admin/events/${eventId}/approve`,
+        method: 'PUT',
+        body: { adminNotes, visibility },
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    rejectEvent: builder.mutation({
+      query: ({ eventId, adminNotes, visibility } = {}) => ({
+        url: `/admin/events/${eventId}/reject`,
+        method: 'PUT',
+        body: { adminNotes, visibility },
+      }),
+      invalidatesTags: ['Events'],
+    }),
+    adminUpdateEvent: builder.mutation({
+      query: ({ eventId, ...patch }) => ({
+        url: `/admin/events/${eventId}`,
+        method: 'PUT',
+        body: patch,
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    cancelEvent: builder.mutation({
+      query: ({ eventId, adminNotes } = {}) => ({
+        url: `/admin/events/${eventId}/cancel`,
+        method: 'PUT',
+        body: { adminNotes },
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    deleteAdminEvent: builder.mutation({
+      query: (eventId) => ({
+        url: `/admin/events/${eventId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
+    // Event Payment - Create payment order for event registration
+    calculateEventPrice: builder.mutation({
+      query: ({ eventId, bookedSeats, couponCode = '' }) => ({
+        url: '/events/payment/calculate-price',
+        method: 'POST',
+        body: { eventId, bookedSeats, couponCode },
+      }),
+    }),
+
+    // Event Payment - Create payment order for event registration
+    createEventPaymentOrder: builder.mutation({
+      query: ({ eventId, bookedSeats, couponCode = '', amount, currency = 'INR' }) => ({
+        url: '/events/payment/create-order',
+        method: 'POST',
+        body: { eventId, bookedSeats, couponCode, amount, currency },
+      }),
+    }),
+
+    // Event Payment - Verify payment and register for event
+    verifyEventPaymentAndRegister: builder.mutation({
+      query: ({ orderId, paymentId, signature, transactionId }) => ({
+        url: '/events/payment/verify-and-register',
+        method: 'POST',
+        body: { orderId, paymentId, signature, transactionId },
+      }),
+      invalidatesTags: (result) => {
+        const eventId =
+          result?.data?.event?._id ||
+          result?.data?.registration?.eventId?._id ||
+          result?.data?.registration?.eventId;
+        return eventId
+          ? [{ type: 'Events', id: eventId }, { type: 'Events', id: 'LIST' }, 'Events']
+          : [{ type: 'Events', id: 'LIST' }, 'Events'];
+      },
+    }),
+  }),
+});
+
+export const {
+  useGetEventsQuery,
+  useGetEventByIdQuery,
+  useCreateEventMutation,
+  useUpdateEventMutation,
+  useRegisterForEventMutation,
+  useGetMyEventsQuery,
+  useGetVenuePendingEventsQuery,
+  useApproveVenueEventMutation,
+  useRejectVenueEventMutation,
+  useGetAdminEventsQuery,
+  useGetAdminEventByIdQuery,
+  useCreateAdminEventMutation,
+  useApproveEventMutation,
+  useRejectEventMutation,
+  useAdminUpdateEventMutation,
+  useCancelEventMutation,
+  useDeleteAdminEventMutation,
+  useCalculateEventPriceMutation,
+  useCreateEventPaymentOrderMutation,
+  useVerifyEventPaymentAndRegisterMutation,
+} = eventApi;

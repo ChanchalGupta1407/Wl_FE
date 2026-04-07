@@ -23,8 +23,7 @@ import {
   getEventSortTime,
   getTimeBucket,
 } from './eventPageUtils';
-
-const EVENT_TIME_OPTIONS = ['Any Time', 'Morning', 'Afternoon', 'Evening'];
+import { EVENT_TIME_OPTIONS } from './eventConstants';
 
 const PublicEventsPage = () => {
   const navigate = useNavigate();
@@ -38,7 +37,7 @@ const PublicEventsPage = () => {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [sortBy, setSortBy] = useState('date-asc');
-  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEvent: null });
+  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEventId: null, eventTitle: '' });
 
   const {
     data: eventsResponse,
@@ -165,22 +164,22 @@ const PublicEventsPage = () => {
       return;
     }
 
-    setAuthModal({ open: true, action: 'create', selectedEvent: null });
+    setAuthModal({ open: true, action: 'create', selectedEventId: null, eventTitle: '' });
   };
 
   const openJoinFlow = (event) => {
     if (isAuthenticated) {
       navigate(`/events/${event._id}`, {
         state: {
-          selectedEvent: event,
           eventType: 'public',
           action: 'join',
+          eventId: event._id,
         },
       });
       return;
     }
 
-    setAuthModal({ open: true, action: 'join', selectedEvent: event });
+    setAuthModal({ open: true, action: 'join', selectedEventId: event._id, eventTitle: event.title });
   };
 
   const handleAuthVerified = (authResponse) => {
@@ -190,8 +189,8 @@ const PublicEventsPage = () => {
       const targetPath =
         authModal.action === 'create'
           ? '/booking/events/create'
-          : authModal.selectedEvent?._id
-            ? `/events/${authModal.selectedEvent._id}`
+          : authModal.selectedEventId
+            ? `/events/${authModal.selectedEventId}`
             : '/events';
 
       navigate('/booking/profile', {
@@ -205,12 +204,12 @@ const PublicEventsPage = () => {
       return;
     }
 
-    if (authModal.action === 'join' && authModal.selectedEvent) {
-      navigate(`/events/${authModal.selectedEvent._id}`, {
+    if (authModal.action === 'join' && authModal.selectedEventId) {
+      navigate(`/events/${authModal.selectedEventId}`, {
         state: {
-          selectedEvent: authModal.selectedEvent,
           eventType: 'public',
           action: 'join',
+          eventId: authModal.selectedEventId,
         },
       });
     }
@@ -602,14 +601,14 @@ const PublicEventsPage = () => {
                       <div className="mt-5 flex gap-3">
                         <Button
                           type="button"
-                          onClick={() =>
-                            navigate(`/events/${event._id}`, {
-                              state: {
-                                selectedEvent: event,
-                                eventType: 'public',
-                              },
-                            })
-                          }
+                                onClick={() =>
+                                  navigate(`/events/${event._id}`, {
+                                    state: {
+                                      eventType: 'public',
+                                      eventId: event._id,
+                                    },
+                                  })
+                                }
                           className="flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
                         >
                           View Details
@@ -707,8 +706,8 @@ const PublicEventsPage = () => {
       <EventAuthModal
         open={authModal.open}
         action={authModal.action}
-        eventTitle={authModal.selectedEvent?.title}
-        onClose={() => setAuthModal({ open: false, action: '', selectedEvent: null })}
+        eventTitle={authModal.eventTitle}
+        onClose={() => setAuthModal({ open: false, action: '', selectedEventId: null, eventTitle: '' })}
         onVerified={handleAuthVerified}
       />
     </div>

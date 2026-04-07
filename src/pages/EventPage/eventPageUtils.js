@@ -5,27 +5,98 @@ const asValidDate = (value) => {
 };
 
 const pad2 = (value) => String(value).padStart(2, '0');
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const EVENT_TIME_ZONE = 'Asia/Kolkata';
+const IST_OFFSET_MINUTES = 330;
 
+const formatLocalDateParts = (date) =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+
+const parseDateOnlyAsLocal = (value) => {
+  if (!DATE_ONLY_PATTERN.test(String(value || ''))) return null;
+  const [year, month, day] = String(value).split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const getTimeZoneParts = (date, timeZone = EVENT_TIME_ZONE) => {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  const parts = formatter.formatToParts(date);
+  const getPart = (type) => parts.find((part) => part.type === type)?.value || '';
+
+  return {
+    year: getPart('year'),
+    month: getPart('month'),
+    day: getPart('day'),
+    hour: getPart('hour'),
+    minute: getPart('minute'),
+  };
+};
+
+const parseDateTimeInIST = (date, time) => {
+  if (!DATE_ONLY_PATTERN.test(String(date || '')) || !String(time || '').trim()) {
+    return null;
+  }
+
+  const [year, month, day] = String(date).split('-').map(Number);
+  const [hour = 0, minute = 0] = String(time).split(':').map(Number);
+  const utcMillis = Date.UTC(year, month - 1, day, hour, minute) - IST_OFFSET_MINUTES * 60 * 1000;
+  return new Date(utcMillis);
+};
+
+/**
+ * Extracts schedule information from an event object
+ * All datetimes are stored in UTC on backend, converted to local time for display
+ * @param {Object|string} eventOrDate - Event object or date string
+ * @param {string} maybeStartTime - Start time string (only if first param is date string)
+ * @param {string} maybeEndTime - End time string (only if first param is date string)
+ * @returns {Object} Schedule object with startDateTime, endDateTime, date, startTime, endTime in local time
+ */
 export const getEventSchedule = (eventOrDate, maybeStartTime, maybeEndTime) => {
   if (typeof eventOrDate === 'object' && eventOrDate !== null) {
-    if (eventOrDate.date && eventOrDate.startTime && eventOrDate.endTime) {
-      return getEventSchedule(eventOrDate.date, eventOrDate.startTime, eventOrDate.endTime);
-    }
-
     const startDateTime = asValidDate(eventOrDate.startDateTime);
     const endDateTime = asValidDate(eventOrDate.endDateTime);
+    const legacyDate = eventOrDate.date || '';
+    const legacyStartTime = eventOrDate.startTime || '';
+    const legacyEndTime = eventOrDate.endTime || '';
 
-    if (startDateTime && endDateTime) {
+    if (startDateTime || endDateTime) {
+      const normalizedStart =
+        startDateTime || parseDateTimeInIST(legacyDate, legacyStartTime || '00:00');
+      let normalizedEnd =
+        endDateTime || parseDateTimeInIST(legacyDate, legacyEndTime || legacyStartTime || '23:59');
+
+      if (normalizedStart && normalizedEnd && normalizedEnd <= normalizedStart) {
+        normalizedEnd = new Date(normalizedEnd.getTime() + 24 * 60 * 60 * 1000);
+      }
+
+      const startParts = normalizedStart ? getTimeZoneParts(normalizedStart) : null;
+      const endParts = normalizedEnd ? getTimeZoneParts(normalizedEnd) : null;
+
       return {
-        startDateTime,
-        endDateTime,
-        date: `${startDateTime.getFullYear()}-${pad2(startDateTime.getMonth() + 1)}-${pad2(startDateTime.getDate())}`,
-        startTime: `${pad2(startDateTime.getHours())}:${pad2(startDateTime.getMinutes())}`,
-        endTime: `${pad2(endDateTime.getHours())}:${pad2(endDateTime.getMinutes())}`,
+        startDateTime: normalizedStart,
+        endDateTime: normalizedEnd,
+        date: startParts
+          ? `${startParts.year}-${startParts.month}-${startParts.day}`
+          : legacyDate,
+        startTime: startParts ? `${startParts.hour}:${startParts.minute}` : legacyStartTime,
+        endTime: endParts ? `${endParts.hour}:${endParts.minute}` : legacyEndTime,
       };
     }
 
-    return getEventSchedule(eventOrDate.date, eventOrDate.startTime, eventOrDate.endTime);
+    if (legacyDate || legacyStartTime || legacyEndTime) {
+      return getEventSchedule(legacyDate, legacyStartTime, legacyEndTime);
+    }
+
+    return { startDateTime: null, endDateTime: null, date: '', startTime: '', endTime: '' };
   }
 
   const date = eventOrDate || '';
@@ -36,8 +107,8 @@ export const getEventSchedule = (eventOrDate, maybeStartTime, maybeEndTime) => {
     return { startDateTime: null, endDateTime: null, date: '', startTime, endTime };
   }
 
-  const startDateTime = asValidDate(`${date}T${startTime || '00:00'}`);
-  let endDateTime = asValidDate(`${date}T${endTime || startTime || '23:59'}`);
+  const startDateTime = parseDateTimeInIST(date, startTime || '00:00');
+  let endDateTime = parseDateTimeInIST(date, endTime || startTime || '23:59');
 
   if (startDateTime && endDateTime && endDateTime <= startDateTime) {
     endDateTime = new Date(endDateTime.getTime() + 24 * 60 * 60 * 1000);
@@ -49,13 +120,17 @@ export const getEventSchedule = (eventOrDate, maybeStartTime, maybeEndTime) => {
 export const formatDate = (dateString) => {
   if (!dateString) return '-';
 
-  const date = new Date(dateString);
+  const date =
+    dateString instanceof Date
+      ? dateString
+      : parseDateOnlyAsLocal(dateString) || new Date(dateString);
   if (Number.isNaN(date.getTime())) return dateString;
 
   return date.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    timeZone: EVENT_TIME_ZONE,
   });
 };
 
@@ -96,17 +171,29 @@ export const formatTimeTo12Hour = (time) => {
   });
 };
 
-export const formatTimeRange = (startTime, endTime) => {
+export const formatTimeRange = (startTimeOrEvent, endTime) => {
+  // Handle both old signature: formatTimeRange(startTime, endTime)
+  // and new signature: formatTimeRange(event)
+  if (typeof startTimeOrEvent === 'object' && startTimeOrEvent !== null) {
+    const { startTime, endTime: eventEndTime } = getEventSchedule(startTimeOrEvent);
+    if (!startTime && !eventEndTime) return '-';
+    if (!eventEndTime) return formatTimeTo12Hour(startTime);
+    return `${formatTimeTo12Hour(startTime)} - ${formatTimeTo12Hour(eventEndTime)}`;
+  }
+
+  const startTime = startTimeOrEvent || '';
   if (!startTime && !endTime) return '-';
   if (!endTime) return formatTimeTo12Hour(startTime);
   return `${formatTimeTo12Hour(startTime)} - ${formatTimeTo12Hour(endTime)}`;
 };
 
-export const getEventDateStatus = (dateString, startTime = '00:00', endTime = '23:59') => {
+export const getEventDateStatus = (eventObject, startTime = '00:00', endTime = '23:59') => {
+  // Support both new format (event object) and legacy format (date string, startTime, endTime)
   const eventInput =
-    typeof dateString === 'object' && dateString !== null
-      ? dateString
-      : { date: dateString, startTime, endTime };
+    typeof eventObject === 'object' && eventObject !== null
+      ? eventObject
+      : { date: eventObject, startTime, endTime };
+
   const { startDateTime: eventStart, endDateTime: eventEnd } = getEventSchedule(eventInput);
   if (!eventStart || !eventEnd) return 'upcoming';
   if (Number.isNaN(eventStart.getTime()) || Number.isNaN(eventEnd.getTime())) return 'upcoming';

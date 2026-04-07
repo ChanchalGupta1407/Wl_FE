@@ -13,6 +13,7 @@ import {
   formatPrice,
   formatTimeRange,
   getEventDateStatus,
+  getEventSchedule,
 } from '../../pages/EventPage/eventPageUtils';
 import {
   useApproveEventMutation,
@@ -252,6 +253,7 @@ const AdminEventApprovalPage = () => {
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
             {pendingEvents.map((event) => {
               const isPastEvent = getEventDateStatus(event) === 'past';
+              const schedule = getEventSchedule(event);
 
               return (
                 <article
@@ -283,11 +285,11 @@ const AdminEventApprovalPage = () => {
                             label: 'View Details',
                             icon: <Icon name="EyeVisible" className="w-10 h-10" />,
                             onClick: () =>
-                              navigate('/admin/events/detail', {
+                              navigate(`/admin/events/detail?eventId=${event._id}`, {
                                 state: {
-                                  selectedEvent: event,
                                   eventType: 'admin',
                                   isAdminView: true,
+                                  eventId: event._id,
                                 },
                               }),
                           },
@@ -299,8 +301,8 @@ const AdminEventApprovalPage = () => {
                               <Icon name="Edit" className="w-10 h-10" />
                             ),
                             onClick: () =>
-                              navigate('/admin/events/edit', {
-                                state: { editEvent: event, isEditMode: true },
+                              navigate(`/admin/events/edit?eventId=${event._id}`, {
+                                state: { editEvent: event, isEditMode: true, eventId: event._id },
                               }),
                             disabled: !isAdminEditableEvent(event),
                           },
@@ -339,12 +341,14 @@ const AdminEventApprovalPage = () => {
                     </div>
                     <div>
                       <p className="text-sm text-slate-500">Date</p>
-                      <p className="mt-1 font-semibold text-slate-900">{formatDate(event.date)}</p>
+                      <p className="mt-1 font-semibold text-slate-900">
+                        {formatDate(schedule.date)}
+                      </p>
                     </div>
                     <div>
                       <p className="text-sm text-slate-500">Time</p>
                       <p className="mt-1 font-semibold text-slate-900">
-                        {formatTimeRange(event.startTime, event.endTime)}
+                        {formatTimeRange(schedule.startTime, schedule.endTime)}
                       </p>
                     </div>
                     <div>

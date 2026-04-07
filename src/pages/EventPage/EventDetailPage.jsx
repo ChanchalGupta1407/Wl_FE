@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import Icon from '../../components/Icon/Icon';
 import EventAuthModal from './EventAuthModal';
-import { getEventById, getStoredEvents, initializeEventStore } from './eventStore';
 import {
   formatCategoryLabel,
   formatCurrency,
@@ -40,10 +39,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
   const eventType = location.state?.eventType || 'public';
-  const selectedEvent = location.state?.selectedEvent;
   const isAdminView = role === 'admin' || Boolean(location.state?.isAdminView);
   const queryEventId = searchParams.get('eventId') || searchParams.get('id');
-  const resolvedEventId = eventId || queryEventId || selectedEvent?._id;
+  const resolvedEventId = eventId || queryEventId || location.state?.eventId;
 
   const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
     resolvedEventId,
@@ -61,10 +59,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
     skip: !isAuthenticated || currentUserRole !== 'professional',
   });
 
-  useEffect(() => {
-    initializeEventStore();
-  }, []);
-
   const rolePaths = {
     create:
       role === 'admin'
@@ -74,18 +68,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
           : '/booking/events/create',
     booking: '/events/confirm-booking',
   };
-  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEvent: null });
+  const [authModal, setAuthModal] = useState({ open: false, action: '', eventTitle: '' });
 
   const event = useMemo(() => {
-    // Always prefer API response if available (has proper hostName population)
     if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
     if (fetchedEventResponse?.data) return fetchedEventResponse.data;
-    // Fallback to state data if API fails or for pending events
-    if (selectedEvent?._id) return selectedEvent;
-    // Fallback to local store
-    if (eventId) return getEventById(eventId);
-    return getStoredEvents()[0] || null;
-  }, [eventId, selectedEvent, fetchedEventResponse, fetchedAdminEventResponse]);
+    return null;
+  }, [fetchedEventResponse, fetchedAdminEventResponse]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
 
   const eventImages = useMemo(() => {
@@ -116,7 +105,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
         <div className="mx-auto max-w-4xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
           <p className="mt-2 text-sm text-slate-500">
-            This event could not be loaded from the local frontend store.
+            This event could not be loaded from the server.
           </p>
           <Button
             type="button"
@@ -162,7 +151,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
   const handleRegister = () => {
     if (!isAuthenticated) {
-      setAuthModal({ open: true, action: 'join', selectedEvent: event });
+      setAuthModal({ open: true, action: 'join', eventTitle: event.title });
       return;
     }
 
@@ -173,9 +162,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
       return;
     }
 
-    navigate(rolePaths.booking, {
+    navigate(`${rolePaths.booking}?eventId=${event._id}`, {
       state: {
-        selectedEvent: event,
+        eventId: event._id,
       },
     });
   };
@@ -191,18 +180,19 @@ const EventDetailPage = ({ role = 'professional' }) => {
       return;
     }
 
-    navigate(rolePaths.booking, {
+    navigate(`${rolePaths.booking}?eventId=${event._id}`, {
       state: {
-        selectedEvent: event,
+        eventId: event._id,
       },
     });
   };
 
   const handleEdit = () => {
-    navigate(rolePaths.create, {
+    navigate(`${rolePaths.create}?eventId=${event._id}`, {
       state: {
         editEvent: event,
         isEditMode: true,
+        eventId: event._id,
       },
     });
   };
@@ -500,8 +490,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
       <EventAuthModal
         open={authModal.open}
         action={authModal.action}
-        eventTitle={authModal.selectedEvent?.title}
-        onClose={() => setAuthModal({ open: false, action: '', selectedEvent: null })}
+        eventTitle={authModal.eventTitle}
+        onClose={() => setAuthModal({ open: false, action: '', eventTitle: '' })}
         onVerified={handleAuthVerified}
       />
     </div>

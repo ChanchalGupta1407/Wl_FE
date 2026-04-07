@@ -19,12 +19,9 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
   const [customImage, setCustomImage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Image preview state
   const [previewImage, setPreviewImage] = useState(null);
 
   const { data: allMasterDataResponse } = useGetAllMasterDataQuery();
-
   const allMasterData = allMasterDataResponse?.data?.masterData || [];
   const availableAdminHighlights = allMasterData.filter((item) => item.type === 'Highlight');
 
@@ -34,12 +31,9 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
   const draftKey = `keyHighlights_draft_${entityId}`;
 
   useEffect(() => {
-    if (Array.isArray(keyHighlights)) {
-      setHighlights(keyHighlights);
-    }
+    if (Array.isArray(keyHighlights)) setHighlights(keyHighlights);
   }, [keyHighlights]);
 
-  // When modal opens, sync current highlights to modal state, or recover from local storage
   useEffect(() => {
     if (isModalOpen) {
       const savedDraft = localStorage.getItem(draftKey);
@@ -47,60 +41,41 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         try {
           setModalHighlights(JSON.parse(savedDraft));
           toastService.success('Recovered unsaved highlight changes');
-        } catch (e) {
+        } catch {
           setModalHighlights([...highlights]);
         }
       } else {
         setModalHighlights([...highlights]);
       }
     }
-  }, [isModalOpen, highlights, draftKey]);
+  }, [isModalOpen]);
 
-  // Persist to local storage whenever modalHighlights change
   useEffect(() => {
     if (isModalOpen && modalHighlights.length > 0) {
       localStorage.setItem(draftKey, JSON.stringify(modalHighlights));
-    } else if (!isModalOpen) {
-      // Don't clear immediately here, we clear on save or explicit cancel
     }
-  }, [modalHighlights, isModalOpen, draftKey]);
+  }, [modalHighlights, isModalOpen]);
 
   const getId = (h) => h?._id || h?.id;
-
-  const isSelectedInModal = (highlight) =>
-    modalHighlights.some((h) => getId(h) === getId(highlight));
+  const isSelectedInModal = (highlight) => modalHighlights.some((h) => getId(h) === getId(highlight));
 
   const handleAddCustomHighlight = async () => {
-    if (!customHighlight.trim()) {
-      return toastService.error('Please enter a name for your custom highlight');
-    }
-
+    if (!customHighlight.trim()) return toastService.error('Please enter a name for your custom highlight');
     if (isSubmitting) return;
-
     try {
       setIsSubmitting(true);
-
       let imageUrl = null;
-
       if (customImage) {
         const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-        if (!allowedTypes.includes(customImage.type)) {
-          return toastService.error('Only JPG, PNG, WebP images are allowed');
-        }
-
-        if (customImage.size > 2 * 1024 * 1024) {
-          return toastService.error('Image size must be less than 2MB');
-        }
-
+        if (!allowedTypes.includes(customImage.type)) return toastService.error('Only JPG, PNG, WebP images are allowed');
+        if (customImage.size > 2 * 1024 * 1024) return toastService.error('Image size must be less than 2MB');
         const formData = new FormData();
         formData.append('file', customImage);
-
         const uploadRes = await uploadFile(formData).unwrap();
         imageUrl = uploadRes?.data?.fileUrl || uploadRes?.fileUrl;
       }
-
       const newHighlight = {
-        _id: `custom-${Date.now()}`, // Temporary ID for modal state
+        _id: `custom-${Date.now()}`,
         name: customHighlight.trim(),
         label: customHighlight.trim(),
         icon: 'Star',
@@ -108,54 +83,46 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
         image: imageUrl,
         isCustom: true,
       };
-
       setModalHighlights((prev) => [...prev, newHighlight]);
       setCustomHighlight('');
       setCustomImage(null);
-      toastService.success('Custom highlight added to selection!');
+      toastService.success('Custom highlight added!');
     } catch {
-      toastService.error('Failed to upload image for custom highlight');
+      toastService.error('Failed to upload image');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleToggleAdminInModal = (highlight) => {
-    const selected = isSelectedInModal(highlight);
-
-    if (selected) {
-      // Unselect
+    if (isSelectedInModal(highlight)) {
       setModalHighlights((prev) => prev.filter((h) => getId(h) !== getId(highlight)));
     } else {
-      // Select
-      const newHighlight = {
-        _id: getId(highlight),
-        name: highlight.label || highlight.name,
-        label: highlight.label || highlight.name,
-        icon: highlight.icon,
-        color: highlight.color,
-        image: highlight.image || null,
-        isCustom: false,
-      };
-      setModalHighlights((prev) => [...prev, newHighlight]);
+      setModalHighlights((prev) => [
+        ...prev,
+        {
+          _id: getId(highlight),
+          name: highlight.label || highlight.name,
+          label: highlight.label || highlight.name,
+          icon: highlight.icon,
+          color: highlight.color,
+          image: highlight.image || null,
+          isCustom: false,
+        },
+      ]);
     }
   };
 
   const handleApplyChanges = async () => {
     try {
-      await updateEntityDetails({
-        entityID: entityId,
-        body: { keyHighlights: modalHighlights },
-      }).unwrap();
-
+      await updateEntityDetails({ entityID: entityId, body: { keyHighlights: modalHighlights } }).unwrap();
       setHighlights(modalHighlights);
       onUpdate?.(modalHighlights);
       localStorage.removeItem(draftKey);
       setIsModalOpen(false);
       toastService.success('Highlights saved successfully!');
-    } catch (error) {
-      toastService.error('Failed to save highlights directly. You may still try the main Save button.');
-      // still apply to UI so user doesn't lose them from the screen
+    } catch {
+      toastService.error('Failed to save highlights.');
       setHighlights(modalHighlights);
       onUpdate?.(modalHighlights);
       setIsModalOpen(false);
@@ -169,18 +136,11 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
   const handleRemoveHighlight = async (highlight) => {
     const updated = highlights.filter((h) => getId(h) !== getId(highlight));
-
-    // Auto-save on removal too, or just update UI?
-    // Let's perform immediate save here too for consistency
     try {
-      await updateEntityDetails({
-        entityID: entityId,
-        body: { keyHighlights: updated },
-      }).unwrap();
-
+      await updateEntityDetails({ entityID: entityId, body: { keyHighlights: updated } }).unwrap();
       setHighlights(updated);
       onUpdate?.(updated);
-      toastService.success('Highlight removed and saved');
+      toastService.success('Highlight removed');
     } catch {
       toastService.error('Failed to remove highlight');
     }
@@ -188,105 +148,126 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
 
   return (
     <div className="mb-10 w-full">
-      <label className="text-sm font-medium text-gray block mb-4">Key Highlights</label>
-
-      {/* CURRENT SELECTED HIGHLIGHTS */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        {highlights.map((highlight) => (
-          <div
-            key={getId(highlight)}
-            className="flex items-center gap-2 px-3 py-2 rounded-full border bg-gray shadow-sm"
-          >
-            {highlight.image ? (
-              <img
-                src={highlight.image}
-                alt={highlight.label}
-                onClick={() => setPreviewImage(highlight.image)}
-                className="w-9 h-9 rounded-full object-cover cursor-pointer border"
-              />
-            ) : (
-              <Icon name="StarFilled" className="w-6 h-6" />
-            )}
-
-            <span className="text-sm font-medium truncate">
-              {highlight.label || highlight.name}
-            </span>
-
-            <Button
-              onClick={() => handleRemoveHighlight(highlight)}
-              className="ml-1 p-1 rounded-full text-danger"
-            >
-              <Icon name="Close" className="w-5 h-5" />
-            </Button>
-          </div>
-        ))}
+      {/* Section Header */}
+      <div className="flex items-center justify-between mb-4">
+        <label className="text-sm font-semibold text-gray-700 tracking-wide uppercase">
+          Key Highlights
+        </label>
+        {highlights.length > 0 && (
+          <span className="text-xs text-gray-400 font-medium">
+            {highlights.length} selected
+          </span>
+        )}
       </div>
 
-      <Button onClick={() => setIsModalOpen(true)} className="px-4 py-2 text-sm bg-primary rounded-lg">
+      {/* Selected Highlights */}
+      {highlights.length > 0 ? (
+        <div className="flex flex-wrap gap-2 mb-4">
+          {highlights.map((highlight) => (
+            <div
+              key={getId(highlight)}
+              className="group flex items-center gap-2 pl-2 pr-1 py-1.5 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200"
+            >
+              {/* Icon / Image */}
+              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                {highlight.image ? (
+                  <img
+                    src={highlight.image}
+                    alt={highlight.label}
+                    onClick={() => setPreviewImage(highlight.image)}
+                    className="w-full h-full object-cover cursor-pointer"
+                  />
+                ) : (
+                  <Icon name="StarFilled" className="w-4 h-4 text-primary" />
+                )}
+              </div>
+
+              {/* Label */}
+              <span className="text-sm font-medium text-gray-700 leading-none">
+                {highlight.label || highlight.name}
+              </span>
+
+              {/* Remove Button */}
+              <button
+                onClick={() => handleRemoveHighlight(highlight)}
+                className="w-5 h-5 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-red-400 transition-all duration-150 ml-0.5"
+                title="Remove"
+              >
+                <Icon name="Close" className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 mb-4 p-3 rounded-xl border border-dashed border-gray-200 bg-gray-50">
+          <Icon name="Star" className="w-4 h-4 text-gray-300" />
+          <p className="text-sm text-gray-400">No highlights added yet</p>
+        </div>
+      )}
+
+      {/* Add Button */}
+      <Button
+        onClick={() => setIsModalOpen(true)}
+        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200"
+      >
+        <Icon name="PlusWhite" className="w-4 h-4" />
         Add Highlights
       </Button>
 
       {/* IMAGE PREVIEW MODAL */}
       {previewImage && (
-        <div className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <button
             onClick={() => setPreviewImage(null)}
-            className="fixed top-5 right-6 text-white text-4xl font-light hover:opacity-80 transition z-[1000]"
+            className="fixed top-5 right-6 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition"
           >
-            ×
+            <Icon name="Close" className="w-5 h-5" />
           </button>
-
-          <div
-            className="w-full h-full flex flex-col items-center justify-center px-4"
+          <img
+            src={previewImage}
+            alt="Preview"
+            className="max-h-[80vh] max-w-full object-contain rounded-2xl shadow-2xl"
             onClick={() => setPreviewImage(null)}
-          >
-            <img
-              src={previewImage}
-              alt="Preview"
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[75vh] w-auto object-contain rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
-            />
-            <Button
-              className="mt-6 bg-primary white-text px-6 py-1.5 rounded-lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                setPreviewImage(null);
-              }}
-            >
-              Close
-            </Button>
-          </div>
+          />
         </div>
       )}
 
-      {/* ADD HIGHLIGHT MODAL */}
+      {/* ADD HIGHLIGHTS MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="white-bg w-full max-w-4xl rounded-lg p-6 relative border border-primary overflow-y-auto max-h-[90vh]">
-            <button
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-2xl"
-            >
-              ✕
-            </button>
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
 
-            <h2 className="text-base md:text-2xl font-bold mb-6 text-center">Add Key Highlights</h2>
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h2 className="text-lg font-bold text-gray-800">Add Key Highlights</h2>
+              <button
+                onClick={handleCancel}
+                className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+              >
+                <Icon name="Close" className="w-5 h-5" />
+              </button>
+            </div>
 
-            {/* Custom Selection */}
-            <div className="mb-6 p-4 border rounded-xl bg-gray-50 bg-gray">
-              <h3 className="font-semibold mb-3">Custom Highlight</h3>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  value={customHighlight}
-                  onChange={(e) => setCustomHighlight(e.target.value)}
-                  placeholder="e.g. Pet Friendly, Pool, Library"
-                  className="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-primary outline-none"
-                />
+            <div className="overflow-y-auto flex-1 px-6 py-5 space-y-6">
 
-                <div className="flex items-center gap-2">
-                  <label className="cursor-pointer bg-white border border-gray px-4 py-2 rounded-lg text-sm hover:bg-gray-100">
-                    Upload Icon
+              {/* Custom Highlight */}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Add a Custom Highlight</h3>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={customHighlight}
+                    onChange={(e) => setCustomHighlight(e.target.value)}
+                    placeholder="e.g. Pet Friendly, Pool, Library…"
+                    className="flex-1 px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition"
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddCustomHighlight()}
+                  />
+
+                  <label className="cursor-pointer flex items-center gap-2 px-4 py-2.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition whitespace-nowrap">
+                    <Icon name="Upload" className="w-4 h-4 text-gray-400" />
+                    <span className="text-gray-600">
+                      {customImage ? customImage.name.slice(0, 12) + '…' : 'Upload Icon'}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
@@ -294,77 +275,102 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                       className="hidden"
                     />
                   </label>
-                  {customImage && <span className="text-xs truncate max-w-[100px]">{customImage.name}</span>}
-                </div>
 
-                <Button
-                  onClick={handleAddCustomHighlight}
-                  className="bg-primary white-text px-6 py-2 rounded-lg"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Uploading...' : 'Add to List'}
-                </Button>
-              </div>
-            </div>
-
-            {/* ADMIN HIGHLIGHTS */}
-            <h3 className="font-semibold mb-4">Select from Recommended</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-              {availableAdminHighlights.map((highlight) => {
-                const selected = isSelectedInModal(highlight);
-
-                return (
                   <Button
-                    key={getId(highlight)}
-                    onClick={() => handleToggleAdminInModal(highlight)}
-                    className={`p-4 rounded-xl border transition-all duration-200 ${selected ? 'border-primary bg-primary text-white scale-105' : 'bg-gray'
-                      }`}
+                    onClick={handleAddCustomHighlight}
+                    disabled={isSubmitting}
+                    className="px-5 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition whitespace-nowrap disabled:opacity-60"
                   >
-                    <div className="w-12 h-12 mx-auto mb-2 rounded-full overflow-hidden bg-white/50 flex items-center justify-center">
-                      {highlight.image ? (
-                        <img src={highlight.image} className="w-full h-full object-cover" />
-                      ) : (
-                        <Icon name={highlight.icon || 'Star'} className="w-8 h-8" />
-                      )}
-                    </div>
-                    <p className="text-xs font-medium">{highlight.label || highlight.name}</p>
-                    {selected && (
-                      <div className="absolute top-1 right-1">
-                        <Icon name="SelectFilled" className="w-4 h-4 text-white" />
-                      </div>
-                    )}
+                    {isSubmitting ? 'Adding…' : '+ Add'}
                   </Button>
-                );
-              })}
-            </div>
-
-            {/* Selection Summary */}
-            <div className="border-t pt-4">
-              <p className="text-sm mb-2 font-medium">Selected for Profile ({modalHighlights.length})</p>
-              <div className="flex flex-wrap gap-2 mb-6">
-                {modalHighlights.map((h, index) => (
-                  <span key={index} className="text-xs px-2 py-1 bg-primary/10 rounded-full border border-primary/20">
-                    {h.label || h.name}
-                  </span>
-                ))}
+                </div>
               </div>
+
+              {/* Recommended Highlights */}
+              {availableAdminHighlights.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Select from Recommended</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {availableAdminHighlights.map((highlight) => {
+                      const selected = isSelectedInModal(highlight);
+                      return (
+                        <button
+                          key={getId(highlight)}
+                          onClick={() => handleToggleAdminInModal(highlight)}
+                          className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all duration-200
+                            ${selected
+                              ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                              : 'border-gray-200 bg-white hover:border-primary/40 hover:bg-gray-50'
+                            }`}
+                        >
+                          {/* Checkmark */}
+                          {selected && (
+                            <span className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                              <Icon name="Check" className="w-3 h-3 text-white" />
+                            </span>
+                          )}
+
+                          <div className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+                            {highlight.image ? (
+                              <img src={highlight.image} className="w-full h-full object-cover" alt={highlight.label} />
+                            ) : (
+                              <Icon name={highlight.icon || 'Star'} className={`w-6 h-6 ${selected ? 'text-primary' : 'text-gray-400'}`} />
+                            )}
+                          </div>
+
+                          <p className={`text-xs font-medium leading-tight ${selected ? 'text-primary' : 'text-gray-600'}`}>
+                            {highlight.label || highlight.name}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Selection Summary */}
+              {modalHighlights.length > 0 && (
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    Selected ({modalHighlights.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {modalHighlights.map((h, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-primary/10 text-primary rounded-full font-medium"
+                      >
+                        <Icon name="StarFilled" className="w-3 h-3" />
+                        {h.label || h.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Save Button */}
-            <div className="flex justify-end gap-3 mt-4">
+            {/* Modal Footer */}
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
               <Button
-                className="px-6 py-2 bg-gray gray-button rounded-lg"
                 onClick={handleCancel}
                 disabled={isSaving}
+                className="px-5 py-2.5 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition"
               >
                 Cancel
               </Button>
               <Button
-                className="px-10 py-2 bg-primary white-text rounded-lg font-bold shadow-lg flex items-center justify-center gap-2"
                 onClick={handleApplyChanges}
                 disabled={isSaving}
+                className="px-6 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-sm hover:shadow-md transition disabled:opacity-60 flex items-center gap-2"
               >
-                {isSaving ? 'Saving...' : 'Save Changes'}
+                {isSaving ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Saving…
+                  </>
+                ) : (
+                  'Save Changes'
+                )}
               </Button>
             </div>
           </div>

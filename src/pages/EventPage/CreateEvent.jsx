@@ -871,6 +871,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     (!shouldShowWorkspaceVenueSelector && venueSelection === 'partner-venue');
   const isAutoVenueMode =
     venueSelection === 'selected-workspace' || venueSelection === 'partner-venue';
+  const requiresPartnerVenueSelection = venueSelection === 'partner-venue';
   const isFieldLocked = (value) => isAutoVenueMode && Boolean(String(value || '').trim());
 
   const handleSubmit = async (e) => {
@@ -932,6 +933,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     if (
+      requiresPartnerVenueSelection &&
       !formData.venueId &&
       !(venueSelection === 'selected-workspace' && selectedWorkspacePrefill?.venueId)
     ) {
@@ -1057,6 +1059,13 @@ const CreateEvent = ({ role = 'professional' }) => {
         }))
       : [];
 
+    const resolvedVenueId =
+      venueSelection === 'partner-venue'
+        ? formData.venueId || ''
+        : venueSelection === 'selected-workspace'
+          ? selectedWorkspacePrefill?.venueId || formData.venueId || ''
+          : '';
+
     const eventData = {
       _id: isEditMode ? editEvent._id : `event-${Date.now()}`,
       title: formData.title.trim(),
@@ -1075,10 +1084,6 @@ const CreateEvent = ({ role = 'professional' }) => {
       status: isEditMode ? editEvent.status || 'Pending Approval' : 'Pending Approval',
       joinedStatus: editEvent?.joinedStatus || '',
       rules: formData.rules.trim(),
-      venueId:
-        formData.venueId ||
-        (venueSelection === 'selected-workspace' ? selectedWorkspacePrefill?.venueId : '') ||
-        'workspace-temp',
       venueName:
         formData.venueName.trim() ||
         (venueSelection === 'selected-workspace' ? selectedWorkspacePrefill?.venueName : '') ||
@@ -1099,12 +1104,18 @@ const CreateEvent = ({ role = 'professional' }) => {
       coupons: normalizedCoupons,
       createdBy: currentUser?.id || currentUser?._id || editEvent?.createdBy || '',
       visibility: 'public',
-      source: 'frontend',
     };
+
+    if (resolvedVenueId) {
+      eventData.venueId = resolvedVenueId;
+    }
 
     eventData.image = formData.images[0] || null;
 
-    const eventPayload = eventData;
+    const eventPayload = { ...eventData };
+    if (venueSelection === 'direct-entry') {
+      eventPayload.venueId = null;
+    }
 
     try {
       if (isEditMode) {
@@ -1118,7 +1129,11 @@ const CreateEvent = ({ role = 'professional' }) => {
         const updatedEvent = res?.data;
 
         setHasManualEdits(false);
-        toastService.success('Event updated successfully');
+        toastService.success(
+          isAdminRole
+            ? 'Event updated successfully. Open View All Events to review it.'
+            : 'Event updated successfully',
+        );
         if (isAdminRole) {
           navigate(rolePaths.detail, { replace: true });
         } else {

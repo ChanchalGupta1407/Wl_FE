@@ -148,6 +148,26 @@ const CHANGE_REQUEST_SECTION_OPTIONS = [
 ];
 const MAX_EVENT_IMAGE_SIZE_BYTES = 1 * 1024 * 1024;
 
+const buildEventDetailFallback = ({ role, eventType, locationState, isAdminView }) => {
+  if (typeof locationState?.from === 'string' && locationState.from.trim()) {
+    return locationState.from;
+  }
+
+  if (isAdminView || role === 'admin') {
+    return '/admin/all-events';
+  }
+
+  if (role === 'entity_manager') {
+    return '/entity-manager/entity-events';
+  }
+
+  if (role === 'public') {
+    return '/events';
+  }
+
+  return '/booking/my-events';
+};
+
 const EventDetailPage = ({ role = 'professional' }) => {
   const { eventId } = useParams();
   const [searchParams] = useSearchParams();
@@ -162,6 +182,16 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const isAdminView = role === 'admin' || Boolean(location.state?.isAdminView);
   const queryEventId = searchParams.get('eventId') || searchParams.get('id');
   const resolvedEventId = eventId || queryEventId || location.state?.eventId;
+  const fallbackBackPath = useMemo(
+    () =>
+      buildEventDetailFallback({
+        role,
+        eventType,
+        locationState: location.state,
+        isAdminView,
+      }),
+    [eventType, isAdminView, location.state, role],
+  );
 
   const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
     resolvedEventId,
@@ -342,6 +372,30 @@ const EventDetailPage = ({ role = 'professional' }) => {
     });
   };
 
+  const handleBack = () => {
+    const historyIndex = window.history?.state?.idx;
+
+    if (typeof historyIndex === 'number' && historyIndex > 0) {
+      navigate(-1);
+      return;
+    }
+
+    if (role === 'professional') {
+      navigate(fallbackBackPath, {
+        replace: true,
+        state: {
+          activeTab:
+            location.state?.activeTab || (eventType === 'joined' ? 'joined' : 'hosted'),
+          hostedFilter: location.state?.hostedFilter,
+          joinedFilter: location.state?.joinedFilter,
+        },
+      });
+      return;
+    }
+
+    navigate(fallbackBackPath, { replace: true });
+  };
+
   const handleSubmitChangeRequest = async () => {
     if (!String(changeRequestForm.sections || '').trim()) {
       toastService.error('Please select or enter which section you want to change.');
@@ -430,7 +484,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
           <div className="mb-4">
             <Button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
             >
               ← Back

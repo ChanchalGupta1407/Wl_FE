@@ -17,6 +17,20 @@ import { updateUser } from '@/store/slices/authSlice';
 
 import DashboardHeader from '../../components/DashboardHeader';
 
+const shouldHideDerivedProfileName = (user = {}) => {
+  if (user?.isNewUser !== true) {
+    return false;
+  }
+
+  const normalizedName = String(user?.name || '').trim().toLowerCase();
+  const normalizedEmailPrefix = String(user?.email || '')
+    .split('@')[0]
+    .trim()
+    .toLowerCase();
+
+  return Boolean(normalizedName && normalizedEmailPrefix && normalizedName === normalizedEmailPrefix);
+};
+
 const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -242,7 +256,7 @@ const ProfessionalProfile = () => {
   useEffect(() => {
     if (fetchedUserData) {
       const user = fetchedUserData?.data?.user;
-      setName(user?.name || '');
+      setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
       setEmail(user?.email || '');
       setContactNo(user?.contact_no || '');
       setProfilePicture(
@@ -742,7 +756,7 @@ const ProfessionalProfile = () => {
                       // Reset form fields to original fetched data
                       if (fetchedUserData) {
                         const user = fetchedUserData?.data?.user;
-                        setName(user?.name || '');
+                        setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
                         setEmail(user?.email || '');
                         setContactNo(user?.contact_no || '');
                         setProfilePicture(

@@ -746,6 +746,24 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     }
 
+    if (!newErrors.booking_start_time && formData.booking_start_time && startTimeConstraints) {
+      const [hStr, mStr] = formData.booking_start_time.split(':');
+      const h = Number(hStr);
+      const m = Number(mStr);
+      if (startTimeConstraints.disabledHours?.has(h) || startTimeConstraints.disabledMinutes?.(h)?.has(m)) {
+        newErrors.booking_start_time = 'This time slot is unavailable. Please select another time.';
+      }
+    }
+
+    if (!newErrors.booking_end_time && formData.booking_end_time && endTimeConstraints) {
+      const [hStr, mStr] = formData.booking_end_time.split(':');
+      const h = Number(hStr);
+      const m = Number(mStr);
+      if (endTimeConstraints.disabledHours?.has(h) || endTimeConstraints.disabledMinutes?.(h)?.has(m)) {
+        newErrors.booking_end_time = 'This time slot is unavailable. Please select another time.';
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -1336,8 +1354,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           className="w-full"
                           theme="light"
                           placeholder="Start time"
-                          disabledHours={startTimeConstraints.disabledHours}
-                          disabledMinutes={startTimeConstraints.disabledMinutes}
                           closedDay={startTimeConstraints.closedDay}
                           availabilityHint={startTimeConstraints.availabilityHint}
                           defaultTime={startTimeConstraints.defaultTime}
@@ -1408,8 +1424,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           className="w-full"
                           theme="light"
                           placeholder="End time"
-                          disabledHours={endTimeConstraints.disabledHours}
-                          disabledMinutes={endTimeConstraints.disabledMinutes}
                           closedDay={endTimeConstraints.closedDay}
                           availabilityHint={endTimeConstraints.availabilityHint}
                           defaultTime={endTimeConstraints.defaultTime}

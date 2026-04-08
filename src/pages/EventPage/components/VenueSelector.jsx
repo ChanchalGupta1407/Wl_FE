@@ -202,7 +202,7 @@ const VenueSelector = ({
 
     <div>
       <label htmlFor="event-capacity" className="mb-2 block text-sm font-semibold text-slate-700">
-        Capacity <span className="text-red-500">*</span>
+        Available Seats <span className="text-red-500">*</span>
       </label>
       <input
         id="event-capacity"

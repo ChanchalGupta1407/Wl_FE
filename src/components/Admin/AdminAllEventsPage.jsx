@@ -27,7 +27,7 @@ const getStatusClass = (status) => {
 const isEventEditable = (event = {}) => {
   const normalizedStatus = String(event.status || '').toLowerCase();
   return (
-    ['pending approval', 'pending'].includes(normalizedStatus) &&
+    ['pending approval', 'pending', 'approved'].includes(normalizedStatus) &&
     getEventDateStatus(event) !== 'past'
   );
 };
@@ -37,8 +37,8 @@ const getEditLockedLabel = (event = {}) => {
   if (eventDateStatus === 'past') return 'Past Locked';
 
   const normalizedStatus = String(event.status || '').toLowerCase();
-  if (normalizedStatus === 'approved') return 'Approved Locked';
   if (normalizedStatus === 'rejected') return 'Rejected Locked';
+  if (normalizedStatus === 'cancelled') return 'Cancelled Locked';
 
   return 'Edit Unavailable';
 };

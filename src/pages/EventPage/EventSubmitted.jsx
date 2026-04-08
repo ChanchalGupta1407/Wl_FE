@@ -80,13 +80,15 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   {eventImages.map((imageUrl, index) => (
                     <div
                       key={`${eventData?._id || 'event'}-submitted-image-${index + 1}`}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+                      className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
                     >
-                      <img
-                        src={imageUrl}
-                        alt={`${eventData?.title || 'Event'} ${index + 1}`}
-                        className="h-48 w-full object-cover"
-                      />
+                      <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={imageUrl}
+                          alt={`${eventData?.title || 'Event'} ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -224,7 +226,15 @@ const EventSubmitted = ({ role = 'professional' }) => {
               <div className="flex flex-col gap-3">
                 <Button
                   type="button"
-                  onClick={() => navigate(rolePaths.myEvents, { state: { hostedEvent: eventData } })}
+                  onClick={() =>
+                    navigate(rolePaths.myEvents, {
+                      state: {
+                        hostedEvent: eventData,
+                        activeTab: 'hosted',
+                        hostedFilter: 'pending',
+                      },
+                    })
+                  }
                   className="rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
                 >
                   Go To My Events

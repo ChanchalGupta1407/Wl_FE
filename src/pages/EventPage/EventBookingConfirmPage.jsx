@@ -3,7 +3,6 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
-import { EVENT_PAYMENT_METHODS } from './eventConstants';
 import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from './eventPageUtils';
 import {
   useCalculateEventPriceMutation,
@@ -19,10 +18,14 @@ const EventBookingConfirmPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const currentUser = useSelector((state) => state?.auth?.user);
-  const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
-  const routeEventId = searchParams.get('eventId') || location.state?.eventId || location.state?.selectedEvent?._id;
-  const [registerForEvent, { isLoading: isRegistering }] = useRegisterForEventMutation();
-  const [calculateEventPriceApi, { isLoading: isCalculatingPrice }] = useCalculateEventPriceMutation();
+  const currentUserRole = String(currentUser?.role || '')
+    .toLowerCase()
+    .trim();
+  const routeEventId =
+    searchParams.get('eventId') || location.state?.eventId || location.state?.selectedEvent?._id;
+  const [registerForEvent] = useRegisterForEventMutation();
+  const [calculateEventPriceApi, { isLoading: isCalculatingPrice }] =
+    useCalculateEventPriceMutation();
   const { data: eventResponse, isLoading: isEventLoading } = useGetEventByIdQuery(routeEventId, {
     skip: !routeEventId,
   });
@@ -37,7 +40,7 @@ const EventBookingConfirmPage = () => {
   const [selectedSeats, setSelectedSeats] = useState(1);
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [paymentMethod] = useState('upi');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [serverPricing, setServerPricing] = useState(null);
   const [isPriceApiUnavailable, setIsPriceApiUnavailable] = useState(() => {
@@ -65,61 +68,27 @@ const EventBookingConfirmPage = () => {
         state: { from: `/events/${event._id}` },
       });
     }
-  }, [
-    currentUserRole,
-    event,
-    isProfessionalProfileLoading,
-    professionalProfileResponse,
-    navigate,
-  ]);
+  }, [currentUserRole, event, isProfessionalProfileLoading, professionalProfileResponse, navigate]);
 
-  if (!event && isEventLoading) {
-    return (
-      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
-        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
-          <p className="mt-2 text-sm text-slate-500">Fetching latest event details from server.</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!event) {
-    return (
-      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
-        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Please open the event again before continuing with registration.
-          </p>
-          <Button
-            type="button"
-            onClick={() => navigate('/events')}
-            className="mt-5 rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
-          >
-            Go To Events
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const isFreeEvent = (event.pricingType || 'Free') === 'Free';
-  const isFull = Number(event.remainingSeats || 0) <= 0;
+  const isFreeEvent = (event?.pricingType || 'Free') === 'Free';
+  const isFull = Number(event?.remainingSeats || 0) <= 0;
   const appliedCouponCode = appliedCoupon?.code || '';
-  const groupingOffers = [...(event.groupingOffers || [])].sort(
+  const groupingOffers = [...(event?.groupingOffers || [])].sort(
     (a, b) => Number(a.people) - Number(b.people),
   );
   const bestOffer = groupingOffers
     .filter((offer) => selectedSeats >= Number(offer.people || 0))
     .sort((a, b) => Number(b.people || 0) - Number(a.people || 0))[0];
-  const basePrice = Number(event.price || 0);
+  const basePrice = Number(event?.price || 0);
   const localSeatPrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
   const localSubtotal = selectedSeats * localSeatPrice;
   const localCouponDiscount = (() => {
     if (!appliedCoupon || isFreeEvent) return 0;
     if (appliedCoupon.discountType === 'Percentage') {
-      return Math.min(localSubtotal, Math.round((localSubtotal * Number(appliedCoupon.discountValue || 0)) / 100));
+      return Math.min(
+        localSubtotal,
+        Math.round((localSubtotal * Number(appliedCoupon.discountValue || 0)) / 100),
+      );
     }
     return Math.min(localSubtotal, Number(appliedCoupon.discountValue || 0));
   })();
@@ -183,8 +152,41 @@ const EventBookingConfirmPage = () => {
   const subtotal = Number(serverPricing?.subtotal ?? localSubtotal);
   const couponDiscount = Number(serverPricing?.couponDiscount ?? localCouponDiscount);
   const totalAmount = Number(serverPricing?.finalAmount ?? localFinalAmount);
-  const appliedGroupOfferPeople = Number(serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0));
+  const appliedGroupOfferPeople = Number(
+    serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0),
+  );
   const hasAppliedGroupOffer = !isFreeEvent && appliedGroupOfferPeople > 0;
+
+  if (!event && isEventLoading) {
+    return (
+      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
+        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+          <p className="mt-2 text-sm text-slate-500">Fetching latest event details from server.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
+        <div className="mx-auto max-w-3xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Please open the event again before continuing with registration.
+          </p>
+          <Button
+            type="button"
+            onClick={() => navigate('/events')}
+            className="mt-5 rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
+          >
+            Go To Events
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const handleApplyCoupon = async () => {
     const normalizedCode = couponCode.trim().toUpperCase();
@@ -207,7 +209,9 @@ const EventBookingConfirmPage = () => {
         const matchedCoupon = (event.coupons || []).find(
           (item) =>
             Boolean(item?.isActive) &&
-            String(item?.code || '').trim().toUpperCase() === normalizedCode,
+            String(item?.code || '')
+              .trim()
+              .toUpperCase() === normalizedCode,
         );
 
         setAppliedCoupon(
@@ -228,6 +232,30 @@ const EventBookingConfirmPage = () => {
     toastService.error('Invalid or inactive coupon code');
   };
 
+  const handleRemoveCoupon = async () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+
+    if (isFreeEvent || isPriceApiUnavailable) {
+      setServerPricing(null);
+      return;
+    }
+
+    try {
+      const response = await calculateEventPriceApi({
+        eventId: event._id,
+        bookedSeats: selectedSeats,
+        couponCode: '',
+      }).unwrap();
+
+      setServerPricing(response?.data || null);
+      toastService.success('Coupon removed');
+    } catch {
+      setServerPricing(null);
+      toastService.info('Coupon removed');
+    }
+  };
+
   const completeFreeBooking = async () => {
     try {
       const res = await registerForEvent({
@@ -238,7 +266,12 @@ const EventBookingConfirmPage = () => {
       }).unwrap();
 
       toastService.success(res?.message || 'Seat confirmed for this free event.');
-      navigate('/booking/my-events');
+      navigate('/booking/my-events', {
+        state: {
+          activeTab: 'joined',
+          joinedFilter: 'active',
+        },
+      });
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to confirm seat.');
     }
@@ -248,10 +281,15 @@ const EventBookingConfirmPage = () => {
     setShowPaymentModal(true);
   };
 
-  const handlePaymentSuccess = (message, registration) => {
+  const handlePaymentSuccess = (message) => {
     setShowPaymentModal(false);
     toastService.success(message || 'Registration successful!');
-    navigate('/booking/my-events');
+    navigate('/booking/my-events', {
+      state: {
+        activeTab: 'joined',
+        joinedFilter: 'active',
+      },
+    });
   };
 
   const handlePaymentCancel = (error) => {
@@ -284,7 +322,12 @@ const EventBookingConfirmPage = () => {
         }).unwrap();
 
         toastService.success(res?.message || 'Seat reserved. Pay at venue.');
-        navigate('/booking/my-events');
+        navigate('/booking/my-events', {
+          state: {
+            activeTab: 'joined',
+            joinedFilter: 'active',
+          },
+        });
       } catch (err) {
         toastService.error(err?.data?.message || 'Failed to reserve seat for pay-at-venue');
       }
@@ -349,7 +392,9 @@ const EventBookingConfirmPage = () => {
                   </div>
                   <div>
                     <p className="text-sm text-slate-500">Rules</p>
-                    <p className="mt-1 font-semibold text-slate-900">{event.rules || 'No special rules'}</p>
+                    <p className="mt-1 font-semibold text-slate-900">
+                      {event.rules || 'No special rules'}
+                    </p>
                   </div>
                 </div>
               </section>
@@ -369,48 +414,27 @@ const EventBookingConfirmPage = () => {
                       <Button
                         type="button"
                         onClick={handleApplyCoupon}
-                        disabled={isCalculatingPrice}
+                        disabled={isCalculatingPrice || !!appliedCoupon}
                         className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
                       >
                         {isCalculatingPrice ? 'Applying...' : 'Apply'}
                       </Button>
                     </div>
                     {appliedCoupon && (
-                      <p className="mt-3 text-sm text-[#0d9488]">
-                        {appliedCoupon.code} applied successfully.
-                      </p>
-                    )}
-                  </section>
-
-                  <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                    <h2 className="text-xl font-bold text-slate-900">Payment Method</h2>
-                    <div className="mt-4 grid gap-3">
-                      {EVENT_PAYMENT_METHODS.map((method) => (
-                        <label
-                          key={method.value}
-                          className={`rounded-2xl border px-4 py-4 ${
-                            paymentMethod === method.value
-                              ? 'border-[#0d9488] bg-[#e6fffb]'
-                              : 'border-slate-200 bg-white'
-                          }`}
+                      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+                        <p className="text-emerald-700">
+                          {appliedCoupon.code} applied successfully.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          disabled={isCalculatingPrice}
+                          className="font-semibold text-red-600 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <p className="font-semibold text-slate-900">{method.label}</p>
-                              <p className="mt-1 text-sm text-slate-500">{method.note}</p>
-                            </div>
-                            <input
-                              type="radio"
-                              name="paymentMethod"
-                              value={method.value}
-                              checked={paymentMethod === method.value}
-                              onChange={(e) => setPaymentMethod(e.target.value)}
-                              className="mt-1 h-4 w-4 accent-[#0d9488]"
-                            />
-                          </div>
-                        </label>
-                      ))}
-                    </div>
+                          Remove
+                        </button>
+                      </div>
+                    )}
                   </section>
                 </>
               )}
@@ -463,17 +487,17 @@ const EventBookingConfirmPage = () => {
                     <div className="flex items-center justify-between">
                       <span>Price per seat</span>
                       <span className="font-semibold text-slate-900">
-                          {isFreeEvent ? 'Free' : formatCurrency(effectivePrice)}
+                        {isFreeEvent ? 'Free' : formatCurrency(effectivePrice)}
                       </span>
                     </div>
-                      {hasAppliedGroupOffer && (
-                        <div className="flex items-center justify-between">
-                          <span>Group offer</span>
-                          <span className="font-semibold text-[#0d9488]">
-                            {appliedGroupOfferPeople}+ seats pricing
-                          </span>
-                        </div>
-                      )}
+                    {hasAppliedGroupOffer && (
+                      <div className="flex items-center justify-between">
+                        <span>Group offer</span>
+                        <span className="font-semibold text-[#0d9488]">
+                          {appliedGroupOfferPeople}+ seats pricing
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between">
                       <span>Subtotal</span>
                       <span className="font-semibold text-slate-900">
@@ -483,7 +507,9 @@ const EventBookingConfirmPage = () => {
                     {!isFreeEvent && couponDiscount > 0 && (
                       <div className="flex items-center justify-between">
                         <span>Coupon discount</span>
-                        <span className="font-semibold text-emerald-700">- {formatCurrency(couponDiscount)}</span>
+                        <span className="font-semibold text-emerald-700">
+                          - {formatCurrency(couponDiscount)}
+                        </span>
                       </div>
                     )}
                     <div className="flex items-center justify-between border-t border-slate-200 pt-3">
@@ -525,6 +551,7 @@ const EventBookingConfirmPage = () => {
       <EventPaymentModal
         event={event}
         bookedSeats={selectedSeats}
+        seatPrice={effectivePrice}
         payableAmount={totalAmount}
         couponDiscount={couponDiscount}
         couponCode={appliedCoupon?.code || ''}
@@ -532,6 +559,7 @@ const EventBookingConfirmPage = () => {
         user={currentUser}
         onSuccess={handlePaymentSuccess}
         onCancel={handlePaymentCancel}
+        onRemoveCoupon={handleRemoveCoupon}
         isOpen={showPaymentModal}
       />
     </div>

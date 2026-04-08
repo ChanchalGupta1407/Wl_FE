@@ -7,6 +7,7 @@ import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { Button } from '../../features/BookingOverview/ui/button';
+import toastService from '../../utils/toastService';
 
 const POPUP_DELAY_MS = 5000;
 const POPUP_SESSION_KEY = 'prelogin-offers-popup-dismissed';
@@ -155,6 +156,7 @@ export default function PreLoginOffersPopup() {
     try {
       await navigator.clipboard.writeText(code);
       setCopiedCode(code);
+      toastService.success(`Code "${code}" copied to clipboard!`);
       window.setTimeout(() => {
         setCopiedCode((currentCode) => (currentCode === code ? '' : currentCode));
       }, 1800);

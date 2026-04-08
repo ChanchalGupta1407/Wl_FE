@@ -78,6 +78,7 @@ const asValidDate = (value) => {
 };
 
 const IST_OFFSET_MINUTES = 330;
+const MAX_EVENT_IMAGE_SIZE_BYTES = 1 * 1024 * 1024;
 
 const formatLocalDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -165,6 +166,7 @@ const buildWorkspacePrefill = (workspace) => {
   }
 
   const addressDetails = getAddressDetails(workspace);
+  const capacity = Number(workspace?.totalSeats || workspace?.capacity || 0);
 
   return {
     venueId: workspace?._id || '',
@@ -174,6 +176,7 @@ const buildWorkspacePrefill = (workspace) => {
     city: addressDetails.city,
     state: addressDetails.state,
     postalCode: addressDetails.postalCode,
+    capacity: capacity > 0 ? String(capacity) : '',
   };
 };
 
@@ -234,8 +237,7 @@ const buildEventFormState = ({
     editEvent?.venueAddress ||
     (isEntityRole && !isEditMode ? entityPrefill?.fullAddress : '') ||
     '',
-  city:
-    editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
+  city: editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
   state:
     editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
   postalCode:
@@ -283,8 +285,7 @@ const buildEventFormState = ({
         },
       ],
   venueName: editEvent?.venueName || (isEntityRole ? entityPrefill?.venueName : '') || '',
-  venueId:
-    editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
+  venueId: editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
 });
 
 const CreateEvent = ({ role = 'professional' }) => {
@@ -325,7 +326,8 @@ const CreateEvent = ({ role = 'professional' }) => {
   const location = useLocation();
   const routeEditEvent = location.state?.editEvent;
   const isEditMode = location.state?.isEditMode;
-  const routeEditEventId = searchParams.get('eventId') || location.state?.eventId || routeEditEvent?._id;
+  const routeEditEventId =
+    searchParams.get('eventId') || location.state?.eventId || routeEditEvent?._id;
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
@@ -448,7 +450,15 @@ const CreateEvent = ({ role = 'professional' }) => {
       }),
     );
     setCustomCategory(getCustomCategoryFromEvent(editEvent));
-  }, [editEvent, isEntityRole, isEditMode, entityPrefill, workspaceId, currentUser, hasManualEdits]);
+  }, [
+    editEvent,
+    isEntityRole,
+    isEditMode,
+    entityPrefill,
+    workspaceId,
+    currentUser,
+    hasManualEdits,
+  ]);
 
   useEffect(() => {
     if (!shouldShowWorkspaceVenueSelector || !selectedWorkspacePrefill || isEditMode) {
@@ -468,6 +478,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       city: selectedWorkspacePrefill.city,
       state: selectedWorkspacePrefill.state,
       postalCode: selectedWorkspacePrefill.postalCode,
+      capacity: selectedWorkspacePrefill.capacity || prev.capacity,
     }));
   }, [shouldShowWorkspaceVenueSelector, selectedWorkspacePrefill, venueSelection, isEditMode]);
 
@@ -545,12 +556,12 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     if (
-      (isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus)) ||
+      (isAdminRole && !['pending approval', 'pending', 'approved'].includes(normalizedStatus)) ||
       (!isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus))
     ) {
       toastService.error(
         isAdminRole
-          ? 'Only pending upcoming events are editable for admin.'
+          ? 'Only pending or approved upcoming events are editable for admin.'
           : 'Only pending events are editable.',
       );
       navigate(-1);
@@ -607,6 +618,16 @@ const CreateEvent = ({ role = 'professional' }) => {
     if (!files.length) return;
 
     try {
+      const oversizeFile = files.find(
+        (file) => Number(file.size || 0) > MAX_EVENT_IMAGE_SIZE_BYTES,
+      );
+      if (oversizeFile) {
+        toastService.error(
+          `"${oversizeFile.name}" is larger than 1 MB. Please upload images up to 1 MB only.`,
+        );
+        return;
+      }
+
       const uploadedUrls = [];
 
       for (const file of files) {
@@ -631,8 +652,8 @@ const CreateEvent = ({ role = 'professional' }) => {
       }));
       setHasManualEdits(true);
       toastService.success('Event images uploaded successfully');
-    } catch {
-      toastService.error('Failed to upload event images');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to upload event images');
     } finally {
       e.target.value = '';
     }
@@ -809,6 +830,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         city: selectedWorkspacePrefill.city,
         state: selectedWorkspacePrefill.state,
         postalCode: selectedWorkspacePrefill.postalCode,
+        capacity: selectedWorkspacePrefill.capacity,
       }));
       return;
     }
@@ -822,6 +844,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       city: '',
       state: '',
       postalCode: '',
+      capacity: '',
     }));
   };
 
@@ -841,12 +864,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       city: selectedVenue.city,
       state: selectedVenue.state,
       postalCode: selectedVenue.postalCode,
-      capacity:
-        Number(prev.capacity || 0) > 0
-          ? prev.capacity
-          : selectedVenue.capacity
-            ? String(selectedVenue.capacity)
-            : prev.capacity,
+      capacity: '',
     }));
   };
 
@@ -990,10 +1008,10 @@ const CreateEvent = ({ role = 'professional' }) => {
       }
     }
 
-    if (formData.enableQuestionnaire && !formData.questionnaire.trim()) {
-      toastService.error('Questionnaire is required');
-      return;
-    }
+    // if (formData.enableQuestionnaire && !formData.questionnaire.trim()) {
+    //   toastService.error('Participant FAQ is required');
+    //   return;
+    // }
 
     if (formData.enableCoupons) {
       const hasInvalidCouponValue = formData.coupons.some(
@@ -1157,6 +1175,12 @@ const CreateEvent = ({ role = 'professional' }) => {
     });
   };
 
+  const preventNumberFieldWheelChange = (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.type === 'number') {
+      e.target.blur();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4 sm:px-6 sm:py-6">
       <div className="mx-auto max-w-7xl px-2 sm:px-4">
@@ -1203,7 +1227,11 @@ const CreateEvent = ({ role = 'professional' }) => {
         </div>
 
         <div className="overflow-hidden rounded-lg border border-[#99f6e4] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
-          <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:px-8 md:py-6">
+          <form
+            onSubmit={handleSubmit}
+            onWheelCapture={preventNumberFieldWheelChange}
+            className="p-6 md:px-8 md:py-6"
+          >
             <div className="mb-8">
               <h2 className="text-base sm:text-lg font-bold text-slate-900">Event Details</h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-500">
@@ -1291,19 +1319,24 @@ const CreateEvent = ({ role = 'professional' }) => {
                       Upload one or more event photos. The first image will be used as the cover.
                     </p>
                   </div>
+                  <p className="mt-3 text-sm font-medium text-slate-600">
+                    Only image files up to 1 MB are allowed.
+                  </p>
 
                   {formData.images.length > 0 && (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       {formData.images.map((imageUrl, index) => (
                         <div
                           key={`${imageUrl}-${index + 1}`}
-                          className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                          className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-white"
                         >
-                          <img
-                            src={imageUrl}
-                            alt={`Event upload ${index + 1}`}
-                            className="h-36 w-full object-cover"
-                          />
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                            <img
+                              src={imageUrl}
+                              alt={`Event upload ${index + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
                           <div className="flex items-center justify-between px-3 py-2 text-xs">
                             <span className="font-semibold text-slate-600">
                               {index === 0 ? 'Cover image' : `Image ${index + 1}`}
@@ -1505,14 +1538,16 @@ const CreateEvent = ({ role = 'professional' }) => {
                 </label>
 
                 {formData.enableQuestionnaire && (
-                  <textarea
-                    name="questionnaire"
-                    rows="4"
-                    value={formData.questionnaire}
-                    onChange={handleChange}
-                    placeholder="Enter your question here..."
-                    className={inputClass}
-                  />
+                  <div className="space-y-3">
+                    <textarea
+                      name="questionnaire"
+                      rows="6"
+                      value={formData.questionnaire}
+                      onChange={handleChange}
+                      placeholder={'Question 1?\nAnswer 1\nQuestion 2?\nAnswer 2'}
+                      className={inputClass}
+                    />
+                  </div>
                 )}
               </div>
               <CouponManager

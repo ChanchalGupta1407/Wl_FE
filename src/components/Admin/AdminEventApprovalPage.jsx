@@ -23,8 +23,8 @@ import {
 
 const EVENTS_PER_PAGE = 10;
 const isAdminEditableEvent = (event) =>
-  ['Pending Approval', 'Pending'].includes(event.status) && getEventDateStatus(event) !== 'past';
-
+  ['Pending Approval', 'Pending', 'Approved'].includes(event.status) &&
+  getEventDateStatus(event) !== 'past';
 const getPendingEditLabel = (event = {}) => {
   if (getEventDateStatus(event) === 'past') return 'Past Event Locked';
   return 'Edit';

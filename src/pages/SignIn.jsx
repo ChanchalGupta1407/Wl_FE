@@ -610,8 +610,12 @@ const SignIn = () => {
   const renderPasswordForm = () => (
     <form onSubmit={onSubmit} className="space-y-6">
       <motion.div className="animate-fade-in">
-        <label htmlFor="email" className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex">
-          <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Email <RequiredLabel />
+        <label
+          htmlFor="email"
+          className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
+        >
+          <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Email{' '}
+          <RequiredLabel />
         </label>
         <input
           type="email"
@@ -624,8 +628,12 @@ const SignIn = () => {
         />
       </motion.div>
       <motion.div className="animate-fade-in-delay-1">
-        <label htmlFor="password" className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold">
-          <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Password <RequiredLabel />
+        <label
+          htmlFor="password"
+          className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+        >
+          <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Password{' '}
+          <RequiredLabel />
         </label>
         <div className="relative">
           <input
@@ -803,7 +811,9 @@ const SignIn = () => {
   };
 
   const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}>
+    <div
+      className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}
+    >
       <div
         onClick={() => handleRoleSelection('professional')}
         onKeyDown={(e) => {

@@ -54,12 +54,10 @@ const EventBookingConfirmPage = () => {
     }
 
     const profileUser = professionalProfileResponse?.data?.user;
-    const isProfileComplete = Boolean(
-      profileUser?.name &&
-        profileUser?.email &&
-        profileUser?.contact_no &&
-        (profileUser?.address?.city || profileUser?.address?.street),
-    );
+    const isProfileComplete =
+      profileUser?.profileComplete === true ||
+      currentUser?.profileComplete === true ||
+      Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
 
     if (!isProfileComplete) {
       toastService.info('Please complete your profile before joining an event.');
@@ -309,28 +307,6 @@ const EventBookingConfirmPage = () => {
 
     if (!paymentMethod) {
       toastService.error('Please select a payment method');
-      return;
-    }
-
-    if (paymentMethod === 'pay-at-venue') {
-      try {
-        const res = await registerForEvent({
-          eventId: event._id,
-          bookedSeats: selectedSeats,
-          paymentMethod: 'pay-at-venue',
-          couponCode: appliedCouponCode,
-        }).unwrap();
-
-        toastService.success(res?.message || 'Seat reserved. Pay at venue.');
-        navigate('/booking/my-events', {
-          state: {
-            activeTab: 'joined',
-            joinedFilter: 'active',
-          },
-        });
-      } catch (err) {
-        toastService.error(err?.data?.message || 'Failed to reserve seat for pay-at-venue');
-      }
       return;
     }
 

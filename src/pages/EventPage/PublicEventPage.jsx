@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '../../features/BookingOverview/ui/select';
 import { useGetEventsQuery } from '../../store/services/eventApi';
+import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import {
   formatDate,
   formatPrice,
@@ -28,6 +29,18 @@ import { EVENT_TIME_OPTIONS } from './eventConstants';
 const PublicEventsPage = () => {
   const navigate = useNavigate();
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
+  const currentUser = useSelector((state) => state?.auth?.user);
+  const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
+
+  const { data: userDetailsResponse } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated || currentUserRole !== 'professional',
+  });
+
+  const isProfessionalProfileComplete =
+    currentUserRole !== 'professional' ||
+    userDetailsResponse?.data?.user?.profileComplete === true ||
+    currentUser?.profileComplete === true ||
+    Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
 
   const [searchText, setSearchText] = useState('');
   const [selectedCity, setSelectedCity] = useState('All Cities');
@@ -37,7 +50,12 @@ const PublicEventsPage = () => {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [sortBy, setSortBy] = useState('date-asc');
-  const [authModal, setAuthModal] = useState({ open: false, action: '', selectedEventId: null, eventTitle: '' });
+  const [authModal, setAuthModal] = useState({
+    open: false,
+    action: '',
+    selectedEventId: null,
+    eventTitle: '',
+  });
 
   const {
     data: eventsResponse,
@@ -55,14 +73,17 @@ const PublicEventsPage = () => {
       .map((event) => event.location?.city)
       .filter(Boolean)
       .map((city) => city.trim())
-      .reduce((acc, city) => {
-        const key = city.toLowerCase();
-        if (!acc.map[key]) {
-          acc.map[key] = city; // preserve original casing of first occurrence
-          acc.list.push(city);
-        }
-        return acc;
-      }, { map: {}, list: [] });
+      .reduce(
+        (acc, city) => {
+          const key = city.toLowerCase();
+          if (!acc.map[key]) {
+            acc.map[key] = city; // preserve original casing of first occurrence
+            acc.list.push(city);
+          }
+          return acc;
+        },
+        { map: {}, list: [] },
+      );
 
     return ['All Cities', ...normalized.list];
   }, [publicEvents]);
@@ -81,7 +102,9 @@ const PublicEventsPage = () => {
   );
 
   const featuredCities = cityOptions.filter((city) => city !== 'All Cities');
-  const featuredCategories = categoryOptions.filter((item) => item !== 'All Categories').slice(0, 4);
+  const featuredCategories = categoryOptions
+    .filter((item) => item !== 'All Categories')
+    .slice(0, 4);
   const pastEventPreview = useMemo(
     () =>
       publicEvents
@@ -125,7 +148,8 @@ const PublicEventsPage = () => {
       const matchesVenue = selectedVenue === 'All Venues' || event.venueName === selectedVenue;
 
       const matchesTimeBucket =
-        selectedTimeBucket === 'Any Time' || getTimeBucket(schedule.startTime) === selectedTimeBucket;
+        selectedTimeBucket === 'Any Time' ||
+        getTimeBucket(schedule.startTime) === selectedTimeBucket;
 
       const matchesDate = !selectedDate || schedule.date === selectedDate;
 
@@ -179,11 +203,19 @@ const PublicEventsPage = () => {
       return;
     }
 
-    setAuthModal({ open: true, action: 'join', selectedEventId: event._id, eventTitle: event.title });
+    setAuthModal({
+      open: true,
+      action: 'join',
+      selectedEventId: event._id,
+      eventTitle: event.title,
+    });
   };
 
   const handleAuthVerified = (authResponse) => {
-    const isProfileComplete = authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
+    const profileUser = authResponse?.data?.user || authResponse?.user || currentUser;
+    const isProfileComplete =
+      profileUser?.profileComplete === true ||
+      Boolean(profileUser?.name && profileUser?.email && profileUser?.contact_no);
 
     if (isProfileComplete === false) {
       const targetPath =
@@ -254,7 +286,7 @@ const PublicEventsPage = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="md:w-full inline-flex bg-primary sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20 bg-white px-5 md:py-2 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          className=" inline-flex bg-primary sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20 bg-white px-5 md:py-2 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
         >
           ← Back
         </button>
@@ -601,14 +633,14 @@ const PublicEventsPage = () => {
                       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                         <Button
                           type="button"
-                                onClick={() =>
-                                  navigate(`/events/${event._id}`, {
-                                    state: {
-                                      eventType: 'public',
-                                      eventId: event._id,
-                                    },
-                                  })
-                                }
+                          onClick={() =>
+                            navigate(`/events/${event._id}`, {
+                              state: {
+                                eventType: 'public',
+                                eventId: event._id,
+                              },
+                            })
+                          }
                           className="w-full sm:flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 md:py-2 py-1 text-[#0d9488] hover:bg-[#f0fdfa]"
                         >
                           View Details
@@ -623,7 +655,11 @@ const PublicEventsPage = () => {
                               : 'bg-[#0d9488] hover:bg-[#0f766e]'
                           }`}
                         >
-                          {isFull ? 'Event Full' : 'Register'}
+                          {isFull
+                            ? 'Event Full'
+                            : isAuthenticated && isProfessionalProfileComplete
+                              ? 'Join Now'
+                              : 'Register'}
                         </Button>
                       </div>
                     </div>
@@ -707,7 +743,9 @@ const PublicEventsPage = () => {
         open={authModal.open}
         action={authModal.action}
         eventTitle={authModal.eventTitle}
-        onClose={() => setAuthModal({ open: false, action: '', selectedEventId: null, eventTitle: '' })}
+        onClose={() =>
+          setAuthModal({ open: false, action: '', selectedEventId: null, eventTitle: '' })
+        }
         onVerified={handleAuthVerified}
       />
     </div>

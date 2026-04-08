@@ -60,6 +60,17 @@ const MobileNav = () => {
             path: '/booking/networking',
           },
           {
+            title: 'My Events',
+            icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
+            path: '/booking/my-events',
+            activePaths: [
+              '/booking/my-events',
+              '/booking/events/detail',
+              '/booking/events/create',
+              '/booking/events/edit',
+            ],
+          },
+          {
             title: 'My Credits',
             icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />,
             path: '/booking/credits',
@@ -89,8 +100,14 @@ const MobileNav = () => {
           },
           {
             title: 'My Events',
-            icon: <Icon name="MyCreditsWhite" className="w-6 h-6" />,
+            icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
             path: '/entity-manager/entity-events',
+            activePaths: [
+              '/entity-manager/entity-events',
+              '/entity-manager/events/detail',
+              '/entity-manager/events/create',
+              '/entity-manager/events/edit',
+            ],
           },
           {
             title: 'Bookings',
@@ -187,6 +204,12 @@ const MobileNav = () => {
             title: 'Dashboard',
             icon: <Icon name="Dashboard" className="w-6 h-6" />,
             path: '/admin/dashboard',
+          },
+          {
+            title: 'Event Management',
+            icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
+            path: '/admin/event-approvals',
+            activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
           },
           {
             title: 'Entities',
@@ -305,7 +328,8 @@ const MobileNav = () => {
                   to={item.path}
                   onClick={() => setShowMoreMenu(false)}
                   className={({ isActive }) =>
-                    `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
+                    `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${
+                      isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
                     }`
                   }
                 >
@@ -331,7 +355,8 @@ const MobileNav = () => {
                 to={item.path}
                 end={item.path.endsWith('dashboard') || item.path === '/entity-manager'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                  `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
+                    isActive ? 'text-white' : 'text-white/70 hover:text-white'
                   }`
                 }
               >
@@ -349,8 +374,9 @@ const MobileNav = () => {
             <li className="flex-1">
               <button
                 onClick={() => setShowMoreMenu(!showMoreMenu)}
-                className={`flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${showMoreMenu ? 'text-white' : 'text-white/70 hover:text-white'
-                  }`}
+                className={`flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
+                  showMoreMenu ? 'text-white' : 'text-white/70 hover:text-white'
+                }`}
               >
                 <span className="flex items-center justify-center w-6 h-6 mb-1">
                   <Icon name="MoreOptions" className="w-6 h-6" />

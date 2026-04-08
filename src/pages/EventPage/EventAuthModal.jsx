@@ -412,8 +412,9 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 }}
                 placeholder="Enter your email"
                 style={textInputStyle}
-                className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${emailError ? 'border-red-400/70' : 'border-slate-200'
-                  }`}
+                className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                  emailError ? 'border-red-400/70' : 'border-slate-200'
+                }`}
               />
               {emailError && <p className="text-base text-primary">{emailError}</p>}
             </div>
@@ -468,7 +469,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
           </div>
         ) : (
           <div className="relative z-10 mt-3 space-y-1">
-            <div className="rounded-lg border border-[#22c55e] bg-[#10321d]/70  text-center py-2 text-sm font-medium text-[#4ade80]">
+            <div className="rounded-lg border border-primary bg-primary  text-center py-2 text-sm font-medium text-[#fff]">
               OTP sent successfully to your email
             </div>
 
@@ -500,8 +501,9 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
-                      }`}
+                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                      digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
+                    }`}
                   />
                 ))}
               </div>
@@ -518,16 +520,16 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 {isVerifyingOtp ? 'Verifying...' : 'Verify'}
               </Button>
 
-              <p className="text-center text-sm text-white">
+              <p className="text-center text-sm text-primary">
                 Didn&apos;t receive code?{' '}
                 {secondsLeft > 0 ? (
-                  <span>Resend in {secondsLeft}s</span>
+                  <span className="font-semibold text-primary underline">Resend in {secondsLeft}s</span>
                 ) : (
                   <button
                     type="button"
                     onClick={handleResendOtp}
                     disabled={isResendingOtp || isSendingOtp || isVerifyingOtp}
-                    className="font-semibold text-[#5eead4] transition hover:text-[#99f6e4] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="font-semibold text-primary underline transition disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isResendingOtp ? 'Resending...' : 'Resend OTP'}
                   </button>

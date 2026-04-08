@@ -27,6 +27,7 @@ const ENTITY_ONBOARDING_PATHS = [
 const ProfileCompletionGuard = ({ role, profilePath }) => {
   const authUser = useSelector((state) => state.auth.user);
   const location = useLocation();
+  const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
 
   // For professionals, we need the full user details from the API
   const { data: userDetailsData, isLoading } = useGetCurrentUserDetailsQuery(undefined, {
@@ -73,7 +74,7 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
       });
     }
 
-    return <Navigate to={profilePath} state={{ from: location.pathname }} replace />;
+    return <Navigate to={profilePath} state={{ from: redirectTarget }} replace />;
   }
 
   return <Outlet />;

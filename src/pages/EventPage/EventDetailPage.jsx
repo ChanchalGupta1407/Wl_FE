@@ -91,8 +91,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
   if (!event && (isFetchedEventLoading || isFetchedAdminEventLoading)) {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
-        <div className="mx-auto max-w-4xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+        <div className="mx-auto max-w-4xl rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <h1 className="text-2xl font-semibold text-slate-900">Loading event...</h1>
           <p className="mt-2 text-sm text-slate-500">Please wait.</p>
         </div>
       </div>
@@ -102,7 +102,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   if (!event) {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
-        <div className="mx-auto max-w-4xl rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <div className="mx-auto max-w-4xl rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
           <p className="mt-2 text-sm text-slate-500">
             This event could not be loaded from the server.
@@ -210,7 +210,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
           </Button>
         </div>
 
-        <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="relative min-h-[320px] overflow-hidden">
               <img
@@ -219,8 +219,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                <div className="mb-3 flex flex-wrap gap-2">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 text-white">
+                <div className="mb-3 flex min-w-0 flex-wrap gap-2">
                   <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900">
                     {formatCategoryLabel(event.category)}
                   </span>
@@ -232,8 +232,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     {eventStatus}
                   </span>
                 </div>
-                <h1 className="max-w-3xl text-3xl font-bold md:text-4xl">{event.title}</h1>
-                <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">{event.tagline}</p>
+                <h1 className="max-w-3xl text-xl font-semibold sm:text-2xl md:text-4xl">{event.title}</h1>
+                <p className="mt-3 max-w-2xl text-xs text-white/85 sm:text-sm md:text-base">{event.tagline}</p>
               </div>
               {eventImages.length > 1 && (
                 <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-4">
@@ -259,24 +259,24 @@ const EventDetailPage = ({ role = 'professional' }) => {
               )}
             </div>
 
-            <aside className="bg-[#f8fffe] p-6">
-              <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between gap-3">
+            <aside className="bg-[#f8fffe] p-4 sm:p-6">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+                <div className="min-w-0 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Seats</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                    <p className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
                       {event.remainingSeats}/{event.capacity}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Price</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                    <p className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
                       {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-3 text-sm text-slate-600">
+                <div className="mt-5 space-y-3 text-xs sm:text-sm text-slate-600">
                   <div className="flex items-center gap-3">
                     <Icon name="CalenderIcon" className="h-7 w-7 text-[#0d9488]" />
                     <span>{formatDate(schedule.date)}</span>
@@ -318,7 +318,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     <Button
                       type="button"
                       onClick={handleEdit}
-                      className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 text-[#0d9488] hover:bg-[#f0fdfa]"
+                      className="w-full rounded-2xl border border-[#0d9488] bg-white px-4 py-2 sm:px-6 sm:py-3 text-[#0d9488] hover:bg-[#f0fdfa]"
                     >
                       Edit Event
                     </Button>
@@ -329,7 +329,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       type="button"
                       onClick={handleRegister}
                       disabled={hasReservedEvent || isFull || isPastEvent}
-                      className={`w-full rounded-2xl px-6 py-3 text-white ${
+                      className={`w-full rounded-2xl px-4 py-2 sm:px-6 sm:py-3 text-white ${
                         hasReservedEvent || isFull || isPastEvent
                           ? 'cursor-not-allowed bg-slate-300'
                           : 'bg-[#0d9488] hover:bg-[#0f766e]'
@@ -349,18 +349,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
             </aside>
           </div>
 
-          <div className="grid gap-6 p-6 lg:grid-cols-[1fr_1fr]">
+          <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[1fr_1fr]">
             <div className="space-y-6">
-              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                <h2 className="text-xl font-bold text-slate-900">About This Event</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
+              <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                <h2 className="text-xl font-semibold text-slate-900">About This Event</h2>
+                <p className="mt-3 whitespace-pre-line text-xs leading-6 text-slate-600 sm:text-sm sm:leading-7">
                   {event.description}
                 </p>
               </section>
 
               {eventImages.length > 1 && (
-                <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Event Gallery</h2>
+                <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                  <h2 className="text-xl font-semibold text-slate-900">Event Gallery</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {eventImages.map((imageUrl, index) => (
                       <button
@@ -380,24 +380,24 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 </section>
               )}
 
-              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                <h2 className="text-xl font-bold text-slate-900">Event Rules</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
+              <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                <h2 className="text-xl font-semibold text-slate-900">Event Rules</h2>
+                <p className="mt-3 whitespace-pre-line text-xs leading-6 text-slate-600 sm:text-sm sm:leading-7">
                   {event.rules || 'No rules added yet.'}
                 </p>
               </section>
 
-              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                <h2 className="text-xl font-bold text-slate-900">Participant FAQ</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
+              <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                <h2 className="text-xl font-semibold text-slate-900">Participant FAQ</h2>
+                <p className="mt-3 whitespace-pre-line text-xs leading-6 text-slate-600 sm:text-sm sm:leading-7">
                   {event.questionnaire || 'No participant FAQ added yet.'}
                 </p>
               </section>
             </div>
 
             <div className="space-y-6">
-              <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                <h2 className="text-xl font-bold text-slate-900">Event Information</h2>
+              <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                <h2 className="text-xl font-semibold text-slate-900">Event Information</h2>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="text-sm font-medium text-slate-500">Host name</p>
@@ -431,8 +431,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
               </section>
 
               {event.pricingType === 'Paid' && (
-                <section className="rounded-[28px] border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
+                <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+                  <h2 className="text-xl font-semibold text-slate-900">Ticketing And Offers</h2>
                   <div className="mt-5 space-y-4">
                     {event.groupingOffers?.length ? (
                       <div>
@@ -441,7 +441,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           {event.groupingOffers.map((offer) => (
                             <div
                               key={offer.id || `${offer.people}-${offer.price}`}
-                              className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
+                              className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-3 text-xs sm:p-4 sm:text-sm"
                             >
                               <span className="font-semibold text-slate-900">
                                 {offer.people} seats
@@ -464,7 +464,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           {event.coupons.map((coupon) => (
                             <div
                               key={coupon.id || coupon.code}
-                              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"
+                            className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm"
                             >
                               <p className="font-semibold text-slate-900">{coupon.code}</p>
                               <p className="mt-1 text-slate-600">

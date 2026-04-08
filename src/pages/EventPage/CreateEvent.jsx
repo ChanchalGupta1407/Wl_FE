@@ -510,8 +510,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     const isProfileComplete = Boolean(
       profileUser?.name &&
         profileUser?.email &&
-        profileUser?.contact_no &&
-        (profileUser?.address?.city || profileUser?.address?.street),
+        profileUser?.contact_no,
     );
 
     if (!isProfileComplete) {

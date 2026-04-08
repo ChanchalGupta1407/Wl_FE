@@ -183,9 +183,10 @@ const PublicEventsPage = () => {
   };
 
   const handleAuthVerified = (authResponse) => {
-    const isProfileComplete = authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
+    const user = authResponse?.data?.user || authResponse?.user;
+    const isProfileComplete = Boolean(user?.name && user?.email && user?.contact_no);
 
-    if (isProfileComplete === false) {
+    if (!isProfileComplete) {
       const targetPath =
         authModal.action === 'create'
           ? '/booking/events/create'

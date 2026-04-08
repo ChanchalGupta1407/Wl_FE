@@ -518,12 +518,10 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     const profileUser = professionalProfileResponse?.data?.user;
-    const isProfileComplete = Boolean(
-      profileUser?.name &&
-        profileUser?.email &&
-        profileUser?.contact_no &&
-        (profileUser?.address?.city || profileUser?.address?.street),
-    );
+    const isProfileComplete =
+      profileUser?.profileComplete === true ||
+      currentUser?.profileComplete === true ||
+      Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
 
     if (!isProfileComplete) {
       const fromPath = workspaceId

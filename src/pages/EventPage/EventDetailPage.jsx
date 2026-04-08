@@ -279,14 +279,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
     event.changeRequest?.status === 'pending' || event.changeRequest?.status === 'completed';
   const professionalProfile = professionalProfileResponse?.data?.user;
   const isProfessionalProfileComplete =
-    currentUserRole !== 'professional'
-      ? true
-      : Boolean(
-          professionalProfile?.name &&
-            professionalProfile?.email &&
-            professionalProfile?.contact_no &&
-            (professionalProfile?.address?.city || professionalProfile?.address?.street),
-        );
+    currentUserRole !== 'professional' ||
+    professionalProfile?.profileComplete === true ||
+    currentUser?.profileComplete === true ||
+    Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
   const primaryCtaLabel = hasReservedEvent
     ? 'Reserved'
     : isAuthenticated && currentUserRole === 'professional' && isProfessionalProfileComplete

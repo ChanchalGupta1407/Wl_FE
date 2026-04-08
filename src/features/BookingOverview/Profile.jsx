@@ -25,6 +25,9 @@ const ProfessionalProfile = () => {
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const [isEditing, setIsEditing] = useState(false);
   const wasProfileIncomplete = useRef(false);
+  const redirectAfterCompletionRef = useRef(
+    typeof location.state?.from === 'string' ? location.state.from : '',
+  );
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -53,6 +56,12 @@ const ProfessionalProfile = () => {
   const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
 
   const [uploadFile] = useUploadFileMutation();
+
+  useEffect(() => {
+    if (!redirectAfterCompletionRef.current && typeof location.state?.from === 'string') {
+      redirectAfterCompletionRef.current = location.state.from;
+    }
+  }, [location.state]);
 
   const handleProfilePictureChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -204,8 +213,7 @@ const ProfessionalProfile = () => {
       const hasCompletedProfile = Boolean(
         name &&
           email &&
-          contactNo &&
-          (address?.city || address?.street),
+          contactNo,
       );
 
       if (hasCompletedProfile) {
@@ -223,7 +231,7 @@ const ProfessionalProfile = () => {
       // If profile was previously incomplete, navigate to dashboard
       if (wasProfileIncomplete.current) {
         wasProfileIncomplete.current = false;
-        navigate(location.state?.from || '/booking/dashboard', { replace: true });
+        navigate(redirectAfterCompletionRef.current || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
       toastService.error('Failed to update profile.');

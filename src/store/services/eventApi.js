@@ -46,6 +46,15 @@ export const eventApi = api.injectEndpoints({
       invalidatesTags: ['Events'],
     }),
 
+    requestEventChange: builder.mutation({
+      query: ({ eventId, ...payload }) => ({
+        url: `/events/${eventId}/request-change`,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Events'],
+    }),
+
     registerForEvent: builder.mutation({
       query: ({ eventId, bookedSeats = 1, paymentMethod = '', couponCode = '' } = {}) => ({
         url: `/events/${eventId}/register`,
@@ -237,6 +246,7 @@ export const {
   useGetEventByIdQuery,
   useCreateEventMutation,
   useUpdateEventMutation,
+  useRequestEventChangeMutation,
   useRegisterForEventMutation,
   useGetMyEventsQuery,
   useGetVenuePendingEventsQuery,

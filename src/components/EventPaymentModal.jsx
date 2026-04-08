@@ -8,6 +8,7 @@ import { formatCurrency } from '../pages/EventPage/eventPageUtils';
 const EventPaymentModal = ({
   event,
   bookedSeats,
+  seatPrice,
   payableAmount,
   couponDiscount,
   couponCode,
@@ -15,6 +16,7 @@ const EventPaymentModal = ({
   user,
   onSuccess,
   onCancel,
+  onRemoveCoupon,
   isOpen,
 }) => {
   const {
@@ -31,8 +33,10 @@ const EventPaymentModal = ({
 
   if (!isOpen) return null;
 
-  const totalAmount = typeof payableAmount === 'number' ? payableAmount : (event.price || 0) * bookedSeats;
+  const totalAmount =
+    typeof payableAmount === 'number' ? payableAmount : (event.price || 0) * bookedSeats;
   const isFreeEvent = totalAmount === 0;
+  const effectiveSeatPrice = typeof seatPrice === 'number' ? seatPrice : Number(event.price || 0);
 
   const handlePayment = async () => {
     try {
@@ -98,8 +102,28 @@ const EventPaymentModal = ({
           </div>
           <div className="flex justify-between">
             <span className="text-slate-600">Price per seat:</span>
-            <span className="font-medium text-slate-900">{formatCurrency(event.price || 0)}</span>
+            <span className="font-medium text-slate-900">
+              {isFreeEvent ? 'Free' : formatCurrency(effectiveSeatPrice)}
+            </span>
           </div>
+          {!!couponCode && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-600">Coupon</span>
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-emerald-700">{couponCode}</span>
+                {typeof onRemoveCoupon === 'function' && (
+                  <button
+                    type="button"
+                    onClick={onRemoveCoupon}
+                    disabled={processing || loading}
+                    className="text-xs font-semibold text-red-600 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           <div className="border-t border-slate-200 pt-3 flex justify-between">
             <span className="text-lg font-semibold text-slate-900">Total:</span>
             <span className="text-lg font-bold text-slate-900">{formatCurrency(totalAmount)}</span>
@@ -111,8 +135,8 @@ const EventPaymentModal = ({
           )}
         </div>
       </div>
-
-      {/* Payment Method */}      {!isFreeEvent && (
+      {/* Payment Method */}{' '}
+      {!isFreeEvent && (
         <div className="rounded-lg border border-slate-200 bg-white px-6 py-3">
           <h3 className="text-lg font-semibold text-slate-900 mb-4">Payment Method</h3>
           <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
@@ -124,12 +148,16 @@ const EventPaymentModal = ({
               <p className="text-sm text-slate-600">Credit Card, Debit Card, UPI, Net Banking</p>
               {selectedPaymentMethod && (
                 <p className="text-xs text-slate-600 mt-1">
-                  Selected payment method: {selectedPaymentMethod.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                  Selected payment method:{' '}
+                  {selectedPaymentMethod
+                    .replace(/-/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase())}
                 </p>
               )}
-              {couponDiscount > 0 && (
+              {!!couponCode && couponDiscount > 0 && (
                 <p className="text-xs text-emerald-700 mt-1">
-                  Coupon applied: saved {formatCurrency(couponDiscount)} for this booking
+                  Coupon applied: {couponCode} saved {formatCurrency(couponDiscount)} for this
+                  booking
                 </p>
               )}
             </div>
@@ -140,7 +168,6 @@ const EventPaymentModal = ({
           </div>
         </div>
       )}
-
       {/* Security Notice */}
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start gap-3">
@@ -154,7 +181,6 @@ const EventPaymentModal = ({
           </div>
         </div>
       </div>
-
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
@@ -204,24 +230,20 @@ const EventPaymentModal = ({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-[#0d9488] rounded-lg max-w-md w-full max-h-[110vh] overflow-hidden"
+        className="bg-white rounded-lg max-w-md w-full max-h-[110vh] overflow-hidden border border-primary shadow-lg "
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200">
-          <h2 className="text-xl font-semibold text-white">
+          <h2 className="text-xl font-semibold text-black">
             {paymentStep === 'confirm' &&
               (isFreeEvent ? 'Confirm Registration' : 'Complete Payment')}
             {paymentStep === 'processing' && 'Processing...'}
             {paymentStep === 'success' && 'Success!'}
           </h2>
           {paymentStep === 'confirm' && (
-            <button
-              onClick={onCancel}
-              disabled={processing}
-              className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-            >
-              <FiX className="w-5 h-5 text-white" />
-            </button>
+            <Button onClick={onCancel} disabled={processing} className="transition-colors">
+              <FiX className="w-5 h-5" />
+            </Button>
           )}
         </div>
 
@@ -239,7 +261,7 @@ const EventPaymentModal = ({
               onClick={onCancel}
               disabled={processing}
               variant="outline"
-              className="flex-1 !text-white"
+              className="flex-1 border-primary "
             >
               Cancel
             </Button>
@@ -247,7 +269,7 @@ const EventPaymentModal = ({
               variant="outline"
               onClick={handlePayment}
               disabled={processing || loading}
-              className="flex-1 !text-white"
+              className="flex-1 bg-primary text-white hover:bg-primary/90 disabled:bg-primary/70 disabled:text-white/70 disabled:cursor-not-allowed transition-colors"
             >
               {processing || loading
                 ? 'Processing...'

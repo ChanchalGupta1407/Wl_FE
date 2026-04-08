@@ -296,7 +296,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/admin/users-management',
     },
     {
-      title: 'Event Approvals',
+      title: 'Event Management',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
       path: '/admin/event-approvals',
       activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],

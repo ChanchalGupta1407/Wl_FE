@@ -66,7 +66,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
               Event Submitted
             </p>
-            <h1 className="mt-2 text-3xl font-bold">Your event is now pending approval</h1>
+            <h1 className="mt-2 md:text-3xl text-xl font-bold">Your event is now pending approval</h1>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
               Once approved, it will appear on the venue page and the public events list.
             </p>

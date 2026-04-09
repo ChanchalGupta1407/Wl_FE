@@ -354,8 +354,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-primary
-   bg-white px-6 py-6 text-primary"
+        className="relative w-full max-w-[min(95vw,28rem)] max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-primary sm:px-6"
       >
         {/* Background Effects */}
         <div className="pointer-events-none bg-white absolute inset-0 z-0">
@@ -391,7 +390,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
               <p className="mt-4 text-sm text-primary">We have sent the OTP to your email.</p>
             )}
             {eventTitle && (
-              <p className="mt-2 text-sm tracking-[0.18em] font-bold  text-[#fff] underline">
+              <p className="mt-2 break-words text-sm tracking-[0.18em] font-bold text-primary underline">
                 {eventTitle}
               </p>
             )}
@@ -486,7 +485,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
 
             <div className="space-y-3">
               <div
-                className="flex justify-between gap-3 rounded-xl  bg-white/8 px-3 py-4"
+                className="grid grid-cols-6 gap-2 rounded-xl bg-white/8 px-3 py-4"
                 onPaste={handleOtpPaste}
               >
                 {otpDigits.map((digit, index) => (
@@ -501,7 +500,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                    className={`pointer-events-auto h-12 min-w-[3rem] rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
                       digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
                     }`}
                   />

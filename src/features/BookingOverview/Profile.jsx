@@ -154,6 +154,17 @@ const ProfessionalProfile = () => {
   };
 
   const handleSave = async () => {
+    // Check for missing mandatory fields
+    const missingFields = [];
+    if (!name?.trim()) missingFields.push('Name');
+    if (!email?.trim()) missingFields.push('Email');
+    if (!contactNo?.trim()) missingFields.push('Contact Number');
+
+    if (missingFields.length > 0) {
+      toastService.error(`Please fill in the required fields: ${missingFields.join(', ')}`);
+      return;
+    }
+
     try {
       // Validate contact number (10 digits)
       if (contactNo && !/^\d{10}$/.test(contactNo)) {
@@ -224,11 +235,12 @@ const ProfessionalProfile = () => {
       }
       setIsEditing(false);
 
-      const hasCompletedProfile = Boolean(
+ const hasCompletedProfile = Boolean(
         name &&
           email &&
           contactNo,
       );
+
 
       if (hasCompletedProfile) {
         dispatch(
@@ -259,9 +271,7 @@ const ProfessionalProfile = () => {
       setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
       setEmail(user?.email || '');
       setContactNo(user?.contact_no || '');
-      setProfilePicture(
-        user?.profile_img || user?.photoURL || null, 
-      );
+      setProfilePicture(user?.profile_img || user?.photoURL || null);
       setBio(user?.bio || '');
       setSelectedFile(null); // Reset selected file on data fetch
       setAddress(
@@ -334,7 +344,10 @@ const ProfessionalProfile = () => {
                   className="w-full h-full object-cover rounded-full"
                 />
               ) : (
-                <Icon name="Profile" className="w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 text-teal-600" />
+                <Icon
+                  name="Profile"
+                  className="w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 text-teal-600"
+                />
               )}
               {isEditing && (
                 <label
@@ -371,7 +384,6 @@ const ProfessionalProfile = () => {
             )}
           </div>
         </div>
-
 
         <div className="space-y-4">
           <div>
@@ -507,51 +519,56 @@ const ProfessionalProfile = () => {
           </div>
 
           <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mt-8">
-            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">Community & Privacy</h3>
+            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">
+              Community & Privacy
+            </h3>
             <div className="flex items-center justify-between">
               <div className="flex-1 pr-4">
                 <p className="text-sm font-semibold text-gray-800">Default Visibility</p>
                 <p className="text-xs text-gray-500 mt-1">
-                  Automatically show me to other professionals at the venue when I start a booking. You can still change this per visit.
+                  Automatically show me to other professionals at the venue when I start a booking.
+                  You can still change this per visit.
                 </p>
               </div>
               <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                 <input 
-                    type="checkbox" 
-                    className="sr-only" 
-                    checked={defaultVisibility}
-                    onChange={(e) => isEditing && setDefaultVisibility(e.target.checked)}
-                    disabled={!isEditing}
-                 />
-                 <span
-                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                     defaultVisibility ? 'translate-x-5' : 'translate-x-0'
-                   }`}
-                   style={{ backgroundColor: defaultVisibility ? '#20B08E' : '#ccc' }}
-                 ></span>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={defaultVisibility}
+                  onChange={(e) => isEditing && setDefaultVisibility(e.target.checked)}
+                  disabled={!isEditing}
+                />
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    defaultVisibility ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                  style={{ backgroundColor: defaultVisibility ? '#20B08E' : '#ccc' }}
+                ></span>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-primary/10 pt-4 mt-4">
               <div className="flex-1 pr-4">
-                <p className="text-sm font-semibold text-gray-800">Show in 'Regular Visitors' list</p>
+                <p className="text-sm font-semibold text-gray-800">
+                  Show in 'Regular Visitors' list
+                </p>
                 <p className="text-xs text-gray-500 mt-1">
                   You will be shown in the regular visitors list of venues you visit frequently.
                 </p>
               </div>
               <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                 <input 
-                    type="checkbox" 
-                    className="sr-only" 
-                    checked={!hideMyRegularStatus}
-                    onChange={(e) => isEditing && setHideMyRegularStatus(!e.target.checked)}
-                    disabled={!isEditing}
-                 />
-                 <span
-                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                     !hideMyRegularStatus ? 'translate-x-5' : 'translate-x-0'
-                   }`}
-                   style={{ backgroundColor: !hideMyRegularStatus ? '#20B08E' : '#ccc' }}
-                 ></span>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={!hideMyRegularStatus}
+                  onChange={(e) => isEditing && setHideMyRegularStatus(!e.target.checked)}
+                  disabled={!isEditing}
+                />
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    !hideMyRegularStatus ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                  style={{ backgroundColor: !hideMyRegularStatus ? '#20B08E' : '#ccc' }}
+                ></span>
               </div>
             </div>
           </div>
@@ -746,7 +763,7 @@ const ProfessionalProfile = () => {
               </div>
             </div>
             */}
-           
+
             <div className="pt-4 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
               {!isEditing ? null : (
                 <>
@@ -759,9 +776,7 @@ const ProfessionalProfile = () => {
                         setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
                         setEmail(user?.email || '');
                         setContactNo(user?.contact_no || '');
-                        setProfilePicture(
-                          user?.profile_img || user?.photoURL || null,
-                        );
+                        setProfilePicture(user?.profile_img || user?.photoURL || null);
                         setBio(user?.bio || '');
                         setAddress({
                           street: user?.address?.street || '',
@@ -791,7 +806,11 @@ const ProfessionalProfile = () => {
                     type="submit"
                     onClick={handleSave}
                     disabled={isUpdating}
-                    className="flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto ${
+                      isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim()
+                        ? 'opacity-50 cursor-not-allowed'
+                        : ''
+                    }`}
                   >
                     {isUpdating ? 'Saving...' : 'Save Profile'}
                   </Button>

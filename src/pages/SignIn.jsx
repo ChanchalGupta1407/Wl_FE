@@ -151,10 +151,8 @@ const SignIn = () => {
   useEffect(() => {
     if (isAuthenticated && role) {
       const lowerCaseRole = role.toLowerCase().trim();
-      const isProfessionalProfileIncomplete =
-        lowerCaseRole === 'professional' && profileComplete === false;
 
-      if (isProfessionalProfileIncomplete) {
+      if (lowerCaseRole === 'professional' && profileComplete === false) {
         navigate('/booking/profile', {
           replace: true,
           state: redirectFrom ? { from: redirectFrom } : location.state,
@@ -547,10 +545,16 @@ const SignIn = () => {
           const isNewUser = responseData.user?.isNewUser === true;
           const isProfileComplete = responseData.user?.profileComplete !== false;
 
-          if (userRole === 'professional' && !isProfileComplete) {
+          if (isProfileComplete === false) {
+            const targetPath =
+              authModal.action === 'create'
+                ? '/booking/events/create'
+                : authModal.selectedEventId
+                  ? `/events/${authModal.selectedEventId}`
+                  : '/events';
+
             navigate('/booking/profile', {
-              replace: true,
-              state: redirectFrom ? { from: redirectFrom } : undefined,
+              state: { from: targetPath },
             });
             return;
           }

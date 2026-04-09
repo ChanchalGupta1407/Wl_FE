@@ -64,12 +64,19 @@ const PublicEventsPage = () => {
   } = useGetEventsQuery({});
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
-  const venueOptions = useMemo(
-    () => ['All Venues', ...new Set(publicEvents.map((event) => event.venueName).filter(Boolean))],
+  const upcomingPublicEvents = useMemo(
+    () => publicEvents.filter((event) => getEventDateStatus(event) !== 'past'),
     [publicEvents],
   );
+  const venueOptions = useMemo(
+    () => [
+      'All Venues',
+      ...new Set(upcomingPublicEvents.map((event) => event.venueName).filter(Boolean)),
+    ],
+    [upcomingPublicEvents],
+  );
   const cityOptions = useMemo(() => {
-    const normalized = publicEvents
+    const normalized = upcomingPublicEvents
       .map((event) => event.location?.city)
       .filter(Boolean)
       .map((city) => city.trim())
@@ -86,19 +93,19 @@ const PublicEventsPage = () => {
       );
 
     return ['All Cities', ...normalized.list];
-  }, [publicEvents]);
+  }, [upcomingPublicEvents]);
   const categoryOptions = useMemo(
     () => [
       'All Categories',
       ...Array.from(
         new Set(
-          publicEvents.flatMap((event) =>
+          upcomingPublicEvents.flatMap((event) =>
             Array.isArray(event.category) ? event.category : [event.category],
           ),
         ),
       ).filter(Boolean),
     ],
-    [publicEvents],
+    [upcomingPublicEvents],
   );
 
   const featuredCities = cityOptions.filter((city) => city !== 'All Cities');
@@ -324,9 +331,9 @@ const PublicEventsPage = () => {
             {hasActiveFilters && (
               <div className="mb-3 flex justify-end">
                 <Button
-                  type="button"
+                  type="white"
                   onClick={resetFilters}
-                  className="rounded-2xl border border-slate-200 bg-white px-5 md:py-2 py-1 text-slate-700 hover:border-[#0d9488]/35"
+                  className="rounded-2xl !bg-white !hover:bg-white border border-slate-200 px-5 md:py-2 py-1 !text-primary hover:border-[#0d9488]/35"
                 >
                   Reset Filters
                 </Button>
@@ -460,7 +467,9 @@ const PublicEventsPage = () => {
           {featuredCities.length > 0 ? (
             <div className="mt-5 flex flex-wrap gap-3">
               {featuredCities.map((city) => {
-                const count = publicEvents.filter((event) => event.location?.city === city).length;
+                const count = upcomingPublicEvents.filter(
+                  (event) => (event.location?.city || '').toLowerCase() === city.toLowerCase(),
+                ).length;
                 const active = selectedCity === city;
 
                 return (
@@ -495,7 +504,7 @@ const PublicEventsPage = () => {
           {featuredCategories.length > 0 ? (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {featuredCategories.map((category) => {
-                const event = publicEvents.find((item) =>
+                const event = upcomingPublicEvents.find((item) =>
                   Array.isArray(item.category)
                     ? item.category.includes(category)
                     : item.category === category,

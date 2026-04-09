@@ -410,6 +410,11 @@ const SignIn = () => {
       otpInputRefs.current[index - 1]?.focus();
     }
 
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleVerifyOtp();
+    }
+
     if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       otpInputRefs.current[index - 1]?.focus();
@@ -703,6 +708,12 @@ const SignIn = () => {
               placeholder="Enter your email"
               value={otpContact.email}
               onChange={(e) => handleOtpContactChange('email', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSendOtp();
+                }
+              }}
               className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
             />
           </motion.div>

@@ -180,8 +180,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
     .trim();
   const eventType = location.state?.eventType || 'public';
   const isAdminView = role === 'admin' || Boolean(location.state?.isAdminView);
+  const stateSelectedEvent = location.state?.selectedEvent || null;
   const queryEventId = searchParams.get('eventId') || searchParams.get('id');
-  const resolvedEventId = eventId || queryEventId || location.state?.eventId;
+  const resolvedEventId =
+    eventId || queryEventId || location.state?.eventId || stateSelectedEvent?._id;
   const fallbackBackPath = useMemo(
     () =>
       buildEventDetailFallback({
@@ -234,8 +236,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const event = useMemo(() => {
     if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
     if (fetchedEventResponse?.data) return fetchedEventResponse.data;
+    if (stateSelectedEvent) return stateSelectedEvent;
     return null;
-  }, [fetchedEventResponse, fetchedAdminEventResponse]);
+  }, [fetchedAdminEventResponse, fetchedEventResponse, stateSelectedEvent]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const participantFaq = useMemo(
     () => parseParticipantFaq(event?.questionnaire),
@@ -289,8 +292,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
     (attendee) => String(attendee.userId) === String(userId),
   );
   const hasReservedEvent = Boolean(attendeeRecord);
-  const isHostedView = eventType === 'hosted';
-  const isJoinedView = eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed';
+  const isEventCreator = String(event.hostId || '') === String(userId || '');
+  const isHostedView =
+    eventType === 'hosted' || (!isAdminView && role !== 'public' && isEventCreator);
+  const isJoinedView =
+    !isHostedView &&
+    (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
   const isProfessionalUser = currentUserRole === 'professional';
   const canAccessRegistrationFlow = !isAuthenticated || isProfessionalUser;
   const shouldShowRegistrationCta = !isAdminView && !isHostedView && canAccessRegistrationFlow;
@@ -302,6 +309,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const canEditEvent = isAdminView
     ? isAdminEventEditable(event)
     : isEditableHostedEvent(event) && isHostedView;
+  const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
   const canRequestChange =
     isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
   const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
@@ -1017,48 +1025,54 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     ? `${coupon.discountValue}% off`
                                     : `${formatCurrency(coupon.discountValue)} off`}
                                 </p>
-                                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                  <div>
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                      Discount Type
-                                    </p>
-                                    <p className="mt-1 text-slate-700">
-                                      {coupon.discountType || '-'}
-                                    </p>
+                                {canViewFullCouponDetails ? (
+                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Discount Type
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.discountType || '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Expiry Date
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {formatCouponExpiryDate(coupon.expiryDate)}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Total Uses
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxTotalUses ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Uses Per User
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxUsesPerUser ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Active
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.isActive ? 'Yes' : 'No'}
+                                      </p>
+                                    </div>
                                   </div>
-                                  <div>
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                      Expiry Date
-                                    </p>
-                                    <p className="mt-1 text-slate-700">
-                                      {formatCouponExpiryDate(coupon.expiryDate)}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                      Max Total Uses
-                                    </p>
-                                    <p className="mt-1 text-slate-700">
-                                      {coupon.maxTotalUses ?? '-'}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                      Max Uses Per User
-                                    </p>
-                                    <p className="mt-1 text-slate-700">
-                                      {coupon.maxUsesPerUser ?? '-'}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                      Active
-                                    </p>
-                                    <p className="mt-1 text-slate-700">
-                                      {coupon.isActive ? 'Yes' : 'No'}
-                                    </p>
-                                  </div>
-                                </div>
+                                ) : (
+                                  <p className="mt-3 text-xs text-slate-500">
+                                    Apply this coupon during booking to check availability.
+                                  </p>
+                                )}
                               </div>
                             ))}
                           </div>

@@ -994,9 +994,9 @@ const Register = () => {
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (
-                    <Icon name="EyeHidden" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+                    <Icon name="EyeHidden" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
                   ) : (
-                    <Icon name="EyeVisible" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+                    <Icon name="EyeVisible" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
                   )}
                 </span>
               </div>

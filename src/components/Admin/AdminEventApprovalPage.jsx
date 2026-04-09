@@ -23,8 +23,8 @@ import {
 
 const EVENTS_PER_PAGE = 10;
 const isAdminEditableEvent = (event) =>
-  ['Pending Approval', 'Pending'].includes(event.status) && getEventDateStatus(event) !== 'past';
-
+  ['Pending Approval', 'Pending', 'Approved'].includes(event.status) &&
+  getEventDateStatus(event) !== 'past';
 const getPendingEditLabel = (event = {}) => {
   if (getEventDateStatus(event) === 'past') return 'Past Event Locked';
   return 'Edit';
@@ -111,8 +111,10 @@ const AdminEventApprovalPage = () => {
       const adminNotes = notesById[eventId] || '';
       if (status === 'Approved') {
         await approveEvent({ eventId, adminNotes }).unwrap();
+        toastService.success('Event approved successfully. Open View All Events to see it.');
       } else {
         await rejectEvent({ eventId, adminNotes }).unwrap();
+        toastService.success('Event rejected successfully. Open View All Events to review it.');
       }
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to review event');

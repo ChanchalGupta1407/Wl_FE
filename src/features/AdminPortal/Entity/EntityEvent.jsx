@@ -142,13 +142,13 @@ const EntityEvent = () => {
       <DashboardHeader title="Entity Events" />
       <div className="min-h-screen bg-gradient-to-br md:pt-0 pt-10 from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
         <div className="mx-auto max-w-7xl px-1">
-          <section className="mb-6 overflow-hidden rounded-[30px] shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+          <section className="mb-6 overflow-hidden rounded-xl shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
             <div className="flex flex-col gap-4 bg-[#0d9488] px-4 sm:px-6 py-6 sm:py-8 text-white md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                   Venue Event Console
                 </p>
-                <h1 className="mt-2 text-2xl sm:text-3xl font-bold">Entity Events</h1>
+                <h1 className="mt-2 text-xl md:text-2xl sm:text-3xl font-bold">Entity Events</h1>
                 <p className="mt-2 max-w-2xl text-xs sm:text-sm text-white/85">
                   Track entity-hosted events separately from outside host requests that need venue
                   review.
@@ -157,7 +157,7 @@ const EntityEvent = () => {
               <Button
                 type="button"
                 onClick={() => navigate('/entity-manager/events/create')}
-                className="rounded-2xl !bg-white px-4 sm:px-5 md:py-2 py-1 sm:py-3 text-xs sm:text-base font-semibold !text-[#0d9488] hover:bg-slate-100"
+                className="w-full sm:w-auto rounded-2xl !bg-white px-4 sm:px-5 md:py-2 py-1 sm:py-3 text-xs sm:text-base font-semibold !text-[#0d9488] hover:bg-slate-100"
               >
                 + Create Event
               </Button>
@@ -172,7 +172,7 @@ const EntityEvent = () => {
                 setActiveFilter('active');
               }}
               variant={activeMode === 'hosted' ? 'teal' : 'tealOutline'}
-              className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
+              className="w-full sm:w-auto rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
             >
               Entity Hosted Events
             </Button>
@@ -183,7 +183,7 @@ const EntityEvent = () => {
                 setApprovalFilter('pending');
               }}
               variant={activeMode === 'approvals' ? 'teal' : 'tealOutline'}
-              className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
+              className="w-full sm:w-auto rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
             >
               Venue Review Requests ({approvalCounts.pending || 0})
             </Button>
@@ -201,7 +201,7 @@ const EntityEvent = () => {
                     type="button"
                     onClick={() => setActiveFilter(key)}
                     variant={activeFilter === key ? 'teal' : 'tealOutline'}
-                    className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
+                    className="w-full sm:w-auto rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
                   >
                     {label} ({counts[key] || 0})
                   </Button>
@@ -285,7 +285,7 @@ const EntityEvent = () => {
                                   state: { eventType: 'hosted', eventId: event._id },
                                 })
                               }
-                              className="rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
+                              className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
                             >
                               View Details
                             </Button>
@@ -297,7 +297,7 @@ const EntityEvent = () => {
                                     state: { editEvent: event, isEditMode: true, eventId: event._id },
                                   })
                                 }
-                                className="rounded-2xl bg-[#0d9488] px-4 sm:px-5 py-2 text-xs sm:text-base text-white hover:bg-[#0f766e]"
+                                className="w-full sm:w-auto rounded-2xl bg-[#0d9488] px-4 sm:px-5 py-2 text-xs sm:text-base text-white hover:bg-[#0f766e]"
                               >
                                 Edit Event
                               </Button>
@@ -331,7 +331,7 @@ const EntityEvent = () => {
                     type="button"
                     onClick={() => setApprovalFilter(key)}
                     variant={approvalFilter === key ? 'teal' : 'tealOutline'}
-                    className="rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
+                    className="w-full sm:w-auto rounded-2xl px-4 sm:px-5 py-2 text-xs sm:text-base"
                   >
                     {label} ({approvalCounts[key] || 0})
                   </Button>
@@ -472,7 +472,7 @@ const EntityEvent = () => {
                                 state: { eventType: 'hosted', eventId: event._id },
                               })
                             }
-                            className="rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
+                            className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
                           >
                             View Details
                           </Button>
@@ -482,7 +482,7 @@ const EntityEvent = () => {
                                 type="button"
                                 disabled={isApproving || isRejecting}
                                 onClick={() => handleVenueReview(event._id, 'Approved')}
-                                className="rounded-2xl bg-[#0d9488] px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-white hover:bg-[#0f766e]"
+                                className="w-full sm:w-auto rounded-2xl bg-[#0d9488] px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-white hover:bg-[#0f766e]"
                               >
                                 Approve
                               </Button>
@@ -490,7 +490,7 @@ const EntityEvent = () => {
                                 type="button"
                                 disabled={isApproving || isRejecting}
                                 onClick={() => handleVenueReview(event._id, 'Rejected')}
-                                className="rounded-2xl border border-red-200 bg-white px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-red-600 hover:bg-red-50"
+                                className="w-full sm:w-auto rounded-2xl border border-red-200 bg-white px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-red-600 hover:bg-red-50"
                               >
                                 Reject
                               </Button>

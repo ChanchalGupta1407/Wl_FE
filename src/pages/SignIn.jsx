@@ -28,10 +28,8 @@ import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import Button from '../components/common/Button';
 
 const OTP_LENGTH = 6;
-const OTP_DURATION_SECONDS = 30;
+const OTP_DURATION_SECONDS = 60;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^[6-9]\d{9}$/;
-const DUMMY_OTP = '123456';
 
 const SignIn = () => {
   const [formData, setFormData] = useState({
@@ -44,12 +42,13 @@ const SignIn = () => {
   const [otpDigits, setOtpDigits] = useState(() => Array(OTP_LENGTH).fill(''));
   const [otpContact, setOtpContact] = useState({
     email: '',
-    countryCode: '+91',
-    phoneNumber: '',
   });
   const [otpError, setOtpError] = useState('');
   const [contactError, setContactError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
   const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(OTP_DURATION_SECONDS);
 
@@ -72,8 +71,7 @@ const SignIn = () => {
   const redirectIntent = useSelector((store) => store?.booking?.redirectIntent);
 
   const otpValue = otpDigits.join('');
-  const isPhoneOtpMode = authMode === 'mobile-otp';
-  const isOtpMode = authMode === 'mobile-otp' || authMode === 'email-otp';
+  const isOtpMode = authMode === 'email-otp';
 
   useEffect(() => {
     if (window.grecaptcha && window.grecaptcha.enterprise) {
@@ -250,6 +248,9 @@ const SignIn = () => {
     setOtpError('');
     setContactError('');
     setSecondsLeft(OTP_DURATION_SECONDS);
+    setIsSendingOtp(false);
+    setIsResendingOtp(false);
+    setIsVerifyingOtp(false);
   };
 
   const handleAuthModeChange = (mode) => {
@@ -259,25 +260,6 @@ const SignIn = () => {
   const handleOtpContactChange = (field, value) => {
     setOtpContact((prev) => ({ ...prev, [field]: value }));
     setContactError('');
-  };
-
-  const handleSendPhoneOtp = async () => {
-    const trimmedPhoneNumber = otpContact.phoneNumber.trim();
-
-    if (!PHONE_REGEX.test(trimmedPhoneNumber)) {
-      const errorMessage = 'Please enter a valid 10-digit mobile number.';
-      setContactError(errorMessage);
-      toastService.error(errorMessage);
-      return;
-    }
-
-    setOtpDigits(Array(OTP_LENGTH).fill(''));
-    setOtpError('');
-    setSecondsLeft(OTP_DURATION_SECONDS);
-    setOtpStep('verify');
-    toastService.success(`OTP sent to your mobile number. 
-      `);
-    // Use ${DUMMY_OTP}
   };
 
   const handleSendEmailOtpRequest = async () => {
@@ -290,7 +272,7 @@ const SignIn = () => {
       return;
     }
 
-    setIsLoading(true);
+    setIsSendingOtp(true);
     try {
       await sendEmailOtp({
         email: trimmedEmail,
@@ -309,43 +291,12 @@ const SignIn = () => {
       setContactError(errorMessage);
       toastService.error(errorMessage);
     } finally {
-      setIsLoading(false);
+      setIsSendingOtp(false);
     }
   };
 
   const handleSendOtp = async () => {
-    if (isPhoneOtpMode) {
-      await handleSendPhoneOtp();
-      return;
-    }
-
     await handleSendEmailOtpRequest();
-  };
-
-  const handleVerifyPhoneOtp = async () => {
-    if (secondsLeft <= 0) {
-      const errorMessage = 'OTP has expired. Please resend OTP.';
-      setOtpError(errorMessage);
-      toastService.error(errorMessage);
-      return;
-    }
-
-    if (otpValue.length !== OTP_LENGTH) {
-      const errorMessage = 'Please enter the complete OTP.';
-      setOtpError(errorMessage);
-      toastService.error(errorMessage);
-      return;
-    }
-
-    if (otpValue !== DUMMY_OTP) {
-      const errorMessage = 'Invalid OTP.';
-      setOtpError(errorMessage);
-      toastService.error(errorMessage);
-      return;
-    }
-
-    toastService.success('Mobile number verified successfully with OTP.');
-    resetOtpState('mobile-otp');
   };
 
   const handleVerifyEmailOtp = async () => {
@@ -363,7 +314,7 @@ const SignIn = () => {
       return;
     }
 
-    setIsLoading(true);
+    setIsVerifyingOtp(true);
     try {
       const response = await verifyEmailOtpLogin({
         email: otpContact.email.trim(),
@@ -380,22 +331,36 @@ const SignIn = () => {
       setOtpError(errorMessage);
       toastService.error(errorMessage);
     } finally {
-      setIsLoading(false);
+      setIsVerifyingOtp(false);
     }
   };
 
   const handleVerifyOtp = async () => {
-    if (isPhoneOtpMode) {
-      await handleVerifyPhoneOtp();
-      return;
-    }
-
     await handleVerifyEmailOtp();
   };
 
   const handleResendOtp = async () => {
     setOtpError('');
-    await handleSendOtp();
+    setIsResendingOtp(true);
+    try {
+      await sendEmailOtp({
+        email: otpContact.email.trim(),
+        source: 'signin',
+        action: 'sign in',
+      }).unwrap();
+
+      setOtpDigits(Array(OTP_LENGTH).fill(''));
+      setOtpError('');
+      setSecondsLeft(OTP_DURATION_SECONDS);
+      setOtpStep('verify');
+      toastService.success('OTP resent to your email');
+    } catch (err) {
+      const errorMessage = err?.data?.message || 'Failed to resend OTP to your email.';
+      setOtpError(errorMessage);
+      toastService.error(errorMessage);
+    } finally {
+      setIsResendingOtp(false);
+    }
   };
 
   const handleOtpChange = (index, value) => {
@@ -441,6 +406,11 @@ const SignIn = () => {
   const handleOtpKeyDown = (index, event) => {
     if (event.key === 'Backspace' && !otpDigits[index] && index > 0) {
       otpInputRefs.current[index - 1]?.focus();
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleVerifyOtp();
     }
 
     if (event.key === 'ArrowLeft' && index > 0) {
@@ -649,8 +619,12 @@ const SignIn = () => {
   const renderPasswordForm = () => (
     <form onSubmit={onSubmit} className="space-y-6">
       <motion.div className="animate-fade-in">
-        <label htmlFor="email" className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex">
-          <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Email <RequiredLabel />
+        <label
+          htmlFor="email"
+          className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
+        >
+          <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Email{' '}
+          <RequiredLabel />
         </label>
         <input
           type="email"
@@ -663,8 +637,12 @@ const SignIn = () => {
         />
       </motion.div>
       <motion.div className="animate-fade-in-delay-1">
-        <label htmlFor="password" className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold">
-          <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Password <RequiredLabel />
+        <label
+          htmlFor="password"
+          className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+        >
+          <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" /> Password{' '}
+          <RequiredLabel />
         </label>
         <div className="relative">
           <input
@@ -690,9 +668,9 @@ const SignIn = () => {
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
-              <Icon name="EyeHidden" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+              <Icon name="EyeHidden" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
             ) : (
-              <Icon name="EyeVisible" className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+              <Icon name="EyeVisible" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
             )}
           </span>
         </div>
@@ -720,76 +698,49 @@ const SignIn = () => {
     <div className="space-y-6">
       {otpStep === 'entry' ? (
         <>
-          {isPhoneOtpMode ? (
-            <motion.div className="animate-fade-in space-y-2">
-              <label
-                htmlFor="otp-phone-number"
-                className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
-              >
-                <Icon name="Phone" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
-                Mobile Number <RequiredLabel />
-              </label>
-              <div className="flex gap-2 sm:gap-3">
-                <div className="mt-1 w-20 sm:w-24 border border-gray rounded-md px-2 sm:px-3 py-2 sm:py-3 bg-gray-50 font-semibold text-center text-sm">
-                  {otpContact.countryCode}
-                </div>
-                <input
-                  id="otp-phone-number"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="Enter 10 digit mobile number"
-                  value={otpContact.phoneNumber}
-                  onChange={(e) =>
-                    handleOtpContactChange(
-                      'phoneNumber',
-                      e.target.value.replace(/\D/g, '').slice(0, 10),
-                    )
-                  }
-                  className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
-                />
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div className="animate-fade-in space-y-2">
-              <label
-                htmlFor="otp-email"
-                className="items-center gap-2 text-xs sm:text-sm md:text-base font-bold flex"
-              >
-                <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
-                Email Address <RequiredLabel />
-              </label>
-              <input
-                id="otp-email"
-                type="email"
-                placeholder="Enter your email"
-                value={otpContact.email}
-                onChange={(e) => handleOtpContactChange('email', e.target.value)}
-                className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
-              />
-            </motion.div>
-          )}
+          <motion.div className="animate-fade-in space-y-2">
+            <label
+              htmlFor="otp-email"
+              className="items-center gap-2 text-sm md:text-m font-bold flex"
+            >
+              <Icon name="Email" className="h-6 w-6 md:h-12 md:w-12" />
+              Email Address <RequiredLabel />
+            </label>
+            <input
+              id="otp-email"
+              type="email"
+              placeholder="Enter your email"
+              value={otpContact.email}
+              onChange={(e) => handleOtpContactChange('email', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSendOtp();
+                }
+              }}
+              className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+            />
+          </motion.div>
 
           {contactError ? <p className="text-sm text-red-500">{contactError}</p> : null}
 
           <button
             type="button"
             onClick={handleSendOtp}
-            className="button w-full white-text py-2 sm:py-3 bg-primary rounded-lg text-sm sm:text-base font-semibold transition-transform duration-300 ease-in-out"
-            disabled={isLoading}
+            className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            disabled={isSendingOtp || isResendingOtp || isVerifyingOtp}
           >
-            {isLoading ? 'Sending OTP..' : 'Send OTP'}
+            {isSendingOtp ? 'Sending OTP..' : 'Send OTP'}
           </button>
 
-          <p className="text-xs sm:text-sm text-gray-600">
-            {isPhoneOtpMode
-              ? 'We will send a one-time password to your mobile number for secure sign in.'
-              : 'We will send a one-time password to your email and sign you in after verification.'}
+          <p className="text-sm text-gray-600">
+            We will send a one-time password to your email and sign you in after verification.
           </p>
         </>
       ) : (
         <>
           <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            OTP sent successfully to your {isPhoneOtpMode ? 'mobile number' : 'email'}.
+            OTP sent successfully to your email.
           </div>
 
           <div className="rounded-lg border border-gray-200 px-3 sm:px-4 py-2 sm:py-3 text-center">
@@ -833,10 +784,10 @@ const SignIn = () => {
           <button
             type="button"
             onClick={handleVerifyOtp}
-            className="button w-full white-text py-2 sm:py-3 bg-primary rounded-lg text-sm sm:text-base font-semibold transition-transform duration-300 ease-in-out"
-            disabled={isLoading}
+            className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            disabled={isVerifyingOtp || isSendingOtp || isResendingOtp}
           >
-            {isLoading ? 'Verifying..' : 'Verify OTP'}
+            {isVerifyingOtp ? 'Verifying..' : 'Verify OTP'}
           </button>
 
           <div className="flex items-center justify-between gap-3 sm:gap-4 text-xs sm:text-sm">
@@ -857,9 +808,10 @@ const SignIn = () => {
               <Button
                 type="button"
                 onClick={handleResendOtp}
-                className="font-semibold text-primary hover:underline text-xs sm:text-sm"
+                disabled={isResendingOtp || isSendingOtp || isVerifyingOtp}
+                className="font-semibold text-primary hover:underline"
               >
-                Resend OTP
+                {isResendingOtp ? 'Resending OTP..' : 'Resend OTP'}
               </Button>
             )}
           </div>
@@ -874,7 +826,9 @@ const SignIn = () => {
   };
 
   const AuthCards = ({ isMobile = false }) => (
-    <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}>
+    <div
+      className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}
+    >
       <div
         onClick={() => handleRoleSelection('professional')}
         onKeyDown={(e) => {

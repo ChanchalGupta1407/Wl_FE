@@ -46,7 +46,7 @@ const WorkspaceEventsPage = () => {
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
                   Venue Event Directory
                 </p>
-                <h1 className="mt-2 text-3xl font-bold">
+                <h1 className="mt-2 md:text-3xl text-xl font-bold">
                   {workspace?.name?.trim() ? workspace.name : 'Workspace'} Events
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm text-white/85">

@@ -21,12 +21,16 @@ export const userApi = api.injectEndpoints({
         method: 'PUT',
         body: data,
       }),
-      invalidatesTags: (result, error, { userId }) => [
-        {
-          type: 'User',
-          id: userId,
-        },
-      ],
+      invalidatesTags: (result, error, { userId } = {}) =>
+        userId
+          ? [
+              'User',
+              {
+                type: 'User',
+                id: userId,
+              },
+            ]
+          : ['User'],
     }),
     forgetPassword: builder.mutation({
       query: (body) => ({

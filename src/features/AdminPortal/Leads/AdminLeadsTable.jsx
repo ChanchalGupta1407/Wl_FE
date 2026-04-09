@@ -120,11 +120,22 @@ const AdminLeadsTable = ({
 
   const STATUS_OPTIONS = ['New', 'Contacted', 'Meeting/Demo', 'Negotiation', 'Converted', 'Lost'];
 
+  const handleStatusChange = async (leadId, newStatus) => {
+    try {
+      await updateAdminLead({ leadId, status: newStatus }).unwrap();
+      toastService.success('Lead status updated successfully.');
+      if (onUpdateStatus) onUpdateStatus(leadId, newStatus);
+      refreshData?.();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Unable to update lead status.');
+    }
+  };
+
   const renderStatusSelect = (status, row) => (
     <Select
       variant="modern"
       value={status}
-      onValueChange={(newStatus) => onUpdateStatus && onUpdateStatus(row._id, newStatus)}
+      onValueChange={(newStatus) => handleStatusChange(row._id, newStatus)}
     >
       <SelectTrigger
         className={`px-5 py-1 text-xs font-semibold rounded-lg border border-transparent h-7 hover:border-gray-200 ${

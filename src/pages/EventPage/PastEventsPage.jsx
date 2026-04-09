@@ -58,7 +58,7 @@ const PastEventsPage = () => {
           {/* <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
             WorkLeisure Archive
           </p> */}
-          <h1 className="mt-2 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
+          <h1 className="mt-2 max-w-4xl text-xl font-bold leading-tight md:text-5xl">
             Past Events With Richer Details And Better Management
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-white md:text-lg">
@@ -67,11 +67,11 @@ const PastEventsPage = () => {
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
+            <div className="rounded-lg border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
               <p className="text-xs uppercase tracking-[0.2em] text-white">Past Events</p>
               <p className="mt-1 text-2xl font-bold text-white">{pastEvents.length}</p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
+            <div className="rounded-lg border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
               <p className="text-xs uppercase tracking-[0.2em] text-white">Registrations</p>
               <p className="mt-1 text-2xl font-bold text-white">
                 {pastEvents.reduce((sum, event) => sum + (event.attendees?.length || 0), 0)}

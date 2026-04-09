@@ -208,12 +208,12 @@ const MyEventsPage = () => {
       <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
         <div className="mx-auto max-w-7xl px-1">
           <section className="mb-6 overflow-hidden rounded-lg shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
-            <div className="flex flex-col gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col mt-3 md:mt-0 gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                   WorkLeisure Events
                 </p>
-                <h1 className="mt-2 text-3xl font-bold">My Events</h1>
+                <h1 className="mt-2 md:text-3xl text-xl font-bold">My Events</h1>
                 <p className="mt-2 max-w-2xl text-sm text-white/85">
                   Track the events you host, the events you join, and the approval state that
                   controls visibility.

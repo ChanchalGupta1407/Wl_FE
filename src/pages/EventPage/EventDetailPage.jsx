@@ -257,7 +257,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
         <div className="mx-auto max-w-4xl rounded-lg border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Loading event...</h1>
+          <h1 className="md:text-2xl text-xl font-bold text-slate-900">Loading event...</h1>
           <p className="mt-2 text-sm text-slate-500">Please wait.</p>
         </div>
       </div>
@@ -268,7 +268,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
         <div className="mx-auto max-w-4xl rounded-lg border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
+          <h1 className="md:text-2xl text-xl font-bold text-slate-900">Event not found</h1>
           <p className="mt-2 text-sm text-slate-500">
             This event could not be loaded from the server.
           </p>
@@ -480,7 +480,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       {role === 'professional' && <DashboardHeader title="My Events" />}
 
       <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
-        <div className="mx-auto max-w-7xl px-1">
+        <div className="mx-auto max-w-7xl mt-2 md:mt-0 px-1">
           <div className="mb-4">
             <Button
               type="button"
@@ -513,7 +513,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       {eventStatus}
                     </span>
                   </div>
-                  <h1 className="max-w-3xl text-3xl font-bold md:text-4xl">{event.title}</h1>
+                  <h1 className="max-w-3xl text-xl font-bold md:text-4xl">{event.title}</h1>
                   <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">
                     {event.tagline}
                   </p>
@@ -547,13 +547,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Seats</p>
-                      <p className="mt-1 text-2xl font-bold text-slate-900">
+                      <p className="mt-1 md:text-2xl text-xl font-bold text-slate-900">
                         {event.remainingSeats}/{event.capacity}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Price</p>
-                      <p className="mt-1 text-2xl font-bold text-slate-900">
+                      <p className="mt-1 md:text-2xl text-xl font-bold text-slate-900">
                         {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
                       </p>
                     </div>

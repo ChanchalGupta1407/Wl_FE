@@ -10,7 +10,7 @@ import {
 import { loginFulfilled } from '../../store/slices/authSlice';
 
 const OTP_LENGTH = 6;
-const OTP_DURATION_SECONDS = 30;
+const OTP_DURATION_SECONDS = 60;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 const textInputStyle = {
@@ -24,16 +24,16 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   const [step, setStep] = useState('entry');
   const [authMethod, setAuthMethod] = useState('email');
   const [email, setEmail] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpDigits, setOtpDigits] = useState(() => Array(OTP_LENGTH).fill(''));
   const [emailError, setEmailError] = useState('');
-  const [phoneError, setPhoneError] = useState('');
   const [otpError, setOtpError] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(OTP_DURATION_SECONDS);
   const otpInputRefs = useRef([]);
   const modalRef = useRef(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
   const [sendEmailOtp] = useSendEmailOtpMutation();
   const [verifyEmailOtpLogin] = useVerifyEmailOtpLoginMutation();
 
@@ -82,14 +82,14 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       setStep('entry');
       setAuthMethod('email');
       setEmail('');
-      setCountryCode('+91');
       setPhoneNumber('');
       setOtpDigits(Array(OTP_LENGTH).fill(''));
       setEmailError('');
-      setPhoneError('');
       setOtpError('');
       setSecondsLeft(OTP_DURATION_SECONDS);
-      setIsSubmitting(false);
+      setIsSendingOtp(false);
+      setIsResendingOtp(false);
+      setIsVerifyingOtp(false);
     }
   }, [open]);
 
@@ -113,7 +113,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   };
 
   const handleSendOtp = () => {
-    if (isSubmitting) return;
+    if (isSendingOtp || isResendingOtp || isVerifyingOtp) return;
 
     if (isEmailMethod) {
       const trimmedEmail = email.trim();
@@ -129,7 +129,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         toastService.error('Please enter a valid email address');
         return;
       }
-      setIsSubmitting(true);
+      setIsSendingOtp(true);
       sendEmailOtp({
         email: trimmedEmail,
         source: 'event_auth_modal',
@@ -149,7 +149,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
           toastService.error(errorMessage);
         })
         .finally(() => {
-          setIsSubmitting(false);
+          setIsSendingOtp(false);
         });
       return;
     }
@@ -157,25 +157,25 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     const trimmedPhoneNumber = phoneNumber.trim();
 
     if (!trimmedPhoneNumber) {
-      setPhoneError('Mobile number is required.');
+      setOtpError('Mobile number is required.');
       toastService.error('Mobile number is required');
       return;
     }
 
     if (!PHONE_REGEX.test(trimmedPhoneNumber)) {
-      setPhoneError('Please enter a valid 10-digit mobile number.');
+      setOtpError('Please enter a valid 10-digit mobile number.');
       toastService.error('Please enter a valid 10-digit mobile number');
       return;
     }
 
     setPhoneNumber(trimmedPhoneNumber);
-    setPhoneError('');
+    setOtpError('');
     resetOtpState('OTP sent successfully to your mobile number');
     setStep('otp');
   };
 
   const handleVerifyOtp = () => {
-    if (isSubmitting) return;
+    if (isSendingOtp || isResendingOtp || isVerifyingOtp) return;
 
     if (secondsLeft <= 0) {
       toastService.error('OTP expired. Please resend OTP');
@@ -188,7 +188,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       return;
     }
 
-    setIsSubmitting(true);
+    setIsVerifyingOtp(true);
     verifyEmailOtpLogin({
       email: email.trim(),
       otp: otpValue,
@@ -209,7 +209,6 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         setStep('entry');
         setAuthMethod('email');
         setEmail('');
-        setCountryCode('+91');
         setPhoneNumber('');
         setOtpDigits(Array(OTP_LENGTH).fill(''));
         setSecondsLeft(OTP_DURATION_SECONDS);
@@ -222,7 +221,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         toastService.error(errorMessage);
       })
       .finally(() => {
-        setIsSubmitting(false);
+        setIsVerifyingOtp(false);
       });
   };
 
@@ -235,11 +234,11 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
 
     if (!isEmailMethod && !PHONE_REGEX.test(phoneNumber.trim())) {
       setStep('entry');
-      setPhoneError('Please enter a valid mobile number before requesting OTP again.');
+      setOtpError('Please enter a valid mobile number before requesting OTP again.');
       return;
     }
 
-    setIsSubmitting(true);
+    setIsResendingOtp(true);
     sendEmailOtp({
       email: email.trim(),
       source: 'event_auth_modal',
@@ -259,7 +258,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         toastService.error(errorMessage);
       })
       .finally(() => {
-        setIsSubmitting(false);
+        setIsResendingOtp(false);
       });
   };
 
@@ -268,15 +267,6 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     setOtpDigits(Array(OTP_LENGTH).fill(''));
     setOtpError('');
     setSecondsLeft(OTP_DURATION_SECONDS);
-  };
-
-  const handleSwitchMethod = () => {
-    setAuthMethod((prev) => (prev === 'email' ? 'phone' : 'email'));
-    setEmailError('');
-    setPhoneError('');
-    setOtpError('');
-    setEmail('');
-    setPhoneNumber('');
   };
 
   const handleOtpChange = (index, value) => {
@@ -324,6 +314,11 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       otpInputRefs.current[index - 1]?.focus();
     }
 
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleVerifyOtp();
+    }
+
     if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       otpInputRefs.current[index - 1]?.focus();
@@ -358,18 +353,16 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-md"
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-md">
       <div
         ref={modalRef}
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-[15px] border border-primary
-   bg-[#0d9488]/90 px-6 py-6 text-white"
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        className="relative w-full max-w-[min(95vw,28rem)] max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-primary sm:px-6"
       >
         {/* Background Effects */}
-        <div className="pointer-events-none absolute inset-0 z-0">
+        <div className="pointer-events-none bg-white absolute inset-0 z-0">
           <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
           <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
         </div>
@@ -381,28 +374,28 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         >
           <Icon name="close" size={18} />
         </button>
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 bg-white">
           <div className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-[#0d9488]/15 blur-3xl" />
           <div className="absolute -right-12 bottom-12 h-44 w-44 rounded-full bg-[#0d9488]/20 blur-3xl" />
         </div>
 
         <div className="relative z-10 flex items-start justify-between">
           <div className="flex-1 text-center">
-            <p className="text-base font-medium leading-7 text-white">
+            <p className="text-base font-medium leading-7 text-primary">
               Find offline experiences, join communities and connect with people
             </p>
-            <h2 className="mt-8 text-2xl font-bold text-white">
+            <h2 className="md:mt-8 mt-4 text-2xl font-bold text-primary">
               {step === 'entry' ? 'Enter Your Email' : 'Enter Your OTP'}
             </h2>
             {step === 'entry' ? (
-              <p className="mt-4 text-sm text-white">
+              <p className="mt-4 text-sm text-primary">
                 Use your email to receive a one-time OTP and continue.
               </p>
             ) : (
-              <p className="mt-4 text-sm text-white">We have sent the OTP to your email.</p>
+              <p className="mt-4 text-sm text-primary">We have sent the OTP to your email.</p>
             )}
             {eventTitle && (
-              <p className="mt-2 text-sm tracking-[0.18em] font-bold  text-[#fff] underline">
+              <p className="mt-2 break-words text-sm tracking-[0.18em] font-bold text-primary underline">
                 {eventTitle}
               </p>
             )}
@@ -410,7 +403,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         </div>
 
         {step === 'entry' ? (
-          <div className="relative z-10 mt-8 space-y-5">
+          <div className="relative z-10 md:mt-8 mt-3 space-y-5">
             <div className="space-y-3">
               <input
                 type="email"
@@ -421,13 +414,19 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                   setEmail(e.target.value);
                   setEmailError('');
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSendOtp();
+                  }
+                }}
                 placeholder="Enter your email"
                 style={textInputStyle}
                 className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
                   emailError ? 'border-red-400/70' : 'border-slate-200'
                 }`}
               />
-              {emailError && <p className="text-base text-white">{emailError}</p>}
+              {emailError && <p className="text-base text-primary">{emailError}</p>}
             </div>
 
             {/* {!isEmailMethod ? (
@@ -460,13 +459,13 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
             <Button
               type="button"
               onClick={handleSendOtp}
-              disabled={isSubmitting}
+              disabled={isSendingOtp || isResendingOtp || isVerifyingOtp}
               className="h-12 w-full rounded-lg !bg-primary text-base font-bold uppercase tracking-[0.02em] !text-white hover:opacity-95 border border-white disabled:opacity-60"
             >
-              {isSubmitting ? 'Sending...' : 'Send OTP'}
+              {isSendingOtp ? 'Sending...' : 'Send OTP'}
             </Button>
 
-            <p className="text-center text-sm leading-6 text-white">
+            <p className="text-center text-sm leading-6 text-primary">
               By continuing, you agree to our Terms of Service Privacy Policy
             </p>
 
@@ -480,7 +479,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
           </div>
         ) : (
           <div className="relative z-10 mt-3 space-y-1">
-            <div className="rounded-lg border border-[#22c55e] bg-[#10321d]/70  text-center py-2 text-sm font-medium text-[#4ade80]">
+            <div className="rounded-lg border border-primary bg-primary  text-center py-2 text-sm font-medium text-[#fff]">
               OTP sent successfully to your email
             </div>
 
@@ -497,7 +496,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
 
             <div className="space-y-3">
               <div
-                className="flex justify-between gap-3 rounded-xl  bg-white/8 px-3 py-4"
+                className="grid grid-cols-6 gap-2 rounded-xl bg-white/8 px-3 py-4"
                 onPaste={handleOtpPaste}
               >
                 {otpDigits.map((digit, index) => (
@@ -512,7 +511,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className={`pointer-events-auto h-12 w-12 rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
+                    className={`pointer-events-auto h-12 min-w-[3rem] rounded-xl border text-center text-xl font-semibold text-slate-900 outline-none transition-all duration-200 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 ${
                       digit ? 'border-[#14b8a6] bg-[#ecfdf5]' : 'border-slate-200 bg-white'
                     }`}
                   />
@@ -525,23 +524,24 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
               <Button
                 type="button"
                 onClick={handleVerifyOtp}
-                disabled={isSubmitting}
+                disabled={isVerifyingOtp || isSendingOtp || isResendingOtp}
                 className="h-12 w-full rounded-lg bg-primary text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95 disabled:opacity-60"
               >
-                {isSubmitting ? 'Verifying...' : 'Verify'}
+                {isVerifyingOtp ? 'Verifying...' : 'Verify'}
               </Button>
 
-              <p className="text-center text-sm text-white">
+              <p className="text-center text-sm text-primary">
                 Didn&apos;t receive code?{' '}
                 {secondsLeft > 0 ? (
-                  <span>Resend in {secondsLeft}s</span>
+                  <span className="font-semibold text-primary underline">Resend in {secondsLeft}s</span>
                 ) : (
                   <button
                     type="button"
                     onClick={handleResendOtp}
-                    className="font-semibold text-[#5eead4] transition hover:text-[#99f6e4]"
+                    disabled={isResendingOtp || isSendingOtp || isVerifyingOtp}
+                    className="font-semibold text-primary underline transition disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Resend OTP
+                    {isResendingOtp ? 'Resending...' : 'Resend OTP'}
                   </button>
                 )}
               </p>

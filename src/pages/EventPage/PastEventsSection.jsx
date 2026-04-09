@@ -10,7 +10,7 @@ const PastEventsSection = ({ events, compact }) => {
   return (
     <section
       className={`rounded-[10px] border border-slate-200 bg-[linear-gradient(180deg,#ecfeff_0%,#ffffff_45%,#f8fafc_100%)] shadow-sm ${
-        compact ? 'px-5 py-7 md:px-7' : 'px-5 py-8 md:px-8'
+        compact ? 'px-4 py-6 sm:px-5 sm:py-7 md:px-7' : 'px-4 py-7 sm:px-5 sm:py-8 md:px-8'
       }`}
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -27,17 +27,17 @@ const PastEventsSection = ({ events, compact }) => {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <div className="rounded-2xl border border-[#0d9488]/15 bg-white px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+          <div className="rounded-lg border border-[#0d9488]/15 bg-white px-3 py-2 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               Past Events
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{events.length}</p>
+            <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{events.length}</p>
           </div>
-          <div className="rounded-2xl border border-[#0d9488]/15 bg-white px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+          <div className="rounded-lg border border-[#0d9488]/15 bg-white px-3 py-2 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               Total Registrations
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
               {events.reduce((sum, event) => sum + (event.attendees?.length || 0), 0)}
             </p>
           </div>
@@ -57,10 +57,10 @@ const PastEventsSection = ({ events, compact }) => {
           return (
             <article
               key={event._id}
-              className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]"
+              className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]"
             >
               <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-                <div className="relative min-h-[320px]">
+                <div className="relative min-h-[240px] sm:min-h-[320px]">
                   <img
                     src={eventImages[0] || event.image}
                     alt={event.title}
@@ -78,10 +78,10 @@ const PastEventsSection = ({ events, compact }) => {
                   </div>
                 </div>
 
-                <div className="p-5 md:p-6">
+                <div className="p-4 md:p-6">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl bg-slate-50 p-4">
-                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                    <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                         Date
                       </p>
                       <p className="mt-2 text-base font-semibold text-slate-900">
@@ -91,8 +91,8 @@ const PastEventsSection = ({ events, compact }) => {
                         {formatTimeRange(schedule.startTime, schedule.endTime)}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-slate-50 p-4">
-                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                    <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                         Host
                       </p>
                       <p className="mt-2 text-base font-semibold text-slate-900">
@@ -102,7 +102,7 @@ const PastEventsSection = ({ events, compact }) => {
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4">
+                  <div className="mt-3 rounded-lg border border-slate-200 bg-[#f8fffe] p-3 sm:p-4">
                     <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
                       Venue
                     </p>
@@ -112,8 +112,8 @@ const PastEventsSection = ({ events, compact }) => {
                     </p>
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                       Event Summary
                     </p>
                     <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -121,8 +121,8 @@ const PastEventsSection = ({ events, compact }) => {
                     </p>
                   </div>
 
-                  <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                       Attendance
                     </p>
                     <p className="mt-2 text-sm text-slate-700">
@@ -132,22 +132,22 @@ const PastEventsSection = ({ events, compact }) => {
                   </div>
 
                   {eventImages.length > 1 && (
-                    <div className="mt-4">
-                      <div className="mb-3 flex items-center justify-between">
+                    <div className="mt-3">
+                      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <h4 className="text-lg font-bold text-slate-900">Event Images</h4>
                         <span className="text-sm text-slate-500">{eventImages.length} photos</span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {eventImages.map((photo, index) => (
                           <div
                             key={`${event._id}-photo-${index + 1}`}
-                            className="overflow-hidden rounded-2xl"
+                            className="overflow-hidden rounded-lg"
                           >
                             <img
                               src={photo}
                               alt={`${event.title} photograph ${index + 1}`}
-                              className="h-28 w-full object-cover"
+                              className="h-24 w-full object-cover"
                             />
                           </div>
                         ))}

@@ -111,7 +111,7 @@ const BookingCredits = () => {
   return (
     <>
       <DashboardHeader title="My Credits" />
-      <div className="min-h-screen bg-gray overflow-x-hidden overflow-y-auto pb-20">
+      <div className="min-h-screen bg-gray overflow-x-hidden overflow-y-auto md:pb-20 pb-0">
         {/* Top Banner */}
         <div className="bg-teal-light  px-3 sm:px-4 py-4 text-sm sm:text-base text-center shadow-sm">
           <p className="max-w-4xl mx-auto md:mt-0 mt-5">
@@ -174,9 +174,8 @@ const BookingCredits = () => {
 
                     <div className="text-center sm:text-right text-xs sm:text-sm min-w-[100px]">
                       <p
-                        className={`font-semibold ${
-                          item.points > 0 ? 'text-teal-primary' : 'text-danger'
-                        }`}
+                        className={`font-semibold ${item.points > 0 ? 'text-teal-primary' : 'text-danger'
+                          }`}
                       >
                         {item.points > 0 ? '+' : ''}
                         {item.points} Points

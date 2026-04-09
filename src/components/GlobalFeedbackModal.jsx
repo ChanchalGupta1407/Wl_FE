@@ -136,19 +136,19 @@ const GlobalFeedbackModal = () => {
       />
 
       <div className="flex justify-end gap-3 mt-6">
-        <Button
+        <button
           onClick={handleClose}
-          className="px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors shadow-sm"
+          className="px-6 md:py-2.5 py-2 rounded-lg border text-xs md:text-sm border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors shadow-sm"
         >
           Cancel
-        </Button>
-        <Button
+        </button>
+        <button
           disabled={isSubmitting || !ratings.overallExperience}
           onClick={handleSubmit}
-          className="px-8 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
+          className="px-8 md:py-2.5 py-2 rounded-lg bg-primary text-white text-xs md:text-sm font-semibold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
         >
           {isSubmitting ? 'Submitting...' : 'Submit'}
-        </Button>
+        </button>
       </div>
     </Modal>
   );

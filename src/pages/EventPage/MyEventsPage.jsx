@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DashboardHeader from '../../components/DashboardHeader';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { useGetMyEventsQuery } from '../../store/services/eventApi';
@@ -21,7 +21,8 @@ const FILTERS = [
 ];
 
 const getEventGroup = (event, type) => {
-  const status = type === 'joined' ? event.joinedStatus || 'Confirmed' : event.status || 'Pending Approval';
+  const status =
+    type === 'joined' ? event.joinedStatus || 'Confirmed' : event.status || 'Pending Approval';
   const normalizedStatus = status.toLowerCase();
 
   if (normalizedStatus === 'rejected') return 'rejected';
@@ -41,99 +42,108 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => {
   const schedule = getEventSchedule(event);
 
   return (
-    <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
-          {type === 'hosted' ? 'Hosted Event' : 'Joined Event'}
-        </p>
-        <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
-        <p className="mt-2 text-sm text-slate-500">{event.tagline}</p>
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
+            {type === 'hosted' ? 'Hosted Event' : 'Joined Event'}
+          </p>
+          <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
+          <p className="mt-2 text-sm text-slate-500">{event.tagline}</p>
+        </div>
+        <span className="rounded-full bg-[#f8fffe] px-3 py-1 text-xs font-semibold text-[#0d9488]">
+          {type === 'joined'
+            ? event.joinedStatus || 'Confirmed'
+            : event.status || 'Pending Approval'}
+        </span>
       </div>
-      <span className="rounded-full bg-[#f8fffe] px-3 py-1 text-xs font-semibold text-[#0d9488]">
-        {type === 'joined' ? event.joinedStatus || 'Confirmed' : event.status || 'Pending Approval'}
-      </span>
-    </div>
 
-    <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      <div>
-        <p className="text-sm text-slate-500">Date</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-sm text-slate-500">Date</p>
+          <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Time</p>
+          <p className="mt-1 font-semibold text-slate-900">
+            {formatTimeRange(schedule.startTime, schedule.endTime)}
+          </p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Category</p>
+          <p className="mt-1 font-semibold text-slate-900">{formatCategoryLabel(event.category)}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Venue</p>
+          <p className="mt-1 font-semibold text-slate-900">{event.venueName}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Host name</p>
+          <p className="mt-1 font-semibold text-slate-900">
+            {event.hostName || (type === 'hosted' ? 'You' : '-')}
+          </p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Pricing</p>
+          <p className="mt-1 font-semibold text-slate-900">{formatPrice(event)}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">
+            {type === 'joined' ? 'Seats booked' : 'Seats left'}
+          </p>
+          <p className="mt-1 font-semibold text-slate-900">
+            {type === 'joined' ? event.bookedSeats || 1 : event.remainingSeats}
+          </p>
+        </div>
       </div>
-      <div>
-        <p className="text-sm text-slate-500">Time</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
-      </div>
-      <div>
-        <p className="text-sm text-slate-500">Category</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatCategoryLabel(event.category)}</p>
-      </div>
-      <div>
-        <p className="text-sm text-slate-500">Venue</p>
-        <p className="mt-1 font-semibold text-slate-900">{event.venueName}</p>
-      </div>
-      <div>
-        <p className="text-sm text-slate-500">Host name</p>
-        <p className="mt-1 font-semibold text-slate-900">
-          {event.hostName || (type === 'hosted' ? 'You' : '-')}
-        </p>
-      </div>
-      <div>
-        <p className="text-sm text-slate-500">Pricing</p>
-        <p className="mt-1 font-semibold text-slate-900">{formatPrice(event)}</p>
-      </div>
-      <div>
-        <p className="text-sm text-slate-500">{type === 'joined' ? 'Seats booked' : 'Seats left'}</p>
-        <p className="mt-1 font-semibold text-slate-900">
-          {type === 'joined' ? event.bookedSeats || 1 : event.remainingSeats}
-        </p>
-      </div>
-    </div>
 
-    {type === 'hosted' && (
-      <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">Admin notes</p>
-        <p className="mt-1">{event.adminNotes?.trim() || 'No admin notes yet.'}</p>
-        <p className="mt-3 font-semibold">Venue notes</p>
-        <p className="mt-1">{event.venueNotes?.trim() || 'No venue notes yet.'}</p>
-      </div>
-    )}
+      {type === 'hosted' && (
+        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">Admin notes</p>
+          <p className="mt-1">{event.adminNotes?.trim() || 'No admin notes yet.'}</p>
+          <p className="mt-3 font-semibold">Venue notes</p>
+          <p className="mt-1">{event.venueNotes?.trim() || 'No venue notes yet.'}</p>
+        </div>
+      )}
 
-    {type === 'joined' && (
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm text-slate-700">
-        <p className="font-semibold text-slate-900">Payment status</p>
-        <p className="mt-1">
-          {event.paymentStatus || 'Free'}
-          {Number(event.totalAmount || 0) > 0 ? ` (${formatPrice({ pricingType: 'Paid', price: event.totalAmount })})` : ''}
-        </p>
-      </div>
-    )}
+      {type === 'joined' && (
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm text-slate-700">
+          <p className="font-semibold text-slate-900">Payment status</p>
+          <p className="mt-1">
+            {event.paymentStatus || 'Free'}
+            {Number(event.totalAmount || 0) > 0
+              ? ` (${formatPrice({ pricingType: 'Paid', price: event.totalAmount })})`
+              : ''}
+          </p>
+        </div>
+      )}
 
-    <div className="mt-5 flex flex-wrap gap-3">
-      <Button
-        type="button"
-        onClick={() => onView?.(event)}
-        className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
-      >
-        View Event
-      </Button>
-
-      {type === 'hosted' && isEditableHostedEvent(event) && (
+      <div className="mt-5 flex flex-wrap gap-3">
         <Button
           type="button"
-          onClick={() => onEdit?.(event)}
-          className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+          onClick={() => onView?.(event)}
+          className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
         >
-          Edit Event
+          View Event
         </Button>
-      )}
-    </div>
+
+        {type === 'hosted' && isEditableHostedEvent(event) && (
+          <Button
+            type="button"
+            onClick={() => onEdit?.(event)}
+            className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+          >
+            Edit Event
+          </Button>
+        )}
+      </div>
     </article>
   );
 };
 
 const MyEventsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [activeTab, setActiveTab] = useState('hosted');
   const [hostedFilter, setHostedFilter] = useState('active');
@@ -145,6 +155,24 @@ const MyEventsPage = () => {
   const hostedEvents = useMemo(() => data?.hosted || [], [data]);
   const joinedEvents = useMemo(() => data?.joined || [], [data]);
 
+  useEffect(() => {
+    const nextTab = location.state?.activeTab;
+    const nextHostedFilter = location.state?.hostedFilter;
+    const nextJoinedFilter = location.state?.joinedFilter;
+
+    if (nextTab === 'hosted' || nextTab === 'joined') {
+      setActiveTab(nextTab);
+    }
+
+    if (typeof nextHostedFilter === 'string') {
+      setHostedFilter(nextHostedFilter);
+    }
+
+    if (typeof nextJoinedFilter === 'string') {
+      setJoinedFilter(nextJoinedFilter);
+    }
+  }, [location.state]);
+
   const currentEvents = activeTab === 'hosted' ? hostedEvents : joinedEvents;
   const currentFilter = activeTab === 'hosted' ? hostedFilter : joinedFilter;
 
@@ -155,7 +183,9 @@ const MyEventsPage = () => {
         .sort((left, right) => {
           const leftDate = getEventSortTime(left);
           const rightDate = getEventSortTime(right);
-          return currentFilter === 'past' || currentFilter === 'rejected' || currentFilter === 'pending'
+          return currentFilter === 'past' ||
+            currentFilter === 'rejected' ||
+            currentFilter === 'pending'
             ? rightDate - leftDate
             : leftDate - rightDate;
         }),
@@ -165,7 +195,9 @@ const MyEventsPage = () => {
   const currentCounts = useMemo(() => {
     const source = activeTab === 'hosted' ? hostedEvents : joinedEvents;
     return FILTERS.reduce((accumulator, filter) => {
-      accumulator[filter.key] = source.filter((event) => getEventGroup(event, activeTab) === filter.key).length;
+      accumulator[filter.key] = source.filter(
+        (event) => getEventGroup(event, activeTab) === filter.key,
+      ).length;
       return accumulator;
     }, {});
   }, [activeTab, hostedEvents, joinedEvents]);
@@ -175,15 +207,16 @@ const MyEventsPage = () => {
       <DashboardHeader title="My Events" />
       <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-2 py-4">
         <div className="mx-auto max-w-7xl px-1">
-          <section className="mb-6 overflow-hidden rounded-[30px] shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
-            <div className="flex flex-col gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
+          <section className="mb-6 overflow-hidden rounded-lg shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+            <div className="flex flex-col mt-3 md:mt-0 gap-4 bg-[#0d9488] px-6 py-8 text-white md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                   WorkLeisure Events
                 </p>
-                <h1 className="mt-2 text-3xl font-bold">My Events</h1>
+                <h1 className="mt-2 md:text-3xl text-xl font-bold">My Events</h1>
                 <p className="mt-2 max-w-2xl text-sm text-white/85">
-                  Track the events you host, the events you join, and the approval state that controls visibility.
+                  Track the events you host, the events you join, and the approval state that
+                  controls visibility.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -236,9 +269,7 @@ const MyEventsPage = () => {
                 key={filter.key}
                 type="button"
                 onClick={() =>
-                  activeTab === 'hosted'
-                    ? setHostedFilter(filter.key)
-                    : setJoinedFilter(filter.key)
+                  activeTab === 'hosted' ? setHostedFilter(filter.key) : setJoinedFilter(filter.key)
                 }
                 variant={currentFilter === filter.key ? 'teal' : 'tealOutline'}
                 className="rounded-2xl px-5 py-2"
@@ -269,6 +300,9 @@ const MyEventsPage = () => {
                       state: {
                         eventType: activeTab,
                         eventId: selectedEvent._id,
+                        activeTab,
+                        hostedFilter,
+                        joinedFilter,
                       },
                     })
                   }

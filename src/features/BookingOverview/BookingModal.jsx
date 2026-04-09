@@ -1190,7 +1190,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             Back
           </Button>
 
-          <h1 className="text-xl font-semibold text-center flex-1">
+          <h1 className="md:text-xl text-lg font-semibold text-center flex-1">
             {isReschedule
               ? 'Reschedule Booking'
               : isExtension

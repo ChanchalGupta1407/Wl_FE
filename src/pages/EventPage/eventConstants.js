@@ -33,28 +33,7 @@ export const EVENT_CITY_OPTIONS = [
 
 export const EVENT_TIME_OPTIONS = ['Any Time', 'Morning', 'Afternoon', 'Evening'];
 
-export const EVENT_PAYMENT_METHODS = [
-  {
-    value: 'upi',
-    label: 'UPI',
-    note: 'Instant confirmation in demo mode.',
-  },
-  {
-    value: 'card',
-    label: 'Credit or Debit Card',
-    note: 'Dummy gateway with card summary only.',
-  },
-  {
-    value: 'netbanking',
-    label: 'Net Banking',
-    note: 'Simulated bank redirect and success state.',
-  },
-  {
-    value: 'pay-at-venue',
-    label: 'Pay At Venue',
-    note: 'Seat is held with a pending payment tag.',
-  },
-];
+
 
 export const EVENT_DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80';

@@ -7,6 +7,7 @@ import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { Button } from '../../features/BookingOverview/ui/button';
+import toastService from '../../utils/toastService';
 
 const POPUP_DELAY_MS = 5000;
 const POPUP_SESSION_KEY = 'prelogin-offers-popup-dismissed';
@@ -155,6 +156,7 @@ export default function PreLoginOffersPopup() {
     try {
       await navigator.clipboard.writeText(code);
       setCopiedCode(code);
+      toastService.success(`Code "${code}" copied to clipboard!`);
       window.setTimeout(() => {
         setCopiedCode((currentCode) => (currentCode === code ? '' : currentCode));
       }, 1800);
@@ -203,7 +205,7 @@ export default function PreLoginOffersPopup() {
                       <p className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-black">
                         {voucher.entity_name || voucher.entity_id?.name || 'WorkLeisure'}
                       </p>
-                      <h3 className="mt-1 text-[24px] font-extrabold leading-none text-[#0d9488]">
+                      <h3 className="mt-1 text-[24px] font-bold leading-none text-[#0d9488]">
                         {formatDiscount(voucher)}
                       </h3>
                       <p className="mt-2 text-sm text-slate-500">{getOfferSubtitle(voucher)}</p>
@@ -217,7 +219,7 @@ export default function PreLoginOffersPopup() {
                             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#0d9488]">
                               Use Code
                             </p>
-                            <p className="text-base font-bold tracking-[0.18em] text-slate-900">
+                            <p className="text-lg font-bold tracking-[0.18em] text-slate-900">
                               {voucher.title || voucher.code}
                             </p>
                           </div>

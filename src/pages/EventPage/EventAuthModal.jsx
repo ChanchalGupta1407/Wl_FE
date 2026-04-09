@@ -314,6 +314,11 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       otpInputRefs.current[index - 1]?.focus();
     }
 
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleVerifyOtp();
+    }
+
     if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       otpInputRefs.current[index - 1]?.focus();
@@ -409,6 +414,12 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError('');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSendOtp();
+                  }
                 }}
                 placeholder="Enter your email"
                 style={textInputStyle}

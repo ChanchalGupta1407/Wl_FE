@@ -192,8 +192,11 @@ const VenueSelector = ({
         required
         value={formData.postalCode}
         onChange={onFieldChange}
+        inputMode="numeric"
+        pattern="[0-9]{6}"
+        maxLength={6}
         disabled={isFieldLocked(formData.postalCode)}
-        placeholder="Zip/Postal Code"
+        placeholder="6-digit postal code"
         className={`${inputClass} ${
           isFieldLocked(formData.postalCode) ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''
         }`}

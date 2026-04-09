@@ -605,6 +605,16 @@ const CreateEvent = ({ role = 'professional' }) => {
       return;
     }
 
+    if (name === 'postalCode') {
+      setFormData((prev) => ({
+        ...prev,
+        postalCode: String(value || '')
+          .replace(/\D/g, '')
+          .slice(0, 6),
+      }));
+      return;
+    }
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -932,6 +942,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       return;
     }
 
+    if (!/^\d{6}$/.test(formData.postalCode.trim())) {
+      toastService.error('Zip/Postal Code must be exactly 6 digits');
+      return;
+    }
+
     if (
       requiresPartnerVenueSelection &&
       !formData.venueId &&
@@ -1137,10 +1152,13 @@ const CreateEvent = ({ role = 'professional' }) => {
         if (isAdminRole) {
           navigate(rolePaths.detail, { replace: true });
         } else {
-          navigate(rolePaths.detail, {
+          const updatedEventId = updatedEvent?._id || editEvent?._id;
+          navigate(`${rolePaths.detail}?eventId=${updatedEventId}`, {
             state: {
+              eventId: updatedEventId,
               selectedEvent: updatedEvent,
               eventType: 'hosted',
+              activeTab: 'hosted',
             },
           });
         }
